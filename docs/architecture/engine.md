@@ -38,5 +38,6 @@ type Engine = {
 - **`view` and `errorTarget`**: `view` gives the display position for the input field; `errorTarget` charges a rejected key or a hint to the earliest token any position is typing, but never before the prompt on display (D10, A34).
 - **`ruleError`** (`matcher/rule-error.ts`): whether a rejected key breaks the rule of っ or ー rather than a kana (spec "Rule errors"). A merged っX token is marked `Token.sokuon`. No screen calls it yet.
 - **`readingTokens`** (`data/reading.ts`), outside the `Engine`: a reading split into kana, っ and ー as it is read, for the content pipeline and the model. No code calls it yet.
+- **`kanaOrigins`, `originOf`** (`data/origins.ts`), outside the `Engine`: the kanji a pair of basic kana comes from and the part the katakana kept ([ADR 122](../adr/122-stroke-data-and-origin-kanji-from-kanjivg.md)). The content pipeline draws `origins.json` and `audit-origins.svg` from it; no screen reads it yet.
 - **`compact`**: Drops the prompts counted by `settledPrompts` and rebases indices; the session calls it after every 20 committed prompts.
 - `shouldAbsorb` and the 250 ms absorption window are gone (spec D3): a surplus `n` is resolved by matching the stream.

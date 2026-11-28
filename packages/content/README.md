@@ -5,7 +5,7 @@ The content pipeline: reads the pinned source files and generates the words and 
 ## Requirements
 
 - Node ≥ 24, pnpm ≥ 10.
-- `bzip2` on the `PATH` (the Tatoeba exports are `.bz2`; they are decompressed by `bzip2 -dc`, no dependency). The build runs by hand on Linux and never in CI.
+- `bzip2` and `unzip` on the `PATH` (the Tatoeba exports are `.bz2`, decompressed by `bzip2 -dc`; the KanjiVG archive is a `.zip`, read by `unzip -p`; no dependency). The build runs by hand on Linux and never in CI.
 
 ## Sources
 
@@ -22,15 +22,17 @@ Refreshing the mirror: `fetch --upstream` downloads every file from its upstream
 
 ```bash
 pnpm --filter @nekotype/content run generate   # the full build on .cache/; prints counts and chunk sizes
+pnpm --filter @nekotype/content run generate --strokes  # the stroke chunks alone (seconds); keeps the word and phrase chunks
 pnpm --filter @nekotype/web run fonts          # then: rebuild glyphs.txt and the Noto subset (ADR 071)
 ```
 
 `generate` reads the pinned files from `.cache/` (run `fetch` first), runs the word and phrase steps (the phrase step takes about 40 s and about 1 GB of memory: kuromoji, ratings) and writes:
 
 - the chunks `words-hiragana`, `words-katakana`, `phrases-hiragana`, `phrases-katakana`, `phrases-mixed`, `credits` and `manifest.json` into `apps/web/src/entities/prompt/content/` (commit them; `apps/web` does not import them before P9, then loads them with dynamic `import()`, and never imports this package). Keys are sorted, indentation is 2 spaces, the folder is excluded from Prettier. `contentVersion` is defined in [content.md](../../docs/spec/content.md) and checked by `src/output.test.ts` against the committed files;
+- the stroke chunks `strokes-hiragana`, `strokes-katakana` and `origins` from KanjiVG ([content.md](../../docs/spec/content.md) "Strokes", [ADR 122](../../docs/adr/122-stroke-data-and-origin-kanji-from-kanjivg.md)), and `audit-origins.svg` into this folder: one cell per entry of the origins table `kanaOrigins` of `@nekotype/engine`, the kanji with the strokes the katakana kept drawn dark. Look at it after any change of the table;
 - `build-report.json` (counts, raw and gzip size of every chunk, the selection reports with the compile failures), `ru-coverage.json` (words with a Russian gloss) and `audit-sample.md` (50 phrases for the manual reading check) into this folder. Commit them: the maintainer reads them in review.
 
-The build fails when compile failures exceed 5% of the selected items of a source (the words; the phrases that passed the filters), when a phrase lacks credit data, when fewer than 300 phrases qualify, or when a chunk is over 40 KB gzip. It serialises the output twice and compares hashes, and two runs on the same sources give identical files.
+The build fails when compile failures exceed 5% of the selected items of a source (the words; the phrases that passed the filters), when a phrase lacks credit data, when fewer than 300 phrases qualify, when a chunk is over 40 KB gzip, when KanjiVG has no file for a learnable kana's character, or when a part of the origins table is no group or strokes of its kanji. It serialises the output twice and compares hashes, and two runs on the same sources give identical files.
 
 The phrase step reads the sentences with kuromoji (IPADIC, shipped in the package) and filters them as [content.md](../../docs/spec/content.md) "Phrases" says (`src/phrases.ts`); `src/tatoeba/load.ts` streams the exports into indexes.
 

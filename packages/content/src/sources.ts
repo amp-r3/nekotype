@@ -18,7 +18,7 @@ export interface Source {
 export interface Sources {
   /** Commit of stephenmk/yomitan-jlpt-vocab the JLPT CSV URLs are pinned to. */
   jlptCommit: string;
-  /** Tag of the GitHub release that mirrors the files. */
+  /** Tag of the latest GitHub release that mirrors files; each source's `mirror` names its own. */
   release: string;
   sources: Source[];
 }

@@ -1,6 +1,6 @@
 {
   "jlptCommit": "b062d4e38c4bdd0950ae1d4ec55f04b176182e03",
-  "release": "content-sources-2026-11-11",
+  "release": "content-sources-2026-11-28",
   "sources": [
     {
       "id": "jmdict",
@@ -83,6 +83,17 @@
       "retrieved": "2026-11-11",
       "licence": "CC BY 2.0 FR (Tatoeba contributors)",
       "note": "Mirrored gzip-compressed by us; upstream is the plain tab-separated file."
+    },
+    {
+      "id": "kanjivg",
+      "file": "kanjivg-20260714-main.zip",
+      "upstream": "https://github.com/KanjiVG/kanjivg/releases/download/r20260714/kanjivg-20260714-main.zip",
+      "mirror": "https://github.com/amp-r3/nekotype/releases/download/content-sources-2026-11-28/kanjivg-20260714-main.zip",
+      "sha256": "b5df6cd2bc249dd49b8041eb99e38ba9f8dc6b9ea57962a80084b4a315d1a7fc",
+      "bytes": 12650667,
+      "retrieved": "2026-11-28",
+      "licence": "CC BY-SA 3.0 (Ulrich Apel, KanjiVG)",
+      "note": "KanjiVG release r20260714, the archive of the main SVG files (one file per character, named by its code point)."
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
+import type { StrokeChunks } from './kanjivg/glyphs';
 import type { ContentItem, ContentScript, PhraseCredit } from './types';
 
 /** The gzip limit of one chunk (content.md, "Build checks"). */
@@ -15,6 +16,15 @@ export const CHUNK_FILES = [
 ] as const;
 
 export type ChunkFile = (typeof CHUNK_FILES)[number];
+
+/** The stroke chunks of KanjiVG (the P9 plan, D2); `apps/web` loads them lazily. */
+export const STROKE_FILES = [
+  'strokes-hiragana.json',
+  'strokes-katakana.json',
+  'origins.json',
+] as const;
+
+export type StrokeFile = (typeof STROKE_FILES)[number];
 
 export interface ContentManifest {
   contentVersion: string;
@@ -59,6 +69,23 @@ export function serializeChunks(input: ChunkInput): Map<ChunkFile, string> {
     ['phrases-mixed.json', serialize(input.phrases.mixed)],
     ['credits.json', serialize(input.credits)],
   ]);
+}
+
+/** The serialised stroke chunks by name. */
+export function serializeStrokeChunks(chunks: StrokeChunks): Map<StrokeFile, string> {
+  return new Map<StrokeFile, string>([
+    ['strokes-hiragana.json', serialize(chunks.hiragana)],
+    ['strokes-katakana.json', serialize(chunks.katakana)],
+    ['origins.json', serialize(chunks.origins)],
+  ]);
+}
+
+export function strokeCounts(chunks: StrokeChunks): Record<string, number> {
+  return {
+    'strokes-hiragana': Object.keys(chunks.hiragana).length,
+    'strokes-katakana': Object.keys(chunks.katakana).length,
+    origins: Object.keys(chunks.origins).length,
+  };
 }
 
 export function chunkCounts(input: ChunkInput): Record<string, number> {
