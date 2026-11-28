@@ -34,7 +34,7 @@ Not covered by the AGPL. Each font keeps the copyright of its authors and is lic
 
 ## Mirrored content sources
 
-The release assets that mirror the content pipeline's input files (`content-sources-*` releases, see [ADR 068](docs/adr/068-content-sources-mirrored-as-release-assets.md)) are copies of third-party files and keep their own licences: JMdict (CC BY-SA 4.0, EDRDG), Tatoeba (CC BY 2.0 FR, its contributors), Jonathan Waller's JLPT lists (CC BY) and the stephenmk/yomitan-jlpt-vocab mapping (CC BY-SA 4.0). They are not covered by the AGPL. Each release's notes list the files, their origin and the attribution.
+The release assets that mirror the content pipeline's input files (`content-sources-*` releases, see [ADR 068](docs/adr/068-content-sources-mirrored-as-release-assets.md)) are copies of third-party files and keep their own licences: JMdict (CC BY-SA 4.0, EDRDG), Tatoeba (CC BY 2.0 FR, its contributors), Jonathan Waller's JLPT lists (CC BY), the stephenmk/yomitan-jlpt-vocab mapping (CC BY-SA 4.0) and KanjiVG (CC BY-SA 3.0, Ulrich Apel). They are not covered by the AGPL. Each release's notes list the files, their origin and the attribution.
 
 ## Source code: AGPL-3.0-only
 
@@ -55,6 +55,8 @@ In short (the licence text decides): if you modify this program and let people u
 ## Third-party data
 
 Data generated from third-party sources (dictionaries, sentence corpora, recordings) keeps the licence of its source; [docs/spec/content.md](docs/spec/content.md) lists them.
+
+- **KanjiVG** (CC BY-SA 3.0, © Ulrich Apel and the KanjiVG contributors, <https://kanjivg.tagaini.net/>): the stroke data converted from it, shipped as separate files under that licence: `apps/web/src/entities/prompt/content/strokes-hiragana.json`, `strokes-katakana.json` and `origins.json`, `packages/content/audit-origins.svg`, and the source files copied as test fixtures in `packages/content/fixtures/kanjivg/`.
 
 ## Contributions
 

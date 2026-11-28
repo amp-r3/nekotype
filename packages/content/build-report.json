@@ -1,5 +1,5 @@
 {
-  "contentVersion": "098be8bfd536",
+  "contentVersion": "29cd43ae6fa6",
   "counts": {
     "credits": 500,
     "phrases-hiragana": 389,
@@ -32,6 +32,10 @@
       "gzip": 17447,
       "raw": 133075
     },
+    "origins.json": {
+      "gzip": 5695,
+      "raw": 16340
+    },
     "phrases-hiragana.json": {
       "gzip": 14996,
       "raw": 90145
@@ -43,6 +47,14 @@
     "phrases-mixed.json": {
       "gzip": 5008,
       "raw": 27494
+    },
+    "strokes-hiragana.json": {
+      "gzip": 7270,
+      "raw": 33392
+    },
+    "strokes-katakana.json": {
+      "gzip": 6719,
+      "raw": 32361
     },
     "words-hiragana.json": {
       "gzip": 25266,

@@ -31,11 +31,13 @@ export {
   similarKana,
   similarPairs,
   readingTokens,
+  kanaOrigins,
+  originOf,
   SKIP_CHARACTERS,
   SOKUON_PREFIXES,
 } from './data';
 
-export type { TrackRow, ReadingToken } from './data';
+export type { TrackRow, ReadingToken, KanaOrigin } from './data';
 
 export { createEngine } from './matcher/engine';
 export type { Engine } from './matcher/engine';

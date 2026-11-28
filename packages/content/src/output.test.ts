@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CHUNK_FILES,
   CHUNK_GZIP_LIMIT,
+  STROKE_FILES,
   buildManifest,
   checkChunkSizes,
   checkCompileFailures,
@@ -68,7 +69,9 @@ describe('contentVersion (C11)', () => {
   });
 
   it('matches manifest.json recomputed from the committed files', () => {
-    const chunks = new Map(CHUNK_FILES.map((f) => [f, readFileSync(new URL(f, OUT), 'utf8')]));
+    const chunks = new Map(
+      [...CHUNK_FILES, ...STROKE_FILES].map((f) => [f, readFileSync(new URL(f, OUT), 'utf8')]),
+    );
     const manifest: unknown = JSON.parse(readFileSync(new URL('manifest.json', OUT), 'utf8'));
     const recomputed = buildManifest(readFileSync(SOURCES, 'utf8'), chunks, {});
     expect(manifest).toMatchObject({ contentVersion: recomputed.contentVersion });
@@ -108,7 +111,7 @@ describe('contentVersion (C11)', () => {
   });
 
   it('keeps every committed file as the build serialises it', () => {
-    for (const name of [...CHUNK_FILES, 'manifest.json']) {
+    for (const name of [...CHUNK_FILES, ...STROKE_FILES, 'manifest.json']) {
       const text = readFileSync(new URL(name, OUT), 'utf8');
       expect(serialize(JSON.parse(text))).toBe(text);
     }
