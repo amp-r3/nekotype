@@ -1,0 +1,6 @@
+[
+  { "seq": 1504900, "text": "くそ", "reason": "a crude word without a JMdict tag (\"damn\")" },
+  { "seq": 1504900, "text": "クソ", "reason": "a crude word without a JMdict tag (\"damn\")" },
+  { "seq": 2136300, "text": "ということは", "reason": "a grammar-like expression, not a word" },
+  { "seq": 2842849, "text": "ナチス", "reason": "sensitive" }
+]

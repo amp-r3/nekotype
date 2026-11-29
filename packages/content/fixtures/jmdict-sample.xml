@@ -4,6 +4,7 @@
 <!ENTITY sk "search-only kana form">
 <!ENTITY uk "word usually written using kana alone">
 <!ENTITY n "noun (common) (futsuumeishi)">
+<!ENTITY exp "expressions (phrases, clauses, etc.)">
 ]>
 <JMdict>
 <entry>
@@ -47,7 +48,7 @@
 <ent_seq>1000006</ent_seq>
 <k_ele><keb>珈琲</keb></k_ele>
 <r_ele><reb>コーヒー</reb><re_pri>gai1</re_pri></r_ele>
-<sense><gloss>coffee</gloss></sense>
+<sense><pos>&n;</pos><pos>&exp;</pos><misc>&uk;</misc><gloss>coffee</gloss></sense>
 </entry>
 <entry>
 <ent_seq>1000007</ent_seq>

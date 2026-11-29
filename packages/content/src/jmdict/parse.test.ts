@@ -41,6 +41,15 @@ describe('parseJmdict', () => {
     expect(meet?.kanji[0]).toEqual({ text: '会う', pri: ['ichi1'] });
   });
 
+  it('reads the misc tags and the parts of speech of each sense', async () => {
+    const entries = await parseJmdict(FIXTURE, null);
+    expect(entries.get(1000006)?.senses.map((s) => [s.pos, s.misc])).toEqual([
+      [['n', 'exp'], ['uk']],
+    ]);
+    // A repeated part of speech is not written again, and is not carried over.
+    expect(entries.get(1000001)?.senses.map((s) => s.pos)).toEqual([['n'], [], [], []]);
+  });
+
   it('keeps only the wanted entries', async () => {
     const entries = await parseJmdict(FIXTURE, new Set([1000003]));
     expect([...entries.keys()]).toEqual([1000003]);

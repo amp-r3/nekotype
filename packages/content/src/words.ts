@@ -1,30 +1,131 @@
+import { createHash } from 'node:crypto';
+import { readingTokens } from '@nekotype/engine';
+import { isObject } from '@nekotype/shared/runtime';
 import { compiles } from './compile';
-import type { JmdictEntry, JmdictReading, JmdictSense } from './jmdict/parse';
+import type { JmdictEntry, JmdictSense } from './jmdict/parse';
 import type { ContentItem, SelectionReport } from './types';
 
-/** A (JMdict entry, reading) pair chosen for the word list, in selection order. */
+type WordScript = 'hiragana' | 'katakana';
+const SCRIPTS: readonly WordScript[] = ['hiragana', 'katakana'];
+
+/** A (JMdict entry, reading) pair chosen for the word list, in file order. */
 export interface WordRow {
   seq: number;
   kana: string;
+  script: WordScript;
+}
+
+/** An entry of `word-exclusions.json`: a word the rule lets through that is not shown. */
+export interface WordExclusion {
+  seq: number;
+  text: string;
+  reason: string;
 }
 
 export const MEANING_SENSES = 3;
 export const MEANING_LIMIT = 60;
-export const FALLBACK_CAP = 2000;
-const FALLBACK_TAGS = new Set(['news1', 'ichi1', 'spec1', 'spec2', 'gai1']);
+export const AUDIT_WORDS = 100;
 
-type WordScript = 'hiragana' | 'katakana';
+// The rule of docs/spec/content.md, "Words" (ADR 116, point 2).
+const PATTERNS: Readonly<Record<WordScript, RegExp>> = {
+  hiragana: /^[ぁ-ゖー]+$/u,
+  katakana: /^[ァ-ヺー]+$/u,
+};
+// `news1` gives no katakana entry; `gai1` marks loanwords only and is in neither set.
+const COMMON: Readonly<Record<WordScript, ReadonlySet<string>>> = {
+  hiragana: new Set(['news1', 'ichi1', 'spec1', 'spec2']),
+  katakana: new Set(['ichi1', 'spec1', 'spec2']),
+};
+const UNFIT_ANYWHERE = new Set(['vulg', 'X', 'derog', 'sens']);
+const UNFIT_FIRST = new Set(['arch', 'obs', 'rare', 'dated', 'hist']);
+const NAMES = new Set([
+  'company',
+  'given',
+  'organization',
+  'person',
+  'place',
+  'product',
+  'ship',
+  'surname',
+  'unclass',
+  'work',
+]);
+// `adj-no` and `adv-to` are not here: they name a particle, and the word is not one.
+const GRAMMAR = new Set([
+  'prt',
+  'aux',
+  'aux-adj',
+  'aux-v',
+  'conj',
+  'cop',
+  'pref',
+  'n-pref',
+  'suf',
+  'n-suf',
+  'ctr',
+  'exp',
+]);
 
-/** Hiragana-only or katakana-only (`ー` counts as either); anything else is `null`. */
-export function scriptOf(reading: string): WordScript | null {
-  if (/^[ぁ-ゖゝゞー]+$/u.test(reading) && /[ぁ-ゖゝゞ]/u.test(reading)) return 'hiragana';
-  if (/^[ァ-ヺヽヾー]+$/u.test(reading) && /[ァ-ヺヽヾ]/u.test(reading)) return 'katakana';
-  return null;
+/** Why the rule leaves out an entry that has a common reading, in the order it is checked. */
+export type RuleReason = 'unfit' | 'archaicOrRare' | 'name' | 'grammar' | 'noEnglishSense';
+
+function unfitReason(entry: JmdictEntry, first: JmdictSense): RuleReason | null {
+  if (entry.senses.some((s) => s.misc.some((tag) => UNFIT_ANYWHERE.has(tag)))) return 'unfit';
+  if (first.misc.some((tag) => UNFIT_FIRST.has(tag))) return 'archaicOrRare';
+  if (first.misc.some((tag) => NAMES.has(tag))) return 'name';
+  if (first.pos.length > 0 && first.pos.every((tag) => GRAMMAR.has(tag))) return 'grammar';
+  return first.glossEn.length === 0 ? 'noEnglishSense' : null;
 }
 
-/** The reading must be a `reb` of the entry that is not search-only. */
-function findReading(entry: JmdictEntry, kana: string): JmdictReading | null {
-  return entry.readings.find((r) => r.text === kana && !r.searchOnly) ?? null;
+export interface Selection {
+  /** One row per entry and script that passes the rule; homonyms are separate rows. */
+  rows: WordRow[];
+  excluded: Partial<Record<RuleReason, number>>;
+}
+
+/**
+ * The common words written in kana: no kanji, or "usually written using kana alone" on the first
+ * sense; the first reading of a script that is not search-only and has a priority tag.
+ */
+export function selectKanaWords(entries: Iterable<JmdictEntry>): Selection {
+  const rows: WordRow[] = [];
+  const excluded: Selection['excluded'] = {};
+  for (const entry of entries) {
+    const first = entry.senses[0];
+    if (first === undefined) continue;
+    if (entry.kanji.length > 0 && !first.misc.includes('uk')) continue;
+    for (const script of SCRIPTS) {
+      const reading = entry.readings.find(
+        (r) =>
+          !r.searchOnly &&
+          PATTERNS[script].test(r.text) &&
+          r.pri.some((tag) => COMMON[script].has(tag)),
+      );
+      if (reading === undefined) continue;
+      const reason = unfitReason(entry, first);
+      if (reason === null) rows.push({ seq: entry.seq, kana: reading.text, script });
+      else excluded[reason] = (excluded[reason] ?? 0) + 1;
+    }
+  }
+  return { rows, excluded };
+}
+
+function isWordExclusion(value: unknown): value is WordExclusion {
+  return (
+    isObject(value) &&
+    typeof value['seq'] === 'number' &&
+    typeof value['text'] === 'string' &&
+    typeof value['reason'] === 'string' &&
+    value['reason'] !== ''
+  );
+}
+
+export function parseExclusions(text: string): WordExclusion[] {
+  const data: unknown = JSON.parse(text);
+  if (!Array.isArray(data) || !data.every(isWordExclusion)) {
+    throw new Error('word-exclusions.json does not match [{ seq, text, reason }]');
+  }
+  return data;
 }
 
 /** Senses with an English gloss that apply to the reading (`stagr` absent or listing it). */
@@ -61,49 +162,56 @@ function homonymMeaning(group: readonly { entry: JmdictEntry; kana: string }[]):
 export interface WordsResult {
   items: Record<WordScript, ContentItem[]>;
   report: SelectionReport;
+  /** Per kept item: the JMdict entries it was built from. */
+  sources: Record<string, number[]>;
   /** Per kept item: does any of its entries have a Russian gloss. */
   russian: Record<string, boolean>;
 }
 
+interface Group {
+  script: WordScript;
+  kana: string;
+  members: { entry: JmdictEntry; kana: string }[];
+}
+
+/** The number of distinct readings of each script among the rows. */
+function readingCounts(rows: readonly WordRow[]): Record<WordScript, number> {
+  const count = (script: WordScript): number =>
+    new Set(rows.filter((r) => r.script === script).map((r) => r.kana)).size;
+  return { hiragana: count('hiragana'), katakana: count('katakana') };
+}
+
 /**
- * Builds the word items for the rows (C5, C6) and runs the compile check. `entries` must hold
- * every `seq` of the rows that exist in JMdict.
+ * Builds the word items of a selection: leaves out what the learner cannot read and the exclusion
+ * list, merges homonyms, orders the items by reading and runs the compile check. `entries` must
+ * hold every `seq` of the rows.
  */
 export function buildWords(
-  rows: readonly WordRow[],
+  selection: Selection,
   entries: ReadonlyMap<number, JmdictEntry>,
-  source: SelectionReport['source'],
+  exclusions: readonly WordExclusion[],
 ): WordsResult {
-  const excluded: Record<string, number> = {};
+  const excluded: Record<string, number> = { ...selection.excluded };
   const exclude = (reason: string): void => {
     excluded[reason] = (excluded[reason] ?? 0) + 1;
   };
-  const groups = new Map<
-    string,
-    { script: WordScript; kana: string; members: { entry: JmdictEntry; kana: string }[] }
-  >();
-  const seen = new Set<string>();
-  for (const { seq, kana } of rows) {
+  const listed = new Set(exclusions.map(({ seq, text }) => `${seq}:${text}`));
+  const groups = new Map<string, Group>();
+  for (const { seq, kana, script } of selection.rows) {
     const entry = entries.get(seq);
-    if (entry === undefined || findReading(entry, kana) === null) {
-      exclude('readingNotInEntry');
+    if (entry === undefined) throw new Error(`JMdict has no entry ${seq}`);
+    if (readingTokens(kana) === null) {
+      exclude('notLearnable');
+      continue;
+    }
+    if (listed.has(`${seq}:${kana}`)) {
+      exclude('excludedByList');
       continue;
     }
     if (sensesFor(entry, kana).length === 0) {
       exclude('noEnglishSense');
       continue;
     }
-    const script = scriptOf(kana);
-    if (script === null) {
-      exclude('mixedScript');
-      continue;
-    }
-    // The same (entry, reading) in two level lists is one word.
-    if (seen.has(`${seq}:${kana}`)) {
-      exclude('duplicate');
-      continue;
-    }
-    seen.add(`${seq}:${kana}`);
     const id = `w:${script}:${kana}`;
     const group = groups.get(id) ?? { script, kana, members: [] };
     group.members.push({ entry, kana });
@@ -111,11 +219,12 @@ export function buildWords(
   }
 
   const items: Record<WordScript, ContentItem[]> = { hiragana: [], katakana: [] };
+  const sources: Record<string, number[]> = {};
   const russian: Record<string, boolean> = {};
   const compileFailed: SelectionReport['compileFailed'] = [];
-  let selected = 0;
-  for (const [id, { script, kana, members }] of groups) {
-    selected += 1;
+  // Code-point order: every reading is in the BMP, and the id's prefix is the same per script.
+  const ordered = [...groups].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  for (const [id, { script, kana, members }] of ordered) {
     if (!compiles(kana, script)) {
       compileFailed.push({ id, text: kana });
       continue;
@@ -124,9 +233,64 @@ export function buildWords(
     if (first === undefined) continue;
     const en = members.length === 1 ? entryMeaning(first.entry, kana) : homonymMeaning(members);
     items[script].push({ id, text: kana, script, meaning: { en } });
+    sources[id] = members.map(({ entry }) => entry.seq);
     russian[id] = members.some(({ entry }) => entry.senses.some((s) => s.glossRu.length > 0));
   }
-  return { items, report: { source, selected, excluded, compileFailed }, russian };
+  return {
+    items,
+    report: {
+      readings: readingCounts(selection.rows),
+      selected: groups.size,
+      excluded,
+      compileFailed,
+    },
+    sources,
+    russian,
+  };
+}
+
+const cell = (text: string): string => text.replaceAll('|', '\\|');
+
+/** The sample the maintainer reads: words in a fixed pseudo-random order, then the exclusion list. */
+export function auditWords(
+  words: Pick<WordsResult, 'items' | 'sources'>,
+  exclusions: readonly WordExclusion[],
+  size = AUDIT_WORDS,
+): string {
+  const rank = (id: string): string => createHash('sha256').update(`audit:${id}`).digest('hex');
+  const lines = [
+    '# Word sample',
+    '',
+    `Generated by \`pnpm --filter @nekotype/content run generate\`: ${size} words of each script in the order of \`sha256("audit:<id>")\`, then the exclusion list (\`word-exclusions.json\`).`,
+  ];
+  for (const script of SCRIPTS) {
+    const sample = words.items[script]
+      .map((item) => ({ item, rank: rank(item.id) }))
+      .sort((a, b) => (a.rank < b.rank ? -1 : a.rank > b.rank ? 1 : 0))
+      .slice(0, size);
+    lines.push(
+      '',
+      `## ${script}`,
+      '',
+      '| # | Reading | Meaning | JMdict |',
+      '| --- | --- | --- | --- |',
+    );
+    sample.forEach(({ item }, i) => {
+      const seqs = (words.sources[item.id] ?? []).join(', ');
+      lines.push(`| ${i + 1} | ${item.text} | ${cell(item.meaning.en)} | ${seqs} |`);
+    });
+  }
+  lines.push(
+    '',
+    '## Left out by the list',
+    '',
+    '| Reading | JMdict | Reason |',
+    '| --- | --- | --- |',
+  );
+  for (const { seq, text, reason } of exclusions) {
+    lines.push(`| ${text} | ${seq} | ${cell(reason)} |`);
+  }
+  return `${lines.join('\n')}\n`;
 }
 
 /** Counts of the Russian coverage report. */
@@ -141,41 +305,4 @@ export function russianCoverage(russian: Readonly<Record<string, boolean>>): {
   const total = values.length;
   const percent = total === 0 ? 0 : Math.round((withRussian / total) * 1000) / 10;
   return { total, withRussian, percent, items: { ...russian } };
-}
-
-function nfRank(tags: readonly string[]): number | null {
-  for (const tag of tags) {
-    const match = /^nf(\d\d)$/.exec(tag);
-    if (match?.[1] !== undefined) return Number(match[1]);
-  }
-  return null;
-}
-
-/**
- * The fallback selection (content.md, "Words" step 2), used only when `sources.json` has no JLPT
- * mapping: entries whose first non-search-only reading carries one of the common priority tags.
- * Entries with an `nfXX` rank come first by ascending rank; the rest by the number of priority tags
- * (descending), then by sequence number. Capped at 2,000 rows.
- */
-export function selectFallback(entries: Iterable<JmdictEntry>, cap = FALLBACK_CAP): WordRow[] {
-  const candidates: { seq: number; kana: string; rank: number | null; tags: number }[] = [];
-  for (const entry of entries) {
-    const reading = entry.readings.find(
-      (r) => !r.searchOnly && r.pri.some((tag) => FALLBACK_TAGS.has(tag)),
-    );
-    if (reading === undefined) continue;
-    candidates.push({
-      seq: entry.seq,
-      kana: reading.text,
-      rank: nfRank(reading.pri),
-      tags: reading.pri.length,
-    });
-  }
-  candidates.sort((a, b) => {
-    if (a.rank !== null && b.rank !== null) return a.rank - b.rank || a.seq - b.seq;
-    if (a.rank !== null) return -1;
-    if (b.rank !== null) return 1;
-    return b.tags - a.tags || a.seq - b.seq;
-  });
-  return candidates.slice(0, cap).map(({ seq, kana }) => ({ seq, kana }));
 }
