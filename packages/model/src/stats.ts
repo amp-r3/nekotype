@@ -1,6 +1,7 @@
 import type { AnswerEvent, LearnKanaKey, Track } from '@nekotype/shared/types';
 import { RECENT_RECALLS } from './constants';
 
+/** `ok`: the verdict was not `wrong` (P9 plan, D7): a forgiven slip counts as right. */
 export type RecallStat = { readonly ms: number; readonly ok: boolean };
 export type KanaLog = {
   /** The last 10 answers of task `recall`, oldest first. */
@@ -112,7 +113,7 @@ function ownedDay(s: StatsData, day: number): MutableDay {
 
 /**
  * An answer of the fold, on the local `day` of its device. `key` is the kana asked and `track` its
- * track (from `ITEMS`); both are null for a word.
+ * track (from `ITEMS`); both are null for a word item and a rule. `ok`: its verdict is not `wrong`.
  */
 export function noteAnswer(
   s: StatsData,
@@ -120,6 +121,7 @@ export function noteAnswer(
   key: LearnKanaKey | null,
   track: Track | null,
   day: number,
+  ok: boolean,
 ): void {
   const entry = ownedDay(s, day);
   entry.answers += 1;
@@ -127,7 +129,7 @@ export function noteAnswer(
   if (a.task === 'recall') {
     if (track !== null) entry.recall[track].push(a.ms);
     const log = kanaLog(s, key);
-    log.recall.push({ ms: a.ms, ok: a.ok });
+    log.recall.push({ ms: a.ms, ok });
     // Cut to the last RECENT_RECALLS.
     if (log.recall.length > RECENT_RECALLS) log.recall.shift();
   } else if (a.task === 'recognition') {

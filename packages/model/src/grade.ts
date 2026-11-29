@@ -32,6 +32,49 @@ export interface EffectSink {
 }
 
 /**
+ * A slip (ADR 117; P9 plan, D6): one rejected key that names no kana, no reveal, and the answer
+ * still within its line. Read only on a `recall`, a kana of a `word` and a `fluency` kana.
+ */
+export function isSlip(answer: AnswerEvent, line: number): boolean {
+  return (
+    !answer.ok && answer.misses === 1 && answer.wrong === null && !answer.hint && answer.ms <= line
+  );
+}
+
+/**
+ * Whether the main grade of an answer on a kana that is not `ok` is "again": the one rule the fold
+ * and `verdictOf` share. A slip spares a recall and a word's kana; a fluency kana is spared by a
+ * slip; `script` grades nothing.
+ */
+export function isAgain(answer: AnswerEvent, line: number): boolean {
+  switch (answer.task) {
+    case 'recall':
+    case 'word':
+      return !isSlip(answer, line);
+    case 'fluency':
+      return answer.wrong !== null || !isSlip(answer, line);
+    case 'script':
+      return false;
+    case 'recognition':
+    case 'contrast':
+    case 'transfer':
+    case 'build':
+    case 'listening':
+    case 'dictation':
+    case 'pair':
+    case 'mismatch':
+      return true;
+  }
+}
+
+/** Credit: a hard review of each learned part of `item`. */
+function credit(item: KanaItem | undefined, sink: EffectSink): void {
+  const parts = item?.parts;
+  if (parts !== undefined)
+    for (const key of parts) if (sink.learned(key)) sink.grade(key, 2, false);
+}
+
+/**
  * The effects of `effectsOf`, in its order, given to `sink` one at a time: the fold applies them
  * without a list per answer. Each `sink.learned` call comes after the effects before it are applied; no
  * effect changes the answer it reads (a credit, a pair or a word's kana is never the kana asked, and
@@ -46,35 +89,58 @@ export function eachEffect(
 ): void {
   const { k, ok, task } = answer;
   if (isWordKey(k)) {
+    // ADR 100's sketch, kept for the word items of P13.
     if (task !== 'word' || !ok) return;
     for (const key of kanaOfReading(k.slice('word:'.length))) {
       if (sink.learned(key)) sink.grade(key, 2, false);
     }
     return;
   }
-  // A rule has no memory.
+  // A rule has no memory (P9 plan, D8).
   if (isRuleKey(k)) return;
 
   if (!ok) {
     switch (task) {
       case 'recall':
+      case 'word':
+        // A slip is a correct recall with a hint: hard, with the credit (D6).
+        if (isSlip(answer, line)) {
+          sink.grade(k, 2, true);
+          credit(item, sink);
+          return;
+        }
+        sink.grade(k, 1, true);
+        if (answer.wrong !== null) sink.confusion(k, answer.wrong, 1);
+        return;
       case 'recognition':
       case 'listening':
         sink.grade(k, 1, true);
         if (answer.wrong !== null) sink.confusion(k, answer.wrong, 1);
         return;
-      case 'contrast':
+      case 'contrast': {
+        sink.grade(k, 1, true);
+        // The option chosen: with four options it is not always `alt`.
+        const given = answer.wrong ?? answer.alt;
+        if (given !== null) sink.confusion(k, given, 1);
+        return;
+      }
       case 'pair':
+      case 'mismatch':
         sink.grade(k, 1, true);
         if (answer.alt !== null) sink.confusion(k, answer.alt, 1);
         return;
-      case 'word':
-      case 'mismatch':
+      case 'fluency':
+        if (answer.wrong !== null) {
+          sink.grade(k, 1, true);
+          sink.confusion(k, answer.wrong, 1);
+        } else if (!isSlip(answer, line)) {
+          sink.grade(k, 1, true);
+        }
+        return;
       case 'script':
         return;
       case 'transfer':
       case 'build':
-      case 'fluency':
       case 'dictation':
         sink.grade(k, 1, true);
         return;
@@ -84,20 +150,18 @@ export function eachEffect(
   const byTime: Grade = answer.ms <= line && !answer.hint ? 3 : 2;
   switch (task) {
     case 'recall':
-    case 'build': {
+    case 'build':
+    case 'word':
       sink.grade(k, byTime, true);
-      // Credit: the learned parts.
-      const parts = item?.parts;
-      if (parts !== undefined)
-        for (const key of parts) if (sink.learned(key)) sink.grade(key, 2, false);
+      credit(item, sink);
       return;
-    }
     case 'recognition':
     case 'listening':
       sink.grade(k, 2, true);
       if (answer.wrong !== null) sink.confusion(k, answer.wrong, 1);
       return;
     case 'contrast':
+    case 'mismatch':
       sink.grade(k, 2, true);
       if (answer.alt !== null) sink.confusion(k, answer.alt, -1);
       return;
@@ -116,21 +180,20 @@ export function eachEffect(
     case 'dictation':
       sink.grade(k, byTime, true);
       return;
-    case 'word':
-    case 'mismatch':
     case 'script':
       return;
   }
 }
 
 /**
- * The memory updates and confusion changes of one answer: the table of ADR 100, point 4. A
- * grade is computed when the log is folded and is never stored. `learned`: whether a kana is
- * learned at this point of the fold.
+ * The memory updates and confusion changes of one answer: the table of ADR 100, point 4, as ADRs
+ * 115, 117 and 118 amend it (P9 plan, D6). A grade is computed when the log is folded and is never
+ * stored. `learned`: whether a kana is learned at this point of the fold.
  *
  * "By time" is good (3) when `ms <= line` and no hint, else hard (2). `line` is the answer's
- * pace in ms (ADR 115), which the fold works out; Infinity for a task not graded by time. A wrong answer is
- * "again" (1) on the kana asked. Credit and pair reviews are `main: false`.
+ * pace in ms (ADR 115), which the fold works out; Infinity for a task not graded by time. A wrong
+ * answer is "again" (1) on the kana asked unless `isAgain` spares it (a slip; `script`). Credit and
+ * pair reviews are `main: false`.
  */
 export function effectsOf(
   answer: AnswerEvent,

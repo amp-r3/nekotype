@@ -223,6 +223,96 @@ describe('actions', () => {
     expect((await readLog(env.db)).at(-1)).toMatchObject({ misses: 3, hint: true, w: null });
   });
 
+  it('return the verdict of an answer, before it is applied (P9 plan, D7)', async () => {
+    const env = await ready();
+    const slip = {
+      task: 'recall',
+      key: A,
+      ok: false,
+      keystrokes: [{ t: 800, accepted: true }],
+      hint: false,
+      wrong: null,
+      alt: null,
+    } as const;
+    env.store.introduce(A);
+    expect(env.store.recordAnswer({ ...slip, ok: true, misses: 0 })).toBe('right');
+    expect(env.store.recordAnswer({ ...slip, misses: 1 })).toBe('slip');
+    expect(env.store.recordAnswer({ ...slip, misses: 2 })).toBe('wrong');
+    expect(env.store.recordAnswer({ ...slip, misses: 1, wrong: I })).toBe('wrong');
+    // A slip counts as right in the kana's accuracy.
+    expect(
+      env.store
+        .stats()
+        ?.kana.get(A)
+        ?.recall.map((r) => r.ok),
+    ).toEqual([true, true, false, false]);
+  });
+
+  it('record a word as one task at one at, with each kana timed from its own keys', async () => {
+    const env = await ready();
+    for (const key of [A, I, 'rule:sokuon'] as const) {
+      env.store.introduce(key);
+      env.clock.advance(5000.4);
+    }
+    const verdicts = env.store.recordTokens({
+      task: 'word',
+      w: 'あっい',
+      answers: [
+        {
+          key: A,
+          ok: true,
+          hint: false,
+          wrong: null,
+          misses: 0,
+          keystrokes: [{ t: 900, accepted: true }],
+        },
+        { key: 'rule:sokuon', ok: false, hint: false, wrong: null, misses: 1, keystrokes: [] },
+        {
+          key: I,
+          ok: false,
+          hint: false,
+          wrong: null,
+          misses: 1,
+          keystrokes: [
+            { t: 300, accepted: false },
+            { t: 500, accepted: true },
+            { t: 700, accepted: true },
+          ],
+        },
+      ],
+    });
+    expect(verdicts).toEqual(['right', 'slip']);
+    const tasks = env.store.modelState()?.learner.tasks;
+    expect(tasks).toBe(4);
+    expect(env.store.modelState()?.rules.get('rule:sokuon')).toEqual({ errors: 1 });
+    expect(env.store.modelState()?.learner.words).toEqual(['あっい']);
+    await settle(env);
+    const answers = (await readLog(env.db)).flatMap((e) => (e.t === 'answer' ? [e] : []));
+    expect(new Set(answers.map((e) => e.at)).size).toBe(1);
+    // K is 200 ms until 20 intervals are known: い is max(500, 700 − 200).
+    expect(answers.map((e) => [e.k, e.ms, e.misses, e.w])).toEqual([
+      [A, 900, 0, 'あっい'],
+      ['rule:sokuon', 0, 1, 'あっい'],
+      [I, 500, 1, 'あっい'],
+    ]);
+  });
+
+  it('record a run and return null until ready', async () => {
+    const env = setup();
+    const run = {
+      task: 'fluency',
+      w: null,
+      answers: [{ key: A, ok: true, hint: false, wrong: null, misses: 0, keystrokes: [] }],
+    } as const;
+    expect(env.store.recordTokens(run)).toBeNull();
+    expect(env.store.stats()).toBeNull();
+    await env.store.init();
+    env.store.introduce(A);
+    expect(env.store.recordTokens(run)).toEqual(['right']);
+    await settle(env);
+    expect((await readLog(env.db)).at(-1)).toMatchObject({ task: 'fluency', w: null });
+  });
+
   it('never write a keystroke', async () => {
     const env = await ready();
     env.store.introduce(A);

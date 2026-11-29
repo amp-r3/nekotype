@@ -313,6 +313,8 @@ export type Verdict = 'right' | 'slip' | 'wrong';
 export function verdictOf(state: ModelState, answer: AnswerEvent): Verdict;
 ```
 
+_(PR 6: a wrong `script` grades nothing, so its main grade is not "again" and its verdict is `slip`, the one value left for "not `ok`, spared". The fold and the verdict share `verdictAt(answer, line)`, which `verdictOf` calls with the line read from `state`.)_
+
 The fold uses it for:
 
 - **the learning streak:** a `recall` or a kana of a `word` adds 1 when `right` or `slip`, and sets 0 when `wrong`; the other tasks keep the rule of today (a correct recognition keeps the streak);
@@ -355,6 +357,8 @@ export type ModelState = {
   - **runs:** at the 15th task of a session, once 12 kana of the track are learned, a run of their 12 `fluency` events at one `at`;
   - **rounds:** after the 30th task, a `recall` of each kana answered wrong in the session, at most 5;
   - **slips:** 1 recall in 30 is a slip (`misses` 1, `ok` false, in time).
+
+  _(PR 6: a learned kana of a word or a run is read right with its retrievability, not with the share of a review. Words and runs meet a learned kana long before it is due, and the share of a review at every meeting sent most learned kana back to learning: at 40,000 answers the log had introduced 28 hiragana and no katakana. With the retrievability, which is the share of a review when one falls due, it holds the 104 hiragana and 94 katakana, both rules and a katakana row still to come.)_
 
   Without `words`, the log is byte for byte as today. `model-cost.spec.ts` and `home-cost.spec.ts` use `words: true` from PR 6; the 40,000 answers count each event of a word, a rule and a run. PR 5's description gives the real histogram of word lengths; when its tail is longer than this one's, PR 14 widens `L` to it and says so (a fixture of the measurements, not a rule of the model).
 

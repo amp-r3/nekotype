@@ -39,6 +39,7 @@ describe('@nekotype/model', () => {
       WEAK_MIN_RECALLS: 5,
       WEAK_ACCURACY: 0.8,
       WEAK_CONFUSIONS: 2,
+      WORDS_RECENT: 30,
     });
   });
 });

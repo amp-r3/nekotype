@@ -19,7 +19,8 @@ function seeded(seed: number): { next(): number } {
   };
 }
 
-const events = syntheticLog({ answers: ANSWERS, seed: 1 });
+// WORDS=0: the log of P7, without the words, rules and runs of P9 (P9 plan, D10).
+const events = syntheticLog({ answers: ANSWERS, seed: 1, words: process.env['WORDS'] !== '0' });
 const fold: number[] = [];
 const forecast: number[] = [];
 let last = foldLog(events, { stats: true });

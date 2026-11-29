@@ -163,6 +163,21 @@ export function createProductionPolicy(
       });
     };
     const slipsHard = options.slips === 'hard';
+    /**
+     * The rejected keys and the reveal the app logs (P9 plan, D4). Without `slips`, as the app
+     * logs a recall: a slip is one rejected key, a wrong kana typed one more, a kana not known
+     * a reveal; a choice has none. With `slips` (part 3), a slip is a hint, as the research had it.
+     */
+    const seenKeys = (
+      answer: Answer,
+      wrong: LearnKanaKey | null,
+    ): { readonly hint: boolean; readonly misses: number } => {
+      if (options.slips !== undefined) return { hint: answer.slip === true, misses: 0 };
+      if (answer.task.kind !== 'recall') return { hint: false, misses: 0 };
+      if (answer.slip === true) return { hint: false, misses: 1 };
+      if (answer.ok) return { hint: false, misses: 0 };
+      return wrong === null ? { hint: true, misses: 0 } : { hint: false, misses: 1 };
+    };
     /** What the app sees of a right answer with a slip: an error, unless slips are forgiven. */
     const seenOk = (ok: boolean, slip: boolean | undefined): boolean =>
       ok && (slip !== true || slipsHard);
@@ -349,6 +364,7 @@ export function createProductionPolicy(
               recordWord(answer);
               return;
             }
+            const wrong = answer.wrong === undefined ? null : keyOfId(answer.wrong);
             emit({
               ...base,
               t: 'answer',
@@ -356,11 +372,10 @@ export function createProductionPolicy(
               k: key,
               ok: seenOk(answer.ok, answer.slip),
               ms: Math.min(MS_CAP, Math.max(0, Math.round(answer.ms))),
-              hint: answer.slip === true,
-              wrong: answer.wrong === undefined ? null : keyOfId(answer.wrong),
+              wrong,
               alt: null,
-              misses: 0,
               w: null,
+              ...seenKeys(answer, wrong),
             });
           },
         };

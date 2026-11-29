@@ -1,4 +1,4 @@
-import type { LearnKanaKey, LogEvent, TaskKind } from '@nekotype/shared/types';
+import type { LearnKanaKey, LogEvent, RuleKey, TaskKind } from '@nekotype/shared/types';
 import { intIn, seededRng } from '@nekotype/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { compareEvents } from './order';
@@ -20,7 +20,16 @@ const KEYS: readonly LearnKanaKey[] = [
   'katakana:ア',
   'katakana:カ',
 ];
-const TASKS: readonly TaskKind[] = ['recall', 'recall', 'recall', 'recognition', 'contrast'];
+const TASKS: readonly TaskKind[] = [
+  'recall',
+  'recall',
+  'recall',
+  'recognition',
+  'contrast',
+  'mismatch',
+  'script',
+];
+const RULES: readonly RuleKey[] = ['rule:sokuon', 'rule:choon'];
 const HOUR = 3_600_000;
 
 type Rng = ReturnType<typeof seededRng>;
@@ -31,30 +40,77 @@ function pick<T>(rng: Rng, list: readonly T[]): T {
   return item;
 }
 
+/**
+ * The events of one task at `id.at`, numbered from `id.n`: an introduction (of a kana or a rule),
+ * a session start or end, an answer (a slip at times), or, as P9 logs them, a word of 2–4 kana with
+ * a rule token at times, or a run of 3–5 kana, every event of it at the same `at` (P9 plan, D9).
+ */
+function taskEvents(rng: Rng, dev: string, at: number, n0: number): LogEvent[] {
+  let n = n0 - 1;
+  const id = () => ({ at, dev, n: (n += 1) });
+  const typed = (k: LearnKanaKey, task: TaskKind, w: string | null) => {
+    const ok = rng.next() < 0.75;
+    const slip = !ok && rng.next() < 0.5;
+    return answer(k, {
+      ...id(),
+      task,
+      ok,
+      ms: intIn(rng, 300, 4000),
+      wrong: ok || slip ? null : pick(rng, KEYS),
+      misses: ok ? 0 : slip ? 1 : intIn(rng, 2, 9),
+      w,
+    });
+  };
+  const roll = rng.next();
+  if (roll < 0.05) return [start(pick(rng, [-300, 0, 60, 540]), id())];
+  if (roll < 0.1) return [end(id())];
+  if (roll < 0.22) return [intro(pick(rng, KEYS), id())];
+  if (roll < 0.25) return [intro(pick(rng, RULES), id())];
+  if (roll < 0.35) {
+    const keys = Array.from({ length: intIn(rng, 2, 4) }, () => pick(rng, KEYS));
+    const w = keys.join('').replaceAll(/hiragana:|katakana:/gu, '');
+    const events = keys.map((k) => typed(k, 'word', w));
+    if (rng.next() < 0.4) {
+      const ok = rng.next() < 0.7;
+      const rule = answer(pick(rng, RULES), {
+        ...id(),
+        task: 'word',
+        ok,
+        ms: 0,
+        misses: ok ? 0 : 1,
+        w,
+      });
+      events.splice(intIn(rng, 0, events.length), 0, rule);
+      // Reading order is the order of `n`.
+      return events.map((e, i) => ({ ...e, n: n0 + i }));
+    }
+    return events;
+  }
+  if (roll < 0.4) {
+    return Array.from({ length: intIn(rng, 3, 5) }, () => typed(pick(rng, KEYS), 'fluency', null));
+  }
+  const task = pick(rng, TASKS);
+  if (task === 'recall') return [typed(pick(rng, KEYS), 'recall', null)];
+  const ok = rng.next() < 0.75;
+  return [
+    answer(pick(rng, KEYS), {
+      ...id(),
+      task,
+      ok,
+      ms: intIn(rng, 300, 4000),
+      wrong: ok ? null : pick(rng, KEYS),
+      alt: pick(rng, [null, pick(rng, KEYS)]),
+    }),
+  ];
+}
+
 /** One device's events: its own `n` and a clock that never goes back, with ties and big gaps. */
 function deviceLog(rng: Rng, dev: string, length: number, startAt: number): LogEvent[] {
   const log: LogEvent[] = [];
   let at = startAt;
-  for (let n = 1; n <= length; n++) {
+  while (log.length < length) {
     at += rng.next() < 0.1 ? intIn(rng, HOUR, 30 * HOUR) : intIn(rng, 0, 20_000);
-    const id = { at, dev, n };
-    const roll = rng.next();
-    if (roll < 0.05) log.push(start(pick(rng, [-300, 0, 60, 540]), id));
-    else if (roll < 0.1) log.push(end(id));
-    else if (roll < 0.25) log.push(intro(pick(rng, KEYS), id));
-    else {
-      const ok = rng.next() < 0.75;
-      log.push(
-        answer(pick(rng, KEYS), {
-          ...id,
-          task: pick(rng, TASKS),
-          ok,
-          ms: intIn(rng, 300, 4000),
-          wrong: ok ? null : pick(rng, KEYS),
-          alt: pick(rng, [null, pick(rng, KEYS)]),
-        }),
-      );
-    }
+    log.push(...taskEvents(rng, dev, at, log.length + 1));
   }
   return log;
 }
@@ -129,13 +185,12 @@ describe('the fold is a function of the set of events (ADR 100, point 1)', () =>
       for (let step = 0; step < 40; step++) {
         const dev = pick(rng, devs);
         clock += intIn(rng, 0, 5000);
-        const n = (counters.get(dev) ?? 0) + 1;
-        counters.set(dev, n);
-        const [event] = deviceLog(rng, dev, 1, clock - 1).map((e) => ({ ...e, n, at: clock }));
+        const task = taskEvents(rng, dev, clock, (counters.get(dev) ?? 0) + 1);
+        counters.set(dev, (counters.get(dev) ?? 0) + task.length);
         const own = logs.get(dev);
         const fold = folds.get(dev);
-        if (event === undefined || own === undefined || fold === undefined) continue;
-        folds.set(dev, receive(fold, own, [event]));
+        if (own === undefined || fold === undefined) continue;
+        folds.set(dev, receive(fold, own, task));
         if (rng.next() < 0.5) {
           const other = pick(rng, devs);
           if (other !== dev && rng.next() >= 0.3) exchange(dev, other);

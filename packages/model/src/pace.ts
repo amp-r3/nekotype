@@ -1,5 +1,6 @@
 import type { AnswerEvent, TaskKind } from '@nekotype/shared/types';
 import { PACE_MIN, PACE_QUANTILE, PACE_STEP } from './constants';
+import { isRuleKey, isWordKey } from './items';
 
 /**
  * The learner's pace (ADR 115): per task type graded by time and per device, a streaming
@@ -13,11 +14,20 @@ export type Pace = { readonly level: number; readonly count: number };
 /** A pace the fold updates in place. */
 export type LivePace = { level: number; count: number };
 
-/** The tasks whose correct answers are graded by time (ADR 100, point 4). */
-export type TimedTask = 'recall' | 'build' | 'fluency' | 'dictation';
+/**
+ * The tasks whose correct answers are graded by time (ADR 100, point 4): a kana of a word has a pace
+ * of its own (ADR 117, point 1; P9 plan, D10).
+ */
+export type TimedTask = 'recall' | 'build' | 'fluency' | 'dictation' | 'word';
 
 export function isTimed(task: TaskKind): task is TimedTask {
-  return task === 'recall' || task === 'build' || task === 'fluency' || task === 'dictation';
+  return (
+    task === 'recall' ||
+    task === 'build' ||
+    task === 'fluency' ||
+    task === 'dictation' ||
+    task === 'word'
+  );
 }
 
 /** The key of the pace of every device for `task`. */
@@ -49,7 +59,12 @@ export function notePace(pace: LivePace, x: number): void {
   pace.count += 1;
 }
 
-/** Whether a correct answer counts toward the pace: timed and without a hint. */
+/** Whether an answer is timed: a timed task on a kana; a word item or a rule never is. */
+export function isTimedAnswer(a: AnswerEvent): boolean {
+  return isTimed(a.task) && !isWordKey(a.k) && !isRuleKey(a.k);
+}
+
+/** Whether a correct answer counts toward the pace: timed, on a kana and without a hint. */
 export function countsForPace(a: AnswerEvent): boolean {
-  return a.ok && !a.hint && isTimed(a.task);
+  return a.ok && !a.hint && isTimedAnswer(a);
 }

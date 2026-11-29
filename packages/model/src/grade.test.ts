@@ -87,6 +87,15 @@ describe('grades by task type (ADR 100, point 4)', () => {
     it('has no confusion without the other option', () => {
       expect(effectsOf(answer(KA, { task: 'contrast' }), LINE, all)).toEqual([grade(KA, 2)]);
     });
+    it('raises the confusion with the option chosen when it is not the other option (P9)', () => {
+      expect(
+        effectsOf(answer(KA, { task: 'contrast', ok: false, alt: GA, wrong: SA }), LINE, all),
+      ).toEqual([grade(KA, 1), confusion(KA, SA, 1)]);
+      expect(effectsOf(answer(KA, { task: 'contrast', ok: false, alt: GA }), LINE, all)).toEqual([
+        grade(KA, 1),
+        confusion(KA, GA, 1),
+      ]);
+    });
   });
 
   describe('transfer', () => {
@@ -138,6 +147,17 @@ describe('grades by task type (ADR 100, point 4)', () => {
         grade(KA, 1),
       ]);
     });
+    it('is again with a confusion when the typed romaji named a kana, a slip or not', () => {
+      const wrong = answer(KA, { task: 'fluency', ok: false, misses: 1, wrong: SA, ms: 100 });
+      expect(effectsOf(wrong, LINE, all)).toEqual([grade(KA, 1), confusion(KA, SA, 1)]);
+    });
+    it('has no effect on a slip', () => {
+      const slip = answer(KA, { task: 'fluency', ok: false, misses: 1, ms: LINE });
+      expect(effectsOf(slip, LINE, all)).toEqual([]);
+      expect(effectsOf({ ...slip, ms: LINE + 1 }, LINE, all)).toEqual([grade(KA, 1)]);
+      expect(effectsOf({ ...slip, misses: 2 }, LINE, all)).toEqual([grade(KA, 1)]);
+      expect(effectsOf({ ...slip, hint: true }, LINE, all)).toEqual([grade(KA, 1)]);
+    });
   });
 
   describe('dictation', () => {
@@ -184,13 +204,79 @@ describe('grades by task type (ADR 100, point 4)', () => {
     });
   });
 
-  describe('a task of format 4 without a grade yet, and a rule', () => {
+  describe('a slip of a recall (P9 plan, D6)', () => {
+    const slip = answer(KYA, { ok: false, misses: 1, ms: LINE });
+    it('is a correct recall with a hint: hard, with the credit', () => {
+      expect(effectsOf(slip, LINE, all)).toEqual([
+        grade(KYA, 2),
+        grade(KI, 2, false),
+        grade(YA, 2, false),
+      ]);
+    });
+    it('is again one ms after its line', () => {
+      expect(effectsOf({ ...slip, ms: LINE + 1 }, LINE, all)).toEqual([grade(KYA, 1)]);
+    });
+    it('is again with two rejected keys, a wrong kana, a reveal, or none at all', () => {
+      expect(effectsOf({ ...slip, misses: 2 }, LINE, all)).toEqual([grade(KYA, 1)]);
+      expect(effectsOf({ ...slip, wrong: SA }, LINE, all)).toEqual([
+        grade(KYA, 1),
+        confusion(KYA, SA, 1),
+      ]);
+      expect(effectsOf({ ...slip, hint: true }, LINE, all)).toEqual([grade(KYA, 1)]);
+      // An answer of format 3 has no misses: never a slip.
+      expect(effectsOf({ ...slip, misses: 0 }, LINE, all)).toEqual([grade(KYA, 1)]);
+    });
+    it('is always within the line before a pace grades', () => {
+      expect(effectsOf({ ...slip, ms: 9000 }, Number.POSITIVE_INFINITY, none)).toEqual([
+        grade(KYA, 2),
+      ]);
+    });
+  });
+
+  describe('a kana of a word (P9 plan, D6)', () => {
+    const word = { task: 'word', w: 'きゃく' } as const;
+    it('is a recall: by time, with the credit', () => {
+      expect(effectsOf(answer(KYA, { ...word, ms: LINE }), LINE, only(KI))).toEqual([
+        grade(KYA, 3),
+        grade(KI, 2, false),
+      ]);
+      expect(effectsOf(answer(KYA, { ...word, ms: LINE + 1 }), LINE, none)).toEqual([
+        grade(KYA, 2),
+      ]);
+      expect(effectsOf(answer(KYA, { ...word, hint: true }), LINE, none)).toEqual([grade(KYA, 2)]);
+    });
+    it('is again when wrong, and hard on a slip', () => {
+      expect(effectsOf(answer(KA, { ...word, ok: false, wrong: SA }), LINE, all)).toEqual([
+        grade(KA, 1),
+        confusion(KA, SA, 1),
+      ]);
+      expect(effectsOf(answer(KA, { ...word, ok: false, misses: 1 }), LINE, all)).toEqual([
+        grade(KA, 2),
+      ]);
+    });
+  });
+
+  describe('find the error (P9 plan, D6)', () => {
+    it('is hard and lowers the confusion with the kana whose romaji it wore', () => {
+      expect(effectsOf(answer(KA, { task: 'mismatch', alt: GA }), LINE, all)).toEqual([
+        grade(KA, 2),
+        confusion(KA, GA, -1),
+      ]);
+    });
+    it('is again and raises it when missed', () => {
+      expect(
+        effectsOf(answer(KA, { task: 'mismatch', ok: false, alt: GA, wrong: SA }), LINE, all),
+      ).toEqual([grade(KA, 1), confusion(KA, GA, 1)]);
+    });
+  });
+
+  describe('hiragana or katakana, and a rule', () => {
     it('has no effect, wrong or right', () => {
       for (const ok of [true, false]) {
-        for (const task of ['mismatch', 'script'] as const) {
-          expect(effectsOf(answer(KA, { task, ok, wrong: SA, alt: GA }), LINE, all)).toEqual([]);
-        }
-        expect(effectsOf(answer('rule:sokuon', { task: 'word', ok }), LINE, all)).toEqual([]);
+        expect(effectsOf(answer(KA, { task: 'script', ok, wrong: SA }), LINE, all)).toEqual([]);
+        expect(
+          effectsOf(answer('rule:sokuon', { task: 'word', ok, misses: 1 }), LINE, all),
+        ).toEqual([]);
       }
     });
   });
@@ -206,10 +292,14 @@ describe('grades by task type (ADR 100, point 4)', () => {
       'listening',
       'dictation',
       'pair',
+      'word',
+      'mismatch',
+      'script',
     ];
     for (const task of tasks) {
       for (const ok of [true, false]) {
-        for (const effect of effectsOf(answer(KYA, { task, ok, ms: 1, alt: GA }), LINE, all)) {
+        const over: Parameters<typeof answer>[1] = { task, ok, ms: 1, alt: GA, misses: ok ? 0 : 1 };
+        for (const effect of effectsOf(answer(KYA, over), LINE, all)) {
           if (effect.kind === 'grade') expect(effect.grade).not.toBe(4);
         }
       }
