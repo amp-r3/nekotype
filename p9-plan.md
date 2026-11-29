@@ -1022,6 +1022,8 @@ Check after approval: `decisions.md` has the new decisions after 158; every kind
 
 The maintainer reads `packages/content/audit-words.md` of PR 5 and names each word to leave out, with its reason. The executor adds them to `word-exclusions.json`, builds again and updates the sample, until the maintainer approves. PR 5 is on no critical path: the pull requests that wait for it (16 and 17) come three waves later.
 
+Done on 2026-11-29: the maintainer read the sample and approved the list with 11 words added to it, 15 rows in all (#258).
+
 ### M3. KanjiVG mirrored — before PR 4
 
 Done on 2026-11-28: the release `content-sources-2026-11-28` holds `kanjivg-20260714-main.zip` (r20260714), created by the executor at the maintainer's word.

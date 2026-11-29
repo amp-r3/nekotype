@@ -816,14 +816,6 @@
     "text": "いやいや"
   },
   {
-    "id": "w:hiragana:いやらしい",
-    "meaning": {
-      "en": "unpleasant; lewd"
-    },
-    "script": "hiragana",
-    "text": "いやらしい"
-  },
-  {
     "id": "w:hiragana:いよいよ",
     "meaning": {
       "en": "more and more; at last; (at the) last moment"
@@ -1120,14 +1112,6 @@
     "text": "うん"
   },
   {
-    "id": "w:hiragana:うんこ",
-    "meaning": {
-      "en": "poop; crap"
-    },
-    "script": "hiragana",
-    "text": "うんこ"
-  },
-  {
     "id": "w:hiragana:うんざり",
     "meaning": {
       "en": "tedious"
@@ -1350,14 +1334,6 @@
     },
     "script": "hiragana",
     "text": "おっと"
-  },
-  {
-    "id": "w:hiragana:おっぱい",
-    "meaning": {
-      "en": "boobs; breast milk"
-    },
-    "script": "hiragana",
-    "text": "おっぱい"
   },
   {
     "id": "w:hiragana:おでこ",
@@ -2670,14 +2646,6 @@
     },
     "script": "hiragana",
     "text": "ことがある"
-  },
-  {
-    "id": "w:hiragana:ことができる",
-    "meaning": {
-      "en": "to be able (to)"
-    },
-    "script": "hiragana",
-    "text": "ことができる"
   },
   {
     "id": "w:hiragana:ことがない",
@@ -4600,14 +4568,6 @@
     "text": "だるい"
   },
   {
-    "id": "w:hiragana:だるま",
-    "meaning": {
-      "en": "daruma; Bodhidharma; prostitute"
-    },
-    "script": "hiragana",
-    "text": "だるま"
-  },
-  {
     "id": "w:hiragana:だんだん",
     "meaning": {
       "en": "gradually; steps"
@@ -4630,14 +4590,6 @@
     },
     "script": "hiragana",
     "text": "ちぎれる"
-  },
-  {
-    "id": "w:hiragana:ちくしょう",
-    "meaning": {
-      "en": "damn it; beast; person reborn into the animal realm"
-    },
-    "script": "hiragana",
-    "text": "ちくしょう"
   },
   {
     "id": "w:hiragana:ちくり",
@@ -4760,14 +4712,6 @@
     "text": "ちりとり"
   },
   {
-    "id": "w:hiragana:ちんちん",
-    "meaning": {
-      "en": "penis; with a tinkle; with a whistle (of a kettle)"
-    },
-    "script": "hiragana",
-    "text": "ちんちん"
-  },
-  {
     "id": "w:hiragana:ちんぷんかんぷん",
     "meaning": {
       "en": "unintelligible language"
@@ -4782,14 +4726,6 @@
     },
     "script": "hiragana",
     "text": "ってことは"
-  },
-  {
-    "id": "w:hiragana:っぽい",
-    "meaning": {
-      "en": "-ish"
-    },
-    "script": "hiragana",
-    "text": "っぽい"
   },
   {
     "id": "w:hiragana:つい",
@@ -5198,14 +5134,6 @@
     },
     "script": "hiragana",
     "text": "ところどころ"
-  },
-  {
-    "id": "w:hiragana:とする",
-    "meaning": {
-      "en": "to try to ...; to decide to ...; to take as"
-    },
-    "script": "hiragana",
-    "text": "とする"
   },
   {
     "id": "w:hiragana:とっくに",
