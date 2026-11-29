@@ -366,6 +366,9 @@ function emptyData(stats: boolean): Data {
   };
 }
 
+/** The paces of one timed task on the device being folded, as the fold looked them up. */
+type PaceSlot = { own: LivePace | undefined; all: LivePace | undefined };
+
 /** A key and its item; one per key. */
 export type ItemSlot = {
   readonly key: LearnKanaKey;
@@ -429,11 +432,11 @@ class LiveFold implements Fold, EffectSink {
   private answerDay = 0;
   private correctRecall = false;
   private answerSlot: KeptSlot | undefined = undefined;
-  // The paces of the last timed task and device answered: a log is long runs of one device.
-  private paceTask: TimedTask | null = null;
+  // The paces of the last device answered, by task: a log is long runs of one device, and a P9
+  // session moves between recall, the kana of a word and a run's kana at every task.
   private paceDev: string | null = null;
-  private paceOwn: LivePace | undefined = undefined;
-  private paceAll: LivePace | undefined = undefined;
+  private readonly paceByTask = new Map<TimedTask, PaceSlot>();
+  private paceSlot: PaceSlot = { own: undefined, all: undefined };
 
   constructor(data: Data, options: FoldOptions) {
     this.data = data;
@@ -680,7 +683,7 @@ class LiveFold implements Fold, EffectSink {
     const timed = isTimed(task) && isTimedAnswer(a);
     if (timed) {
       this.lookUpPaces(task, a.dev);
-      line = this.options.line?.(a) ?? lineOf(this.paceOwn, this.paceAll);
+      line = this.options.line?.(a) ?? lineOf(this.paceSlot.own, this.paceSlot.all);
     }
     // D7: what the answer did to its kana drives the streak, the outcomes and the statistics.
     const right = verdictAt(a, line) !== 'wrong';
@@ -710,18 +713,24 @@ class LiveFold implements Fold, EffectSink {
     eachEffect(a, line, this, kana);
     if (timed && countsForPace(a)) {
       const x = logMs(a.ms);
-      notePace((this.paceOwn ??= this.newPace(oneDevice(task, a.dev))), x);
-      notePace((this.paceAll ??= this.newPace(allDevices(task))), x);
+      const slot = this.paceSlot;
+      notePace((slot.own ??= this.newPace(oneDevice(task, a.dev))), x);
+      notePace((slot.all ??= this.newPace(allDevices(task))), x);
     }
   }
 
   private lookUpPaces(task: TimedTask, dev: string): void {
-    if (task === this.paceTask && dev === this.paceDev) return;
-    const { pace } = this.data.learner;
-    this.paceOwn = pace.get(oneDevice(task, dev));
-    this.paceAll = pace.get(allDevices(task));
-    this.paceTask = task;
-    this.paceDev = dev;
+    if (dev !== this.paceDev) {
+      this.paceByTask.clear();
+      this.paceDev = dev;
+    }
+    let slot = this.paceByTask.get(task);
+    if (slot === undefined) {
+      const { pace } = this.data.learner;
+      slot = { own: pace.get(oneDevice(task, dev)), all: pace.get(allDevices(task)) };
+      this.paceByTask.set(task, slot);
+    }
+    this.paceSlot = slot;
   }
 
   private newPace(key: string): LivePace {

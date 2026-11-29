@@ -89,7 +89,8 @@ export function syntheticLog(options: {
   /** An answer, unless the log has all its answers: a word or a run may stop part way. */
   const answerAt = (at: number, fields: Omit<AnswerEvent, 't' | 'at' | 'dev' | 'n'>): void => {
     if (answers >= options.answers) return;
-    emit({ ...fields, t: 'answer', at, dev, n: (n += 1) });
+    // The order of the fields of every other event: one shape, as a decoded page gives.
+    emit({ t: 'answer', at, dev, n: (n += 1), ...fields });
     answers += 1;
   };
   /**
