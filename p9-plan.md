@@ -23,7 +23,7 @@ The executor of a pull request fills its row ([section 8](#8-instructions-for-ex
 | 2   | `p9-02-log-format-4`   | done   | #254         |
 | 3   | `p9-03-session-lazy`   | done   | #256         |
 | 4   | `p9-04-kanjivg`        | done   | #257         |
-| 5   | `p9-05-words-content`  | —      | —            |
+| 5   | `p9-05-words-content`  | done   | #258         |
 | 6   | `p9-06-grades`         | —      | —            |
 | 7   | `p9-07-task-frame`     | —      | —            |
 | 8   | `p9-08-stages`         | —      | —            |
@@ -125,7 +125,7 @@ Each decision fills a gap that ADRs 116–118 leave open, or carries one of thei
 
 The pipeline selects the words by the rule of ADR 116, point 2, for both scripts. The JLPT lists no longer select words; they stay for the vocabulary filter of phrases.
 
-- **The port.** `proposed` of `packages/sim/scripts/p9-jmdict.py` moves into `packages/content/src/words.ts` as `selectKanaWords(entries)`, applied to the pinned `JMdict.gz` of `sources.json`. The JMdict parser gains the `misc` and `pos` of each sense. The port must give exactly the readings of the script on the pinned file before the exclusion list: 1,077 hiragana and 828 katakana. The PR shows both counts.
+- **The port.** `proposed` of `packages/sim/scripts/p9-jmdict.py` moves into `packages/content/src/words.ts` as `selectKanaWords(entries)`, applied to the pinned `JMdict.gz` of `sources.json`. The JMdict parser gains the `misc` and `pos` of each sense. The port must give exactly the readings of the script on the pinned file before the exclusion list, with the grammar check of the script made exact: 1,083 hiragana and 830 katakana. The PR shows both counts. _(PR 5: the script looks for grammar tags as substrings of their descriptions, so `adj-no` and `adv-to`, whose descriptions mention a particle, counted as particles and left out 8 readings; it gave 1,077 and 828. On 2026-11-29 the maintainer decided that neither is grammar, [ADR 123](docs/adr/123-words-written-in-kana-in-the-pipeline.md).)_
 - **The rule,** in the words of the script, written into [content.md](docs/spec/content.md), "Words", in place of steps 2–3 for words:
   1. **Written in kana:** the entry has no kanji, or its first sense is "usually written using kana alone" (`uk`).
   2. **Common:** the first reading of one script that is not search-only carries `news1`, `ichi1`, `spec1` or `spec2` (hiragana), or `ichi1`, `spec1` or `spec2` (katakana; `news1` gives no katakana entry, and `gai1` marks loanwords only).
@@ -1022,6 +1022,8 @@ Check after approval: `decisions.md` has the new decisions after 158; every kind
 
 The maintainer reads `packages/content/audit-words.md` of PR 5 and names each word to leave out, with its reason. The executor adds them to `word-exclusions.json`, builds again and updates the sample, until the maintainer approves. PR 5 is on no critical path: the pull requests that wait for it (16 and 17) come three waves later.
 
+Done on 2026-11-29: the maintainer read the sample and approved the list with 11 words added to it, 15 rows in all (#258).
+
 ### M3. KanjiVG mirrored — before PR 4
 
 Done on 2026-11-28: the release `content-sources-2026-11-28` holds `kanjivg-20260714-main.zip` (r20260714), created by the executor at the maintainer's word.
@@ -1173,7 +1175,7 @@ Done: #251, merged on 2026-11-28.
 - **Acceptance:** 2 (the content).
 - **Docs:** the ADR of words written in kana ([3.10](#310-documents-and-decision-records)); S2.
 - **Preview URL:** nothing changes: no chunk is imported yet.
-- **Done when:** `verify:quick` passes; the description shows the counts of the port before the exclusion list (1,077 and 828), the build report, the histogram of word lengths in kana per script (D10 reads it) and the chunk sizes in gzip (each ≤ 40 KB); M2 is done.
+- **Done when:** `verify:quick` passes; the description shows the counts of the port before the exclusion list (1,083 and 830), the build report, the histogram of word lengths in kana per script (D10 reads it) and the chunk sizes in gzip (each ≤ 40 KB); M2 is done.
 - **Size:** about 600 lines, plus the generated files.
 
 ### PR 6 — The grades of P9
@@ -1507,7 +1509,7 @@ One executor takes one pull request of section 7.
 | A component built before its session does not fit it | PR 15, 17, 18, 19 or 20 needs a prop of PR 7–9 or 11 that does not exist, or one that behaves otherwise | The props are the reference's (D31), so a gap is a gap of the reference: the integration pull request adds the prop in `shared/ui` with its DOM test and records it as a deviation |
 | The port differs from the reference                  | The parity check of D31 shows a difference; the maintainer sees one in M8                               | The rules of D31: copy the styles and the markup, keep the names; a difference the code cannot avoid gets a row in D31's table                                                     |
 | Two pull requests of one wave change one file        | A conflict on the `session` part, `SESSION_FEATURES`, `docs/architecture/` or the Status table          | The second to merge rebases and keeps both sides (section 7). The session's code by mechanic (D21) keeps PRs 17, 18 and 19 in files of their own                                   |
-| The port of the selection differs from the script    | Counts other than 1,077 and 828                                                                         | Compare the readings by script, find the tag the parser reads otherwise, fix the port. A real difference of rule goes to the maintainer                                            |
+| The port of the selection differs from the script    | Counts other than 1,083 and 830                                                                         | Compare the readings by script, find the tag the parser reads otherwise, fix the port. A real difference of rule goes to the maintainer                                            |
 | The rule lets unfit words through                    | The maintainer finds them in the sample                                                                 | The exclusion list (M2). A whole class of them is a change of the rule, written into content.md with the ADR of PR 5                                                               |
 | KanjiVG lacks a character                            | The build of PR 4 fails on a kana (a small kana, a kana with a dakuten)                                 | Compose it from KanjiVG parts (the base and the mark) and record it as a deviation; a character that cannot be composed goes to the maintainer                                     |
 | A part the katakana kept is wrong                    | A cell of `audit-origins.svg` whose dark strokes do not look like the katakana                          | Visible before the merge: the executor's look and M7. A name of a KanjiVG group is preferred to indexes (D2)                                                                       |

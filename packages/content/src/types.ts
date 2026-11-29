@@ -14,7 +14,8 @@ export interface ContentItem {
 }
 
 export interface SelectionReport {
-  source: 'jlpt' | 'fallback';
+  /** Distinct readings the rule selects, before the learnable filter and the exclusion list. */
+  readings: { hiragana: number; katakana: number };
   /** Items that passed the selection filters (before the compile check). */
   selected: number;
   excluded: Record<string, number>;

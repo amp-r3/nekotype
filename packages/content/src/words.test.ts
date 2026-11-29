@@ -1,128 +1,233 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { readJlpt } from './jlpt';
 import { parseJmdict } from './jmdict/parse';
-import type { JmdictEntry } from './jmdict/parse';
-import { buildWords, russianCoverage, scriptOf, selectFallback } from './words';
-import type { WordRow } from './words';
+import type { JmdictEntry, JmdictSense } from './jmdict/parse';
+import { auditWords, buildWords, parseExclusions, russianCoverage, selectKanaWords } from './words';
+import type { Selection } from './words';
 
 const dir = new URL('../fixtures/', import.meta.url).pathname;
-let entries: Map<number, JmdictEntry>;
-let rows: WordRow[];
+let fixture: Map<number, JmdictEntry>;
 
 beforeAll(async () => {
-  entries = await parseJmdict(`${dir}jmdict-sample.xml`, null);
-  rows = readJlpt(`${dir}jlpt-sample.csv`).map(({ seq, kana }) => ({ seq, kana }));
+  fixture = await parseJmdict(`${dir}jmdict-sample.xml`, null);
 });
 
-describe('scriptOf', () => {
-  it('classifies pure scripts, counting ー as either', () => {
-    expect(scriptOf('あう')).toBe('hiragana');
-    expect(scriptOf('コーヒー')).toBe('katakana');
-    expect(scriptOf('らーめん')).toBe('hiragana');
-    expect(scriptOf('ー')).toBeNull();
-    expect(scriptOf('1にち')).toBeNull();
-    expect(scriptOf('あカ')).toBeNull();
+function sense(over: Partial<JmdictSense> = {}): JmdictSense {
+  return { misc: [], pos: ['n'], glossEn: ['x'], glossRu: [], ...over };
+}
+
+/** An entry written in kana whose readings are common, unless `over` says otherwise. */
+function entry(seq: number, kana: string, over: Partial<JmdictEntry> = {}): JmdictEntry {
+  return {
+    seq,
+    kanji: [],
+    readings: [{ text: kana, searchOnly: false, pri: ['ichi1'] }],
+    senses: [sense()],
+    ...over,
+  };
+}
+
+const kanji = [{ text: '橋', pri: [] }];
+const readingsOf = (selection: Selection): string[] => selection.rows.map((r) => r.kana);
+const byseq = (entries: readonly JmdictEntry[]): Map<number, JmdictEntry> =>
+  new Map(entries.map((e) => [e.seq, e]));
+const build = (entries: readonly JmdictEntry[]) =>
+  buildWords(selectKanaWords(entries), byseq(entries), []);
+
+describe('selectKanaWords: written in kana', () => {
+  it('takes an entry without kanji, or one usually written in kana on its first sense', () => {
+    const selection = selectKanaWords([
+      entry(1, 'あめ'),
+      entry(2, 'はし', { kanji }),
+      entry(3, 'ねこ', { kanji, senses: [sense({ misc: ['uk'] })] }),
+      entry(4, 'いぬ', { kanji, senses: [sense(), sense({ misc: ['uk'] })] }),
+    ]);
+    expect(readingsOf(selection)).toEqual(['あめ', 'ねこ']);
+    expect(selection.excluded).toEqual({});
+  });
+});
+
+describe('selectKanaWords: common', () => {
+  it('reads the priority tags by script', () => {
+    const tagged = (seq: number, kana: string, tag: string): JmdictEntry =>
+      entry(seq, kana, { readings: [{ text: kana, searchOnly: false, pri: [tag] }] });
+    const tags = ['news1', 'ichi1', 'spec1', 'spec2', 'gai1', 'news2', 'nf01'];
+    const taken = (kana: string): string[] =>
+      tags.filter((tag, i) => selectKanaWords([tagged(i, kana, tag)]).rows.length === 1);
+    expect(taken('あめ')).toEqual(['news1', 'ichi1', 'spec1', 'spec2']);
+    expect(taken('パン')).toEqual(['ichi1', 'spec1', 'spec2']);
+  });
+
+  it('takes the first common reading of each script that is not search-only', () => {
+    const reading = (text: string, pri: string[] = ['spec1'], searchOnly = false) => ({
+      text,
+      pri,
+      searchOnly,
+    });
+    const selection = selectKanaWords([
+      entry(1, '', {
+        readings: [
+          reading('ふるい', []),
+          reading('さがす', ['ichi1'], true),
+          reading('くそ'),
+          reading('ぬま'),
+          reading('あカ'),
+          reading('クソ'),
+        ],
+      }),
+    ]);
+    expect(selection.rows).toEqual([
+      { seq: 1, kana: 'くそ', script: 'hiragana' },
+      { seq: 1, kana: 'クソ', script: 'katakana' },
+    ]);
+  });
+});
+
+describe('selectKanaWords: fit to show, and a word', () => {
+  const one = (...senses: JmdictSense[]): Selection =>
+    selectKanaWords([entry(1, 'あめ', { senses })]);
+
+  it.each(['vulg', 'X', 'derog', 'sens'])('leaves out `%s` on any sense', (tag) => {
+    expect(one(sense(), sense({ misc: [tag] })).excluded).toEqual({ unfit: 1 });
+  });
+
+  it.each(['arch', 'obs', 'rare', 'dated', 'hist'])('leaves out `%s` on the first sense', (tag) => {
+    expect(one(sense({ misc: [tag] })).excluded).toEqual({ archaicOrRare: 1 });
+    expect(one(sense(), sense({ misc: [tag] })).rows).toHaveLength(1);
+  });
+
+  it('leaves out a name by its first sense', () => {
+    expect(one(sense({ misc: ['place'] })).excluded).toEqual({ name: 1 });
+    expect(one(sense(), sense({ misc: ['place'] })).rows).toHaveLength(1);
+  });
+
+  it('leaves out grammar only, and keeps grammar mixed with a word', () => {
+    expect(one(sense({ pos: ['prt', 'conj'] })).excluded).toEqual({ grammar: 1 });
+    expect(one(sense({ pos: ['exp'] }), sense()).excluded).toEqual({ grammar: 1 });
+    expect(one(sense({ pos: ['exp', 'n'] })).rows).toHaveLength(1);
+    // The expansions of these two tags hold the word "particle".
+    expect(one(sense({ pos: ['adv-to'] })).rows).toHaveLength(1);
+    expect(one(sense({ pos: ['exp', 'adj-no'] })).rows).toHaveLength(1);
+  });
+
+  it('needs an English gloss on the first sense', () => {
+    expect(one(sense({ glossEn: [] }), sense()).excluded).toEqual({ noEnglishSense: 1 });
+  });
+
+  it('counts no entry that has no common reading', () => {
+    const uncommon = entry(1, 'あめ', {
+      readings: [{ text: 'あめ', searchOnly: false, pri: [] }],
+      senses: [sense({ misc: ['vulg'] })],
+    });
+    expect(selectKanaWords([uncommon])).toEqual({ rows: [], excluded: {} });
   });
 });
 
 describe('buildWords', () => {
-  it('selects words, merges homonyms and reports exclusions', () => {
-    const { items, report } = buildWords(rows, entries, 'jlpt');
-    expect(items.hiragana.map((i) => i.id)).toEqual([
-      'w:hiragana:あう',
-      'w:hiragana:こちら',
-      'w:hiragana:こっち',
-      'w:hiragana:はし',
-      'w:hiragana:いちにちじゅう',
-    ]);
-    expect(items.katakana.map((i) => i.id)).toEqual([
-      'w:katakana:コーヒー',
-      'w:katakana:アルバイト',
-    ]);
-    expect(report.excluded).toEqual({
-      readingNotInEntry: 2, // a missing entry and a search-only reading
-      mixedScript: 1,
-      duplicate: 1,
+  it('leaves out what the learner cannot read and the listed words, and counts both', () => {
+    const entries = [
+      entry(1, 'レクリェーション'),
+      entry(2, 'ナチス'),
+      entry(3, 'きって'),
+      entry(4, 'コーヒー'),
+    ];
+    const exclusions = [{ seq: 2, text: 'ナチス', reason: 'sensitive' }];
+    const result = buildWords(selectKanaWords(entries), byseq(entries), exclusions);
+    expect(result.items.hiragana.map((i) => i.text)).toEqual(['きって']);
+    expect(result.items.katakana.map((i) => i.text)).toEqual(['コーヒー']);
+    expect(result.report).toEqual({
+      readings: { hiragana: 1, katakana: 3 },
+      selected: 2,
+      excluded: { notLearnable: 1, excludedByList: 1 },
+      compileFailed: [],
     });
-    expect(report.selected).toBe(7);
-    expect(report.compileFailed).toEqual([]);
   });
 
-  it('uses the first gloss of the first three senses that have an English gloss', () => {
-    const { items } = buildWords(rows, entries, 'jlpt');
-    // Senses: "to meet", "to see", (Russian only: skipped), "to have an accident".
-    expect(items.hiragana[0]?.meaning.en).toBe('to meet; to see; to have an accident');
+  it('lists a word for its entry and reading only', () => {
+    const entries = [entry(1, 'はし'), entry(2, 'はし')];
+    const exclusions = [{ seq: 1, text: 'はし', reason: 'x' }];
+    const result = buildWords(selectKanaWords(entries), byseq(entries), exclusions);
+    expect(result.sources).toEqual({ 'w:hiragana:はし': [2] });
   });
 
-  it('applies stagr: a sense counts for the listed readings only', () => {
-    const { items } = buildWords(rows, entries, 'jlpt');
-    const byId = new Map(items.hiragana.map((i) => [i.id, i.meaning.en]));
-    expect(byId.get('w:hiragana:こちら')).toBe('this way; this person');
-    expect(byId.get('w:hiragana:こっち')).toBe('this way; this side');
+  it('merges homonyms, first sense of up to three entries, and orders by reading', () => {
+    const gloss = (seq: number, kana: string, ...en: string[]): JmdictEntry =>
+      entry(seq, kana, { senses: en.map((g) => sense({ glossEn: [g] })) });
+    const result = build([
+      gloss(1, 'はし', 'bridge', 'span'),
+      gloss(2, 'ねこ', 'cat'),
+      gloss(3, 'はし', 'chopsticks'),
+      gloss(4, 'あめ', 'rain'),
+      gloss(5, 'はし', 'edge'),
+      gloss(6, 'はし', 'beak'),
+    ]);
+    expect(result.items.hiragana.map((i) => [i.text, i.meaning.en])).toEqual([
+      ['あめ', 'rain'],
+      ['ねこ', 'cat'],
+      ['はし', 'bridge; chopsticks; edge'],
+    ]);
+    expect(result.sources['w:hiragana:はし']).toEqual([1, 3, 5, 6]);
   });
 
-  it('merges homonyms in item order, first sense of up to three entries', () => {
-    const { items } = buildWords(rows, entries, 'jlpt');
-    expect(items.hiragana.find((i) => i.id === 'w:hiragana:はし')?.meaning.en).toBe(
-      'bridge; chopsticks; edge',
-    );
+  it('uses the first gloss of the first three senses that apply to the reading', () => {
+    const entries = [...fixture.values()].filter((e) => e.seq === 1000002);
+    const result = buildWords(selectKanaWords(entries), fixture, []);
+    expect(result.items.hiragana).toEqual([
+      {
+        id: 'w:hiragana:こちら',
+        text: 'こちら',
+        script: 'hiragana',
+        meaning: { en: 'this way; this person' },
+      },
+    ]);
   });
 
   it('drops senses from the end while the meaning is over 60 characters', () => {
-    const { items } = buildWords(rows, entries, 'jlpt');
-    // The first gloss alone is 68 characters and stays; the others are dropped.
-    const long = items.hiragana.find((i) => i.id === 'w:hiragana:いちにちじゅう');
-    expect(long?.meaning.en).toBe(
-      'all day long, throughout the whole day, from morning till night',
-    );
-    const two = buildWords([{ seq: 1000003, kana: 'はし' }], entries, 'jlpt');
-    expect(two.items.hiragana[0]?.meaning.en).toBe('bridge');
+    const long = 'all day long, throughout the whole day, from morning till night';
+    const result = build([
+      entry(1, 'いちにちじゅう', {
+        senses: [sense({ glossEn: [long] }), sense({ glossEn: ['whole day'] })],
+      }),
+    ]);
+    expect(result.items.hiragana[0]?.meaning.en).toBe(long);
   });
 
-  it('lists compile failures and removes them from the items', () => {
-    // ゝ is hiragana-only text the engine cannot compile.
-    const odd = new Map(entries);
-    odd.set(1000009, {
-      seq: 1000009,
-      readings: [{ text: 'ゝ', searchOnly: false, pri: [] }],
-      kanji: [],
-      senses: [{ glossEn: ['x'], glossRu: [] }],
-    });
-    const result = buildWords([{ seq: 1000009, kana: 'ゝ' }], odd, 'jlpt');
-    expect(result.report.selected).toBe(1);
-    expect(result.report.compileFailed).toEqual([{ id: 'w:hiragana:ゝ', text: 'ゝ' }]);
+  it('counts a reading to which no English sense applies', () => {
+    const result = build([entry(1, 'あめ', { senses: [sense({ stagr: ['あま'] })] })]);
+    expect(result.report.excluded).toEqual({ noEnglishSense: 1 });
     expect(result.items.hiragana).toEqual([]);
   });
 
   it('reports Russian coverage per kept item', () => {
-    const { russian } = buildWords(rows, entries, 'jlpt');
-    expect(russian['w:hiragana:あう']).toBe(true);
-    expect(russian['w:hiragana:こちら']).toBe(false);
-    expect(russian['w:hiragana:はし']).toBe(true);
-    const coverage = russianCoverage(russian);
-    expect(coverage.total).toBe(7);
-    expect(coverage.withRussian).toBe(2);
-    expect(coverage.percent).toBe(28.6);
+    const { russian } = build([
+      entry(1, 'あめ', { senses: [sense({ glossRu: ['дождь'] })] }),
+      entry(2, 'ねこ'),
+    ]);
+    expect(russianCoverage(russian)).toMatchObject({ total: 2, withRussian: 1, percent: 50 });
+  });
+
+  it('gives the same result and sample on a second build of the same entries', () => {
+    const entries = [entry(2, 'ねこ'), entry(1, 'あめ'), entry(3, 'パン')];
+    const first = build(entries);
+    const second = build(entries);
+    expect(JSON.stringify(second)).toBe(JSON.stringify(first));
+    expect(auditWords(second, [])).toBe(auditWords(first, []));
   });
 });
 
-describe('selectFallback', () => {
-  it('orders nfXX ranks first, then by tag count and sequence number', () => {
-    const result = selectFallback(entries.values());
-    // 1000001 has nf26 and 1000003 has nf10: by rank. Then 1000004 (2 tags), then the single-tag
-    // entries by seq: 1000006 (gai1, katakana) and 1000007 (news1). 1000002 has ichi1 on the
-    // first reading; 1000008 has news2 only and 1000005 no tag: both excluded.
-    expect(result).toEqual([
-      { seq: 1000003, kana: 'はし' },
-      { seq: 1000001, kana: 'あう' },
-      { seq: 1000004, kana: 'はし' },
-      { seq: 1000002, kana: 'こちら' },
-      { seq: 1000006, kana: 'コーヒー' },
-      { seq: 1000007, kana: 'いちにちじゅう' },
-    ]);
+describe('auditWords', () => {
+  it('samples each script in the order of the hash, then lists the exclusions', () => {
+    const words = build([entry(1, 'あめ'), entry(2, 'ねこ'), entry(3, 'いぬ'), entry(4, 'パン')]);
+    const text = auditWords(words, [{ seq: 9, text: 'くそ', reason: 'a | b' }], 2);
+    const rows = text.split('\n').filter((line) => /^\| \d/.test(line));
+    expect(rows).toHaveLength(3);
+    expect(text).toContain('| 1 | パン | x | 4 |');
+    expect(text).toContain('| くそ | 9 | a \\| b |');
   });
+});
 
-  it('caps the result', () => {
-    expect(selectFallback(entries.values(), 2)).toHaveLength(2);
+describe('parseExclusions', () => {
+  it('reads the list and refuses an entry without a reason', () => {
+    expect(parseExclusions('[{"seq":1,"text":"くそ","reason":"crude"}]')).toHaveLength(1);
+    expect(() => parseExclusions('[{"seq":1,"text":"くそ","reason":""}]')).toThrow(/reason/);
   });
 });

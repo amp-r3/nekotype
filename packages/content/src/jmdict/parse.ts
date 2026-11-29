@@ -19,6 +19,10 @@ export interface JmdictKanji {
 export interface JmdictSense {
   /** `stagr`: the readings the sense applies to. */
   stagr?: string[];
+  /** The `misc` tags, as entity names (`uk`, `arch`). */
+  misc: string[];
+  /** The parts of speech written on this sense, as entity names; JMdict omits a repeated one. */
+  pos: string[];
   glossEn: string[];
   glossRu: string[];
 }
@@ -87,7 +91,7 @@ export async function parseJmdict(
         kanji = { text: '', pri: [] };
         break;
       case 'sense':
-        sense = { glossEn: [], glossRu: [] };
+        sense = { misc: [], pos: [], glossEn: [], glossRu: [] };
         break;
       case 'gloss': {
         const lang = tag.attributes['xml:lang'];
@@ -125,6 +129,12 @@ export async function parseJmdict(
         break;
       case 'stagr':
         if (sense !== null) (sense.stagr ??= []).push(text);
+        break;
+      case 'misc':
+        if (sense !== null) sense.misc.push(text);
+        break;
+      case 'pos':
+        if (sense !== null) sense.pos.push(text);
         break;
       case 'gloss':
         if (sense !== null) {

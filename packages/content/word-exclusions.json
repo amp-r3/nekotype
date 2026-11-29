@@ -1,0 +1,21 @@
+[
+  { "seq": 1504900, "text": "くそ", "reason": "a crude word without a JMdict tag (\"damn\")" },
+  { "seq": 1504900, "text": "クソ", "reason": "a crude word without a JMdict tag (\"damn\")" },
+  { "seq": 2136300, "text": "ということは", "reason": "a grammar-like expression, not a word" },
+  { "seq": 2842849, "text": "ナチス", "reason": "sensitive" },
+  {
+    "seq": 1007960,
+    "text": "ちんちん",
+    "reason": "sexual or bodily: the first gloss is \"penis\""
+  },
+  { "seq": 1001100, "text": "うんこ", "reason": "a crude bodily word" },
+  { "seq": 1001370, "text": "おっぱい", "reason": "sexual or bodily slang" },
+  { "seq": 1074570, "text": "セックス", "reason": "sexual" },
+  { "seq": 1257270, "text": "いやらしい", "reason": "a sexual meaning (\"unpleasant; lewd\")" },
+  { "seq": 1416280, "text": "だるま", "reason": "a gloss on the screen is \"prostitute\"" },
+  { "seq": 1083820, "text": "デブ", "reason": "a derogatory word about the body" },
+  { "seq": 1422200, "text": "ちくしょう", "reason": "a crude expletive" },
+  { "seq": 2083720, "text": "っぽい", "reason": "a bound suffix, not a word on its own" },
+  { "seq": 2136890, "text": "とする", "reason": "a grammar-like expression, not a word" },
+  { "seq": 1004550, "text": "ことができる", "reason": "a grammar pattern of several words" }
+]

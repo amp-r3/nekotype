@@ -1,515 +1,75 @@
 [
   {
-    "id": "w:katakana:アパート",
+    "id": "w:katakana:アイコン",
     "meaning": {
-      "en": "apartment building; apartment"
+      "en": "icon"
     },
     "script": "katakana",
-    "text": "アパート"
+    "text": "アイコン"
   },
   {
-    "id": "w:katakana:エレベーター",
+    "id": "w:katakana:アイシャドウ",
     "meaning": {
-      "en": "elevator; elevator"
+      "en": "eyeshadow"
     },
     "script": "katakana",
-    "text": "エレベーター"
+    "text": "アイシャドウ"
   },
   {
-    "id": "w:katakana:カップ",
+    "id": "w:katakana:アイス",
     "meaning": {
-      "en": "cup (drinking vessel, measure, brassiere, prize, etc.)"
+      "en": "ice; ice cream; ice pop"
     },
     "script": "katakana",
-    "text": "カップ"
+    "text": "アイス"
   },
   {
-    "id": "w:katakana:カメラ",
+    "id": "w:katakana:アイスクリーム",
     "meaning": {
-      "en": "camera"
+      "en": "ice cream"
     },
     "script": "katakana",
-    "text": "カメラ"
+    "text": "アイスクリーム"
   },
   {
-    "id": "w:katakana:カレー",
+    "id": "w:katakana:アイスコーヒー",
     "meaning": {
-      "en": "curry (esp. Japanese curry); rice and curry"
+      "en": "iced coffee"
     },
     "script": "katakana",
-    "text": "カレー"
+    "text": "アイスコーヒー"
   },
   {
-    "id": "w:katakana:カレンダー",
+    "id": "w:katakana:アイデア",
     "meaning": {
-      "en": "calendar; calender (machine for flattening things)"
+      "en": "idea"
     },
     "script": "katakana",
-    "text": "カレンダー"
+    "text": "アイデア"
   },
   {
-    "id": "w:katakana:ギター",
+    "id": "w:katakana:アイドル",
     "meaning": {
-      "en": "guitar"
+      "en": "performer (usu. in a boy band or girl group) with an image cultivated to foster a dedicated fan following"
     },
     "script": "katakana",
-    "text": "ギター"
+    "text": "アイドル"
   },
   {
-    "id": "w:katakana:キロ",
+    "id": "w:katakana:アイロン",
     "meaning": {
-      "en": "kilo-; kilogram; kilometre"
+      "en": "iron (for pressing clothes); hair iron"
     },
     "script": "katakana",
-    "text": "キロ"
+    "text": "アイロン"
   },
   {
-    "id": "w:katakana:キログラム",
+    "id": "w:katakana:アウトドア",
     "meaning": {
-      "en": "kilogram"
+      "en": "outdoors"
     },
     "script": "katakana",
-    "text": "キログラム"
-  },
-  {
-    "id": "w:katakana:キロメートル",
-    "meaning": {
-      "en": "kilometer"
-    },
-    "script": "katakana",
-    "text": "キロメートル"
-  },
-  {
-    "id": "w:katakana:クラス",
-    "meaning": {
-      "en": "class"
-    },
-    "script": "katakana",
-    "text": "クラス"
-  },
-  {
-    "id": "w:katakana:グラム",
-    "meaning": {
-      "en": "gram"
-    },
-    "script": "katakana",
-    "text": "グラム"
-  },
-  {
-    "id": "w:katakana:コート",
-    "meaning": {
-      "en": "coat; coating"
-    },
-    "script": "katakana",
-    "text": "コート"
-  },
-  {
-    "id": "w:katakana:コーヒー",
-    "meaning": {
-      "en": "coffee"
-    },
-    "script": "katakana",
-    "text": "コーヒー"
-  },
-  {
-    "id": "w:katakana:コップ",
-    "meaning": {
-      "en": "cop"
-    },
-    "script": "katakana",
-    "text": "コップ"
-  },
-  {
-    "id": "w:katakana:コピー",
-    "meaning": {
-      "en": "copy; book jacket blurb; (advertising) slogan"
-    },
-    "script": "katakana",
-    "text": "コピー"
-  },
-  {
-    "id": "w:katakana:シャツ",
-    "meaning": {
-      "en": "shirt (undergarment)"
-    },
-    "script": "katakana",
-    "text": "シャツ"
-  },
-  {
-    "id": "w:katakana:シャワー",
-    "meaning": {
-      "en": "shower"
-    },
-    "script": "katakana",
-    "text": "シャワー"
-  },
-  {
-    "id": "w:katakana:スカート",
-    "meaning": {
-      "en": "skirt"
-    },
-    "script": "katakana",
-    "text": "スカート"
-  },
-  {
-    "id": "w:katakana:ストーブ",
-    "meaning": {
-      "en": "(room) heater"
-    },
-    "script": "katakana",
-    "text": "ストーブ"
-  },
-  {
-    "id": "w:katakana:スプーン",
-    "meaning": {
-      "en": "spoon; spoon lure"
-    },
-    "script": "katakana",
-    "text": "スプーン"
-  },
-  {
-    "id": "w:katakana:スポーツ",
-    "meaning": {
-      "en": "sport"
-    },
-    "script": "katakana",
-    "text": "スポーツ"
-  },
-  {
-    "id": "w:katakana:ズボン",
-    "meaning": {
-      "en": "trousers"
-    },
-    "script": "katakana",
-    "text": "ズボン"
-  },
-  {
-    "id": "w:katakana:スリッパ",
-    "meaning": {
-      "en": "slipper"
-    },
-    "script": "katakana",
-    "text": "スリッパ"
-  },
-  {
-    "id": "w:katakana:セーター",
-    "meaning": {
-      "en": "sweater"
-    },
-    "script": "katakana",
-    "text": "セーター"
-  },
-  {
-    "id": "w:katakana:ゼロ",
-    "meaning": {
-      "en": "zero; nothing"
-    },
-    "script": "katakana",
-    "text": "ゼロ"
-  },
-  {
-    "id": "w:katakana:タクシー",
-    "meaning": {
-      "en": "taxi"
-    },
-    "script": "katakana",
-    "text": "タクシー"
-  },
-  {
-    "id": "w:katakana:テープ",
-    "meaning": {
-      "en": "tape"
-    },
-    "script": "katakana",
-    "text": "テープ"
-  },
-  {
-    "id": "w:katakana:テーブル",
-    "meaning": {
-      "en": "table"
-    },
-    "script": "katakana",
-    "text": "テーブル"
-  },
-  {
-    "id": "w:katakana:テープレコーダー",
-    "meaning": {
-      "en": "tape recorder"
-    },
-    "script": "katakana",
-    "text": "テープレコーダー"
-  },
-  {
-    "id": "w:katakana:テスト",
-    "meaning": {
-      "en": "test (of ability, knowledge, etc.)"
-    },
-    "script": "katakana",
-    "text": "テスト"
-  },
-  {
-    "id": "w:katakana:デパート",
-    "meaning": {
-      "en": "department store; department"
-    },
-    "script": "katakana",
-    "text": "デパート"
-  },
-  {
-    "id": "w:katakana:テレビ",
-    "meaning": {
-      "en": "television; TV program"
-    },
-    "script": "katakana",
-    "text": "テレビ"
-  },
-  {
-    "id": "w:katakana:ドア",
-    "meaning": {
-      "en": "door"
-    },
-    "script": "katakana",
-    "text": "ドア"
-  },
-  {
-    "id": "w:katakana:トイレ",
-    "meaning": {
-      "en": "toilet; going to the toilet"
-    },
-    "script": "katakana",
-    "text": "トイレ"
-  },
-  {
-    "id": "w:katakana:ナイフ",
-    "meaning": {
-      "en": "knife"
-    },
-    "script": "katakana",
-    "text": "ナイフ"
-  },
-  {
-    "id": "w:katakana:ニュース",
-    "meaning": {
-      "en": "news"
-    },
-    "script": "katakana",
-    "text": "ニュース"
-  },
-  {
-    "id": "w:katakana:ネクタイ",
-    "meaning": {
-      "en": "tie"
-    },
-    "script": "katakana",
-    "text": "ネクタイ"
-  },
-  {
-    "id": "w:katakana:ノート",
-    "meaning": {
-      "en": "notebook; note; (musical) note"
-    },
-    "script": "katakana",
-    "text": "ノート"
-  },
-  {
-    "id": "w:katakana:パーティー",
-    "meaning": {
-      "en": "party (social gathering)"
-    },
-    "script": "katakana",
-    "text": "パーティー"
-  },
-  {
-    "id": "w:katakana:バス",
-    "meaning": {
-      "en": "bus; bus"
-    },
-    "script": "katakana",
-    "text": "バス"
-  },
-  {
-    "id": "w:katakana:バター",
-    "meaning": {
-      "en": "butter"
-    },
-    "script": "katakana",
-    "text": "バター"
-  },
-  {
-    "id": "w:katakana:パン",
-    "meaning": {
-      "en": "bread; staff of life"
-    },
-    "script": "katakana",
-    "text": "パン"
-  },
-  {
-    "id": "w:katakana:ハンカチ",
-    "meaning": {
-      "en": "handkerchief"
-    },
-    "script": "katakana",
-    "text": "ハンカチ"
-  },
-  {
-    "id": "w:katakana:フィルム",
-    "meaning": {
-      "en": "film"
-    },
-    "script": "katakana",
-    "text": "フィルム"
-  },
-  {
-    "id": "w:katakana:プール",
-    "meaning": {
-      "en": "(swimming) pool; pool (cue sport)"
-    },
-    "script": "katakana",
-    "text": "プール"
-  },
-  {
-    "id": "w:katakana:フォーク",
-    "meaning": {
-      "en": "fork; forkball"
-    },
-    "script": "katakana",
-    "text": "フォーク"
-  },
-  {
-    "id": "w:katakana:ページ",
-    "meaning": {
-      "en": "page; nth page"
-    },
-    "script": "katakana",
-    "text": "ページ"
-  },
-  {
-    "id": "w:katakana:ベッド",
-    "meaning": {
-      "en": "bed"
-    },
-    "script": "katakana",
-    "text": "ベッド"
-  },
-  {
-    "id": "w:katakana:ペット",
-    "meaning": {
-      "en": "pet; trumpet"
-    },
-    "script": "katakana",
-    "text": "ペット"
-  },
-  {
-    "id": "w:katakana:ペン",
-    "meaning": {
-      "en": "pen"
-    },
-    "script": "katakana",
-    "text": "ペン"
-  },
-  {
-    "id": "w:katakana:ボールペン",
-    "meaning": {
-      "en": "ball-point pen"
-    },
-    "script": "katakana",
-    "text": "ボールペン"
-  },
-  {
-    "id": "w:katakana:ポケット",
-    "meaning": {
-      "en": "pocket"
-    },
-    "script": "katakana",
-    "text": "ポケット"
-  },
-  {
-    "id": "w:katakana:ポスト",
-    "meaning": {
-      "en": "postbox; post; post (e.g. goalpost)"
-    },
-    "script": "katakana",
-    "text": "ポスト"
-  },
-  {
-    "id": "w:katakana:ボタン",
-    "meaning": {
-      "en": "tree peony (Paeonia suffruticosa)"
-    },
-    "script": "katakana",
-    "text": "ボタン"
-  },
-  {
-    "id": "w:katakana:ホテル",
-    "meaning": {
-      "en": "hotel"
-    },
-    "script": "katakana",
-    "text": "ホテル"
-  },
-  {
-    "id": "w:katakana:マッチ",
-    "meaning": {
-      "en": "match (contest); matching (with)"
-    },
-    "script": "katakana",
-    "text": "マッチ"
-  },
-  {
-    "id": "w:katakana:メートル",
-    "meaning": {
-      "en": "metre (unit of length); meter"
-    },
-    "script": "katakana",
-    "text": "メートル"
-  },
-  {
-    "id": "w:katakana:ラジオ",
-    "meaning": {
-      "en": "radio"
-    },
-    "script": "katakana",
-    "text": "ラジオ"
-  },
-  {
-    "id": "w:katakana:ラジカセ",
-    "meaning": {
-      "en": "radio-cassette player"
-    },
-    "script": "katakana",
-    "text": "ラジカセ"
-  },
-  {
-    "id": "w:katakana:ラジオカセット",
-    "meaning": {
-      "en": "radio-cassette"
-    },
-    "script": "katakana",
-    "text": "ラジオカセット"
-  },
-  {
-    "id": "w:katakana:レコード",
-    "meaning": {
-      "en": "(phonograph) record; record (esp. in sports)"
-    },
-    "script": "katakana",
-    "text": "レコード"
-  },
-  {
-    "id": "w:katakana:レストラン",
-    "meaning": {
-      "en": "restaurant (esp. Western-style)"
-    },
-    "script": "katakana",
-    "text": "レストラン"
-  },
-  {
-    "id": "w:katakana:ワイシャツ",
-    "meaning": {
-      "en": "(formal) shirt"
-    },
-    "script": "katakana",
-    "text": "ワイシャツ"
+    "text": "アウトドア"
   },
   {
     "id": "w:katakana:アクセサリー",
@@ -520,12 +80,52 @@
     "text": "アクセサリー"
   },
   {
-    "id": "w:katakana:アジア",
+    "id": "w:katakana:アクセント",
     "meaning": {
-      "en": "Asia"
+      "en": "accent (on a syllable, word); intonation"
     },
     "script": "katakana",
-    "text": "アジア"
+    "text": "アクセント"
+  },
+  {
+    "id": "w:katakana:アスファルト",
+    "meaning": {
+      "en": "asphalt"
+    },
+    "script": "katakana",
+    "text": "アスファルト"
+  },
+  {
+    "id": "w:katakana:アッ",
+    "meaning": {
+      "en": "ah; hey!"
+    },
+    "script": "katakana",
+    "text": "アッ"
+  },
+  {
+    "id": "w:katakana:アップ",
+    "meaning": {
+      "en": "rise; upload; close-up"
+    },
+    "script": "katakana",
+    "text": "アップ"
+  },
+  {
+    "id": "w:katakana:アトラス",
+    "meaning": {
+      "en": "Atlas; atlas"
+    },
+    "script": "katakana",
+    "text": "アトラス"
+  },
+  {
+    "id": "w:katakana:アドバイス",
+    "meaning": {
+      "en": "advice"
+    },
+    "script": "katakana",
+    "text": "アドバイス"
   },
   {
     "id": "w:katakana:アナウンサー",
@@ -536,6 +136,38 @@
     "text": "アナウンサー"
   },
   {
+    "id": "w:katakana:アパート",
+    "meaning": {
+      "en": "apartment building; apartment"
+    },
+    "script": "katakana",
+    "text": "アパート"
+  },
+  {
+    "id": "w:katakana:アヒル",
+    "meaning": {
+      "en": "domestic duck"
+    },
+    "script": "katakana",
+    "text": "アヒル"
+  },
+  {
+    "id": "w:katakana:アピール",
+    "meaning": {
+      "en": "appeal (e.g. for peace); appeal (of something)"
+    },
+    "script": "katakana",
+    "text": "アピール"
+  },
+  {
+    "id": "w:katakana:アフィリエイト",
+    "meaning": {
+      "en": "affiliate"
+    },
+    "script": "katakana",
+    "text": "アフィリエイト"
+  },
+  {
     "id": "w:katakana:アフリカ",
     "meaning": {
       "en": "Africa"
@@ -544,12 +176,52 @@
     "text": "アフリカ"
   },
   {
+    "id": "w:katakana:アホ",
+    "meaning": {
+      "en": "fool"
+    },
+    "script": "katakana",
+    "text": "アホ"
+  },
+  {
+    "id": "w:katakana:アマチュア",
+    "meaning": {
+      "en": "amateur"
+    },
+    "script": "katakana",
+    "text": "アマチュア"
+  },
+  {
     "id": "w:katakana:アメリカ",
     "meaning": {
       "en": "(United States of) America; America (land mass)"
     },
     "script": "katakana",
     "text": "アメリカ"
+  },
+  {
+    "id": "w:katakana:アラート",
+    "meaning": {
+      "en": "alert"
+    },
+    "script": "katakana",
+    "text": "アラート"
+  },
+  {
+    "id": "w:katakana:アリバイ",
+    "meaning": {
+      "en": "alibi"
+    },
+    "script": "katakana",
+    "text": "アリバイ"
+  },
+  {
+    "id": "w:katakana:アルカリ",
+    "meaning": {
+      "en": "alkali"
+    },
+    "script": "katakana",
+    "text": "アルカリ"
   },
   {
     "id": "w:katakana:アルコール",
@@ -568,12 +240,620 @@
     "text": "アルバイト"
   },
   {
+    "id": "w:katakana:アルバム",
+    "meaning": {
+      "en": "album"
+    },
+    "script": "katakana",
+    "text": "アルバム"
+  },
+  {
+    "id": "w:katakana:アルファベット",
+    "meaning": {
+      "en": "alphabet"
+    },
+    "script": "katakana",
+    "text": "アルファベット"
+  },
+  {
+    "id": "w:katakana:アルミ",
+    "meaning": {
+      "en": "aluminum"
+    },
+    "script": "katakana",
+    "text": "アルミ"
+  },
+  {
+    "id": "w:katakana:アルミニウム",
+    "meaning": {
+      "en": "aluminium (Al)"
+    },
+    "script": "katakana",
+    "text": "アルミニウム"
+  },
+  {
+    "id": "w:katakana:アレルギー",
+    "meaning": {
+      "en": "allergy; aversion (to)"
+    },
+    "script": "katakana",
+    "text": "アレルギー"
+  },
+  {
+    "id": "w:katakana:アロマテラピー",
+    "meaning": {
+      "en": "aromatherapy"
+    },
+    "script": "katakana",
+    "text": "アロマテラピー"
+  },
+  {
+    "id": "w:katakana:アンケート",
+    "meaning": {
+      "en": "questionnaire"
+    },
+    "script": "katakana",
+    "text": "アンケート"
+  },
+  {
+    "id": "w:katakana:アンダーライン",
+    "meaning": {
+      "en": "underline"
+    },
+    "script": "katakana",
+    "text": "アンダーライン"
+  },
+  {
+    "id": "w:katakana:アンテナ",
+    "meaning": {
+      "en": "antenna"
+    },
+    "script": "katakana",
+    "text": "アンテナ"
+  },
+  {
+    "id": "w:katakana:イカ",
+    "meaning": {
+      "en": "cuttlefish"
+    },
+    "script": "katakana",
+    "text": "イカ"
+  },
+  {
+    "id": "w:katakana:イギリス",
+    "meaning": {
+      "en": "United Kingdom; England"
+    },
+    "script": "katakana",
+    "text": "イギリス"
+  },
+  {
+    "id": "w:katakana:イケメン",
+    "meaning": {
+      "en": "good-looking guy"
+    },
+    "script": "katakana",
+    "text": "イケメン"
+  },
+  {
+    "id": "w:katakana:イタリア",
+    "meaning": {
+      "en": "Italy"
+    },
+    "script": "katakana",
+    "text": "イタリア"
+  },
+  {
+    "id": "w:katakana:イデオロギー",
+    "meaning": {
+      "en": "ideology"
+    },
+    "script": "katakana",
+    "text": "イデオロギー"
+  },
+  {
+    "id": "w:katakana:イマイチ",
+    "meaning": {
+      "en": "not quite (right)"
+    },
+    "script": "katakana",
+    "text": "イマイチ"
+  },
+  {
+    "id": "w:katakana:イメージ",
+    "meaning": {
+      "en": "image (in one's mind); (computer) image"
+    },
+    "script": "katakana",
+    "text": "イメージ"
+  },
+  {
+    "id": "w:katakana:イヤリング",
+    "meaning": {
+      "en": "earring"
+    },
+    "script": "katakana",
+    "text": "イヤリング"
+  },
+  {
+    "id": "w:katakana:イルカ",
+    "meaning": {
+      "en": "dolphin (or other small toothed whales, incl. porpoises, belugas, etc.)"
+    },
+    "script": "katakana",
+    "text": "イルカ"
+  },
+  {
+    "id": "w:katakana:インキ",
+    "meaning": {
+      "en": "ink"
+    },
+    "script": "katakana",
+    "text": "インキ"
+  },
+  {
+    "id": "w:katakana:インク",
+    "meaning": {
+      "en": "ink"
+    },
+    "script": "katakana",
+    "text": "インク"
+  },
+  {
+    "id": "w:katakana:インスタント",
+    "meaning": {
+      "en": "instant"
+    },
+    "script": "katakana",
+    "text": "インスタント"
+  },
+  {
+    "id": "w:katakana:インスリン",
+    "meaning": {
+      "en": "insulin"
+    },
+    "script": "katakana",
+    "text": "インスリン"
+  },
+  {
+    "id": "w:katakana:インタビュー",
+    "meaning": {
+      "en": "interview (on television, in a newspaper, etc.)"
+    },
+    "script": "katakana",
+    "text": "インタビュー"
+  },
+  {
+    "id": "w:katakana:インターネット",
+    "meaning": {
+      "en": "Internet"
+    },
+    "script": "katakana",
+    "text": "インターネット"
+  },
+  {
+    "id": "w:katakana:インチキ",
+    "meaning": {
+      "en": "cheating; fake"
+    },
+    "script": "katakana",
+    "text": "インチキ"
+  },
+  {
+    "id": "w:katakana:インテリ",
+    "meaning": {
+      "en": "intellectual; intelligentsia"
+    },
+    "script": "katakana",
+    "text": "インテリ"
+  },
+  {
+    "id": "w:katakana:インテリア",
+    "meaning": {
+      "en": "interior (of building, room, vehicle, etc.); interior design"
+    },
+    "script": "katakana",
+    "text": "インテリア"
+  },
+  {
+    "id": "w:katakana:イントネーション",
+    "meaning": {
+      "en": "intonation"
+    },
+    "script": "katakana",
+    "text": "イントネーション"
+  },
+  {
+    "id": "w:katakana:インド",
+    "meaning": {
+      "en": "India"
+    },
+    "script": "katakana",
+    "text": "インド"
+  },
+  {
+    "id": "w:katakana:インフルエンザ",
+    "meaning": {
+      "en": "influenza"
+    },
+    "script": "katakana",
+    "text": "インフルエンザ"
+  },
+  {
+    "id": "w:katakana:インフレ",
+    "meaning": {
+      "en": "inflation"
+    },
+    "script": "katakana",
+    "text": "インフレ"
+  },
+  {
+    "id": "w:katakana:インプラント",
+    "meaning": {
+      "en": "implant (esp. dental)"
+    },
+    "script": "katakana",
+    "text": "インプラント"
+  },
+  {
+    "id": "w:katakana:ウィスキー",
+    "meaning": {
+      "en": "whisky"
+    },
+    "script": "katakana",
+    "text": "ウィスキー"
+  },
+  {
+    "id": "w:katakana:ウィンドウ",
+    "meaning": {
+      "en": "window; window (shop display)"
+    },
+    "script": "katakana",
+    "text": "ウィンドウ"
+  },
+  {
+    "id": "w:katakana:ウィークエンド",
+    "meaning": {
+      "en": "weekend"
+    },
+    "script": "katakana",
+    "text": "ウィークエンド"
+  },
+  {
+    "id": "w:katakana:ウイルス",
+    "meaning": {
+      "en": "virus"
+    },
+    "script": "katakana",
+    "text": "ウイルス"
+  },
+  {
+    "id": "w:katakana:ウェア",
+    "meaning": {
+      "en": "wear; ware"
+    },
+    "script": "katakana",
+    "text": "ウェア"
+  },
+  {
+    "id": "w:katakana:ウェイト",
+    "meaning": {
+      "en": "weight; importance"
+    },
+    "script": "katakana",
+    "text": "ウェイト"
+  },
+  {
+    "id": "w:katakana:ウェイトレス",
+    "meaning": {
+      "en": "waitress"
+    },
+    "script": "katakana",
+    "text": "ウェイトレス"
+  },
+  {
+    "id": "w:katakana:ウェディングドレス",
+    "meaning": {
+      "en": "wedding dress"
+    },
+    "script": "katakana",
+    "text": "ウェディングドレス"
+  },
+  {
+    "id": "w:katakana:ウェブサイト",
+    "meaning": {
+      "en": "website"
+    },
+    "script": "katakana",
+    "text": "ウェブサイト"
+  },
+  {
+    "id": "w:katakana:ウェブページ",
+    "meaning": {
+      "en": "web page"
+    },
+    "script": "katakana",
+    "text": "ウェブページ"
+  },
+  {
+    "id": "w:katakana:ウェブログ",
+    "meaning": {
+      "en": "weblog"
+    },
+    "script": "katakana",
+    "text": "ウェブログ"
+  },
+  {
+    "id": "w:katakana:ウェルカム",
+    "meaning": {
+      "en": "welcome"
+    },
+    "script": "katakana",
+    "text": "ウェルカム"
+  },
+  {
+    "id": "w:katakana:ウエスト",
+    "meaning": {
+      "en": "waist"
+    },
+    "script": "katakana",
+    "text": "ウエスト"
+  },
+  {
+    "id": "w:katakana:ウォッカ",
+    "meaning": {
+      "en": "vodka"
+    },
+    "script": "katakana",
+    "text": "ウォッカ"
+  },
+  {
+    "id": "w:katakana:ウォッチング",
+    "meaning": {
+      "en": "watching"
+    },
+    "script": "katakana",
+    "text": "ウォッチング"
+  },
+  {
+    "id": "w:katakana:ウロコ",
+    "meaning": {
+      "en": "scale (of fish, snake, etc.)"
+    },
+    "script": "katakana",
+    "text": "ウロコ"
+  },
+  {
+    "id": "w:katakana:ウンチ",
+    "meaning": {
+      "en": "poo"
+    },
+    "script": "katakana",
+    "text": "ウンチ"
+  },
+  {
+    "id": "w:katakana:ウール",
+    "meaning": {
+      "en": "wool"
+    },
+    "script": "katakana",
+    "text": "ウール"
+  },
+  {
+    "id": "w:katakana:エアコン",
+    "meaning": {
+      "en": "air conditioner"
+    },
+    "script": "katakana",
+    "text": "エアコン"
+  },
+  {
+    "id": "w:katakana:エアメール",
+    "meaning": {
+      "en": "airmail"
+    },
+    "script": "katakana",
+    "text": "エアメール"
+  },
+  {
+    "id": "w:katakana:エイズ",
+    "meaning": {
+      "en": "acquired immune deficiency syndrome"
+    },
+    "script": "katakana",
+    "text": "エイズ"
+  },
+  {
+    "id": "w:katakana:エイプリルフール",
+    "meaning": {
+      "en": "April Fools' Day; April fool"
+    },
+    "script": "katakana",
+    "text": "エイプリルフール"
+  },
+  {
+    "id": "w:katakana:エキス",
+    "meaning": {
+      "en": "extract (of plants, meat, etc.)"
+    },
+    "script": "katakana",
+    "text": "エキス"
+  },
+  {
+    "id": "w:katakana:エクストラ",
+    "meaning": {
+      "en": "extra (e.g. in a film); extra"
+    },
+    "script": "katakana",
+    "text": "エクストラ"
+  },
+  {
+    "id": "w:katakana:エクスペリエンス",
+    "meaning": {
+      "en": "experience"
+    },
+    "script": "katakana",
+    "text": "エクスペリエンス"
+  },
+  {
+    "id": "w:katakana:エコ",
+    "meaning": {
+      "en": "ecological"
+    },
+    "script": "katakana",
+    "text": "エコ"
+  },
+  {
     "id": "w:katakana:エスカレーター",
     "meaning": {
       "en": "escalator"
     },
     "script": "katakana",
     "text": "エスカレーター"
+  },
+  {
+    "id": "w:katakana:エステサロン",
+    "meaning": {
+      "en": "beauty salon"
+    },
+    "script": "katakana",
+    "text": "エステサロン"
+  },
+  {
+    "id": "w:katakana:エチケット",
+    "meaning": {
+      "en": "politeness; (wine) label"
+    },
+    "script": "katakana",
+    "text": "エチケット"
+  },
+  {
+    "id": "w:katakana:エッセイ",
+    "meaning": {
+      "en": "essay"
+    },
+    "script": "katakana",
+    "text": "エッセイ"
+  },
+  {
+    "id": "w:katakana:エネルギー",
+    "meaning": {
+      "en": "energy; energy; energy source"
+    },
+    "script": "katakana",
+    "text": "エネルギー"
+  },
+  {
+    "id": "w:katakana:エビ",
+    "meaning": {
+      "en": "prawn"
+    },
+    "script": "katakana",
+    "text": "エビ"
+  },
+  {
+    "id": "w:katakana:エレベーター",
+    "meaning": {
+      "en": "elevator; elevator"
+    },
+    "script": "katakana",
+    "text": "エレベーター"
+  },
+  {
+    "id": "w:katakana:エンジェル",
+    "meaning": {
+      "en": "angel; angel investor"
+    },
+    "script": "katakana",
+    "text": "エンジェル"
+  },
+  {
+    "id": "w:katakana:エンジン",
+    "meaning": {
+      "en": "engine"
+    },
+    "script": "katakana",
+    "text": "エンジン"
+  },
+  {
+    "id": "w:katakana:エンターテイメント",
+    "meaning": {
+      "en": "entertainment"
+    },
+    "script": "katakana",
+    "text": "エンターテイメント"
+  },
+  {
+    "id": "w:katakana:オシャレ",
+    "meaning": {
+      "en": "stylish; dressing (oneself) up; fashionable dresser"
+    },
+    "script": "katakana",
+    "text": "オシャレ"
+  },
+  {
+    "id": "w:katakana:オドオド",
+    "meaning": {
+      "en": "timidly"
+    },
+    "script": "katakana",
+    "text": "オドオド"
+  },
+  {
+    "id": "w:katakana:オムツ",
+    "meaning": {
+      "en": "diaper"
+    },
+    "script": "katakana",
+    "text": "オムツ"
+  },
+  {
+    "id": "w:katakana:オランダ",
+    "meaning": {
+      "en": "Netherlands"
+    },
+    "script": "katakana",
+    "text": "オランダ"
+  },
+  {
+    "id": "w:katakana:オリンピック",
+    "meaning": {
+      "en": "Olympics"
+    },
+    "script": "katakana",
+    "text": "オリンピック"
+  },
+  {
+    "id": "w:katakana:オルガン",
+    "meaning": {
+      "en": "organ (musical instrument)"
+    },
+    "script": "katakana",
+    "text": "オルガン"
+  },
+  {
+    "id": "w:katakana:オレンジ",
+    "meaning": {
+      "en": "orange (fruit, colour)"
+    },
+    "script": "katakana",
+    "text": "オレンジ"
+  },
+  {
+    "id": "w:katakana:オーケストラ",
+    "meaning": {
+      "en": "orchestra"
+    },
+    "script": "katakana",
+    "text": "オーケストラ"
+  },
+  {
+    "id": "w:katakana:オーストラリア",
+    "meaning": {
+      "en": "Australia"
+    },
+    "script": "katakana",
+    "text": "オーストラリア"
   },
   {
     "id": "w:katakana:オートバイ",
@@ -584,12 +864,348 @@
     "text": "オートバイ"
   },
   {
+    "id": "w:katakana:オートメーション",
+    "meaning": {
+      "en": "automation"
+    },
+    "script": "katakana",
+    "text": "オートメーション"
+  },
+  {
+    "id": "w:katakana:オープン",
+    "meaning": {
+      "en": "opening (a new store, golf course, runway, etc.); open"
+    },
+    "script": "katakana",
+    "text": "オープン"
+  },
+  {
+    "id": "w:katakana:オールスター",
+    "meaning": {
+      "en": "all-star game; all-star cast"
+    },
+    "script": "katakana",
+    "text": "オールスター"
+  },
+  {
+    "id": "w:katakana:カエル",
+    "meaning": {
+      "en": "frog"
+    },
+    "script": "katakana",
+    "text": "カエル"
+  },
+  {
+    "id": "w:katakana:カキ",
+    "meaning": {
+      "en": "oyster"
+    },
+    "script": "katakana",
+    "text": "カキ"
+  },
+  {
+    "id": "w:katakana:カキコ",
+    "meaning": {
+      "en": "post (to a BBS)"
+    },
+    "script": "katakana",
+    "text": "カキコ"
+  },
+  {
+    "id": "w:katakana:カゴ",
+    "meaning": {
+      "en": "basket (shopping, etc.)"
+    },
+    "script": "katakana",
+    "text": "カゴ"
+  },
+  {
+    "id": "w:katakana:カサカサ",
+    "meaning": {
+      "en": "dry and rough; rustling"
+    },
+    "script": "katakana",
+    "text": "カサカサ"
+  },
+  {
+    "id": "w:katakana:カスタマー",
+    "meaning": {
+      "en": "customer"
+    },
+    "script": "katakana",
+    "text": "カスタマー"
+  },
+  {
+    "id": "w:katakana:カスタム",
+    "meaning": {
+      "en": "custom; customization; customs (government agency)"
+    },
+    "script": "katakana",
+    "text": "カスタム"
+  },
+  {
+    "id": "w:katakana:カセット",
+    "meaning": {
+      "en": "cassette (tape); game cartridge"
+    },
+    "script": "katakana",
+    "text": "カセット"
+  },
+  {
+    "id": "w:katakana:カセットテープ",
+    "meaning": {
+      "en": "cassette tape"
+    },
+    "script": "katakana",
+    "text": "カセットテープ"
+  },
+  {
+    "id": "w:katakana:カタカナ",
+    "meaning": {
+      "en": "katakana"
+    },
+    "script": "katakana",
+    "text": "カタカナ"
+  },
+  {
+    "id": "w:katakana:カタログ",
+    "meaning": {
+      "en": "catalog"
+    },
+    "script": "katakana",
+    "text": "カタログ"
+  },
+  {
+    "id": "w:katakana:カチカチ",
+    "meaning": {
+      "en": "ticktock; chinking (e.g. of a hammer against rock)"
+    },
+    "script": "katakana",
+    "text": "カチカチ"
+  },
+  {
+    "id": "w:katakana:カッコイイ",
+    "meaning": {
+      "en": "attractive"
+    },
+    "script": "katakana",
+    "text": "カッコイイ"
+  },
+  {
+    "id": "w:katakana:カップ",
+    "meaning": {
+      "en": "cup (drinking vessel, measure, brassiere, prize, etc.)"
+    },
+    "script": "katakana",
+    "text": "カップ"
+  },
+  {
+    "id": "w:katakana:カップル",
+    "meaning": {
+      "en": "couple"
+    },
+    "script": "katakana",
+    "text": "カップル"
+  },
+  {
+    "id": "w:katakana:カテゴリ",
+    "meaning": {
+      "en": "category"
+    },
+    "script": "katakana",
+    "text": "カテゴリ"
+  },
+  {
+    "id": "w:katakana:カトリック",
+    "meaning": {
+      "en": "Catholic"
+    },
+    "script": "katakana",
+    "text": "カトリック"
+  },
+  {
+    "id": "w:katakana:カナダ",
+    "meaning": {
+      "en": "Canada"
+    },
+    "script": "katakana",
+    "text": "カナダ"
+  },
+  {
+    "id": "w:katakana:カバー",
+    "meaning": {
+      "en": "cover; covering (a song); coverage"
+    },
+    "script": "katakana",
+    "text": "カバー"
+  },
+  {
+    "id": "w:katakana:カビ",
+    "meaning": {
+      "en": "mold"
+    },
+    "script": "katakana",
+    "text": "カビ"
+  },
+  {
+    "id": "w:katakana:カメラ",
+    "meaning": {
+      "en": "camera"
+    },
+    "script": "katakana",
+    "text": "カメラ"
+  },
+  {
+    "id": "w:katakana:カメラマン",
+    "meaning": {
+      "en": "photographer; cameraman"
+    },
+    "script": "katakana",
+    "text": "カメラマン"
+  },
+  {
+    "id": "w:katakana:カモメ",
+    "meaning": {
+      "en": "common gull (Larus canus); gull (Laridae spp.)"
+    },
+    "script": "katakana",
+    "text": "カモメ"
+  },
+  {
+    "id": "w:katakana:カラオケ",
+    "meaning": {
+      "en": "karaoke"
+    },
+    "script": "katakana",
+    "text": "カラオケ"
+  },
+  {
+    "id": "w:katakana:カラス",
+    "meaning": {
+      "en": "crow (Corvus spp.)"
+    },
+    "script": "katakana",
+    "text": "カラス"
+  },
+  {
+    "id": "w:katakana:カラー",
+    "meaning": {
+      "en": "color; collar"
+    },
+    "script": "katakana",
+    "text": "カラー"
+  },
+  {
+    "id": "w:katakana:カルタ",
+    "meaning": {
+      "en": "karuta"
+    },
+    "script": "katakana",
+    "text": "カルタ"
+  },
+  {
+    "id": "w:katakana:カルチャー",
+    "meaning": {
+      "en": "culture"
+    },
+    "script": "katakana",
+    "text": "カルチャー"
+  },
+  {
+    "id": "w:katakana:カレンダー",
+    "meaning": {
+      "en": "calendar; calender (machine for flattening things)"
+    },
+    "script": "katakana",
+    "text": "カレンダー"
+  },
+  {
+    "id": "w:katakana:カレーライス",
+    "meaning": {
+      "en": "curry and rice"
+    },
+    "script": "katakana",
+    "text": "カレーライス"
+  },
+  {
+    "id": "w:katakana:カロリー",
+    "meaning": {
+      "en": "calorie"
+    },
+    "script": "katakana",
+    "text": "カロリー"
+  },
+  {
+    "id": "w:katakana:カンニング",
+    "meaning": {
+      "en": "cheating (on an examination)"
+    },
+    "script": "katakana",
+    "text": "カンニング"
+  },
+  {
     "id": "w:katakana:カーテン",
     "meaning": {
       "en": "curtain"
     },
     "script": "katakana",
     "text": "カーテン"
+  },
+  {
+    "id": "w:katakana:カード",
+    "meaning": {
+      "en": "card (information, filing, etc.)"
+    },
+    "script": "katakana",
+    "text": "カード"
+  },
+  {
+    "id": "w:katakana:カードゲーム",
+    "meaning": {
+      "en": "card game"
+    },
+    "script": "katakana",
+    "text": "カードゲーム"
+  },
+  {
+    "id": "w:katakana:カーネーション",
+    "meaning": {
+      "en": "carnation (Dianthus caryophyllus)"
+    },
+    "script": "katakana",
+    "text": "カーネーション"
+  },
+  {
+    "id": "w:katakana:カーブ",
+    "meaning": {
+      "en": "curve; curveball"
+    },
+    "script": "katakana",
+    "text": "カーブ"
+  },
+  {
+    "id": "w:katakana:カーペット",
+    "meaning": {
+      "en": "carpet"
+    },
+    "script": "katakana",
+    "text": "カーペット"
+  },
+  {
+    "id": "w:katakana:ガイド",
+    "meaning": {
+      "en": "guide; guidebook; guide (on a fishing rod)"
+    },
+    "script": "katakana",
+    "text": "ガイド"
+  },
+  {
+    "id": "w:katakana:ガシガシ",
+    "meaning": {
+      "en": "boisterously"
+    },
+    "script": "katakana",
+    "text": "ガシガシ"
   },
   {
     "id": "w:katakana:ガス",
@@ -616,12 +1232,444 @@
     "text": "ガソリンスタンド"
   },
   {
+    "id": "w:katakana:ガタガタ",
+    "meaning": {
+      "en": "rattling; trembling; whining"
+    },
+    "script": "katakana",
+    "text": "ガタガタ"
+  },
+  {
+    "id": "w:katakana:ガッカリ",
+    "meaning": {
+      "en": "to be disappointed; to feel exhausted"
+    },
+    "script": "katakana",
+    "text": "ガッカリ"
+  },
+  {
+    "id": "w:katakana:ガラクタ",
+    "meaning": {
+      "en": "junk"
+    },
+    "script": "katakana",
+    "text": "ガラクタ"
+  },
+  {
     "id": "w:katakana:ガラス",
     "meaning": {
       "en": "glass"
     },
     "script": "katakana",
     "text": "ガラス"
+  },
+  {
+    "id": "w:katakana:ガレージ",
+    "meaning": {
+      "en": "garage"
+    },
+    "script": "katakana",
+    "text": "ガレージ"
+  },
+  {
+    "id": "w:katakana:ガン",
+    "meaning": {
+      "en": "cancer"
+    },
+    "script": "katakana",
+    "text": "ガン"
+  },
+  {
+    "id": "w:katakana:ガンガン",
+    "meaning": {
+      "en": "clanging; throbbing (headache); fully"
+    },
+    "script": "katakana",
+    "text": "ガンガン"
+  },
+  {
+    "id": "w:katakana:ガード",
+    "meaning": {
+      "en": "guarding"
+    },
+    "script": "katakana",
+    "text": "ガード"
+  },
+  {
+    "id": "w:katakana:ガールフレンド",
+    "meaning": {
+      "en": "girl friend"
+    },
+    "script": "katakana",
+    "text": "ガールフレンド"
+  },
+  {
+    "id": "w:katakana:キス",
+    "meaning": {
+      "en": "kiss"
+    },
+    "script": "katakana",
+    "text": "キス"
+  },
+  {
+    "id": "w:katakana:キッズ",
+    "meaning": {
+      "en": "kids"
+    },
+    "script": "katakana",
+    "text": "キッズ"
+  },
+  {
+    "id": "w:katakana:キッチン",
+    "meaning": {
+      "en": "kitchen"
+    },
+    "script": "katakana",
+    "text": "キッチン"
+  },
+  {
+    "id": "w:katakana:キャッシュカード",
+    "meaning": {
+      "en": "cash card"
+    },
+    "script": "katakana",
+    "text": "キャッシュカード"
+  },
+  {
+    "id": "w:katakana:キャベツ",
+    "meaning": {
+      "en": "cabbage (Brassica oleracea)"
+    },
+    "script": "katakana",
+    "text": "キャベツ"
+  },
+  {
+    "id": "w:katakana:キャラ",
+    "meaning": {
+      "en": "(fictional) character; character"
+    },
+    "script": "katakana",
+    "text": "キャラ"
+  },
+  {
+    "id": "w:katakana:キャンセル",
+    "meaning": {
+      "en": "cancellation"
+    },
+    "script": "katakana",
+    "text": "キャンセル"
+  },
+  {
+    "id": "w:katakana:キャンディ",
+    "meaning": {
+      "en": "candy"
+    },
+    "script": "katakana",
+    "text": "キャンディ"
+  },
+  {
+    "id": "w:katakana:キャンパス",
+    "meaning": {
+      "en": "campus"
+    },
+    "script": "katakana",
+    "text": "キャンパス"
+  },
+  {
+    "id": "w:katakana:キャンプ",
+    "meaning": {
+      "en": "camp"
+    },
+    "script": "katakana",
+    "text": "キャンプ"
+  },
+  {
+    "id": "w:katakana:キョロキョロ",
+    "meaning": {
+      "en": "(looking around) restlessly"
+    },
+    "script": "katakana",
+    "text": "キョロキョロ"
+  },
+  {
+    "id": "w:katakana:キラキラ",
+    "meaning": {
+      "en": "glittering"
+    },
+    "script": "katakana",
+    "text": "キラキラ"
+  },
+  {
+    "id": "w:katakana:キリスト",
+    "meaning": {
+      "en": "Christ"
+    },
+    "script": "katakana",
+    "text": "キリスト"
+  },
+  {
+    "id": "w:katakana:キログラム",
+    "meaning": {
+      "en": "kilogram"
+    },
+    "script": "katakana",
+    "text": "キログラム"
+  },
+  {
+    "id": "w:katakana:キロメートル",
+    "meaning": {
+      "en": "kilometer"
+    },
+    "script": "katakana",
+    "text": "キロメートル"
+  },
+  {
+    "id": "w:katakana:キー",
+    "meaning": {
+      "en": "key (for a lock)"
+    },
+    "script": "katakana",
+    "text": "キー"
+  },
+  {
+    "id": "w:katakana:ギザギザ",
+    "meaning": {
+      "en": "notches; notched"
+    },
+    "script": "katakana",
+    "text": "ギザギザ"
+  },
+  {
+    "id": "w:katakana:ギター",
+    "meaning": {
+      "en": "guitar"
+    },
+    "script": "katakana",
+    "text": "ギター"
+  },
+  {
+    "id": "w:katakana:ギラギラ",
+    "meaning": {
+      "en": "glaringly"
+    },
+    "script": "katakana",
+    "text": "ギラギラ"
+  },
+  {
+    "id": "w:katakana:ギリシャ",
+    "meaning": {
+      "en": "Greece"
+    },
+    "script": "katakana",
+    "text": "ギリシャ"
+  },
+  {
+    "id": "w:katakana:クイズ",
+    "meaning": {
+      "en": "quiz"
+    },
+    "script": "katakana",
+    "text": "クイズ"
+  },
+  {
+    "id": "w:katakana:クッキー",
+    "meaning": {
+      "en": "cookie; cookie"
+    },
+    "script": "katakana",
+    "text": "クッキー"
+  },
+  {
+    "id": "w:katakana:クラゲ",
+    "meaning": {
+      "en": "jellyfish"
+    },
+    "script": "katakana",
+    "text": "クラゲ"
+  },
+  {
+    "id": "w:katakana:クラシック",
+    "meaning": {
+      "en": "classical music; classic; classic (work)"
+    },
+    "script": "katakana",
+    "text": "クラシック"
+  },
+  {
+    "id": "w:katakana:クラス",
+    "meaning": {
+      "en": "class"
+    },
+    "script": "katakana",
+    "text": "クラス"
+  },
+  {
+    "id": "w:katakana:クラスメイト",
+    "meaning": {
+      "en": "classmate"
+    },
+    "script": "katakana",
+    "text": "クラスメイト"
+  },
+  {
+    "id": "w:katakana:クラブ",
+    "meaning": {
+      "en": "club"
+    },
+    "script": "katakana",
+    "text": "クラブ"
+  },
+  {
+    "id": "w:katakana:クリエイター",
+    "meaning": {
+      "en": "creator; creative"
+    },
+    "script": "katakana",
+    "text": "クリエイター"
+  },
+  {
+    "id": "w:katakana:クリエイティブ",
+    "meaning": {
+      "en": "creative"
+    },
+    "script": "katakana",
+    "text": "クリエイティブ"
+  },
+  {
+    "id": "w:katakana:クリスマス",
+    "meaning": {
+      "en": "Christmas"
+    },
+    "script": "katakana",
+    "text": "クリスマス"
+  },
+  {
+    "id": "w:katakana:クリスマスイブ",
+    "meaning": {
+      "en": "Christmas Eve"
+    },
+    "script": "katakana",
+    "text": "クリスマスイブ"
+  },
+  {
+    "id": "w:katakana:クリーニング",
+    "meaning": {
+      "en": "cleaning"
+    },
+    "script": "katakana",
+    "text": "クリーニング"
+  },
+  {
+    "id": "w:katakana:クリーム",
+    "meaning": {
+      "en": "cream; ice cream"
+    },
+    "script": "katakana",
+    "text": "クリーム"
+  },
+  {
+    "id": "w:katakana:クレイジー",
+    "meaning": {
+      "en": "crazy"
+    },
+    "script": "katakana",
+    "text": "クレイジー"
+  },
+  {
+    "id": "w:katakana:クーラー",
+    "meaning": {
+      "en": "air conditioner; cooler"
+    },
+    "script": "katakana",
+    "text": "クーラー"
+  },
+  {
+    "id": "w:katakana:グダグダ",
+    "meaning": {
+      "en": "tediously; lazily; (boiling) to a pulp"
+    },
+    "script": "katakana",
+    "text": "グダグダ"
+  },
+  {
+    "id": "w:katakana:グラウンド",
+    "meaning": {
+      "en": "(sports) ground"
+    },
+    "script": "katakana",
+    "text": "グラウンド"
+  },
+  {
+    "id": "w:katakana:グラグラ",
+    "meaning": {
+      "en": "wobbling; wavering (e.g. over a decision); boiling up"
+    },
+    "script": "katakana",
+    "text": "グラグラ"
+  },
+  {
+    "id": "w:katakana:グラス",
+    "meaning": {
+      "en": "glass (drinking vessel); glass (material); glasses (eyewear)"
+    },
+    "script": "katakana",
+    "text": "グラス"
+  },
+  {
+    "id": "w:katakana:グラフ",
+    "meaning": {
+      "en": "graph"
+    },
+    "script": "katakana",
+    "text": "グラフ"
+  },
+  {
+    "id": "w:katakana:グラフィック",
+    "meaning": {
+      "en": "graphics; graphic magazine"
+    },
+    "script": "katakana",
+    "text": "グラフィック"
+  },
+  {
+    "id": "w:katakana:グラム",
+    "meaning": {
+      "en": "gram"
+    },
+    "script": "katakana",
+    "text": "グラム"
+  },
+  {
+    "id": "w:katakana:グリーン",
+    "meaning": {
+      "en": "green (colour); green (energy, car, etc.); greenland"
+    },
+    "script": "katakana",
+    "text": "グリーン"
+  },
+  {
+    "id": "w:katakana:グループ",
+    "meaning": {
+      "en": "group (usu. of people)"
+    },
+    "script": "katakana",
+    "text": "グループ"
+  },
+  {
+    "id": "w:katakana:グループホーム",
+    "meaning": {
+      "en": "group home"
+    },
+    "script": "katakana",
+    "text": "グループホーム"
+  },
+  {
+    "id": "w:katakana:グー",
+    "meaning": {
+      "en": "rock (in rock-paper-scissors); ungh"
+    },
+    "script": "katakana",
+    "text": "グー"
   },
   {
     "id": "w:katakana:ケーキ",
@@ -632,12 +1680,204 @@
     "text": "ケーキ"
   },
   {
+    "id": "w:katakana:ケース",
+    "meaning": {
+      "en": "case (container); case (instance, situation); case"
+    },
+    "script": "katakana",
+    "text": "ケース"
+  },
+  {
+    "id": "w:katakana:ゲーム",
+    "meaning": {
+      "en": "game"
+    },
+    "script": "katakana",
+    "text": "ゲーム"
+  },
+  {
+    "id": "w:katakana:コイン",
+    "meaning": {
+      "en": "coin; token"
+    },
+    "script": "katakana",
+    "text": "コイン"
+  },
+  {
+    "id": "w:katakana:コケ",
+    "meaning": {
+      "en": "moss"
+    },
+    "script": "katakana",
+    "text": "コケ"
+  },
+  {
+    "id": "w:katakana:コショウ",
+    "meaning": {
+      "en": "pepper"
+    },
+    "script": "katakana",
+    "text": "コショウ"
+  },
+  {
+    "id": "w:katakana:コスプレ",
+    "meaning": {
+      "en": "cosplay (dressing up as a character from an anime, manga, video game, etc.)"
+    },
+    "script": "katakana",
+    "text": "コスプレ"
+  },
+  {
+    "id": "w:katakana:コック",
+    "meaning": {
+      "en": "cook"
+    },
+    "script": "katakana",
+    "text": "コック"
+  },
+  {
+    "id": "w:katakana:コットン",
+    "meaning": {
+      "en": "cotton; cotton pads (usu. in amenity set)"
+    },
+    "script": "katakana",
+    "text": "コットン"
+  },
+  {
+    "id": "w:katakana:コップ",
+    "meaning": {
+      "en": "glass (drinking vessel); cups (suit)"
+    },
+    "script": "katakana",
+    "text": "コップ"
+  },
+  {
+    "id": "w:katakana:コツコツ",
+    "meaning": {
+      "en": "steadily; knocking"
+    },
+    "script": "katakana",
+    "text": "コツコツ"
+  },
+  {
+    "id": "w:katakana:コピペ",
+    "meaning": {
+      "en": "copy-and-paste"
+    },
+    "script": "katakana",
+    "text": "コピペ"
+  },
+  {
+    "id": "w:katakana:コピー",
+    "meaning": {
+      "en": "copy; book jacket blurb; (advertising) slogan"
+    },
+    "script": "katakana",
+    "text": "コピー"
+  },
+  {
+    "id": "w:katakana:コピーライト",
+    "meaning": {
+      "en": "copyright"
+    },
+    "script": "katakana",
+    "text": "コピーライト"
+  },
+  {
+    "id": "w:katakana:コマーシャル",
+    "meaning": {
+      "en": "commercial (TV or radio advertisement); commercial"
+    },
+    "script": "katakana",
+    "text": "コマーシャル"
+  },
+  {
+    "id": "w:katakana:コミュニケーション",
+    "meaning": {
+      "en": "communication"
+    },
+    "script": "katakana",
+    "text": "コミュニケーション"
+  },
+  {
+    "id": "w:katakana:コメディ",
+    "meaning": {
+      "en": "comedy"
+    },
+    "script": "katakana",
+    "text": "コメディ"
+  },
+  {
+    "id": "w:katakana:コレラ",
+    "meaning": {
+      "en": "cholera"
+    },
+    "script": "katakana",
+    "text": "コレラ"
+  },
+  {
+    "id": "w:katakana:コロコロ",
+    "meaning": {
+      "en": "(rolling) along"
+    },
+    "script": "katakana",
+    "text": "コロコロ"
+  },
+  {
+    "id": "w:katakana:コロナ",
+    "meaning": {
+      "en": "corona; coronavirus; COVID-19"
+    },
+    "script": "katakana",
+    "text": "コロナ"
+  },
+  {
+    "id": "w:katakana:コロナウイルス",
+    "meaning": {
+      "en": "coronavirus"
+    },
+    "script": "katakana",
+    "text": "コロナウイルス"
+  },
+  {
+    "id": "w:katakana:コンクリート",
+    "meaning": {
+      "en": "concrete"
+    },
+    "script": "katakana",
+    "text": "コンクリート"
+  },
+  {
+    "id": "w:katakana:コンクール",
+    "meaning": {
+      "en": "competition"
+    },
+    "script": "katakana",
+    "text": "コンクール"
+  },
+  {
     "id": "w:katakana:コンサート",
     "meaning": {
       "en": "concert"
     },
     "script": "katakana",
     "text": "コンサート"
+  },
+  {
+    "id": "w:katakana:コンセント",
+    "meaning": {
+      "en": "(electrical) outlet"
+    },
+    "script": "katakana",
+    "text": "コンセント"
+  },
+  {
+    "id": "w:katakana:コンテスト",
+    "meaning": {
+      "en": "contest"
+    },
+    "script": "katakana",
+    "text": "コンテスト"
   },
   {
     "id": "w:katakana:コンピュータ",
@@ -648,12 +1888,236 @@
     "text": "コンピュータ"
   },
   {
-    "id": "w:katakana:コンピューター",
+    "id": "w:katakana:コンピレーション",
     "meaning": {
-      "en": "computer"
+      "en": "compilation"
     },
     "script": "katakana",
-    "text": "コンピューター"
+    "text": "コンピレーション"
+  },
+  {
+    "id": "w:katakana:コンプレックス",
+    "meaning": {
+      "en": "complex; complex (of buildings, facilities, etc.)"
+    },
+    "script": "katakana",
+    "text": "コンプレックス"
+  },
+  {
+    "id": "w:katakana:コンロ",
+    "meaning": {
+      "en": "cooking stove"
+    },
+    "script": "katakana",
+    "text": "コンロ"
+  },
+  {
+    "id": "w:katakana:コース",
+    "meaning": {
+      "en": "course; course (of study); lane (in running, swimming, etc.)"
+    },
+    "script": "katakana",
+    "text": "コース"
+  },
+  {
+    "id": "w:katakana:コーチ",
+    "meaning": {
+      "en": "coach; coaching"
+    },
+    "script": "katakana",
+    "text": "コーチ"
+  },
+  {
+    "id": "w:katakana:コーチング",
+    "meaning": {
+      "en": "coaching"
+    },
+    "script": "katakana",
+    "text": "コーチング"
+  },
+  {
+    "id": "w:katakana:コート",
+    "meaning": {
+      "en": "coat; court (e.g. tennis, basketball, volleyball)"
+    },
+    "script": "katakana",
+    "text": "コート"
+  },
+  {
+    "id": "w:katakana:コード",
+    "meaning": {
+      "en": "code; code; code"
+    },
+    "script": "katakana",
+    "text": "コード"
+  },
+  {
+    "id": "w:katakana:コーナー",
+    "meaning": {
+      "en": "corner; segment (within a radio or TV program); area"
+    },
+    "script": "katakana",
+    "text": "コーナー"
+  },
+  {
+    "id": "w:katakana:コーヒー",
+    "meaning": {
+      "en": "coffee"
+    },
+    "script": "katakana",
+    "text": "コーヒー"
+  },
+  {
+    "id": "w:katakana:コーヒーカップ",
+    "meaning": {
+      "en": "coffee cup; spinning teacups (amusement ride)"
+    },
+    "script": "katakana",
+    "text": "コーヒーカップ"
+  },
+  {
+    "id": "w:katakana:コーヒーショップ",
+    "meaning": {
+      "en": "coffee shop"
+    },
+    "script": "katakana",
+    "text": "コーヒーショップ"
+  },
+  {
+    "id": "w:katakana:コーラ",
+    "meaning": {
+      "en": "cola (carbonated soft drink)"
+    },
+    "script": "katakana",
+    "text": "コーラ"
+  },
+  {
+    "id": "w:katakana:ゴキブリ",
+    "meaning": {
+      "en": "cockroach"
+    },
+    "script": "katakana",
+    "text": "ゴキブリ"
+  },
+  {
+    "id": "w:katakana:ゴマ",
+    "meaning": {
+      "en": "sesame seeds; sesame (Sesamum indicum)"
+    },
+    "script": "katakana",
+    "text": "ゴマ"
+  },
+  {
+    "id": "w:katakana:ゴミ",
+    "meaning": {
+      "en": "rubbish"
+    },
+    "script": "katakana",
+    "text": "ゴミ"
+  },
+  {
+    "id": "w:katakana:ゴム",
+    "meaning": {
+      "en": "gum; eraser; condom"
+    },
+    "script": "katakana",
+    "text": "ゴム"
+  },
+  {
+    "id": "w:katakana:ゴルフ",
+    "meaning": {
+      "en": "golf"
+    },
+    "script": "katakana",
+    "text": "ゴルフ"
+  },
+  {
+    "id": "w:katakana:ゴロゴロ",
+    "meaning": {
+      "en": "rumbling (of thunder, one's stomach, etc.)"
+    },
+    "script": "katakana",
+    "text": "ゴロゴロ"
+  },
+  {
+    "id": "w:katakana:ゴール",
+    "meaning": {
+      "en": "goal (in soccer, hockey, etc.); finish line"
+    },
+    "script": "katakana",
+    "text": "ゴール"
+  },
+  {
+    "id": "w:katakana:ゴールデンウィーク",
+    "meaning": {
+      "en": "Golden Week"
+    },
+    "script": "katakana",
+    "text": "ゴールデンウィーク"
+  },
+  {
+    "id": "w:katakana:サイズ",
+    "meaning": {
+      "en": "size"
+    },
+    "script": "katakana",
+    "text": "サイズ"
+  },
+  {
+    "id": "w:katakana:サイレン",
+    "meaning": {
+      "en": "siren"
+    },
+    "script": "katakana",
+    "text": "サイレン"
+  },
+  {
+    "id": "w:katakana:サイン",
+    "meaning": {
+      "en": "autograph; sign"
+    },
+    "script": "katakana",
+    "text": "サイン"
+  },
+  {
+    "id": "w:katakana:サッカー",
+    "meaning": {
+      "en": "soccer"
+    },
+    "script": "katakana",
+    "text": "サッカー"
+  },
+  {
+    "id": "w:katakana:サバ",
+    "meaning": {
+      "en": "mackerel (esp. the chub mackerel, Scomber japonicus)"
+    },
+    "script": "katakana",
+    "text": "サバ"
+  },
+  {
+    "id": "w:katakana:サプライズ",
+    "meaning": {
+      "en": "surprise"
+    },
+    "script": "katakana",
+    "text": "サプライズ"
+  },
+  {
+    "id": "w:katakana:サプリ",
+    "meaning": {
+      "en": "supplement"
+    },
+    "script": "katakana",
+    "text": "サプリ"
+  },
+  {
+    "id": "w:katakana:サメ",
+    "meaning": {
+      "en": "shark"
+    },
+    "script": "katakana",
+    "text": "サメ"
   },
   {
     "id": "w:katakana:サラダ",
@@ -664,12 +2128,28 @@
     "text": "サラダ"
   },
   {
-    "id": "w:katakana:サンダル",
+    "id": "w:katakana:サラリーマン",
     "meaning": {
-      "en": "sandal"
+      "en": "office worker"
     },
     "script": "katakana",
-    "text": "サンダル"
+    "text": "サラリーマン"
+  },
+  {
+    "id": "w:katakana:サングラス",
+    "meaning": {
+      "en": "sunglasses"
+    },
+    "script": "katakana",
+    "text": "サングラス"
+  },
+  {
+    "id": "w:katakana:サンゴ",
+    "meaning": {
+      "en": "coral"
+    },
+    "script": "katakana",
+    "text": "サンゴ"
   },
   {
     "id": "w:katakana:サンドイッチ",
@@ -680,6 +2160,238 @@
     "text": "サンドイッチ"
   },
   {
+    "id": "w:katakana:サークル",
+    "meaning": {
+      "en": "group with a common interest (e.g. students); circle (shape)"
+    },
+    "script": "katakana",
+    "text": "サークル"
+  },
+  {
+    "id": "w:katakana:サービス",
+    "meaning": {
+      "en": "service; discount; free service"
+    },
+    "script": "katakana",
+    "text": "サービス"
+  },
+  {
+    "id": "w:katakana:ザラザラ",
+    "meaning": {
+      "en": "rough (touch, voice, etc.); rattling (of beans, beads, etc.)"
+    },
+    "script": "katakana",
+    "text": "ザラザラ"
+  },
+  {
+    "id": "w:katakana:ザリガニ",
+    "meaning": {
+      "en": "crayfish (esp. the Japanese crayfish or red swamp crayfish)"
+    },
+    "script": "katakana",
+    "text": "ザリガニ"
+  },
+  {
+    "id": "w:katakana:シェイプ",
+    "meaning": {
+      "en": "shape"
+    },
+    "script": "katakana",
+    "text": "シェイプ"
+  },
+  {
+    "id": "w:katakana:システム",
+    "meaning": {
+      "en": "system"
+    },
+    "script": "katakana",
+    "text": "システム"
+  },
+  {
+    "id": "w:katakana:シナリオ",
+    "meaning": {
+      "en": "script; scenario"
+    },
+    "script": "katakana",
+    "text": "シナリオ"
+  },
+  {
+    "id": "w:katakana:シャッター",
+    "meaning": {
+      "en": "(camera) shutter; shutter (for a door, window, etc.)"
+    },
+    "script": "katakana",
+    "text": "シャッター"
+  },
+  {
+    "id": "w:katakana:シャツ",
+    "meaning": {
+      "en": "shirt (undergarment)"
+    },
+    "script": "katakana",
+    "text": "シャツ"
+  },
+  {
+    "id": "w:katakana:シャワー",
+    "meaning": {
+      "en": "shower"
+    },
+    "script": "katakana",
+    "text": "シャワー"
+  },
+  {
+    "id": "w:katakana:シャンソン",
+    "meaning": {
+      "en": "chanson"
+    },
+    "script": "katakana",
+    "text": "シャンソン"
+  },
+  {
+    "id": "w:katakana:シャープペンシル",
+    "meaning": {
+      "en": "mechanical pencil"
+    },
+    "script": "katakana",
+    "text": "シャープペンシル"
+  },
+  {
+    "id": "w:katakana:シュルレアリスム",
+    "meaning": {
+      "en": "surrealism"
+    },
+    "script": "katakana",
+    "text": "シュルレアリスム"
+  },
+  {
+    "id": "w:katakana:シューズ",
+    "meaning": {
+      "en": "shoes"
+    },
+    "script": "katakana",
+    "text": "シューズ"
+  },
+  {
+    "id": "w:katakana:ショウガ",
+    "meaning": {
+      "en": "ginger (Zingiber officinale)"
+    },
+    "script": "katakana",
+    "text": "ショウガ"
+  },
+  {
+    "id": "w:katakana:ショック",
+    "meaning": {
+      "en": "shock (emotional); shock (physical); crisis (esp. financial)"
+    },
+    "script": "katakana",
+    "text": "ショック"
+  },
+  {
+    "id": "w:katakana:ショッピング",
+    "meaning": {
+      "en": "shopping"
+    },
+    "script": "katakana",
+    "text": "ショッピング"
+  },
+  {
+    "id": "w:katakana:ショッピングカート",
+    "meaning": {
+      "en": "shopping cart"
+    },
+    "script": "katakana",
+    "text": "ショッピングカート"
+  },
+  {
+    "id": "w:katakana:シリアル",
+    "meaning": {
+      "en": "serial; cereal"
+    },
+    "script": "katakana",
+    "text": "シリアル"
+  },
+  {
+    "id": "w:katakana:シリーズ",
+    "meaning": {
+      "en": "series"
+    },
+    "script": "katakana",
+    "text": "シリーズ"
+  },
+  {
+    "id": "w:katakana:シングル",
+    "meaning": {
+      "en": "single; single bed; single-breasted"
+    },
+    "script": "katakana",
+    "text": "シングル"
+  },
+  {
+    "id": "w:katakana:シンボル",
+    "meaning": {
+      "en": "symbol"
+    },
+    "script": "katakana",
+    "text": "シンボル"
+  },
+  {
+    "id": "w:katakana:シンポジウム",
+    "meaning": {
+      "en": "symposium"
+    },
+    "script": "katakana",
+    "text": "シンポジウム"
+  },
+  {
+    "id": "w:katakana:シーズン",
+    "meaning": {
+      "en": "season (period in which regulated games are played)"
+    },
+    "script": "katakana",
+    "text": "シーズン"
+  },
+  {
+    "id": "w:katakana:シーツ",
+    "meaning": {
+      "en": "sheet"
+    },
+    "script": "katakana",
+    "text": "シーツ"
+  },
+  {
+    "id": "w:katakana:シート",
+    "meaning": {
+      "en": "seat; sheet"
+    },
+    "script": "katakana",
+    "text": "シート"
+  },
+  {
+    "id": "w:katakana:シートベルト",
+    "meaning": {
+      "en": "seat belt"
+    },
+    "script": "katakana",
+    "text": "シートベルト"
+  },
+  {
+    "id": "w:katakana:ジャズ",
+    "meaning": {
+      "en": "jazz"
+    },
+    "script": "katakana",
+    "text": "ジャズ"
+  },
+  {
+    "id": "w:katakana:ジャパン",
+    "meaning": {
+      "en": "Japan"
+    },
+    "script": "katakana",
+    "text": "ジャパン"
+  },
+  {
     "id": "w:katakana:ジャム",
     "meaning": {
       "en": "jam"
@@ -688,36 +2400,228 @@
     "text": "ジャム"
   },
   {
-    "id": "w:katakana:スーツ",
+    "id": "w:katakana:ジャンケン",
     "meaning": {
-      "en": "suit (clothing); suit"
+      "en": "rock-paper-scissors (game)"
     },
     "script": "katakana",
-    "text": "スーツ"
+    "text": "ジャンケン"
   },
   {
-    "id": "w:katakana:スーツケース",
+    "id": "w:katakana:ジャンプ",
     "meaning": {
-      "en": "suitcase"
+      "en": "jump; jumping event (skiing, track and field)"
     },
     "script": "katakana",
-    "text": "スーツケース"
+    "text": "ジャンプ"
   },
   {
-    "id": "w:katakana:スクリーン",
+    "id": "w:katakana:ジャーナリスト",
     "meaning": {
-      "en": "screen"
+      "en": "journalist"
     },
     "script": "katakana",
-    "text": "スクリーン"
+    "text": "ジャーナリスト"
   },
   {
-    "id": "w:katakana:ステーキ",
+    "id": "w:katakana:ジャーナリズム",
     "meaning": {
-      "en": "steak"
+      "en": "journalism"
     },
     "script": "katakana",
-    "text": "ステーキ"
+    "text": "ジャーナリズム"
+  },
+  {
+    "id": "w:katakana:ジュゴン",
+    "meaning": {
+      "en": "dugong (Dugong dugon)"
+    },
+    "script": "katakana",
+    "text": "ジュゴン"
+  },
+  {
+    "id": "w:katakana:ジュース",
+    "meaning": {
+      "en": "juice; soft drink (usu. fruit-based)"
+    },
+    "script": "katakana",
+    "text": "ジュース"
+  },
+  {
+    "id": "w:katakana:ジョギング",
+    "meaning": {
+      "en": "jogging"
+    },
+    "script": "katakana",
+    "text": "ジョギング"
+  },
+  {
+    "id": "w:katakana:ジワジワ",
+    "meaning": {
+      "en": "slowly (but steadily); slowly soaking in"
+    },
+    "script": "katakana",
+    "text": "ジワジワ"
+  },
+  {
+    "id": "w:katakana:ジンギスカン",
+    "meaning": {
+      "en": "jingisukan"
+    },
+    "script": "katakana",
+    "text": "ジンギスカン"
+  },
+  {
+    "id": "w:katakana:ジーパン",
+    "meaning": {
+      "en": "jeans"
+    },
+    "script": "katakana",
+    "text": "ジーパン"
+  },
+  {
+    "id": "w:katakana:スイカ",
+    "meaning": {
+      "en": "watermelon (Citrullus lanatus)"
+    },
+    "script": "katakana",
+    "text": "スイカ"
+  },
+  {
+    "id": "w:katakana:スイス",
+    "meaning": {
+      "en": "Switzerland"
+    },
+    "script": "katakana",
+    "text": "スイス"
+  },
+  {
+    "id": "w:katakana:スイッチ",
+    "meaning": {
+      "en": "switch; switch; switch (from one thing to another)"
+    },
+    "script": "katakana",
+    "text": "スイッチ"
+  },
+  {
+    "id": "w:katakana:スウェーデン",
+    "meaning": {
+      "en": "Sweden"
+    },
+    "script": "katakana",
+    "text": "スウェーデン"
+  },
+  {
+    "id": "w:katakana:スカート",
+    "meaning": {
+      "en": "skirt"
+    },
+    "script": "katakana",
+    "text": "スカート"
+  },
+  {
+    "id": "w:katakana:スキー",
+    "meaning": {
+      "en": "skiing; ski"
+    },
+    "script": "katakana",
+    "text": "スキー"
+  },
+  {
+    "id": "w:katakana:スクール",
+    "meaning": {
+      "en": "school"
+    },
+    "script": "katakana",
+    "text": "スクール"
+  },
+  {
+    "id": "w:katakana:スケジュール",
+    "meaning": {
+      "en": "schedule"
+    },
+    "script": "katakana",
+    "text": "スケジュール"
+  },
+  {
+    "id": "w:katakana:スケート",
+    "meaning": {
+      "en": "skating (esp. ice)"
+    },
+    "script": "katakana",
+    "text": "スケート"
+  },
+  {
+    "id": "w:katakana:スゲ",
+    "meaning": {
+      "en": "sedge (Cyperaceae spp., esp. members of genus Carex)"
+    },
+    "script": "katakana",
+    "text": "スゲ"
+  },
+  {
+    "id": "w:katakana:スゴイ",
+    "meaning": {
+      "en": "terrible; amazing (e.g. of strength); to a great extent"
+    },
+    "script": "katakana",
+    "text": "スゴイ"
+  },
+  {
+    "id": "w:katakana:スタイル",
+    "meaning": {
+      "en": "(one's) figure; style"
+    },
+    "script": "katakana",
+    "text": "スタイル"
+  },
+  {
+    "id": "w:katakana:スタジオ",
+    "meaning": {
+      "en": "studio"
+    },
+    "script": "katakana",
+    "text": "スタジオ"
+  },
+  {
+    "id": "w:katakana:スタッフ",
+    "meaning": {
+      "en": "staff"
+    },
+    "script": "katakana",
+    "text": "スタッフ"
+  },
+  {
+    "id": "w:katakana:スタンド",
+    "meaning": {
+      "en": "stands; stand (e.g. newspaper stand); stand (e.g. inkstand)"
+    },
+    "script": "katakana",
+    "text": "スタンド"
+  },
+  {
+    "id": "w:katakana:スター",
+    "meaning": {
+      "en": "star (actor, athlete, etc.); star (symbol); (celestial) star"
+    },
+    "script": "katakana",
+    "text": "スター"
+  },
+  {
+    "id": "w:katakana:スタート",
+    "meaning": {
+      "en": "start; starting (e.g. a race)"
+    },
+    "script": "katakana",
+    "text": "スタート"
+  },
+  {
+    "id": "w:katakana:スチュワーデス",
+    "meaning": {
+      "en": "stewardess"
+    },
+    "script": "katakana",
+    "text": "スチュワーデス"
   },
   {
     "id": "w:katakana:ステレオ",
@@ -728,12 +2632,412 @@
     "text": "ステレオ"
   },
   {
+    "id": "w:katakana:ステージ",
+    "meaning": {
+      "en": "stage (platform); performance; stage (phase)"
+    },
+    "script": "katakana",
+    "text": "ステージ"
+  },
+  {
+    "id": "w:katakana:スト",
+    "meaning": {
+      "en": "strike (i.e. industrial action)"
+    },
+    "script": "katakana",
+    "text": "スト"
+  },
+  {
+    "id": "w:katakana:ストップ",
+    "meaning": {
+      "en": "stop"
+    },
+    "script": "katakana",
+    "text": "ストップ"
+  },
+  {
+    "id": "w:katakana:ストライキ",
+    "meaning": {
+      "en": "strike (i.e. industrial action)"
+    },
+    "script": "katakana",
+    "text": "ストライキ"
+  },
+  {
+    "id": "w:katakana:ストレス",
+    "meaning": {
+      "en": "stress"
+    },
+    "script": "katakana",
+    "text": "ストレス"
+  },
+  {
+    "id": "w:katakana:ストーカー",
+    "meaning": {
+      "en": "stalker"
+    },
+    "script": "katakana",
+    "text": "ストーカー"
+  },
+  {
+    "id": "w:katakana:ストーブ",
+    "meaning": {
+      "en": "(room) heater"
+    },
+    "script": "katakana",
+    "text": "ストーブ"
+  },
+  {
+    "id": "w:katakana:スノーボード",
+    "meaning": {
+      "en": "snowboard"
+    },
+    "script": "katakana",
+    "text": "スノーボード"
+  },
+  {
+    "id": "w:katakana:スパイ",
+    "meaning": {
+      "en": "spy"
+    },
+    "script": "katakana",
+    "text": "スパイ"
+  },
+  {
+    "id": "w:katakana:スパゲッティ",
+    "meaning": {
+      "en": "spaghetti"
+    },
+    "script": "katakana",
+    "text": "スパゲッティ"
+  },
+  {
+    "id": "w:katakana:スパム",
+    "meaning": {
+      "en": "Spam (canned luncheon meat)"
+    },
+    "script": "katakana",
+    "text": "スパム"
+  },
+  {
+    "id": "w:katakana:スピーカー",
+    "meaning": {
+      "en": "speaker"
+    },
+    "script": "katakana",
+    "text": "スピーカー"
+  },
+  {
+    "id": "w:katakana:スピーチ",
+    "meaning": {
+      "en": "speech"
+    },
+    "script": "katakana",
+    "text": "スピーチ"
+  },
+  {
+    "id": "w:katakana:スピード",
+    "meaning": {
+      "en": "speed"
+    },
+    "script": "katakana",
+    "text": "スピード"
+  },
+  {
+    "id": "w:katakana:スピードウェイ",
+    "meaning": {
+      "en": "speedway"
+    },
+    "script": "katakana",
+    "text": "スピードウェイ"
+  },
+  {
+    "id": "w:katakana:スプレー",
+    "meaning": {
+      "en": "spray; sprayer; sprinkles (confectionery)"
+    },
+    "script": "katakana",
+    "text": "スプレー"
+  },
+  {
+    "id": "w:katakana:スプーン",
+    "meaning": {
+      "en": "spoon; spoon lure"
+    },
+    "script": "katakana",
+    "text": "スプーン"
+  },
+  {
+    "id": "w:katakana:スペイン",
+    "meaning": {
+      "en": "Spain"
+    },
+    "script": "katakana",
+    "text": "スペイン"
+  },
+  {
+    "id": "w:katakana:スペシャル",
+    "meaning": {
+      "en": "special; TV special"
+    },
+    "script": "katakana",
+    "text": "スペシャル"
+  },
+  {
+    "id": "w:katakana:スポーツ",
+    "meaning": {
+      "en": "sport"
+    },
+    "script": "katakana",
+    "text": "スポーツ"
+  },
+  {
+    "id": "w:katakana:スポーティ",
+    "meaning": {
+      "en": "sporty (esp. garments, accessories, etc.)"
+    },
+    "script": "katakana",
+    "text": "スポーティ"
+  },
+  {
+    "id": "w:katakana:スマホ",
+    "meaning": {
+      "en": "smartphone"
+    },
+    "script": "katakana",
+    "text": "スマホ"
+  },
+  {
+    "id": "w:katakana:スマート",
+    "meaning": {
+      "en": "smart (clothing, etc.); slim; skilful"
+    },
+    "script": "katakana",
+    "text": "スマート"
+  },
+  {
+    "id": "w:katakana:スムーズ",
+    "meaning": {
+      "en": "smooth (i.e. without problems)"
+    },
+    "script": "katakana",
+    "text": "スムーズ"
+  },
+  {
+    "id": "w:katakana:スモッグ",
+    "meaning": {
+      "en": "smog"
+    },
+    "script": "katakana",
+    "text": "スモッグ"
+  },
+  {
+    "id": "w:katakana:スライド",
+    "meaning": {
+      "en": "slide (for projection); (microscope) slide; to slide"
+    },
+    "script": "katakana",
+    "text": "スライド"
+  },
+  {
+    "id": "w:katakana:スラスラ",
+    "meaning": {
+      "en": "smoothly"
+    },
+    "script": "katakana",
+    "text": "スラスラ"
+  },
+  {
+    "id": "w:katakana:スリッパ",
+    "meaning": {
+      "en": "slipper"
+    },
+    "script": "katakana",
+    "text": "スリッパ"
+  },
+  {
+    "id": "w:katakana:スリップ",
+    "meaning": {
+      "en": "slip; slip (i.e. petticoat); slip (of paper)"
+    },
+    "script": "katakana",
+    "text": "スリップ"
+  },
+  {
+    "id": "w:katakana:スリル",
+    "meaning": {
+      "en": "thrill"
+    },
+    "script": "katakana",
+    "text": "スリル"
+  },
+  {
+    "id": "w:katakana:スーツ",
+    "meaning": {
+      "en": "suit (clothing); suit"
+    },
+    "script": "katakana",
+    "text": "スーツ"
+  },
+  {
+    "id": "w:katakana:スーパー",
+    "meaning": {
+      "en": "supermarket; subtitles; superheterodyne"
+    },
+    "script": "katakana",
+    "text": "スーパー"
+  },
+  {
+    "id": "w:katakana:スーパーマーケット",
+    "meaning": {
+      "en": "supermarket"
+    },
+    "script": "katakana",
+    "text": "スーパーマーケット"
+  },
+  {
+    "id": "w:katakana:スープ",
+    "meaning": {
+      "en": "(Western) soup"
+    },
+    "script": "katakana",
+    "text": "スープ"
+  },
+  {
+    "id": "w:katakana:ズバリ",
+    "meaning": {
+      "en": "decisively; precisely"
+    },
+    "script": "katakana",
+    "text": "ズバリ"
+  },
+  {
+    "id": "w:katakana:ズボン",
+    "meaning": {
+      "en": "trousers"
+    },
+    "script": "katakana",
+    "text": "ズボン"
+  },
+  {
+    "id": "w:katakana:セット",
+    "meaning": {
+      "en": "set (of things); setting up; setting (hair)"
+    },
+    "script": "katakana",
+    "text": "セット"
+  },
+  {
+    "id": "w:katakana:セメント",
+    "meaning": {
+      "en": "cement"
+    },
+    "script": "katakana",
+    "text": "セメント"
+  },
+  {
+    "id": "w:katakana:セラピー",
+    "meaning": {
+      "en": "therapy"
+    },
+    "script": "katakana",
+    "text": "セラピー"
+  },
+  {
+    "id": "w:katakana:セルフサービス",
+    "meaning": {
+      "en": "self-service"
+    },
+    "script": "katakana",
+    "text": "セルフサービス"
+  },
+  {
+    "id": "w:katakana:セロテープ",
+    "meaning": {
+      "en": "cellophane tape"
+    },
+    "script": "katakana",
+    "text": "セロテープ"
+  },
+  {
+    "id": "w:katakana:センス",
+    "meaning": {
+      "en": "taste (in fashion, music, etc.)"
+    },
+    "script": "katakana",
+    "text": "センス"
+  },
+  {
+    "id": "w:katakana:センター",
+    "meaning": {
+      "en": "centre; center fielder"
+    },
+    "script": "katakana",
+    "text": "センター"
+  },
+  {
+    "id": "w:katakana:センチ",
+    "meaning": {
+      "en": "centimeter; centi-; sentimental"
+    },
+    "script": "katakana",
+    "text": "センチ"
+  },
+  {
+    "id": "w:katakana:センチメートル",
+    "meaning": {
+      "en": "centimeter"
+    },
+    "script": "katakana",
+    "text": "センチメートル"
+  },
+  {
+    "id": "w:katakana:セーター",
+    "meaning": {
+      "en": "sweater"
+    },
+    "script": "katakana",
+    "text": "セーター"
+  },
+  {
+    "id": "w:katakana:セールスマン",
+    "meaning": {
+      "en": "salesman"
+    },
+    "script": "katakana",
+    "text": "セールスマン"
+  },
+  {
+    "id": "w:katakana:ソファー",
+    "meaning": {
+      "en": "sofa"
+    },
+    "script": "katakana",
+    "text": "ソファー"
+  },
+  {
     "id": "w:katakana:ソフト",
     "meaning": {
       "en": "soft; software; soft hat"
     },
     "script": "katakana",
     "text": "ソフト"
+  },
+  {
+    "id": "w:katakana:ソース",
+    "meaning": {
+      "en": "sauce; Worcestershire sauce"
+    },
+    "script": "katakana",
+    "text": "ソース"
+  },
+  {
+    "id": "w:katakana:タイ",
+    "meaning": {
+      "en": "sea bream (esp. Pagrus major)"
+    },
+    "script": "katakana",
+    "text": "タイ"
   },
   {
     "id": "w:katakana:タイプ",
@@ -744,12 +3048,420 @@
     "text": "タイプ"
   },
   {
-    "id": "w:katakana:チェック",
+    "id": "w:katakana:タイプライター",
     "meaning": {
-      "en": "check (pattern); check; check (mark)"
+      "en": "typewriter"
     },
     "script": "katakana",
-    "text": "チェック"
+    "text": "タイプライター"
+  },
+  {
+    "id": "w:katakana:タイミング",
+    "meaning": {
+      "en": "timing"
+    },
+    "script": "katakana",
+    "text": "タイミング"
+  },
+  {
+    "id": "w:katakana:タイム",
+    "meaning": {
+      "en": "time (for, to do); time (to finish a race, lap, etc.)"
+    },
+    "script": "katakana",
+    "text": "タイム"
+  },
+  {
+    "id": "w:katakana:タイムセール",
+    "meaning": {
+      "en": "limited-time sale"
+    },
+    "script": "katakana",
+    "text": "タイムセール"
+  },
+  {
+    "id": "w:katakana:タイヤ",
+    "meaning": {
+      "en": "tire"
+    },
+    "script": "katakana",
+    "text": "タイヤ"
+  },
+  {
+    "id": "w:katakana:タウン",
+    "meaning": {
+      "en": "town"
+    },
+    "script": "katakana",
+    "text": "タウン"
+  },
+  {
+    "id": "w:katakana:タオル",
+    "meaning": {
+      "en": "towel"
+    },
+    "script": "katakana",
+    "text": "タオル"
+  },
+  {
+    "id": "w:katakana:タクシー",
+    "meaning": {
+      "en": "taxi"
+    },
+    "script": "katakana",
+    "text": "タクシー"
+  },
+  {
+    "id": "w:katakana:タッチ",
+    "meaning": {
+      "en": "touch; being involved in"
+    },
+    "script": "katakana",
+    "text": "タッチ"
+  },
+  {
+    "id": "w:katakana:タトゥー",
+    "meaning": {
+      "en": "tattoo (esp. one in a style other than traditional Japanese)"
+    },
+    "script": "katakana",
+    "text": "タトゥー"
+  },
+  {
+    "id": "w:katakana:タヌキ",
+    "meaning": {
+      "en": "tanuki (Nyctereutes procyonoides); sly dog"
+    },
+    "script": "katakana",
+    "text": "タヌキ"
+  },
+  {
+    "id": "w:katakana:タブ",
+    "meaning": {
+      "en": "tab (character, key); tab (in a window)"
+    },
+    "script": "katakana",
+    "text": "タブ"
+  },
+  {
+    "id": "w:katakana:タレント",
+    "meaning": {
+      "en": "(TV or radio) entertainer; talent"
+    },
+    "script": "katakana",
+    "text": "タレント"
+  },
+  {
+    "id": "w:katakana:タワー",
+    "meaning": {
+      "en": "tower"
+    },
+    "script": "katakana",
+    "text": "タワー"
+  },
+  {
+    "id": "w:katakana:タンカー",
+    "meaning": {
+      "en": "tanker"
+    },
+    "script": "katakana",
+    "text": "タンカー"
+  },
+  {
+    "id": "w:katakana:タンポポ",
+    "meaning": {
+      "en": "dandelion (esp. species Taraxacum platycarpum)"
+    },
+    "script": "katakana",
+    "text": "タンポポ"
+  },
+  {
+    "id": "w:katakana:ターミナル",
+    "meaning": {
+      "en": "terminal"
+    },
+    "script": "katakana",
+    "text": "ターミナル"
+  },
+  {
+    "id": "w:katakana:ダイナマイト",
+    "meaning": {
+      "en": "dynamite"
+    },
+    "script": "katakana",
+    "text": "ダイナマイト"
+  },
+  {
+    "id": "w:katakana:ダイヤ",
+    "meaning": {
+      "en": "diamond; (railway) schedule"
+    },
+    "script": "katakana",
+    "text": "ダイヤ"
+  },
+  {
+    "id": "w:katakana:ダイヤモンド",
+    "meaning": {
+      "en": "diamond; diamond; diamonds (suit)"
+    },
+    "script": "katakana",
+    "text": "ダイヤモンド"
+  },
+  {
+    "id": "w:katakana:ダイヤル",
+    "meaning": {
+      "en": "dial (e.g. telephone, radio, clock, gauge)"
+    },
+    "script": "katakana",
+    "text": "ダイヤル"
+  },
+  {
+    "id": "w:katakana:ダウン",
+    "meaning": {
+      "en": "fall; knocking down"
+    },
+    "script": "katakana",
+    "text": "ダウン"
+  },
+  {
+    "id": "w:katakana:ダウンロード",
+    "meaning": {
+      "en": "download"
+    },
+    "script": "katakana",
+    "text": "ダウンロード"
+  },
+  {
+    "id": "w:katakana:ダブル",
+    "meaning": {
+      "en": "double; double bed; double-breasted"
+    },
+    "script": "katakana",
+    "text": "ダブル"
+  },
+  {
+    "id": "w:katakana:ダム",
+    "meaning": {
+      "en": "dam"
+    },
+    "script": "katakana",
+    "text": "ダム"
+  },
+  {
+    "id": "w:katakana:ダラダラ",
+    "meaning": {
+      "en": "in drops; gently (sloping); sluggishly"
+    },
+    "script": "katakana",
+    "text": "ダラダラ"
+  },
+  {
+    "id": "w:katakana:ダンス",
+    "meaning": {
+      "en": "dance"
+    },
+    "script": "katakana",
+    "text": "ダンス"
+  },
+  {
+    "id": "w:katakana:ダントツ",
+    "meaning": {
+      "en": "far and away the best"
+    },
+    "script": "katakana",
+    "text": "ダントツ"
+  },
+  {
+    "id": "w:katakana:ダンボール",
+    "meaning": {
+      "en": "(corrugated) cardboard; cardboard box"
+    },
+    "script": "katakana",
+    "text": "ダンボール"
+  },
+  {
+    "id": "w:katakana:ダース",
+    "meaning": {
+      "en": "dozen"
+    },
+    "script": "katakana",
+    "text": "ダース"
+  },
+  {
+    "id": "w:katakana:チェンジ",
+    "meaning": {
+      "en": "change; exchange (e.g. of goods)"
+    },
+    "script": "katakana",
+    "text": "チェンジ"
+  },
+  {
+    "id": "w:katakana:チェーン",
+    "meaning": {
+      "en": "chain (bicycle, measuring, tire, etc.)"
+    },
+    "script": "katakana",
+    "text": "チェーン"
+  },
+  {
+    "id": "w:katakana:チキン",
+    "meaning": {
+      "en": "chicken; coward"
+    },
+    "script": "katakana",
+    "text": "チキン"
+  },
+  {
+    "id": "w:katakana:チケット",
+    "meaning": {
+      "en": "ticket"
+    },
+    "script": "katakana",
+    "text": "チケット"
+  },
+  {
+    "id": "w:katakana:チャック",
+    "meaning": {
+      "en": "zip fastener"
+    },
+    "script": "katakana",
+    "text": "チャック"
+  },
+  {
+    "id": "w:katakana:チャンス",
+    "meaning": {
+      "en": "chance"
+    },
+    "script": "katakana",
+    "text": "チャンス"
+  },
+  {
+    "id": "w:katakana:チャンネル",
+    "meaning": {
+      "en": "channel"
+    },
+    "script": "katakana",
+    "text": "チャンネル"
+  },
+  {
+    "id": "w:katakana:チャンピオン",
+    "meaning": {
+      "en": "champion"
+    },
+    "script": "katakana",
+    "text": "チャンピオン"
+  },
+  {
+    "id": "w:katakana:チューハイ",
+    "meaning": {
+      "en": "chūhai"
+    },
+    "script": "katakana",
+    "text": "チューハイ"
+  },
+  {
+    "id": "w:katakana:チューリップ",
+    "meaning": {
+      "en": "tulip"
+    },
+    "script": "katakana",
+    "text": "チューリップ"
+  },
+  {
+    "id": "w:katakana:チョキ",
+    "meaning": {
+      "en": "scissors (in rock-paper-scissors)"
+    },
+    "script": "katakana",
+    "text": "チョキ"
+  },
+  {
+    "id": "w:katakana:チョコレート",
+    "meaning": {
+      "en": "chocolate"
+    },
+    "script": "katakana",
+    "text": "チョコレート"
+  },
+  {
+    "id": "w:katakana:チョーク",
+    "meaning": {
+      "en": "chalk"
+    },
+    "script": "katakana",
+    "text": "チョーク"
+  },
+  {
+    "id": "w:katakana:チラシ",
+    "meaning": {
+      "en": "leaflet; scattering"
+    },
+    "script": "katakana",
+    "text": "チラシ"
+  },
+  {
+    "id": "w:katakana:チラリ",
+    "meaning": {
+      "en": "fleeting (glimpse, glance, etc.)"
+    },
+    "script": "katakana",
+    "text": "チラリ"
+  },
+  {
+    "id": "w:katakana:チーズ",
+    "meaning": {
+      "en": "cheese; tee (piping); cheese (said when taking a photograph)"
+    },
+    "script": "katakana",
+    "text": "チーズ"
+  },
+  {
+    "id": "w:katakana:チーム",
+    "meaning": {
+      "en": "team"
+    },
+    "script": "katakana",
+    "text": "チーム"
+  },
+  {
+    "id": "w:katakana:ツツジ",
+    "meaning": {
+      "en": "azalea"
+    },
+    "script": "katakana",
+    "text": "ツツジ"
+  },
+  {
+    "id": "w:katakana:ツバメ",
+    "meaning": {
+      "en": "swallow (bird of the Hirundinidae family)"
+    },
+    "script": "katakana",
+    "text": "ツバメ"
+  },
+  {
+    "id": "w:katakana:ティッシュ",
+    "meaning": {
+      "en": "tissue"
+    },
+    "script": "katakana",
+    "text": "ティッシュ"
+  },
+  {
+    "id": "w:katakana:テイクアウト",
+    "meaning": {
+      "en": "takeout (food)"
+    },
+    "script": "katakana",
+    "text": "テイクアウト"
+  },
+  {
+    "id": "w:katakana:テイスト",
+    "meaning": {
+      "en": "taste; taste"
+    },
+    "script": "katakana",
+    "text": "テイスト"
   },
   {
     "id": "w:katakana:テキスト",
@@ -760,6 +3472,30 @@
     "text": "テキスト"
   },
   {
+    "id": "w:katakana:テクニック",
+    "meaning": {
+      "en": "technique"
+    },
+    "script": "katakana",
+    "text": "テクニック"
+  },
+  {
+    "id": "w:katakana:テクノロジー",
+    "meaning": {
+      "en": "technology"
+    },
+    "script": "katakana",
+    "text": "テクノロジー"
+  },
+  {
+    "id": "w:katakana:テスト",
+    "meaning": {
+      "en": "test (of ability, knowledge, etc.)"
+    },
+    "script": "katakana",
+    "text": "テスト"
+  },
+  {
     "id": "w:katakana:テニス",
     "meaning": {
       "en": "tennis"
@@ -768,20 +3504,708 @@
     "text": "テニス"
   },
   {
-    "id": "w:katakana:パート",
+    "id": "w:katakana:テレビ",
     "meaning": {
-      "en": "part; part-timer; part-time (work)"
+      "en": "television; TV program"
     },
     "script": "katakana",
-    "text": "パート"
+    "text": "テレビ"
   },
   {
-    "id": "w:katakana:パソコン",
+    "id": "w:katakana:テント",
     "meaning": {
-      "en": "personal computer"
+      "en": "tent"
     },
     "script": "katakana",
-    "text": "パソコン"
+    "text": "テント"
+  },
+  {
+    "id": "w:katakana:テンポ",
+    "meaning": {
+      "en": "tempo"
+    },
+    "script": "katakana",
+    "text": "テンポ"
+  },
+  {
+    "id": "w:katakana:テーブル",
+    "meaning": {
+      "en": "table"
+    },
+    "script": "katakana",
+    "text": "テーブル"
+  },
+  {
+    "id": "w:katakana:テープ",
+    "meaning": {
+      "en": "tape"
+    },
+    "script": "katakana",
+    "text": "テープ"
+  },
+  {
+    "id": "w:katakana:テーマ",
+    "meaning": {
+      "en": "theme"
+    },
+    "script": "katakana",
+    "text": "テーマ"
+  },
+  {
+    "id": "w:katakana:ディスコ",
+    "meaning": {
+      "en": "disco"
+    },
+    "script": "katakana",
+    "text": "ディスコ"
+  },
+  {
+    "id": "w:katakana:デザイン",
+    "meaning": {
+      "en": "design"
+    },
+    "script": "katakana",
+    "text": "デザイン"
+  },
+  {
+    "id": "w:katakana:デザート",
+    "meaning": {
+      "en": "dessert"
+    },
+    "script": "katakana",
+    "text": "デザート"
+  },
+  {
+    "id": "w:katakana:デパート",
+    "meaning": {
+      "en": "department store; department"
+    },
+    "script": "katakana",
+    "text": "デパート"
+  },
+  {
+    "id": "w:katakana:デマ",
+    "meaning": {
+      "en": "false rumor (rumour)"
+    },
+    "script": "katakana",
+    "text": "デマ"
+  },
+  {
+    "id": "w:katakana:デモ",
+    "meaning": {
+      "en": "demonstration; (giving a) demo"
+    },
+    "script": "katakana",
+    "text": "デモ"
+  },
+  {
+    "id": "w:katakana:データ",
+    "meaning": {
+      "en": "data"
+    },
+    "script": "katakana",
+    "text": "データ"
+  },
+  {
+    "id": "w:katakana:デート",
+    "meaning": {
+      "en": "date (with someone); date (day)"
+    },
+    "script": "katakana",
+    "text": "デート"
+  },
+  {
+    "id": "w:katakana:トイレ",
+    "meaning": {
+      "en": "toilet; going to the toilet"
+    },
+    "script": "katakana",
+    "text": "トイレ"
+  },
+  {
+    "id": "w:katakana:トイレットペーパー",
+    "meaning": {
+      "en": "toilet paper"
+    },
+    "script": "katakana",
+    "text": "トイレットペーパー"
+  },
+  {
+    "id": "w:katakana:トップ",
+    "meaning": {
+      "en": "top; top position; senior management"
+    },
+    "script": "katakana",
+    "text": "トップ"
+  },
+  {
+    "id": "w:katakana:トナカイ",
+    "meaning": {
+      "en": "reindeer (Rangifer tarandus)"
+    },
+    "script": "katakana",
+    "text": "トナカイ"
+  },
+  {
+    "id": "w:katakana:トマト",
+    "meaning": {
+      "en": "tomato (Solanum lycopersicum)"
+    },
+    "script": "katakana",
+    "text": "トマト"
+  },
+  {
+    "id": "w:katakana:トラウマ",
+    "meaning": {
+      "en": "(psychological) trauma"
+    },
+    "script": "katakana",
+    "text": "トラウマ"
+  },
+  {
+    "id": "w:katakana:トラック",
+    "meaning": {
+      "en": "truck"
+    },
+    "script": "katakana",
+    "text": "トラック"
+  },
+  {
+    "id": "w:katakana:トラブル",
+    "meaning": {
+      "en": "trouble; failure (of an engine, machine, computer, etc.)"
+    },
+    "script": "katakana",
+    "text": "トラブル"
+  },
+  {
+    "id": "w:katakana:トランプ",
+    "meaning": {
+      "en": "(Western) playing cards"
+    },
+    "script": "katakana",
+    "text": "トランプ"
+  },
+  {
+    "id": "w:katakana:トレジャー",
+    "meaning": {
+      "en": "treasure"
+    },
+    "script": "katakana",
+    "text": "トレジャー"
+  },
+  {
+    "id": "w:katakana:トレーニング",
+    "meaning": {
+      "en": "training (for a skill, job, sport, etc.); working out"
+    },
+    "script": "katakana",
+    "text": "トレーニング"
+  },
+  {
+    "id": "w:katakana:トン",
+    "meaning": {
+      "en": "ton (esp. a metric ton, i.e. 1000 kg)"
+    },
+    "script": "katakana",
+    "text": "トン"
+  },
+  {
+    "id": "w:katakana:トンネル",
+    "meaning": {
+      "en": "tunnel; to tunnel (through a potential barrier)"
+    },
+    "script": "katakana",
+    "text": "トンネル"
+  },
+  {
+    "id": "w:katakana:トースト",
+    "meaning": {
+      "en": "toast"
+    },
+    "script": "katakana",
+    "text": "トースト"
+  },
+  {
+    "id": "w:katakana:ドア",
+    "meaning": {
+      "en": "door"
+    },
+    "script": "katakana",
+    "text": "ドア"
+  },
+  {
+    "id": "w:katakana:ドイツ",
+    "meaning": {
+      "en": "Germany"
+    },
+    "script": "katakana",
+    "text": "ドイツ"
+  },
+  {
+    "id": "w:katakana:ドキドキ",
+    "meaning": {
+      "en": "thump-thump; to beat fast (of one's heart)"
+    },
+    "script": "katakana",
+    "text": "ドキドキ"
+  },
+  {
+    "id": "w:katakana:ドキュメント",
+    "meaning": {
+      "en": "document; document; documentation"
+    },
+    "script": "katakana",
+    "text": "ドキュメント"
+  },
+  {
+    "id": "w:katakana:ドクター",
+    "meaning": {
+      "en": "doctor"
+    },
+    "script": "katakana",
+    "text": "ドクター"
+  },
+  {
+    "id": "w:katakana:ドクターヘリ",
+    "meaning": {
+      "en": "air ambulance"
+    },
+    "script": "katakana",
+    "text": "ドクターヘリ"
+  },
+  {
+    "id": "w:katakana:ドッグフード",
+    "meaning": {
+      "en": "dog food"
+    },
+    "script": "katakana",
+    "text": "ドッグフード"
+  },
+  {
+    "id": "w:katakana:ドット",
+    "meaning": {
+      "en": "dot; polka dots; dot"
+    },
+    "script": "katakana",
+    "text": "ドット"
+  },
+  {
+    "id": "w:katakana:ドドン",
+    "meaning": {
+      "en": "with a boom"
+    },
+    "script": "katakana",
+    "text": "ドドン"
+  },
+  {
+    "id": "w:katakana:ドブ",
+    "meaning": {
+      "en": "ditch; gap (between cutting guides)"
+    },
+    "script": "katakana",
+    "text": "ドブ"
+  },
+  {
+    "id": "w:katakana:ドライ",
+    "meaning": {
+      "en": "dry; dry (tone, humour, etc.); dry (of alcohol)"
+    },
+    "script": "katakana",
+    "text": "ドライ"
+  },
+  {
+    "id": "w:katakana:ドライブ",
+    "meaning": {
+      "en": "drive; to (go for a) drive; to drive (e.g. a car)"
+    },
+    "script": "katakana",
+    "text": "ドライブ"
+  },
+  {
+    "id": "w:katakana:ドラッグストア",
+    "meaning": {
+      "en": "drugstore"
+    },
+    "script": "katakana",
+    "text": "ドラッグストア"
+  },
+  {
+    "id": "w:katakana:ドラマ",
+    "meaning": {
+      "en": "(non-documentary) television series; drama"
+    },
+    "script": "katakana",
+    "text": "ドラマ"
+  },
+  {
+    "id": "w:katakana:ドリル",
+    "meaning": {
+      "en": "drill bit; drill (practice); drill (Mandrillus leucophaeus)"
+    },
+    "script": "katakana",
+    "text": "ドリル"
+  },
+  {
+    "id": "w:katakana:ドル",
+    "meaning": {
+      "en": "dollar; money"
+    },
+    "script": "katakana",
+    "text": "ドル"
+  },
+  {
+    "id": "w:katakana:ドレス",
+    "meaning": {
+      "en": "dress"
+    },
+    "script": "katakana",
+    "text": "ドレス"
+  },
+  {
+    "id": "w:katakana:ドロドロ",
+    "meaning": {
+      "en": "viscous; muddy"
+    },
+    "script": "katakana",
+    "text": "ドロドロ"
+  },
+  {
+    "id": "w:katakana:ドーナツ",
+    "meaning": {
+      "en": "doughnut"
+    },
+    "script": "katakana",
+    "text": "ドーナツ"
+  },
+  {
+    "id": "w:katakana:ナイスバディ",
+    "meaning": {
+      "en": "attractive body"
+    },
+    "script": "katakana",
+    "text": "ナイスバディ"
+  },
+  {
+    "id": "w:katakana:ナイフ",
+    "meaning": {
+      "en": "knife"
+    },
+    "script": "katakana",
+    "text": "ナイフ"
+  },
+  {
+    "id": "w:katakana:ナイロン",
+    "meaning": {
+      "en": "nylon"
+    },
+    "script": "katakana",
+    "text": "ナイロン"
+  },
+  {
+    "id": "w:katakana:ナンバー",
+    "meaning": {
+      "en": "number; number plate"
+    },
+    "script": "katakana",
+    "text": "ナンバー"
+  },
+  {
+    "id": "w:katakana:ニコニコ",
+    "meaning": {
+      "en": "with a friendly grin"
+    },
+    "script": "katakana",
+    "text": "ニコニコ"
+  },
+  {
+    "id": "w:katakana:ニヤニヤ",
+    "meaning": {
+      "en": "grinning"
+    },
+    "script": "katakana",
+    "text": "ニヤニヤ"
+  },
+  {
+    "id": "w:katakana:ニュアンス",
+    "meaning": {
+      "en": "nuance"
+    },
+    "script": "katakana",
+    "text": "ニュアンス"
+  },
+  {
+    "id": "w:katakana:ニュージーランド",
+    "meaning": {
+      "en": "New Zealand"
+    },
+    "script": "katakana",
+    "text": "ニュージーランド"
+  },
+  {
+    "id": "w:katakana:ニュース",
+    "meaning": {
+      "en": "news"
+    },
+    "script": "katakana",
+    "text": "ニュース"
+  },
+  {
+    "id": "w:katakana:ニンニク",
+    "meaning": {
+      "en": "garlic (Allium sativum)"
+    },
+    "script": "katakana",
+    "text": "ニンニク"
+  },
+  {
+    "id": "w:katakana:ニート",
+    "meaning": {
+      "en": "NEET (young person not in education, employment or training)"
+    },
+    "script": "katakana",
+    "text": "ニート"
+  },
+  {
+    "id": "w:katakana:ヌルヌル",
+    "meaning": {
+      "en": "slimy; smoothly (of CGI movements, video streaming, etc.)"
+    },
+    "script": "katakana",
+    "text": "ヌルヌル"
+  },
+  {
+    "id": "w:katakana:ネイチャー",
+    "meaning": {
+      "en": "nature"
+    },
+    "script": "katakana",
+    "text": "ネイチャー"
+  },
+  {
+    "id": "w:katakana:ネイビー",
+    "meaning": {
+      "en": "navy; navy blue"
+    },
+    "script": "katakana",
+    "text": "ネイビー"
+  },
+  {
+    "id": "w:katakana:ネイル",
+    "meaning": {
+      "en": "nail"
+    },
+    "script": "katakana",
+    "text": "ネイル"
+  },
+  {
+    "id": "w:katakana:ネオン",
+    "meaning": {
+      "en": "neon (Ne); neon sign"
+    },
+    "script": "katakana",
+    "text": "ネオン"
+  },
+  {
+    "id": "w:katakana:ネクタイ",
+    "meaning": {
+      "en": "tie"
+    },
+    "script": "katakana",
+    "text": "ネクタイ"
+  },
+  {
+    "id": "w:katakana:ネジ",
+    "meaning": {
+      "en": "screw; key (of a clock, watch, etc.)"
+    },
+    "script": "katakana",
+    "text": "ネジ"
+  },
+  {
+    "id": "w:katakana:ネズミ",
+    "meaning": {
+      "en": "mouse; dark gray"
+    },
+    "script": "katakana",
+    "text": "ネズミ"
+  },
+  {
+    "id": "w:katakana:ネタ",
+    "meaning": {
+      "en": "material (for a story, article, etc.); joke; proof"
+    },
+    "script": "katakana",
+    "text": "ネタ"
+  },
+  {
+    "id": "w:katakana:ネックレス",
+    "meaning": {
+      "en": "necklace"
+    },
+    "script": "katakana",
+    "text": "ネックレス"
+  },
+  {
+    "id": "w:katakana:ネットワーク",
+    "meaning": {
+      "en": "network"
+    },
+    "script": "katakana",
+    "text": "ネットワーク"
+  },
+  {
+    "id": "w:katakana:ネーム",
+    "meaning": {
+      "en": "name; nameplate; caption"
+    },
+    "script": "katakana",
+    "text": "ネーム"
+  },
+  {
+    "id": "w:katakana:ノイローゼ",
+    "meaning": {
+      "en": "neurosis"
+    },
+    "script": "katakana",
+    "text": "ノイローゼ"
+  },
+  {
+    "id": "w:katakana:ノック",
+    "meaning": {
+      "en": "knock; fungo hitting; tap"
+    },
+    "script": "katakana",
+    "text": "ノック"
+  },
+  {
+    "id": "w:katakana:ノルマ",
+    "meaning": {
+      "en": "(one's) quota"
+    },
+    "script": "katakana",
+    "text": "ノルマ"
+  },
+  {
+    "id": "w:katakana:ノンアルコール",
+    "meaning": {
+      "en": "non-alcoholic"
+    },
+    "script": "katakana",
+    "text": "ノンアルコール"
+  },
+  {
+    "id": "w:katakana:ノンフィクション",
+    "meaning": {
+      "en": "nonfiction"
+    },
+    "script": "katakana",
+    "text": "ノンフィクション"
+  },
+  {
+    "id": "w:katakana:ノート",
+    "meaning": {
+      "en": "notebook; note; (musical) note"
+    },
+    "script": "katakana",
+    "text": "ノート"
+  },
+  {
+    "id": "w:katakana:ハイ",
+    "meaning": {
+      "en": "high (spirits); high"
+    },
+    "script": "katakana",
+    "text": "ハイ"
+  },
+  {
+    "id": "w:katakana:ハイウェイ",
+    "meaning": {
+      "en": "highway"
+    },
+    "script": "katakana",
+    "text": "ハイウェイ"
+  },
+  {
+    "id": "w:katakana:ハイキング",
+    "meaning": {
+      "en": "hiking"
+    },
+    "script": "katakana",
+    "text": "ハイキング"
+  },
+  {
+    "id": "w:katakana:ハウス",
+    "meaning": {
+      "en": "house; greenhouse; house music"
+    },
+    "script": "katakana",
+    "text": "ハウス"
+  },
+  {
+    "id": "w:katakana:ハガキ",
+    "meaning": {
+      "en": "postcard; memo"
+    },
+    "script": "katakana",
+    "text": "ハガキ"
+  },
+  {
+    "id": "w:katakana:ハッキリ",
+    "meaning": {
+      "en": "clearly; to be clear"
+    },
+    "script": "katakana",
+    "text": "ハッキリ"
+  },
+  {
+    "id": "w:katakana:ハット",
+    "meaning": {
+      "en": "hat"
+    },
+    "script": "katakana",
+    "text": "ハット"
+  },
+  {
+    "id": "w:katakana:ハム",
+    "meaning": {
+      "en": "ham (cured pig meat); ham (amateur radio enthusiast)"
+    },
+    "script": "katakana",
+    "text": "ハム"
+  },
+  {
+    "id": "w:katakana:ハラハラ",
+    "meaning": {
+      "en": "to feel anxious; fluttering down; hanging untidily (of hair)"
+    },
+    "script": "katakana",
+    "text": "ハラハラ"
+  },
+  {
+    "id": "w:katakana:ハロウィン",
+    "meaning": {
+      "en": "Halloween"
+    },
+    "script": "katakana",
+    "text": "ハロウィン"
+  },
+  {
+    "id": "w:katakana:ハンカチ",
+    "meaning": {
+      "en": "handkerchief"
+    },
+    "script": "katakana",
+    "text": "ハンカチ"
+  },
+  {
+    "id": "w:katakana:ハンサム",
+    "meaning": {
+      "en": "handsome"
+    },
+    "script": "katakana",
+    "text": "ハンサム"
   },
   {
     "id": "w:katakana:ハンドバッグ",
@@ -792,12 +4216,564 @@
     "text": "ハンドバッグ"
   },
   {
-    "id": "w:katakana:ピアノ",
+    "id": "w:katakana:ハンドメイド",
     "meaning": {
-      "en": "piano (instrument); piano (dynamic)"
+      "en": "handmade"
     },
     "script": "katakana",
-    "text": "ピアノ"
+    "text": "ハンドメイド"
+  },
+  {
+    "id": "w:katakana:ハンドル",
+    "meaning": {
+      "en": "handle; steering wheel; handlebar"
+    },
+    "script": "katakana",
+    "text": "ハンドル"
+  },
+  {
+    "id": "w:katakana:ハンバーガー",
+    "meaning": {
+      "en": "hamburger (in a bun)"
+    },
+    "script": "katakana",
+    "text": "ハンバーガー"
+  },
+  {
+    "id": "w:katakana:ハード",
+    "meaning": {
+      "en": "hard; hardware; hard disk (drive)"
+    },
+    "script": "katakana",
+    "text": "ハード"
+  },
+  {
+    "id": "w:katakana:ハードウェア",
+    "meaning": {
+      "en": "hardware"
+    },
+    "script": "katakana",
+    "text": "ハードウェア"
+  },
+  {
+    "id": "w:katakana:バイオリン",
+    "meaning": {
+      "en": "violin"
+    },
+    "script": "katakana",
+    "text": "バイオリン"
+  },
+  {
+    "id": "w:katakana:バイク",
+    "meaning": {
+      "en": "motorcycle; bicycle"
+    },
+    "script": "katakana",
+    "text": "バイク"
+  },
+  {
+    "id": "w:katakana:バイト",
+    "meaning": {
+      "en": "part-time job; part-time worker"
+    },
+    "script": "katakana",
+    "text": "バイト"
+  },
+  {
+    "id": "w:katakana:バイブル",
+    "meaning": {
+      "en": "Bible; bible (authoritative book in a particular sphere)"
+    },
+    "script": "katakana",
+    "text": "バイブル"
+  },
+  {
+    "id": "w:katakana:バカ",
+    "meaning": {
+      "en": "idiot; stupid; trivial"
+    },
+    "script": "katakana",
+    "text": "バカ"
+  },
+  {
+    "id": "w:katakana:バケツ",
+    "meaning": {
+      "en": "bucket"
+    },
+    "script": "katakana",
+    "text": "バケツ"
+  },
+  {
+    "id": "w:katakana:バザー",
+    "meaning": {
+      "en": "bazaar; special sale (at a department store)"
+    },
+    "script": "katakana",
+    "text": "バザー"
+  },
+  {
+    "id": "w:katakana:バス",
+    "meaning": {
+      "en": "bus; bus"
+    },
+    "script": "katakana",
+    "text": "バス"
+  },
+  {
+    "id": "w:katakana:バスケット",
+    "meaning": {
+      "en": "basket; basketball; basket cloth"
+    },
+    "script": "katakana",
+    "text": "バスケット"
+  },
+  {
+    "id": "w:katakana:バスケットボール",
+    "meaning": {
+      "en": "basketball"
+    },
+    "script": "katakana",
+    "text": "バスケットボール"
+  },
+  {
+    "id": "w:katakana:バスツアー",
+    "meaning": {
+      "en": "bus tour"
+    },
+    "script": "katakana",
+    "text": "バスツアー"
+  },
+  {
+    "id": "w:katakana:バタン",
+    "meaning": {
+      "en": "bang"
+    },
+    "script": "katakana",
+    "text": "バタン"
+  },
+  {
+    "id": "w:katakana:バター",
+    "meaning": {
+      "en": "butter"
+    },
+    "script": "katakana",
+    "text": "バター"
+  },
+  {
+    "id": "w:katakana:バック",
+    "meaning": {
+      "en": "back; background; backing"
+    },
+    "script": "katakana",
+    "text": "バック"
+  },
+  {
+    "id": "w:katakana:バッグ",
+    "meaning": {
+      "en": "bag"
+    },
+    "script": "katakana",
+    "text": "バッグ"
+  },
+  {
+    "id": "w:katakana:バッジ",
+    "meaning": {
+      "en": "badge"
+    },
+    "script": "katakana",
+    "text": "バッジ"
+  },
+  {
+    "id": "w:katakana:バット",
+    "meaning": {
+      "en": "bat (in baseball, cricket, etc.)"
+    },
+    "script": "katakana",
+    "text": "バット"
+  },
+  {
+    "id": "w:katakana:バナナ",
+    "meaning": {
+      "en": "banana"
+    },
+    "script": "katakana",
+    "text": "バナナ"
+  },
+  {
+    "id": "w:katakana:バランス",
+    "meaning": {
+      "en": "balance"
+    },
+    "script": "katakana",
+    "text": "バランス"
+  },
+  {
+    "id": "w:katakana:バレエ",
+    "meaning": {
+      "en": "ballet"
+    },
+    "script": "katakana",
+    "text": "バレエ"
+  },
+  {
+    "id": "w:katakana:バレル",
+    "meaning": {
+      "en": "barrel (unit of volume)"
+    },
+    "script": "katakana",
+    "text": "バレル"
+  },
+  {
+    "id": "w:katakana:バレー",
+    "meaning": {
+      "en": "volleyball"
+    },
+    "script": "katakana",
+    "text": "バレー"
+  },
+  {
+    "id": "w:katakana:バレーボール",
+    "meaning": {
+      "en": "volleyball"
+    },
+    "script": "katakana",
+    "text": "バレーボール"
+  },
+  {
+    "id": "w:katakana:バーゲン",
+    "meaning": {
+      "en": "bargain; bargain sale"
+    },
+    "script": "katakana",
+    "text": "バーゲン"
+  },
+  {
+    "id": "w:katakana:パイナップル",
+    "meaning": {
+      "en": "pineapple (Ananas comosus)"
+    },
+    "script": "katakana",
+    "text": "パイナップル"
+  },
+  {
+    "id": "w:katakana:パイプ",
+    "meaning": {
+      "en": "pipe; (tobacco) pipe; cigarette holder"
+    },
+    "script": "katakana",
+    "text": "パイプ"
+  },
+  {
+    "id": "w:katakana:パイロット",
+    "meaning": {
+      "en": "pilot"
+    },
+    "script": "katakana",
+    "text": "パイロット"
+  },
+  {
+    "id": "w:katakana:パジャマ",
+    "meaning": {
+      "en": "pajamas"
+    },
+    "script": "katakana",
+    "text": "パジャマ"
+  },
+  {
+    "id": "w:katakana:パスケース",
+    "meaning": {
+      "en": "commuter pass container"
+    },
+    "script": "katakana",
+    "text": "パスケース"
+  },
+  {
+    "id": "w:katakana:パスポート",
+    "meaning": {
+      "en": "passport"
+    },
+    "script": "katakana",
+    "text": "パスポート"
+  },
+  {
+    "id": "w:katakana:パソコン",
+    "meaning": {
+      "en": "personal computer"
+    },
+    "script": "katakana",
+    "text": "パソコン"
+  },
+  {
+    "id": "w:katakana:パターン",
+    "meaning": {
+      "en": "pattern; behavioural pattern"
+    },
+    "script": "katakana",
+    "text": "パターン"
+  },
+  {
+    "id": "w:katakana:パチパチ",
+    "meaning": {
+      "en": "crackling; clapping; incessantly (blinking)"
+    },
+    "script": "katakana",
+    "text": "パチパチ"
+  },
+  {
+    "id": "w:katakana:パチンコ",
+    "meaning": {
+      "en": "pachinko; slingshot; pistol"
+    },
+    "script": "katakana",
+    "text": "パチンコ"
+  },
+  {
+    "id": "w:katakana:パトカー",
+    "meaning": {
+      "en": "patrol car"
+    },
+    "script": "katakana",
+    "text": "パトカー"
+  },
+  {
+    "id": "w:katakana:パパ",
+    "meaning": {
+      "en": "dad; sugar daddy"
+    },
+    "script": "katakana",
+    "text": "パパ"
+  },
+  {
+    "id": "w:katakana:パパイヤ",
+    "meaning": {
+      "en": "papaya (Carica papaya)"
+    },
+    "script": "katakana",
+    "text": "パパイヤ"
+  },
+  {
+    "id": "w:katakana:パラパラ",
+    "meaning": {
+      "en": "para para"
+    },
+    "script": "katakana",
+    "text": "パラパラ"
+  },
+  {
+    "id": "w:katakana:パリーグ",
+    "meaning": {
+      "en": "Pacific League (Japanese baseball league)"
+    },
+    "script": "katakana",
+    "text": "パリーグ"
+  },
+  {
+    "id": "w:katakana:パン",
+    "meaning": {
+      "en": "bread; staff of life"
+    },
+    "script": "katakana",
+    "text": "パン"
+  },
+  {
+    "id": "w:katakana:パンク",
+    "meaning": {
+      "en": "puncture; bursting"
+    },
+    "script": "katakana",
+    "text": "パンク"
+  },
+  {
+    "id": "w:katakana:パンダ",
+    "meaning": {
+      "en": "panda"
+    },
+    "script": "katakana",
+    "text": "パンダ"
+  },
+  {
+    "id": "w:katakana:パンツ",
+    "meaning": {
+      "en": "underpants; trousers (esp. women's)"
+    },
+    "script": "katakana",
+    "text": "パンツ"
+  },
+  {
+    "id": "w:katakana:パンティー",
+    "meaning": {
+      "en": "panties"
+    },
+    "script": "katakana",
+    "text": "パンティー"
+  },
+  {
+    "id": "w:katakana:パンフレット",
+    "meaning": {
+      "en": "pamphlet"
+    },
+    "script": "katakana",
+    "text": "パンフレット"
+  },
+  {
+    "id": "w:katakana:パー",
+    "meaning": {
+      "en": "paper (in rock-paper-scissors); disappearing completely"
+    },
+    "script": "katakana",
+    "text": "パー"
+  },
+  {
+    "id": "w:katakana:パーセント",
+    "meaning": {
+      "en": "percent"
+    },
+    "script": "katakana",
+    "text": "パーセント"
+  },
+  {
+    "id": "w:katakana:パーティー",
+    "meaning": {
+      "en": "party (social gathering)"
+    },
+    "script": "katakana",
+    "text": "パーティー"
+  },
+  {
+    "id": "w:katakana:パート",
+    "meaning": {
+      "en": "part; part-timer; part-time (work)"
+    },
+    "script": "katakana",
+    "text": "パート"
+  },
+  {
+    "id": "w:katakana:ヒアリング",
+    "meaning": {
+      "en": "listening (esp. in foreign language education)"
+    },
+    "script": "katakana",
+    "text": "ヒアリング"
+  },
+  {
+    "id": "w:katakana:ヒソヒソ",
+    "meaning": {
+      "en": "in a whisper; in secret"
+    },
+    "script": "katakana",
+    "text": "ヒソヒソ"
+  },
+  {
+    "id": "w:katakana:ヒット",
+    "meaning": {
+      "en": "hit; hit; hit"
+    },
+    "script": "katakana",
+    "text": "ヒット"
+  },
+  {
+    "id": "w:katakana:ヒント",
+    "meaning": {
+      "en": "hint"
+    },
+    "script": "katakana",
+    "text": "ヒント"
+  },
+  {
+    "id": "w:katakana:ヒンドゥー",
+    "meaning": {
+      "en": "Hindu"
+    },
+    "script": "katakana",
+    "text": "ヒンドゥー"
+  },
+  {
+    "id": "w:katakana:ヒーリング",
+    "meaning": {
+      "en": "healing (esp. emotional or spiritual healing)"
+    },
+    "script": "katakana",
+    "text": "ヒーリング"
+  },
+  {
+    "id": "w:katakana:ビザ",
+    "meaning": {
+      "en": "visa"
+    },
+    "script": "katakana",
+    "text": "ビザ"
+  },
+  {
+    "id": "w:katakana:ビジネス",
+    "meaning": {
+      "en": "business"
+    },
+    "script": "katakana",
+    "text": "ビジネス"
+  },
+  {
+    "id": "w:katakana:ビジネスマン",
+    "meaning": {
+      "en": "businessman"
+    },
+    "script": "katakana",
+    "text": "ビジネスマン"
+  },
+  {
+    "id": "w:katakana:ビスケット",
+    "meaning": {
+      "en": "cookie"
+    },
+    "script": "katakana",
+    "text": "ビスケット"
+  },
+  {
+    "id": "w:katakana:ビタミン",
+    "meaning": {
+      "en": "vitamin"
+    },
+    "script": "katakana",
+    "text": "ビタミン"
+  },
+  {
+    "id": "w:katakana:ビデオ",
+    "meaning": {
+      "en": "video (esp. a televised image); videotape"
+    },
+    "script": "katakana",
+    "text": "ビデオ"
+  },
+  {
+    "id": "w:katakana:ビデオテープ",
+    "meaning": {
+      "en": "video tape"
+    },
+    "script": "katakana",
+    "text": "ビデオテープ"
+  },
+  {
+    "id": "w:katakana:ビニール",
+    "meaning": {
+      "en": "vinyl"
+    },
+    "script": "katakana",
+    "text": "ビニール"
+  },
+  {
+    "id": "w:katakana:ビラ",
+    "meaning": {
+      "en": "villa"
+    },
+    "script": "katakana",
+    "text": "ビラ"
+  },
+  {
+    "id": "w:katakana:ビリビリ",
+    "meaning": {
+      "en": "(tear) to pieces; with a rattle; feeling an electric shock"
+    },
+    "script": "katakana",
+    "text": "ビリビリ"
   },
   {
     "id": "w:katakana:ビル",
@@ -808,12 +4784,420 @@
     "text": "ビル"
   },
   {
-    "id": "w:katakana:ファックス",
+    "id": "w:katakana:ビーチ",
     "meaning": {
-      "en": "fax; fax machine"
+      "en": "beach"
     },
     "script": "katakana",
-    "text": "ファックス"
+    "text": "ビーチ"
+  },
+  {
+    "id": "w:katakana:ビーチサンダル",
+    "meaning": {
+      "en": "beach sandals"
+    },
+    "script": "katakana",
+    "text": "ビーチサンダル"
+  },
+  {
+    "id": "w:katakana:ビール",
+    "meaning": {
+      "en": "beer"
+    },
+    "script": "katakana",
+    "text": "ビール"
+  },
+  {
+    "id": "w:katakana:ビーンズ",
+    "meaning": {
+      "en": "beans"
+    },
+    "script": "katakana",
+    "text": "ビーンズ"
+  },
+  {
+    "id": "w:katakana:ピアノ",
+    "meaning": {
+      "en": "piano (instrument); piano (dynamic)"
+    },
+    "script": "katakana",
+    "text": "ピアノ"
+  },
+  {
+    "id": "w:katakana:ピカピカ",
+    "meaning": {
+      "en": "with a glitter; brand new; cleaned (of a plate, etc.)"
+    },
+    "script": "katakana",
+    "text": "ピカピカ"
+  },
+  {
+    "id": "w:katakana:ピクニック",
+    "meaning": {
+      "en": "picnic; outing"
+    },
+    "script": "katakana",
+    "text": "ピクニック"
+  },
+  {
+    "id": "w:katakana:ピストル",
+    "meaning": {
+      "en": "pistol"
+    },
+    "script": "katakana",
+    "text": "ピストル"
+  },
+  {
+    "id": "w:katakana:ピッタリ",
+    "meaning": {
+      "en": "tightly; exactly; suddenly (stopping)"
+    },
+    "script": "katakana",
+    "text": "ピッタリ"
+  },
+  {
+    "id": "w:katakana:ピリオド",
+    "meaning": {
+      "en": "period (esp. in European languages); period (of time)"
+    },
+    "script": "katakana",
+    "text": "ピリオド"
+  },
+  {
+    "id": "w:katakana:ピン",
+    "meaning": {
+      "en": "pin (e.g. hairpin, safety pin)"
+    },
+    "script": "katakana",
+    "text": "ピン"
+  },
+  {
+    "id": "w:katakana:ピンク",
+    "meaning": {
+      "en": "pink; erotic"
+    },
+    "script": "katakana",
+    "text": "ピンク"
+  },
+  {
+    "id": "w:katakana:ピント",
+    "meaning": {
+      "en": "focus (of a lens)"
+    },
+    "script": "katakana",
+    "text": "ピント"
+  },
+  {
+    "id": "w:katakana:ピンポン",
+    "meaning": {
+      "en": "ping-pong"
+    },
+    "script": "katakana",
+    "text": "ピンポン"
+  },
+  {
+    "id": "w:katakana:ピーク",
+    "meaning": {
+      "en": "peak"
+    },
+    "script": "katakana",
+    "text": "ピーク"
+  },
+  {
+    "id": "w:katakana:ファイアウォール",
+    "meaning": {
+      "en": "firewall"
+    },
+    "script": "katakana",
+    "text": "ファイアウォール"
+  },
+  {
+    "id": "w:katakana:ファスナー",
+    "meaning": {
+      "en": "zip fastener"
+    },
+    "script": "katakana",
+    "text": "ファスナー"
+  },
+  {
+    "id": "w:katakana:ファッション",
+    "meaning": {
+      "en": "fashion"
+    },
+    "script": "katakana",
+    "text": "ファッション"
+  },
+  {
+    "id": "w:katakana:ファン",
+    "meaning": {
+      "en": "fan; (electric) fan"
+    },
+    "script": "katakana",
+    "text": "ファン"
+  },
+  {
+    "id": "w:katakana:ファンサイト",
+    "meaning": {
+      "en": "fan site (website run by fans of a celebrity, TV show, etc.)"
+    },
+    "script": "katakana",
+    "text": "ファンサイト"
+  },
+  {
+    "id": "w:katakana:ファースト",
+    "meaning": {
+      "en": "first; fast"
+    },
+    "script": "katakana",
+    "text": "ファースト"
+  },
+  {
+    "id": "w:katakana:フィクション",
+    "meaning": {
+      "en": "fiction"
+    },
+    "script": "katakana",
+    "text": "フィクション"
+  },
+  {
+    "id": "w:katakana:フィリピン",
+    "meaning": {
+      "en": "Philippines"
+    },
+    "script": "katakana",
+    "text": "フィリピン"
+  },
+  {
+    "id": "w:katakana:フィルム",
+    "meaning": {
+      "en": "film"
+    },
+    "script": "katakana",
+    "text": "フィルム"
+  },
+  {
+    "id": "w:katakana:フェアウェイ",
+    "meaning": {
+      "en": "fairway"
+    },
+    "script": "katakana",
+    "text": "フェアウェイ"
+  },
+  {
+    "id": "w:katakana:フェラチオ",
+    "meaning": {
+      "en": "fellatio"
+    },
+    "script": "katakana",
+    "text": "フェラチオ"
+  },
+  {
+    "id": "w:katakana:フォーク",
+    "meaning": {
+      "en": "fork; forkball"
+    },
+    "script": "katakana",
+    "text": "フォーク"
+  },
+  {
+    "id": "w:katakana:フライパン",
+    "meaning": {
+      "en": "fry pan"
+    },
+    "script": "katakana",
+    "text": "フライパン"
+  },
+  {
+    "id": "w:katakana:フラグ",
+    "meaning": {
+      "en": "flag"
+    },
+    "script": "katakana",
+    "text": "フラグ"
+  },
+  {
+    "id": "w:katakana:フランス",
+    "meaning": {
+      "en": "France"
+    },
+    "script": "katakana",
+    "text": "フランス"
+  },
+  {
+    "id": "w:katakana:フルーツ",
+    "meaning": {
+      "en": "fruit"
+    },
+    "script": "katakana",
+    "text": "フルーツ"
+  },
+  {
+    "id": "w:katakana:フレア",
+    "meaning": {
+      "en": "flare"
+    },
+    "script": "katakana",
+    "text": "フレア"
+  },
+  {
+    "id": "w:katakana:フレンドリー",
+    "meaning": {
+      "en": "friendly"
+    },
+    "script": "katakana",
+    "text": "フレンドリー"
+  },
+  {
+    "id": "w:katakana:フロント",
+    "meaning": {
+      "en": "front (aspect, weather, war-front, etc.)"
+    },
+    "script": "katakana",
+    "text": "フロント"
+  },
+  {
+    "id": "w:katakana:フワフワ",
+    "meaning": {
+      "en": "lightly (floating, drifting, etc.); soft; unsteadily"
+    },
+    "script": "katakana",
+    "text": "フワフワ"
+  },
+  {
+    "id": "w:katakana:ブックマーク",
+    "meaning": {
+      "en": "bookmark (in a browser); bookmark (in books)"
+    },
+    "script": "katakana",
+    "text": "ブックマーク"
+  },
+  {
+    "id": "w:katakana:ブラウス",
+    "meaning": {
+      "en": "blouse"
+    },
+    "script": "katakana",
+    "text": "ブラウス"
+  },
+  {
+    "id": "w:katakana:ブラシ",
+    "meaning": {
+      "en": "brush"
+    },
+    "script": "katakana",
+    "text": "ブラシ"
+  },
+  {
+    "id": "w:katakana:ブラジル",
+    "meaning": {
+      "en": "Brazil"
+    },
+    "script": "katakana",
+    "text": "ブラジル"
+  },
+  {
+    "id": "w:katakana:ブランコ",
+    "meaning": {
+      "en": "swing"
+    },
+    "script": "katakana",
+    "text": "ブランコ"
+  },
+  {
+    "id": "w:katakana:ブル",
+    "meaning": {
+      "en": "bull; bull; bulldog"
+    },
+    "script": "katakana",
+    "text": "ブル"
+  },
+  {
+    "id": "w:katakana:ブレーキ",
+    "meaning": {
+      "en": "brake; (a) stop (to a development, behavior, etc.)"
+    },
+    "script": "katakana",
+    "text": "ブレーキ"
+  },
+  {
+    "id": "w:katakana:ブーム",
+    "meaning": {
+      "en": "boom; (economic) boom; boom (of a boat)"
+    },
+    "script": "katakana",
+    "text": "ブーム"
+  },
+  {
+    "id": "w:katakana:プライド",
+    "meaning": {
+      "en": "pride"
+    },
+    "script": "katakana",
+    "text": "プライド"
+  },
+  {
+    "id": "w:katakana:プラス",
+    "meaning": {
+      "en": "plus; positive (number); plus sign"
+    },
+    "script": "katakana",
+    "text": "プラス"
+  },
+  {
+    "id": "w:katakana:プラスチック",
+    "meaning": {
+      "en": "plastic"
+    },
+    "script": "katakana",
+    "text": "プラスチック"
+  },
+  {
+    "id": "w:katakana:プラットホーム",
+    "meaning": {
+      "en": "platform"
+    },
+    "script": "katakana",
+    "text": "プラットホーム"
+  },
+  {
+    "id": "w:katakana:プラン",
+    "meaning": {
+      "en": "plan; (payment) plan"
+    },
+    "script": "katakana",
+    "text": "プラン"
+  },
+  {
+    "id": "w:katakana:プリンター",
+    "meaning": {
+      "en": "printer"
+    },
+    "script": "katakana",
+    "text": "プリンター"
+  },
+  {
+    "id": "w:katakana:プリント",
+    "meaning": {
+      "en": "print; handout"
+    },
+    "script": "katakana",
+    "text": "プリント"
+  },
+  {
+    "id": "w:katakana:プレイヤー",
+    "meaning": {
+      "en": "player"
+    },
+    "script": "katakana",
+    "text": "プレイヤー"
+  },
+  {
+    "id": "w:katakana:プレイリスト",
+    "meaning": {
+      "en": "playlist"
+    },
+    "script": "katakana",
+    "text": "プレイリスト"
   },
   {
     "id": "w:katakana:プレゼント",
@@ -824,6 +5208,118 @@
     "text": "プレゼント"
   },
   {
+    "id": "w:katakana:プロ",
+    "meaning": {
+      "en": "professional; program; production"
+    },
+    "script": "katakana",
+    "text": "プロ"
+  },
+  {
+    "id": "w:katakana:プログラム",
+    "meaning": {
+      "en": "program (of events, music, etc.); program (booklet)"
+    },
+    "script": "katakana",
+    "text": "プログラム"
+  },
+  {
+    "id": "w:katakana:プロテスタント",
+    "meaning": {
+      "en": "Protestant"
+    },
+    "script": "katakana",
+    "text": "プロテスタント"
+  },
+  {
+    "id": "w:katakana:プロポーズ",
+    "meaning": {
+      "en": "(marriage) proposal"
+    },
+    "script": "katakana",
+    "text": "プロポーズ"
+  },
+  {
+    "id": "w:katakana:プンプン",
+    "meaning": {
+      "en": "(smelling) strongly; angrily"
+    },
+    "script": "katakana",
+    "text": "プンプン"
+  },
+  {
+    "id": "w:katakana:プール",
+    "meaning": {
+      "en": "(swimming) pool; pool (cue sport)"
+    },
+    "script": "katakana",
+    "text": "プール"
+  },
+  {
+    "id": "w:katakana:ヘトヘト",
+    "meaning": {
+      "en": "completely exhausted"
+    },
+    "script": "katakana",
+    "text": "ヘトヘト"
+  },
+  {
+    "id": "w:katakana:ヘリコプター",
+    "meaning": {
+      "en": "helicopter"
+    },
+    "script": "katakana",
+    "text": "ヘリコプター"
+  },
+  {
+    "id": "w:katakana:ベスト",
+    "meaning": {
+      "en": "best"
+    },
+    "script": "katakana",
+    "text": "ベスト"
+  },
+  {
+    "id": "w:katakana:ベタベタ",
+    "meaning": {
+      "en": "sticky; thickly (e.g. painted)"
+    },
+    "script": "katakana",
+    "text": "ベタベタ"
+  },
+  {
+    "id": "w:katakana:ベッド",
+    "meaning": {
+      "en": "bed"
+    },
+    "script": "katakana",
+    "text": "ベッド"
+  },
+  {
+    "id": "w:katakana:ベテラン",
+    "meaning": {
+      "en": "veteran (in a particular field)"
+    },
+    "script": "katakana",
+    "text": "ベテラン"
+  },
+  {
+    "id": "w:katakana:ベビーフード",
+    "meaning": {
+      "en": "baby food"
+    },
+    "script": "katakana",
+    "text": "ベビーフード"
+  },
+  {
+    "id": "w:katakana:ベランダ",
+    "meaning": {
+      "en": "balcony; veranda"
+    },
+    "script": "katakana",
+    "text": "ベランダ"
+  },
+  {
     "id": "w:katakana:ベル",
     "meaning": {
       "en": "bell"
@@ -832,12 +5328,1044 @@
     "text": "ベル"
   },
   {
-    "id": "w:katakana:レジ",
+    "id": "w:katakana:ベルギー",
     "meaning": {
-      "en": "(cash) register; checkout (counter)"
+      "en": "Belgium"
     },
     "script": "katakana",
-    "text": "レジ"
+    "text": "ベルギー"
+  },
+  {
+    "id": "w:katakana:ベルト",
+    "meaning": {
+      "en": "belt (worn around the waist); (machine) belt; belt"
+    },
+    "script": "katakana",
+    "text": "ベルト"
+  },
+  {
+    "id": "w:katakana:ベロ",
+    "meaning": {
+      "en": "tongue; tongue (of a shoe)"
+    },
+    "script": "katakana",
+    "text": "ベロ"
+  },
+  {
+    "id": "w:katakana:ベンチ",
+    "meaning": {
+      "en": "bench"
+    },
+    "script": "katakana",
+    "text": "ベンチ"
+  },
+  {
+    "id": "w:katakana:ペットフード",
+    "meaning": {
+      "en": "pet food"
+    },
+    "script": "katakana",
+    "text": "ペットフード"
+  },
+  {
+    "id": "w:katakana:ペン",
+    "meaning": {
+      "en": "pen"
+    },
+    "script": "katakana",
+    "text": "ペン"
+  },
+  {
+    "id": "w:katakana:ペンチ",
+    "meaning": {
+      "en": "cutting pliers"
+    },
+    "script": "katakana",
+    "text": "ペンチ"
+  },
+  {
+    "id": "w:katakana:ページ",
+    "meaning": {
+      "en": "page; nth page"
+    },
+    "script": "katakana",
+    "text": "ページ"
+  },
+  {
+    "id": "w:katakana:ペース",
+    "meaning": {
+      "en": "pace"
+    },
+    "script": "katakana",
+    "text": "ペース"
+  },
+  {
+    "id": "w:katakana:ホット",
+    "meaning": {
+      "en": "hot; (hot) coffee"
+    },
+    "script": "katakana",
+    "text": "ホット"
+  },
+  {
+    "id": "w:katakana:ホテル",
+    "meaning": {
+      "en": "hotel"
+    },
+    "script": "katakana",
+    "text": "ホテル"
+  },
+  {
+    "id": "w:katakana:ホワイトニング",
+    "meaning": {
+      "en": "whitening (esp. of teeth)"
+    },
+    "script": "katakana",
+    "text": "ホワイトニング"
+  },
+  {
+    "id": "w:katakana:ホーム",
+    "meaning": {
+      "en": "platform; home"
+    },
+    "script": "katakana",
+    "text": "ホーム"
+  },
+  {
+    "id": "w:katakana:ホール",
+    "meaning": {
+      "en": "hall (dance, concert, etc.); hole"
+    },
+    "script": "katakana",
+    "text": "ホール"
+  },
+  {
+    "id": "w:katakana:ボウリング",
+    "meaning": {
+      "en": "bowling (esp. tenpin)"
+    },
+    "script": "katakana",
+    "text": "ボウリング"
+  },
+  {
+    "id": "w:katakana:ボタン",
+    "meaning": {
+      "en": "button (clothing); push-button"
+    },
+    "script": "katakana",
+    "text": "ボタン"
+  },
+  {
+    "id": "w:katakana:ボヤボヤ",
+    "meaning": {
+      "en": "to be careless"
+    },
+    "script": "katakana",
+    "text": "ボヤボヤ"
+  },
+  {
+    "id": "w:katakana:ボリューム",
+    "meaning": {
+      "en": "volume (sound level); volume; volume (book)"
+    },
+    "script": "katakana",
+    "text": "ボリューム"
+  },
+  {
+    "id": "w:katakana:ボルト",
+    "meaning": {
+      "en": "volt; bolt"
+    },
+    "script": "katakana",
+    "text": "ボルト"
+  },
+  {
+    "id": "w:katakana:ボロボロ",
+    "meaning": {
+      "en": "worn-out; crumbling; falling (in drops or clumps)"
+    },
+    "script": "katakana",
+    "text": "ボロボロ"
+  },
+  {
+    "id": "w:katakana:ボーイ",
+    "meaning": {
+      "en": "boy; bellboy"
+    },
+    "script": "katakana",
+    "text": "ボーイ"
+  },
+  {
+    "id": "w:katakana:ボーイフレンド",
+    "meaning": {
+      "en": "boyfriend"
+    },
+    "script": "katakana",
+    "text": "ボーイフレンド"
+  },
+  {
+    "id": "w:katakana:ボート",
+    "meaning": {
+      "en": "boat; rowboat"
+    },
+    "script": "katakana",
+    "text": "ボート"
+  },
+  {
+    "id": "w:katakana:ボーナス",
+    "meaning": {
+      "en": "bonus"
+    },
+    "script": "katakana",
+    "text": "ボーナス"
+  },
+  {
+    "id": "w:katakana:ボール",
+    "meaning": {
+      "en": "ball; ball (pitch delivered outside the strike zone)"
+    },
+    "script": "katakana",
+    "text": "ボール"
+  },
+  {
+    "id": "w:katakana:ボールペン",
+    "meaning": {
+      "en": "ball-point pen"
+    },
+    "script": "katakana",
+    "text": "ボールペン"
+  },
+  {
+    "id": "w:katakana:ポケット",
+    "meaning": {
+      "en": "pocket"
+    },
+    "script": "katakana",
+    "text": "ポケット"
+  },
+  {
+    "id": "w:katakana:ポシェット",
+    "meaning": {
+      "en": "pochette"
+    },
+    "script": "katakana",
+    "text": "ポシェット"
+  },
+  {
+    "id": "w:katakana:ポスター",
+    "meaning": {
+      "en": "poster"
+    },
+    "script": "katakana",
+    "text": "ポスター"
+  },
+  {
+    "id": "w:katakana:ポスト",
+    "meaning": {
+      "en": "postbox; post; post (e.g. goalpost)"
+    },
+    "script": "katakana",
+    "text": "ポスト"
+  },
+  {
+    "id": "w:katakana:ポタポタ",
+    "meaning": {
+      "en": "dripping"
+    },
+    "script": "katakana",
+    "text": "ポタポタ"
+  },
+  {
+    "id": "w:katakana:ポット",
+    "meaning": {
+      "en": "pot (esp. teapot, coffee pot); vacuum bottle"
+    },
+    "script": "katakana",
+    "text": "ポット"
+  },
+  {
+    "id": "w:katakana:ポッドキャスト",
+    "meaning": {
+      "en": "podcast"
+    },
+    "script": "katakana",
+    "text": "ポッドキャスト"
+  },
+  {
+    "id": "w:katakana:ポップコーン",
+    "meaning": {
+      "en": "popcorn"
+    },
+    "script": "katakana",
+    "text": "ポップコーン"
+  },
+  {
+    "id": "w:katakana:ポルトガル",
+    "meaning": {
+      "en": "Portugal"
+    },
+    "script": "katakana",
+    "text": "ポルトガル"
+  },
+  {
+    "id": "w:katakana:ポートレート",
+    "meaning": {
+      "en": "portrait"
+    },
+    "script": "katakana",
+    "text": "ポートレート"
+  },
+  {
+    "id": "w:katakana:マイク",
+    "meaning": {
+      "en": "mike"
+    },
+    "script": "katakana",
+    "text": "マイク"
+  },
+  {
+    "id": "w:katakana:マイナス",
+    "meaning": {
+      "en": "minus; negative (number); deficit"
+    },
+    "script": "katakana",
+    "text": "マイナス"
+  },
+  {
+    "id": "w:katakana:マクロ",
+    "meaning": {
+      "en": "macro; macro (instruction)"
+    },
+    "script": "katakana",
+    "text": "マクロ"
+  },
+  {
+    "id": "w:katakana:マスク",
+    "meaning": {
+      "en": "(face) mask; (facial) features"
+    },
+    "script": "katakana",
+    "text": "マスク"
+  },
+  {
+    "id": "w:katakana:マスコミ",
+    "meaning": {
+      "en": "mass communication"
+    },
+    "script": "katakana",
+    "text": "マスコミ"
+  },
+  {
+    "id": "w:katakana:マッチ",
+    "meaning": {
+      "en": "match (for lighting a fire)"
+    },
+    "script": "katakana",
+    "text": "マッチ"
+  },
+  {
+    "id": "w:katakana:マナー",
+    "meaning": {
+      "en": "manners"
+    },
+    "script": "katakana",
+    "text": "マナー"
+  },
+  {
+    "id": "w:katakana:マナーモード",
+    "meaning": {
+      "en": "silent profile (in cell phones)"
+    },
+    "script": "katakana",
+    "text": "マナーモード"
+  },
+  {
+    "id": "w:katakana:マネー",
+    "meaning": {
+      "en": "money"
+    },
+    "script": "katakana",
+    "text": "マネー"
+  },
+  {
+    "id": "w:katakana:マネージャー",
+    "meaning": {
+      "en": "manager"
+    },
+    "script": "katakana",
+    "text": "マネージャー"
+  },
+  {
+    "id": "w:katakana:マフラー",
+    "meaning": {
+      "en": "(thick) scarf; muffler (for a vehicle exhaust)"
+    },
+    "script": "katakana",
+    "text": "マフラー"
+  },
+  {
+    "id": "w:katakana:ママ",
+    "meaning": {
+      "en": "mom; female proprietress (of a bar, etc.)"
+    },
+    "script": "katakana",
+    "text": "ママ"
+  },
+  {
+    "id": "w:katakana:マヨネーズ",
+    "meaning": {
+      "en": "mayonnaise"
+    },
+    "script": "katakana",
+    "text": "マヨネーズ"
+  },
+  {
+    "id": "w:katakana:マラソン",
+    "meaning": {
+      "en": "marathon"
+    },
+    "script": "katakana",
+    "text": "マラソン"
+  },
+  {
+    "id": "w:katakana:マンション",
+    "meaning": {
+      "en": "condominium (usu. mid or high-rise)"
+    },
+    "script": "katakana",
+    "text": "マンション"
+  },
+  {
+    "id": "w:katakana:マンホール",
+    "meaning": {
+      "en": "manhole"
+    },
+    "script": "katakana",
+    "text": "マンホール"
+  },
+  {
+    "id": "w:katakana:マーク",
+    "meaning": {
+      "en": "mark; to mark; trademark"
+    },
+    "script": "katakana",
+    "text": "マーク"
+  },
+  {
+    "id": "w:katakana:マーケット",
+    "meaning": {
+      "en": "market"
+    },
+    "script": "katakana",
+    "text": "マーケット"
+  },
+  {
+    "id": "w:katakana:ミクロ",
+    "meaning": {
+      "en": "micro"
+    },
+    "script": "katakana",
+    "text": "ミクロ"
+  },
+  {
+    "id": "w:katakana:ミサイル",
+    "meaning": {
+      "en": "missile"
+    },
+    "script": "katakana",
+    "text": "ミサイル"
+  },
+  {
+    "id": "w:katakana:ミシン",
+    "meaning": {
+      "en": "sewing machine"
+    },
+    "script": "katakana",
+    "text": "ミシン"
+  },
+  {
+    "id": "w:katakana:ミス",
+    "meaning": {
+      "en": "mistake"
+    },
+    "script": "katakana",
+    "text": "ミス"
+  },
+  {
+    "id": "w:katakana:ミスプリント",
+    "meaning": {
+      "en": "misprint"
+    },
+    "script": "katakana",
+    "text": "ミスプリント"
+  },
+  {
+    "id": "w:katakana:ミセス",
+    "meaning": {
+      "en": "Mrs"
+    },
+    "script": "katakana",
+    "text": "ミセス"
+  },
+  {
+    "id": "w:katakana:ミックス",
+    "meaning": {
+      "en": "mix; (pre-made) mix; mixed"
+    },
+    "script": "katakana",
+    "text": "ミックス"
+  },
+  {
+    "id": "w:katakana:ミュージック",
+    "meaning": {
+      "en": "music"
+    },
+    "script": "katakana",
+    "text": "ミュージック"
+  },
+  {
+    "id": "w:katakana:ミューズ",
+    "meaning": {
+      "en": "Muse"
+    },
+    "script": "katakana",
+    "text": "ミューズ"
+  },
+  {
+    "id": "w:katakana:ミリメートル",
+    "meaning": {
+      "en": "millimeter"
+    },
+    "script": "katakana",
+    "text": "ミリメートル"
+  },
+  {
+    "id": "w:katakana:ミルク",
+    "meaning": {
+      "en": "milk; infant formula; condensed milk"
+    },
+    "script": "katakana",
+    "text": "ミルク"
+  },
+  {
+    "id": "w:katakana:ミーティング",
+    "meaning": {
+      "en": "meeting"
+    },
+    "script": "katakana",
+    "text": "ミーティング"
+  },
+  {
+    "id": "w:katakana:ムカムカ",
+    "meaning": {
+      "en": "feeling sick; being angry"
+    },
+    "script": "katakana",
+    "text": "ムカムカ"
+  },
+  {
+    "id": "w:katakana:ムード",
+    "meaning": {
+      "en": "mood; mood"
+    },
+    "script": "katakana",
+    "text": "ムード"
+  },
+  {
+    "id": "w:katakana:メイクアップ",
+    "meaning": {
+      "en": "make-up; make-up"
+    },
+    "script": "katakana",
+    "text": "メイクアップ"
+  },
+  {
+    "id": "w:katakana:メイト",
+    "meaning": {
+      "en": "mate; navigation officer"
+    },
+    "script": "katakana",
+    "text": "メイト"
+  },
+  {
+    "id": "w:katakana:メイド",
+    "meaning": {
+      "en": "maid"
+    },
+    "script": "katakana",
+    "text": "メイド"
+  },
+  {
+    "id": "w:katakana:メイン",
+    "meaning": {
+      "en": "main; main dish; main part"
+    },
+    "script": "katakana",
+    "text": "メイン"
+  },
+  {
+    "id": "w:katakana:メインストリート",
+    "meaning": {
+      "en": "main street"
+    },
+    "script": "katakana",
+    "text": "メインストリート"
+  },
+  {
+    "id": "w:katakana:メカニズム",
+    "meaning": {
+      "en": "mechanism"
+    },
+    "script": "katakana",
+    "text": "メカニズム"
+  },
+  {
+    "id": "w:katakana:メキシコ",
+    "meaning": {
+      "en": "Mexico"
+    },
+    "script": "katakana",
+    "text": "メキシコ"
+  },
+  {
+    "id": "w:katakana:メキメキ",
+    "meaning": {
+      "en": "remarkably; sound of breaking or creaking"
+    },
+    "script": "katakana",
+    "text": "メキメキ"
+  },
+  {
+    "id": "w:katakana:メタボリック",
+    "meaning": {
+      "en": "metabolic"
+    },
+    "script": "katakana",
+    "text": "メタボリック"
+  },
+  {
+    "id": "w:katakana:メチル",
+    "meaning": {
+      "en": "methyl-"
+    },
+    "script": "katakana",
+    "text": "メチル"
+  },
+  {
+    "id": "w:katakana:メッセージ",
+    "meaning": {
+      "en": "message"
+    },
+    "script": "katakana",
+    "text": "メッセージ"
+  },
+  {
+    "id": "w:katakana:メディア",
+    "meaning": {
+      "en": "media"
+    },
+    "script": "katakana",
+    "text": "メディア"
+  },
+  {
+    "id": "w:katakana:メニュー",
+    "meaning": {
+      "en": "menu; schedule; menu"
+    },
+    "script": "katakana",
+    "text": "メニュー"
+  },
+  {
+    "id": "w:katakana:メモ",
+    "meaning": {
+      "en": "note"
+    },
+    "script": "katakana",
+    "text": "メモ"
+  },
+  {
+    "id": "w:katakana:メモリーカード",
+    "meaning": {
+      "en": "memory card"
+    },
+    "script": "katakana",
+    "text": "メモリーカード"
+  },
+  {
+    "id": "w:katakana:メロディー",
+    "meaning": {
+      "en": "melody"
+    },
+    "script": "katakana",
+    "text": "メロディー"
+  },
+  {
+    "id": "w:katakana:メンタリティ",
+    "meaning": {
+      "en": "mentality"
+    },
+    "script": "katakana",
+    "text": "メンタリティ"
+  },
+  {
+    "id": "w:katakana:メンツ",
+    "meaning": {
+      "en": "face; meld"
+    },
+    "script": "katakana",
+    "text": "メンツ"
+  },
+  {
+    "id": "w:katakana:メンバー",
+    "meaning": {
+      "en": "member"
+    },
+    "script": "katakana",
+    "text": "メンバー"
+  },
+  {
+    "id": "w:katakana:メーカー",
+    "meaning": {
+      "en": "manufacturer (esp. a major company)"
+    },
+    "script": "katakana",
+    "text": "メーカー"
+  },
+  {
+    "id": "w:katakana:メーター",
+    "meaning": {
+      "en": "meter; metre (unit of length)"
+    },
+    "script": "katakana",
+    "text": "メーター"
+  },
+  {
+    "id": "w:katakana:メートル",
+    "meaning": {
+      "en": "metre (unit of length); meter"
+    },
+    "script": "katakana",
+    "text": "メートル"
+  },
+  {
+    "id": "w:katakana:モダン",
+    "meaning": {
+      "en": "modern; lug arm tips (on glasses)"
+    },
+    "script": "katakana",
+    "text": "モダン"
+  },
+  {
+    "id": "w:katakana:モテ",
+    "meaning": {
+      "en": "being popular (esp. with the opposite sex)"
+    },
+    "script": "katakana",
+    "text": "モテ"
+  },
+  {
+    "id": "w:katakana:モデル",
+    "meaning": {
+      "en": "model; model (profession)"
+    },
+    "script": "katakana",
+    "text": "モデル"
+  },
+  {
+    "id": "w:katakana:モノ",
+    "meaning": {
+      "en": "mono"
+    },
+    "script": "katakana",
+    "text": "モノ"
+  },
+  {
+    "id": "w:katakana:モーター",
+    "meaning": {
+      "en": "motor"
+    },
+    "script": "katakana",
+    "text": "モーター"
+  },
+  {
+    "id": "w:katakana:ヤクザ",
+    "meaning": {
+      "en": "(member of the) yakuza; hoodlum; useless"
+    },
+    "script": "katakana",
+    "text": "ヤクザ"
+  },
+  {
+    "id": "w:katakana:ユズ",
+    "meaning": {
+      "en": "yuzu (Citrus ichangensis x C. reticulata)"
+    },
+    "script": "katakana",
+    "text": "ユズ"
+  },
+  {
+    "id": "w:katakana:ユーズド",
+    "meaning": {
+      "en": "used (e.g. used car)"
+    },
+    "script": "katakana",
+    "text": "ユーズド"
+  },
+  {
+    "id": "w:katakana:ユーモア",
+    "meaning": {
+      "en": "humor"
+    },
+    "script": "katakana",
+    "text": "ユーモア"
+  },
+  {
+    "id": "w:katakana:ヨット",
+    "meaning": {
+      "en": "yacht (esp. a sailing boat with one mast)"
+    },
+    "script": "katakana",
+    "text": "ヨット"
+  },
+  {
+    "id": "w:katakana:ライター",
+    "meaning": {
+      "en": "lighter; writer"
+    },
+    "script": "katakana",
+    "text": "ライター"
+  },
+  {
+    "id": "w:katakana:ライム",
+    "meaning": {
+      "en": "lime (Citrus aurantifolia); lime (mineral)"
+    },
+    "script": "katakana",
+    "text": "ライム"
+  },
+  {
+    "id": "w:katakana:ラグビー",
+    "meaning": {
+      "en": "rugby"
+    },
+    "script": "katakana",
+    "text": "ラグビー"
+  },
+  {
+    "id": "w:katakana:ラケット",
+    "meaning": {
+      "en": "racket"
+    },
+    "script": "katakana",
+    "text": "ラケット"
+  },
+  {
+    "id": "w:katakana:ラジオ",
+    "meaning": {
+      "en": "radio"
+    },
+    "script": "katakana",
+    "text": "ラジオ"
+  },
+  {
+    "id": "w:katakana:ラッシュ",
+    "meaning": {
+      "en": "rush (of people or activity); rush (sudden forward motion)"
+    },
+    "script": "katakana",
+    "text": "ラッシュ"
+  },
+  {
+    "id": "w:katakana:ラッシュアワー",
+    "meaning": {
+      "en": "rush hour"
+    },
+    "script": "katakana",
+    "text": "ラッシュアワー"
+  },
+  {
+    "id": "w:katakana:ランチ",
+    "meaning": {
+      "en": "lunch; (Western-style) single-plate lunch set"
+    },
+    "script": "katakana",
+    "text": "ランチ"
+  },
+  {
+    "id": "w:katakana:ランニング",
+    "meaning": {
+      "en": "running; tank top (worn as an undergarment or sportswear)"
+    },
+    "script": "katakana",
+    "text": "ランニング"
+  },
+  {
+    "id": "w:katakana:ラーメン",
+    "meaning": {
+      "en": "ramen"
+    },
+    "script": "katakana",
+    "text": "ラーメン"
+  },
+  {
+    "id": "w:katakana:リクエスト",
+    "meaning": {
+      "en": "request"
+    },
+    "script": "katakana",
+    "text": "リクエスト"
+  },
+  {
+    "id": "w:katakana:リスト",
+    "meaning": {
+      "en": "list"
+    },
+    "script": "katakana",
+    "text": "リスト"
+  },
+  {
+    "id": "w:katakana:リズム",
+    "meaning": {
+      "en": "rhythm"
+    },
+    "script": "katakana",
+    "text": "リズム"
+  },
+  {
+    "id": "w:katakana:リットル",
+    "meaning": {
+      "en": "litre"
+    },
+    "script": "katakana",
+    "text": "リットル"
+  },
+  {
+    "id": "w:katakana:リピ",
+    "meaning": {
+      "en": "repeat"
+    },
+    "script": "katakana",
+    "text": "リピ"
+  },
+  {
+    "id": "w:katakana:リピーター",
+    "meaning": {
+      "en": "repeater; repeat customer"
+    },
+    "script": "katakana",
+    "text": "リピーター"
+  },
+  {
+    "id": "w:katakana:リピート",
+    "meaning": {
+      "en": "repeat; repeat (broadcast); repeat sign"
+    },
+    "script": "katakana",
+    "text": "リピート"
+  },
+  {
+    "id": "w:katakana:リボン",
+    "meaning": {
+      "en": "ribbon"
+    },
+    "script": "katakana",
+    "text": "リボン"
+  },
+  {
+    "id": "w:katakana:リモコン",
+    "meaning": {
+      "en": "remote control"
+    },
+    "script": "katakana",
+    "text": "リモコン"
+  },
+  {
+    "id": "w:katakana:リーチ",
+    "meaning": {
+      "en": "rīchi; being one step away from victory (or success, etc.)"
+    },
+    "script": "katakana",
+    "text": "リーチ"
+  },
+  {
+    "id": "w:katakana:リード",
+    "meaning": {
+      "en": "lead; leading (in points, goals, etc.); lead (from a base)"
+    },
+    "script": "katakana",
+    "text": "リード"
+  },
+  {
+    "id": "w:katakana:ルーム",
+    "meaning": {
+      "en": "room"
+    },
+    "script": "katakana",
+    "text": "ルーム"
+  },
+  {
+    "id": "w:katakana:ルール",
+    "meaning": {
+      "en": "rule"
+    },
+    "script": "katakana",
+    "text": "ルール"
+  },
+  {
+    "id": "w:katakana:レインコート",
+    "meaning": {
+      "en": "raincoat"
+    },
+    "script": "katakana",
+    "text": "レインコート"
+  },
+  {
+    "id": "w:katakana:レギュラー",
+    "meaning": {
+      "en": "regular; regular player (on a team); regular (gasoline)"
+    },
+    "script": "katakana",
+    "text": "レギュラー"
+  },
+  {
+    "id": "w:katakana:レコード",
+    "meaning": {
+      "en": "(phonograph) record; record (esp. in sports)"
+    },
+    "script": "katakana",
+    "text": "レコード"
+  },
+  {
+    "id": "w:katakana:レシート",
+    "meaning": {
+      "en": "receipt"
+    },
+    "script": "katakana",
+    "text": "レシート"
+  },
+  {
+    "id": "w:katakana:レジャー",
+    "meaning": {
+      "en": "leisure"
+    },
+    "script": "katakana",
+    "text": "レジャー"
+  },
+  {
+    "id": "w:katakana:レストラン",
+    "meaning": {
+      "en": "restaurant (esp. Western-style)"
+    },
+    "script": "katakana",
+    "text": "レストラン"
+  },
+  {
+    "id": "w:katakana:レベル",
+    "meaning": {
+      "en": "level; level (amount or quantity); level (plane)"
+    },
+    "script": "katakana",
+    "text": "レベル"
   },
   {
     "id": "w:katakana:レポート",
@@ -848,12 +6376,204 @@
     "text": "レポート"
   },
   {
-    "id": "w:katakana:リポート",
+    "id": "w:katakana:レモン",
     "meaning": {
-      "en": "report; reportage"
+      "en": "lemon"
     },
     "script": "katakana",
-    "text": "リポート"
+    "text": "レモン"
+  },
+  {
+    "id": "w:katakana:レンガ",
+    "meaning": {
+      "en": "brick"
+    },
+    "script": "katakana",
+    "text": "レンガ"
+  },
+  {
+    "id": "w:katakana:レンズ",
+    "meaning": {
+      "en": "lens"
+    },
+    "script": "katakana",
+    "text": "レンズ"
+  },
+  {
+    "id": "w:katakana:レンタル",
+    "meaning": {
+      "en": "rental"
+    },
+    "script": "katakana",
+    "text": "レンタル"
+  },
+  {
+    "id": "w:katakana:レントゲン",
+    "meaning": {
+      "en": "X-ray; roentgen (unit of ionizing radiation)"
+    },
+    "script": "katakana",
+    "text": "レントゲン"
+  },
+  {
+    "id": "w:katakana:ロイヤリティ",
+    "meaning": {
+      "en": "royalty (payment)"
+    },
+    "script": "katakana",
+    "text": "ロイヤリティ"
+  },
+  {
+    "id": "w:katakana:ロケット",
+    "meaning": {
+      "en": "rocket"
+    },
+    "script": "katakana",
+    "text": "ロケット"
+  },
+  {
+    "id": "w:katakana:ロシア",
+    "meaning": {
+      "en": "Russia"
+    },
+    "script": "katakana",
+    "text": "ロシア"
+  },
+  {
+    "id": "w:katakana:ロッカー",
+    "meaning": {
+      "en": "locker"
+    },
+    "script": "katakana",
+    "text": "ロッカー"
+  },
+  {
+    "id": "w:katakana:ロック",
+    "meaning": {
+      "en": "lock; rock (music)"
+    },
+    "script": "katakana",
+    "text": "ロック"
+  },
+  {
+    "id": "w:katakana:ロビー",
+    "meaning": {
+      "en": "lobby"
+    },
+    "script": "katakana",
+    "text": "ロビー"
+  },
+  {
+    "id": "w:katakana:ロボット",
+    "meaning": {
+      "en": "robot; (mere) puppet"
+    },
+    "script": "katakana",
+    "text": "ロボット"
+  },
+  {
+    "id": "w:katakana:ロマンチック",
+    "meaning": {
+      "en": "romantic"
+    },
+    "script": "katakana",
+    "text": "ロマンチック"
+  },
+  {
+    "id": "w:katakana:ロープ",
+    "meaning": {
+      "en": "rope"
+    },
+    "script": "katakana",
+    "text": "ロープ"
+  },
+  {
+    "id": "w:katakana:ロープウェイ",
+    "meaning": {
+      "en": "ropeway"
+    },
+    "script": "katakana",
+    "text": "ロープウェイ"
+  },
+  {
+    "id": "w:katakana:ローマ",
+    "meaning": {
+      "en": "Rome"
+    },
+    "script": "katakana",
+    "text": "ローマ"
+  },
+  {
+    "id": "w:katakana:ローン",
+    "meaning": {
+      "en": "loan"
+    },
+    "script": "katakana",
+    "text": "ローン"
+  },
+  {
+    "id": "w:katakana:ワイシャツ",
+    "meaning": {
+      "en": "(formal) shirt"
+    },
+    "script": "katakana",
+    "text": "ワイシャツ"
+  },
+  {
+    "id": "w:katakana:ワイン",
+    "meaning": {
+      "en": "wine"
+    },
+    "script": "katakana",
+    "text": "ワイン"
+  },
+  {
+    "id": "w:katakana:ワクワク",
+    "meaning": {
+      "en": "to be excited"
+    },
+    "script": "katakana",
+    "text": "ワクワク"
+  },
+  {
+    "id": "w:katakana:ワット",
+    "meaning": {
+      "en": "watt"
+    },
+    "script": "katakana",
+    "text": "ワット"
+  },
+  {
+    "id": "w:katakana:ワンコ",
+    "meaning": {
+      "en": "dog"
+    },
+    "script": "katakana",
+    "text": "ワンコ"
+  },
+  {
+    "id": "w:katakana:ワンセグ",
+    "meaning": {
+      "en": "1seg (Japanese terrestrial digital broadcasting service for mobile devices)"
+    },
+    "script": "katakana",
+    "text": "ワンセグ"
+  },
+  {
+    "id": "w:katakana:ワンダフル",
+    "meaning": {
+      "en": "wonderful"
+    },
+    "script": "katakana",
+    "text": "ワンダフル"
+  },
+  {
+    "id": "w:katakana:ワンピース",
+    "meaning": {
+      "en": "dress; one-piece (e.g. swimsuit)"
+    },
+    "script": "katakana",
+    "text": "ワンピース"
   },
   {
     "id": "w:katakana:ワープロ",
@@ -862,5 +6582,21 @@
     },
     "script": "katakana",
     "text": "ワープロ"
+  },
+  {
+    "id": "w:katakana:ヴァイオリニスト",
+    "meaning": {
+      "en": "violinist"
+    },
+    "script": "katakana",
+    "text": "ヴァイオリニスト"
+  },
+  {
+    "id": "w:katakana:ヴィンテージ",
+    "meaning": {
+      "en": "vintage (year, wine); vintage (car, jeans, etc.)"
+    },
+    "script": "katakana",
+    "text": "ヴィンテージ"
   }
 ]
