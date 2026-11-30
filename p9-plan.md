@@ -25,7 +25,7 @@ The executor of a pull request fills its row ([section 8](#8-instructions-for-ex
 | 4   | `p9-04-kanjivg`        | done   | #257         |
 | 5   | `p9-05-words-content`  | done   | #258         |
 | 6   | `p9-06-grades`         | done   | #259         |
-| 7   | `p9-07-task-frame`     | —      | —            |
+| 7   | `p9-07-task-frame`     | done   | #262         |
 | 8   | `p9-08-stages`         | —      | —            |
 | 9   | `p9-09-report-dialog`  | —      | —            |
 | 10  | `p9-10-pair-lines`     | —      | —            |
