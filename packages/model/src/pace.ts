@@ -63,8 +63,3 @@ export function notePace(pace: LivePace, x: number): void {
 export function isTimedAnswer(a: AnswerEvent): boolean {
   return isTimed(a.task) && !isWordKey(a.k) && !isRuleKey(a.k);
 }
-
-/** Whether a correct answer counts toward the pace: timed, on a kana and without a hint. */
-export function countsForPace(a: AnswerEvent): boolean {
-  return a.ok && !a.hint && isTimedAnswer(a);
-}

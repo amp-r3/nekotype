@@ -117,6 +117,16 @@ const BUILT = build();
 /** Both tracks, hiragana first, each in track order: 104 + 125 = 229 entries. */
 export const ITEMS: ReadonlyMap<LearnKanaKey, KanaItem> = BUILT.items;
 
+const BY_KEY: ReadonlyMap<string, KanaItem> = BUILT.items;
+
+/**
+ * The entry of an event's `k`: undefined for a word item, a rule and a key the table does not
+ * have. The fold tells them apart with one lookup. Not part of the package's index.
+ */
+export function itemOf(key: LearnKanaKey | WordKey | RuleKey): KanaItem | undefined {
+  return BY_KEY.get(key);
+}
+
 export function trackItems(track: Track): readonly KanaItem[] {
   return BUILT.byTrack[track];
 }

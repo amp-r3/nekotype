@@ -5,6 +5,7 @@ import type {
   AnswerEvent,
   RuleKey,
   Track,
+  WordKey,
 } from '@nekotype/shared/types';
 import {
   ADAPT_RATE,
@@ -18,22 +19,13 @@ import {
 } from './constants';
 import { firstMemory, nextMemory } from './fsrs';
 import type { Grade, Memory } from './fsrs';
-import { eachEffect } from './grade';
+import { eachKanaEffect, eachWordEffect, isAgain } from './grade';
 import type { EffectSink } from './grade';
-import { ITEMS, isRuleKey, isWordKey } from './items';
+import { ITEMS, isRuleKey, isWordKey, itemOf } from './items';
 import type { KanaItem } from './items';
 import { recallsToLearn } from './learner';
 import { compareEvents, eventKey, localDay } from './order';
-import {
-  allDevices,
-  countsForPace,
-  isTimed,
-  isTimedAnswer,
-  lineOf,
-  logMs,
-  notePace,
-  oneDevice,
-} from './pace';
+import { allDevices, isTimed, lineOf, logMs, notePace, oneDevice } from './pace';
 import type { LivePace, Pace, TimedTask } from './pace';
 import {
   copyStats,
@@ -45,7 +37,6 @@ import {
   snapshotStats,
 } from './stats';
 import type { LogStats, StatsData } from './stats';
-import { verdictAt } from './verdict';
 
 export type Phase = 'learning' | 'learned'; // a new kana has no entry
 
@@ -475,35 +466,37 @@ class LiveFold implements Fold, EffectSink {
       if (data.stats !== null) noteSession(data.stats, 'start');
     } else if (event.t === 'end') {
       if (data.stats !== null) noteSession(data.stats, 'end');
-    } else if (event.t === 'intro') {
-      if (isRuleKey(event.k)) {
-        this.beginTask(event);
-        // Showing a rule again starts its count again (D8).
-        data.rules.set(event.k, { errors: 0 });
-      } else {
-        const kana = ITEMS.get(event.k);
-        if (kana === undefined) {
-          data.ignored += 1;
-        } else {
+    } else {
+      // The key is told apart once: a kana of the table, a rule, a word item or unknown.
+      const kana = itemOf(event.k);
+      if (event.t === 'intro') {
+        if (kana !== undefined) {
           this.beginTask(event);
           if (!this.slotByKey.has(kana.key)) this.introduce(kana.key, event);
+        } else if (isRuleKey(event.k)) {
+          this.beginTask(event);
+          // Showing a rule again starts its count again (D8).
+          data.rules.set(event.k, { errors: 0 });
+        } else {
+          data.ignored += 1;
         }
-      }
-    } else if (isRuleKey(event.k)) {
-      this.beginTask(event);
-      this.noteWord(event);
-      const errors = data.rules.get(event.k)?.errors ?? 0;
-      data.rules.set(event.k, { errors: event.ok ? 0 : errors + 1 });
-      if (data.stats !== null)
-        noteAnswer(data.stats, event, null, null, this.dayOf(event), event.ok);
-    } else {
-      const kana = isWordKey(event.k) ? undefined : ITEMS.get(event.k);
-      if (kana === undefined && !isWordKey(event.k)) {
-        data.ignored += 1;
-      } else {
+      } else if (kana !== undefined) {
         this.beginTask(event);
         this.noteWord(event);
         this.applyAnswer(event, kana);
+      } else if (isRuleKey(event.k)) {
+        this.beginTask(event);
+        this.noteWord(event);
+        const errors = data.rules.get(event.k)?.errors ?? 0;
+        data.rules.set(event.k, { errors: event.ok ? 0 : errors + 1 });
+        if (data.stats !== null)
+          noteAnswer(data.stats, event, null, null, this.dayOf(event), event.ok);
+      } else if (isWordKey(event.k)) {
+        this.beginTask(event);
+        this.noteWord(event);
+        this.applyWord(event, event.k);
+      } else {
+        data.ignored += 1;
       }
     }
     return 'applied';
@@ -673,50 +666,60 @@ class LiveFold implements Fold, EffectSink {
     return slot;
   }
 
-  /** `kana`: the entry of the kana asked; undefined for a word item. */
-  private applyAnswer(a: AnswerEvent, kana: KanaItem | undefined): void {
+  /** An answer on a kana of the table, `kana` its entry. */
+  private applyAnswer(a: AnswerEvent, kana: KanaItem): void {
     const { data } = this;
     const { learner, lists } = data;
     const { task } = a;
     // ADR 115: the line is the pace before the answer; a correct answer without a hint moves it.
     let line = Number.POSITIVE_INFINITY;
-    const timed = isTimed(task) && isTimedAnswer(a);
+    const timed = isTimed(task);
     if (timed) {
       this.lookUpPaces(task, a.dev);
       line = this.options.line?.(a) ?? lineOf(this.paceSlot.own, this.paceSlot.all);
     }
-    // D7: what the answer did to its kana drives the streak, the outcomes and the statistics.
-    const right = verdictAt(a, line) !== 'wrong';
-    let slot: KeptSlot | undefined;
-    if (kana !== undefined) {
-      slot = this.slotByKey.get(kana.key) ?? this.introduce(kana.key, a);
-      // Rule 6: outcomes and `observed`, read from the phase before the answer. A review is a
-      // recall or a word's kana; another task on a learned kana moves neither.
-      if (slot.item.phase === 'learned') {
-        if (task === 'recall' || task === 'word') {
-          learner.observed += ADAPT_RATE * ((right ? 1 : 0) - learner.observed);
-          lists.review.push(right);
-        }
-      } else if (task !== 'script') {
-        lists.learning.push(right);
+    // D7: what the answer did to its kana drives the streak, the outcomes and the statistics: its
+    // verdict (`verdictAt`) is not `wrong`.
+    const right = a.ok || !isAgain(a, line);
+    const slot = this.slotByKey.get(kana.key) ?? this.introduce(kana.key, a);
+    // Rule 6: outcomes and `observed`, read from the phase before the answer. A review is a
+    // recall or a word's kana; another task on a learned kana moves neither.
+    if (slot.item.phase === 'learned') {
+      if (task === 'recall' || task === 'word') {
+        learner.observed += ADAPT_RATE * ((right ? 1 : 0) - learner.observed);
+        lists.review.push(right);
       }
+    } else if (task !== 'script') {
+      lists.learning.push(right);
     }
 
     const day = this.dayOf(a);
-    if (data.stats !== null) {
-      noteAnswer(data.stats, a, kana?.key ?? null, kana?.track ?? null, day, right);
-    }
+    if (data.stats !== null) noteAnswer(data.stats, a, kana.key, kana.track, day, right);
     this.answerAt = a.at;
     this.answerDay = day;
     this.correctRecall = (task === 'recall' || task === 'word') && right;
     this.answerSlot = slot;
-    eachEffect(a, line, this, kana);
-    if (timed && countsForPace(a)) {
+    eachKanaEffect(a, kana.key, line, this, kana);
+    // A correct answer without a hint counts toward the pace.
+    if (timed && a.ok && !a.hint) {
       const x = logMs(a.ms);
-      const slot = this.paceSlot;
-      notePace((slot.own ??= this.newPace(oneDevice(task, a.dev))), x);
-      notePace((slot.all ??= this.newPace(allDevices(task))), x);
+      const paces = this.paceSlot;
+      notePace((paces.own ??= this.newPace(oneDevice(task, a.dev))), x);
+      notePace((paces.all ??= this.newPace(allDevices(task))), x);
     }
+  }
+
+  /** An answer on a word item, `key` its `k`: it is never timed and has no outcome of its own. */
+  private applyWord(a: AnswerEvent, key: WordKey): void {
+    const { data } = this;
+    const day = this.dayOf(a);
+    // A word item's verdict is `right` when `ok`, else `wrong`.
+    if (data.stats !== null) noteAnswer(data.stats, a, null, null, day, a.ok);
+    this.answerAt = a.at;
+    this.answerDay = day;
+    this.correctRecall = (a.task === 'recall' || a.task === 'word') && a.ok;
+    this.answerSlot = undefined;
+    eachWordEffect(a, key, this);
   }
 
   private lookUpPaces(task: TimedTask, dev: string): void {

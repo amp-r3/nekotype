@@ -1,4 +1,4 @@
-import type { AnswerEvent, LearnKanaKey } from '@nekotype/shared/types';
+import type { AnswerEvent, LearnKanaKey, WordKey } from '@nekotype/shared/types';
 import type { Grade } from './fsrs';
 import { ITEMS, isRuleKey, isWordKey, kanaOfReading } from './items';
 import type { KanaItem } from './items';
@@ -87,18 +87,36 @@ export function eachEffect(
   sink: EffectSink,
   item: KanaItem | undefined,
 ): void {
-  const { k, ok, task } = answer;
-  if (isWordKey(k)) {
-    // ADR 100's sketch, kept for the word items of P13.
-    if (task !== 'word' || !ok) return;
-    for (const key of kanaOfReading(k.slice('word:'.length))) {
-      if (sink.learned(key)) sink.grade(key, 2, false);
-    }
-    return;
-  }
+  const { k } = answer;
+  if (isWordKey(k)) eachWordEffect(answer, k, sink);
   // A rule has no memory (P9 plan, D8).
-  if (isRuleKey(k)) return;
+  else if (!isRuleKey(k)) eachKanaEffect(answer, k, line, sink, item);
+}
 
+/**
+ * `eachEffect` for a word item, `key` its `answer.k`: the fold, which has told a word item from a
+ * kana and a rule once, calls it directly. Not part of the package's index.
+ */
+export function eachWordEffect(answer: AnswerEvent, key: WordKey, sink: EffectSink): void {
+  // ADR 100's sketch, kept for the word items of P13.
+  if (answer.task !== 'word' || !answer.ok) return;
+  for (const part of kanaOfReading(key.slice('word:'.length))) {
+    if (sink.learned(part)) sink.grade(part, 2, false);
+  }
+}
+
+/**
+ * `eachEffect` for a kana, `k` its `answer.k` and `item` its entry in `ITEMS`: the fold, which has
+ * told a word item from a kana and a rule once, calls it directly. Not part of the package's index.
+ */
+export function eachKanaEffect(
+  answer: AnswerEvent,
+  k: LearnKanaKey,
+  line: number,
+  sink: EffectSink,
+  item: KanaItem | undefined,
+): void {
+  const { ok, task } = answer;
   if (!ok) {
     switch (task) {
       case 'recall':
