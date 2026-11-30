@@ -4,9 +4,16 @@ import type { LogEvent, Rng } from '@nekotype/shared/types';
 // The test build's probe of the model's cost (docs/spec/quality.md, "Budgets"; ADR 100, point 10).
 // `main.tsx` loads it by a dynamic import only when `__LATENCY_PROBE__` is true, so the production
 // build never has it. `e2e/model-cost.spec.ts` calls `window.__nekotypeModelCost` under CPU
-// throttling; the model itself is never in the initial chunk.
+// throttling, with the reference workload of ADR 125 in the page; the model itself is never in the
+// initial chunk.
 
-type Cost = { readonly fold: readonly number[]; readonly forecast: readonly number[] };
+type Cost = {
+  readonly fold: readonly number[];
+  readonly forecast: readonly number[];
+  /** Empty when the page has no reference workload. */
+  readonly reference: readonly number[];
+  readonly first: number;
+};
 
 function isLogEvent(value: unknown): value is LogEvent {
   if (value === null || typeof value !== 'object') return false;
@@ -29,12 +36,27 @@ function seeded(seed: number): Rng {
   };
 }
 
-/** One warm-up, then `runs` timed runs of the fold and of the forecast of the next katakana row. */
-function measure(events: readonly LogEvent[], runs: number): Cost {
+const WARMUPS = 2;
+
+/**
+ * WARMUPS untimed runs, then `runs` timed runs of the fold and of the forecast of the next katakana
+ * row. `reference`: the page's reference workload (ADR 125, `e2e/lib/reference.ts`), run and timed
+ * right before each fold, so each fold has a reference run of the same moment. `first`: the first
+ * fold, before the code is warm, as a page load folds once.
+ */
+function measure(
+  events: readonly LogEvent[],
+  runs: number,
+  reference: (() => unknown) | null,
+): Cost {
   const fold: number[] = [];
   const forecast: number[] = [];
+  const references: number[] = [];
+  let first = Number.NaN;
   const now = (events.at(-1)?.at ?? 0) + 3_600_000;
-  for (let run = 0; run <= runs; run += 1) {
+  for (let run = 0; run < WARMUPS + runs; run += 1) {
+    const r0 = performance.now();
+    reference?.();
     const t0 = performance.now();
     const folded = foldLog(events, { stats: true });
     const t1 = performance.now();
@@ -48,12 +70,14 @@ function measure(events: readonly LogEvent[], runs: number): Cost {
       history: [],
     });
     const t2 = performance.now();
-    if (run > 0) {
+    if (run === 0) first = t1 - t0;
+    if (run >= WARMUPS) {
+      if (reference !== null) references.push(t0 - r0);
       fold.push(t1 - t0);
       forecast.push(t2 - t1);
     }
   }
-  return { fold, forecast };
+  return { fold, forecast, reference: references, first };
 }
 
 export function installModelProbe(): void {
@@ -61,6 +85,9 @@ export function installModelProbe(): void {
     if (!Array.isArray(events) || !events.every(isLogEvent) || typeof runs !== 'number') {
       throw new Error('the model probe wants a log and a number of runs');
     }
-    return measure(events, runs);
+    const reference: unknown = Reflect.get(window, '__nekotypeReference');
+    const run =
+      typeof reference === 'function' ? (): unknown => Reflect.apply(reference, window, []) : null;
+    return measure(events, runs, run);
   });
 }

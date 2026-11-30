@@ -2,11 +2,14 @@ import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { seedLog } from './lib/app';
 import { learnedLog, romajiOf } from './lib/kana';
+import { median, speedIndex, timeReferenceApart } from './lib/reference';
 
 // Keystroke latency (docs/spec/quality.md, "Budgets" and "Latency measurement"), measured by the
 // probe of the test build under 4x CPU throttling on recall, the one task that types: two learning
 // sessions of 30 tasks. Two checks: the p95 against the budget, and the worst keystroke against a
-// ceiling (ADR 048). The p95 alone cannot see a redraw that happens about one key in sixty.
+// ceiling (ADR 048). The p95 alone cannot see a redraw that happens about one key in sixty. The
+// budgets stay absolute (ADR 125): a frame includes the wait for the next frame, which a runner's
+// speed does not change; the runner's speed index is printed with the result.
 const THROTTLE = 4;
 const WORK_BUDGET_MS = 8;
 // Two frames at 60 Hz.
@@ -108,7 +111,10 @@ test(`keystroke latency of recall stays within the budgets at ${THROTTLE}x CPU t
   const frames = samples.map((s) => s.frame);
   const work = percentile(works, 0.95);
   const frame = percentile(frames, 0.95);
+  const reference = await timeReferenceApart(page, THROTTLE);
+  const index = speedIndex(reference, 'apart');
   const report =
+    `speed index ${index.toFixed(2)} (reference ${median(reference).toFixed(1)} ms); ` +
     `recall: ${String(samples.length)} keys, work p95 ${work.toFixed(2)} ms (budget ${WORK_BUDGET_MS}, max ${Math.max(...works).toFixed(2)}, ceiling ${WORK_MAX_MS}), ` +
     `frame p95 ${frame.toFixed(2)} ms (budget ${FRAME_BUDGET_MS.toFixed(1)}, max ${Math.max(...frames).toFixed(2)}, ceiling ${FRAME_MAX_MS})`;
   test.info().annotations.push({ type: 'latency', description: report });
