@@ -9,12 +9,17 @@ import type { TaskController } from './task-controller';
 const labels: TaskLabels = {
   learning: 'learning',
   of: 'of',
+  round: 'round',
   newKana: 'new kana',
+  which: 'which kana is it?',
   show: 'show the romaji',
   blur: 'return to the window',
   focus: 'click to focus',
   leave: 'leave session',
+  next: 'next',
+  typed: 'you typed',
   esc: 'esc',
+  enter: 'enter',
   options: 'options',
 };
 
@@ -196,6 +201,246 @@ describe('KanaTask', () => {
     } finally {
       options.diffed = previous;
     }
+  });
+});
+
+describe('the frame of a task (design decisions 159–162)', () => {
+  const one = (selector: string): HTMLElement => {
+    const found = container.querySelector<HTMLElement>(selector);
+    if (found === null) throw new Error(`no ${selector}`);
+    return found;
+  };
+  const caption = (): HTMLElement => one('.nk-task__caption');
+
+  it('puts the task on a card that is new for each task and kept by an answer', () => {
+    const props = { kind: 'recall', kana: 'ぬ', labels } as const;
+    mount(props);
+    const first = one('.nk-task__card');
+    const again = (n: number, answered: 'wrong' | null): void => {
+      render(
+        <KanaTask {...props} answered={answered} session={{ kind: 'learning', n, total: 30 }} />,
+        container,
+      );
+    };
+    again(7, 'wrong');
+    expect(one('.nk-task__card')).toBe(first);
+    again(8, null);
+    // A new element: the slide-in of the stylesheet runs again.
+    expect(one('.nk-task__card')).not.toBe(first);
+  });
+
+  it('hands the controller the new card of a task of the round', () => {
+    const onReady = vi.fn<(controller: TaskController) => void>();
+    const show = (n: number): void => {
+      render(
+        <KanaTask
+          kind="recall"
+          kana="ぬ"
+          session={{ kind: 'learning', n: 30, total: 30, round: { n, size: 3 } }}
+          labels={labels}
+          onReady={onReady}
+        />,
+        container,
+      );
+    };
+    mount({ kind: 'recall', kana: 'ぬ' });
+    show(1);
+    onReady.mockClear();
+    // The same kana a second time: only the number in the round says it is another task.
+    show(2);
+    expect(onReady).toHaveBeenCalledTimes(1);
+    onReady.mock.calls[0]?.[0].setBuffer('n');
+    expect(one('[data-task-buffer]').textContent).toBe('n');
+  });
+
+  it('holds the line of the caption in a recall and names the other kinds', () => {
+    mount({ kind: 'recall', kana: 'ぬ' });
+    expect(caption().classList.contains('is-empty')).toBe(true);
+    expect(caption().getAttribute('aria-hidden')).toBe('true');
+    expect(caption().textContent).toBe('\u00a0');
+    render(null, container);
+    mount({ kind: 'recognition', romaji: 'nu' });
+    expect(caption().textContent).toBe('which kana is it?');
+    expect(caption().hasAttribute('aria-hidden')).toBe(false);
+    render(null, container);
+    mount({ kind: 'introduction', kana: 'む', romaji: 'mu' });
+    expect(caption().textContent).toBe('new kana');
+    render(null, container);
+    mount({ kind: 'introduction', kana: 'む', romaji: 'mu', caption: 'new kana · the m row' });
+    expect(caption().textContent).toBe('new kana · the m row');
+  });
+
+  it("draws the row of an introduction's kana: the new one, the known ones and the rest", () => {
+    mount({
+      kind: 'introduction',
+      kana: 'む',
+      romaji: 'mu',
+      row: { kana: ['ま', 'み', 'む', 'め'], known: ['ま', 'み'] },
+    });
+    expect(one('.nk-task__row').getAttribute('aria-hidden')).toBe('true');
+    expect(
+      Array.from(container.querySelectorAll('.nk-task__row-k')).map(
+        (kana) => `${kana.textContent} ${kana.className.replace('nk-task__row-k', '').trim()}`,
+      ),
+    ).toEqual(['ま is-known', 'み is-known', 'む is-new', 'め ']);
+  });
+
+  it('marks the card of a wrong answer, and of no other verdict', () => {
+    for (const answered of ['right', 'slip', null] as const) {
+      mount({ kind: 'recall', kana: 'ぬ', answered });
+      expect(task().classList.contains('is-wrong')).toBe(false);
+      render(null, container);
+    }
+    mount({ kind: 'recall', kana: 'ぬ', answered: 'wrong' });
+    expect(task().classList.contains('is-wrong')).toBe(true);
+  });
+
+  it("compares the learner's kana with the right one in the stage", () => {
+    const compare = { yours: 'め', yoursRomaji: 'me', romaji: 'nu' };
+    mount({ kind: 'recall', kana: 'ぬ', answered: 'wrong', compare });
+    expect(one('.nk-task__yours').textContent).toBe('you typedめme');
+    expect(one('.nk-task__right [data-task-kana]').textContent).toBe('ぬ');
+    expect(one('.nk-task__right-r').textContent).toBe('nu');
+    render(null, container);
+    mount({
+      kind: 'recall',
+      kana: 'ぬ',
+      answered: 'wrong',
+      compare: { ...compare, label: 'word · いぬ' },
+    });
+    expect(one('.nk-task__yours-t').textContent).toBe('word · いぬ');
+    render(null, container);
+    // After Esc, or an answer that names no kana: the right one alone.
+    mount({ kind: 'recall', kana: 'ぬ', answered: 'wrong', compare: { romaji: 'nu' } });
+    expect(container.querySelector('.nk-task__yours')).toBeNull();
+    expect(one('.nk-task__right-r').textContent).toBe('nu');
+    render(null, container);
+    mount({ kind: 'recall', kana: 'ぬ', answered: 'right', compare });
+    expect(container.querySelector('.nk-task__compare')).toBeNull();
+  });
+
+  it('draws the comparison in new elements, without what the controller wrote', () => {
+    const onReady = vi.fn<(controller: TaskController) => void>();
+    mount({ kind: 'recall', kana: 'ぬ', onReady });
+    onReady.mock.calls[0]?.[0].finish('miss');
+    render(
+      <KanaTask
+        kind="recall"
+        kana="ぬ"
+        answered="wrong"
+        compare={{ yours: 'め', yoursRomaji: 'me', romaji: 'nu' }}
+        session={{ kind: 'learning', n: 7, total: 30 }}
+        labels={labels}
+        onReady={onReady}
+      />,
+      container,
+    );
+    expect(one('.nk-task__right [data-task-kana]').className).not.toContain('is-miss');
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads out the lines under the card as a status', () => {
+    mount({ kind: 'recall', kana: 'ぬ' });
+    expect(container.querySelector('.nk-task__feedback')).toBeNull();
+    render(null, container);
+    mount({ kind: 'recall', kana: 'ぬ', feedback: <p>the loop</p> });
+    expect(one('.nk-task__feedback').getAttribute('role')).toBe('status');
+    expect(one('.nk-task__feedback').textContent).toBe('the loop');
+  });
+
+  it('shows the promise of a held answer under the card and, for a phone, in the key line', () => {
+    mount({ kind: 'recall', kana: 'ぬ', held: true, promise: 'ぬ comes back' });
+    expect(one('.nk-task__feedback .nk-task__promise').textContent).toBe('ぬ comes back');
+    const inFoot = one('.nk-task__foot .nk-task__foot-promise');
+    expect(inFoot.textContent).toBe('ぬ comes back');
+    expect(inFoot.getAttribute('aria-hidden')).toBe('true');
+    // Left of `next`.
+    expect(one('.nk-task__foot').firstElementChild).toBe(inFoot);
+  });
+
+  it('reads `next` in the key line while the answer is held', () => {
+    mount({ kind: 'recall', kana: 'ぬ', held: true, coarse: false });
+    expect(task().classList.contains('is-held')).toBe(true);
+    expect(one('.nk-task__hint').textContent).toBe('enter next');
+    expect(one('.nk-task__foot kbd').textContent).toBe('enter');
+    render(null, container);
+    const onNext = vi.fn();
+    mount({ kind: 'recognition', romaji: 'nu', held: true, coarse: true, onNext });
+    const next = one('.nk-task__foot .nk-task__next');
+    expect(next.textContent).toBe('next');
+    next.click();
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('puts `footEnd` at the end of the key line in place of the focus hint', () => {
+    mount({ kind: 'word', footEnd: <button className="report">report a problem</button> });
+    expect(one('.nk-task__foot').lastElementChild?.className).toBe('report');
+    expect(container.querySelector('.nk-task__focus')).toBeNull();
+  });
+
+  it("gives the round's ticks their own group after the session's", () => {
+    mount({
+      kind: 'recall',
+      kana: 'ぬ',
+      session: {
+        kind: 'learning',
+        n: 3,
+        total: 3,
+        misses: [1],
+        round: { n: 2, size: 3, misses: [0] },
+      },
+    });
+    const group = (name: string): string[] =>
+      Array.from(container.querySelectorAll(`.${name} .nk-task__tick`)).map((tick) =>
+        tick.className.replace('nk-task__tick', '').trim(),
+      );
+    // In the round every task of the session is done.
+    expect(group('nk-task__ticks-main')).toEqual(['is-done', 'is-done is-miss', 'is-done']);
+    expect(group('nk-task__ticks-round')).toEqual(['is-done is-miss', 'is-current', '']);
+    expect(one('.nk-task__ticks-round').style.flexGrow).toBe('3');
+    expect(one('[data-testid="task-session"]').textContent).toBe('round · 2 of 3');
+  });
+
+  it("takes a word's stage and caret from the caller", () => {
+    const onReady = vi.fn<(controller: TaskController) => void>();
+    mount({
+      kind: 'word',
+      caption: 'word',
+      stage: (
+        <span className="the-word">
+          <span data-task-caret style={{ transform: 'translateX(5px)' }} />
+        </span>
+      ),
+      coarse: false,
+      onReady,
+    });
+    expect(one('[data-task-stage] .the-word')).toBeDefined();
+    expect(one('.nk-task__foot .nk-task__hint').textContent).toBe('esc show the romaji');
+    const controller = onReady.mock.calls[0]?.[0];
+    expect(controller?.kind).toBe('word');
+    controller?.measure();
+    expect(one('[data-task-caret]').style.transform).toBe('translateX(5px)');
+  });
+
+  it('draws a break as a screen of its own: its progress line, no caption and no key line', () => {
+    const onReady = vi.fn<(controller: TaskController) => void>();
+    mount({
+      kind: 'break',
+      progress: 'round · 3 kana',
+      stage: <button>start</button>,
+      onReady,
+    });
+    expect(one('[data-testid="task-session"]').textContent).toBe('round · 3 kana');
+    expect(one('.nk-task__card button').textContent).toBe('start');
+    expect(onReady.mock.calls[0]?.[0].kind).toBe('break');
+    for (const absent of [
+      '.nk-task__caption',
+      '.nk-task__blur',
+      '.nk-task__notice',
+      '.nk-task__foot',
+    ])
+      expect(container.querySelector(absent)).toBeNull();
+    expect(container.querySelector('[data-testid="task-ticks"]')).not.toBeNull();
   });
 });
 

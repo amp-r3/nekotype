@@ -13,19 +13,49 @@ export type TaskSession = {
   readonly total: number;
   // The 0-based numbers of the finished tasks answered with an error: their ticks are `miss`.
   readonly misses?: readonly number[];
+  // The round after the session: its ticks follow the session's after a gap, and the session line
+  // reads `round · 1 of 3`. `n` is from 1; `misses` are 0-based numbers within the round.
+  readonly round?: {
+    readonly n: number;
+    readonly size: number;
+    readonly misses?: readonly number[];
+  };
+};
+
+// A recall answered wrong: the right kana's romaji, and the learner's kana when the typed romaji
+// named one. `label` replaces `you typed`.
+export type TaskCompare = {
+  readonly yours?: string | null;
+  readonly yoursRomaji?: string | null;
+  readonly romaji: string;
+  readonly label?: string;
+};
+
+// The row of a new kana: its kana, and the ones the learner already knows.
+export type TaskRow = {
+  readonly kana: readonly string[];
+  readonly known?: readonly string[];
 };
 
 // Every string the task shows, from the caller's dictionary.
 export type TaskLabels = {
   readonly learning: string;
   readonly of: string;
+  readonly round: string;
+  // The default captions of an introduction and of a recognition.
   readonly newKana: string;
+  readonly which: string;
   readonly show: string;
   readonly blur: string;
   readonly focus: string;
   readonly leave: string;
-  // The name of the Esc key in the hint.
+  // The key line of a held answer: `enter next`, or the button on a touch screen.
+  readonly next: string;
+  // Over the learner's kana in a comparison.
+  readonly typed: string;
+  // The names of the keys in the hints.
   readonly esc: string;
+  readonly enter: string;
   // The name of the group of options.
   readonly options: string;
 };
@@ -36,7 +66,28 @@ export type KanaTaskProps = {
   readonly kana?: string;
   // Introduction: the hint under the kana. Recognition: the prompt.
   readonly romaji?: string;
+  // The line over the prompt that names the kind; its place is held when it is empty. By default
+  // `labels.newKana` for an introduction, `labels.which` for a recognition, none for the rest.
+  readonly caption?: ComponentChildren;
+  // Introduction: the kana's row under the hint.
+  readonly row?: TaskRow;
+  // A stage the caller draws in place of the built one: a word's, a break's.
+  readonly stage?: ComponentChildren;
   readonly session: TaskSession;
+  // The session line's text in place of `7 of 30` (the screen before the round).
+  readonly progress?: ComponentChildren;
+  // The verdict, once answered: `wrong` turns the card's border to `miss-dim`.
+  readonly answered?: 'right' | 'slip' | 'wrong' | null;
+  // Recall answered wrong: the learner's kana left of the right one, in the stage.
+  readonly compare?: TaskCompare;
+  // The lines under the card, read out as a status.
+  readonly feedback?: ComponentChildren;
+  // That a kana comes back: under the card of a held answer, in the key line below 640px.
+  readonly promise?: ComponentChildren;
+  // The answer waits for Enter, Space or a click: `next` takes the key line, the notice is hidden.
+  readonly held?: boolean;
+  // What stands at the end of the key line in place of `click to focus`.
+  readonly footEnd?: ComponentChildren;
   // The content of the reserved notice line.
   readonly notice?: ComponentChildren;
   // Recognition: the four options.
@@ -45,27 +96,56 @@ export type KanaTaskProps = {
   readonly onLeave?: () => void;
   // Recall under a touch screen, which has no Esc: the "show the romaji" button.
   readonly onShow?: () => void;
+  // The `next` button of a held answer on a touch screen, which has no Enter.
+  readonly onNext?: () => void;
   // Called with the controller when the task is on screen, once per task.
   readonly onReady?: (controller: TaskController) => void;
   // Forces the touch layout; the default follows `(pointer: coarse)`.
   readonly coarse?: boolean;
 };
 
+// One tick per task: the ones before `current` (from 1) are done, `misses` count from 0.
+function ticks(current: number, total: number, misses?: readonly number[]): JSX.Element[] {
+  return Array.from({ length: total }, (_, i) => (
+    <span
+      key={i}
+      className={cx(
+        'nk-task__tick',
+        i < current - 1 && 'is-done',
+        i === current - 1 && 'is-current',
+        misses?.includes(i) === true && 'is-miss',
+      )}
+    />
+  ));
+}
+
 /**
- * One task of a learning session: the session line, the prompt, the options, the
- * notice line and the hint line. It renders once per task; keystrokes go to the controller
+ * One task of a learning session (design decisions 159–162): the session line and its ticks, the
+ * task on a card (the caption, the prompt, the options), the feedback lines, the notice line and the
+ * key line. It renders once per task and once per answer; keystrokes go to the controller
  * (`onReady`), which writes classes, text and transforms. Everything shown comes through props.
  */
 export function KanaTask({
   kind,
   kana,
   romaji,
+  caption,
+  row,
+  stage,
   session,
+  progress,
+  answered,
+  compare,
+  feedback,
+  promise,
+  held = false,
+  footEnd,
   notice,
   children,
   labels,
   onLeave,
   onShow,
+  onNext,
   onReady,
   coarse,
 }: KanaTaskProps): JSX.Element {
@@ -82,7 +162,7 @@ export function KanaTask({
     return () => {
       controller.destroy();
     };
-  }, [kind, kana, romaji, session.n]);
+  }, [kind, kana, romaji, session.n, session.round?.n]);
 
   // The size follows the width through CSS: a resize never rebuilds the controller.
   const solo = 'text-jp-solo max-sm:text-jp-solo-sm';
@@ -91,20 +171,171 @@ export function KanaTask({
       <span data-task-flash className="nk-caret__reject" />
     </span>
   );
+  const { round } = session;
+  const isBreak = kind === 'break';
+  const isWrong = answered === 'wrong';
+  const heading =
+    caption !== undefined
+      ? caption
+      : kind === 'introduction'
+        ? labels.newKana
+        : kind === 'recognition'
+          ? labels.which
+          : null;
+  const captioned = heading !== null && heading !== false && heading !== '';
+  const hasPromise = promise !== undefined && promise !== null && promise !== false;
+
+  const built = (): ComponentChildren => {
+    if (kind === 'introduction') {
+      return (
+        <>
+          <span data-task-kana className={cx('nk-task__kana font-jp', solo)} lang="ja">
+            {kana}
+          </span>
+          <span className="nk-task__ghost text-mono-counter font-mono" aria-label={romaji}>
+            {Array.from(romaji ?? '').map((letter, i) => (
+              <span key={i} data-task-letter className="nk-task__letter" aria-hidden="true">
+                {letter}
+              </span>
+            ))}
+            {caret}
+          </span>
+          {row !== undefined && (
+            <span className="nk-task__row text-jp-cell font-jp" aria-hidden="true">
+              {row.kana.map((each) => (
+                <span
+                  key={each}
+                  className={cx(
+                    'nk-task__row-k',
+                    each === kana && 'is-new',
+                    row.known?.includes(each) === true && 'is-known',
+                  )}
+                  lang="ja"
+                >
+                  {each}
+                </span>
+              ))}
+            </span>
+          )}
+        </>
+      );
+    }
+    if (kind === 'recall') {
+      // The line carries the kana's size too: the caret's height (--caret-h, 1.1em) is
+      // measured from it, so the caret stands as tall as the kana (design `.nk-task__line`).
+      const line = (
+        <span key="line" className={cx('nk-task__line font-jp', solo)}>
+          <span data-task-kana className={cx('nk-task__kana font-jp', solo)} lang="ja">
+            {kana}
+          </span>
+          {caret}
+          <span
+            data-task-buffer
+            className="nk-task__buffer text-mono-romaji max-sm:text-mono-small font-mono"
+            aria-hidden="true"
+          />
+        </span>
+      );
+      if (!isWrong || compare === undefined) return line;
+      // The right kana keeps its place; the learner's stands left of it, smaller (decision 160).
+      return (
+        <span key="compare" className="nk-task__compare">
+          {typeof compare.yours === 'string' && (
+            <span className="nk-task__yours" aria-hidden="true">
+              <span className="nk-task__yours-t text-ui-caption">
+                {compare.label ?? labels.typed}
+              </span>
+              <span className="text-jp-solo-sm max-sm:text-jp-test-sm font-jp" lang="ja">
+                {compare.yours}
+              </span>
+              <span className="text-mono-romaji font-mono">{compare.yoursRomaji}</span>
+            </span>
+          )}
+          <span className="nk-task__right">
+            {line}
+            <span className="nk-task__right-r text-mono-romaji font-mono">{compare.romaji}</span>
+          </span>
+        </span>
+      );
+    }
+    if (kind === 'recognition') {
+      return (
+        <span
+          data-testid="task-prompt"
+          className="nk-task__romaji text-mono-hero max-sm:text-mono-hero-sm font-mono"
+        >
+          {romaji}
+        </span>
+      );
+    }
+    return null;
+  };
+
+  const sessionLine = (): ComponentChildren => (
+    <>
+      <span className="nk-task__kind">
+        {round === undefined ? labels.learning : labels.round} ·{' '}
+      </span>
+      <span className="nk-task__n">{round === undefined ? session.n : round.n}</span>
+      {` ${labels.of} `}
+      <span className="nk-task__n">{round === undefined ? session.total : round.size}</span>
+    </>
+  );
+
+  const keyHint = (): ComponentChildren => {
+    if (held) {
+      return isCoarse ? (
+        <Button
+          variant="text"
+          size="sm"
+          className="nk-task__next"
+          onClick={() => {
+            onNext?.();
+          }}
+        >
+          {labels.next}
+        </Button>
+      ) : (
+        <span className="nk-task__hint">
+          <Kbd>{labels.enter}</Kbd> {labels.next}
+        </span>
+      );
+    }
+    if (kind !== 'recall' && kind !== 'word') return null;
+    return isCoarse ? (
+      <Button
+        variant="text"
+        size="sm"
+        className="nk-task__show"
+        onClick={() => {
+          onShow?.();
+        }}
+      >
+        {labels.show}
+      </Button>
+    ) : (
+      <span className="nk-task__hint">
+        <Kbd>{labels.esc}</Kbd> {labels.show}
+      </span>
+    );
+  };
 
   return (
     <section
       ref={root}
       data-testid="kana-task"
       data-kind={kind}
-      className={cx('nk-task', `nk-task--${kind}`, isCoarse && 'is-coarse')}
+      className={cx(
+        'nk-task',
+        `nk-task--${kind}`,
+        isCoarse && 'is-coarse',
+        isWrong && 'is-wrong',
+        held && 'is-held',
+      )}
     >
       <div className="nk-task__bar text-mono-small font-mono">
-        <span data-testid="task-session">
-          <span>{labels.learning} · </span>
-          <span className="nk-task__n">{session.n}</span>
-          {` ${labels.of} `}
-          <span className="nk-task__n">{session.total}</span>
+        <span className="nk-task__progress" data-testid="task-session">
+          {progress ?? sessionLine()}
         </span>
         {onLeave !== undefined && (
           <Button variant="text" size="sm" className="nk-task__leave" onClick={onLeave}>
@@ -116,91 +347,68 @@ export function KanaTask({
         // Decorative: the session line says `7 of 30`. One tick per task; the answered ones keep
         // their colour, so the ticks render with the task and a keystroke renders nothing.
         <div className="nk-task__ticks" aria-hidden="true" data-testid="task-ticks">
-          {Array.from({ length: session.total }, (_, i) => (
-            <span
-              key={i}
-              className={cx(
-                'nk-task__tick',
-                i < session.n - 1 && 'is-done',
-                i === session.n - 1 && 'is-current',
-                session.misses?.includes(i) === true && 'is-miss',
-              )}
-            />
-          ))}
+          <span className="nk-task__ticks-main">
+            {/* In the round every task of the session is done. */}
+            {ticks(
+              round === undefined ? session.n : session.total + 1,
+              session.total,
+              session.misses,
+            )}
+          </span>
+          {round !== undefined && (
+            <span className="nk-task__ticks-round" style={{ flexGrow: round.size }}>
+              {ticks(round.n, round.size, round.misses)}
+            </span>
+          )}
         </div>
       )}
-      <div data-task-stage className="nk-task__stage">
-        {kind === 'introduction' && (
-          <>
-            <span className="nk-task__label text-ui-caption">{labels.newKana}</span>
-            <span data-task-kana className={cx('nk-task__kana font-jp', solo)} lang="ja">
-              {kana}
-            </span>
-            <span className="nk-task__ghost text-mono-counter font-mono" aria-label={romaji}>
-              {Array.from(romaji ?? '').map((letter, i) => (
-                <span key={i} data-task-letter className="nk-task__letter" aria-hidden="true">
-                  {letter}
-                </span>
-              ))}
-              {caret}
-            </span>
-          </>
-        )}
-        {kind === 'recall' && (
-          // The line carries the kana's size too: the caret's height (--caret-h, 1.1em) is
-          // measured from it, so the caret stands as tall as the kana (design `.nk-task__line`).
-          <span className={cx('nk-task__line', solo)}>
-            <span data-task-kana className={cx('nk-task__kana font-jp', solo)} lang="ja">
-              {kana}
-            </span>
-            {caret}
+      {/* A new element for each task, so it slides in; an answer keeps it. */}
+      <div key={`${kind}:${session.n}:${round?.n ?? 0}`} className="nk-task__card">
+        <div data-task-stage className="nk-task__stage">
+          {!isBreak && (
             <span
-              data-task-buffer
-              className="nk-task__buffer text-mono-romaji max-sm:text-mono-small font-mono"
-              aria-hidden="true"
-            />
-          </span>
-        )}
-        {kind === 'recognition' && (
-          <span
-            data-testid="task-prompt"
-            className="nk-task__romaji text-mono-hero max-sm:text-mono-hero-sm font-mono"
-          >
-            {romaji}
-          </span>
-        )}
-      </div>
-      {kind === 'recognition' && (
-        <div className="nk-task__options" role="group" aria-label={labels.options}>
-          {children}
-        </div>
-      )}
-      <div className="nk-task__blur text-ui-label" aria-hidden="true">
-        {labels.blur}
-      </div>
-      <div className="nk-task__notice">{notice}</div>
-      <div className="nk-task__foot text-ui-caption">
-        {kind === 'recall' &&
-          (isCoarse ? (
-            <Button
-              variant="text"
-              size="sm"
-              className="nk-task__show"
-              onClick={() => {
-                onShow?.();
-              }}
+              className={cx('nk-task__caption text-ui-caption', !captioned && 'is-empty')}
+              aria-hidden={captioned ? undefined : 'true'}
             >
-              {labels.show}
-            </Button>
-          ) : (
-            <span className="nk-task__hint">
-              <Kbd>{labels.esc}</Kbd> {labels.show}
+              {captioned ? heading : '\u00a0'}
             </span>
-          ))}
-        <span className="nk-task__focus" aria-live="polite">
-          {labels.focus}
-        </span>
+          )}
+          {stage ?? built()}
+        </div>
+        {kind === 'recognition' && (
+          <div className="nk-task__options" role="group" aria-label={labels.options}>
+            {children}
+          </div>
+        )}
       </div>
+      {!isBreak && (
+        <div className="nk-task__blur text-ui-label" aria-hidden="true">
+          {labels.blur}
+        </div>
+      )}
+      {(Boolean(feedback) || (held && hasPromise)) && (
+        <div className="nk-task__feedback" role="status">
+          {feedback}
+          {hasPromise && <p className="nk-task__promise text-ui-label">{promise}</p>}
+        </div>
+      )}
+      {!isBreak && <div className="nk-task__notice">{notice}</div>}
+      {!isBreak && (
+        <div className="nk-task__foot text-ui-caption">
+          {held && hasPromise && (
+            // Below 640px the promise stands here, left of `next`; the status above reads it out.
+            <span className="nk-task__foot-promise" aria-hidden="true">
+              {promise}
+            </span>
+          )}
+          {keyHint()}
+          {footEnd ?? (
+            <span className="nk-task__focus" aria-live="polite">
+              {labels.focus}
+            </span>
+          )}
+        </div>
+      )}
     </section>
   );
 }

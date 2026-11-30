@@ -8,11 +8,15 @@
 //            in place after a measurement, `is-snap`
 //   stage    observed for size changes
 //   kana     the kana (introduction, recall); `is-correct` / `is-miss` after the answer
+//            (the line is built anew when the answer is compared: nothing is typed by then)
 //   caret    absolute; its child `data-task-flash` is shown for a rejected key
 //   buffer   recall: the romaji typed beyond the caret
 //   letters  introduction: one element per letter of the ghost hint
+//
+// A `word` draws its own stage and caret, and a `break` has nothing to type: for both the controller
+// leaves the caret where the markup put it.
 
-export type TaskKind = 'introduction' | 'recall' | 'recognition';
+export type TaskKind = 'introduction' | 'recall' | 'recognition' | 'word' | 'break';
 
 export type TaskController = {
   readonly kind: TaskKind;
@@ -35,9 +39,11 @@ export type TaskController = {
 
 const DEFAULT_REJECT_MS = 120;
 
+const KINDS: readonly TaskKind[] = ['introduction', 'recall', 'recognition', 'word', 'break'];
+
 function kindOf(root: HTMLElement): TaskKind {
-  const kind = root.getAttribute('data-kind');
-  return kind === 'introduction' || kind === 'recognition' ? kind : 'recall';
+  const name = root.getAttribute('data-kind');
+  return KINDS.find((kind) => kind === name) ?? 'recall';
 }
 
 function cssMilliseconds(element: Element, name: string): number {
@@ -74,7 +80,7 @@ export function createTaskController(root: HTMLElement): TaskController {
   let frame = 0;
 
   function place(): void {
-    if (caret === null) return;
+    if (caret === null || (kind !== 'introduction' && kind !== 'recall')) return;
     const x = kind === 'introduction' ? (stops[typed] ?? 0) : done ? kanaWidth : 0;
     caret.style.transform = `translate3d(${String(x - 1)}px,0,0)`;
   }

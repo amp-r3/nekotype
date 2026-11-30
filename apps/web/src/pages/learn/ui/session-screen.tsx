@@ -10,6 +10,7 @@ import type { TaskLabels } from '@/shared/ui/kana-task';
 import { OptionCard } from '@/shared/ui/option-card';
 import type { OptionState } from '@/shared/ui/option-card';
 import type { LearnKanaKey } from '@nekotype/shared/types';
+import { rowLabel } from '../lib/home-copy';
 import { useSessionInput } from '../lib/use-session-input';
 import type { LearnSession, Notice as SessionNotice, TaskView } from '../model/session';
 
@@ -54,12 +55,17 @@ function labels(): TaskLabels {
   return {
     learning: t('learn.session.learning'),
     of: t('learn.session.of'),
+    round: t('session.round'),
     newKana: t('learn.session.newKana'),
+    which: t('session.caption.which'),
     show: t('learn.session.show'),
     blur: t('learn.session.blur'),
     focus: t('learn.session.focus'),
     leave: t('learn.session.leave'),
+    next: t('learn.session.next'),
+    typed: t('session.youTyped'),
     esc: t('key.esc'),
+    enter: t('key.enter'),
     options: t('learn.session.options'),
   };
 }
@@ -171,7 +177,13 @@ export function SessionScreen({
     task.kind === 'recognition'
       ? { romaji: task.romaji }
       : task.kind === 'introduction'
-        ? { kana: task.kana, romaji: task.romaji }
+        ? {
+            kana: task.kana,
+            romaji: task.romaji,
+            // `new kana · the m row`: the caption names the row the introduction shows.
+            caption: t('session.caption.newKana', { row: rowLabel(task.row.id) }),
+            row: task.row,
+          }
         : { kana: task.kana };
 
   return (

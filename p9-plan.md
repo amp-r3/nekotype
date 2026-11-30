@@ -25,7 +25,7 @@ The executor of a pull request fills its row ([section 8](#8-instructions-for-ex
 | 4   | `p9-04-kanjivg`        | done   | #257         |
 | 5   | `p9-05-words-content`  | done   | #258         |
 | 6   | `p9-06-grades`         | done   | #259         |
-| 7   | `p9-07-task-frame`     | —      | —            |
+| 7   | `p9-07-task-frame`     | done   | #262         |
 | 8   | `p9-08-stages`         | —      | —            |
 | 9   | `p9-09-report-dialog`  | —      | —            |
 | 10  | `p9-10-pair-lines`     | —      | —            |
@@ -822,13 +822,16 @@ The export is a React reference; the code is Preact with a controller on the hot
   5. **Parity.** Before a screen's pull request is opened, its executor renders each state its card lists twice: the reference (a local page with `tokens.json` as CSS variables, `bundle.css`, React 18 and `bundle.js`, as step 5 of the [design workflow](docs/design/workflow.md) builds it) and the code (`pnpm run dev`, the state reached through a seeded log or a test fixture), at 1120 px and at 360 px (360 × 280 above the keyboard for a state of a session). It looks at each pair and lists in the description every state checked and every difference left, with its reason. The images stay in the executor's scratchpad.
 - **Where the code differs from the reference:**
 
-  | Reference                           | Code                                                                                                                                             | Why                         |
-  | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-  | `KanaWord` `cur`, `buffer`          | `setToken(index)` and `setBuffer(text)` of the controller ([D22](#d22-typed-answers-by-token))                                                   | a keystroke renders nothing |
-  | `KanaParts` `typing`, `buffer`      | the caret in the markup, the buffer by `setBuffer`                                                                                               | the same                    |
-  | `TaskController`                    | the code's `TaskController`: the same methods, and `setToken`                                                                                    | the stream                  |
-  | `KanaTask` `labels`, `optionsLabel` | the code's `TaskLabels`: the reference's keys, `esc`, and `options` for `optionsLabel`                                                           | the code's names since P6   |
-  | `StrokeGlyph`, `PEN`                | the same names and shapes ([D2](#d2-stroke-data-and-the-origin-kanji-from-kanjivg), [D27](#d27-stroke-order-and-the-origin-kanji-on-the-screen)) | —                           |
+  | Reference                                 | Code                                                                                                                                             | Why                         |
+  | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+  | `KanaWord` `cur`, `buffer`                | `setToken(index)` and `setBuffer(text)` of the controller ([D22](#d22-typed-answers-by-token))                                                   | a keystroke renders nothing |
+  | `KanaParts` `typing`, `buffer`            | the caret in the markup, the buffer by `setBuffer`                                                                                               | the same                    |
+  | `TaskController`                          | the code's `TaskController`: the same methods, and `setToken`                                                                                    | the stream                  |
+  | `KanaTask` `labels`, `optionsLabel`       | the code's `TaskLabels`: the reference's keys, `esc`, and `options` for `optionsLabel`                                                           | the code's names since P6   |
+  | `KanaTask` `'enter'` in its `Kbd`         | `TaskLabels.enter`                                                                                                                               | strings come from i18n      |
+  | `KanaTask` `useNarrow()` sizes            | the `max-sm:` classes                                                                                                                            | a resize renders nothing    |
+  | `later`, `label`, `onRender`, `className` | not ported                                                                                                                                       | the previews' own           |
+  | `StrokeGlyph`, `PEN`                      | the same names and shapes ([D2](#d2-stroke-data-and-the-origin-kanji-from-kanjivg), [D27](#d27-stroke-order-and-the-origin-kanji-on-the-screen)) | —                           |
 
   An executor who finds another difference adds its row in the pull request, as a deviation ([section 8](#8-instructions-for-executor-agents), item 3).
 
@@ -851,23 +854,23 @@ The export is a React reference; the code is Preact with a controller on the hot
 
 ### 3.11 Spec changes
 
-| #   | Change                                                                                                                                                                                   | Spec file                                   | In PR    |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------- |
-| S1  | P9 specified in full: its acceptance; the maintainer's answers of the review (Q5, Q6)                                                                                                    | `phases.md`                                 | the plan |
-| S2  | "Words": the rule of D1 in place of steps 2–3 for words, the learnable filter, the exclusion list, the order by reading; the JLPT lists for phrases only                                 | `content.md`                                | 5        |
-| S3  | Events of format 4 (D3, D4); schema 8 in "Schema changes"; the data model's events                                                                                                       | `storage-sync.md`, `metrics.md`             | 2        |
-| S4  | Sync format 4; `400` for another `v`                                                                                                                                                     | `backend.md`                                | 2        |
-| S5  | `readingTokens`; rule errors and their golden rows                                                                                                                                       | `engine.md`                                 | 1        |
-| S6  | Memory and grades: a slip, a word as recalls per kana, the rules, the pace `word`; accuracy by verdict; A53                                                                              | `learning.md`, `metrics.md`, `decisions.md` | 6        |
-| S7  | The learning session: the plan (cadence, start, recent words, closing word, round, the mix, the rules, the run) and its constants; A54 (PR 12); the outline's words (PR 14)              | `learning.md`, `decisions.md`               | 12, 14   |
-| S8  | The `session` part, the lazy styles and the session's chunks (PR 3); the session screen: the frame, feedback that teaches, the round, the ticks, the summary's errors by verdict (PR 15) | `learning.md`, `frontend.md`                | 3, 15    |
-| S9  | The content shipped lazily and its budget row (PR 13); word tasks: the meaning after the answer, the closing word, the rule introductions, JMdict on `/about` (PR 17)                    | `learning.md`, `content.md`, `quality.md`   | 13, 17   |
-| S10 | The report action and dialog on word tasks                                                                                                                                               | `content.md`, `frontend.md`                 | 17       |
-| S11 | KanjiVG: the source, the chunks, the credit                                                                                                                                              | `content.md`                                | 4        |
-| S12 | The stroke order in the kana details; KanjiVG on `/about`                                                                                                                                | `metrics.md`, `content.md`                  | 11       |
-| S13 | Contrast, hiragana or katakana? and find the error (PR 18); build and transfer (PR 19) on the screen                                                                                     | `learning.md`                               | 18, 19   |
-| S14 | The fluency run on the screen; its keys on the hot path                                                                                                                                  | `learning.md`, `frontend.md`                | 20       |
-| S15 | The "Closed" line of P9; the "End of P9" budget column                                                                                                                                   | `phases.md`, `quality.md`                   | 21       |
+| #   | Change                                                                                                                                                                                               | Spec file                                   | In PR    |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------- |
+| S1  | P9 specified in full: its acceptance; the maintainer's answers of the review (Q5, Q6)                                                                                                                | `phases.md`                                 | the plan |
+| S2  | "Words": the rule of D1 in place of steps 2–3 for words, the learnable filter, the exclusion list, the order by reading; the JLPT lists for phrases only                                             | `content.md`                                | 5        |
+| S3  | Events of format 4 (D3, D4); schema 8 in "Schema changes"; the data model's events                                                                                                                   | `storage-sync.md`, `metrics.md`             | 2        |
+| S4  | Sync format 4; `400` for another `v`                                                                                                                                                                 | `backend.md`                                | 2        |
+| S5  | `readingTokens`; rule errors and their golden rows                                                                                                                                                   | `engine.md`                                 | 1        |
+| S6  | Memory and grades: a slip, a word as recalls per kana, the rules, the pace `word`; accuracy by verdict; A53                                                                                          | `learning.md`, `metrics.md`, `decisions.md` | 6        |
+| S7  | The learning session: the plan (cadence, start, recent words, closing word, round, the mix, the rules, the run) and its constants; A54 (PR 12); the outline's words (PR 14)                          | `learning.md`, `decisions.md`               | 12, 14   |
+| S8  | The `session` part, the lazy styles and the session's chunks (PR 3); the task frame (PR 7); the session screen: feedback that teaches, the round, the ticks, the summary's errors by verdict (PR 15) | `learning.md`, `frontend.md`                | 3, 7, 15 |
+| S9  | The content shipped lazily and its budget row (PR 13); word tasks: the meaning after the answer, the closing word, the rule introductions, JMdict on `/about` (PR 17)                                | `learning.md`, `content.md`, `quality.md`   | 13, 17   |
+| S10 | The report action and dialog on word tasks                                                                                                                                                           | `content.md`, `frontend.md`                 | 17       |
+| S11 | KanjiVG: the source, the chunks, the credit                                                                                                                                                          | `content.md`                                | 4        |
+| S12 | The stroke order in the kana details; KanjiVG on `/about`                                                                                                                                            | `metrics.md`, `content.md`                  | 11       |
+| S13 | Contrast, hiragana or katakana? and find the error (PR 18); build and transfer (PR 19) on the screen                                                                                                 | `learning.md`                               | 18, 19   |
+| S14 | The fluency run on the screen; its keys on the hot path                                                                                                                                              | `learning.md`, `frontend.md`                | 20       |
+| S15 | The "Closed" line of P9; the "End of P9" budget column                                                                                                                                               | `phases.md`, `quality.md`                   | 21       |
 
 ## 4. Design brief
 

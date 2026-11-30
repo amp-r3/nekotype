@@ -66,6 +66,46 @@ test.describe('learning session on /', () => {
   });
 });
 
+test.describe('the frame of a task', () => {
+  test('on a phone over its keyboard each kind keeps its key line in view @mobile', async ({
+    page,
+    isMobile,
+  }) => {
+    // What is left of 360 × 640 above the on-screen keyboard (design decision 161).
+    await page.setViewportSize({ width: 360, height: 280 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'continue' }).click();
+    const task = page.getByTestId('kana-task');
+    const missing = new Set(['introduction', 'recall', 'recognition']);
+    for (let n = 1; n <= 30 && missing.size > 0; n++) {
+      await expect(page.getByTestId('task-session')).toHaveText(`learning · ${String(n)} of 30`);
+      const kind = (await task.getAttribute('data-kind')) ?? '';
+      if (missing.delete(kind)) {
+        // `toBeVisible` says nothing of the window's height, and the focus hint is transparent.
+        await expect
+          .poll(async () => {
+            const box = await page.locator('.nk-task__foot').boundingBox();
+            return box === null ? null : box.y + box.height;
+          }, kind)
+          .toBeLessThanOrEqual(280);
+      }
+      await answer(page, isMobile);
+    }
+    expect([...missing]).toEqual([]);
+  });
+
+  test('a task lies on a card that slides in, and not under reduced motion', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'continue' }).click();
+    await expect(page.locator('.nk-task__caption')).toHaveText('new kana · the vowels');
+    await expect(page.locator('.nk-task__row-k.is-new')).toHaveText('あ');
+    const card = page.locator('.nk-task__card');
+    await expect(card).toHaveCSS('animation-name', 'nk-task-in');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(card).toHaveCSS('animation-name', 'none');
+  });
+});
+
 test.describe('the stylesheet of the session', () => {
   test('one that failed to load is asked for again, so the session is not shown without it', async ({
     page,

@@ -24,17 +24,13 @@ const PIECES: readonly (readonly [string, Record<string, string>, Record<string,
   ['core', en, ru],
   ['progress', progressEn, progressRu],
   ['home', homeEn, homeRu],
+  ['session', sessionEn, sessionRu],
   ['details', detailsEn, detailsRu],
   ['settings', settingsEn, settingsRu],
   ['about', aboutEn, aboutRu],
 ];
 
 describe('i18n: translations and locale handling', () => {
-  // Apart from `PIECES`: the part holds no string until the screens of P9 add theirs.
-  it('has exact runtime key parity between en and ru: session', () => {
-    expect(Object.keys(sessionRu).sort()).toEqual(Object.keys(sessionEn).sort());
-  });
-
   it.each(PIECES)(
     'has exact runtime key parity between en and ru: %s',
     (_name, english, russian) => {
