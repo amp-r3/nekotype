@@ -39,11 +39,13 @@ Learning is the core of the product ([ADR 058](../adr/058-learning-first.md)): i
 
 Every introduced kana has a phase and a memory ([ADR 100](../adr/100-knowledge-model-fsrs-planner-and-answer-log.md), points 1–2); the state is a fold of the log, never stored.
 
-- **Learning.** A kana comes back 30 s after its last answer; the step doubles after each correct recall (30 s, 1, 2, 4, 8 min). It is learned after 5 correct recalls in a row (`GRADUATE`); an error sets the count to 0, a correct recognition keeps it.
+- **Learning.** A kana comes back 30 s after its last answer; the step doubles after each correct recall (30 s, 1, 2, 4, 8 min). It is learned after 5 correct recalls in a row (`GRADUATE`); an error sets the count to 0, a correct recognition keeps it. A kana read in a word counts as a recall, and a slip (one rejected key that named no kana, in time) as a correct one (A53).
 - **Learned.** A learned kana is due when its predicted recall would fall below the requested retention (`RETENTION` = 0.90) by the expected start of the next session: now plus the median of the learner's last 10 gaps of over an hour between two answers, or 12 hours until there is one. A learned kana is never due sooner than `REVIEW_WAIT_MS` = 1 min after its last answer: a freshly learned kana has a stability under the horizon, and without the wait it would be due again right after each review, two such kana taking turns. A failed review puts the kana back in learning.
 - **Mastered** is a learned kana whose stability is at least 21 days (A52).
+- **One task per moment.** The events of one device at one `at` are one task: a word of three kana moves the learner's clock once ([ADR 124](../adr/124-the-fold-of-p9.md)). The model also keeps the words of the last `WORDS_RECENT` = 30 word tasks, from the log of every device.
+- **The rules of っ and ー** have no memory and no place on the chart. The model keeps, for each rule introduced, its errors in a row: an introduction of the rule and a right rule token set the count to 0, a rule error adds 1. A rule error is no error of a kana (A53).
 - **Pressure.** A moving average of the outcomes of reviews (rate 0.05, starting at 0.90) below 0.90 raises the requested retention towards 0.98, lowers the number of kana learning at once from 5 towards 1 (`max(1, round(5 − 4p))`) and adds up to 2 recalls before a kana is learned.
-- A review is a recall; a late review has no penalty. A learned kana is never reviewed on a calendar schedule: the model's predicted recall decides.
+- A review is a recall, or a kana of a word, on a learned kana; a late review has no penalty. A learned kana is never reviewed on a calendar schedule: the model's predicted recall decides.
 
 ## Recognition options
 

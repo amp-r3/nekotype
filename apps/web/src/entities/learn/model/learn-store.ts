@@ -6,6 +6,7 @@ import type {
   EventDraft,
   LearnKanaKey,
   LogEvent,
+  RuleKey,
   Scheduler,
   TaskKind,
   TimeoutHandle,
@@ -40,6 +41,8 @@ type Model = typeof ModelModule;
 type Fold = ModelModule.Fold;
 type LearnView = ModelModule.LearnView;
 type ModelState = ModelModule.ModelState;
+type LogStats = ModelModule.LogStats;
+type Verdict = ModelModule.Verdict;
 export type StartSnapshot = ReturnType<Fold['snapshot']>;
 
 const INTERVALS_KEY = 'keyIntervals';
@@ -59,6 +62,24 @@ export type AnswerInput = {
   readonly alt: LearnKanaKey | null;
   /** Keys rejected on it, 0–9. */
   readonly misses: number;
+};
+
+/** One token of a word or a run (P9 plan, D21): a kana, or the rule of a っ or a ー. */
+export type TokenAnswer = {
+  readonly key: LearnKanaKey | RuleKey;
+  readonly ok: boolean;
+  readonly hint: boolean;
+  readonly wrong: LearnKanaKey | null;
+  readonly misses: number;
+  /** Its keys, `t` from the end of the token before it (the first: from the task shown); none for a rule. */
+  readonly keystrokes: readonly Keystroke[];
+};
+
+export type TokensInput = {
+  readonly task: 'word' | 'fluency';
+  /** The word's reading; null for a run. */
+  readonly w: string | null;
+  readonly answers: readonly TokenAnswer[];
 };
 
 export type LearnStoreDeps = {
@@ -88,6 +109,8 @@ export interface LearnStore {
   readonly view: ReadonlySignal<LearnView | null>;
   /** The live fold state for the planner, read at each task; null until ready. */
   modelState: () => ModelState | null;
+  /** The fold's live statistics, valid until the next event; null until ready. */
+  stats: () => LogStats | null;
   /** Grows by one at every publish of `view` (P8 D8). */
   readonly version: ReadonlySignal<number>;
   /** The state just before the last `start` of the log; null without one (P8 D3). */
@@ -112,8 +135,15 @@ export interface LearnStore {
   retry: () => Promise<void>;
   startSession: () => void;
   endSession: () => void;
-  introduce: (key: LearnKanaKey) => void;
-  recordAnswer: (input: AnswerInput) => void;
+  /** A kana, or a rule of P9 once its example is typed. */
+  introduce: (key: LearnKanaKey | RuleKey) => void;
+  /** The verdict the answer gets, computed before it is applied (P9 plan, D7); null until ready. */
+  recordAnswer: (input: AnswerInput) => Verdict | null;
+  /**
+   * The events of one word or run at one `at`, in reading order; the verdicts of its kana in that
+   * order, a rule's left out (P9 plan, D21). Null until ready.
+   */
+  recordTokens: (input: TokensInput) => readonly Verdict[] | null;
   /** "Reset progress" (guests): clears the log. */
   reset: () => Promise<void>;
   /** Reads the log again and folds it: the sync engine calls it after a pull. */
@@ -242,18 +272,36 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
 
   // An action never touches IndexedDB: it gives the event its provisional identity, applies it to
   // the fold and queues the write (D17).
-  const emit = (fields: EventDraft): void => {
-    if (status.value !== 'ready' || fold === null) return;
+  /** Applies one event; the verdict of an answer on the state before it, or `none`. */
+  const add = (fields: EventDraft): Verdict | 'none' => {
+    if (model === null || fold === null) return 'none';
     const current = ensureMeta();
     // The clock has a fraction; an event time is an integer (D2).
     const at = Math.max(Math.round(fields.at), current.lastAt);
     const event: LogEvent = { ...fields, at, dev: current.dev, n: current.next };
     meta = { dev: current.dev, next: current.next + 1, lastAt: at };
+    const verdict = event.t === 'answer' ? model.verdictOf(fold.state, event) : 'none';
     drafts.push(fields);
     provisional.push(event);
     place(event);
+    return verdict;
+  };
+
+  const emit = (fields: EventDraft): Verdict | null => {
+    if (status.value !== 'ready') return null;
+    const verdict = add(fields);
     publish();
     schedule();
+    return verdict === 'none' ? null : verdict;
+  };
+
+  /** A recall's time (A37) with the device's K, before the answer's own intervals join it. */
+  const typedMs = (keystrokes: readonly Keystroke[], k: number): number =>
+    Math.round(recallAnswerTime(keystrokes, k));
+
+  const noteIntervals = (keystrokes: readonly Keystroke[]): void => {
+    intervals = [...intervals, ...intervalsOf(keystrokes)].slice(-K_WINDOW);
+    intervalsDirty = true;
   };
 
   const readStored = async (): Promise<Stored> => {
@@ -417,6 +465,7 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
   return {
     view,
     modelState: () => fold?.state ?? null,
+    stats: () => fold?.stats ?? null,
     version,
     startSnapshot: () => startSnap,
     loadedModel: () => model,
@@ -454,16 +503,16 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
     },
 
     recordAnswer(input) {
+      if (status.value !== 'ready') return null;
       let ms: number;
       if (input.task === 'recall') {
         const keystrokes = input.keystrokes ?? [];
-        ms = Math.round(recallAnswerTime(keystrokes, answerK(intervals)));
-        intervals = [...intervals, ...intervalsOf(keystrokes)].slice(-K_WINDOW);
-        intervalsDirty = true;
+        ms = typedMs(keystrokes, answerK(intervals));
+        noteIntervals(keystrokes);
       } else {
         ms = Math.min(ANSWER_TIME_CAP_MS, Math.max(0, Math.round(input.ms ?? 0)));
       }
-      emit({
+      return emit({
         t: 'answer',
         at: deps.clock.now(),
         task: input.task,
@@ -477,6 +526,36 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
         // Outside a word task (P9 plan, D3).
         w: null,
       });
+    },
+
+    recordTokens(input) {
+      if (status.value !== 'ready' || model === null) return null;
+      const loaded = model;
+      // One `at` for every event of the task: the fold makes them one task (P9 plan, D9).
+      const at = deps.clock.now();
+      const k = answerK(intervals);
+      const verdicts: Verdict[] = [];
+      for (const token of input.answers) {
+        const rule = loaded.isRuleKey(token.key);
+        const verdict = add({
+          t: 'answer',
+          at,
+          task: input.task,
+          k: token.key,
+          ok: token.ok,
+          ms: rule ? 0 : typedMs(token.keystrokes, k),
+          hint: token.hint,
+          wrong: token.wrong,
+          alt: null,
+          misses: token.misses,
+          w: input.w,
+        });
+        if (!rule && verdict !== 'none') verdicts.push(verdict);
+      }
+      noteIntervals(input.answers.flatMap((token) => token.keystrokes));
+      publish();
+      schedule();
+      return verdicts;
     },
 
     reload,
@@ -531,6 +610,7 @@ export function initLearn(): Promise<void> {
 
 export const learnView: ReadonlySignal<LearnView | null> = store.view;
 export const modelState = store.modelState;
+export const logStats = store.stats;
 export const learnVersion: ReadonlySignal<number> = store.version;
 export const startSnapshot = store.startSnapshot;
 export const loadedModel = store.loadedModel;
@@ -544,6 +624,7 @@ export const startSession = store.startSession;
 export const endSession = store.endSession;
 export const introduce = store.introduce;
 export const recordAnswer = store.recordAnswer;
+export const recordTokens = store.recordTokens;
 export const resetLearning = store.reset;
 export const reloadLearning = store.reload;
 export const flushLearning = store.flush;

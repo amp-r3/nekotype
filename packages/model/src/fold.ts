@@ -1,4 +1,11 @@
-import type { EventId, LearnKanaKey, LogEvent, AnswerEvent, Track } from '@nekotype/shared/types';
+import type {
+  EventId,
+  LearnKanaKey,
+  LogEvent,
+  AnswerEvent,
+  RuleKey,
+  Track,
+} from '@nekotype/shared/types';
 import {
   ADAPT_RATE,
   GAP_MIN_MS,
@@ -7,6 +14,7 @@ import {
   SITTINGS_KEPT,
   TASK_MS_KEPT,
   DAY_MS,
+  WORDS_RECENT,
 } from './constants';
 import { firstMemory, nextMemory } from './fsrs';
 import type { Grade, Memory } from './fsrs';
@@ -16,7 +24,16 @@ import { ITEMS, isRuleKey, isWordKey } from './items';
 import type { KanaItem } from './items';
 import { recallsToLearn } from './learner';
 import { compareEvents, eventKey, localDay } from './order';
-import { allDevices, countsForPace, isTimed, lineOf, logMs, notePace, oneDevice } from './pace';
+import {
+  allDevices,
+  countsForPace,
+  isTimed,
+  isTimedAnswer,
+  lineOf,
+  logMs,
+  notePace,
+  oneDevice,
+} from './pace';
 import type { LivePace, Pace, TimedTask } from './pace';
 import {
   copyStats,
@@ -28,6 +45,7 @@ import {
   snapshotStats,
 } from './stats';
 import type { LogStats, StatsData } from './stats';
+import { verdictAt } from './verdict';
 
 export type Phase = 'learning' | 'learned'; // a new kana has no entry
 
@@ -38,14 +56,17 @@ export type ItemState = {
   readonly lastAt: number;
   /** Local day of `lastAt`, in the zone of the device that wrote that event. */
   readonly lastDay: number;
-  /** Correct recalls in a row while learning. */
+  /** Correct recalls in a row while learning: a recall or a word's kana not judged `wrong`. */
   readonly streak: number;
-  /** `learner.tasks` when it was last the task's kana (credit does not move it). */
+  /**
+   * The number of the last task that asked it (credit does not move it): `learner.tasks` before
+   * that task. Every kana of one task (a word, a run) takes the same number (P9 plan, D9).
+   */
   readonly lastTask: number;
 };
 
 export type LearnerState = {
-  /** Introductions and answers folded. */
+  /** Tasks folded: the introductions and answers of one `(dev, at)` are one task (P9 plan, D9). */
   readonly tasks: number;
   readonly lastTaskAt: number | null;
   /** `at` of the first task of the current sitting (a sitting ends at a gap over an hour). */
@@ -67,6 +88,16 @@ export type LearnerState = {
    * good timed answer from a hard one.
    */
   readonly pace: ReadonlyMap<string, Pace>;
+  /**
+   * The `w` of the last WORDS_RECENT word tasks, oldest first, one per task: the session plan does
+   * not give them again (P9 plan, D9).
+   */
+  readonly words: readonly string[];
+};
+
+export type RuleState = {
+  /** Rule errors in a row; a right rule token and an introduction set it to 0. */
+  readonly errors: number;
 };
 
 export type ModelState = {
@@ -74,6 +105,8 @@ export type ModelState = {
   readonly learner: LearnerState;
   /** asked → given → count; only counts above 0. */
   readonly confusions: ReadonlyMap<LearnKanaKey, ReadonlyMap<LearnKanaKey, number>>;
+  /** The rules introduced, by key (P9 plan, D8). */
+  readonly rules: ReadonlyMap<RuleKey, RuleState>;
 };
 
 export type FoldOptions = {
@@ -159,7 +192,18 @@ type MutableLearner = {
   readonly outcomes: { readonly learning: readonly boolean[]; readonly review: readonly boolean[] };
   tz: Record<string, number>;
   pace: Map<string, LivePace>;
+  words: string[];
 };
+
+/**
+ * The task being folded (P9 plan, D9): the `(dev, at)` of its first event, its number, and whether
+ * it has given `learner.words` its word.
+ */
+type CurrentTask = { dev: string | null; at: number; no: number; word: boolean };
+
+function noTask(): CurrentTask {
+  return { dev: null, at: 0, no: 0, word: false };
+}
 
 /**
  * The `n`s of one device, as a set of numbers would hold them: a bit per whole number below
@@ -206,6 +250,8 @@ type Data = {
   readonly learner: MutableLearner;
   readonly lists: LearnerLists;
   readonly confusions: Map<LearnKanaKey, Map<LearnKanaKey, number>>;
+  readonly rules: Map<RuleKey, RuleState>;
+  readonly task: CurrentTask;
   /** Per `dev`, the `n` of every event applied (numbers are cheaper than `eventKey` strings). */
   readonly seen: Map<string, SeenNumbers>;
   /** Null when the fold keeps no statistics. */
@@ -231,6 +277,7 @@ const START: LearnerState = {
   outcomes: { learning: [], review: [] },
   tz: {},
   pace: new Map(),
+  words: [],
 };
 
 /** A fold's learner from `from` (copied) and its lists. */
@@ -260,6 +307,7 @@ function learnerOf(from: LearnerState): { learner: MutableLearner; lists: Learne
     },
     tz: { ...from.tz },
     pace: new Map([...from.pace].map(([key, p]) => [key, { level: p.level, count: p.count }])),
+    words: [...from.words],
   };
   return { learner, lists };
 }
@@ -277,6 +325,7 @@ function copyLearner(l: LearnerState): LearnerState {
     outcomes: { learning: [...l.outcomes.learning], review: [...l.outcomes.review] },
     tz: { ...l.tz },
     pace: new Map([...l.pace].map(([key, p]) => [key, { level: p.level, count: p.count }])),
+    words: [...l.words],
   };
 }
 
@@ -294,6 +343,8 @@ function copyData(d: Data, stats: boolean): Data {
     items: new Map(d.items),
     ...learnerOf(d.learner),
     confusions: copyConfusions(d.confusions),
+    rules: new Map(d.rules),
+    task: { ...d.task },
     seen: new Map([...d.seen].map(([dev, ns]) => [dev, copySeen(ns)])),
     stats: stats ? (d.stats === null ? emptyStats() : copyStats(d.stats)) : null,
     last: d.last,
@@ -306,12 +357,17 @@ function emptyData(stats: boolean): Data {
     items: new Map(),
     ...learnerOf(START),
     confusions: new Map(),
+    rules: new Map(),
+    task: noTask(),
     seen: new Map(),
     stats: stats ? emptyStats() : null,
     last: null,
     ignored: 0,
   };
 }
+
+/** The paces of one timed task on the device being folded, as the fold looked them up. */
+type PaceSlot = { own: LivePace | undefined; all: LivePace | undefined };
 
 /** A key and its item; one per key. */
 export type ItemSlot = {
@@ -376,17 +432,17 @@ class LiveFold implements Fold, EffectSink {
   private answerDay = 0;
   private correctRecall = false;
   private answerSlot: KeptSlot | undefined = undefined;
-  // The paces of the last timed task and device answered: a log is long runs of one device.
-  private paceTask: TimedTask | null = null;
+  // The paces of the last device answered, by task: a log is long runs of one device, and a P9
+  // session moves between recall, the kana of a word and a run's kana at every task.
   private paceDev: string | null = null;
-  private paceOwn: LivePace | undefined = undefined;
-  private paceAll: LivePace | undefined = undefined;
+  private readonly paceByTask = new Map<TimedTask, PaceSlot>();
+  private paceSlot: PaceSlot = { own: undefined, all: undefined };
 
   constructor(data: Data, options: FoldOptions) {
     this.data = data;
     this.options = options;
-    const { items, learner, confusions } = data;
-    this.state = { items, learner, confusions };
+    const { items, learner, confusions, rules } = data;
+    this.state = { items, learner, confusions, rules };
     const { slots, slotByKey } = this;
     for (const [key, item] of items) {
       const slot = newSlot(key, item);
@@ -420,24 +476,34 @@ class LiveFold implements Fold, EffectSink {
     } else if (event.t === 'end') {
       if (data.stats !== null) noteSession(data.stats, 'end');
     } else if (event.t === 'intro') {
-      const kana = isRuleKey(event.k) ? undefined : ITEMS.get(event.k);
-      if (kana === undefined) {
-        data.ignored += 1;
+      if (isRuleKey(event.k)) {
+        this.beginTask(event);
+        // Showing a rule again starts its count again (D8).
+        data.rules.set(event.k, { errors: 0 });
       } else {
-        this.noteTask(event.at);
-        if (!this.slotByKey.has(kana.key)) this.introduce(kana.key, event);
-        learner.tasks += 1;
-        learner.lastTaskAt = event.at;
+        const kana = ITEMS.get(event.k);
+        if (kana === undefined) {
+          data.ignored += 1;
+        } else {
+          this.beginTask(event);
+          if (!this.slotByKey.has(kana.key)) this.introduce(kana.key, event);
+        }
       }
+    } else if (isRuleKey(event.k)) {
+      this.beginTask(event);
+      this.noteWord(event);
+      const errors = data.rules.get(event.k)?.errors ?? 0;
+      data.rules.set(event.k, { errors: event.ok ? 0 : errors + 1 });
+      if (data.stats !== null)
+        noteAnswer(data.stats, event, null, null, this.dayOf(event), event.ok);
     } else {
-      const kana = isWordKey(event.k) || isRuleKey(event.k) ? undefined : ITEMS.get(event.k);
+      const kana = isWordKey(event.k) ? undefined : ITEMS.get(event.k);
       if (kana === undefined && !isWordKey(event.k)) {
         data.ignored += 1;
       } else {
-        this.noteTask(event.at);
+        this.beginTask(event);
+        this.noteWord(event);
         this.applyAnswer(event, kana);
-        learner.tasks += 1;
-        learner.lastTaskAt = event.at;
       }
     }
     return 'applied';
@@ -463,6 +529,7 @@ class LiveFold implements Fold, EffectSink {
         items: new Map(data.items),
         learner: copyLearner(data.learner),
         confusions: copyConfusions(data.confusions),
+        rules: new Map(data.rules),
       },
       stats: data.stats === null ? null : snapshotStats(data.stats),
     };
@@ -490,7 +557,7 @@ class LiveFold implements Fold, EffectSink {
         streak += 1;
       }
       if (phase === 'learning' && streak >= this.recallsNow()) phase = 'learned';
-      lastTask = this.data.learner.tasks;
+      lastTask = this.data.task.no;
     }
     const next: ItemState = {
       phase,
@@ -543,6 +610,31 @@ class LiveFold implements Fold, EffectSink {
     return this.recalls;
   }
 
+  /**
+   * Starts the task of an introduction or an answer, or continues it: an event with the `dev` and
+   * the `at` of the last task event continues that task (P9 plan, D9), so a word's events are one
+   * task of the learner's clock.
+   */
+  private beginTask(e: EventId): void {
+    const { learner, task } = this.data;
+    if (task.dev === e.dev && task.at === e.at) return;
+    this.noteTask(e.at);
+    task.dev = e.dev;
+    task.at = e.at;
+    task.no = learner.tasks;
+    task.word = false;
+    learner.tasks += 1;
+    learner.lastTaskAt = e.at;
+  }
+
+  /** The first `w` of a task goes to the recent words (D9). */
+  private noteWord(a: AnswerEvent): void {
+    const { task } = this.data;
+    if (a.w === null || task.word) return;
+    task.word = true;
+    pushKept(this.data.learner.words, a.w, WORDS_RECENT);
+  }
+
   /** Rule 3: the learner's clock moves on every task. */
   private noteTask(at: number): void {
     const { learner } = this.data;
@@ -571,7 +663,7 @@ class LiveFold implements Fold, EffectSink {
       lastAt: e.at,
       lastDay: this.dayOf(e),
       streak: 0,
-      lastTask: this.data.learner.tasks,
+      lastTask: this.data.task.no,
     };
     const slot = newSlot(key, item);
     this.slots.push(slot);
@@ -581,53 +673,64 @@ class LiveFold implements Fold, EffectSink {
     return slot;
   }
 
-  /** `kana`: the entry of the kana asked; undefined for a word. */
+  /** `kana`: the entry of the kana asked; undefined for a word item. */
   private applyAnswer(a: AnswerEvent, kana: KanaItem | undefined): void {
     const { data } = this;
     const { learner, lists } = data;
+    const { task } = a;
+    // ADR 115: the line is the pace before the answer; a correct answer without a hint moves it.
+    let line = Number.POSITIVE_INFINITY;
+    const timed = isTimed(task) && isTimedAnswer(a);
+    if (timed) {
+      this.lookUpPaces(task, a.dev);
+      line = this.options.line?.(a) ?? lineOf(this.paceSlot.own, this.paceSlot.all);
+    }
+    // D7: what the answer did to its kana drives the streak, the outcomes and the statistics.
+    const right = verdictAt(a, line) !== 'wrong';
     let slot: KeptSlot | undefined;
     if (kana !== undefined) {
       slot = this.slotByKey.get(kana.key) ?? this.introduce(kana.key, a);
-      // Rule 6: outcomes and `observed`, read from the phase before the answer.
-      if (slot.item.phase === 'learned' && a.task === 'recall') {
-        learner.observed += ADAPT_RATE * ((a.ok ? 1 : 0) - learner.observed);
-        lists.review.push(a.ok);
-      } else {
-        lists.learning.push(a.ok);
+      // Rule 6: outcomes and `observed`, read from the phase before the answer. A review is a
+      // recall or a word's kana; another task on a learned kana moves neither.
+      if (slot.item.phase === 'learned') {
+        if (task === 'recall' || task === 'word') {
+          learner.observed += ADAPT_RATE * ((right ? 1 : 0) - learner.observed);
+          lists.review.push(right);
+        }
+      } else if (task !== 'script') {
+        lists.learning.push(right);
       }
     }
 
     const day = this.dayOf(a);
     if (data.stats !== null) {
-      noteAnswer(data.stats, a, kana?.key ?? null, kana?.track ?? null, day);
+      noteAnswer(data.stats, a, kana?.key ?? null, kana?.track ?? null, day, right);
     }
     this.answerAt = a.at;
     this.answerDay = day;
-    this.correctRecall = a.task === 'recall' && a.ok;
+    this.correctRecall = (task === 'recall' || task === 'word') && right;
     this.answerSlot = slot;
-    const { task } = a;
-    if (!isTimed(task)) {
-      eachEffect(a, Number.POSITIVE_INFINITY, this, kana);
-      return;
-    }
-    // ADR 115: the line is the pace before the answer; a correct answer without a hint moves it.
-    this.lookUpPaces(task, a.dev);
-    const line = this.options.line?.(a) ?? lineOf(this.paceOwn, this.paceAll);
     eachEffect(a, line, this, kana);
-    if (countsForPace(a)) {
+    if (timed && countsForPace(a)) {
       const x = logMs(a.ms);
-      notePace((this.paceOwn ??= this.newPace(oneDevice(task, a.dev))), x);
-      notePace((this.paceAll ??= this.newPace(allDevices(task))), x);
+      const slot = this.paceSlot;
+      notePace((slot.own ??= this.newPace(oneDevice(task, a.dev))), x);
+      notePace((slot.all ??= this.newPace(allDevices(task))), x);
     }
   }
 
   private lookUpPaces(task: TimedTask, dev: string): void {
-    if (task === this.paceTask && dev === this.paceDev) return;
-    const { pace } = this.data.learner;
-    this.paceOwn = pace.get(oneDevice(task, dev));
-    this.paceAll = pace.get(allDevices(task));
-    this.paceTask = task;
-    this.paceDev = dev;
+    if (dev !== this.paceDev) {
+      this.paceByTask.clear();
+      this.paceDev = dev;
+    }
+    let slot = this.paceByTask.get(task);
+    if (slot === undefined) {
+      const { pace } = this.data.learner;
+      slot = { own: pace.get(oneDevice(task, dev)), all: pace.get(allDevices(task)) };
+      this.paceByTask.set(task, slot);
+    }
+    this.paceSlot = slot;
   }
 
   private newPace(key: string): LivePace {
@@ -679,6 +782,8 @@ export function foldFromState(state: ModelState, options: FoldOptions): Fold {
     items: new Map(state.items),
     ...learnerOf(state.learner),
     confusions: copyConfusions(state.confusions),
+    rules: new Map(state.rules),
+    task: noTask(),
     seen: new Map(),
     stats: null,
     last: null,

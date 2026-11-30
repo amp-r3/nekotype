@@ -33,6 +33,7 @@ export {
   WEAK_MIN_RECALLS,
   WEAK_ACCURACY,
   WEAK_CONFUSIONS,
+  WORDS_RECENT,
 } from './constants';
 export {
   createFsrs,
@@ -46,7 +47,7 @@ export {
 export type { Fsrs, Grade, Memory } from './fsrs';
 export { effectsOf } from './grade';
 export type { Effect } from './grade';
-export { ITEMS, isWordKey, kanaOfReading, trackItems, trackRows } from './items';
+export { ITEMS, isRuleKey, isWordKey, kanaOfReading, trackItems, trackRows } from './items';
 export type { KanaItem, RowId } from './items';
 export {
   dueFrom,
@@ -66,7 +67,10 @@ export type {
   LearnerState,
   ModelState,
   Phase,
+  RuleState,
 } from './fold';
+export { verdictOf } from './verdict';
+export type { Verdict } from './verdict';
 export type { Pace } from './pace';
 export { nextTask } from './planner';
 export type { PlanContext, PlannedTask } from './planner';

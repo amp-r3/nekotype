@@ -1,6 +1,6 @@
 import type { LearnKanaKey, LogEvent } from '@nekotype/shared/types';
 import { describe, expect, it } from 'vitest';
-import { DAY_MS, GAP_MIN_MS, PACE_MIN } from './constants';
+import { DAY_MS, GAP_MIN_MS, PACE_MIN, WORDS_RECENT } from './constants';
 import { createFold, foldLog } from './fold';
 import type { Fold, FoldOptions } from './fold';
 import { firstMemory, nextMemory } from './fsrs';
@@ -332,15 +332,176 @@ describe('ignored events', () => {
     expect(fold.state.learner.tasks).toBe(0);
     expect(fold.last).toEqual({ at: 1, dev: 'd1', n: 2 });
   });
+});
 
-  it('skips the introduction and the answers of a rule: it is not an item', () => {
-    const fold = createFold({ stats: true });
-    expect(fold.apply(intro('rule:sokuon', { n: 1 }))).toBe('applied');
-    const rule = answer('rule:sokuon', { at: 1, n: 2, task: 'word', ms: 0, w: 'きって' });
-    expect(fold.apply(rule)).toBe('applied');
-    expect(fold.ignored).toBe(2);
-    expect(fold.state.items.size).toBe(0);
-    expect(fold.state.learner.tasks).toBe(0);
+describe('rules (P9 plan, D8)', () => {
+  const rule = (over: Parameters<typeof answer>[1] = {}) =>
+    answer('rule:sokuon', { task: 'word', ms: 0, w: 'きって', ...over });
+
+  it('are introduced by an introduction with no errors, and are no item', () => {
+    const s = session();
+    s.intro('rule:sokuon');
+    expect(s.fold.state.rules).toEqual(new Map([['rule:sokuon', { errors: 0 }]]));
+    expect(s.fold.state.items.size).toBe(0);
+    expect(s.fold.ignored).toBe(0);
+    expect(s.fold.state.learner.tasks).toBe(1);
+  });
+
+  it('count errors in a row, reset by a right token and by an introduction', () => {
+    const s = session();
+    s.intro('rule:choon');
+    s.add((id) => rule({ ...id, ok: false, misses: 1 }));
+    s.add((id) => rule({ ...id, ok: false, misses: 2 }));
+    expect(s.fold.state.rules.get('rule:sokuon')).toEqual({ errors: 2 });
+    s.add((id) => rule({ ...id }));
+    expect(s.fold.state.rules.get('rule:sokuon')).toEqual({ errors: 0 });
+    s.add((id) => rule({ ...id, ok: false, misses: 1 }));
+    s.intro('rule:sokuon');
+    expect(s.fold.state.rules.get('rule:sokuon')).toEqual({ errors: 0 });
+    expect(s.fold.state.rules.get('rule:choon')).toEqual({ errors: 0 });
+  });
+
+  it('are introduced by an answer on a rule not introduced', () => {
+    const right = session();
+    right.add((id) => rule(id));
+    expect(right.fold.state.rules.get('rule:sokuon')).toEqual({ errors: 0 });
+    const wrong = session();
+    wrong.add((id) => rule({ ...id, ok: false, misses: 1 }));
+    expect(wrong.fold.state.rules.get('rule:sokuon')).toEqual({ errors: 1 });
+  });
+
+  it('grade no kana and keep no statistics but the day', () => {
+    const s = session(0, { stats: true });
+    s.intro(KA);
+    const before = s.item(KA);
+    s.add((id) => rule({ ...id, ok: false, misses: 3 }));
+    expect(s.item(KA)).toEqual(before);
+    expect(s.fold.stats?.kana.get(KA)).toBeUndefined();
+    expect(s.fold.stats?.days.get(0)?.answers).toBe(1);
+    expect(s.fold.state.learner.pace.size).toBe(0);
+  });
+
+  it('are copied by a snapshot and a clone', () => {
+    const s = session();
+    s.intro('rule:sokuon');
+    const snap = s.fold.snapshot();
+    const copy = s.fold.clone();
+    s.add((id) => rule({ ...id, ok: false, misses: 1 }));
+    expect(snap.state.rules.get('rule:sokuon')).toEqual({ errors: 0 });
+    expect(copy.state.rules.get('rule:sokuon')).toEqual({ errors: 0 });
+    copy.apply(rule({ at: 10_000_000, n: 99, ok: false, misses: 1 }));
+    copy.apply(rule({ at: 10_000_001, n: 100, ok: false, misses: 1 }));
+    expect(s.fold.state.rules.get('rule:sokuon')).toEqual({ errors: 1 });
+  });
+});
+
+describe('one task per moment (P9 plan, D9)', () => {
+  /** A word of three kana at one `at`, after an introduction of each and a gap of a second. */
+  function word(over: Parameters<typeof answer>[1] = {}) {
+    const s = session();
+    for (const key of THREE) s.intro(key);
+    const tasks = s.fold.state.learner.tasks;
+    const taskMs = s.fold.state.learner.taskMs.length;
+    const at = 100_000;
+    THREE.forEach((key, i) => {
+      s.fold.apply(answer(key, { task: 'word', w: 'かきた', at, n: 10 + i, ...over }));
+    });
+    return { s, tasks, taskMs, at };
+  }
+
+  it('makes a word of three kana one task with one interval', () => {
+    const { s, tasks, taskMs, at } = word();
+    expect(s.fold.state.learner.tasks).toBe(tasks + 1);
+    expect(s.fold.state.learner.taskMs).toHaveLength(taskMs + 1);
+    expect(s.fold.state.learner.lastTaskAt).toBe(at);
+    for (const key of THREE) expect(s.item(key)?.lastTask).toBe(tasks);
+  });
+
+  it('starts a new task at another at or another device', () => {
+    const s = session();
+    s.intro(KA);
+    s.fold.apply(answer(KA, { at: 50_000, n: 10 }));
+    s.fold.apply(answer(KA, { at: 50_000, dev: 'd2', n: 1 }));
+    s.fold.apply(answer(KA, { at: 50_001, dev: 'd2', n: 2 }));
+    expect(s.fold.state.learner.tasks).toBe(4);
+  });
+
+  it('keeps the word of each task once, the last WORDS_RECENT', () => {
+    const { s } = word();
+    expect(s.fold.state.learner.words).toEqual(['かきた']);
+    let n = 100;
+    for (let i = 0; i < WORDS_RECENT + 5; i++) {
+      const at = 200_000 + i * 5000;
+      s.fold.apply(answer(KA, { task: 'word', w: `か${String(i)}`, at, n: (n += 1) }));
+      s.fold.apply(answer(KI, { task: 'word', w: `か${String(i)}`, at, n: (n += 1) }));
+    }
+    const { words } = s.fold.state.learner;
+    expect(words).toHaveLength(WORDS_RECENT);
+    expect(words[0]).toBe('か5');
+    expect(words.at(-1)).toBe(`か${String(WORDS_RECENT + 4)}`);
+  });
+
+  it('copies the recent words in a snapshot and a clone', () => {
+    const { s } = word();
+    const snap = s.fold.snapshot();
+    s.fold.apply(answer(KA, { task: 'word', w: 'かか', at: 900_000, n: 99 }));
+    expect(snap.state.learner.words).toEqual(['かきた']);
+    expect(s.fold.clone().state.learner.words).toEqual(['かきた', 'かか']);
+  });
+});
+
+describe('verdicts in the fold (P9 plan, D7)', () => {
+  /** KA learned by five correct recalls. */
+  function learned(options: FoldOptions = { stats: true }) {
+    const s = session(0, options);
+    s.intro(KA);
+    for (let i = 0; i < 5; i++) s.answer(KA);
+    expect(s.item(KA)?.phase).toBe('learned');
+    return s;
+  }
+  const slip = { ok: false, misses: 1, ms: 1000 } as const;
+
+  it('keeps a learned kana learned on a slip, as a right review', () => {
+    const s = learned();
+    s.answer(KA, slip);
+    expect(s.item(KA)?.phase).toBe('learned');
+    expect(s.fold.state.learner.outcomes.review).toEqual([true]);
+    expect(s.fold.state.learner.observed).toBeGreaterThan(0.9);
+    expect(s.fold.stats?.kana.get(KA)?.recall.at(-1)).toEqual({ ms: 1000, ok: true });
+  });
+
+  it('adds a slip to the streak of a learning kana', () => {
+    const s = session();
+    s.intro(KA);
+    s.answer(KA);
+    s.answer(KA, slip);
+    expect(s.item(KA)?.streak).toBe(2);
+    s.answer(KA, { ...slip, misses: 2 });
+    expect(s.item(KA)?.streak).toBe(0);
+  });
+
+  it('counts a word kana as a review and in the streak, but not in the recall statistics', () => {
+    const s = learned();
+    s.answer(KA, { task: 'word', w: 'かき', ok: false, wrong: SA });
+    expect(s.item(KA)?.phase).toBe('learning');
+    expect(s.fold.state.learner.outcomes.review).toEqual([false]);
+    s.answer(KA, { task: 'word', w: 'かき' });
+    expect(s.item(KA)?.streak).toBe(1);
+    expect(s.fold.stats?.kana.get(KA)?.recall).toHaveLength(5);
+  });
+
+  it('moves no outcome for another task on a learned kana, nor for script on a learning one', () => {
+    const s = learned();
+    const before = s.fold.state.learner.outcomes;
+    s.answer(KA, { task: 'recognition' });
+    s.answer(KA, { task: 'contrast', ok: false, alt: KI });
+    expect(s.fold.state.learner.outcomes).toEqual(before);
+    const t = session();
+    t.intro(KI);
+    t.answer(KI, { task: 'script', ok: false });
+    expect(t.fold.state.learner.outcomes.learning).toEqual([]);
+    t.answer(KI, { task: 'recognition', ok: false, wrong: KA });
+    expect(t.fold.state.learner.outcomes.learning).toEqual([false]);
   });
 });
 
@@ -473,6 +634,26 @@ describe('pace (ADR 115)', () => {
     // d2's own pace is about 3000 ms now; d1 keeps its own.
     expect(g.recall(2900, { dev: 'd2' })).toBe(3);
     expect(g.recall(2900)).toBe(2);
+  });
+
+  it('times a kana of a word against the pace word, apart from recall (P9 plan, D10)', () => {
+    const g = grader();
+    for (let i = 0; i < PACE_MIN; i++) g.recall(1000);
+    // A word's kana with no pace of its own yet: every correct one is good.
+    for (let i = 0; i < PACE_MIN; i++) expect(g.recall(3000, { task: 'word', w: 'かか' })).toBe(3);
+    const { pace } = g.s.fold.state.learner;
+    expect(pace.get('word:d1')?.count).toBe(PACE_MIN);
+    expect(pace.get('word')?.count).toBe(PACE_MIN);
+    expect(pace.get('recall:d1')?.count).toBe(PACE_MIN);
+    expect(g.recall(2900, { task: 'word', w: 'かか' })).toBe(3);
+    expect(g.recall(2900)).toBe(2);
+  });
+
+  it('never times a word item or a rule', () => {
+    const s = session();
+    s.add((id) => answer('word:かき', { task: 'word', ...id }));
+    s.add((id) => answer('rule:choon', { task: 'word', w: 'カー', ...id }));
+    expect(s.fold.state.learner.pace.size).toBe(0);
   });
 
   it('moves only on correct timed answers without a hint, per task', () => {

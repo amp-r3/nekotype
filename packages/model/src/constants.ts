@@ -46,6 +46,8 @@ export const RECOGNITION_SHARE = 0.25;
 export const TRACK_LAG = 10;
 /** Learned → mastered (A52). */
 export const MASTERED_STABILITY_DAYS = 21;
+/** Word tasks the learner keeps: a word among them is not given again (ADR 118, point 1). */
+export const WORDS_RECENT = 30;
 /** Recall answers per kana in the view. */
 export const RECENT_RECALLS = 10;
 /** Outcomes per kind for the forecast. */

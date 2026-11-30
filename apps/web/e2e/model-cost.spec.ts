@@ -10,12 +10,13 @@ import {
 } from './lib/reference';
 
 // The cost of the knowledge model in the browser (docs/spec/quality.md, "Budgets"; ADR 100, point
-// 10; ADR 125): the fold of 40,000 answers on both tracks and the forecast of the next katakana
-// row, under the 4x CPU throttling of the latency test, on the standard runner. The probe is in the
-// test build only (`model-probe.ts`); it runs the reference workload (`lib/reference.ts`) right
-// before each fold, and a cost on the standard runner is the median of cost ÷ reference × the
-// nominal. Pass: the fold within 100 ms and the forecast within 200 ms on the standard runner, and
-// neither raw median above twice its budget; every run is printed.
+// 10; ADR 125): the fold of 40,000 answers on both tracks, words, rules and runs among them (P9
+// plan, D10), and the forecast of the next katakana row, under the 4x CPU throttling of the latency
+// test, on the standard runner. The probe is in the test build only (`model-probe.ts`); it runs the
+// reference workload (`lib/reference.ts`) right before each fold, and a cost on the standard runner
+// is the median of cost ÷ reference × the nominal. Pass: the fold within 100 ms and the forecast
+// within 200 ms on the standard runner, and neither raw median above twice its budget; every run is
+// printed.
 const THROTTLE = 4;
 const ANSWERS = 40_000;
 const RUNS = 7;
@@ -28,7 +29,8 @@ const RAW_CEILING = 2;
 test(`the fold and the forecast of the model stay within budget at ${THROTTLE}x CPU throttling`, async ({
   page,
 }) => {
-  const events = syntheticLog({ answers: ANSWERS, seed: 1 });
+  // The log of a P9 learner: words, rules, runs, rounds and slips (P9 plan, D10).
+  const events = syntheticLog({ answers: ANSWERS, seed: 1, words: true });
   await page.goto('/');
   await page.waitForFunction(
     () => typeof Reflect.get(window, '__nekotypeModelCost') === 'function',

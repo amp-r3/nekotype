@@ -50,7 +50,8 @@ test(`the forecast and what got stronger appear within ${String(LINE_MS)} ms of 
     new MutationObserver(look).observe(document, { childList: true, subtree: true });
   });
 
-  const events = syntheticLog({ answers: ANSWERS, seed: 1 });
+  // The log of a P9 learner: words, rules, runs, rounds and slips (P9 plan, D10).
+  const events = syntheticLog({ answers: ANSWERS, seed: 1, words: true });
   await seedLog(page, '/', events);
   await seedTrack(page, 'katakana');
   const client = await page.context().newCDPSession(page);

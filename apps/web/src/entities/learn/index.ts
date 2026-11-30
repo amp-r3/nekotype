@@ -12,7 +12,14 @@ export {
 
 export { dependenciesOf, keyOf, keysOfTrack, trackOfKey } from './lib/tracks';
 export { dayStart, localDay } from './lib/day';
-export type { AnswerInput, LearnStatus, LearnStore, LearnStoreDeps } from './model/learn-store';
+export type {
+  AnswerInput,
+  LearnStatus,
+  LearnStore,
+  LearnStoreDeps,
+  TokenAnswer,
+  TokensInput,
+} from './model/learn-store';
 export {
   createLearnStore,
   flushLearning,
@@ -23,8 +30,10 @@ export {
   learnVersion,
   learnStatus,
   learnView,
+  logStats,
   modelState,
   recordAnswer,
+  recordTokens,
   reloadLearning,
   resetLearning,
   retryLearn,

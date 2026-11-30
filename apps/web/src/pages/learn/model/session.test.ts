@@ -310,7 +310,22 @@ describe('learning session: recall', () => {
     expect(recall.at(-1)?.ms).toBeGreaterThan(0);
   });
 
-  it('counts a rejected key as an error and flashes the caret', async () => {
+  it('counts rejected keys as an error and flashes the caret', async () => {
+    const env = await setup({ seed: 11 });
+    env.session.start();
+    until(env, 'recall');
+    const task = env.session.task.value;
+    if (task?.kind !== 'recall') throw new Error('not recall');
+    const p = show(env.session);
+    typeRomaji(env.session, 'xx');
+    typeRomaji(env.session, canonicalFor(task.key));
+    expect(p.calls[0]).toBe('reject');
+    expect(p.calls.at(-1)).toBe('finish:miss');
+    env.scheduler.flush();
+    expect(env.store.view.value?.kana.get(task.key)?.recall.at(-1)?.ok).toBe(false);
+  });
+
+  it('spares one rejected key that names no kana: a slip counts as right (P9 plan, D7)', async () => {
     const env = await setup({ seed: 11 });
     env.session.start();
     until(env, 'recall');
@@ -320,9 +335,8 @@ describe('learning session: recall', () => {
     typeRomaji(env.session, 'x');
     typeRomaji(env.session, canonicalFor(task.key));
     expect(p.calls[0]).toBe('reject');
-    expect(p.calls.at(-1)).toBe('finish:miss');
     env.scheduler.flush();
-    expect(env.store.view.value?.kana.get(task.key)?.recall.at(-1)?.ok).toBe(false);
+    expect(env.store.view.value?.kana.get(task.key)?.recall.at(-1)?.ok).toBe(true);
   });
 
   it('shows the romaji on Esc and counts it as an error, with no kana as the wrong answer', async () => {
@@ -404,7 +418,7 @@ describe('learning session: recall', () => {
     const task = env.session.task.value;
     if (task?.kind !== 'recall') throw new Error('not recall');
     const p = show(env.session);
-    typeRomaji(env.session, 'x');
+    typeRomaji(env.session, 'xx');
     env.clock.time += 5000;
     env.session.restart();
     expect(p.calls.at(-1)).toBe('reset');
@@ -436,15 +450,18 @@ describe('learning session: the kana a wrong answer matched (D18)', () => {
     ]);
   });
 
-  it('is nothing for か typed with a `g`: no kana is spelled `g`', async () => {
+  it('is nothing for か typed with a `g`: no kana is spelled `g`, so it is a slip', async () => {
     const env = await reviewing('か');
     show(env.session);
     typeRomaji(env.session, 'g');
     typeRomaji(env.session, 'ka');
     env.scheduler.flush();
     const view = env.store.view.value?.kana.get(hira('か'));
-    expect(view?.recall.at(-1)?.ok).toBe(false);
+    // One wrong letter that is no kana's spelling, then the right romaji: the learned kana stays
+    // learned and its accuracy holds (P9 plan, D6, D7).
+    expect(view?.recall.at(-1)?.ok).toBe(true);
     expect(view?.confusions).toEqual([]);
+    expect(env.store.modelState()?.items.get(hira('か'))?.phase).toBe('learned');
   });
 
   it('is nothing for ぢ typed as `ji` in relaxed mode: じ and ぢ both accept it', async () => {
