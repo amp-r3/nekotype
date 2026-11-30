@@ -444,11 +444,27 @@ class LiveFold implements Fold, EffectSink {
   }
 
   apply(event: LogEvent): ApplyResult {
-    const { data } = this;
-    const { learner } = data;
     const ns = this.seenNumbers(event.dev);
     if (ns !== undefined && hasSeen(ns, event.n)) return 'duplicate';
-    if (data.last !== null && compareEvents(event, data.last) <= 0) return 'out-of-order';
+    const { last } = this.data;
+    if (last !== null && compareEvents(event, last) <= 0) return 'out-of-order';
+    this.applyNew(event, ns);
+    return 'applied';
+  }
+
+  /**
+   * `apply` for `foldLog`, whose list is in strict order: the event sorts after the last one
+   * applied, so only a repeat of its `(dev, n)` is left to skip, which strict order allows.
+   */
+  applyNext(event: LogEvent): void {
+    const ns = this.seenNumbers(event.dev);
+    if (ns === undefined || !hasSeen(ns, event.n)) this.applyNew(event, ns);
+  }
+
+  /** Applies an event that is not a repeat and sorts after the last one; `ns`: its device's `n`s. */
+  private applyNew(event: LogEvent, ns: SeenNumbers | undefined): void {
+    const { data } = this;
+    const { learner } = data;
     if (ns === undefined) {
       const added = emptySeen();
       addSeen(added, event.n);
@@ -499,7 +515,6 @@ class LiveFold implements Fold, EffectSink {
         data.ignored += 1;
       }
     }
-    return 'applied';
   }
 
   get stats(): LogStats | null {
@@ -754,8 +769,9 @@ function isList(events: Iterable<LogEvent>): events is readonly LogEvent[] {
 /** Drops repeated `eventKey`s, sorts by `compareEvents` and applies. */
 export function foldLog(events: Iterable<LogEvent>, options: FoldOptions): Fold {
   const list = isList(events) ? events : [...events];
-  const fold = createFold(options);
-  // A log that is already in strict order (a stored log is) has no repeats and needs no sort.
+  const fold = new LiveFold(emptyData(options.stats), options);
+  // A log that is already in strict order (a stored log is) needs no sort, and each event sorts
+  // after the one before it: the order is checked once per event, here.
   let ordered = true;
   let previous: LogEvent | null = null;
   for (const e of list) {
@@ -766,7 +782,7 @@ export function foldLog(events: Iterable<LogEvent>, options: FoldOptions): Fold 
     previous = e;
   }
   if (ordered) {
-    for (const e of list) fold.apply(e);
+    for (const e of list) fold.applyNext(e);
     return fold;
   }
   const unique = new Map<string, LogEvent>();
