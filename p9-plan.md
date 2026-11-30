@@ -26,7 +26,7 @@ The executor of a pull request fills its row ([section 8](#8-instructions-for-ex
 | 5   | `p9-05-words-content`  | done   | #258         |
 | 6   | `p9-06-grades`         | done   | #259         |
 | 7   | `p9-07-task-frame`     | done   | #262         |
-| 8   | `p9-08-stages`         | —      | —            |
+| 8   | `p9-08-stages`         | done   | #263         |
 | 9   | `p9-09-report-dialog`  | —      | —            |
 | 10  | `p9-10-pair-lines`     | —      | —            |
 | 11  | `p9-11-stroke-order`   | —      | —            |
@@ -822,16 +822,17 @@ The export is a React reference; the code is Preact with a controller on the hot
   5. **Parity.** Before a screen's pull request is opened, its executor renders each state its card lists twice: the reference (a local page with `tokens.json` as CSS variables, `bundle.css`, React 18 and `bundle.js`, as step 5 of the [design workflow](docs/design/workflow.md) builds it) and the code (`pnpm run dev`, the state reached through a seeded log or a test fixture), at 1120 px and at 360 px (360 × 280 above the keyboard for a state of a session). It looks at each pair and lists in the description every state checked and every difference left, with its reason. The images stay in the executor's scratchpad.
 - **Where the code differs from the reference:**
 
-  | Reference                                 | Code                                                                                                                                             | Why                         |
-  | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-  | `KanaWord` `cur`, `buffer`                | `setToken(index)` and `setBuffer(text)` of the controller ([D22](#d22-typed-answers-by-token))                                                   | a keystroke renders nothing |
-  | `KanaParts` `typing`, `buffer`            | the caret in the markup, the buffer by `setBuffer`                                                                                               | the same                    |
-  | `TaskController`                          | the code's `TaskController`: the same methods, and `setToken`                                                                                    | the stream                  |
-  | `KanaTask` `labels`, `optionsLabel`       | the code's `TaskLabels`: the reference's keys, `esc`, and `options` for `optionsLabel`                                                           | the code's names since P6   |
-  | `KanaTask` `'enter'` in its `Kbd`         | `TaskLabels.enter`                                                                                                                               | strings come from i18n      |
-  | `KanaTask` `useNarrow()` sizes            | the `max-sm:` classes                                                                                                                            | a resize renders nothing    |
-  | `later`, `label`, `onRender`, `className` | not ported                                                                                                                                       | the previews' own           |
-  | `StrokeGlyph`, `PEN`                      | the same names and shapes ([D2](#d2-stroke-data-and-the-origin-kanji-from-kanjivg), [D27](#d27-stroke-order-and-the-origin-kanji-on-the-screen)) | —                           |
+  | Reference                                            | Code                                                                                                                                             | Why                                                                                         |
+  | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+  | `KanaWord` `cur`, `buffer`                           | `setToken(index)` and `setBuffer(text)` of the controller ([D22](#d22-typed-answers-by-token))                                                   | a keystroke renders nothing                                                                 |
+  | `KanaParts` `typing`, `buffer`                       | `typing` stays a prop (fixed for a task): the caret in the markup, the buffer by `setBuffer`                                                     | the same                                                                                    |
+  | `TaskController`                                     | the code's `TaskController`: the same methods, and `setToken`                                                                                    | the stream                                                                                  |
+  | `KanaTask` `labels`, `optionsLabel`                  | the code's `TaskLabels`: the reference's keys, `esc`, and `options` for `optionsLabel`                                                           | the code's names since P6                                                                   |
+  | `KanaTask` `'enter'` in its `Kbd`                    | `TaskLabels.enter`                                                                                                                               | strings come from i18n                                                                      |
+  | `KanaTask` `useNarrow()` sizes                       | the `max-sm:` classes                                                                                                                            | a resize renders nothing                                                                    |
+  | `KanaTask` `later`, `label`, `onRender`, `className` | not ported (`KanaWord`’s `label`, which `index.d.ts` declares, is)                                                                               | the previews' own                                                                           |
+  | a buffer below 640px tracks as its token             | `mono-romaji`’s tracking                                                                                                                         | as the recall buffer `KanaTask` shipped (PR 7), for which the reference tracks the same way |
+  | `StrokeGlyph`, `PEN`                                 | the same names and shapes ([D2](#d2-stroke-data-and-the-origin-kanji-from-kanjivg), [D27](#d27-stroke-order-and-the-origin-kanji-on-the-screen)) | —                                                                                           |
 
   An executor who finds another difference adds its row in the pull request, as a deviation ([section 8](#8-instructions-for-executor-agents), item 3).
 
@@ -1232,7 +1233,7 @@ Done: #251, merged on 2026-11-28.
 - **The design.** `docs/design/source/components/KanaWord/README.md`; the word, rule, run, build and transfer states of `ScreenLesson` and `ScreenLessonKeyboard`. The port follows D31: what the reference draws from `cur`, `buffer` and `typing` the code writes through the controller.
 - **Layout:** `KanaWord` — `tokens` (a merged っX one token), the size by length (up to 4 kana `jp-solo`, up to 7 `jp-solo-sm`, longer `jp-test-sm`; below 640px up to 5 `jp-solo-sm`), one caret and one buffer under the current token, typed tokens `fur-dim`, the reserved line under the word (the reading once `done`), the meaning under it, `marks` (`wrong` in `miss` with a `miss-dim` underline, `rule` on the first character of its token, `eye` on a rule's mark), `ghost` (the ghost hint with its `marks` in `eye`), `note`, `run` (one wrapping line, `jp-test-sm`; 22px below 640px). `KanaParts` — `items` (`{ kana, tone }`, `{ op }` in `mono-counter` `fur-dim`, `{ node }`), the caret before the first kana and the buffer under it while typing, `ghost` or `reading`.
 - **Creates:** `shared/ui/kana-word.tsx` (`KanaWord`), `shared/ui/kana-parts.tsx` (`KanaParts`) and their tests.
-- **Changes:** `shared/ui/task-controller.ts` (`setToken`), the barrel of `shared/ui`, the session's stylesheet.
+- **Changes:** `shared/ui/task-controller.ts` (`setToken`), the barrel of `shared/ui`, the session's stylesheet. _(PR 8: the barrel does not export `KanaWord` and `KanaParts` but names them in its comment: it is in the initial graph, so they are imported from their own files, as `KanaTask` is.)_
 - **Tests:** each state through props (sizes at 4, 5, 7 and 10 kana and below 640px, each mark, the ghost and its marks, the note, the meaning only when `done`, a run wrapping); `setToken` and `setBuffer` move the caret and the buffer and set `is-typed` with no render (a render counter); `KanaParts` with its items, tones, ops and a node.
 - **Parity** (D31): every state above against the reference, at 1120 and at 360.
 - **Acceptance:** 1, 7.

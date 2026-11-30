@@ -461,6 +461,127 @@
   min-height: var(--touch-min);
 }
 
+/* ---- A word, a run, a rule's example (KanaWord) and a build's row (KanaParts) ----------------
+   Design decisions 163, 166, 169, 170 and 173; their caret and buffer are moved and written by the
+   task's controller. */
+
+.nk-word {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+}
+.nk-word__kana {
+  display: inline-flex;
+  white-space: nowrap;
+  color: var(--fur);
+}
+.nk-word__kana.is-run {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-6) var(--space-3);
+  white-space: normal;
+}
+.nk-word__t {
+  position: relative;
+}
+.nk-word__t.is-typed {
+  color: var(--fur-dim);
+}
+.nk-word__t.is-wrong,
+.nk-word__rule {
+  color: var(--miss);
+  text-decoration: underline var(--stroke-mark) var(--miss-dim);
+  text-underline-offset: 0.18em;
+}
+.nk-word__mark,
+.nk-word__ghost-mark {
+  color: var(--eye);
+}
+.nk-word__ghost-mark.is-typed {
+  color: var(--eye-bright);
+}
+.nk-word__caret {
+  top: 50%;
+  margin-top: -0.55em;
+  transform: translate3d(-1px, 0, 0);
+}
+/* A stream's caret jumps to its next token, as the reference's, which is drawn anew there: no motion
+   of the design glides it. The caret of a rule's hint glides from letter to letter. */
+.nk-word__t > .nk-word__caret {
+  transition: none;
+}
+.nk-word__buf {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  color: var(--eye);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.nk-word__reading {
+  display: block;
+  min-height: 20px;
+  color: var(--fur-dim);
+}
+.nk-word__meaning {
+  display: block;
+  max-width: 40ch;
+  margin-top: var(--space-2);
+  color: var(--fur);
+  text-align: center;
+  text-wrap: balance;
+}
+.nk-word__note {
+  display: block;
+  margin-top: var(--space-3);
+  color: var(--fur-dim);
+  text-align: center;
+  text-wrap: balance;
+}
+.nk-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.nk-parts__k {
+  position: relative;
+}
+.nk-parts__k.is-dim {
+  color: var(--fur-dim);
+}
+.nk-parts__k.is-q,
+.nk-parts__k.is-new {
+  color: var(--fur);
+}
+.nk-parts__op {
+  color: var(--fur-dim);
+}
+.nk-parts__node {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--fur-dim);
+}
+
+@media (max-width: 639px) {
+  .nk-word__meaning {
+    margin-top: 0;
+  }
+  .nk-word__note {
+    margin-top: var(--space-1);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .nk-word__kana.is-run {
+    gap: var(--space-4) var(--space-3);
+  }
+  .nk-parts {
+    gap: var(--space-2);
+  }
+}
+
 /* An option of a recognition task. */
 .nk-opt {
   position: relative;

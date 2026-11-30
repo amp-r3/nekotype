@@ -2,26 +2,10 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, options } from 'preact';
 import { KanaTask } from './kana-task';
-import type { KanaTaskProps, TaskLabels } from './kana-task';
+import type { KanaTaskProps } from './kana-task';
 import { OptionCard } from './option-card';
 import type { TaskController } from './task-controller';
-
-const labels: TaskLabels = {
-  learning: 'learning',
-  of: 'of',
-  round: 'round',
-  newKana: 'new kana',
-  which: 'which kana is it?',
-  show: 'show the romaji',
-  blur: 'return to the window',
-  focus: 'click to focus',
-  leave: 'leave session',
-  next: 'next',
-  typed: 'you typed',
-  esc: 'esc',
-  enter: 'enter',
-  options: 'options',
-};
+import { labels } from './task-fixtures';
 
 let container: HTMLDivElement;
 
