@@ -36,7 +36,7 @@ import {
   noteSession,
   snapshotStats,
 } from './stats';
-import type { LogStats, StatsData } from './stats';
+import type { LogStats, MutableKana, StatsData } from './stats';
 
 export type Phase = 'learning' | 'learned'; // a new kana has no entry
 
@@ -368,10 +368,19 @@ export type ItemSlot = {
   readonly track: Track | null;
 };
 
-type KeptSlot = { readonly key: LearnKanaKey; item: ItemState; readonly track: Track | null };
+/**
+ * A slot as the fold keeps it: its kana's log of the statistics beside it (`KanaLogSlot`), null
+ * until an answer looks it up. The log belongs to the statistics of the fold that made the slot.
+ */
+type KeptSlot = {
+  readonly key: LearnKanaKey;
+  item: ItemState;
+  readonly track: Track | null;
+  log: MutableKana | null;
+};
 
 function newSlot(key: LearnKanaKey, item: ItemState): KeptSlot {
-  return { key, item, track: ITEMS.get(key)?.track ?? null };
+  return { key, item, track: ITEMS.get(key)?.track ?? null, log: null };
 }
 
 /**
@@ -442,7 +451,7 @@ class LiveFold implements Fold, EffectSink {
     const { slots, slotByKey, slotAt } = this;
     for (const [key, item] of items) {
       const kana = ITEMS.get(key);
-      const slot: KeptSlot = { key, item, track: kana?.track ?? null };
+      const slot: KeptSlot = { key, item, track: kana?.track ?? null, log: null };
       slots.push(slot);
       slotByKey.set(key, slot);
       if (kana !== undefined) slotAt[kana.slot] = slot;
@@ -689,7 +698,7 @@ class LiveFold implements Fold, EffectSink {
       lastTask: this.data.task.no,
     };
     const { key } = kana;
-    const slot: KeptSlot = { key, item, track: kana.track };
+    const slot: KeptSlot = { key, item, track: kana.track, log: null };
     this.slots.push(slot);
     this.slotByKey.set(key, slot);
     this.slotAt[kana.slot] = slot;
@@ -726,7 +735,7 @@ class LiveFold implements Fold, EffectSink {
     }
 
     const day = this.dayOf(a);
-    if (data.stats !== null) noteAnswer(data.stats, a, kana.key, kana.track, day, right);
+    if (data.stats !== null) noteAnswer(data.stats, a, slot, kana.track, day, right);
     this.answerAt = a.at;
     this.answerDay = day;
     this.correctRecall = (task === 'recall' || task === 'word') && right;
