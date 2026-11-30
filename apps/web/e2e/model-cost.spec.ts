@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { syntheticLog } from '@nekotype/model/testing';
 import {
-  REF_NOMINAL_MS,
+  NOMINAL_MS,
   addReference,
   expectKnownRunner,
   median,
@@ -60,8 +60,8 @@ test(`the fold and the forecast of the model stay within budget at ${THROTTLE}x 
 
   expect(cost.fold, 'timed folds').toHaveLength(RUNS);
   expect(cost.reference, 'a reference run before each fold').toHaveLength(RUNS);
-  expectKnownRunner(cost.reference);
-  const index = speedIndex(cost.reference);
+  expectKnownRunner(cost.reference, 'paired');
+  const index = speedIndex(cost.reference, 'paired');
   const fold = pairedOnStandard(cost.fold, cost.reference);
   const forecast = pairedOnStandard(cost.forecast, cost.reference);
   const fixed = (values: readonly number[]): string => values.map((v) => v.toFixed(1)).join(', ');
@@ -69,7 +69,7 @@ test(`the fold and the forecast of the model stay within budget at ${THROTTLE}x 
     `${String(events.length)} events, ${String(ANSWERS)} answers, on the standard runner: ` +
     `fold ${fold.toFixed(1)} ms (budget ${String(FOLD_BUDGET_MS)}), ` +
     `forecast ${forecast.toFixed(1)} ms (budget ${String(FORECAST_BUDGET_MS)}); ` +
-    `this runner: speed index ${index.toFixed(2)} (reference ${median(cost.reference).toFixed(1)} ms, nominal ${String(REF_NOMINAL_MS)}; runs ${fixed(cost.reference)}), ` +
+    `this runner: speed index ${index.toFixed(2)} (reference ${median(cost.reference).toFixed(1)} ms, nominal ${String(NOMINAL_MS.paired)}; runs ${fixed(cost.reference)}), ` +
     `fold ${median(cost.fold).toFixed(1)} ms (runs ${fixed(cost.fold)}; first ${cost.first.toFixed(1)}), ` +
     `forecast ${median(cost.forecast).toFixed(1)} ms (runs ${fixed(cost.forecast)})`;
   test.info().annotations.push({ type: 'model cost', description: report });

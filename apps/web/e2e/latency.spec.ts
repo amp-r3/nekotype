@@ -111,8 +111,8 @@ test(`keystroke latency of recall stays within the budgets at ${THROTTLE}x CPU t
   const frames = samples.map((s) => s.frame);
   const work = percentile(works, 0.95);
   const frame = percentile(frames, 0.95);
-  const reference = await timeReferenceApart(page.context(), THROTTLE, 3);
-  const index = speedIndex(reference);
+  const reference = await timeReferenceApart(page, THROTTLE);
+  const index = speedIndex(reference, 'apart');
   const report =
     `speed index ${index.toFixed(2)} (reference ${median(reference).toFixed(1)} ms); ` +
     `recall: ${String(samples.length)} keys, work p95 ${work.toFixed(2)} ms (budget ${WORK_BUDGET_MS}, max ${Math.max(...works).toFixed(2)}, ceiling ${WORK_MAX_MS}), ` +

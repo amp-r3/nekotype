@@ -1,19 +1,27 @@
 import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
-import type { BrowserContext, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 // The cost gates on the standard runner (ADR 125). The speed of a CI runner depends on the CPU of
-// the machine it gets, about twofold, so a cost is measured next to a reference workload in the
-// same page: `fixtures/reference-fold.js`, the fold of the model frozen at commit 0bdb582
+// the machine it gets, about twofold, so a cost is measured next to a reference workload:
+// `fixtures/reference-fold.js`, the fold of the model frozen at commit 0bdb582
 // (`scripts/build-reference-workload.mjs`). A cost on the standard runner is its time × the
 // nominal ÷ the reference's time on this runner.
+//
+// The reference's time also depends on how it is timed: what ran before it in the page and how
+// many live objects the page holds (its garbage collection has more to mark). So each of the two
+// ways of timing it has a nominal of its own, and a test uses exactly one of them:
+// - `paired`: the model probe runs it right before each fold, two warm-ups and seven runs;
+// - `apart`: a browser context of its own runs it, two warm-ups and five runs (`timeReferenceApart`).
+
+export type Procedure = 'paired' | 'apart';
 
 /**
- * The reference's time at 4× on the standard runner, ms: the runner on which main's fold of the
- * same log took 64.0 ms at 4× (the median of the CI runs of 25–28.11). Measured on 30.11 on ten
- * runners of four CPUs: the reference takes 0.998 of main's fold, within 2.3% (ADR 125).
+ * The reference's time at 4× on the standard runner, ms, for each procedure: the runner on which
+ * main's fold of the same log took 64.0 ms at 4× in `model-cost.spec.ts` (the median of the CI runs
+ * of 25–28.11). Calibrated on CI against main's fold (ADR 125).
  */
-export const REF_NOMINAL_MS = 63.9;
+export const NOMINAL_MS: Readonly<Record<Procedure, number>> = { paired: 63.9, apart: 63.9 };
 
 /**
  * The speed indices a gate accepts (the reference's time over the nominal; 0.81–1.70 on the
@@ -21,6 +29,9 @@ export const REF_NOMINAL_MS = 63.9;
  * was calibrated on, and no number of the run means anything.
  */
 const SPEED_RANGE = { min: 0.5, max: 3 } as const;
+
+const APART_WARMUPS = 2;
+const APART_RUNS = 5;
 
 const BUNDLE = readFileSync(new URL('../fixtures/reference-fold.js', import.meta.url), 'utf-8');
 
@@ -56,36 +67,34 @@ export async function timeReference(page: Page, runs: number, warmups = 2): Prom
 }
 
 /**
- * Times the reference in a page of its own, at `throttle`, and closes it. A page that holds the
- * application with a long log, or two sessions' worth of objects, slows the reference by 10–70%
- * (its garbage collection has more to mark), so a test that is not paired with the reference
- * measures it apart, as the nominal was measured: in a page with little else in it.
+ * Times the reference by the `apart` procedure: in a page of a browser context of its own, so it
+ * shares no process and no heap with the page under test, at `throttle`. A page that holds the
+ * application with a long log, or two sessions, slowed it by 12–70% on one runner.
  */
-export async function timeReferenceApart(
-  context: BrowserContext,
-  throttle: number,
-  runs: number,
-): Promise<number[]> {
-  const page = await context.newPage();
+export async function timeReferenceApart(page: Page, throttle: number): Promise<number[]> {
+  const browser = page.context().browser();
+  if (browser === null) throw new Error('the page has no browser to open a context in');
+  const context = await browser.newContext();
   try {
-    const client = await context.newCDPSession(page);
+    const apart = await context.newPage();
+    const client = await context.newCDPSession(apart);
     await client.send('Emulation.setCPUThrottlingRate', { rate: throttle });
-    await addReference(page);
-    return await timeReference(page, runs);
+    await addReference(apart);
+    return await timeReference(apart, APART_RUNS, APART_WARMUPS);
   } finally {
-    await page.close();
+    await context.close();
   }
 }
 
-/** The runner's speed index: the reference's median over the nominal; above 1 it is slower. */
-export function speedIndex(reference: readonly number[]): number {
-  return median(reference) / REF_NOMINAL_MS;
+/** The runner's speed index: the reference's median over its nominal; above 1 it is slower. */
+export function speedIndex(reference: readonly number[], procedure: Procedure): number {
+  return median(reference) / NOMINAL_MS[procedure];
 }
 
 /** Fails unless the runner's speed index is one a cost gate can turn into the standard runner. */
-export function expectKnownRunner(reference: readonly number[]): void {
-  const index = speedIndex(reference);
-  const what = `speed index ${index.toFixed(2)} (reference ${median(reference).toFixed(1)} ms, nominal ${String(REF_NOMINAL_MS)})`;
+export function expectKnownRunner(reference: readonly number[], procedure: Procedure): void {
+  const index = speedIndex(reference, procedure);
+  const what = `speed index ${index.toFixed(2)} (reference ${median(reference).toFixed(1)} ms, nominal ${String(NOMINAL_MS[procedure])})`;
   expect(index, `${what}: is the CPU throttled?`).toBeGreaterThanOrEqual(SPEED_RANGE.min);
   expect(index, `${what}: a machine the gate was not calibrated on`).toBeLessThanOrEqual(
     SPEED_RANGE.max,
@@ -93,18 +102,19 @@ export function expectKnownRunner(reference: readonly number[]): void {
 }
 
 /**
- * Costs measured each right after a run of the reference, on the standard runner: the median of
- * cost ÷ reference, × the nominal. A pair shares the moment, so a runner that slows down for a
- * while slows both.
+ * Costs measured each right after a run of the reference (`paired`), on the standard runner: the
+ * median of cost ÷ reference, × the nominal. A pair shares the moment, so a runner that slows down
+ * for a while slows both.
  */
 export function pairedOnStandard(costs: readonly number[], reference: readonly number[]): number {
   if (costs.length !== reference.length || costs.length === 0) {
     throw new Error(`${String(costs.length)} costs for ${String(reference.length)} reference runs`);
   }
-  return median(costs.map((cost, run) => cost / (reference[run] ?? Number.NaN))) * REF_NOMINAL_MS;
+  const ratios = costs.map((cost, run) => cost / (reference[run] ?? Number.NaN));
+  return median(ratios) * NOMINAL_MS.paired;
 }
 
-/** A cost measured apart from the reference, on the standard runner: × the nominal ÷ its median. */
+/** A cost on the standard runner, given the reference timed `apart`: × the nominal ÷ its median. */
 export function onStandard(cost: number, reference: readonly number[]): number {
-  return (cost * REF_NOMINAL_MS) / median(reference);
+  return (cost * NOMINAL_MS.apart) / median(reference);
 }

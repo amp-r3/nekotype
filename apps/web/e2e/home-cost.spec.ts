@@ -15,15 +15,14 @@ import {
 // the 4x CPU throttling of the latency test. The probe build marks the moment
 // (`nekotype:store-ready`); an init script records the first time the two blocks appear in the DOM.
 // Pass: the median of three loads, for each block, on the standard runner (ADR 125): after the
-// loads a page of its own times the reference workload at 4x (`lib/reference.ts`), and a time on
-// the standard runner is the median × the nominal ÷ the reference's median. No raw median may pass
-// twice the line. The track is katakana: with hiragana selected every hiragana of this log is
-// introduced and there is nothing to forecast.
+// loads a browser context of its own times the reference workload at 4x (`lib/reference.ts`), and
+// a time on the standard runner is the median × the nominal ÷ the reference's median. No raw
+// median may pass twice the line. The track is katakana: with hiragana selected every hiragana of
+// this log is introduced and there is nothing to forecast.
 const THROTTLE = 4;
 const ANSWERS = 40_000;
 const LOADS = 3;
 const LINE_MS = 300;
-const REFERENCE_RUNS = 5;
 // A backstop for a slowdown that the reference shares: raw medians above this many lines fail.
 const RAW_CEILING = 2;
 
@@ -84,9 +83,9 @@ test(`the forecast and what got stronger appear within ${String(LINE_MS)} ms of 
     stronger.push(result.stronger - result.ready);
   }
 
-  const reference = await timeReferenceApart(page.context(), THROTTLE, REFERENCE_RUNS);
-  expectKnownRunner(reference);
-  const index = speedIndex(reference);
+  const reference = await timeReferenceApart(page, THROTTLE);
+  expectKnownRunner(reference, 'apart');
+  const index = speedIndex(reference, 'apart');
   const forecastStd = onStandard(median(forecast), reference);
   const strongerStd = onStandard(median(stronger), reference);
 
