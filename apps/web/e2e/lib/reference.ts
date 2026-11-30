@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 
 // The cost gates on the standard runner (ADR 125). The speed of a CI runner depends on the CPU of
 // the machine it gets, about twofold, so a cost is measured next to a reference workload in the
@@ -53,6 +53,28 @@ export async function timeReference(page: Page, runs: number, warmups = 2): Prom
     },
     [runs, warmups] as const,
   );
+}
+
+/**
+ * Times the reference in a page of its own, at `throttle`, and closes it. A page that holds the
+ * application with a long log, or two sessions' worth of objects, slows the reference by 10–70%
+ * (its garbage collection has more to mark), so a test that is not paired with the reference
+ * measures it apart, as the nominal was measured: in a page with little else in it.
+ */
+export async function timeReferenceApart(
+  context: BrowserContext,
+  throttle: number,
+  runs: number,
+): Promise<number[]> {
+  const page = await context.newPage();
+  try {
+    const client = await context.newCDPSession(page);
+    await client.send('Emulation.setCPUThrottlingRate', { rate: throttle });
+    await addReference(page);
+    return await timeReference(page, runs);
+  } finally {
+    await page.close();
+  }
 }
 
 /** The runner's speed index: the reference's median over the nominal; above 1 it is slower. */

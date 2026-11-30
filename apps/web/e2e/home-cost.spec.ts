@@ -2,12 +2,11 @@ import { test, expect } from '@playwright/test';
 import { syntheticLog } from '@nekotype/model/testing';
 import { seedLog, seedTrack } from './lib/app';
 import {
-  addReference,
   expectKnownRunner,
   median,
   onStandard,
   speedIndex,
-  timeReference,
+  timeReferenceApart,
 } from './lib/reference';
 
 // The cost of the learning home (docs/spec/quality.md, "Budgets"; P8 plan, D8; ADR 113): with 40,000
@@ -16,10 +15,10 @@ import {
 // the 4x CPU throttling of the latency test. The probe build marks the moment
 // (`nekotype:store-ready`); an init script records the first time the two blocks appear in the DOM.
 // Pass: the median of three loads, for each block, on the standard runner (ADR 125): after the
-// loads the page times the reference workload (`lib/reference.ts`), and a time on the standard
-// runner is the median × the nominal ÷ the reference's median. No raw median may pass twice the
-// line. The track is katakana: with hiragana selected every hiragana of this log is introduced and
-// there is nothing to forecast.
+// loads a page of its own times the reference workload at 4x (`lib/reference.ts`), and a time on
+// the standard runner is the median × the nominal ÷ the reference's median. No raw median may pass
+// twice the line. The track is katakana: with hiragana selected every hiragana of this log is
+// introduced and there is nothing to forecast.
 const THROTTLE = 4;
 const ANSWERS = 40_000;
 const LOADS = 3;
@@ -85,9 +84,7 @@ test(`the forecast and what got stronger appear within ${String(LINE_MS)} ms of 
     stronger.push(result.stronger - result.ready);
   }
 
-  // The reference runs once the loads are measured, in the last one, still at 4x.
-  await addReference(page);
-  const reference = await timeReference(page, REFERENCE_RUNS);
+  const reference = await timeReferenceApart(page.context(), THROTTLE, REFERENCE_RUNS);
   expectKnownRunner(reference);
   const index = speedIndex(reference);
   const forecastStd = onStandard(median(forecast), reference);

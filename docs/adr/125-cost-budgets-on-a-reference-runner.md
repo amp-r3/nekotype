@@ -14,11 +14,12 @@
      - A runner's speed index is its reference time over the nominal: 0.81–1.70 on the ten runners.
   3. **The budgets hold on the standard runner.** A cost there is its time × the nominal ÷ the reference's time on the same runner.
      - `model-cost.spec.ts`: the probe runs the reference right before each fold, two warm-ups and seven timed runs. The fold and the forecast on the standard runner are the medians of the ratios of each run to its reference run, × the nominal: within 100 and 200 ms.
-     - `home-cost.spec.ts`: after the three loads the page times the reference, two warm-ups and five runs. Each block's median load, × the nominal ÷ the reference's median, stays within 300 ms.
+     - `home-cost.spec.ts`: after the three loads a page of its own times the reference at 4×, two warm-ups and five runs. Each block's median load, × the nominal ÷ the reference's median, stays within 300 ms.
+     - A test that is not paired with the reference times it in a page of its own. In a page that holds the application with a long log, or two learning sessions, the reference ran 12–70% slower on the same runner, as its garbage collection has more to mark.
   4. **Guards.**
      - A speed index outside 0.5–3 fails the test: the CPU was not throttled, or the machine is not one the gate was calibrated on.
      - No raw median may pass twice its budget: a backstop for a slowdown that the reference shares, such as a browser that got slower at everything.
-  5. **The keystroke budgets stay absolute.** `latency.spec.ts` prints the runner's speed index with its result.
+  5. **The keystroke budgets stay absolute.** `latency.spec.ts` prints the runner's speed index with its result, timed in a page of its own.
      - A frame includes the wait for the next frame, which the CPU does not change.
      - The ceilings of [ADR 048](048-worst-keystroke-latency-gate.md) are not loosened.
   6. **Printed:** every gate prints the raw runs, the reference's runs and the speed index; the model's cost also prints the first fold, before the code is warm, as a page load folds once.

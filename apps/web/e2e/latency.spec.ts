@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { seedLog } from './lib/app';
 import { learnedLog, romajiOf } from './lib/kana';
-import { addReference, median, speedIndex, timeReference } from './lib/reference';
+import { median, speedIndex, timeReferenceApart } from './lib/reference';
 
 // Keystroke latency (docs/spec/quality.md, "Budgets" and "Latency measurement"), measured by the
 // probe of the test build under 4x CPU throttling on recall, the one task that types: two learning
@@ -111,8 +111,7 @@ test(`keystroke latency of recall stays within the budgets at ${THROTTLE}x CPU t
   const frames = samples.map((s) => s.frame);
   const work = percentile(works, 0.95);
   const frame = percentile(frames, 0.95);
-  await addReference(page);
-  const reference = await timeReference(page, 3);
+  const reference = await timeReferenceApart(page.context(), THROTTLE, 3);
   const index = speedIndex(reference);
   const report =
     `speed index ${index.toFixed(2)} (reference ${median(reference).toFixed(1)} ms); ` +

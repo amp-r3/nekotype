@@ -59,3 +59,13 @@ Results:
 ## The reference bundle
 
 A first build of the reference without `"use strict"` and without the packages' `sideEffects: false` was about a fifth slower than main's fold in a local run (fold ÷ reference 0.77). The bundle that was measured on CI has both, and `build-reference-workload.mjs` builds that bundle; its output differs from the measured one only in how it sets `window.__nekotypeReference`.
+
+## The reference in a busy page
+
+The first run of the gate with the reference (#260, run 46391182723, one runner of speed index 1.26 by the model's cost) timed it in three pages of the same runner:
+
+- in the model's cost page, paired with the folds: 80.2 ms (index 1.26);
+- in the home's page after three loads of a log of 40,000 answers: 89.9 ms (1.41);
+- in the latency test's page after two learning sessions: 137.7 ms (2.15).
+
+A fold has more to collect where the page holds more live objects. So a test that is not paired with the reference times it in a page of its own, at the same throttling, as the nominal was measured.
