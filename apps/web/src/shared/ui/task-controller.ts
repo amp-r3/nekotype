@@ -12,18 +12,26 @@
 //   caret    absolute; its child `data-task-flash` is shown for a rejected key
 //   buffer   recall: the romaji typed beyond the caret
 //   letters  introduction: one element per letter of the ghost hint
+//   tokens   word: one element per token of a stream (`KanaWord`). The caret and the buffer stand in
+//            token 0, and `setToken` moves them by transform; the tokens before it get `is-typed`
 //
-// A `word` draws its own stage and caret, and a `break` has nothing to type: for both the controller
-// leaves the caret where the markup put it.
+// `KanaWord` and `KanaParts` draw the stage of a `word`. Without tokens (a build, whose caret and
+// buffer stand in its first kana) the controller leaves the caret where the markup put it, as it does
+// for a `break`, which has nothing to type.
 
 export type TaskKind = 'introduction' | 'recall' | 'recognition' | 'word' | 'break';
 
 export type TaskController = {
   readonly kind: TaskKind;
-  /** Recall: the romaji typed so far, under the kana. */
+  /** Recall, a stream, a build: the romaji typed so far, under the kana. */
   readonly setBuffer: (text: string) => void;
   /** Introduction: the number of letters of the hint typed. */
   readonly type: (count: number) => void;
+  /**
+   * A word or a run: the caret and the buffer stand under token `index`, and the tokens before it
+   * are typed. The number of tokens as `index` puts the caret after the last one.
+   */
+  readonly setToken: (index: number) => void;
   /** A key was rejected: the caret flashes. */
   readonly reject: () => void;
   /** The answer is complete. */
@@ -70,14 +78,49 @@ export function createTaskController(root: HTMLElement): TaskController {
   const flash = root.querySelector<HTMLElement>('[data-task-flash]');
   const buffer = root.querySelector<HTMLElement>('[data-task-buffer]');
   const letters = Array.from(root.querySelectorAll<HTMLElement>('[data-task-letter]'));
+  // A rule's example has tokens too, but it is an introduction: its caret belongs to the hint.
+  const tokens =
+    kind === 'word' ? Array.from(root.querySelectorAll<HTMLElement>('[data-task-token]')) : [];
   const reducedMotion = reducedMotionQuery();
 
   // Caret positions: before each letter of the hint, then after the last one.
   let stops: number[] = [];
   let kanaWidth = 0;
+  // Where each token of a stream begins, from token 0, then the end of the last one. A run wraps.
+  let tokenStops: { readonly x: number; readonly y: number }[] = [];
+  let current = 0;
   let typed = 0;
   let done = false;
   let frame = 0;
+
+  function placeToken(): void {
+    const stop = tokenStops[current];
+    if (stop === undefined) return;
+    const y = `${String(stop.y)}px`;
+    if (caret !== null) caret.style.transform = `translate3d(${String(stop.x - 1)}px,${y},0)`;
+    if (buffer !== null) buffer.style.transform = `translate3d(${String(stop.x)}px,${y},0)`;
+  }
+
+  function moveToToken(index: number): void {
+    if (tokens.length === 0) return;
+    current = Math.min(Math.max(index, 0), tokens.length);
+    tokens.forEach((token, i) => {
+      token.classList.toggle('is-typed', i < current);
+    });
+    placeToken();
+  }
+
+  function measureTokens(): void {
+    const first = tokens[0];
+    const last = tokens[tokens.length - 1];
+    if (first === undefined || last === undefined) return;
+    const at = (token: HTMLElement, width: number): { x: number; y: number } => ({
+      x: token.offsetLeft - first.offsetLeft + width,
+      y: token.offsetTop - first.offsetTop,
+    });
+    tokenStops = [...tokens.map((token) => at(token, 0)), at(last, last.offsetWidth)];
+    placeToken();
+  }
 
   function place(): void {
     if (caret === null || (kind !== 'introduction' && kind !== 'recall')) return;
@@ -94,6 +137,7 @@ export function createTaskController(root: HTMLElement): TaskController {
     }
     if (kana !== null) kanaWidth = kana.offsetWidth;
     place();
+    measureTokens();
     // The caret jumps to its place; the next keystroke glides again.
     if (typeof requestAnimationFrame === 'function') {
       cancelAnimationFrame(frame);
@@ -132,6 +176,7 @@ export function createTaskController(root: HTMLElement): TaskController {
       });
       place();
     },
+    setToken: moveToToken,
     reject() {
       if (flash === null || typeof flash.animate !== 'function') return;
       for (const animation of flash.getAnimations()) animation.cancel();
@@ -164,6 +209,7 @@ export function createTaskController(root: HTMLElement): TaskController {
       });
       root.classList.remove('is-done');
       place();
+      moveToToken(0);
     },
     setWindowFocus(on) {
       root.classList.toggle('is-blurred', !on);
