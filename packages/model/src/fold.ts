@@ -421,6 +421,11 @@ class LiveFold implements Fold, EffectSink {
   private readonly slotAt: (KeptSlot | undefined)[] = new Array<KeptSlot | undefined>(
     ITEMS.size,
   ).fill(undefined);
+  // The `dev` of the last event applied, as the fold keeps it: the next event of that device is
+  // given this string, so that the comparisons after this one (its numbers, its zone, its task, its
+  // paces) find the very same string. Strings of a structured clone, as the browser's log has, are
+  // each their own copy, and two copies compare character by character.
+  private dev: string | null = null;
   // The zone of the last `dev` asked: a log is long runs of one device, and a session start
   // forgets it.
   private zoneDev: string | null = null;
@@ -460,11 +465,12 @@ class LiveFold implements Fold, EffectSink {
   }
 
   apply(event: LogEvent): ApplyResult {
-    const ns = this.seenNumbers(event.dev);
+    const dev = this.deviceOf(event.dev);
+    const ns = this.seenNumbers(dev);
     if (ns !== undefined && hasSeen(ns, event.n)) return 'duplicate';
     const { last } = this.data;
     if (last !== null && compareEvents(event, last) <= 0) return 'out-of-order';
-    this.applyNew(event, ns);
+    this.applyNew(event, dev, ns);
     return 'applied';
   }
 
@@ -473,19 +479,23 @@ class LiveFold implements Fold, EffectSink {
    * applied, so only a repeat of its `(dev, n)` is left to skip, which strict order allows.
    */
   applyNext(event: LogEvent): void {
-    const ns = this.seenNumbers(event.dev);
-    if (ns === undefined || !hasSeen(ns, event.n)) this.applyNew(event, ns);
+    const dev = this.deviceOf(event.dev);
+    const ns = this.seenNumbers(dev);
+    if (ns === undefined || !hasSeen(ns, event.n)) this.applyNew(event, dev, ns);
   }
 
-  /** Applies an event that is not a repeat and sorts after the last one; `ns`: its device's `n`s. */
-  private applyNew(event: LogEvent, ns: SeenNumbers | undefined): void {
+  /**
+   * Applies an event that is not a repeat and sorts after the last one; `dev`: its `dev` as
+   * `deviceOf` gives it, `ns`: that device's `n`s.
+   */
+  private applyNew(event: LogEvent, dev: string, ns: SeenNumbers | undefined): void {
     const { data } = this;
     const { learner } = data;
     if (ns === undefined) {
       const added = emptySeen();
       addSeen(added, event.n);
-      data.seen.set(event.dev, added);
-      this.seenDev = event.dev;
+      data.seen.set(dev, added);
+      this.seenDev = dev;
       this.seenOf = added;
     } else {
       addSeen(ns, event.n);
@@ -493,7 +503,7 @@ class LiveFold implements Fold, EffectSink {
     data.last = event;
 
     if (event.t === 'start') {
-      learner.tz[event.dev] = event.tz;
+      learner.tz[dev] = event.tz;
       this.zoneDev = null;
       if (data.stats !== null) noteSession(data.stats, 'start');
     } else if (event.t === 'end') {
@@ -503,30 +513,30 @@ class LiveFold implements Fold, EffectSink {
       const kana = itemOf(event.k);
       if (event.t === 'intro') {
         if (kana !== undefined) {
-          this.beginTask(event);
-          if (this.slotAt[kana.slot] === undefined) this.introduce(kana, event);
+          this.beginTask(dev, event.at);
+          if (this.slotAt[kana.slot] === undefined) this.introduce(kana, dev, event.at);
         } else if (isRuleKey(event.k)) {
-          this.beginTask(event);
+          this.beginTask(dev, event.at);
           // Showing a rule again starts its count again (D8).
           data.rules.set(event.k, { errors: 0 });
         } else {
           data.ignored += 1;
         }
       } else if (kana !== undefined) {
-        this.beginTask(event);
+        this.beginTask(dev, event.at);
         this.noteWord(event);
-        this.applyAnswer(event, kana);
+        this.applyAnswer(event, kana, dev);
       } else if (isRuleKey(event.k)) {
-        this.beginTask(event);
+        this.beginTask(dev, event.at);
         this.noteWord(event);
         const errors = data.rules.get(event.k)?.errors ?? 0;
         data.rules.set(event.k, { errors: event.ok ? 0 : errors + 1 });
         if (data.stats !== null)
-          noteAnswer(data.stats, event, null, null, this.dayOf(event), event.ok);
+          noteAnswer(data.stats, event, null, null, this.dayOf(dev, event.at), event.ok);
       } else if (isWordKey(event.k)) {
-        this.beginTask(event);
+        this.beginTask(dev, event.at);
         this.noteWord(event);
-        this.applyWord(event, event.k);
+        this.applyWord(event, event.k, dev);
       } else {
         data.ignored += 1;
       }
@@ -617,12 +627,20 @@ class LiveFold implements Fold, EffectSink {
     return this.slotAt[at]?.item.phase === 'learned';
   }
 
-  private dayOf(e: EventId): number {
-    if (e.dev !== this.zoneDev) {
-      this.zone = this.data.learner.tz[e.dev] ?? 0;
-      this.zoneDev = e.dev;
+  /** The local day of `at` on `dev`, in the zone of its last session start. */
+  private dayOf(dev: string, at: number): number {
+    if (dev !== this.zoneDev) {
+      this.zone = this.data.learner.tz[dev] ?? 0;
+      this.zoneDev = dev;
     }
-    return localDay(e.at, this.zone);
+    return localDay(at, this.zone);
+  }
+
+  /** `dev`, or the equal string of the event before it (see `dev`). */
+  private deviceOf(dev: string): string {
+    if (dev === this.dev) return this.dev;
+    this.dev = dev;
+    return dev;
   }
 
   private seenNumbers(dev: string): SeenNumbers | undefined {
@@ -647,16 +665,16 @@ class LiveFold implements Fold, EffectSink {
    * the `at` of the last task event continues that task (P9 plan, D9), so a word's events are one
    * task of the learner's clock.
    */
-  private beginTask(e: EventId): void {
+  private beginTask(dev: string, at: number): void {
     const { learner, task } = this.data;
-    if (task.dev === e.dev && task.at === e.at) return;
-    this.noteTask(e.at);
-    task.dev = e.dev;
-    task.at = e.at;
+    if (task.dev === dev && task.at === at) return;
+    this.noteTask(at);
+    task.dev = dev;
+    task.at = at;
     task.no = learner.tasks;
     task.word = false;
     learner.tasks += 1;
-    learner.lastTaskAt = e.at;
+    learner.lastTaskAt = at;
   }
 
   /** The first `w` of a task goes to the recent words (D9). */
@@ -688,12 +706,12 @@ class LiveFold implements Fold, EffectSink {
   }
 
   /** Rule 4 for a kana that is new: never called for one in the map. */
-  private introduce(kana: KanaItem, e: EventId): KeptSlot {
+  private introduce(kana: KanaItem, dev: string, at: number): KeptSlot {
     const item: ItemState = {
       phase: 'learning',
       memory: firstMemory(1),
-      lastAt: e.at,
-      lastDay: this.dayOf(e),
+      lastAt: at,
+      lastDay: this.dayOf(dev, at),
       streak: 0,
       lastTask: this.data.task.no,
     };
@@ -707,8 +725,8 @@ class LiveFold implements Fold, EffectSink {
     return slot;
   }
 
-  /** An answer on a kana of the table, `kana` its entry. */
-  private applyAnswer(a: AnswerEvent, kana: KanaItem): void {
+  /** An answer on a kana of the table, `kana` its entry; `dev` as `deviceOf` gives it. */
+  private applyAnswer(a: AnswerEvent, kana: KanaItem, dev: string): void {
     const { data } = this;
     const { learner, lists } = data;
     const { task } = a;
@@ -716,13 +734,13 @@ class LiveFold implements Fold, EffectSink {
     let line = Number.POSITIVE_INFINITY;
     const timed = isTimed(task);
     if (timed) {
-      this.lookUpPaces(task, a.dev);
+      this.lookUpPaces(task, dev);
       line = this.options.line?.(a) ?? lineOf(this.paceSlot.own, this.paceSlot.all);
     }
     // D7: what the answer did to its kana drives the streak, the outcomes and the statistics: its
     // verdict (`verdictAt`) is not `wrong`.
     const right = a.ok || !isAgain(a, line);
-    const slot = this.slotAt[kana.slot] ?? this.introduce(kana, a);
+    const slot = this.slotAt[kana.slot] ?? this.introduce(kana, dev, a.at);
     // Rule 6: outcomes and `observed`, read from the phase before the answer. A review is a
     // recall or a word's kana; another task on a learned kana moves neither.
     if (slot.item.phase === 'learned') {
@@ -734,7 +752,7 @@ class LiveFold implements Fold, EffectSink {
       lists.learning.push(right);
     }
 
-    const day = this.dayOf(a);
+    const day = this.dayOf(dev, a.at);
     if (data.stats !== null) noteAnswer(data.stats, a, slot, kana.track, day, right);
     this.answerAt = a.at;
     this.answerDay = day;
@@ -745,15 +763,15 @@ class LiveFold implements Fold, EffectSink {
     if (timed && a.ok && !a.hint) {
       const x = logMs(a.ms);
       const paces = this.paceSlot;
-      notePace((paces.own ??= this.newPace(oneDevice(task, a.dev))), x);
+      notePace((paces.own ??= this.newPace(oneDevice(task, dev))), x);
       notePace((paces.all ??= this.newPace(allDevices(task))), x);
     }
   }
 
   /** An answer on a word item, `key` its `k`: it is never timed and has no outcome of its own. */
-  private applyWord(a: AnswerEvent, key: WordKey): void {
+  private applyWord(a: AnswerEvent, key: WordKey, dev: string): void {
     const { data } = this;
-    const day = this.dayOf(a);
+    const day = this.dayOf(dev, a.at);
     // A word item's verdict is `right` when `ok`, else `wrong`.
     if (data.stats !== null) noteAnswer(data.stats, a, null, null, day, a.ok);
     this.answerAt = a.at;
