@@ -107,8 +107,12 @@ export type LearnStoreDeps = {
 export interface LearnStore {
   /** Screen data; null until ready. */
   readonly view: ReadonlySignal<LearnView | null>;
-  /** The live fold state for the planner, read at each task; null until ready. */
-  modelState: () => ModelState | null;
+  /**
+   * The live fold state for the planner, read at each task; null until ready. The next event
+   * changes it in place, its items included, without a new reference: read it synchronously and
+   * keep no reference to it or to anything in it. Signals and memos take `view` or a snapshot.
+   */
+  liveModelState: () => ModelState | null;
   /** The fold's live statistics, valid until the next event; null until ready. */
   stats: () => LogStats | null;
   /** Grows by one at every publish of `view` (P8 D8). */
@@ -464,7 +468,7 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
 
   return {
     view,
-    modelState: () => fold?.state ?? null,
+    liveModelState: () => fold?.state ?? null,
     stats: () => fold?.stats ?? null,
     version,
     startSnapshot: () => startSnap,
@@ -609,7 +613,7 @@ export function initLearn(): Promise<void> {
 }
 
 export const learnView: ReadonlySignal<LearnView | null> = store.view;
-export const modelState = store.modelState;
+export const liveModelState = store.liveModelState;
 export const logStats = store.stats;
 export const learnVersion: ReadonlySignal<number> = store.version;
 export const startSnapshot = store.startSnapshot;

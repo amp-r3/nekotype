@@ -5,7 +5,7 @@ import {
   introduce,
   learnVersion,
   learnView,
-  modelState,
+  liveModelState,
   reasonAt,
   recordAnswer,
   requestInsights,
@@ -36,7 +36,7 @@ export function openSession(): LearnSession {
   return createLearnSession({
     track,
     forecastBefore: () => forecastBeforeOf(insights.value, learnVersion.value, track),
-    store: { view: learnView, modelState, startSession, endSession, introduce, recordAnswer },
+    store: { view: learnView, liveModelState, startSession, endSession, introduce, recordAnswer },
     clock: defaultClock,
     scheduler: defaultScheduler,
     rng: defaultRng,

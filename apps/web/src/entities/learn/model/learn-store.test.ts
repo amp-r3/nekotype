@@ -118,12 +118,12 @@ describe('loading', () => {
     await new Promise((resolve) => setTimeout(resolve, 5));
     expect(env.store.status.value).toBe('loading');
     expect(env.store.view.value).toBeNull();
-    expect(env.store.modelState()).toBeNull();
+    expect(env.store.liveModelState()).toBeNull();
     release();
     await loading;
     expect(env.store.status.value).toBe('ready');
     expect(env.store.view.value?.kana.get(A)?.state).toBe('locked');
-    expect(env.store.modelState()).not.toBeNull();
+    expect(env.store.liveModelState()).not.toBeNull();
   });
 
   it('a reload during loading reads the log again when the load ends', async () => {
@@ -282,10 +282,10 @@ describe('actions', () => {
       ],
     });
     expect(verdicts).toEqual(['right', 'slip']);
-    const tasks = env.store.modelState()?.learner.tasks;
+    const tasks = env.store.liveModelState()?.learner.tasks;
     expect(tasks).toBe(4);
-    expect(env.store.modelState()?.rules.get('rule:sokuon')).toEqual({ errors: 1 });
-    expect(env.store.modelState()?.learner.words).toEqual(['あっい']);
+    expect(env.store.liveModelState()?.rules.get('rule:sokuon')).toEqual({ errors: 1 });
+    expect(env.store.liveModelState()?.learner.words).toEqual(['あっい']);
     await settle(env);
     const answers = (await readLog(env.db)).flatMap((e) => (e.t === 'answer' ? [e] : []));
     expect(new Set(answers.map((e) => e.at)).size).toBe(1);
@@ -339,8 +339,8 @@ describe('folding again', () => {
     expect(view?.kana.get(I)?.state).toBe('learning');
     expect(view?.kana.get(A)?.state).toBe('learning');
     // The planner's state holds both
-    expect(env.store.modelState()?.items.has(I)).toBe(true);
-    expect(env.store.modelState()?.items.has(A)).toBe(true);
+    expect(env.store.liveModelState()?.items.has(I)).toBe(true);
+    expect(env.store.liveModelState()?.items.has(A)).toBe(true);
   });
 
   it('reads the log again when the store of another tab took the same n', async () => {
@@ -394,7 +394,7 @@ describe('other tabs', () => {
     env.store.introduce(A);
     env.channel.receive({ kind: 'reset' });
     expect(env.store.view.value?.kana.get(A)?.state).toBe('locked');
-    expect(env.store.modelState()?.items.size).toBe(0);
+    expect(env.store.liveModelState()?.items.size).toBe(0);
   });
 });
 

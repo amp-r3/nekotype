@@ -27,7 +27,14 @@ export type LogStats = {
   readonly introducedIn: ReadonlyMap<LearnKanaKey, number>;
 };
 
-type MutableKana = { recall: RecallStat[]; recognitions: number; recognitionErrors: number };
+/** A `KanaLog` as the fold changes it. */
+export type MutableKana = { recall: RecallStat[]; recognitions: number; recognitionErrors: number };
+
+/**
+ * A kana and its log, which the fold keeps beside the kana's item: an answer finds the log there,
+ * without a lookup in `StatsData.kana`. `log` is null until the first one is looked up.
+ */
+export type KanaLogSlot = { readonly key: LearnKanaKey; log: MutableKana | null };
 type MutableDay = { answers: number; recall: Record<Track, number[]> };
 
 /**
@@ -112,38 +119,42 @@ function ownedDay(s: StatsData, day: number): MutableDay {
 }
 
 /**
- * An answer of the fold, on the local `day` of its device. `key` is the kana asked and `track` its
+ * An answer of the fold, on the local `day` of its device. `kana` is the kana asked and `track` its
  * track (from `ITEMS`); both are null for a word item and a rule. `ok`: its verdict is not `wrong`.
  */
 export function noteAnswer(
   s: StatsData,
   a: AnswerEvent,
-  key: LearnKanaKey | null,
+  kana: KanaLogSlot | null,
   track: Track | null,
   day: number,
   ok: boolean,
 ): void {
   const entry = ownedDay(s, day);
   entry.answers += 1;
-  if (key === null) return;
+  if (kana === null) return;
   if (a.task === 'recall') {
     if (track !== null) entry.recall[track].push(a.ms);
-    const log = kanaLog(s, key);
+    const log = kanaLog(s, kana);
     log.recall.push({ ms: a.ms, ok });
     // Cut to the last RECENT_RECALLS.
     if (log.recall.length > RECENT_RECALLS) log.recall.shift();
   } else if (a.task === 'recognition') {
-    const log = kanaLog(s, key);
+    const log = kanaLog(s, kana);
     log.recognitions += 1;
     if (!a.ok) log.recognitionErrors += 1;
   }
 }
 
-function kanaLog(s: StatsData, key: LearnKanaKey): MutableKana {
-  const have = s.kana.get(key);
-  if (have !== undefined) return have;
-  const log: MutableKana = { recall: [], recognitions: 0, recognitionErrors: 0 };
-  s.kana.set(key, log);
+/** The log of `kana` in `s`, made on its first answer, and kept in `kana.log`. */
+function kanaLog(s: StatsData, kana: KanaLogSlot): MutableKana {
+  if (kana.log !== null) return kana.log;
+  let log = s.kana.get(kana.key);
+  if (log === undefined) {
+    log = { recall: [], recognitions: 0, recognitionErrors: 0 };
+    s.kana.set(kana.key, log);
+  }
+  kana.log = log;
   return log;
 }
 

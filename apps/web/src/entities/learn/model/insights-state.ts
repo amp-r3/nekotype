@@ -12,7 +12,7 @@ import {
   learnView,
   loadedInsights,
   loadedModel,
-  modelState,
+  liveModelState,
   onLearnReset,
   onSessionStart,
   startSnapshot,
@@ -29,6 +29,7 @@ type LearnView = ModelModule.LearnView;
 export type InsightsStateDeps = {
   readonly view: () => LearnView | null;
   readonly version: () => number;
+  /** `liveModelState`: changed in place by the next event, so read synchronously and not kept. */
   readonly state: () => ModelModule.ModelState | null;
   readonly startSnapshot: () => ReturnType<ModelModule.Fold['snapshot']> | null;
   readonly model: () => Model | null;
@@ -164,7 +165,7 @@ const shared = createInsightsState({
   // `peek`: asking never subscribes the caller's effect; a screen follows `learnVersion` itself.
   view: () => learnView.peek(),
   version: () => learnVersion.peek(),
-  state: modelState,
+  state: liveModelState,
   startSnapshot,
   model: loadedModel,
   module: loadedInsights,

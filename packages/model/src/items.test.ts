@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ITEMS, kanaOfReading, trackItems, trackRows } from './items';
+import { ITEMS, itemAt, itemOf, kanaOfReading, trackItems, trackRows } from './items';
 
 const parts = (key: Parameters<typeof ITEMS.get>[0]) => ITEMS.get(key)?.parts;
 
@@ -27,6 +27,19 @@ describe('items', () => {
     }
     expect(trackItems('hiragana')[0]?.key).toBe('hiragana:あ');
     expect(trackItems('katakana')[0]?.key).toBe('katakana:ア');
+  });
+
+  it('gives each item its place in ITEMS as its slot, and the slots of its parts and pair', () => {
+    [...ITEMS.values()].forEach((item, at) => {
+      expect(item.slot).toBe(at);
+      expect(itemAt(at)).toBe(item);
+      expect(item.partSlots.map((slot) => itemAt(slot)?.key)).toEqual(item.parts);
+      expect(item.pairSlot === null ? null : itemAt(item.pairSlot)?.key).toBe(item.pair);
+    });
+    expect(itemAt(ITEMS.size)).toBeUndefined();
+    expect(itemOf('hiragana:か')).toBe(ITEMS.get('hiragana:か'));
+    expect(itemOf('word:かき')).toBeUndefined();
+    expect(itemOf('rule:sokuon')).toBeUndefined();
   });
 
   it('lists the rows of a track in table order', () => {

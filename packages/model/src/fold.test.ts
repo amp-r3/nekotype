@@ -36,7 +36,10 @@ function session(startAt = 0, options: FoldOptions = { stats: false }) {
     ) {
       return fold.apply(answer(k, { ...over, ...next(step) }));
     },
+    /** Live: a later apply changes it in place. */
     item: (k: LearnKanaKey) => fold.state.items.get(k),
+    /** A copy from a snapshot, which later applies leave as it is. */
+    copy: (k: LearnKanaKey) => fold.snapshot().state.items.get(k),
   };
 }
 
@@ -59,7 +62,7 @@ describe('introduction', () => {
     const s = session();
     s.intro(KA);
     s.answer(KA);
-    const before = s.item(KA);
+    const before = s.copy(KA);
     s.intro(KA);
     expect(s.item(KA)).toEqual(before);
   });
@@ -257,7 +260,7 @@ describe('credit, pairs and confusions', () => {
     s.answer(KYA, {}, 50_000);
     expect(s.item(KI)?.lastAt).toBe(1000); // き is learning: no credit
     for (let i = 0; i < 5; i++) s.answer(KI);
-    const before = s.item(KI);
+    const before = s.copy(KI);
     s.answer(KYA, {}, 50_000);
     const after = s.item(KI);
     expect(after?.lastAt).toBe(s.item(KYA)?.lastAt);
@@ -305,7 +308,7 @@ describe('credit, pairs and confusions', () => {
     s.intro(KA);
     for (let i = 0; i < 5; i++) s.answer(KA);
     s.intro(KI);
-    const kiBefore = s.item(KI);
+    const kiBefore = s.copy(KI);
     s.add((id) => answer('word:かき', { task: 'word', ...id }), 10_000);
     expect(s.item(KA)?.lastAt).toBe(s.fold.last?.at);
     expect(s.item(KI)).toEqual(kiBefore);
@@ -315,7 +318,7 @@ describe('credit, pairs and confusions', () => {
     const s = session(0, { stats: false, line: () => TARGET });
     s.intro(KA);
     s.answer(KA);
-    const before = s.item(KA);
+    const before = s.copy(KA);
     s.answer(KA, { task: 'fluency', ms: TARGET + 1 });
     expect(s.item(KA)).toEqual(before);
     expect(s.fold.state.learner.tasks).toBe(3);
@@ -373,7 +376,7 @@ describe('rules (P9 plan, D8)', () => {
   it('grade no kana and keep no statistics but the day', () => {
     const s = session(0, { stats: true });
     s.intro(KA);
-    const before = s.item(KA);
+    const before = s.copy(KA);
     s.add((id) => rule({ ...id, ok: false, misses: 3 }));
     expect(s.item(KA)).toEqual(before);
     expect(s.fold.stats?.kana.get(KA)).toBeUndefined();
@@ -492,7 +495,7 @@ describe('verdicts in the fold (P9 plan, D7)', () => {
 
   it('moves no outcome for another task on a learned kana, nor for script on a learning one', () => {
     const s = learned();
-    const before = s.fold.state.learner.outcomes;
+    const before = s.fold.snapshot().state.learner.outcomes;
     s.answer(KA, { task: 'recognition' });
     s.answer(KA, { task: 'contrast', ok: false, alt: KI });
     expect(s.fold.state.learner.outcomes).toEqual(before);

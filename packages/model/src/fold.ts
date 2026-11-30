@@ -5,6 +5,7 @@ import type {
   AnswerEvent,
   RuleKey,
   Track,
+  WordKey,
 } from '@nekotype/shared/types';
 import {
   ADAPT_RATE,
@@ -18,22 +19,13 @@ import {
 } from './constants';
 import { firstMemory, nextMemory } from './fsrs';
 import type { Grade, Memory } from './fsrs';
-import { eachEffect } from './grade';
+import { eachKanaEffect, eachWordEffect, isAgain } from './grade';
 import type { EffectSink } from './grade';
-import { ITEMS, isRuleKey, isWordKey } from './items';
+import { ITEMS, isRuleKey, isWordKey, itemOf } from './items';
 import type { KanaItem } from './items';
 import { recallsToLearn } from './learner';
 import { compareEvents, eventKey, localDay } from './order';
-import {
-  allDevices,
-  countsForPace,
-  isTimed,
-  isTimedAnswer,
-  lineOf,
-  logMs,
-  notePace,
-  oneDevice,
-} from './pace';
+import { allDevices, isTimed, lineOf, logMs, notePace, oneDevice } from './pace';
 import type { LivePace, Pace, TimedTask } from './pace';
 import {
   copyStats,
@@ -44,11 +36,15 @@ import {
   noteSession,
   snapshotStats,
 } from './stats';
-import type { LogStats, StatsData } from './stats';
-import { verdictAt } from './verdict';
+import type { LogStats, MutableKana, StatsData } from './stats';
 
 export type Phase = 'learning' | 'learned'; // a new kana has no entry
 
+/**
+ * One kana as the model knows it. An item of a live `fold.state` belongs to the fold: the next
+ * `apply` changes it in place, and its reference stays the same when its content changes. Read it
+ * at once; to keep an item or to compare it across an `apply`, take it from `snapshot()`.
+ */
 export type ItemState = {
   readonly phase: Phase;
   readonly memory: Memory; // FSRS-6; stability in days
@@ -64,6 +60,42 @@ export type ItemState = {
    */
   readonly lastTask: number;
 };
+
+/**
+ * An `ItemState` the fold owns and changes in place: one object per kana for the fold's life, so a
+ * grade makes no object and leaves its map as it is. `snapshot`, `clone` and `foldFromState` copy
+ * them.
+ */
+type LiveItem = {
+  phase: Phase;
+  memory: Memory;
+  lastAt: number;
+  lastDay: number;
+  streak: number;
+  lastTask: number;
+};
+
+/**
+ * A copy of `item`. `memory` is copied by reference: that is safe only while `Memory` is immutable
+ * and `nextMemory` returns a new object, so a grade replaces the memory and never changes it.
+ */
+function copyItem(item: ItemState): LiveItem {
+  return {
+    phase: item.phase,
+    memory: item.memory,
+    lastAt: item.lastAt,
+    lastDay: item.lastDay,
+    streak: item.streak,
+    lastTask: item.lastTask,
+  };
+}
+
+/** A map of copies of the items, in the order of `from`. */
+function copyItems(from: ReadonlyMap<LearnKanaKey, ItemState>): Map<LearnKanaKey, LiveItem> {
+  const copy = new Map<LearnKanaKey, LiveItem>();
+  for (const [key, item] of from) copy.set(key, copyItem(item));
+  return copy;
+}
 
 export type LearnerState = {
   /** Tasks folded: the introductions and answers of one `(dev, at)` are one task (P9 plan, D9). */
@@ -123,7 +155,10 @@ export type ApplyResult = 'applied' | 'duplicate' | 'out-of-order';
 export interface Fold {
   /** Applies an event that sorts after the last one applied; otherwise changes nothing. */
   apply(event: LogEvent): ApplyResult;
-  /** Live and read-only: valid until the next `apply`. The planner reads it. */
+  /**
+   * Live and read-only: valid until the next `apply`, which may change any part of it in place, an
+   * `ItemState` included. The planner reads it.
+   */
   readonly state: ModelState;
   /** Live statistics (D7), valid until the next `apply` as `state` is; null when `stats` is false. */
   readonly stats: LogStats | null;
@@ -246,7 +281,7 @@ function addSeen(s: SeenNumbers, n: number): void {
 }
 
 type Data = {
-  readonly items: Map<LearnKanaKey, ItemState>;
+  readonly items: Map<LearnKanaKey, LiveItem>;
   readonly learner: MutableLearner;
   readonly lists: LearnerLists;
   readonly confusions: Map<LearnKanaKey, Map<LearnKanaKey, number>>;
@@ -340,7 +375,7 @@ function copyConfusions(
 /** `stats`: whether the copy keeps statistics (empty ones when `d` had none). */
 function copyData(d: Data, stats: boolean): Data {
   return {
-    items: new Map(d.items),
+    items: copyItems(d.items),
     ...learnerOf(d.learner),
     confusions: copyConfusions(d.confusions),
     rules: new Map(d.rules),
@@ -377,9 +412,19 @@ export type ItemSlot = {
   readonly track: Track | null;
 };
 
-type KeptSlot = { readonly key: LearnKanaKey; item: ItemState; readonly track: Track | null };
+/**
+ * A slot as the fold keeps it: the item it shares with the fold's map, and its kana's log of the
+ * statistics (`KanaLogSlot`), null until an answer looks it up. The log belongs to the statistics
+ * of the fold that made the slot.
+ */
+type KeptSlot = {
+  readonly key: LearnKanaKey;
+  readonly item: LiveItem;
+  readonly track: Track | null;
+  log: MutableKana | null;
+};
 
-function newSlot(key: LearnKanaKey, item: ItemState): KeptSlot {
+function newSlot(key: LearnKanaKey, item: ItemState): ItemSlot {
   return { key, item, track: ITEMS.get(key)?.track ?? null };
 }
 
@@ -406,16 +451,27 @@ export function itemSlots(items: ReadonlyMap<LearnKanaKey, ItemState>): ItemSlot
 
 /**
  * The fold. A class rather than closures: every fold shares one `apply` and one `grade`, so the
- * calls to them (`foldLog`, the forecast's plays, `eachEffect`) stay monomorphic; a closure per
- * fold made the optimized `foldLog` give up on each new fold. It is also the sink of `eachEffect`.
+ * calls to them (`foldLog`, the forecast's plays, `eachKanaEffect`) stay monomorphic; a closure
+ * per fold made the optimized `foldLog` give up on each new fold. It is also the sink of the
+ * effects.
  */
 class LiveFold implements Fold, EffectSink {
   readonly state: ModelState;
   private readonly data: Data;
   private readonly options: FoldOptions;
-  // The map's slots, in its order: `introduce` adds a key to both, `grade` changes both.
+  // The map's slots, in its order: `introduce` adds a key to both; a slot and the map share the
+  // item, which a grade changes in place.
   private readonly slots: KeptSlot[] = [];
   private readonly slotByKey = new Map<LearnKanaKey, KeptSlot>();
+  // The slots of the kana of `ITEMS`, by `KanaItem.slot`: the fold finds a kana's slot there.
+  private readonly slotAt: (KeptSlot | undefined)[] = new Array<KeptSlot | undefined>(
+    ITEMS.size,
+  ).fill(undefined);
+  // The `dev` of the last event applied, as the fold keeps it: the next event of that device is
+  // given this string, so that the comparisons after this one (its numbers, its zone, its task, its
+  // paces) find the very same string. Strings of a structured clone, as the browser's log has, are
+  // each their own copy, and two copies compare character by character.
+  private dev: string | null = null;
   // The zone of the last `dev` asked: a log is long runs of one device, and a session start
   // forgets it.
   private zoneDev: string | null = null;
@@ -443,26 +499,49 @@ class LiveFold implements Fold, EffectSink {
     this.options = options;
     const { items, learner, confusions, rules } = data;
     this.state = { items, learner, confusions, rules };
-    const { slots, slotByKey } = this;
+    const { slots, slotByKey, slotAt } = this;
     for (const [key, item] of items) {
-      const slot = newSlot(key, item);
+      const kana = ITEMS.get(key);
+      const slot: KeptSlot = { key, item, track: kana?.track ?? null, log: null };
       slots.push(slot);
       slotByKey.set(key, slot);
+      if (kana !== undefined) slotAt[kana.slot] = slot;
     }
     KEPT_SLOTS.set(items, { slots, slotOf: (key) => slotByKey.get(key) });
   }
 
   apply(event: LogEvent): ApplyResult {
+    const dev = this.deviceOf(event.dev);
+    const ns = this.seenNumbers(dev);
+    if (ns !== undefined && hasSeen(ns, event.n)) return 'duplicate';
+    const { last } = this.data;
+    if (last !== null && compareEvents(event, last) <= 0) return 'out-of-order';
+    this.applyNew(event, dev, ns);
+    return 'applied';
+  }
+
+  /**
+   * `apply` for `foldLog`, whose list is in strict order: the event sorts after the last one
+   * applied, so only a repeat of its `(dev, n)` is left to skip, which strict order allows.
+   */
+  applyNext(event: LogEvent): void {
+    const dev = this.deviceOf(event.dev);
+    const ns = this.seenNumbers(dev);
+    if (ns === undefined || !hasSeen(ns, event.n)) this.applyNew(event, dev, ns);
+  }
+
+  /**
+   * Applies an event that is not a repeat and sorts after the last one; `dev`: its `dev` as
+   * `deviceOf` gives it, `ns`: that device's `n`s.
+   */
+  private applyNew(event: LogEvent, dev: string, ns: SeenNumbers | undefined): void {
     const { data } = this;
     const { learner } = data;
-    const ns = this.seenNumbers(event.dev);
-    if (ns !== undefined && hasSeen(ns, event.n)) return 'duplicate';
-    if (data.last !== null && compareEvents(event, data.last) <= 0) return 'out-of-order';
     if (ns === undefined) {
       const added = emptySeen();
       addSeen(added, event.n);
-      data.seen.set(event.dev, added);
-      this.seenDev = event.dev;
+      data.seen.set(dev, added);
+      this.seenDev = dev;
       this.seenOf = added;
     } else {
       addSeen(ns, event.n);
@@ -470,43 +549,44 @@ class LiveFold implements Fold, EffectSink {
     data.last = event;
 
     if (event.t === 'start') {
-      learner.tz[event.dev] = event.tz;
+      learner.tz[dev] = event.tz;
       this.zoneDev = null;
       if (data.stats !== null) noteSession(data.stats, 'start');
     } else if (event.t === 'end') {
       if (data.stats !== null) noteSession(data.stats, 'end');
-    } else if (event.t === 'intro') {
-      if (isRuleKey(event.k)) {
-        this.beginTask(event);
-        // Showing a rule again starts its count again (D8).
-        data.rules.set(event.k, { errors: 0 });
-      } else {
-        const kana = ITEMS.get(event.k);
-        if (kana === undefined) {
-          data.ignored += 1;
-        } else {
-          this.beginTask(event);
-          if (!this.slotByKey.has(kana.key)) this.introduce(kana.key, event);
-        }
-      }
-    } else if (isRuleKey(event.k)) {
-      this.beginTask(event);
-      this.noteWord(event);
-      const errors = data.rules.get(event.k)?.errors ?? 0;
-      data.rules.set(event.k, { errors: event.ok ? 0 : errors + 1 });
-      if (data.stats !== null)
-        noteAnswer(data.stats, event, null, null, this.dayOf(event), event.ok);
     } else {
-      const kana = isWordKey(event.k) ? undefined : ITEMS.get(event.k);
-      if (kana === undefined && !isWordKey(event.k)) {
-        data.ignored += 1;
-      } else {
-        this.beginTask(event);
+      // The key is told apart once: a kana of the table, a rule, a word item or unknown.
+      const kana = itemOf(event.k);
+      if (event.t === 'intro') {
+        if (kana !== undefined) {
+          this.beginTask(dev, event.at);
+          if (this.slotAt[kana.slot] === undefined) this.introduce(kana, dev, event.at);
+        } else if (isRuleKey(event.k)) {
+          this.beginTask(dev, event.at);
+          // Showing a rule again starts its count again (D8).
+          data.rules.set(event.k, { errors: 0 });
+        } else {
+          data.ignored += 1;
+        }
+      } else if (kana !== undefined) {
+        this.beginTask(dev, event.at);
         this.noteWord(event);
-        this.applyAnswer(event, kana);
+        this.applyAnswer(event, kana, dev);
+      } else if (isRuleKey(event.k)) {
+        this.beginTask(dev, event.at);
+        this.noteWord(event);
+        const errors = data.rules.get(event.k)?.errors ?? 0;
+        data.rules.set(event.k, { errors: event.ok ? 0 : errors + 1 });
+        if (data.stats !== null)
+          noteAnswer(data.stats, event, null, null, this.dayOf(dev, event.at), event.ok);
+      } else if (isWordKey(event.k)) {
+        this.beginTask(dev, event.at);
+        this.noteWord(event);
+        this.applyWord(event, event.k, dev);
+      } else {
+        data.ignored += 1;
       }
     }
-    return 'applied';
   }
 
   get stats(): LogStats | null {
@@ -526,7 +606,7 @@ class LiveFold implements Fold, EffectSink {
     const { data } = this;
     return {
       state: {
-        items: new Map(data.items),
+        items: copyItems(data.items),
         learner: copyLearner(data.learner),
         confusions: copyConfusions(data.confusions),
         rules: new Map(data.rules),
@@ -540,35 +620,34 @@ class LiveFold implements Fold, EffectSink {
     return new LiveFold(copyData(this.data, next.stats), next);
   }
 
-  /** Rule 7, and rule 8 for the main kana: one new `ItemState` per grade. */
-  grade(key: LearnKanaKey, g: Grade, main: boolean): void {
-    const slot = main ? this.answerSlot : this.slotByKey.get(key);
-    if (slot === undefined) return;
+  gradeAsked(_key: LearnKanaKey, g: Grade): void {
+    const slot = this.answerSlot;
+    if (slot !== undefined) this.grade(slot, g, true);
+  }
+
+  gradeOther(at: number, g: Grade): void {
+    const slot = this.slotAt[at];
+    if (slot !== undefined) this.grade(slot, g, false);
+  }
+
+  /** Rule 7, and rule 8 for the main kana: the slot's item changes in place. */
+  private grade(slot: KeptSlot, g: Grade, main: boolean): void {
     const { item } = slot;
     const elapsed = Math.max(0, this.answerAt - item.lastAt) / DAY_MS;
-    const memory = nextMemory(item.memory, g, elapsed, this.answerDay === item.lastDay);
-    let { phase, streak, lastTask } = item;
+    item.memory = nextMemory(item.memory, g, elapsed, this.answerDay === item.lastDay);
     if (main) {
       // Rule 8: the phase and the streak of the kana the task asked.
       if (g === 1) {
-        phase = 'learning';
-        streak = 0;
-      } else if (phase === 'learning' && this.correctRecall) {
-        streak += 1;
+        item.phase = 'learning';
+        item.streak = 0;
+      } else if (item.phase === 'learning' && this.correctRecall) {
+        item.streak += 1;
       }
-      if (phase === 'learning' && streak >= this.recallsNow()) phase = 'learned';
-      lastTask = this.data.task.no;
+      if (item.phase === 'learning' && item.streak >= this.recallsNow()) item.phase = 'learned';
+      item.lastTask = this.data.task.no;
     }
-    const next: ItemState = {
-      phase,
-      memory,
-      lastAt: this.answerAt,
-      lastDay: this.answerDay,
-      streak,
-      lastTask,
-    };
-    slot.item = next;
-    this.data.items.set(slot.key, next);
+    item.lastAt = this.answerAt;
+    item.lastDay = this.answerDay;
   }
 
   confusion(asked: LearnKanaKey, given: LearnKanaKey, delta: 1 | -1): void {
@@ -581,16 +660,24 @@ class LiveFold implements Fold, EffectSink {
     else confusions.delete(asked);
   }
 
-  learned(key: LearnKanaKey): boolean {
-    return this.data.items.get(key)?.phase === 'learned';
+  learned(at: number): boolean {
+    return this.slotAt[at]?.item.phase === 'learned';
   }
 
-  private dayOf(e: EventId): number {
-    if (e.dev !== this.zoneDev) {
-      this.zone = this.data.learner.tz[e.dev] ?? 0;
-      this.zoneDev = e.dev;
+  /** The local day of `at` on `dev`, in the zone of its last session start. */
+  private dayOf(dev: string, at: number): number {
+    if (dev !== this.zoneDev) {
+      this.zone = this.data.learner.tz[dev] ?? 0;
+      this.zoneDev = dev;
     }
-    return localDay(e.at, this.zone);
+    return localDay(at, this.zone);
+  }
+
+  /** `dev`, or the equal string of the event before it (see `dev`). */
+  private deviceOf(dev: string): string {
+    if (dev === this.dev) return this.dev;
+    this.dev = dev;
+    return dev;
   }
 
   private seenNumbers(dev: string): SeenNumbers | undefined {
@@ -615,16 +702,16 @@ class LiveFold implements Fold, EffectSink {
    * the `at` of the last task event continues that task (P9 plan, D9), so a word's events are one
    * task of the learner's clock.
    */
-  private beginTask(e: EventId): void {
+  private beginTask(dev: string, at: number): void {
     const { learner, task } = this.data;
-    if (task.dev === e.dev && task.at === e.at) return;
-    this.noteTask(e.at);
-    task.dev = e.dev;
-    task.at = e.at;
+    if (task.dev === dev && task.at === at) return;
+    this.noteTask(at);
+    task.dev = dev;
+    task.at = at;
     task.no = learner.tasks;
     task.word = false;
     learner.tasks += 1;
-    learner.lastTaskAt = e.at;
+    learner.lastTaskAt = at;
   }
 
   /** The first `w` of a task goes to the recent words (D9). */
@@ -656,67 +743,79 @@ class LiveFold implements Fold, EffectSink {
   }
 
   /** Rule 4 for a kana that is new: never called for one in the map. */
-  private introduce(key: LearnKanaKey, e: EventId): KeptSlot {
-    const item: ItemState = {
+  private introduce(kana: KanaItem, dev: string, at: number): KeptSlot {
+    const item: LiveItem = {
       phase: 'learning',
       memory: firstMemory(1),
-      lastAt: e.at,
-      lastDay: this.dayOf(e),
+      lastAt: at,
+      lastDay: this.dayOf(dev, at),
       streak: 0,
       lastTask: this.data.task.no,
     };
-    const slot = newSlot(key, item);
+    const { key } = kana;
+    const slot: KeptSlot = { key, item, track: kana.track, log: null };
     this.slots.push(slot);
     this.slotByKey.set(key, slot);
+    this.slotAt[kana.slot] = slot;
     this.data.items.set(key, item);
     if (this.data.stats !== null) noteIntro(this.data.stats, key);
     return slot;
   }
 
-  /** `kana`: the entry of the kana asked; undefined for a word item. */
-  private applyAnswer(a: AnswerEvent, kana: KanaItem | undefined): void {
+  /** An answer on a kana of the table, `kana` its entry; `dev` as `deviceOf` gives it. */
+  private applyAnswer(a: AnswerEvent, kana: KanaItem, dev: string): void {
     const { data } = this;
     const { learner, lists } = data;
     const { task } = a;
     // ADR 115: the line is the pace before the answer; a correct answer without a hint moves it.
     let line = Number.POSITIVE_INFINITY;
-    const timed = isTimed(task) && isTimedAnswer(a);
+    const timed = isTimed(task);
     if (timed) {
-      this.lookUpPaces(task, a.dev);
+      this.lookUpPaces(task, dev);
       line = this.options.line?.(a) ?? lineOf(this.paceSlot.own, this.paceSlot.all);
     }
-    // D7: what the answer did to its kana drives the streak, the outcomes and the statistics.
-    const right = verdictAt(a, line) !== 'wrong';
-    let slot: KeptSlot | undefined;
-    if (kana !== undefined) {
-      slot = this.slotByKey.get(kana.key) ?? this.introduce(kana.key, a);
-      // Rule 6: outcomes and `observed`, read from the phase before the answer. A review is a
-      // recall or a word's kana; another task on a learned kana moves neither.
-      if (slot.item.phase === 'learned') {
-        if (task === 'recall' || task === 'word') {
-          learner.observed += ADAPT_RATE * ((right ? 1 : 0) - learner.observed);
-          lists.review.push(right);
-        }
-      } else if (task !== 'script') {
-        lists.learning.push(right);
+    // D7: what the answer did to its kana drives the streak, the outcomes and the statistics: its
+    // verdict (`verdictAt`) is not `wrong`.
+    const right = a.ok || !isAgain(a, line);
+    const slot = this.slotAt[kana.slot] ?? this.introduce(kana, dev, a.at);
+    // Rule 6: outcomes and `observed`, read from the phase before the answer. A review is a
+    // recall or a word's kana; another task on a learned kana moves neither.
+    if (slot.item.phase === 'learned') {
+      if (task === 'recall' || task === 'word') {
+        learner.observed += ADAPT_RATE * ((right ? 1 : 0) - learner.observed);
+        lists.review.push(right);
       }
+    } else if (task !== 'script') {
+      lists.learning.push(right);
     }
 
-    const day = this.dayOf(a);
-    if (data.stats !== null) {
-      noteAnswer(data.stats, a, kana?.key ?? null, kana?.track ?? null, day, right);
-    }
+    const day = this.dayOf(dev, a.at);
+    if (data.stats !== null) noteAnswer(data.stats, a, slot, kana.track, day, right);
     this.answerAt = a.at;
     this.answerDay = day;
     this.correctRecall = (task === 'recall' || task === 'word') && right;
     this.answerSlot = slot;
-    eachEffect(a, line, this, kana);
-    if (timed && countsForPace(a)) {
+    eachKanaEffect(a, kana.key, line, this, kana);
+    // A correct answer without a hint counts toward the pace.
+    if (timed && a.ok && !a.hint) {
       const x = logMs(a.ms);
-      const slot = this.paceSlot;
-      notePace((slot.own ??= this.newPace(oneDevice(task, a.dev))), x);
-      notePace((slot.all ??= this.newPace(allDevices(task))), x);
+      const paces = this.paceSlot;
+      notePace((paces.own ??= this.newPace(oneDevice(task, dev))), x);
+      notePace((paces.all ??= this.newPace(allDevices(task))), x);
     }
+  }
+
+  /** An answer on a word item, `key` its `k`: it is never timed and has no outcome of its own. */
+  private applyWord(a: AnswerEvent, key: WordKey, dev: string): void {
+    const { data } = this;
+    const day = this.dayOf(dev, a.at);
+    // A word item's verdict is `right` when `ok`, else `wrong`.
+    if (data.stats !== null) noteAnswer(data.stats, a, null, null, day, a.ok);
+    this.answerAt = a.at;
+    this.answerDay = day;
+    this.correctRecall = (a.task === 'recall' || a.task === 'word') && a.ok;
+    this.answerSlot = undefined;
+    eachWordEffect(a, key, this);
   }
 
   private lookUpPaces(task: TimedTask, dev: string): void {
@@ -751,8 +850,9 @@ function isList(events: Iterable<LogEvent>): events is readonly LogEvent[] {
 /** Drops repeated `eventKey`s, sorts by `compareEvents` and applies. */
 export function foldLog(events: Iterable<LogEvent>, options: FoldOptions): Fold {
   const list = isList(events) ? events : [...events];
-  const fold = createFold(options);
-  // A log that is already in strict order (a stored log is) has no repeats and needs no sort.
+  const fold = new LiveFold(emptyData(options.stats), options);
+  // A log that is already in strict order (a stored log is) needs no sort, and each event sorts
+  // after the one before it: the order is checked once per event, here.
   let ordered = true;
   let previous: LogEvent | null = null;
   for (const e of list) {
@@ -763,7 +863,7 @@ export function foldLog(events: Iterable<LogEvent>, options: FoldOptions): Fold 
     previous = e;
   }
   if (ordered) {
-    for (const e of list) fold.apply(e);
+    for (const e of list) fold.applyNext(e);
     return fold;
   }
   const unique = new Map<string, LogEvent>();
@@ -779,7 +879,7 @@ export function foldLog(events: Iterable<LogEvent>, options: FoldOptions): Fold 
  */
 export function foldFromState(state: ModelState, options: FoldOptions): Fold {
   const data: Data = {
-    items: new Map(state.items),
+    items: copyItems(state.items),
     ...learnerOf(state.learner),
     confusions: copyConfusions(state.confusions),
     rules: new Map(state.rules),
