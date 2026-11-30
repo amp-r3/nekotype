@@ -28,6 +28,7 @@ export const LATENCY_PATHS = [
   'apps/web/e2e/home-cost.spec.ts',
   'apps/web/src/app/model-probe.ts',
   'apps/web/e2e/lib/',
+  'apps/web/e2e/fixtures/reference-fold.js',
   'apps/web/playwright.latency.config.ts',
   'apps/web/scripts/latency-gate.mjs',
   'apps/web/scripts/latency-gate.d.mts',

@@ -1,20 +1,29 @@
 import { test, expect } from '@playwright/test';
 import { syntheticLog } from '@nekotype/model/testing';
+import {
+  REF_NOMINAL_MS,
+  addReference,
+  expectKnownRunner,
+  median,
+  pairedOnStandard,
+  speedIndex,
+} from './lib/reference';
 
 // The cost of the knowledge model in the browser (docs/spec/quality.md, "Budgets"; ADR 100, point
-// 10): the fold of 40,000 answers on both tracks and the forecast of the next katakana row, under
-// the 4x CPU throttling of the latency test. The probe is in the test build only (`model-probe.ts`).
-// Pass: the median fold within 100 ms and the median forecast within 200 ms; every run is printed.
+// 10; ADR 125): the fold of 40,000 answers on both tracks and the forecast of the next katakana
+// row, under the 4x CPU throttling of the latency test, on the standard runner. The probe is in the
+// test build only (`model-probe.ts`); it runs the reference workload (`lib/reference.ts`) right
+// before each fold, and a cost on the standard runner is the median of cost ÷ reference × the
+// nominal. Pass: the fold within 100 ms and the forecast within 200 ms on the standard runner, and
+// neither raw median above twice its budget; every run is printed.
 const THROTTLE = 4;
 const ANSWERS = 40_000;
-const RUNS = 5;
+const RUNS = 7;
 const FOLD_BUDGET_MS = 100;
 const FORECAST_BUDGET_MS = 200;
-
-function median(values: readonly number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)] ?? Number.NaN;
-}
+// Raw medians above this many budgets fail whatever the runner: a backstop for a slowdown that the
+// reference shares (a browser that got slower for everything).
+const RAW_CEILING = 2;
 
 test(`the fold and the forecast of the model stay within budget at ${THROTTLE}x CPU throttling`, async ({
   page,
@@ -24,6 +33,7 @@ test(`the fold and the forecast of the model stay within budget at ${THROTTLE}x 
   await page.waitForFunction(
     () => typeof Reflect.get(window, '__nekotypeModelCost') === 'function',
   );
+  await addReference(page);
   const client = await page.context().newCDPSession(page);
   await client.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
 
@@ -33,25 +43,42 @@ test(`the fold and the forecast of the model stay within budget at ${THROTTLE}x 
       if (typeof probe !== 'function') throw new Error('the page has no model probe');
       const result: unknown = Reflect.apply(probe, window, [log, runs]);
       if (result === null || typeof result !== 'object') throw new Error('no result');
-      const fold: unknown = Reflect.get(result, 'fold');
-      const forecast: unknown = Reflect.get(result, 'forecast');
-      if (!Array.isArray(fold) || !Array.isArray(forecast)) throw new Error('bad result');
-      return { fold: fold.map(Number), forecast: forecast.map(Number) };
+      const list = (key: string): number[] => {
+        const value: unknown = Reflect.get(result, key);
+        if (!Array.isArray(value)) throw new Error(`bad result: ${key}`);
+        return value.map(Number);
+      };
+      return {
+        fold: list('fold'),
+        forecast: list('forecast'),
+        reference: list('reference'),
+        first: Number(Reflect.get(result, 'first')),
+      };
     },
     [events, RUNS] as const,
   );
 
-  const fold = median(cost.fold);
-  const forecast = median(cost.forecast);
+  expect(cost.fold, 'timed folds').toHaveLength(RUNS);
+  expect(cost.reference, 'a reference run before each fold').toHaveLength(RUNS);
+  expectKnownRunner(cost.reference);
+  const index = speedIndex(cost.reference);
+  const fold = pairedOnStandard(cost.fold, cost.reference);
+  const forecast = pairedOnStandard(cost.forecast, cost.reference);
   const fixed = (values: readonly number[]): string => values.map((v) => v.toFixed(1)).join(', ');
   const report =
-    `${String(events.length)} events, ${String(ANSWERS)} answers: ` +
-    `fold ${fold.toFixed(1)} ms (budget ${FOLD_BUDGET_MS}; runs ${fixed(cost.fold)}), ` +
-    `forecast ${forecast.toFixed(1)} ms (budget ${FORECAST_BUDGET_MS}; runs ${fixed(cost.forecast)})`;
+    `${String(events.length)} events, ${String(ANSWERS)} answers, on the standard runner: ` +
+    `fold ${fold.toFixed(1)} ms (budget ${String(FOLD_BUDGET_MS)}), ` +
+    `forecast ${forecast.toFixed(1)} ms (budget ${String(FORECAST_BUDGET_MS)}); ` +
+    `this runner: speed index ${index.toFixed(2)} (reference ${median(cost.reference).toFixed(1)} ms, nominal ${String(REF_NOMINAL_MS)}; runs ${fixed(cost.reference)}), ` +
+    `fold ${median(cost.fold).toFixed(1)} ms (runs ${fixed(cost.fold)}; first ${cost.first.toFixed(1)}), ` +
+    `forecast ${median(cost.forecast).toFixed(1)} ms (runs ${fixed(cost.forecast)})`;
   test.info().annotations.push({ type: 'model cost', description: report });
-  console.log(`\nModel cost at ${THROTTLE}x CPU throttling\n${report}`);
+  console.log(`\nModel cost at ${String(THROTTLE)}x CPU throttling\n${report}`);
 
-  expect(cost.fold, 'timed folds').toHaveLength(RUNS);
-  expect(fold, 'fold, median').toBeLessThanOrEqual(FOLD_BUDGET_MS);
-  expect(forecast, 'forecast, median').toBeLessThanOrEqual(FORECAST_BUDGET_MS);
+  expect(fold, 'fold on the standard runner').toBeLessThanOrEqual(FOLD_BUDGET_MS);
+  expect(forecast, 'forecast on the standard runner').toBeLessThanOrEqual(FORECAST_BUDGET_MS);
+  expect(median(cost.fold), 'fold, raw median').toBeLessThanOrEqual(RAW_CEILING * FOLD_BUDGET_MS);
+  expect(median(cost.forecast), 'forecast, raw median').toBeLessThanOrEqual(
+    RAW_CEILING * FORECAST_BUDGET_MS,
+  );
 });

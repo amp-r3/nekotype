@@ -1,0 +1,61 @@
+# The Speed of CI Runners and the Cost Gates
+
+Measured on 2026-11-30 for [ADR 125](../adr/125-cost-budgets-on-a-reference-runner.md). The latency gate failed on P9 PR 6 (#259) three times: the fold of 40,000 answers took 143.5, 114.4 and 115.4 ms at 4× against a budget of 100 ms. The question was how much of that is the pull request and how much the machine.
+
+## The history of the gate
+
+The logs of the 54 latency jobs from 2026-11-22 to 2026-11-30 (every run of `deploy.yml` with the job), grouped by the log the gate folded, which changed with the code:
+
+| Log (events) | Runs | Fold, raw | CV of the fold | CV of fold ÷ forecast | CV of fold ÷ build time |
+| ------------ | ---- | --------- | -------------- | --------------------- | ----------------------- |
+| P7 (43,746)  | 14   | 47–88 ms  | 21.5%          | 8.5%                  | 11.4%                   |
+| P8 (44,086)  | 9    | 45–86 ms  | 19.5%          | 7.5%                  | 16.6%                   |
+| P9 (54,384)  | 7    | 50–96 ms  | 19.8%          | 6.4%                  | 12.2%                   |
+
+- On one log the fold varies about twofold from run to run. The runners where `vite build` took 4.2 s or more (2.7–3.6 s on the others) gave the slowest folds: on the log of P9 main's fold took 95.5 ms on one of them, 64.0 ms on the median of the others.
+- The fold divided by the forecast, measured in the same page, varies three times less, although the code of both changed within each group. The build time, measured in another process on another load, removes less.
+- The slow runners came from several regions (westus, eastus, eastus2, northcentralus) and from the runner image of the fast ones. The logs do not print the CPU.
+- `main` had not run the gate since 2026-11-25: a push of a tree verified in its pull request skips it ([ADR 097](../adr/097-ci-scope-and-trees-verified-in-pull-requests.md)).
+
+## The runners of 2026-11-30
+
+**Method.** A branch of `main` at 0bdb582, never merged (`ci/latency-baseline`), ran only the latency job, as five jobs per run, by `workflow_dispatch`: runs 46386984746 and 46387592462, ten runners. Each job printed its CPU and ran the three files of the gate unchanged. Then, in one page at 4×, `zz-calibration.spec.ts` interleaved, for two warm-up rounds and nine timed ones:
+
+- the reference: main's fold and synthetic log, bundled apart from the application (the file that became `e2e/fixtures/reference-fold.js`);
+- a generic CPU load (a `Map` of string keys, small objects, `exp` and `**`);
+- the fold of PR #259 on its log with words and on the log of P7;
+- the probe of the build: main's fold and forecast, as the gate measures them.
+
+| CPU              | Build | Gate: fold | Home   | Reference | Speed index | Fold ÷ reference | On the standard runner: main | PR #259, log with words |
+| ---------------- | ----- | ---------- | ------ | --------- | ----------- | ---------------- | ---------------------------- | ----------------------- |
+| AMD EPYC 7763    | 4.0 s | 101.1 ms   | 210 ms | 108.5 ms  | 1.70        | 0.997            | 63.7 ms                      | 63.1 ms                 |
+| AMD EPYC 9V74    | 3.0 s | 81.4 ms    | 201 ms | 77.8 ms   | 1.22        | 0.987            | 63.0 ms                      | 61.3 ms                 |
+| AMD EPYC 9V74    | 2.8 s | 84.3 ms    | 169 ms | 74.0 ms   | 1.16        | 1.007            | 64.3 ms                      | 65.7 ms                 |
+| AMD EPYC 9V74    | 2.8 s | 80.0 ms    | 171 ms | 74.7 ms   | 1.17        | 1.018            | 65.0 ms                      | 65.7 ms                 |
+| AMD EPYC 9V74    | 2.8 s | 75.7 ms    | 164 ms | 78.3 ms   | 1.23        | 0.990            | 63.2 ms                      | 61.8 ms                 |
+| Intel Xeon 6975P | 2.7 s | 66.2 ms    | 161 ms | 66.1 ms   | 1.04        | 0.979            | 62.5 ms                      | 61.4 ms                 |
+| AMD EPYC 9V45    | 2.7 s | 53.9 ms    | 142 ms | 55.4 ms   | 0.87        | 1.009            | 64.4 ms                      | 63.3 ms                 |
+| AMD EPYC 9V45    | 2.7 s | 51.2 ms    | 127 ms | 53.1 ms   | 0.83        | 1.034            | 66.0 ms                      | 66.0 ms                 |
+| AMD EPYC 9V45    | 2.5 s | 52.7 ms    | 117 ms | 51.7 ms   | 0.81        | 0.998            | 63.7 ms                      | 65.2 ms                 |
+| AMD EPYC 9V45    | 2.6 s | 61.8 ms    | 171 ms | 57.4 ms   | 0.90        | 1.061            | 67.7 ms                      | 64.9 ms                 |
+
+The columns:
+
+- **Gate: fold** and **Home** come from the gate's own files: the median of `model-cost.spec.ts` and the forecast of `home-cost.spec.ts`.
+- **Reference** is the median of the reference's nine runs. The **speed index** is the reference over the nominal of 63.9 ms.
+- **Fold ÷ reference** is the median of the nine ratios of main's fold to the reference run before it.
+- **On the standard runner** is a ratio × 63.9 ms.
+
+Results:
+
+- **Main fails the gate on the EPYC 7763:** 101.1 ms, and passes on the other nine (51–84 ms). The three failures of #259 had build times of 4.3–4.5 s, those of this machine.
+- **The CPU decides the speed.** The runners are four CPUs, and within one CPU the speed index varies by less than 0.1. The raw fold has a CV of 22% (51–101 ms).
+- **Paired with the reference, the spread is gone.** Fold ÷ reference has a CV of 2.3% (0.979–1.061, max/min 1.08). The forecast ÷ reference has 3.8%, PR #259's fold ÷ reference 2.8%. The generic load does worse: fold ÷ load 5.6%, max/min 1.18, and its ratio depends on the CPU (0.88 on the EPYC 7763, 0.91 on the Xeon, 0.78–0.80 on the EPYC 9V74).
+- **The nominal.** The reference takes 0.998 of main's fold (the median of the ten ratios). The standard runner is one on which main's fold of this log took 64.0 ms, the median of the runs of 2026-11-25 to 2026-11-28 outside the slow runners (49.6–79.9 ms, six runs). So the reference takes 63.9 ms there.
+- **PR #259.** On the standard runner, its fold of the log with words is 61–66 ms, about main's on the log of P7. On the log of P7 its fold is 1.085 of main's.
+- **The throttling** of 4× slows the reference 4.1–4.8 times; the most on the EPYC 7763.
+- **Keystrokes are far from their lines on every CPU:** work p95 2.0–3.1 ms (budget 8), the worst 5.6 ms (ceiling 25), frame p95 15.6–18.2 ms (33.3), the worst 22.1 ms (50).
+
+## The reference bundle
+
+A first build of the reference without `"use strict"` and without the packages' `sideEffects: false` was about a fifth slower than main's fold in a local run (fold ÷ reference 0.77). The bundle that was measured on CI has both, and `build-reference-workload.mjs` builds that bundle; its output differs from the measured one only in how it sets `window.__nekotypeReference`.
