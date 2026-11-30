@@ -28,9 +28,24 @@
 /* A tick per task of the session (design 149): done, current, the rest, answered with an error. */
 .nk-task__ticks {
   display: flex;
-  gap: var(--stroke-mark);
+  gap: var(--space-3);
   height: var(--stroke-mark);
   margin-top: calc(-1 * var(--space-1));
+}
+
+/* The round's ticks follow the session's after a gap (design 162). */
+.nk-task__ticks-main,
+.nk-task__ticks-round {
+  display: flex;
+  gap: var(--stroke-mark);
+}
+
+.nk-task__ticks-main {
+  flex: 30 1 0;
+}
+
+.nk-task__ticks-round {
+  flex-basis: 0;
 }
 
 .nk-task__tick {
@@ -68,10 +83,6 @@
   gap: var(--space-2);
   min-height: 160px;
   transition: opacity var(--dur-fade) var(--ease-out);
-}
-
-.nk-task__label {
-  color: var(--fur-dim);
 }
 
 .nk-task--introduction .nk-task__kana,
@@ -227,6 +238,215 @@
   .nk-task__blur {
     top: 36px;
     height: 120px;
+  }
+}
+
+/* ---- The frame of a task (design decisions 159–162) ---------------------------------------- */
+
+/* The task on a card: a new one slides in; an answer with an error turns the border miss-dim. */
+.nk-task__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-6);
+  border: var(--stroke-hair) solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  animation: nk-task-in var(--dur-reveal) var(--ease-out);
+}
+
+@keyframes nk-task-in {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--space-6), 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.nk-task.is-wrong .nk-task__card {
+  border-color: var(--miss-dim);
+}
+
+.nk-task__card .nk-task__stage {
+  justify-content: flex-start;
+  min-height: 184px;
+}
+
+/* A choice: the options follow the prompt. */
+.nk-task--recognition .nk-task__card .nk-task__stage {
+  min-height: 0;
+}
+
+.nk-task__card .nk-opt {
+  background: var(--bg);
+}
+
+/* The caption of the kind: a reserved line, so the prompt stands in one place for every kind. */
+.nk-task__caption {
+  display: block;
+  min-height: 16px;
+  color: var(--fur-dim);
+}
+
+.nk-task__row {
+  display: inline-flex;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  color: var(--fur-faint);
+}
+
+.nk-task__row-k.is-known {
+  color: var(--fur-dim);
+}
+
+.nk-task__row-k.is-new {
+  color: var(--fur);
+  box-shadow: inset 0 calc(-1 * var(--stroke-mark)) 0 var(--eye);
+}
+
+/* After an error: the learner's kana left of the right one, which keeps its place (160). */
+.nk-task__compare {
+  position: relative;
+  display: inline-flex;
+}
+
+.nk-task__compare .nk-caret {
+  opacity: 0;
+}
+
+.nk-task__right {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nk-task__right .nk-task__line {
+  padding-bottom: 0;
+}
+
+.nk-task__right .nk-task__kana.is-miss {
+  color: var(--fur);
+  text-decoration: none;
+}
+
+.nk-task__right-r {
+  color: var(--fur);
+}
+
+.nk-task__yours {
+  position: absolute;
+  right: 100%;
+  bottom: 0;
+  margin-right: var(--space-12);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--miss);
+}
+
+.nk-task__yours-t {
+  color: var(--fur-dim);
+}
+
+/* The feedback lines under the card. */
+.nk-task__feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: calc(-1 * var(--space-2));
+  text-align: center;
+}
+
+.nk-task__feedback p {
+  margin: 0;
+  max-width: 52ch;
+  text-wrap: balance;
+}
+
+.nk-task__promise,
+.nk-task__foot-promise {
+  color: var(--fur-dim);
+}
+
+.nk-task__foot-promise {
+  display: none;
+}
+
+/* A held answer has nothing for the notice line. */
+.nk-task.is-wrong .nk-task__notice,
+.nk-task.is-held .nk-task__notice {
+  display: none;
+}
+
+/* A screen of its own in the session: the round, the closing word. */
+.nk-task--break .nk-task__card {
+  align-items: center;
+  text-align: center;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nk-task__card {
+    animation: none;
+  }
+}
+
+/* A phone with its keyboard open has 280px (161): the card loses its frame, recall drops the empty
+   caption line, and the promise moves into the key line. */
+@media (max-width: 639px) {
+  .nk-task__card {
+    padding: 0;
+    gap: var(--space-1);
+    border-color: transparent;
+    background: none;
+  }
+  .nk-task.is-wrong .nk-task__card {
+    border-color: transparent;
+  }
+  .nk-task__card .nk-task__stage {
+    min-height: 0;
+  }
+  .nk-task__caption.is-empty {
+    display: none;
+  }
+  .nk-task__row {
+    margin-top: 0;
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .nk-task__compare {
+    gap: var(--space-8);
+    align-items: flex-end;
+  }
+  .nk-task__yours {
+    position: static;
+    margin-right: 0;
+  }
+  .nk-task__feedback {
+    margin-top: 0;
+    gap: 0;
+  }
+  .nk-task__feedback .nk-task__promise {
+    display: none;
+  }
+  .nk-task__foot-promise {
+    display: block;
+    align-self: center;
+  }
+  .nk-task .nk-task__next {
+    margin-left: auto;
+  }
+  .nk-task.is-held .nk-task__focus {
+    display: none;
+  }
+  .nk-task--break .nk-task__card {
+    padding: 0;
   }
 }
 

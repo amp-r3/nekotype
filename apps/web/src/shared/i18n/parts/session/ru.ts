@@ -1,4 +1,8 @@
-// Key parity with `./en` is checked by `translate.test.ts`. While the part is empty a compile-time
-// check does not pass lint: the change that adds the first string types this object with
-// `satisfies Record<keyof typeof sessionEn, string>`, as the other parts are.
-export const sessionRu = {} as const satisfies Record<string, string>;
+import type { sessionEn } from './en';
+
+export const sessionRu = {
+  'session.caption.newKana': 'новая кана · {row}',
+  'session.caption.which': 'какая это кана?',
+  'session.youTyped': 'вы ввели',
+  'session.round': 'повтор',
+} as const satisfies Record<keyof typeof sessionEn, string>;

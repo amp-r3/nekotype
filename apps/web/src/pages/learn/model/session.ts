@@ -16,8 +16,8 @@ import type { KeyIntent } from '@/shared/lib';
 import { requestSync } from '@/shared/lib';
 import { compile, isComplete, start, step } from '../lib/prompt';
 import type { MatchState, Matcher, Strictness } from '../lib/prompt';
-import { displayRomaji, trackOfKey } from '@/entities/learn';
-import type { AnswerInput, Keystroke, ShownForecast } from '@/entities/learn';
+import { chartRows, displayRomaji, keyOf, trackOfKey } from '@/entities/learn';
+import type { AnswerInput, Keystroke, RowId, ShownForecast } from '@/entities/learn';
 import { ANSWER_PAUSE_MS, SESSION_TASKS } from '../lib/constants';
 import { recognitionOptions } from '../lib/distractors';
 import { summarize } from '../lib/summary';
@@ -33,6 +33,15 @@ export type TaskPort = {
   readonly reset: () => void;
 };
 
+/** The row of a new kana as its introduction shows it. */
+export type IntroductionRow = {
+  readonly id: RowId;
+  /** The kana of the row in table order. */
+  readonly kana: readonly string[];
+  /** Those of them the learner has already met. */
+  readonly known: readonly string[];
+};
+
 export type TaskView =
   | {
       readonly kind: 'introduction';
@@ -40,6 +49,7 @@ export type TaskView =
       readonly key: LearnKanaKey;
       readonly kana: string;
       readonly romaji: string;
+      readonly row: IntroductionRow;
     }
   | {
       readonly kind: 'recall';
@@ -143,6 +153,20 @@ function introducedOf(view: LearnView | null, track: Track): readonly LearnKanaK
     if (kana.state !== 'locked' && trackOfKey(key) === track) keys.push(key);
   }
   return keys;
+}
+
+/** The row of `key` in the table, with the kana of it that are no longer locked. */
+function rowOf(view: LearnView | null, key: LearnKanaKey): IntroductionRow {
+  const track = trackOfKey(key);
+  const own = kanaOfKey(key);
+  const row = chartRows(track).find((each) => each.kana.includes(own));
+  // Every kana of the model stands in a row of its table.
+  const kana = row === undefined ? [own] : row.kana.filter((each) => each !== null);
+  const known = kana.filter((each) => {
+    const state = view?.kana.get(keyOf(track, each))?.state;
+    return each !== own && state !== undefined && state !== 'locked';
+  });
+  return { id: `${track}:${row?.id ?? ''}`, kana, known };
 }
 
 /**
@@ -269,7 +293,14 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       matcher = next.kind === 'recall' ? compile([{ key, text: kana }], deps.strictness()) : null;
       task.value =
         next.kind === 'introduction'
-          ? { kind: 'introduction', n, key, kana, romaji: displayRomaji(key) }
+          ? {
+              kind: 'introduction',
+              n,
+              key,
+              kana,
+              romaji: displayRomaji(key),
+              row: rowOf(store.view.value, key),
+            }
           : { kind: 'recall', n, key, kana };
     }
     choice.value = null;

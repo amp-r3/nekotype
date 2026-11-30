@@ -104,6 +104,21 @@ describe('learning session: introductions', () => {
     expect(env.store.view.value?.kana.get(hira('あ'))?.recall).toEqual([]);
   });
 
+  it('gives an introduction its row, with the kana of it already met', async () => {
+    const env = await setup();
+    const rows: unknown[] = [];
+    for (let n = 0; n < 2; n++) {
+      const task = env.session.task.value ?? (env.session.start(), env.session.task.value);
+      rows.push(task?.kind === 'introduction' ? task.row : task?.kind);
+      answerRight(env);
+    }
+    const vowels = ['あ', 'い', 'う', 'え', 'お'];
+    expect(rows).toEqual([
+      { id: 'hiragana:vowels', kana: vowels, known: [] },
+      { id: 'hiragana:vowels', kana: vowels, known: ['あ'] },
+    ]);
+  });
+
   it('introduces the five vowels one after another in a first session (LEARN_MAX = 5)', async () => {
     const env = await setup();
     env.session.start();
