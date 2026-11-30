@@ -506,6 +506,11 @@
   margin-top: -0.55em;
   transform: translate3d(-1px, 0, 0);
 }
+/* A stream's caret jumps to its next token, as the reference's, which is drawn anew there: no motion
+   of the design glides it. The caret of a rule's hint glides from letter to letter. */
+.nk-word__t > .nk-word__caret {
+  transition: none;
+}
 .nk-word__buf {
   position: absolute;
   left: 0;

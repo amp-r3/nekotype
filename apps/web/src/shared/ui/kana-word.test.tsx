@@ -110,6 +110,7 @@ describe('KanaWord sizes (design decisions 163, 173)', () => {
     word({ tokens: Array.from('あいうえおかきくけこさし'), run: true });
     expect(one('.nk-word__kana').classList.contains('is-run')).toBe(true);
     expect(size()).toEqual(['text-jp-test-sm', 'max-sm:text-jp-cell']);
+    expect(one('.nk-word__kana').classList.contains('max-sm:tracking-normal')).toBe(true);
     expect(tokens()).toHaveLength(12);
   });
 });
