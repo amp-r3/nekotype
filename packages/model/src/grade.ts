@@ -1,6 +1,6 @@
 import type { AnswerEvent, LearnKanaKey, WordKey } from '@nekotype/shared/types';
 import type { Grade } from './fsrs';
-import { ITEMS, isRuleKey, isWordKey, kanaOfReading } from './items';
+import { ITEMS, isRuleKey, isWordKey, itemAt, kanaOfReading } from './items';
 import type { KanaItem } from './items';
 
 export type { Grade } from './fsrs';
@@ -23,12 +23,17 @@ export type Effect =
 
 /**
  * Receives the effects of one answer in the order of `effectsOf`, and says whether a kana is
- * learned at that point.
+ * learned at that point. A kana other than the one asked comes as its `KanaItem.slot`: the fold
+ * finds it in an array.
  */
 export interface EffectSink {
-  grade(key: LearnKanaKey, grade: Grade, main: boolean): void;
+  /** The main grade (`main: true`), of `key`, the kana the answer asked. */
+  gradeAsked(key: LearnKanaKey, grade: Grade): void;
+  /** A grade of the kana at `slot` (`main: false`): a credit, a pair, a kana of a word item. */
+  gradeOther(slot: number, grade: Grade): void;
   confusion(asked: LearnKanaKey, given: LearnKanaKey, delta: 1 | -1): void;
-  learned(key: LearnKanaKey): boolean;
+  /** Whether the kana at `slot` is learned. */
+  learned(slot: number): boolean;
 }
 
 /**
@@ -69,9 +74,9 @@ export function isAgain(answer: AnswerEvent, line: number): boolean {
 
 /** Credit: a hard review of each learned part of `item`. */
 function credit(item: KanaItem | undefined, sink: EffectSink): void {
-  const parts = item?.parts;
+  const parts = item?.partSlots;
   if (parts !== undefined)
-    for (const key of parts) if (sink.learned(key)) sink.grade(key, 2, false);
+    for (const slot of parts) if (sink.learned(slot)) sink.gradeOther(slot, 2);
 }
 
 /**
@@ -101,7 +106,8 @@ export function eachWordEffect(answer: AnswerEvent, key: WordKey, sink: EffectSi
   // ADR 100's sketch, kept for the word items of P13.
   if (answer.task !== 'word' || !answer.ok) return;
   for (const part of kanaOfReading(key.slice('word:'.length))) {
-    if (sink.learned(part)) sink.grade(part, 2, false);
+    const slot = ITEMS.get(part)?.slot;
+    if (slot !== undefined && sink.learned(slot)) sink.gradeOther(slot, 2);
   }
 }
 
@@ -123,20 +129,20 @@ export function eachKanaEffect(
       case 'word':
         // A slip is a correct recall with a hint: hard, with the credit (D6).
         if (isSlip(answer, line)) {
-          sink.grade(k, 2, true);
+          sink.gradeAsked(k, 2);
           credit(item, sink);
           return;
         }
-        sink.grade(k, 1, true);
+        sink.gradeAsked(k, 1);
         if (answer.wrong !== null) sink.confusion(k, answer.wrong, 1);
         return;
       case 'recognition':
       case 'listening':
-        sink.grade(k, 1, true);
+        sink.gradeAsked(k, 1);
         if (answer.wrong !== null) sink.confusion(k, answer.wrong, 1);
         return;
       case 'contrast': {
-        sink.grade(k, 1, true);
+        sink.gradeAsked(k, 1);
         // The option chosen: with four options it is not always `alt`.
         const given = answer.wrong ?? answer.alt;
         if (given !== null) sink.confusion(k, given, 1);
@@ -144,15 +150,15 @@ export function eachKanaEffect(
       }
       case 'pair':
       case 'mismatch':
-        sink.grade(k, 1, true);
+        sink.gradeAsked(k, 1);
         if (answer.alt !== null) sink.confusion(k, answer.alt, 1);
         return;
       case 'fluency':
         if (answer.wrong !== null) {
-          sink.grade(k, 1, true);
+          sink.gradeAsked(k, 1);
           sink.confusion(k, answer.wrong, 1);
         } else if (!isSlip(answer, line)) {
-          sink.grade(k, 1, true);
+          sink.gradeAsked(k, 1);
         }
         return;
       case 'script':
@@ -160,7 +166,7 @@ export function eachKanaEffect(
       case 'transfer':
       case 'build':
       case 'dictation':
-        sink.grade(k, 1, true);
+        sink.gradeAsked(k, 1);
         return;
     }
   }
@@ -170,33 +176,33 @@ export function eachKanaEffect(
     case 'recall':
     case 'build':
     case 'word':
-      sink.grade(k, byTime, true);
+      sink.gradeAsked(k, byTime);
       credit(item, sink);
       return;
     case 'recognition':
     case 'listening':
-      sink.grade(k, 2, true);
+      sink.gradeAsked(k, 2);
       if (answer.wrong !== null) sink.confusion(k, answer.wrong, 1);
       return;
     case 'contrast':
     case 'mismatch':
-      sink.grade(k, 2, true);
+      sink.gradeAsked(k, 2);
       if (answer.alt !== null) sink.confusion(k, answer.alt, -1);
       return;
     case 'pair':
-      sink.grade(k, 2, true);
+      sink.gradeAsked(k, 2);
       return;
     case 'transfer': {
-      sink.grade(k, 2, true);
-      const pair = item?.pair ?? null;
-      if (pair !== null && sink.learned(pair)) sink.grade(pair, 2, false);
+      sink.gradeAsked(k, 2);
+      const pair = item?.pairSlot ?? null;
+      if (pair !== null && sink.learned(pair)) sink.gradeOther(pair, 2);
       return;
     }
     case 'fluency':
-      if (answer.ms <= line) sink.grade(k, 3, true);
+      if (answer.ms <= line) sink.gradeAsked(k, 3);
       return;
     case 'dictation':
-      sink.grade(k, byTime, true);
+      sink.gradeAsked(k, byTime);
       return;
     case 'script':
       return;
@@ -221,17 +227,25 @@ export function effectsOf(
   const effects: Effect[] = [];
   const { k } = answer;
   const item = isWordKey(k) || isRuleKey(k) ? undefined : ITEMS.get(k);
+  const keyAt = (slot: number): LearnKanaKey | undefined => itemAt(slot)?.key;
   eachEffect(
     answer,
     line,
     {
-      grade(key, grade, main) {
-        effects.push({ kind: 'grade', key, grade, main });
+      gradeAsked(key, grade) {
+        effects.push({ kind: 'grade', key, grade, main: true });
+      },
+      gradeOther(slot, grade) {
+        const key = keyAt(slot);
+        if (key !== undefined) effects.push({ kind: 'grade', key, grade, main: false });
       },
       confusion(asked, given, delta) {
         effects.push({ kind: 'confusion', asked, given, delta });
       },
-      learned,
+      learned: (slot) => {
+        const key = keyAt(slot);
+        return key !== undefined && learned(key);
+      },
     },
     item,
   );

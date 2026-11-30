@@ -16,6 +16,12 @@ export type KanaItem = {
   readonly parts: readonly LearnKanaKey[];
   /** The same kana in the other track, when there is one. */
   readonly pair: LearnKanaKey | null;
+  /** Its place in `ITEMS`, from 0: the fold keeps the kana it holds in an array by it. */
+  readonly slot: number;
+  /** The `slot` of each of `parts`, in their order. */
+  readonly partSlots: readonly number[];
+  /** The `slot` of `pair`. */
+  readonly pairSlot: number | null;
 };
 
 const SMALL = 'ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ';
@@ -62,6 +68,7 @@ const TRACKS: readonly Track[] = ['hiragana', 'katakana'];
 
 function build(): {
   items: ReadonlyMap<LearnKanaKey, KanaItem>;
+  list: readonly KanaItem[];
   byTrack: Readonly<Record<Track, readonly KanaItem[]>>;
   rows: Readonly<
     Record<Track, readonly { readonly id: RowId; readonly keys: readonly LearnKanaKey[] }[]>
@@ -72,6 +79,13 @@ function build(): {
       kanaRows(track).flatMap((row) => row.kana.map((kana) => keyOf(track, kana))),
     ),
   );
+  // The items are made in the order of `own`: a key's slot is its place there.
+  const slots = new Map([...own].map((key, slot) => [key, slot]));
+  const slotOf = (key: LearnKanaKey): number => {
+    const slot = slots.get(key);
+    if (slot === undefined) throw new Error(`no kana ${key}`);
+    return slot;
+  };
   // A katakana and its hiragana are each other's `pair`.
   const pairs = new Map<LearnKanaKey, LearnKanaKey>();
   for (const row of kanaRows('katakana')) {
@@ -84,6 +98,7 @@ function build(): {
     }
   }
   const items = new Map<LearnKanaKey, KanaItem>();
+  const list: KanaItem[] = [];
   const byTrack: Record<Track, KanaItem[]> = { hiragana: [], katakana: [] };
   const rows: Record<Track, { id: RowId; keys: LearnKanaKey[] }[]> = { hiragana: [], katakana: [] };
   for (const track of TRACKS) {
@@ -92,6 +107,8 @@ function build(): {
       const keys: LearnKanaKey[] = [];
       for (const kana of row.kana) {
         const key = keyOf(track, kana);
+        const parts = partsOf(track, kana, own);
+        const pair = pairs.get(key) ?? null;
         const item: KanaItem = {
           key,
           kana,
@@ -99,17 +116,21 @@ function build(): {
           row: id,
           category: row.category,
           index: byTrack[track].length,
-          parts: partsOf(track, kana, own),
-          pair: pairs.get(key) ?? null,
+          parts,
+          pair,
+          slot: slotOf(key),
+          partSlots: parts.map(slotOf),
+          pairSlot: pair === null ? null : slotOf(pair),
         };
         items.set(key, item);
+        list.push(item);
         byTrack[track].push(item);
         keys.push(key);
       }
       rows[track].push({ id, keys });
     }
   }
-  return { items, byTrack, rows };
+  return { items, list, byTrack, rows };
 }
 
 const BUILT = build();
@@ -125,6 +146,11 @@ const BY_KEY: ReadonlyMap<string, KanaItem> = BUILT.items;
  */
 export function itemOf(key: LearnKanaKey | WordKey | RuleKey): KanaItem | undefined {
   return BY_KEY.get(key);
+}
+
+/** The entry at `slot` (`KanaItem.slot`). Not part of the package's index. */
+export function itemAt(slot: number): KanaItem | undefined {
+  return BUILT.list[slot];
 }
 
 export function trackItems(track: Track): readonly KanaItem[] {

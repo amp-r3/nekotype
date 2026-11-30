@@ -397,8 +397,9 @@ export function itemSlots(items: ReadonlyMap<LearnKanaKey, ItemState>): ItemSlot
 
 /**
  * The fold. A class rather than closures: every fold shares one `apply` and one `grade`, so the
- * calls to them (`foldLog`, the forecast's plays, `eachEffect`) stay monomorphic; a closure per
- * fold made the optimized `foldLog` give up on each new fold. It is also the sink of `eachEffect`.
+ * calls to them (`foldLog`, the forecast's plays, `eachKanaEffect`) stay monomorphic; a closure
+ * per fold made the optimized `foldLog` give up on each new fold. It is also the sink of the
+ * effects.
  */
 class LiveFold implements Fold, EffectSink {
   readonly state: ModelState;
@@ -407,6 +408,10 @@ class LiveFold implements Fold, EffectSink {
   // The map's slots, in its order: `introduce` adds a key to both, `grade` changes both.
   private readonly slots: KeptSlot[] = [];
   private readonly slotByKey = new Map<LearnKanaKey, KeptSlot>();
+  // The slots of the kana of `ITEMS`, by `KanaItem.slot`: the fold finds a kana's slot there.
+  private readonly slotAt: (KeptSlot | undefined)[] = new Array<KeptSlot | undefined>(
+    ITEMS.size,
+  ).fill(undefined);
   // The zone of the last `dev` asked: a log is long runs of one device, and a session start
   // forgets it.
   private zoneDev: string | null = null;
@@ -434,11 +439,13 @@ class LiveFold implements Fold, EffectSink {
     this.options = options;
     const { items, learner, confusions, rules } = data;
     this.state = { items, learner, confusions, rules };
-    const { slots, slotByKey } = this;
+    const { slots, slotByKey, slotAt } = this;
     for (const [key, item] of items) {
-      const slot = newSlot(key, item);
+      const kana = ITEMS.get(key);
+      const slot: KeptSlot = { key, item, track: kana?.track ?? null };
       slots.push(slot);
       slotByKey.set(key, slot);
+      if (kana !== undefined) slotAt[kana.slot] = slot;
     }
     KEPT_SLOTS.set(items, { slots, slotOf: (key) => slotByKey.get(key) });
   }
@@ -488,7 +495,7 @@ class LiveFold implements Fold, EffectSink {
       if (event.t === 'intro') {
         if (kana !== undefined) {
           this.beginTask(event);
-          if (!this.slotByKey.has(kana.key)) this.introduce(kana.key, event);
+          if (this.slotAt[kana.slot] === undefined) this.introduce(kana, event);
         } else if (isRuleKey(event.k)) {
           this.beginTask(event);
           // Showing a rule again starts its count again (D8).
@@ -548,10 +555,18 @@ class LiveFold implements Fold, EffectSink {
     return new LiveFold(copyData(this.data, next.stats), next);
   }
 
+  gradeAsked(_key: LearnKanaKey, g: Grade): void {
+    const slot = this.answerSlot;
+    if (slot !== undefined) this.grade(slot, g, true);
+  }
+
+  gradeOther(at: number, g: Grade): void {
+    const slot = this.slotAt[at];
+    if (slot !== undefined) this.grade(slot, g, false);
+  }
+
   /** Rule 7, and rule 8 for the main kana: one new `ItemState` per grade. */
-  grade(key: LearnKanaKey, g: Grade, main: boolean): void {
-    const slot = main ? this.answerSlot : this.slotByKey.get(key);
-    if (slot === undefined) return;
+  private grade(slot: KeptSlot, g: Grade, main: boolean): void {
     const { item } = slot;
     const elapsed = Math.max(0, this.answerAt - item.lastAt) / DAY_MS;
     const memory = nextMemory(item.memory, g, elapsed, this.answerDay === item.lastDay);
@@ -589,8 +604,8 @@ class LiveFold implements Fold, EffectSink {
     else confusions.delete(asked);
   }
 
-  learned(key: LearnKanaKey): boolean {
-    return this.data.items.get(key)?.phase === 'learned';
+  learned(at: number): boolean {
+    return this.slotAt[at]?.item.phase === 'learned';
   }
 
   private dayOf(e: EventId): number {
@@ -664,7 +679,7 @@ class LiveFold implements Fold, EffectSink {
   }
 
   /** Rule 4 for a kana that is new: never called for one in the map. */
-  private introduce(key: LearnKanaKey, e: EventId): KeptSlot {
+  private introduce(kana: KanaItem, e: EventId): KeptSlot {
     const item: ItemState = {
       phase: 'learning',
       memory: firstMemory(1),
@@ -673,9 +688,11 @@ class LiveFold implements Fold, EffectSink {
       streak: 0,
       lastTask: this.data.task.no,
     };
-    const slot = newSlot(key, item);
+    const { key } = kana;
+    const slot: KeptSlot = { key, item, track: kana.track };
     this.slots.push(slot);
     this.slotByKey.set(key, slot);
+    this.slotAt[kana.slot] = slot;
     this.data.items.set(key, item);
     if (this.data.stats !== null) noteIntro(this.data.stats, key);
     return slot;
@@ -696,7 +713,7 @@ class LiveFold implements Fold, EffectSink {
     // D7: what the answer did to its kana drives the streak, the outcomes and the statistics: its
     // verdict (`verdictAt`) is not `wrong`.
     const right = a.ok || !isAgain(a, line);
-    const slot = this.slotByKey.get(kana.key) ?? this.introduce(kana.key, a);
+    const slot = this.slotAt[kana.slot] ?? this.introduce(kana, a);
     // Rule 6: outcomes and `observed`, read from the phase before the answer. A review is a
     // recall or a word's kana; another task on a learned kana moves neither.
     if (slot.item.phase === 'learned') {
