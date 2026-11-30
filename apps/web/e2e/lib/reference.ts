@@ -19,13 +19,15 @@ export type Procedure = 'paired' | 'apart';
 /**
  * The reference's time at 4× on the standard runner, ms, for each procedure: the runner on which
  * main's fold of the same log took 64.0 ms at 4× in `model-cost.spec.ts` (the median of the CI runs
- * of 25–28.11). Calibrated on CI against main's fold (ADR 125).
+ * of 25–28.11). Calibrated on 30.11 on ten runners of three CPUs against main's fold (ADR 125):
+ * main's fold took a median 0.962 of its paired reference run, and the reference timed apart a
+ * median 73.0 ÷ 64.0 of main's fold.
  */
-export const NOMINAL_MS: Readonly<Record<Procedure, number>> = { paired: 63.9, apart: 63.9 };
+export const NOMINAL_MS: Readonly<Record<Procedure, number>> = { paired: 66.5, apart: 73.0 };
 
 /**
- * The speed indices a gate accepts (the reference's time over the nominal; 0.81–1.70 on the
- * runners of 30.11). Outside them the CPU was not throttled or the machine is not one the gate
+ * The speed indices a gate accepts (the reference's time over its nominal; 0.9–1.8 on the runners
+ * of 30.11). Outside them the CPU was not throttled or the machine is not one the gate
  * was calibrated on, and no number of the run means anything.
  */
 const SPEED_RANGE = { min: 0.5, max: 3 } as const;

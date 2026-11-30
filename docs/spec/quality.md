@@ -51,10 +51,10 @@ The model's cost has its own test in the same configuration: `model-cost.spec.ts
 
 Both costs hold on the standard runner ([ADR 125](../adr/125-cost-budgets-on-a-reference-runner.md)):
 
-- **The reference.** The page runs a reference workload, `e2e/fixtures/reference-fold.js` (the fold of the model at commit 0bdb582, frozen). It takes 63.9 ms at 4× on the standard runner.
-- **The model's cost.** The probe runs the reference before each fold; a cost on the standard runner is the median of each run's ratio to its reference run, × 63.9 ms.
-- **The home's cost.** After the loads a page of its own times the reference; each median load is scaled by 63.9 ms ÷ the reference's median.
-- **Guards.** A speed index (the reference over 63.9 ms) outside 0.5–3 fails, and so does a raw median above twice its budget.
+- **The reference.** A reference workload, `e2e/fixtures/reference-fold.js` (the fold of the model at commit 0bdb582, frozen), is timed one of two ways, each with its time at 4× on the standard runner: paired with the folds (66.5 ms) or in a browser context of its own (73.0 ms).
+- **The model's cost.** The probe runs the reference before each fold; a cost on the standard runner is the median of each run's ratio to its reference run, × 66.5 ms.
+- **The home's cost.** After the loads a browser context of its own times the reference; each median load is scaled by 73.0 ms ÷ the reference's median.
+- **Guards.** A speed index (the reference over its nominal) outside 0.5–3 fails, and so does a raw median above twice its budget.
 
 The Playwright test enables 4× CPU throttling via the Chrome DevTools Protocol and plays two learning sessions of 30 tasks on `/` (ADR 095, 104), on a log written explicitly: ten kana learned a month ago, so the first tasks are reviews and the rest introductions and learning steps. The keys of recall and introduction tasks (about 60 in two sessions) are the samples. Two checks: the p95 of the samples against each budget, and the worst keystroke against a ceiling (work ≤ 25 ms, frame ≤ 50 ms). The ceiling exists because a redraw that happens about once in sixty keys never reaches the p95; it is not loosened to make a run pass (ADR 048). The probe is excluded from the production build. The test runs in CI on a push to `main` and on a manual run, before anything is deployed, and a failure stops the workflow; a pull request runs it only when it changes a file that can move keystroke latency: the input source, the learning session and its screen, the prompts, the loading code, the engine and the test itself (`apps/web/scripts/latency-gate.mjs`, ADR 052, 074, 095).
 

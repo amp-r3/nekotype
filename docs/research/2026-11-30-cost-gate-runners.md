@@ -51,7 +51,7 @@ Results:
 - **Main fails the gate on the EPYC 7763:** 101.1 ms, and passes on the other nine (51–84 ms). The three failures of #259 had build times of 4.3–4.5 s, those of this machine.
 - **The CPU decides the speed.** The runners are four CPUs, and within one CPU the speed index varies by less than 0.1. The raw fold has a CV of 22% (51–101 ms).
 - **Paired with the reference, the spread is gone.** Fold ÷ reference has a CV of 2.3% (0.979–1.061, max/min 1.08). The forecast ÷ reference has 3.8%, PR #259's fold ÷ reference 2.8%. The generic load does worse: fold ÷ load 5.6%, max/min 1.18, and its ratio depends on the CPU (0.88 on the EPYC 7763, 0.91 on the Xeon, 0.78–0.80 on the EPYC 9V74).
-- **The nominal.** The reference takes 0.998 of main's fold (the median of the ten ratios). The standard runner is one on which main's fold of this log took 64.0 ms, the median of the runs of 2026-11-25 to 2026-11-28 outside the slow runners (49.6–79.9 ms, six runs). So the reference takes 63.9 ms there.
+- **The nominal of this procedure.** The reference takes 0.998 of main's fold (the median of the ten ratios). The standard runner is one on which main's fold of this log took 64.0 ms, the median of the runs of 2026-11-25 to 2026-11-28 outside the slow runners (49.6–79.9 ms, six runs). So the reference takes 63.9 ms there when timed this way. The gates time it in other ways, with nominals of their own (below).
 - **PR #259.** On the standard runner, its fold of the log with words is 61–66 ms, about main's on the log of P7. On the log of P7 its fold is 1.085 of main's.
 - **The throttling** of 4× slows the reference 4.1–4.8 times; the most on the EPYC 7763.
 - **Keystrokes are far from their lines on every CPU:** work p95 2.0–3.1 ms (budget 8), the worst 5.6 ms (ceiling 25), frame p95 15.6–18.2 ms (33.3), the worst 22.1 ms (50).
@@ -69,3 +69,36 @@ The first run of the gate with the reference (#260, run 46391182723, one runner 
 - in the latency test's page after two learning sessions: 137.7 ms (2.15).
 
 A fold has more to collect where the page holds more live objects. So a test that is not paired with the reference times it in a page of its own, at the same throttling, as the nominal was measured.
+
+## The nominals of the gates' procedures
+
+The reference's time depends on the procedure, so the nominal measured above does not hold for the gates. The gates time the reference two ways:
+
+- **paired:** right before each fold of the model probe, two warm-ups and seven runs;
+- **apart:** in a browser context of its own, two warm-ups and five runs.
+
+A branch of #260 (`ci/latency-calibration`, never merged) ran the gate unchanged, with both nominals at 63.9 ms, on ten more runners (runs 46405641967 and 46406103653). The table gives medians:
+
+- **Fold** is main's fold, raw.
+- **Paired** is the paired reference; **fold ÷ paired** is the median of the seven ratios.
+- **Home** and **Latency** are the reference timed apart in those two tests.
+
+| CPU              | Fold     | Paired   | Fold ÷ paired | Home     | Latency  | Home forecast, raw |
+| ---------------- | -------- | -------- | ------------- | -------- | -------- | ------------------ |
+| AMD EPYC 9V74    | 105.5 ms | 109.7 ms | 0.959         | 123.7 ms | 114.6 ms | 235 ms             |
+| AMD EPYC 9V74    | 73.6 ms  | 79.2 ms  | 0.961         | 85.4 ms  | 85.8 ms  | 177 ms             |
+| AMD EPYC 9V74    | 77.6 ms  | 82.5 ms  | 0.964         | 98.1 ms  | 88.5 ms  | 160 ms             |
+| AMD EPYC 9V74    | 78.2 ms  | 81.6 ms  | 0.937         | 84.5 ms  | 83.7 ms  | 171 ms             |
+| AMD EPYC 9V74    | 77.5 ms  | 79.1 ms  | 0.986         | 90.7 ms  | 89.0 ms  | 169 ms             |
+| AMD EPYC 7763    | 115.2 ms | 114.5 ms | 0.997         | 142.9 ms | 124.9 ms | 268 ms             |
+| AMD EPYC 7763    | 115.5 ms | 116.8 ms | 1.081         | 119.5 ms | 113.4 ms | 209 ms             |
+| AMD EPYC 7763    | 115.8 ms | 109.8 ms | 1.009         | 126.3 ms | 125.7 ms | 252 ms             |
+| AMD EPYC 7763    | 105.9 ms | 114.1 ms | 0.931         | 143.8 ms | 120.9 ms | 213 ms             |
+| Intel Xeon 6975P | 62.2 ms  | 67.0 ms  | 0.920         | 70.3 ms  | 71.7 ms  | 151 ms             |
+
+Results:
+
+- **Paired.** Fold ÷ paired has a median of 0.962 and a CV of 4.6%, against 21.2% for the raw fold. The nominal is 64.0 ÷ 0.962 = 66.5 ms. The first two runs of #260 gave 0.942 and 0.937.
+- **Apart.** 64.0 × the reference ÷ main's fold has a median of 73.0 ms (home 74.6, latency 71.3) and a CV of 7.1%; the nominal is 73.0 ms.
+- **The home on the standard runner.** With that nominal the home's forecast is 108–157 ms, a CV of 10.4% against 19.4% raw: three loads of a page are noisier than seven folds, and part of a load is not CPU work.
+- **One EPYC 9V74 was as slow as the EPYC 7763** (fold 105.5 ms); the speed index follows the machine, not the CPU's name.
