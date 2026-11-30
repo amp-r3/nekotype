@@ -56,6 +56,38 @@ export type ItemState = {
   readonly lastTask: number;
 };
 
+/**
+ * An `ItemState` the fold owns and changes in place: one object per kana for the fold's life, so a
+ * grade makes no object and leaves its map as it is. `snapshot`, `clone` and `foldFromState` copy
+ * them.
+ */
+type LiveItem = {
+  phase: Phase;
+  memory: Memory;
+  lastAt: number;
+  lastDay: number;
+  streak: number;
+  lastTask: number;
+};
+
+function copyItem(item: ItemState): LiveItem {
+  return {
+    phase: item.phase,
+    memory: item.memory,
+    lastAt: item.lastAt,
+    lastDay: item.lastDay,
+    streak: item.streak,
+    lastTask: item.lastTask,
+  };
+}
+
+/** A map of copies of the items, in the order of `from`. */
+function copyItems(from: ReadonlyMap<LearnKanaKey, ItemState>): Map<LearnKanaKey, LiveItem> {
+  const copy = new Map<LearnKanaKey, LiveItem>();
+  for (const [key, item] of from) copy.set(key, copyItem(item));
+  return copy;
+}
+
 export type LearnerState = {
   /** Tasks folded: the introductions and answers of one `(dev, at)` are one task (P9 plan, D9). */
   readonly tasks: number;
@@ -114,7 +146,10 @@ export type ApplyResult = 'applied' | 'duplicate' | 'out-of-order';
 export interface Fold {
   /** Applies an event that sorts after the last one applied; otherwise changes nothing. */
   apply(event: LogEvent): ApplyResult;
-  /** Live and read-only: valid until the next `apply`. The planner reads it. */
+  /**
+   * Live and read-only: valid until the next `apply`, which may change any part of it in place, an
+   * `ItemState` included. The planner reads it.
+   */
   readonly state: ModelState;
   /** Live statistics (D7), valid until the next `apply` as `state` is; null when `stats` is false. */
   readonly stats: LogStats | null;
@@ -237,7 +272,7 @@ function addSeen(s: SeenNumbers, n: number): void {
 }
 
 type Data = {
-  readonly items: Map<LearnKanaKey, ItemState>;
+  readonly items: Map<LearnKanaKey, LiveItem>;
   readonly learner: MutableLearner;
   readonly lists: LearnerLists;
   readonly confusions: Map<LearnKanaKey, Map<LearnKanaKey, number>>;
@@ -331,7 +366,7 @@ function copyConfusions(
 /** `stats`: whether the copy keeps statistics (empty ones when `d` had none). */
 function copyData(d: Data, stats: boolean): Data {
   return {
-    items: new Map(d.items),
+    items: copyItems(d.items),
     ...learnerOf(d.learner),
     confusions: copyConfusions(d.confusions),
     rules: new Map(d.rules),
@@ -369,18 +404,19 @@ export type ItemSlot = {
 };
 
 /**
- * A slot as the fold keeps it: its kana's log of the statistics beside it (`KanaLogSlot`), null
- * until an answer looks it up. The log belongs to the statistics of the fold that made the slot.
+ * A slot as the fold keeps it: the item it shares with the fold's map, and its kana's log of the
+ * statistics (`KanaLogSlot`), null until an answer looks it up. The log belongs to the statistics
+ * of the fold that made the slot.
  */
 type KeptSlot = {
   readonly key: LearnKanaKey;
-  item: ItemState;
+  readonly item: LiveItem;
   readonly track: Track | null;
   log: MutableKana | null;
 };
 
-function newSlot(key: LearnKanaKey, item: ItemState): KeptSlot {
-  return { key, item, track: ITEMS.get(key)?.track ?? null, log: null };
+function newSlot(key: LearnKanaKey, item: ItemState): ItemSlot {
+  return { key, item, track: ITEMS.get(key)?.track ?? null };
 }
 
 /**
@@ -414,7 +450,8 @@ class LiveFold implements Fold, EffectSink {
   readonly state: ModelState;
   private readonly data: Data;
   private readonly options: FoldOptions;
-  // The map's slots, in its order: `introduce` adds a key to both, `grade` changes both.
+  // The map's slots, in its order: `introduce` adds a key to both; a slot and the map share the
+  // item, which a grade changes in place.
   private readonly slots: KeptSlot[] = [];
   private readonly slotByKey = new Map<LearnKanaKey, KeptSlot>();
   // The slots of the kana of `ITEMS`, by `KanaItem.slot`: the fold finds a kana's slot there.
@@ -560,7 +597,7 @@ class LiveFold implements Fold, EffectSink {
     const { data } = this;
     return {
       state: {
-        items: new Map(data.items),
+        items: copyItems(data.items),
         learner: copyLearner(data.learner),
         confusions: copyConfusions(data.confusions),
         rules: new Map(data.rules),
@@ -584,33 +621,24 @@ class LiveFold implements Fold, EffectSink {
     if (slot !== undefined) this.grade(slot, g, false);
   }
 
-  /** Rule 7, and rule 8 for the main kana: one new `ItemState` per grade. */
+  /** Rule 7, and rule 8 for the main kana: the slot's item changes in place. */
   private grade(slot: KeptSlot, g: Grade, main: boolean): void {
     const { item } = slot;
     const elapsed = Math.max(0, this.answerAt - item.lastAt) / DAY_MS;
-    const memory = nextMemory(item.memory, g, elapsed, this.answerDay === item.lastDay);
-    let { phase, streak, lastTask } = item;
+    item.memory = nextMemory(item.memory, g, elapsed, this.answerDay === item.lastDay);
     if (main) {
       // Rule 8: the phase and the streak of the kana the task asked.
       if (g === 1) {
-        phase = 'learning';
-        streak = 0;
-      } else if (phase === 'learning' && this.correctRecall) {
-        streak += 1;
+        item.phase = 'learning';
+        item.streak = 0;
+      } else if (item.phase === 'learning' && this.correctRecall) {
+        item.streak += 1;
       }
-      if (phase === 'learning' && streak >= this.recallsNow()) phase = 'learned';
-      lastTask = this.data.task.no;
+      if (item.phase === 'learning' && item.streak >= this.recallsNow()) item.phase = 'learned';
+      item.lastTask = this.data.task.no;
     }
-    const next: ItemState = {
-      phase,
-      memory,
-      lastAt: this.answerAt,
-      lastDay: this.answerDay,
-      streak,
-      lastTask,
-    };
-    slot.item = next;
-    this.data.items.set(slot.key, next);
+    item.lastAt = this.answerAt;
+    item.lastDay = this.answerDay;
   }
 
   confusion(asked: LearnKanaKey, given: LearnKanaKey, delta: 1 | -1): void {
@@ -707,7 +735,7 @@ class LiveFold implements Fold, EffectSink {
 
   /** Rule 4 for a kana that is new: never called for one in the map. */
   private introduce(kana: KanaItem, dev: string, at: number): KeptSlot {
-    const item: ItemState = {
+    const item: LiveItem = {
       phase: 'learning',
       memory: firstMemory(1),
       lastAt: at,
@@ -842,7 +870,7 @@ export function foldLog(events: Iterable<LogEvent>, options: FoldOptions): Fold 
  */
 export function foldFromState(state: ModelState, options: FoldOptions): Fold {
   const data: Data = {
-    items: new Map(state.items),
+    items: copyItems(state.items),
     ...learnerOf(state.learner),
     confusions: copyConfusions(state.confusions),
     rules: new Map(state.rules),
