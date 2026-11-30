@@ -241,7 +241,7 @@ describe('learning session: flow', () => {
     const endSession = vi.fn();
     const store: SessionStore = {
       view: signal(null),
-      modelState: () => null,
+      liveModelState: () => null,
       startSession: vi.fn(),
       endSession,
       introduce: vi.fn(),
@@ -461,7 +461,7 @@ describe('learning session: the kana a wrong answer matched (D18)', () => {
     // learned and its accuracy holds (P9 plan, D6, D7).
     expect(view?.recall.at(-1)?.ok).toBe(true);
     expect(view?.confusions).toEqual([]);
-    expect(env.store.modelState()?.items.get(hira('か'))?.phase).toBe('learned');
+    expect(env.store.liveModelState()?.items.get(hira('か'))?.phase).toBe('learned');
   });
 
   it('is nothing for ぢ typed as `ji` in relaxed mode: じ and ぢ both accept it', async () => {

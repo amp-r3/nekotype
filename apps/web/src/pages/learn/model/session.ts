@@ -70,7 +70,8 @@ export type Phase = 'idle' | 'task' | 'answered' | 'waiting' | 'summary';
 /** What the session needs of the learn store (`entities/learn`). */
 export type SessionStore = {
   readonly view: ReadonlySignal<LearnView | null>;
-  readonly modelState: () => ModelState | null;
+  /** Changed in place by the next event: read it synchronously and keep nothing from it. */
+  readonly liveModelState: () => ModelState | null;
   readonly startSession: () => void;
   readonly endSession: () => void;
   readonly introduce: (key: LearnKanaKey) => void;
@@ -220,7 +221,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
 
   // The planner runs here, when a task is shown, never in a key handler (D18).
   const pick = (): { kind: TaskView['kind']; key: LearnKanaKey } | null => {
-    const state = store.modelState();
+    const state = store.liveModelState();
     if (state === null) return null;
     const task = nextTask(state, { now: clock.now(), track, previous, rng });
     return task === null ? null : { kind: task.kind, key: task.key };

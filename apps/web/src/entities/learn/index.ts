@@ -31,7 +31,7 @@ export {
   learnStatus,
   learnView,
   logStats,
-  modelState,
+  liveModelState,
   recordAnswer,
   recordTokens,
   reloadLearning,

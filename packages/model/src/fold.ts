@@ -40,6 +40,11 @@ import type { LogStats, MutableKana, StatsData } from './stats';
 
 export type Phase = 'learning' | 'learned'; // a new kana has no entry
 
+/**
+ * One kana as the model knows it. An item of a live `fold.state` belongs to the fold: the next
+ * `apply` changes it in place, and its reference stays the same when its content changes. Read it
+ * at once; to keep an item or to compare it across an `apply`, take it from `snapshot()`.
+ */
 export type ItemState = {
   readonly phase: Phase;
   readonly memory: Memory; // FSRS-6; stability in days
@@ -70,6 +75,10 @@ type LiveItem = {
   lastTask: number;
 };
 
+/**
+ * A copy of `item`. `memory` is copied by reference: that is safe only while `Memory` is immutable
+ * and `nextMemory` returns a new object, so a grade replaces the memory and never changes it.
+ */
 function copyItem(item: ItemState): LiveItem {
   return {
     phase: item.phase,
