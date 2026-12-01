@@ -75,7 +75,7 @@ type StrokeChunk = Record<string, StrokeGlyph>;
 
 ## Output
 
-Generated files are committed to `apps/web/src/entities/prompt/content/`. Until P9 nothing in `apps/web/src` imports them, so no word or phrase chunk reaches `dist/`; `check-budget.mjs` fails a build whose Vite manifest holds a chunk whose source is under `content/` ([ADR 093](../adr/093-learning-only-words-in-learning.md)). From P9 the word chunks, and the phrase chunks from the phase that ships phrases, are loaded with dynamic `import()`, so Vite hashes them and the budget script treats them as content chunks. `apps/web` does not import `packages/content`; it only reads these files.
+Generated files are committed to `apps/web/src/entities/prompt/content/`. A chunk that the application ships is loaded with dynamic `import()`, so Vite hashes it: the stroke chunk of a track when a kana's details open. The word chunks follow with the word tasks (P9), the phrase chunks with the phase that ships phrases; until then nothing in `apps/web/src` imports them, so no word or phrase chunk reaches `dist/`. `check-budget.mjs` treats a chunk whose source is under `content/` as content: at most 40 KB gzip, never in the first load and never a static import of a route chunk. `apps/web` does not import `packages/content`; it only reads these files.
 
 | Chunk                                                   | Contents                                        |
 | ------------------------------------------------------- | ----------------------------------------------- |

@@ -5,13 +5,21 @@ import { t } from '@/shared/i18n';
 import { defaultClock } from '@/shared/lib';
 import { Dialog } from '@/shared/ui';
 import { displayRomaji, learnView } from '@/entities/learn';
+import { loadStylesheet } from '@/shared/ui/stylesheet';
+import strokeStyles from '@/shared/ui/strokes.css?url';
 import { detailsRows } from '../lib/lines';
+import { KanaStrokes } from './kana-strokes';
 
 export type KanaDetailsDialogProps = {
   /** The open kana, or null while closed: the dialog stays mounted, so closing gives the focus back. */
   readonly kanaKey: LearnKanaKey | null;
   readonly onClose: () => void;
 };
+
+/** The stylesheet of the stroke order, which the dialog's loader waits for (ADR 121). */
+export function loadDialogStyles(): Promise<void> {
+  return loadStylesheet(strokeStyles);
+}
 
 /** The memory stroke: 2 px, at most 240 px, full at 21 days, `fur` once mastered (decision 147). */
 function MemoryStroke({
@@ -63,6 +71,14 @@ export function KanaDetailsDialog({ kanaKey, onClose }: KanaDetailsDialogProps):
         )
       }
     >
+      {key !== null && view !== undefined && view.state !== 'locked' && (
+        // What is about the kana itself, over the rows about the learner (decision 174); the
+        // mnemonic (P11) and `listen` (P10) will stand on the right of the strokes.
+        <div className="mb-2 flex items-start gap-6">
+          {/* A kana of its own state: one kana's strokes and `replay` never carry to the next. */}
+          <KanaStrokes key={key} kanaKey={key} open={kanaKey !== null} />
+        </div>
+      )}
       {view !== undefined && view.state !== 'locked' && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3" data-testid="kana-details">
           {detailsRows(view, defaultClock.now()).map((row) => (

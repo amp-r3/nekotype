@@ -1,15 +1,33 @@
 // @vitest-environment happy-dom
 import { signal } from '@preact/signals';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { loadDictionaryPart, t } from '@/shared/i18n';
 import { navigate, setImmersive } from '@/shared/lib';
 import { KEY_A, KEY_I, KEY_U, sampleView } from '../test-view';
+import { prefetchKanaDetails } from '../lib/loader';
 import { closeKanaDetails, openKanaDetails, openKanaKey } from '../model/open';
 import { KanaDetailsHost } from './kana-details-host';
 
 const view = sampleView();
+
+// happy-dom would load the file itself.
+vi.mock('@/shared/ui/stylesheet', () => ({ loadStylesheet: () => Promise.resolve() }));
+
+type Chunk = Record<string, { s: string[] }>;
+
+const strokes = vi.hoisted((): { calls: string[]; load: () => Promise<Chunk> } => ({
+  calls: [],
+  load: () => Promise.resolve({}),
+}));
+
+vi.mock('../lib/strokes', () => ({
+  loadStrokes: (track: string) => {
+    strokes.calls.push(track);
+    return strokes.load();
+  },
+}));
 
 vi.mock('@/entities/learn', async (original) => {
   const actual: Record<string, unknown> = await original();
@@ -129,5 +147,83 @@ describe('the kana details dialog', () => {
       openKanaDetails(KEY_A);
     });
     expect(dialog()?.open).toBe(false);
+  });
+
+  describe('the stroke order', () => {
+    const glyph = (d: string): { s: string[] } => ({ s: [d] });
+    const replay = (): HTMLButtonElement | undefined =>
+      [...(dialog()?.querySelectorAll('button') ?? [])].find(
+        (button) => button.textContent === t('details.strokes.replay'),
+      );
+    const drawn = (): (string | null)[] =>
+      [...(dialog()?.querySelectorAll('.nk-strokes__s') ?? [])].map((path) =>
+        path.getAttribute('d'),
+      );
+
+    beforeEach(() => {
+      strokes.calls.length = 0;
+      strokes.load = () => Promise.resolve({ あ: glyph('M1,1h1'), い: glyph('M2,2h2') });
+    });
+
+    it('asks for no chunk before a dialog opens, then for that of the kana’s track', async () => {
+      await act(() => {
+        render(<KanaDetailsHost />, container);
+      });
+      await prefetchKanaDetails();
+      expect(strokes.calls).toEqual([]);
+      await open(KEY_A);
+      await vi.waitFor(() => {
+        expect(drawn()).toEqual(['M1,1h1']);
+      });
+      expect(strokes.calls).toEqual(['hiragana']);
+      expect(dialog()?.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
+        t('details.strokes.label', { kana: 'あ' }),
+      );
+      expect(replay()?.disabled).toBe(false);
+    });
+
+    it('shows each kana its own strokes', async () => {
+      await open(KEY_A);
+      await vi.waitFor(() => {
+        expect(drawn()).toEqual(['M1,1h1']);
+      });
+      await act(() => {
+        closeKanaDetails();
+      });
+      await act(() => {
+        openKanaDetails(KEY_I);
+      });
+      await vi.waitFor(() => {
+        expect(drawn()).toEqual(['M2,2h2']);
+      });
+    });
+
+    it('keeps the place while the chunk loads', async () => {
+      strokes.load = () => new Promise(() => undefined);
+      await open(KEY_A);
+      expect(dialog()?.querySelector('.nk-strokes.is-empty')).not.toBeNull();
+      expect(replay()?.disabled).toBe(true);
+    });
+
+    it('keeps the place after a failure, and the next opening asks again', async () => {
+      const good = strokes.load;
+      strokes.load = () => Promise.reject(new Error('offline'));
+      await open(KEY_A);
+      expect(dialog()?.querySelector('.nk-strokes.is-empty')).not.toBeNull();
+      expect(replay()?.disabled).toBe(true);
+      expect(dialog()?.querySelector('[data-testid="kana-details"]')).not.toBeNull();
+
+      strokes.load = good;
+      await act(() => {
+        closeKanaDetails();
+      });
+      await act(() => {
+        openKanaDetails(KEY_A);
+      });
+      await vi.waitFor(() => {
+        expect(drawn()).toEqual(['M1,1h1']);
+      });
+      expect(strokes.calls).toEqual(['hiragana', 'hiragana']);
+    });
   });
 });

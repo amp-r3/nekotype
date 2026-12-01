@@ -18,7 +18,7 @@ import type { SummaryModel } from '../model/summary';
 import type { LearnSession } from '../model/session';
 import { forecastBeforeOf } from '../lib/summary';
 import { silentAudio } from '../lib/audio';
-import { loadStylesheet } from '../lib/stylesheet';
+import { loadStylesheet } from '@/shared/ui/stylesheet';
 import sessionStyles from './session.css?url';
 
 export { SessionScreen } from './session-screen';

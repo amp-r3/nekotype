@@ -2,6 +2,8 @@ import type { detailsEn } from './en';
 
 export const detailsRu = {
   'details.close': 'закрыть',
+  'details.strokes.label': 'порядок черт: {kana}',
+  'details.strokes.replay': 'ещё раз',
   'details.row.state': 'состояние',
   'details.row.memory': 'память',
   'details.row.recall': 'вспоминание',

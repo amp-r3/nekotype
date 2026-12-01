@@ -130,6 +130,61 @@ test.describe('the kana table on /progress', () => {
     await expect(cell).toBeFocused();
   });
 
+  test('the details draw the stroke order, long strokes taking longer, and replay draws it again', async ({
+    page,
+  }) => {
+    await seedLog(page, '/progress', learnedLog(['あ'], 5 * 60_000));
+    await page.getByTestId('kana-cell').first().click();
+    const dialog = page.getByRole('dialog');
+    const image = dialog.getByRole('img', { name: 'stroke order: あ' });
+    const strokes = image.locator('.nk-strokes__s');
+    await expect(strokes).toHaveCount(3);
+    await expect(image.locator('.nk-strokes__n')).toHaveText(['1', '2', '3']);
+    await expect(image.locator('svg')).toHaveCSS('width', '112px');
+    // The browser measures each path: the loop of あ takes longer than its first stroke.
+    const durations = await strokes.evaluateAll((paths) =>
+      paths.map((path) => Number.parseFloat(getComputedStyle(path).animationDuration)),
+    );
+    expect(durations[2]).toBeGreaterThan(durations[0] ?? Infinity);
+    // The stylesheet is linked: the drawing ends with every stroke in place.
+    await expect(strokes.last()).toHaveCSS('stroke-dashoffset', '0px');
+
+    const running = (): Promise<number> =>
+      image.evaluate(
+        (element) =>
+          element
+            .getAnimations({ subtree: true })
+            .filter((animation) => animation.playState === 'running').length,
+      );
+    await expect.poll(running).toBe(0);
+    await dialog.getByRole('button', { name: 'replay' }).click();
+    expect(await running()).toBeGreaterThan(0);
+
+    // Opening the dialog again draws them again.
+    await expect.poll(running).toBe(0);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Enter');
+    await expect(image).toBeVisible();
+    expect(await running()).toBeGreaterThan(0);
+  });
+
+  test('under reduced motion every stroke is there at once, in a smaller box on a phone', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 360, height: 800 });
+    await seedLog(page, '/progress', learnedLog(['あ'], 5 * 60_000));
+    await page.getByTestId('kana-cell').first().click();
+    const image = page.getByRole('dialog').getByRole('img', { name: 'stroke order: あ' });
+    await expect(image.locator('.nk-strokes__s')).toHaveCount(3);
+    await expect(image.locator('svg')).toHaveCSS('width', '88px');
+    for (const stroke of await image.locator('.nk-strokes__s').all()) {
+      await expect(stroke).toHaveCSS('animation-name', 'none');
+      await expect(stroke).toHaveCSS('opacity', '1');
+      await expect(stroke).toHaveCSS('stroke-dashoffset', '0px');
+    }
+  });
+
   test('the tooltip does not stay after the details are closed with the mouse', async ({
     page,
   }) => {

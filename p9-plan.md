@@ -29,7 +29,7 @@ The executor of a pull request fills its row ([section 8](#8-instructions-for-ex
 | 8   | `p9-08-stages`         | done   | #263         |
 | 9   | `p9-09-report-dialog`  | done   | #264         |
 | 10  | `p9-10-pair-lines`     | done   | #265         |
-| 11  | `p9-11-stroke-order`   | —      | —            |
+| 11  | `p9-11-stroke-order`   | done   | #266         |
 | 12  | `p9-12-session-plan`   | —      | —            |
 | 13  | `p9-13-words-client`   | —      | —            |
 | 14  | `p9-14-mix-run`        | —      | —            |
@@ -605,9 +605,10 @@ New constants of `packages/model/src/constants.ts`. Each chooses tasks, so a cha
   ```
 
 - **The slice** comes with PR 13 (the word functions and `loadContentVersion`); PR 11 adds `loadStrokes` and PR 19 `loadOrigins`. Whichever of PRs 11 and 13 merges first creates `index.ts`.
+- _(PR 11, built before PR 13: with the kana details as its one consumer, the slice would break `fsd/insignificant-slice`, and a slice with a single consumer is merged into it (AGENTS.md, ADR 015). So `loadStrokes` stands in `features/kana-details/lib/strokes.ts`, the types `StrokeGlyph` and `StrokeChunk` and `readStrokeChunk` in `shared/ui/strokes.tsx`, and no `index.ts` was created. PR 13 creates the slice, moves `loadStrokes` into it and exports it; the details import it from there. With the words in `pages/learn`, the slice then has its two consumers.)_
 - **Loading** (PR 15). The session loads the word chunk of `learn.track` with its runtime (`Promise.all`), and the runtime reads the items with `wordEntry` once, outside any key handler (in the loader, `wordEntry` would pull `session-plan` into the first load); an entry that is null is dropped. A chunk that fails to load gives a session without words (no word, closing word, rule introduction or find the error), never a blocked start.
 - **Prefetch** (PR 13). On idle after the store is ready, with the session runtime (`app/prefetch.ts`), when the selected track has an introduced kana.
-- **`check-budget.mjs`** (PR 13): content chunks may be in the build from P9. A content chunk is never the initial chunk, nor a static import of it or of a route chunk (the checks of `SYNC_ENTRY`), and is at most 40 KB gzip.
+- **`check-budget.mjs`** (PR 13; built by PR 11, whose stroke chunks are the first content in the build): content chunks may be in the build from P9. A content chunk is never the initial chunk, nor a static import of it or of a route chunk (the checks of `SYNC_ENTRY`), and is at most 40 KB gzip.
 
 #### D21. The session
 
@@ -755,7 +756,7 @@ After a task with a `wrong` verdict the task waits for `Enter` (D21) and shows (
 #### D28. Strings and styles
 
 - **Strings** (PR 3). A dictionary part `session` (en and ru, key parity) is loaded with the session runtime (`loadSessionRuntime` waits for it). It holds every new string of the session: the task types, the notices, the 47 pair differences, the round, the run, the rule introductions and the report dialog. The `learn.session.*` strings of the English core stay. The `details` part gains the stroke order's strings, `about` the sources section, and `home` the words of the outline (`home.outline.words`, PR 14, [D18](#d18-the-forecast-and-the-outline)).
-- **Styles** (PR 3). The styles of the session's tasks move from `app/styles/index.css` to a stylesheet that the session runtime imports, so they leave the initial CSS. As built (`pages/learn/ui/session.css`, ADR 121): the runtime imports its address (`?url`) and adds the link itself, and the loader waits for it, because Vite 8.3.5 does not ask again for a lazy chunk's stylesheet that failed. No later pull request imports a `.css` file from a session chunk: its styles go into this file. `nk-caret`, which the home's path draws, stays. The pull requests after PR 3 add the session's styles to that stylesheet, copied from the reference ([D31](#d31-the-design-reference-in-the-code)).
+- **Styles** (PR 3). The styles of the session's tasks move from `app/styles/index.css` to a stylesheet that the session runtime imports, so they leave the initial CSS. As built (`pages/learn/ui/session.css`, ADR 121): the runtime imports its address (`?url`) and adds the link itself, and the loader waits for it, because Vite 8.3.5 does not ask again for a lazy chunk's stylesheet that failed. No later pull request imports a `.css` file from a session chunk: its styles go into this file. `nk-caret`, which the home's path draws, stays. The pull requests after PR 3 add the session's styles to that stylesheet, copied from the reference ([D31](#d31-the-design-reference-in-the-code)). _(PR 11: the strokes, which the kana details and a transfer share, have their own `shared/ui/strokes.css`, outside the first load and linked by address as `session.css` is: the details' loader waits for it. `loadStylesheet` moved to `shared/ui/stylesheet.ts` for the two. PR 19 makes the session's loader link `strokes.css` too; it is not copied into `session.css`.)_
 
 ### 3.7 Budgets and measurements
 
@@ -836,6 +837,10 @@ The export is a React reference; the code is Preact with a controller on the hot
   | `Textarea`'s `hint`, `error` and native attributes   | not ported: `label`, `value`, `onInput`, `rows`, `maxLength`, `disabled`                                                                         | the report dialog's comment draws no other (PR 9)                                           |
   | `.nk-turnstile`'s dashed box and its text            | a plain 65px place, which Cloudflare's widget fills                                                                                              | the preview's stand-in for the widget (PR 9)                                                |
   | `.nk-dialog__close` is 28px under `pointer: coarse`  | the shared `Dialog`'s `✕` is `touch-min`, so a one-line head is 16px taller                                                                      | every target of a phone, as shipped (PR 9)                                                  |
+
+  | `StrokeOrder` `replayLabel` optional, `'replay'` by default | required | strings come from i18n (PR 11) |
+  | `Strokes` `useNarrow()` | `StrokeOrder` reads `useMediaQuery` | the code's hook (PR 11) |
+  | a boxed glyph's border outside its 112 or 88px | `box-sizing: content-box` on it | the same size under Tailwind's preflight (PR 11) |
 
   An executor who finds another difference adds its row in the pull request, as a deviation ([section 8](#8-instructions-for-executor-agents), item 3).
 
@@ -1287,6 +1292,7 @@ Done: #251, merged on 2026-11-28.
 - **Changes:** `features/kana-details` (the stroke order, its loading); `entities/prompt` (`loadStrokes`); `shared/i18n/parts/details` and `about`; `pages/about` (the sources section); `e2e/progress.spec.ts` (the details show the strokes).
 - **Tests:** a kana, a yōon (two boxes, the small kana scaled) and a kana with a dakuten draw their strokes in order with numbers; each stroke's duration follows its length, with `PEN.min` and `PEN.lift` (an injected scheduler); `replay` draws again; loading and failure keep the place and disable `replay`; reduced motion draws every stroke at once; `Strokes` of an origin: no box, no numbers, `kept` in `eye`, drawn once; the chunk is not loaded until a dialog opens.
 - **Parity** (D31): the details and `/about` against `ScreenProgress` and `StrokeOrder`, at 1120 and at 360.
+- _(PR 11, as built: `loadStrokes` in `features/kana-details` until PR 13 ([D20](#d20-words-in-the-app)); the check of content chunks in `check-budget.mjs` came here from PR 13; the pen needs no timer, so no scheduler is injected — the reference and the code set CSS delays and durations, which the test reads with a stubbed `getTotalLength`; reduced motion is the stylesheet's, tested on its text and in Chromium.)_
 - **Acceptance:** 10.
 - **Docs:** S12; `docs/architecture/pages.md`.
 - **Preview URL:** a kana's details on `/progress` draw its stroke order, long strokes taking longer, and `replay` draws it again; `/about` names KanjiVG.
@@ -1329,6 +1335,7 @@ Done: #251, merged on 2026-11-28.
 - **Preview URL:** nothing visible: the word chunk is fetched on idle (the network panel shows it).
 - **Done when:** `verify:quick` passes; the word chunks are lazy and ≤ 40 KB gzip.
 - **Size:** about 700 lines.
+- _(After PR 11: it also moves `loadStrokes` from `features/kana-details/lib/strokes.ts` into the slice, with its test ([D20](#d20-words-in-the-app)); content chunks are already allowed by `check-budget.mjs`.)_
 
 ### PR 14 — The mix, the run and the outline
 
@@ -1430,6 +1437,7 @@ Done: #251, merged on 2026-11-28.
 - **On production** (M8): a transfer introduction with its origin and a build, on a desktop and a phone, when their conditions hold.
 - **Done when:** `verify:quick` passes; CI is green with the latency gate; the budgets of D29 with their allowances; the subset stays within its budget.
 - **Size:** about 700 lines.
+- _(After PR 11: `Strokes` and `StrokeChunk` are in `shared/ui/strokes.tsx`; `loadOrigins` reads its chunk with `readStrokeChunk`; the session's loader links `shared/ui/strokes.css` with `loadStylesheet` of `shared/ui/stylesheet.ts` ([D28](#d28-strings-and-styles)).)_
 
 ### PR 20 — The fluency run
 
