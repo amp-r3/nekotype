@@ -40,6 +40,11 @@ describe('@nekotype/model', () => {
       WEAK_ACCURACY: 0.8,
       WEAK_CONFUSIONS: 2,
       WORDS_RECENT: 30,
+      WORD_EVERY: 5,
+      WORDS_START: 25,
+      ROUND_MAX: 5,
+      RULE_ERRORS: 2,
+      RULE_WORDS: 2,
     });
   });
 });

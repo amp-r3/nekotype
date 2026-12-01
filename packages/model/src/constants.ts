@@ -48,6 +48,16 @@ export const TRACK_LAG = 10;
 export const MASTERED_STABILITY_DAYS = 21;
 /** Word tasks the learner keeps: a word among them is not given again (ADR 118, point 1). */
 export const WORDS_RECENT = 30;
+/** Planner tasks between two word slots of a session (ADR 118, point 1). */
+export const WORD_EVERY = 5;
+/** Readable words of the selected track a session needs to give words (ADR 116, point 4). */
+export const WORDS_START = 25;
+/** Kana of the round after a session at most (ADR 118, point 4). */
+export const ROUND_MAX = 5;
+/** Rule errors in a row that show a rule again (ADR 117, point 3; ADR 118, point 6). */
+export const RULE_ERRORS = 2;
+/** Word slots after a rule introduction that draw words needing the rule (ADR 118, point 6). */
+export const RULE_WORDS = 2;
 /** Recall answers per kana in the view. */
 export const RECENT_RECALLS = 10;
 /** Outcomes per kind for the forecast. */

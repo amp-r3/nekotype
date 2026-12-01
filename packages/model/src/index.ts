@@ -34,6 +34,11 @@ export {
   WEAK_ACCURACY,
   WEAK_CONFUSIONS,
   WORDS_RECENT,
+  WORD_EVERY,
+  WORDS_START,
+  ROUND_MAX,
+  RULE_ERRORS,
+  RULE_WORDS,
 } from './constants';
 export {
   createFsrs,
@@ -83,4 +88,8 @@ export { forecastRow, habitsOf, nextRow, outlineSession } from './forecast';
 export type { Forecast, Habits, Outline, SettledForecast } from './forecast';
 export { isWeak, reasonOf } from './home';
 export type { Reason } from './home';
+export { createSessionPlan, PLAN_FEATURES } from './session';
+export type { PlanFeature, PlanInput, SessionPlan, SessionPlanDeps, SessionTask } from './session';
+export { isReadable, wordEntry } from './words';
+export type { WordEntry } from './words';
 export { seededRng } from './rng';
