@@ -28,7 +28,7 @@ The executor of a pull request fills its row ([section 8](#8-instructions-for-ex
 | 7   | `p9-07-task-frame`     | done   | #262         |
 | 8   | `p9-08-stages`         | done   | #263         |
 | 9   | `p9-09-report-dialog`  | done   | #264         |
-| 10  | `p9-10-pair-lines`     | —      | —            |
+| 10  | `p9-10-pair-lines`     | done   | #265         |
 | 11  | `p9-11-stroke-order`   | —      | —            |
 | 12  | `p9-12-session-plan`   | —      | —            |
 | 13  | `p9-13-words-client`   | —      | —            |
@@ -715,7 +715,7 @@ After a task with a `wrong` verdict the task waits for `Enter` (D21) and shows (
   - A wrong hiragana-or-katakana: `リ is katakana; its hiragana is り` / `リ — катакана; в хирагане это り`.
   - A wrong transfer: the options keep their marks, and the line `タ is ta · か ka → カ` / `タ — это ta · か ka → カ` (the chosen katakana, then the prompt and the right one).
   - For a screen reader the pair is also a sentence in the status line (`me is め · this is ぬ nu` / `me — это め · а здесь ぬ nu`; after a reveal `this is ぬ nu` / `здесь ぬ nu`).
-- **The difference of a pair:** when the two kana are a pair of `similarPairs`, one line under the card on how they differ. The keys are `session.pair.<h|k>.<a>.<b>`, with `a` and `b` the romaji of the pair in the table's order (`session.pair.h.nu.me`, `session.pair.k.shi.tsu`). The executor of PR 10 drafts the 47 lines in English and Russian; the maintainer reads them before its merge (M6). Other pairs get no line, and until PR 10 is merged no pair has one: the feedback of PR 15 shows a line only when its key exists.
+- **The difference of a pair:** when the two kana are a pair of `similarPairs`, one line under the card on how they differ. The keys are `session.pair.<h|k>.<a>.<b>`, with `a` and `b` the romaji of the pair in the table's order (`session.pair.h.nu.me`, `session.pair.k.shi.tsu`; the romaji of `displayRomaji`, so ン is `n`: `session.pair.k.so.n`). The executor of PR 10 drafts the 47 lines in English and Russian; the maintainer reads them before its merge (M6). Other pairs get no line, and until PR 10 is merged no pair has one: the feedback of PR 15 shows a line only when its key exists.
 - **The promise** names the kana of the task that the round will take, in the order they were answered: `ぬ comes back at the end of the session` / `ぬ вернётся в конце сессии`, and for more than one, in a word or a run (Q5), `ぬ, め come back at the end of the session` / `ぬ, め вернутся в конце сессии` — the plural key `session.promise` by the number of kana, the kana joined with `, `. A kana is named while it is among the first `ROUND_MAX` wrong kana of the session; with none named (the round full, or in the round), no promise. Below 640px it stands in the key line, left of `next`.
 - **A slip:** nothing — the caret flashed, the kana stays `fur`, the tick stays right.
 
