@@ -1,0 +1,121 @@
+/* The strokes of a kana and of an origin kanji (shared/ui/strokes.tsx; design decisions 169, 174,
+   177), copied from the design reference. Not in the first load: its user links it by address
+   (ADR 121). The drawing animates `stroke-dashoffset` and the stroke's colour, outside the hot
+   path. */
+.nk-strokes {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+.nk-strokes svg {
+  display: block;
+  width: 88px;
+  height: 88px;
+}
+.nk-strokes.is-md svg {
+  width: 112px;
+  height: 112px;
+}
+.nk-strokes.is-sm svg {
+  width: 88px;
+  height: 88px;
+}
+.nk-strokes.is-origin svg {
+  width: 88px;
+  height: 88px;
+}
+.nk-strokes.is-boxed svg {
+  /* The border goes around the 112 or 88px, as in the reference, which has no preflight. */
+  box-sizing: content-box;
+  border: var(--stroke-hair) solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.nk-strokes__s {
+  fill: none;
+  stroke: var(--fur);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: nk-stroke 380ms linear forwards;
+}
+.nk-strokes.is-origin .nk-strokes__s {
+  stroke: var(--fur-dim);
+}
+.nk-strokes__s.is-kept {
+  stroke: var(--eye);
+}
+@keyframes nk-stroke {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+    stroke: var(--eye);
+  }
+  92% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    stroke: var(--eye);
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+.nk-strokes.is-origin .nk-strokes__s {
+  animation-name: nk-stroke-origin;
+}
+@keyframes nk-stroke-origin {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+.nk-strokes__n {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--fur-dim);
+  opacity: 0;
+  animation: nk-show 1ms linear forwards;
+}
+@keyframes nk-show {
+  to {
+    opacity: 1;
+  }
+}
+.nk-strokes.is-still .nk-strokes__s {
+  animation: none;
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+.nk-strokes.is-still .nk-strokes__n {
+  animation: none;
+  opacity: 1;
+}
+.nk-stroke-order {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nk-strokes__s {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  .nk-strokes__n {
+    animation: none;
+    opacity: 1;
+  }
+}
+@media (max-width: 639px) {
+  .nk-strokes.is-origin svg {
+    width: 56px;
+    height: 56px;
+  }
+}

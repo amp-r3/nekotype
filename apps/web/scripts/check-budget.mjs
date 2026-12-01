@@ -11,11 +11,12 @@ export const BUDGETS = {
   fontKb: 45,
   totalFirstLoadKb: 160,
   lazyRouteGzipKb: 25,
+  contentGzipKb: 40,
 };
 
 // A lazy chunk is a content chunk when its source lives under a `content` directory (the generated
-// JSON of `entities/prompt/content/`); every other lazy chunk is a route chunk. No content is
-// shipped before P9 (ADR 093, ADR 116), so a content chunk in the build is a failure.
+// JSON of `entities/prompt/content/`); every other lazy chunk is a route chunk. A content chunk has
+// its own limit, and is loaded by a dynamic import that no first load and no screen waits for.
 const CONTENT_SOURCE = /(^|\/)content\//;
 
 // The global the probe publishes; it appears in no other place of the application.
@@ -220,6 +221,22 @@ export function checkBudget(distDir) {
     }
   }
 
+  // A content chunk is data that a screen or a dialog asks for when it needs it.
+  for (const [key, chunk] of Object.entries(manifest)) {
+    if (CONTENT_SOURCE.test(chunk.src ?? key)) {
+      if (initial.has(key) || initialJs.includes(chunk.file)) {
+        failures.push(`Content (${key}) is in the initial chunk: a first visit would load it`);
+      }
+      continue;
+    }
+    if (!ROUTE_ENTRY.test(chunk.src ?? key)) continue;
+    for (const dep of staticImports(manifest, key, initial)) {
+      if (CONTENT_SOURCE.test(manifest[dep]?.src ?? dep)) {
+        failures.push(`Content (${dep}) is a static import of the route chunk ${chunk.file}`);
+      }
+    }
+  }
+
   // Images the entry imports and Vite did not inline (the logo) are part of the first load.
   let svgGzip = 0;
   for (const asset of initialSvgs) {
@@ -245,9 +262,11 @@ export function checkBudget(distDir) {
     const s = sizes(join(distDir, chunk.file));
     if (CONTENT_SOURCE.test(chunk.src)) {
       line('lazy content', chunk.file, s);
-      failures.push(
-        `Content chunk ${chunk.file} is in the build: no content is shipped before P9 (ADR 093, ADR 116)`,
-      );
+      if (kb(s.gzip) > BUDGETS.contentGzipKb) {
+        failures.push(
+          `Content chunk ${chunk.file} exceeded budget (${kb(s.gzip).toFixed(2)} KB > ${BUDGETS.contentGzipKb} KB gzip)`,
+        );
+      }
       continue;
     }
     line('lazy route', chunk.file, s);

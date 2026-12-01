@@ -1,15 +1,12 @@
 import type { JSX } from 'preact';
 import { t } from '@/shared/i18n';
+import { LINK } from './link-class';
 
 // Data, not translated: licence names, the repository and the font families.
 const AGPL = 'AGPL-3.0-only';
 const OFL = 'OFL-1.1';
 const REPOSITORY = 'github.com/amp-r3/nekotype';
 const FONT_FAMILIES = 'Golos Text, JetBrains Mono, Noto Sans JP';
-
-// The system's link (design `nk-link`, as the footer's): `fur-dim`, a `line-strong` underline.
-const LINK =
-  'text-fur-dim hover:text-fur decoration-line-strong hover:decoration-fur-dim underline underline-offset-[3px] transition-colors';
 
 /** The terms of Nekotype itself, as in NOTICE.md. */
 export function TermsSection(): JSX.Element {

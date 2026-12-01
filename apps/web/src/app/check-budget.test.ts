@@ -56,6 +56,8 @@ type Fixture = {
   // Where the model's chunk (named `model`) is: shared by lazy chunks (default), folded into the
   // initial chunk, a static import of a route chunk, or missing from the manifest.
   model?: 'lazy' | 'initial' | 'route' | 'absent';
+  // A content chunk where it may not be: folded into the first load, or a static import of a route.
+  content?: 'initial' | 'route';
 };
 
 const dirs: string[] = [];
@@ -182,6 +184,23 @@ function makeDist(f: Fixture): string {
         src: 'src/pages/learn/index.ts',
         isDynamicEntry: true,
         imports: ['_model.js'],
+      };
+    }
+  }
+  if (f.content !== undefined) {
+    const src = 'src/entities/prompt/content/words-hiragana.json';
+    write(root, 'assets/words.js', blob(1));
+    manifest[src] = {
+      file: f.content === 'initial' ? 'assets/index.js' : 'assets/words.js',
+      src,
+    };
+    if (f.content === 'route') {
+      write(root, 'assets/about.js', blob(1));
+      manifest['src/pages/about/index.ts'] = {
+        file: 'assets/about.js',
+        src: 'src/pages/about/index.ts',
+        isDynamicEntry: true,
+        imports: [src],
       };
     }
   }
@@ -377,17 +396,27 @@ describe('check-budget', () => {
     expect(failures).toEqual([expect.stringContaining('Lazy route chunk')]);
   });
 
-  it('fails on any content chunk, found by its source and not by file name (no content before P9)', () => {
+  it('applies 40 KB to a content chunk, found by its source and not by file name', () => {
     for (const src of [
       'src/entities/prompt/content/words-hiragana.json',
-      'src/entities/prompt/content/phrases-mixed.json',
+      'src/entities/prompt/content/strokes-katakana.json',
       'content/n5-words.ts',
     ]) {
-      expect(failuresFor({ lazy: [{ src, kb: 1 }] }), src).toEqual([
-        expect.stringContaining('no content is shipped before P9'),
+      // Over the limit of a route chunk and within that of content.
+      expect(failuresFor({ lazy: [{ src, kb: 39 }] }), src).toEqual([]);
+      expect(failuresFor({ lazy: [{ src, kb: 41 }] }), src).toEqual([
+        expect.stringContaining('Content chunk'),
       ]);
     }
-    expect(failuresFor({ lazy: [{ src: 'src/pages/progress/index.ts', kb: 20 }] })).toEqual([]);
+  });
+
+  it('fails when content is in the first load or a static import of a route', () => {
+    expect(failuresFor({ content: 'initial' })).toEqual([
+      expect.stringContaining('is in the initial chunk'),
+    ]);
+    expect(failuresFor({ content: 'route' })).toEqual([
+      expect.stringContaining('static import of the route chunk'),
+    ]);
   });
 
   it('a route chunk is not mistaken for content because of its file name', () => {

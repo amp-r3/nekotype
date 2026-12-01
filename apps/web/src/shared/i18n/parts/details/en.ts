@@ -1,6 +1,8 @@
 // The strings of the kana details dialog: a chunk of their own, loaded with the dialog.
 export const detailsEn = {
   'details.close': 'close',
+  'details.strokes.label': 'stroke order: {kana}',
+  'details.strokes.replay': 'replay',
   'details.row.state': 'state',
   'details.row.memory': 'memory',
   'details.row.recall': 'recall',

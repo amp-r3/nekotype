@@ -1,6 +1,8 @@
 import type { aboutEn } from './en';
 
 export const aboutRu = {
+  'about.sources.title': 'Источники',
+  'about.sources.kanjivg': 'порядок черт и иероглифы-предки',
   'about.terms.title': 'Nekotype',
   'about.terms.code': 'код',
   'about.terms.codeHolder': 'Copyright (C) 2026 amp-r3 · исходный код:',
