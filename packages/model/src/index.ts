@@ -39,6 +39,11 @@ export {
   ROUND_MAX,
   RULE_ERRORS,
   RULE_WORDS,
+  FLUENCY_AT,
+  FLUENCY_MIN,
+  FLUENCY_MAX,
+  CONTRAST_OPTIONS,
+  MISMATCH_MAX_KANA,
 } from './constants';
 export {
   createFsrs,

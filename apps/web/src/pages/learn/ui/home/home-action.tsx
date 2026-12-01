@@ -4,7 +4,7 @@ import type { Track } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
 import { Button, Parts } from '@/shared/ui';
 import { Cat } from '@/shared/ui/cat';
-import { outlineParts, reasonParts, weakKana, whenOf } from '../../lib/home-copy';
+import { outlineParts, outlineTotal, reasonParts, weakKana, whenOf } from '../../lib/home-copy';
 
 const NUMBERS = 'text-mono-romaji text-fur font-mono';
 
@@ -41,10 +41,7 @@ export function HomeAction({
 }: HomeActionProps): JSX.Element {
   const none = reason?.kind === 'none';
   const outlineLine =
-    outline !== null &&
-    reason !== null &&
-    !none &&
-    outline.reviews + outline.learning + outline.introductions > 0
+    outline !== null && reason !== null && !none && outlineTotal(outline) > 0
       ? outlineParts(outline)
       : null;
 

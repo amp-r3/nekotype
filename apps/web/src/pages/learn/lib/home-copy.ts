@@ -1,6 +1,6 @@
 import type { Outline, Reason, RowId } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
-import { locale, t, tPluralParts } from '@/shared/i18n';
+import { hasString, locale, t, tPluralParts } from '@/shared/i18n';
 import type { TranslationPart } from '@/shared/i18n';
 import { headOfRow, localDay, trackOfKey } from '@/entities/learn';
 
@@ -54,15 +54,27 @@ export function whenOf(at: number, now: number): string {
   return t('learn.when.later', { date, time });
 }
 
-/** The outline of a session: `about 30 tasks: 6 reviews, 2 new kana`; a part at 0 is left out. */
+/** The tasks of an outline, its learning tasks and word slots included. */
+export function outlineTotal(outline: Outline): number {
+  return outline.reviews + outline.learning + outline.introductions + outline.words;
+}
+
+/**
+ * The outline of a session: `about 30 tasks: 6 reviews, 2 new kana, 5 words`; a part at 0 is left
+ * out. The words' string comes with the lazy `home` part: until it is in, the words are left out.
+ */
 export function outlineParts(outline: Outline): readonly TranslationPart[] {
-  const total = outline.reviews + outline.learning + outline.introductions;
   const listed: (readonly TranslationPart[])[] = [];
   if (outline.reviews > 0) listed.push(tPluralParts('learn.outline.reviews', outline.reviews));
   if (outline.introductions > 0) {
     listed.push(tPluralParts('learn.outline.new', outline.introductions));
   }
-  const parts: TranslationPart[] = [...tPluralParts('learn.outline.total', total)];
+  // `t` falls back to the key, so the part is asked for first; a render reads the signal and runs
+  // again when the part arrives.
+  if (outline.words > 0 && hasString('home.outline.words.other')) {
+    listed.push(tPluralParts('home.outline.words', outline.words));
+  }
+  const parts: TranslationPart[] = [...tPluralParts('learn.outline.total', outlineTotal(outline))];
   listed.forEach((piece, at) => {
     parts.push({ text: at === 0 ? ': ' : ', ', param: false }, ...piece);
   });

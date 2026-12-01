@@ -159,7 +159,8 @@ describe('POST /api/sync, format 4', () => {
     expect((await batchRows(id)).map((row) => row.id)).toContain(301);
     // A walk of the user's rows would read 300 and more.
     expect(counting.log.rowsRead).toBeLessThan(20);
-  });
+    // Seeding the 300 rows takes over the default 5 s on a slow machine.
+  }, 30_000);
 
   it('writes nothing for a seq it has applied, and a resent batch adds no row', async () => {
     const { id, cookie } = await newUser();

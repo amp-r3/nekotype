@@ -13,6 +13,11 @@ export function t(key: TranslationKey, params?: Record<string, string | number>)
   return str;
 }
 
+/** Whether the dictionary holds `key`: false while the lazy part that has it is not in. */
+export function hasString(key: TranslationKey): boolean {
+  return dictionary.value[key] !== undefined;
+}
+
 /** A piece of a translated string: the text around the parameters, or the value of one parameter. */
 export type TranslationPart = { readonly text: string; readonly param: boolean };
 

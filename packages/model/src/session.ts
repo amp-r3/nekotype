@@ -1,16 +1,29 @@
+import { allKanaRows, similarKana } from '@nekotype/engine';
 import type { LearnKanaKey, Rng, RuleKey, Track } from '@nekotype/shared/types';
 import {
+  CONTRAST_OPTIONS,
+  FLUENCY_AT,
+  FLUENCY_MAX,
+  FLUENCY_MIN,
+  MISMATCH_MAX_KANA,
+  RECENT_RECALLS,
   ROUND_MAX,
   RULE_ERRORS,
   RULE_WORDS,
   SESSION_TASKS,
+  WEAK_ACCURACY,
+  WEAK_CONFUSIONS,
+  WEAK_MIN_RECALLS,
   WORD_EVERY,
   WORDS_START,
 } from './constants';
 import type { ModelState } from './fold';
+import { ITEMS, trackItems } from './items';
+import type { KanaItem } from './items';
 import { nextTask } from './planner';
 import type { PlannedTask } from './planner';
 import type { LogStats } from './stats';
+import { median } from './view';
 import { isReadable, kanaIntroduced } from './words';
 import type { WordEntry } from './words';
 
@@ -121,10 +134,9 @@ const ALL_FEATURES: ReadonlySet<PlanFeature> = new Set(PLAN_FEATURES);
 
 /**
  * One session of the P9 plan (D13): the kana planner's tasks with a word slot after every
- * `WORD_EVERY` of them, a rule introduction in a slot when one is due, the closing word, and the
- * round of the kana answered wrong. The mix and the run come with PR 14: until then a planner task
- * keeps the planner's own kind and the run's slot gives nothing. A class, as the fold is: the
- * session asks it once a task.
+ * `WORD_EVERY` of them, a rule introduction in a slot when one is due, the fluency run, the
+ * closing word, and the round of the kana answered wrong; the mix (D14) turns a planner task into
+ * another kind. A class, as the fold is: the session asks it once a task.
  */
 class LivePlan implements SessionPlan {
   private readonly track: Track;
@@ -141,6 +153,9 @@ class LivePlan implements SessionPlan {
   private previous: LearnKanaKey | null = null;
   private closingGiven = false;
   private ruleGiven = false;
+  /** "Hiragana or katakana?" and "find the error" come once a session at most (D14). */
+  private scriptGiven = false;
+  private mismatchGiven = false;
   /** The rule of the last introduction, and the word slots left that draw words needing it. */
   private ruleOfWords: RuleKey | null = null;
   private ruleWordsLeft = 0;
@@ -197,8 +212,12 @@ class LivePlan implements SessionPlan {
       const closing = this.closingWord(state);
       if (closing !== null) return closing;
     }
-    // The run's slot comes with PR 14. The word slot: a rule when one is due, else a word; with
-    // neither it waits for the next call.
+    // The run's slot.
+    if (this.given === FLUENCY_AT - 1) {
+      const run = this.fluencyRun(input);
+      if (run !== null) return run;
+    }
+    // The word slot: a rule when one is due, else a word; with neither it waits for the next call.
     if (this.wordsOpen && this.sinceSlot >= WORD_EVERY) {
       const task = this.slotTask(state);
       if (task !== null) return task;
@@ -215,7 +234,7 @@ class LivePlan implements SessionPlan {
     this.previous = planned.key;
     this.see(planned.key);
     this.given += 1;
-    return sessionTaskOf(planned);
+    return this.mix(state, planned);
   }
 
   record(wrong: readonly LearnKanaKey[]): void {
@@ -321,6 +340,113 @@ class LivePlan implements SessionPlan {
     return null;
   }
 
+  /** The fluency run (D16): the slowest of the accurate learned kana of the track, shuffled. */
+  private fluencyRun({ state, stats }: PlanInput): SessionTask | null {
+    if (stats === null || !this.features.has('fluency')) return null;
+    const eligible: { readonly key: LearnKanaKey; readonly ms: number }[] = [];
+    for (const { key } of trackItems(this.track)) {
+      if (state.items.get(key)?.phase !== 'learned') continue;
+      const recall = stats.kana.get(key)?.recall.slice(-RECENT_RECALLS) ?? [];
+      if (recall.length < WEAK_MIN_RECALLS) continue;
+      if (recall.filter((r) => r.ok).length / recall.length < WEAK_ACCURACY) continue;
+      eligible.push({ key, ms: median(recall.map((r) => r.ms)) });
+    }
+    if (eligible.length < FLUENCY_MIN) return null;
+    // The sort is stable, so ties keep the track order.
+    const keys = eligible
+      .sort((a, b) => b.ms - a.ms)
+      .slice(0, FLUENCY_MAX)
+      .map((kana) => kana.key);
+    this.shuffle(keys);
+    for (const key of keys) this.see(key);
+    this.given += 1;
+    return { kind: 'fluency', keys };
+  }
+
+  private shuffle(list: LearnKanaKey[]): void {
+    for (let i = list.length - 1; i > 0; i -= 1) {
+      const j = Math.min(i, Math.floor(this.rng.next() * (i + 1)));
+      const a = list[i];
+      const b = list[j];
+      if (a === undefined || b === undefined) continue;
+      list[i] = b;
+      list[j] = a;
+    }
+  }
+
+  /** A task of the planner as the session's task: the first row of the mix that holds (D14). */
+  private mix(state: ModelState, task: PlannedTask): SessionTask {
+    const item = ITEMS.get(task.key);
+    switch (task.kind) {
+      case 'introduction':
+        return { kind: 'introduction', key: task.key, via: this.introductionVia(state, item) };
+      case 'recognition':
+        return this.recognitionTask(state, task.key, item);
+      case 'recall': {
+        const mismatch = task.review ? this.mismatchTask(state, task.key) : null;
+        return mismatch ?? { kind: 'recall', key: task.key, review: task.review, round: false };
+      }
+    }
+  }
+
+  /** The planner introduces a kana with parts only once they are learned. */
+  private introductionVia(state: ModelState, item: KanaItem | undefined): IntroductionVia {
+    if (this.features.has('build') && hasParts(item)) return 'build';
+    if (this.features.has('transfer') && transferFrom(state, item) !== null) return 'transfer';
+    return 'plain';
+  }
+
+  private recognitionTask(
+    state: ModelState,
+    key: LearnKanaKey,
+    item: KanaItem | undefined,
+  ): SessionTask {
+    if (this.features.has('contrast')) {
+      const set = contrastSet(state, key);
+      if (set.some((other) => confusionsOf(state, key, other) >= WEAK_CONFUSIONS)) {
+        const [alt] = set;
+        if (alt !== undefined) {
+          const options = [key, ...set.slice(0, CONTRAST_OPTIONS - 1)];
+          return { kind: 'contrast', key, options, alt };
+        }
+      }
+    }
+    if (this.features.has('script') && !this.scriptGiven && bothTracksLearned(state)) {
+      this.scriptGiven = true;
+      return { kind: 'script', key };
+    }
+    if (this.features.has('build') && hasParts(item)) return { kind: 'build', key };
+    const from = this.features.has('transfer') ? transferFrom(state, item) : null;
+    if (from !== null) return { kind: 'transfer', key, from };
+    return { kind: 'recognition', key };
+  }
+
+  /**
+   * "Find the error" (D14) for a review of `key`: a fresh readable word that holds it, where it
+   * wears the romaji of the first kana of its contrast set.
+   */
+  private mismatchTask(state: ModelState, key: LearnKanaKey): SessionTask | null {
+    if (!this.features.has('mismatch') || this.mismatchGiven) return null;
+    const [alt] = contrastSet(state, key);
+    if (alt === undefined || confusionsOf(state, key, alt) < WEAK_CONFUSIONS) return null;
+    const fresh = this.fresh(state);
+    const word = this.draw(
+      this.words.filter(
+        (w) =>
+          w.keys.length <= MISMATCH_MAX_KANA &&
+          w.keys.includes(key) &&
+          fresh(w) &&
+          isReadable(state, w),
+      ),
+    );
+    if (word === null) return null;
+    this.mismatchGiven = true;
+    // The word was on the screen, so the session does not give it again. Its other kana are not
+    // `seen`: the task is a choice of `key`.
+    this.wordsGiven.add(word.text);
+    return { kind: 'mismatch', key, alt, word, index: word.keys.indexOf(key) };
+  }
+
   /** The round (rule 6): started at the first call after the session, then one kana a call. */
   private roundTask(): SessionTask | null {
     if (this.round === null) {
@@ -345,16 +471,80 @@ function readableWith(state: ModelState, word: WordEntry, rule: RuleKey): boolea
   return kanaIntroduced(state, word);
 }
 
-/** A planner task as the session's task: the planner's own kind until the mix (PR 14). */
-function sessionTaskOf(task: PlannedTask): SessionTask {
-  switch (task.kind) {
-    case 'introduction':
-      return { kind: 'introduction', key: task.key, via: 'plain' };
-    case 'recall':
-      return { kind: 'recall', key: task.key, review: task.review, round: false };
-    case 'recognition':
-      return { kind: 'recognition', key: task.key };
+type IntroductionVia = Extract<SessionTask, { kind: 'introduction' }>['via'];
+
+/** A kana built from parts: dakuten, handakuten, yōon, extended. */
+function hasParts(item: KanaItem | undefined): boolean {
+  return item !== undefined && item.parts.length > 0;
+}
+
+/** The hiragana a katakana can be met next to: its pair, once learned. */
+function transferFrom(state: ModelState, item: KanaItem | undefined): LearnKanaKey | null {
+  if (item === undefined || item.track !== 'katakana' || item.pair === null) return null;
+  return state.items.get(item.pair)?.phase === 'learned' ? item.pair : null;
+}
+
+function bothTracksLearned(state: ModelState): boolean {
+  let hiragana = false;
+  let katakana = false;
+  for (const [key, item] of state.items) {
+    if (item.phase !== 'learned') continue;
+    if (ITEMS.get(key)?.track === 'katakana') katakana = true;
+    else hiragana = true;
+    if (hiragana && katakana) return true;
   }
+  return false;
+}
+
+function confusionsOf(state: ModelState, key: LearnKanaKey, given: LearnKanaKey): number {
+  return state.confusions.get(key)?.get(given) ?? 0;
+}
+
+/** Each kana of the engine's table with its spellings of the relaxed mode. */
+const SPELLINGS: ReadonlyMap<string, readonly string[]> = new Map(
+  allKanaRows.flatMap((row) =>
+    row.entries.flatMap((entry): [string, readonly string[]][] => {
+      const spellings = [...entry.ime, ...entry.learner];
+      const both: [string, readonly string[]][] = [[entry.katakana, spellings]];
+      if (entry.hiragana !== undefined) both.push([entry.hiragana, spellings]);
+      return both;
+    }),
+  ),
+);
+
+function sharesSpelling(a: string, b: string): boolean {
+  const other = SPELLINGS.get(b) ?? [];
+  return (SPELLINGS.get(a) ?? []).some((spelling) => other.includes(spelling));
+}
+
+/**
+ * The contrast set of a kana (D14): the introduced kana of its track that look like it or that it
+ * was confused with, without one that shares a spelling with it, since the prompt of a contrast is
+ * a romaji that would fit both. By confusions, then the similar table, then the track.
+ */
+function contrastSet(state: ModelState, key: LearnKanaKey): readonly LearnKanaKey[] {
+  const item = ITEMS.get(key);
+  if (item === undefined) return [];
+  const similar = similarKana(item.kana).map((kana): LearnKanaKey => `${item.track}:${kana}`);
+  const candidates = new Set(similar);
+  for (const [given, count] of state.confusions.get(key) ?? []) {
+    if (count > 0) candidates.add(given);
+  }
+  const set: { readonly other: KanaItem; readonly count: number; readonly place: number }[] = [];
+  for (const candidate of candidates) {
+    const other = ITEMS.get(candidate);
+    if (other === undefined || candidate === key || other.track !== item.track) continue;
+    if (!state.items.has(candidate) || sharesSpelling(item.kana, other.kana)) continue;
+    const place = similar.indexOf(candidate);
+    set.push({
+      other,
+      count: confusionsOf(state, key, candidate),
+      place: place === -1 ? similar.length : place,
+    });
+  }
+  return set
+    .sort((a, b) => b.count - a.count || a.place - b.place || a.other.index - b.other.index)
+    .map((entry) => entry.other.key);
 }
 
 /** The plan of one session (P9 plan, D12, D13, D15). */

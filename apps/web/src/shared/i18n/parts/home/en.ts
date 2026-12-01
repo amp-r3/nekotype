@@ -1,6 +1,10 @@
-// The strings of the home's path, forecast and "since the last session": a chunk of their own,
-// loaded with those panels (P8 plan, D14).
+// The strings of the home's path, forecast and "since the last session", and the words of the
+// outline: a chunk of their own, loaded with those panels (P8 plan, D14; P9 plan, D18).
 export const homeEn = {
+  'home.outline.words.one': '{count} word',
+  'home.outline.words.few': '{count} words',
+  'home.outline.words.many': '{count} words',
+  'home.outline.words.other': '{count} words',
   'home.path.blocks': 'blocks of the path',
   'home.path.block': '{name}: {n} of {total} kana open',
   'home.path.here': '{row}: {n} of {total} open, you are here',

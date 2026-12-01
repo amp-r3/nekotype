@@ -13,6 +13,7 @@ import {
   SESSION_TASKS,
   SITTING_DEFAULT_MS,
   TASK_DEFAULT_MS,
+  WORD_EVERY,
 } from './constants';
 import { foldFromState } from './fold';
 import type { Fold, ModelState } from './fold';
@@ -54,6 +55,8 @@ export type Outline = {
   readonly reviews: number;
   readonly learning: number;
   readonly introductions: number;
+  /** Word slots; 0 until the track has had a word. */
+  readonly words: number;
 };
 
 /** The element at ⌊length / 2⌋ of the sorted list, as the horizon takes it. */
@@ -106,12 +109,31 @@ type Play = {
   n: number;
 };
 
+/** What the outline asks of a play; the forecast asks nothing. */
+type PlayOptions = {
+  readonly onTask?: (task: PlannedTask) => void;
+  /**
+   * Called for a word slot after every `WORD_EVERY` planner tasks, as the session has them (D13).
+   * A slot counts as a task and takes its time, but grades nothing: the play knows no words.
+   */
+  readonly onWord?: () => void;
+};
+
 /** Plays one session from `play.at`: up to SESSION_TASKS tasks; returns how many were made. */
-function playSession(play: Play, onTask?: (task: PlannedTask) => void): number {
+function playSession(play: Play, options: PlayOptions = {}): number {
   const { fold, habits } = play;
+  const { onTask, onWord } = options;
   let previous: LearnKanaKey | null = null;
+  let sinceSlot = 0;
   let count = 0;
   while (count < SESSION_TASKS) {
+    if (onWord !== undefined && sinceSlot >= WORD_EVERY) {
+      onWord();
+      sinceSlot = 0;
+      count += 1;
+      play.at += habits.taskMs;
+      continue;
+    }
     const task = nextTask(fold.state, {
       now: play.at,
       track: play.track,
@@ -142,6 +164,7 @@ function playSession(play: Play, onTask?: (task: PlannedTask) => void): number {
       });
     }
     previous = task.key;
+    sinceSlot += 1;
     count += 1;
     play.at += habits.taskMs;
   }
@@ -250,7 +273,16 @@ export function forecastRow(
   };
 }
 
-/** The next session as the model would play it: how many reviews, learning tasks and introductions. */
+/** A word of the track's script, by its first character. */
+const SCRIPT: Readonly<Record<Track, RegExp>> = {
+  hiragana: /^[\u3041-\u3096]/,
+  katakana: /^[\u30a1-\u30fa]/,
+};
+
+/**
+ * The next session as the model would play it: how many reviews, learning tasks, introductions
+ * and, once a recent word is of the track, words (Q6).
+ */
 export function outlineSession(
   state: ModelState,
   ctx: { readonly now: number; readonly track: Track; readonly rng: Rng },
@@ -261,10 +293,18 @@ export function outlineSession(
   let reviews = 0;
   let learning = 0;
   let introductions = 0;
-  playSession(play, (task) => {
-    if (task.kind === 'introduction') introductions += 1;
-    else if (task.kind === 'recall' && task.review) reviews += 1;
-    else learning += 1;
+  let words = 0;
+  const onWord = (): void => {
+    words += 1;
+  };
+  const hasWords = state.learner.words.some((word) => SCRIPT[ctx.track].test(word));
+  playSession(play, {
+    onTask: (task) => {
+      if (task.kind === 'introduction') introductions += 1;
+      else if (task.kind === 'recall' && task.review) reviews += 1;
+      else learning += 1;
+    },
+    ...(hasWords ? { onWord } : {}),
   });
-  return { reviews, learning, introductions };
+  return { reviews, learning, introductions, words };
 }
