@@ -686,3 +686,201 @@
 .nk-task.is-coarse .nk-opt .nk-opt__key {
   display: none;
 }
+
+/* ---- The report dialog (design Input and RadioGroup, decisions 127, 167) ----------------------
+   The comment field and the reasons. The dialog is the shared one; `.nk-dialog` on it adds what
+   only this dialog needs of the design's. */
+
+/* The body alone scrolls when the dialog is taller than the screen: the title and the actions stay
+   (design Dialog). The shared dialog otherwise scrolls whole, and the focus on `cancel` would open
+   a tall one past its title. */
+.nk-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nk-dialog > div {
+  min-height: 0;
+}
+
+.nk-dialog__body {
+  min-height: 0;
+  overflow: auto;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+}
+
+/* The action of a message goes under it when the two do not fit (decision 127). */
+.nk-dialog [role='status'] {
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--space-1);
+}
+
+.nk-report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.nk-report__word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.nk-report__w {
+  color: var(--fur);
+}
+
+@media (max-width: 639px) {
+  .nk-report {
+    gap: var(--space-4);
+  }
+}
+
+/* The place of the Turnstile widget (`flexible`), loaded or not (decision 127). */
+.nk-turnstile {
+  height: 65px;
+  width: 100%;
+}
+
+.nk-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 400px;
+}
+
+.nk-input__label {
+  color: var(--fur-dim);
+}
+
+.nk-input__field {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--fur);
+  caret-color: var(--eye);
+  box-shadow: inset 0 calc(-1 * var(--stroke-mark)) 0 transparent;
+}
+
+.nk-input__field:disabled {
+  color: var(--fur-faint);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--stroke-hair) var(--line);
+}
+
+.nk-dialog .nk-input {
+  max-width: none;
+  align-self: stretch;
+}
+
+.nk-dialog .nk-input__field {
+  background: var(--bg);
+}
+
+.nk-dialog .nk-input__field:disabled {
+  background: transparent;
+}
+
+@media (pointer: coarse) {
+  .nk-input__field {
+    min-height: var(--touch-min);
+  }
+}
+
+.nk-radios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.nk-radios__l {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  color: var(--fur-dim);
+}
+
+.nk-radio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-h-sm);
+  color: var(--fur);
+  cursor: pointer;
+}
+
+.nk-radio__i {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: var(--stroke-hair) solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.nk-radio__i::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--eye);
+  transform: scale(0);
+}
+
+.nk-radio__i:checked {
+  border-color: var(--fur);
+}
+
+.nk-radio__i:checked::before {
+  transform: scale(1);
+}
+
+.nk-radio__i:focus-visible {
+  outline: var(--stroke-mark) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.nk-radio:hover .nk-radio__i:not(:disabled) {
+  border-color: var(--fur-dim);
+}
+
+.nk-radios:disabled .nk-radio {
+  color: var(--fur-faint);
+  cursor: default;
+}
+
+.nk-radios:disabled .nk-radio__i {
+  background: transparent;
+  border-color: var(--line);
+}
+
+.nk-textarea {
+  height: auto;
+  min-height: 88px;
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+  font: inherit;
+}
+
+@media (pointer: coarse) {
+  .nk-radio {
+    min-height: var(--touch-min);
+  }
+}

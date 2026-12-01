@@ -23,7 +23,7 @@ const PARTS: readonly (readonly [string, Record<string, string>, RegExp])[] = [
   ],
   // Loaded with the session runtime (`session-loader.ts`); a pull request that gives the session a
   // file of another name adds it here.
-  ['session', sessionEn, /^pages\/learn\/ui\/session-/],
+  ['session', sessionEn, /^pages\/learn\/ui\/(session-|report\/)/],
   ['details', detailsEn, /^features\/kana-details\//],
   // The "another account" dialog loads the settings part before it shows (design decision 118).
   ['settings', settingsEn, /^(pages\/settings|features\/sync\/ui)\//],

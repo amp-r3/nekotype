@@ -31,7 +31,7 @@ export type { KbdProps } from './kbd';
 export { ResetIcon } from './icons';
 export type { IconProps } from './icons';
 
-// `KanaChart`, `KanaTask`, `KanaWord`, `KanaParts`, `OptionCard` and `createTaskController` are not
-// exported here: this barrel is in the initial graph, which would pull them into the initial chunk.
-// The learning screen imports them from their own files ('@/shared/ui/kana-chart', …) until learning
-// is the initial route.
+// `KanaChart`, `KanaTask`, `KanaWord`, `KanaParts`, `OptionCard`, `RadioGroup`, `Textarea` and
+// `createTaskController` are not exported here: this barrel is in the initial graph, which would
+// pull them into the initial chunk. Their users import them from their own files
+// ('@/shared/ui/kana-chart', …).
