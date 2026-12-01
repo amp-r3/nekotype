@@ -62,12 +62,12 @@ describe('syntheticLog with words (P9 plan, D10)', () => {
     expect([...fold.state.rules.keys()].sort()).toEqual(['rule:choon', 'rule:sokuon']);
   });
 
-  it('holds words of 2–10 kana in the shares of D10, each kana at the word’s at', () => {
+  it('holds words of 2–11 kana in the shares of D10, each kana at the word’s at', () => {
     const lengths = [...wordTasks.values()].map(
       (task) => task.filter((a) => !a.k.startsWith('rule:')).length,
     );
     expect(Math.min(...lengths)).toBe(2);
-    expect(Math.max(...lengths)).toBe(10);
+    expect(Math.max(...lengths)).toBe(11);
     const of = lengths.length;
     expect(share(lengths.filter((l) => l <= 4).length, of)).toBeCloseTo(0.6, 1);
     expect(share(lengths.filter((l) => l >= 5 && l <= 7).length, of)).toBeCloseTo(0.3, 1);

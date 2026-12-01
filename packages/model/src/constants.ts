@@ -58,6 +58,16 @@ export const ROUND_MAX = 5;
 export const RULE_ERRORS = 2;
 /** Word slots after a rule introduction that draw words needing the rule (ADR 118, point 6). */
 export const RULE_WORDS = 2;
+/** The task of a session at which the fluency run comes (P9 plan, D17). */
+export const FLUENCY_AT = 15;
+/** Accurate learned kana a fluency run needs (ADR 118, point 7). */
+export const FLUENCY_MIN = 8;
+/** Kana of a fluency run at most: about 20 s at 1.5 s a kana. */
+export const FLUENCY_MAX = 12;
+/** Options of a contrast at most (ADR 117, point 5). */
+export const CONTRAST_OPTIONS = 4;
+/** Kana of the word of "find the error" at most: the pick stays on the keys 1–9. */
+export const MISMATCH_MAX_KANA = 9;
 /** Recall answers per kana in the view. */
 export const RECENT_RECALLS = 10;
 /** Outcomes per kind for the forecast. */
@@ -87,7 +97,8 @@ export const FORECAST_HISTORY = 10;
 /** Settled forecasts needed for a correction. */
 export const FORECAST_HISTORY_MIN = 3;
 
-// Labels only: they never choose a task, so a change needs no sim run (P8 plan, D1).
+// The weak-kana labels (P8 plan, D1). The mix and the fluency run read them too (P9 plan, D14,
+// D16), so from P9 a change needs a sim run like any other here.
 /** Recall answers among the last RECENT_RECALLS needed to call a learning kana weak by accuracy. */
 export const WEAK_MIN_RECALLS = 5;
 /** Accuracy below which a learning kana is weak. */

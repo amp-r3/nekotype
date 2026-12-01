@@ -238,7 +238,12 @@ describe('forecastRow', () => {
 
 describe('outlineSession', () => {
   it('counts the tasks of the next session of an empty log (a seeded play: kana graduate within it, and are not reviewed within REVIEW_WAIT_MS)', () => {
-    expect(outlineSession(EMPTY, ctx())).toEqual({ reviews: 0, learning: 24, introductions: 6 });
+    expect(outlineSession(EMPTY, ctx())).toEqual({
+      reviews: 0,
+      learning: 24,
+      introductions: 6,
+      words: 0,
+    });
   });
 
   it('puts the reviews that are due first', () => {
@@ -256,6 +261,48 @@ describe('outlineSession', () => {
       reviews: 0,
       learning: 0,
       introductions: 0,
+      words: 0,
     });
+  });
+
+  it('has word slots once a word of the track is among the recent ones', () => {
+    const withWords = (words: readonly string[]) => outlineSession(withLearner({ words }), ctx());
+    const total = (o: ReturnType<typeof outlineSession>): number =>
+      o.reviews + o.learning + o.introductions + o.words;
+    const named = withWords(['あい']);
+    expect(named.words).toBe(5);
+    expect(total(named)).toBe(30);
+    expect(total(named) - named.words).toBe(25);
+    // A word of the other track: as without one.
+    expect(withWords(['アイ'])).toEqual(outlineSession(EMPTY, ctx()));
+    const katakana = outlineSession(withLearner({ words: ['アイ'] }), {
+      ...ctx(),
+      track: 'katakana',
+    });
+    expect(katakana.words).toBe(5);
+    expect(
+      outlineSession(withLearner({ words: ['あい'] }), { ...ctx(), track: 'katakana' }).words,
+    ).toBe(0);
+  });
+
+  it('has no word when the planner offers nothing', () => {
+    const state = allHiraganaLearned();
+    const outline = outlineSession(
+      { ...state, learner: { ...state.learner, words: ['あい'] } },
+      ctx(),
+    );
+    expect(outline.words).toBe(0);
+  });
+});
+
+describe('the forecast and the words', () => {
+  it('plays the planner alone: a recent word changes nothing', () => {
+    const forecast = (words: readonly string[]) =>
+      forecastRow(withLearner({ words }), 'hiragana:k', {
+        ...ctx(),
+        habits: habitsOf(EMPTY),
+        history: [],
+      });
+    expect(forecast(['あい'])).toEqual(forecast([]));
   });
 });

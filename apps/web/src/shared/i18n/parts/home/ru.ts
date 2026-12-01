@@ -1,6 +1,10 @@
 import type { homeEn } from './en';
 
 export const homeRu = {
+  'home.outline.words.one': '{count} слово',
+  'home.outline.words.few': '{count} слова',
+  'home.outline.words.many': '{count} слов',
+  'home.outline.words.other': '{count} слова',
   'home.path.blocks': 'блоки пути',
   'home.path.block': '{name}: открыто {n} из {total}',
   'home.path.here': '{row}: открыто {n} из {total}, вы здесь',

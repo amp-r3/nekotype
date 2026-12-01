@@ -12,7 +12,9 @@ import { syntheticLog } from './testing';
 // What the fold gives on long logs, as digests of every field of the state and the statistics:
 // a change of the fold's inner workings keeps them all. They were recorded by the fold of `main` at
 // 84b68fe, before the work on the fold's cost; a digest that changes is a bug of the change, not a
-// digest to record again.
+// digest to record again. The digests of the
+// words logs were recorded again when their longest word grew from 10 to 11 kana (P9 plan, D10), by
+// the fold and the forecast of `main` at 3dabf0a on the new log: only the input changed.
 
 const ANSWERS = 40_000;
 const SEEDS = [1, 2, 3] as const;
@@ -22,36 +24,36 @@ const SNAPSHOT_EVERY = 5_000;
 const FORECAST_FROM = 4_000;
 
 const FOLDED: Readonly<Record<string, string>> = {
-  'words-1': '4621aecfb6804319',
-  'words-2': 'f2a46601f49f68ad',
-  'words-3': '7d680c2838ce5070',
+  'words-1': '5a6f7e4afdfa05b8',
+  'words-2': 'd8e478cc7a4e79ff',
+  'words-3': 'cf54cf017d8bb527',
   'p7-1': '75a9978e5d5b4a01',
   'p7-2': 'd49d4b1e933fc309',
   'p7-3': '0a823743c67fbdfc',
-  'words-1-line': '2f6dc2c6dd55cb1b',
+  'words-1-line': '625650e4a6f8f456',
 };
 const INCREMENTAL: readonly string[] = [
-  '21be98386885b671',
-  'b65adf29b1c22219',
-  'c3f7964384138a60',
-  '46b253f9b0ec4609',
-  'fa88ec90960985eb',
-  '6b50ca5b64f34697',
-  'ed64a66248b17ac2',
-  '100e6d65ce115656',
-  'd60b818bb2fa96dd',
-  '4621aecfb6804319',
+  'f5f84906578e7a2f',
+  '663e3906953c8ec9',
+  '2bf8fdd8860a4c69',
+  'bb16e962fa472542',
+  '36c82cce86b4e123',
+  'df437d4b8c4d88cd',
+  'b77146ac726f3e50',
+  '3ca91579ed9a7ed9',
+  '0da9fb8f1c7934bb',
+  '5a6f7e4afdfa05b8',
 ];
-const CLONED = { clone: '9fd8350af5d5699f', from: 'f2a46601f49f68ad' };
+const CLONED = { clone: '12ec9cb90a48f6c6', from: 'd8e478cc7a4e79ff' };
 const FROM_STATE: Readonly<Record<string, string>> = {
-  'words-1': 'cc97d5505c4c82d5',
-  'words-2': '3081c49b6d63986a',
-  'words-3': '2d683986e4157b6b',
+  'words-1': 'a165863835621302',
+  'words-2': '12ec9cb90a48f6c6',
+  'words-3': '801672eb25a5def7',
 };
 const FORECAST: Readonly<Record<string, Forecast>> = {
-  'words-1': { row: 'katakana:y', raw: 10, low: 8, median: 10, high: 13 },
-  'words-2': { row: 'katakana:n', raw: 8, low: 6, median: 8, high: 11 },
-  'words-3': { row: 'katakana:h', raw: 12, low: 8, median: 12, high: 16 },
+  'words-1': { row: 'katakana:m', raw: 12, low: 9, median: 12, high: 16 },
+  'words-2': { row: 'katakana:s', raw: 16, low: 12, median: 16, high: 18 },
+  'words-3': { row: 'katakana:h', raw: 8, low: 5, median: 8, high: 12 },
   'p7-1': { row: 'katakana:t', raw: 14, low: 9, median: 14, high: 24 },
   'p7-2': { row: 'katakana:t', raw: 38, low: 23, median: 38, high: 61 },
   'p7-3': { row: 'katakana:k', raw: 15, low: 11, median: 15, high: 23 },

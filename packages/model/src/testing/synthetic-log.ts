@@ -20,13 +20,15 @@ const MAX_DAYS = 20_000;
 // The shapes of a P9 session (P9 plan, D10), with `words: true` only.
 /** A word task after this many kana tasks. */
 const WORD_EVERY = 5;
-/** Word lengths in kana: 2–4 in 60% of the words, 5–7 in 30%, 8–10 in 10%. */
+/**
+ * Word lengths in kana: 2–4 in 60% of the words, 5–7 in 30%, 8–11 in 10%. The longest committed
+ * word has 11 kana (P9 plan, D10).
+ */
 const LENGTHS = [
-  { below: 0.6, from: 2 },
-  { below: 0.9, from: 5 },
-  { below: 1, from: 8 },
+  { below: 0.6, from: 2, span: 3 },
+  { below: 0.9, from: 5, span: 3 },
+  { below: 1, from: 8, span: 4 },
 ] as const;
-const LENGTH_SPAN = 3;
 /** A rule token in every this many words of a track. */
 const RULE_EVERY: Readonly<Record<Track, number>> = { hiragana: 20, katakana: 4 };
 /** A rule token is wrong in this share. */
@@ -49,7 +51,7 @@ const WRONG_MISSES = 2;
  * `answers` answers; with 40,000 it holds both tracks and a katakana row still to come.
  *
  * `words` (P9 plan, D10): a session has the shapes of a P9 session, drawn with the same `rng` —
- * after every WORD_EVERY kana tasks a word of 2–10 introduced kana of the track, each kana an
+ * after every WORD_EVERY kana tasks a word of 2–11 introduced kana of the track, each kana an
  * answer of task `word` at the task's `at`; a rule token in some words, with an introduction of the
  * rule before its first word; at the 15th task a run of RUN_KANA learned kana; after the 30th task
  * a recall of each kana answered wrong, at most ROUND_MAX; one recall in SLIP_EVERY a slip. Every
@@ -139,8 +141,8 @@ export function syntheticLog(options: {
     const known = [...fold.state.items.keys()].filter((key) => ITEMS.get(key)?.track === track);
     if (known.length < 2) return null;
     const roll = rng.next();
-    const from = LENGTHS.find((l) => roll < l.below)?.from ?? 2;
-    const length = from + Math.floor(rng.next() * LENGTH_SPAN);
+    const bucket = LENGTHS.find((l) => roll < l.below) ?? LENGTHS[0];
+    const length = bucket.from + Math.floor(rng.next() * bucket.span);
     const keys = Array.from({ length }, () => pick(known));
     wordsOf[track] += 1;
     let rule: { readonly key: RuleKey; readonly at: number } | null = null;

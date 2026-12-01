@@ -137,25 +137,47 @@ describe('home: the outline (D7)', () => {
   };
 
   it('lists reviews and new kana, and counts learning in the total only', () => {
-    expect(show({ reviews: 6, learning: 22, introductions: 2 })).toBe(
+    expect(show({ reviews: 6, learning: 22, introductions: 2, words: 0 })).toBe(
       'about 30 tasks: 6 reviews, 2 new kana',
     );
   });
 
   it('leaves out a part at 0', () => {
-    expect(show({ reviews: 0, learning: 20, introductions: 5 })).toBe('about 25 tasks: 5 new kana');
+    expect(show({ reviews: 0, learning: 20, introductions: 5, words: 0 })).toBe(
+      'about 25 tasks: 5 new kana',
+    );
   });
 
   it('has no colon with only learning kana, and singular forms', () => {
-    expect(show({ reviews: 0, learning: 30, introductions: 0 })).toBe('about 30 tasks');
+    expect(show({ reviews: 0, learning: 30, introductions: 0, words: 0 })).toBe('about 30 tasks');
   });
 
   it('sets the numbers apart in the mono face', () => {
-    show({ reviews: 6, learning: 22, introductions: 2 });
+    show({ reviews: 6, learning: 22, introductions: 2, words: 0 });
     const numbers = Array.from(
       container.querySelectorAll('[data-testid="home-outline"] .font-mono'),
     ).map((el) => el.textContent);
     expect(numbers).toEqual(['30', '6', '2']);
+  });
+
+  it('names the words last, with their plural, and counts them in the total', async () => {
+    const outline = { reviews: 5, learning: 18, introductions: 2, words: 5 };
+    expect(show(outline)).toBe('about 30 tasks: 5 reviews, 2 new kana, 5 words');
+    render(null, container);
+    expect(show({ reviews: 0, learning: 29, introductions: 0, words: 1 })).toBe(
+      'about 30 tasks: 1 word',
+    );
+    await act(async () => {
+      await setLocale('ru');
+    });
+    const words = (count: number): string | undefined => {
+      render(null, container);
+      container.remove();
+      return show({ reviews: 0, learning: 30 - count, introductions: 0, words: count });
+    };
+    expect(words(1)).toBe('около 30 заданий: 1 слово');
+    expect(words(3)).toBe('около 30 заданий: 3 слова');
+    expect(words(5)).toBe('около 30 заданий: 5 слов');
   });
 
   it('is not shown until the insights have it', () => {

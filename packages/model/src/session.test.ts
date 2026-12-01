@@ -1,12 +1,26 @@
-import type { LearnKanaKey, LogEvent, Rng, RuleKey } from '@nekotype/shared/types';
+import { similarKana } from '@nekotype/engine';
+import type { LearnKanaKey, LogEvent, Rng, RuleKey, TaskKind } from '@nekotype/shared/types';
 import { describe, expect, it } from 'vitest';
-import { DAY_MS, ROUND_MAX, RULE_WORDS, SESSION_TASKS, WORD_EVERY, WORDS_START } from './constants';
+import {
+  CONTRAST_OPTIONS,
+  DAY_MS,
+  FLUENCY_AT,
+  FLUENCY_MAX,
+  FLUENCY_MIN,
+  MISMATCH_MAX_KANA,
+  ROUND_MAX,
+  RULE_WORDS,
+  SESSION_TASKS,
+  WORD_EVERY,
+  WORDS_START,
+} from './constants';
 import { createFold } from './fold';
 import type { ItemState, ModelState, RuleState } from './fold';
 import { ITEMS, trackItems } from './items';
 import { nextTask } from './planner';
 import { seededRng } from './rng';
 import { createSessionPlan, PLAN_FEATURES } from './session';
+import type { LogStats, RecallStat } from './stats';
 import type { PlanFeature, SessionPlan, SessionTask } from './session';
 import { answer, intro } from './testing';
 import { verdictOf } from './verdict';
@@ -428,9 +442,409 @@ describe('the rules', () => {
   });
 });
 
+/** A learned kana long past due: the planner gives it as a review. */
+const due = (): ItemState => ({
+  ...learned(),
+  memory: { difficulty: 5, stability: 0.1 },
+  lastAt: 0,
+});
+
+type MixSpec = {
+  /** Keys by phase. */
+  readonly learning?: readonly LearnKanaKey[];
+  readonly learned?: readonly LearnKanaKey[];
+  readonly due?: readonly LearnKanaKey[];
+  /** `[asked, given, count]`. */
+  readonly confusions?: readonly (readonly [LearnKanaKey, LearnKanaKey, number])[];
+  readonly recent?: readonly string[];
+};
+
+function mixState(spec: MixSpec): ModelState {
+  const base = stateOf({ recent: spec.recent ?? [] });
+  const items = new Map<LearnKanaKey, ItemState>();
+  for (const key of spec.learned ?? []) items.set(key, learned());
+  for (const key of spec.due ?? []) items.set(key, due());
+  for (const key of spec.learning ?? []) items.set(key, learning());
+  const confusions = new Map<LearnKanaKey, Map<LearnKanaKey, number>>();
+  for (const [asked, given, count] of spec.confusions ?? []) {
+    const row = confusions.get(asked) ?? new Map<LearnKanaKey, number>();
+    confusions.set(asked, row.set(given, count));
+  }
+  return { ...base, items, confusions };
+}
+
+const hiras = (...kana: string[]): LearnKanaKey[] => kana.map(hira);
+const katas = (...kana: string[]): LearnKanaKey[] => kana.map((k): LearnKanaKey => `katakana:${k}`);
+const BASIC = trackItems('hiragana')
+  .filter((item) => item.category === 'basic')
+  .map((item) => item.key);
+
+/** The first task of a plan whose every draw is 0: a learning kana is then a recognition. */
+function first(
+  state: ModelState,
+  over: {
+    track?: 'hiragana' | 'katakana';
+    features?: readonly PlanFeature[];
+    words?: readonly WordEntry[];
+  } = {},
+): SessionTask | null {
+  const p = createSessionPlan({
+    track: over.track ?? 'hiragana',
+    words: over.words ?? [],
+    rng: { next: () => 0 },
+    ...(over.features === undefined ? {} : { features: new Set(over.features) }),
+  });
+  return p.next({ state, stats: null }, NOW);
+}
+
+const without = (...off: PlanFeature[]): PlanFeature[] =>
+  PLAN_FEATURES.filter((feature) => !off.includes(feature));
+
+describe('the mix of an introduction', () => {
+  it('builds a kana with parts', () => {
+    expect(first(mixState({ learned: BASIC }))).toEqual({
+      kind: 'introduction',
+      key: hira('が'),
+      via: 'build',
+    });
+  });
+
+  it('transfers a katakana whose hiragana is learned, once learned only', () => {
+    const state = mixState({ learned: hiras('あ') });
+    expect(first(state, { track: 'katakana' })).toEqual({
+      kind: 'introduction',
+      key: 'katakana:ア',
+      via: 'transfer',
+    });
+    expect(first(mixState({ due: [], learned: [] }), { track: 'katakana' })).toMatchObject({
+      via: 'plain',
+    });
+    const off = first(state, { track: 'katakana', features: without('transfer') });
+    expect(off).toMatchObject({ via: 'plain' });
+  });
+
+  it('takes build before transfer, and the next row with build off', () => {
+    // Every basic katakana learned: ガ has the part カ, and its hiragana が is learned.
+    const basic = trackItems('katakana')
+      .filter((item) => item.category === 'basic')
+      .map((item) => item.key);
+    const state = mixState({ learned: [...basic, ...BASIC, ...hiras('が')] });
+    const track = 'katakana';
+    expect(first(state, { track })).toMatchObject({ key: 'katakana:ガ', via: 'build' });
+    expect(first(state, { track, features: without('build') })).toMatchObject({ via: 'transfer' });
+    expect(first(state, { track, features: without('build', 'transfer') })).toMatchObject({
+      via: 'plain',
+    });
+  });
+});
+
+describe('the contrast set', () => {
+  /** The options of the contrast of `key`, its only learning kana, confused twice with `given`. */
+  const options = (
+    key: LearnKanaKey,
+    others: readonly LearnKanaKey[],
+    confusions: readonly (readonly [LearnKanaKey, number])[],
+  ): readonly LearnKanaKey[] | null => {
+    const task = first(
+      mixState({
+        learning: [key],
+        learned: others,
+        confusions: confusions.map(([given, count]) => [key, given, count]),
+      }),
+      { features: ['contrast'] },
+    );
+    return task?.kind === 'contrast' ? task.options : null;
+  };
+
+  it('is ordered by confusions, then the similar table, then the track', () => {
+    // Similar to ね: ぬ, め, わ, れ in this order. か and あ are only confused with it.
+    const others = hiras('ぬ', 'め', 'わ', 'れ', 'か', 'あ');
+    expect(options(hira('ね'), others, [[hira('れ'), 2]])).toEqual(hiras('ね', 'れ', 'ぬ', 'め'));
+    expect(
+      options(hira('ね'), others, [
+        [hira('か'), 2],
+        [hira('あ'), 2],
+      ]),
+    ).toEqual(hiras('ね', 'あ', 'か', 'ぬ'));
+    expect(CONTRAST_OPTIONS).toBe(4);
+  });
+
+  it('holds introduced kana of the track only', () => {
+    expect(
+      options(
+        hira('ね'),
+        [...hiras('れ'), ...katas('ネ')],
+        [
+          [hira('れ'), 2],
+          [katas('ネ')[0] ?? hira('ぬ'), 5],
+        ],
+      ),
+    ).toEqual(hiras('ね', 'れ'));
+    // ぬ is not introduced: neither an option nor the cause of a contrast.
+    expect(options(hira('ね'), hiras('れ'), [[hira('ぬ'), 3]])).toBeNull();
+  });
+
+  it.each([
+    ['じ', 'ぢ'],
+    ['ず', 'づ'],
+    ['お', 'を'],
+    ['ジ', 'ヂ'],
+    ['ズ', 'ヅ'],
+    ['オ', 'ヲ'],
+  ])('leaves out %s and %s, which share a spelling', (a, b) => {
+    const script = a.charCodeAt(0) < 0x30a0 ? 'hiragana' : 'katakana';
+    const key: LearnKanaKey = `${script}:${a}`;
+    const other: LearnKanaKey = `${script}:${b}`;
+    expect(options(key, [other], [[other, 4]])).toBeNull();
+  });
+
+  it('needs WEAK_CONFUSIONS confusions with a kana of the set', () => {
+    expect(options(hira('ね'), hiras('れ'), [[hira('れ'), 1]])).toBeNull();
+    expect(options(hira('ね'), hiras('れ'), [[hira('れ'), 2]])).toEqual(hiras('ね', 'れ'));
+  });
+
+  it('names the first of the set as `alt`', () => {
+    const state = mixState({
+      learning: hiras('ね'),
+      learned: hiras('ぬ', 'れ'),
+      confusions: [[hira('ね'), hira('れ'), 2]],
+    });
+    expect(first(state)).toEqual({
+      kind: 'contrast',
+      key: hira('ね'),
+      options: hiras('ね', 'れ', 'ぬ'),
+      alt: hira('れ'),
+    });
+  });
+});
+
+describe('the mix of a recognition', () => {
+  const GA = katas('ガ')[0] ?? hira('が');
+  const NE = katas('ネ')[0] ?? hira('ね');
+  // ガ has a part, a learned pair, and a contrast; both tracks have a learned kana.
+  const state = mixState({
+    learning: [GA],
+    learned: [...katas('カ'), ...hiras('が')],
+    confusions: [[GA, katas('カ')[0] ?? NE, 2]],
+  });
+  const kind = (off: readonly PlanFeature[]): string | undefined =>
+    first(state, { track: 'katakana', features: without(...off) })?.kind;
+
+  it('takes the rows in their order, each with its feature on', () => {
+    expect(kind([])).toBe('contrast');
+    expect(kind(['contrast'])).toBe('script');
+    expect(kind(['contrast', 'script'])).toBe('build');
+    expect(kind(['contrast', 'script', 'build'])).toBe('transfer');
+    expect(kind(['contrast', 'script', 'build', 'transfer'])).toBe('recognition');
+  });
+
+  it('transfers from the learned pair', () => {
+    const task = first(state, { track: 'katakana', features: ['transfer'] });
+    expect(task).toEqual({ kind: 'transfer', key: GA, from: hira('が') });
+  });
+
+  it('asks the script only with a learned kana of both tracks', () => {
+    const one = mixState({ learning: hiras('あ'), learned: hiras('い') });
+    expect(first(one)?.kind).toBe('recognition');
+    const both = mixState({ learning: hiras('あ'), learned: [...hiras('い'), ...katas('ア')] });
+    expect(first(both)).toEqual({ kind: 'script', key: hira('あ') });
+  });
+
+  it('asks the script once a session', () => {
+    const both = mixState({
+      learning: hiras('あ', 'い'),
+      learned: [...hiras('う'), ...katas('ア')],
+    });
+    const p = createSessionPlan({
+      track: 'hiragana',
+      words: [],
+      rng: { next: () => 0 },
+      features: new Set<PlanFeature>(['script']),
+      tasks: 12,
+    });
+    const kinds = kindsOf(run(p, both));
+    expect(kinds.filter((k) => k === 'script')).toHaveLength(1);
+    expect(kinds.filter((k) => k === 'recognition').length).toBeGreaterThan(0);
+  });
+});
+
+describe('find the error', () => {
+  const NE = hira('ね');
+  const others = hiras('れ', 'こ', 'ま');
+  const spec: MixSpec = { due: [NE], learned: others, confusions: [[NE, hira('れ'), 2]] };
+  const WORD = entry('こねこ');
+
+  it('takes a review recall whose first contrast kana it was confused with', () => {
+    expect(first(mixState(spec), { words: [WORD] })).toEqual({
+      kind: 'mismatch',
+      key: NE,
+      alt: hira('れ'),
+      word: WORD,
+      index: 1,
+    });
+  });
+
+  it('wears the romaji at the first position of the kana', () => {
+    expect(first(mixState(spec), { words: [entry('こねまね')] })).toMatchObject({ index: 1 });
+  });
+
+  it('stays a recall without such confusions, with the feature off or without a word', () => {
+    const recall = { kind: 'recall', key: NE, review: true, round: false };
+    const few = mixState({ ...spec, confusions: [[NE, hira('れ'), 1]] });
+    expect(first(few, { words: [WORD] })).toEqual(recall);
+    expect(first(mixState(spec), { words: [WORD], features: without('mismatch') })).toEqual(recall);
+    expect(first(mixState(spec), { words: [] })).toEqual(recall);
+    // A recent word, and one with a kana not introduced.
+    const recent = mixState({ ...spec, recent: [WORD.text] });
+    expect(first(recent, { words: [WORD] })).toEqual(recall);
+    expect(first(mixState(spec), { words: [entry('ねこぬ')] })).toEqual(recall);
+  });
+
+  it(`takes words of at most ${String(MISMATCH_MAX_KANA)} kana`, () => {
+    const nine = entry(`ね${'こ'.repeat(MISMATCH_MAX_KANA - 1)}`);
+    const ten = entry(`ね${'ま'.repeat(MISMATCH_MAX_KANA)}`);
+    expect(first(mixState(spec), { words: [ten] })?.kind).toBe('recall');
+    expect(first(mixState(spec), { words: [ten, nine] })).toMatchObject({ word: nine });
+  });
+
+  it('comes once a session, and its word is not given again', () => {
+    const state = mixState({
+      due: hiras('ね', 'こ'),
+      learned: hiras('れ', 'に'),
+      confusions: [
+        [NE, hira('れ'), 2],
+        [hira('こ'), hira('に'), 2],
+      ],
+    });
+    const p = createSessionPlan({
+      track: 'hiragana',
+      words: [WORD],
+      rng: { next: () => 0 },
+      features: new Set<PlanFeature>(['mismatch']),
+      tasks: 6,
+    });
+    const tasks = run(p, state);
+    expect(kindsOf(tasks).filter((kind) => kind === 'mismatch')).toHaveLength(1);
+    // The kana of the word that were not asked are not `seen`.
+    expect(p.seen).toEqual(expect.arrayContaining(hiras('ね', 'こ')));
+    expect(p.seen).toHaveLength(2);
+  });
+});
+
+describe('the fluency run', () => {
+  const K = BASIC.slice(5, 20);
+  /** Ten recalls of `ms` each, `wrong` of them not right. */
+  const recalls = (ms: number, wrong = 0, count = 10): readonly RecallStat[] =>
+    Array.from({ length: count }, (_, i) => ({ ms, ok: i >= wrong }));
+  const statsOf = (logs: ReadonlyMap<LearnKanaKey, readonly RecallStat[]>): LogStats => ({
+    kana: new Map(
+      [...logs].map(([key, recall]) => [key, { recall, recognitions: 0, recognitionErrors: 0 }]),
+    ),
+    days: new Map(),
+    started: 0,
+    finished: 0,
+    introducedIn: new Map(),
+  });
+  const state = mixState({ learning: hiras(...VOWELS), learned: K });
+  /** The i-th kana of K takes 1000 + 100·i ms. */
+  const logs = new Map(K.map((key, i) => [key, recalls(1000 + 100 * i)]));
+
+  const session = (
+    stats: LogStats | null,
+    over: { seed?: number; features?: readonly PlanFeature[]; on?: ModelState } = {},
+  ): { tasks: SessionTask[]; plan: SessionPlan } => {
+    const p = plan([], {
+      ...(over.seed === undefined ? {} : { seed: over.seed }),
+      ...(over.features === undefined ? {} : { features: over.features }),
+    });
+    const tasks: SessionTask[] = [];
+    for (;;) {
+      const task = p.next({ state: over.on ?? state, stats }, NOW);
+      if (task === null) return { tasks, plan: p };
+      tasks.push(task);
+    }
+  };
+  const runOf = (tasks: readonly SessionTask[]): readonly LearnKanaKey[] | null => {
+    const task = tasks.find((t) => t.kind === 'fluency');
+    return task?.kind === 'fluency' ? task.keys : null;
+  };
+
+  it('is the FLUENCY_AT-th task, once, and counts as one task', () => {
+    const { tasks, plan: p } = session(statsOf(logs));
+    expect(tasks.findIndex((t) => t.kind === 'fluency')).toBe(FLUENCY_AT - 1);
+    expect(kindsOf(tasks).filter((kind) => kind === 'fluency')).toHaveLength(1);
+    expect(tasks).toHaveLength(SESSION_TASKS);
+    expect(p.seen).toEqual(expect.arrayContaining([...(runOf(tasks) ?? [])]));
+  });
+
+  it('takes the FLUENCY_MAX slowest, each once, shuffled by the rng', () => {
+    const slowest = K.slice(K.length - FLUENCY_MAX);
+    const orders = new Set<string>();
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const keys = runOf(session(statsOf(logs), { seed }).tasks) ?? [];
+      expect([...keys].sort()).toEqual([...slowest].sort());
+      orders.add(keys.join(' '));
+    }
+    expect(orders.size).toBeGreaterThan(1);
+  });
+
+  it('breaks ties by the track order and times a kana by its median', () => {
+    const tied = new Map(K.map((key) => [key, recalls(1000)]));
+    expect([...(runOf(session(statsOf(tied)).tasks) ?? [])].sort()).toEqual(
+      K.slice(0, FLUENCY_MAX).sort(),
+    );
+    // The last kana is slow in most answers; one slow answer of the one before it changes nothing.
+    const last = K.at(-1) ?? hira('あ');
+    const outlier = K.at(-2) ?? hira('あ');
+    tied.set(last, recalls(2000));
+    tied.set(outlier, [...recalls(900, 0, 9), { ms: 60_000, ok: true }]);
+    const keys = runOf(session(statsOf(tied)).tasks) ?? [];
+    expect(keys).toContain(last);
+    expect(keys).not.toContain(outlier);
+  });
+
+  it('takes accurate learned kana with WEAK_MIN_RECALLS recalls only', () => {
+    const eight = K.slice(0, FLUENCY_MIN);
+    const base = eight.map((key): [LearnKanaKey, readonly RecallStat[]] => [key, recalls(1000)]);
+    expect(runOf(session(statsOf(new Map(base))).tasks)).toHaveLength(FLUENCY_MIN);
+    const but = (recall: readonly RecallStat[]): readonly LearnKanaKey[] | null => {
+      const changed = new Map(base);
+      changed.set(eight[0] ?? hira('あ'), recall);
+      return runOf(session(statsOf(changed)).tasks);
+    };
+    expect(but(recalls(1000, 0, 4))).toBeNull();
+    expect(but(recalls(1000, 3))).toBeNull();
+    expect(but(recalls(1000, 2))).toHaveLength(FLUENCY_MIN);
+    expect(but(recalls(1000, 0, 5))).toHaveLength(FLUENCY_MIN);
+  });
+
+  it('takes learned kana of the track only', () => {
+    const vowels = new Map(
+      [...hiras(...VOWELS), ...K.slice(0, FLUENCY_MIN - 1)].map((key) => [key, recalls(1000)]),
+    );
+    expect(runOf(session(statsOf(vowels)).tasks)).toBeNull();
+    const katakana = trackItems('katakana')
+      .slice(0, FLUENCY_MIN)
+      .map((item) => item.key);
+    const other = mixState({ learning: hiras(...VOWELS), learned: katakana });
+    const stats = statsOf(new Map(katakana.map((key) => [key, recalls(1000)])));
+    expect(runOf(session(stats, { on: other }).tasks)).toBeNull();
+  });
+
+  it('is not given without statistics or with the feature off', () => {
+    expect(runOf(session(null).tasks)).toBeNull();
+    const off = session(statsOf(logs), { features: without('fluency') });
+    expect(runOf(off.tasks)).toBeNull();
+    expect(off.tasks).toHaveLength(SESSION_TASKS);
+  });
+});
+
 describe('the planner', () => {
-  it('gives its own kind for every planner task while the mix is to come', () => {
-    const tasks = run(plan(VOWEL_WORDS), stateOf({ learning: VOWELS }));
+  it('keeps its own kinds with the features of the mix off', () => {
+    const tasks = run(
+      plan(VOWEL_WORDS, { features: ['word', 'closing', 'rule', 'round'] }),
+      stateOf({ learning: VOWELS }),
+    );
     for (const task of tasks) {
       if (task.kind === 'word') continue;
       expect(PLANNER_KINDS.has(task.kind)).toBe(true);
@@ -444,10 +858,11 @@ describe('the planner', () => {
   });
 });
 
-/** Words of 2–4 basic hiragana, some with っ or ー: a learner's track as the property sees it. */
-function propertyWords(): WordEntry[] {
+/** Words of 2–4 basic kana of a track, some with っ or ー: the track as the property sees it. */
+function propertyWords(track: 'hiragana' | 'katakana'): WordEntry[] {
   const rng = seededRng(7);
-  const basic = trackItems('hiragana')
+  const sokuon = track === 'hiragana' ? 'っ' : 'ッ';
+  const basic = trackItems(track)
     .filter((item) => item.category === 'basic')
     .map((item) => item.kana);
   const pick = (): string => basic[Math.floor(rng.next() * basic.length)] ?? 'あ';
@@ -458,7 +873,7 @@ function propertyWords(): WordEntry[] {
     for (let i = 0; i < length; i += 1) {
       text += pick();
       const r = rng.next();
-      if (i < length - 1 && r < 0.08) text += 'っ';
+      if (i < length - 1 && r < 0.08) text += sokuon;
       else if (r > 0.95) text += 'ー';
     }
     const word = wordEntry(text);
@@ -468,8 +883,8 @@ function propertyWords(): WordEntry[] {
 }
 
 describe('a property over 200 seeded sessions', () => {
-  it('asks nextTask for every planner task, and every session ends', () => {
-    const words = propertyWords();
+  it('asks nextTask for every planner task, holds the limits of the mix, and ends', () => {
+    const words = { hiragana: propertyWords('hiragana'), katakana: propertyWords('katakana') };
     const fold = createFold({ stats: true });
     const answers = seededRng(11);
     let n = 0;
@@ -477,14 +892,17 @@ describe('a property over 200 seeded sessions', () => {
     const apply = (event: LogEvent): void => {
       expect(fold.apply(event)).toBe('applied');
     };
-    let wordTasks = 0;
-    let ruleTasks = 0;
+    /** Tasks of each kind over the run. */
+    const met = new Map<string, number>();
     let rounds = 0;
     for (let session = 0; session < 200; session += 1) {
+      // Hiragana first, then katakana beside it, so that both tracks hold learned kana.
+      const track = session < 100 ? 'hiragana' : 'katakana';
       const rng = recording(session + 1);
-      const p = createSessionPlan({ track: 'hiragana', words, rng });
+      const p = createSessionPlan({ track, words: words[track], rng });
       let previous: LearnKanaKey | null = null;
       let calls = 0;
+      const ofSession = new Map<string, number>();
       for (;;) {
         calls += 1;
         expect(calls).toBeLessThan(SESSION_TASKS + ROUND_MAX + 2);
@@ -494,40 +912,42 @@ describe('a property over 200 seeded sessions', () => {
         const before = previous;
         const task = p.next({ state, stats: fold.stats }, now);
         if (task === null) break;
-        if (task.kind === 'introduction' || task.kind === 'recognition') {
+        const via = task.kind === 'introduction' ? `introduction:${task.via}` : task.kind;
+        met.set(via, (met.get(via) ?? 0) + 1);
+        ofSession.set(task.kind, (ofSession.get(task.kind) ?? 0) + 1);
+        const round = task.kind === 'recall' && task.round;
+        if (round) {
+          rounds += 1;
+          previous = task.key;
+        } else if (task.kind !== 'word' && task.kind !== 'rule' && task.kind !== 'fluency') {
           // The planner's draws of this call, given again to `nextTask` on the same state.
           const replay = [...rng.draws];
           const planned = nextTask(state, {
             now,
-            track: 'hiragana',
+            track,
             previous: before,
             rng: { next: () => replay.shift() ?? 0 },
           });
           expect(planned?.key).toBe(task.key);
           previous = task.key;
         }
-        if (task.kind === 'recall') {
-          if (!task.round) {
-            const replay = [...rng.draws];
-            const planned = nextTask(state, {
-              now,
-              track: 'hiragana',
-              previous: before,
-              rng: { next: () => replay.shift() ?? 0 },
-            });
-            expect(planned?.key).toBe(task.key);
-          } else rounds += 1;
-          previous = task.key;
-        }
-        // The learner answers: right 85% of the time.
+        // The learner answers: right 95% of the time, and mistakes a kana for one that looks like it.
         const at = now;
         const wrong: LearnKanaKey[] = [];
         const answerKana = (
           k: LearnKanaKey,
-          kind: 'recall' | 'recognition' | 'word',
+          kind: TaskKind,
           w: string | null,
+          alt: LearnKanaKey | null = null,
         ): void => {
-          const ok = answers.next() < 0.85;
+          const ok = kind === 'script' || answers.next() < 0.95;
+          const item = ITEMS.get(k);
+          const looksLike = item === undefined ? undefined : similarKana(item.kana)[0];
+          const given: LearnKanaKey =
+            looksLike === undefined
+              ? `${track}:${track === 'hiragana' ? 'ぬ' : 'ヌ'}`
+              : `${item?.track ?? track}:${looksLike}`;
+          const typed = kind === 'recall' || kind === 'word' || kind === 'build';
           n += 1;
           const event = answer(k, {
             at,
@@ -535,8 +955,9 @@ describe('a property over 200 seeded sessions', () => {
             task: kind,
             ok,
             ms: 1200,
-            wrong: ok ? null : 'hiragana:ぬ',
-            misses: ok || kind === 'recognition' ? 0 : 1,
+            wrong: ok || given === k ? null : given,
+            alt,
+            misses: ok || !(typed || kind === 'fluency') ? 0 : 1,
             w,
           });
           if (verdictOf(fold.state, event) === 'wrong') wrong.push(k);
@@ -549,10 +970,30 @@ describe('a property over 200 seeded sessions', () => {
             break;
           case 'recall':
           case 'recognition':
+          case 'transfer':
+          case 'build':
+          case 'script':
             answerKana(task.key, task.kind, null);
             break;
+          case 'contrast':
+            expect(task.options[0]).toBe(task.key);
+            expect(task.options).toContain(task.alt);
+            expect(new Set(task.options).size).toBe(task.options.length);
+            expect(task.options.length).toBeLessThanOrEqual(CONTRAST_OPTIONS);
+            answerKana(task.key, 'contrast', null, task.alt);
+            break;
+          case 'mismatch':
+            expect(task.word.keys[task.index]).toBe(task.key);
+            expect(task.word.keys.length).toBeLessThanOrEqual(MISMATCH_MAX_KANA);
+            answerKana(task.key, 'mismatch', null, task.alt);
+            break;
+          case 'fluency':
+            expect(task.keys.length).toBeGreaterThanOrEqual(FLUENCY_MIN);
+            expect(task.keys.length).toBeLessThanOrEqual(FLUENCY_MAX);
+            expect(new Set(task.keys).size).toBe(task.keys.length);
+            for (const key of task.keys) answerKana(key, 'fluency', null);
+            break;
           case 'word':
-            wordTasks += 1;
             for (const rule of task.word.rules) {
               n += 1;
               apply(answer(rule, { at, n, task: 'word', ok: true, ms: 0, w: task.word.text }));
@@ -560,27 +1001,37 @@ describe('a property over 200 seeded sessions', () => {
             for (const key of task.word.keys) answerKana(key, 'word', task.word.text);
             break;
           case 'rule':
-            ruleTasks += 1;
             n += 1;
             apply(intro(task.key, { at, n }));
             break;
-          case 'contrast':
-          case 'transfer':
-          case 'build':
-          case 'script':
-          case 'mismatch':
-          case 'fluency':
-            throw new Error(`a kind of PR 14: ${task.kind}`);
         }
         p.record(wrong);
       }
       expect(p.count).toBeLessThanOrEqual(SESSION_TASKS);
+      for (const kind of ['script', 'mismatch', 'fluency', 'rule']) {
+        expect(ofSession.get(kind) ?? 0).toBeLessThanOrEqual(1);
+      }
       now += DAY_MS;
     }
-    // The sessions met every kind of PR 12.
-    expect(wordTasks).toBeGreaterThan(100);
-    expect(ruleTasks).toBeGreaterThan(0);
+    // The sessions met every kind of the plan.
+    expect([...met.keys()].sort()).toEqual(
+      [
+        'build',
+        'contrast',
+        'fluency',
+        'introduction:build',
+        'introduction:plain',
+        'introduction:transfer',
+        'mismatch',
+        'recall',
+        'recognition',
+        'rule',
+        'script',
+        'transfer',
+        'word',
+      ].sort(),
+    );
+    expect(met.get('word')).toBeGreaterThan(100);
     expect(rounds).toBeGreaterThan(0);
-    expect(ITEMS.size).toBeGreaterThan(0);
   });
 });

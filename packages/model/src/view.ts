@@ -49,7 +49,8 @@ const RANK: ReadonlyMap<LearnKanaKey, number> = new Map(
   [...ITEMS.keys()].map((key, rank) => [key, rank]),
 );
 
-function median(values: readonly number[]): number {
+/** The middle value, or the mean of the two middle ones; 0 of none. Not part of the index. */
+export function median(values: readonly number[]): number {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
