@@ -1,6 +1,6 @@
 # The knowledge model
 
-Part of the [architecture description](README.md) of the current code. [ADR 100](../adr/100-knowledge-model-fsrs-planner-and-answer-log.md) decides the model; [ADR 101](../adr/101-model-package.md) its package. The package holds FSRS-6, the kana items, the grade table, the fold with its statistics, the planner, the learn view, the forecast and the outline. `apps/web` loads it in a lazy chunk of its own (`entities/learn`, [entities.md](entities.md)); the forecast, the outline and `strongerSince` are called by the insights of `entities/learn` (P8, [ADR 112](../adr/112-insights-on-the-main-thread.md)); `reasonOf` and `introducedIn` are the data of the P8 home, and `reasonOf` is called by `reasonAt`.
+Part of the [architecture description](README.md) of the current code. [ADR 100](../adr/100-knowledge-model-fsrs-planner-and-answer-log.md) decides the model; [ADR 101](../adr/101-model-package.md) its package. The package holds FSRS-6, the kana items, the grade table, the fold with its statistics, the planner, the session plan, the learn view, the forecast and the outline. `apps/web` loads it in a lazy chunk of its own (`entities/learn`, [entities.md](entities.md)); the forecast, the outline and `strongerSince` are called by the insights of `entities/learn` (P8, [ADR 112](../adr/112-insights-on-the-main-thread.md)); `reasonOf` and `introducedIn` are the data of the P8 home, and `reasonOf` is called by `reasonAt`.
 
 ## The package
 
@@ -24,6 +24,8 @@ Part of the [architecture description](README.md) of the current code. [ADR 100]
 | `grade.ts`     | `effectsOf(answer, line, learned)`: the table of ADR 100, point 4, as ADR 124 amends it, as memory updates and confusion changes; `isSlip`, `isAgain`; a grade is never stored |
 | `verdict.ts`   | `verdictOf(state, answer)`: `right`, `slip` or `wrong`, by the rule the fold applies (`verdictAt`)                                                                             |
 | `pace.ts`      | The pace of ADR 115: `lineOf` (a timed answer's line from its device's pace and the pace of every device), `notePace` (the streaming quantile)                                 |
+| `words.ts`     | `WordEntry` and `wordEntry(text)`: a word's kana and rules read by `readingTokens` of the engine; `isReadable(state, word)`                                                    |
+| `session.ts`   | `createSessionPlan(deps)`: the session plan of ADR 126 over `nextTask` (below); `PlanFeature`, `PLAN_FEATURES`, `SessionTask`                                                  |
 
 ## FSRS-6
 
@@ -62,6 +64,12 @@ With `stats: true` the fold also keeps `LogStats` (`fold.stats`, live and valid 
 The order is: a **due** kana (learned, `lastAt + stability × intervalFactor(r) × DAY_MS ≤ now + h`, where `r` is the requested retention and `h` the median gap between sittings, 12 hours until one is known; the lowest predicted recall at `now + h` first), a **ready** learning kana (`now − lastAt ≥ STEP_MS × 2^streak`, the oldest `lastTask` first), an **introduction** while fewer than `learningLimit` kana are learning, then any **other learning** kana. Ties go to track order, hiragana first. The previous task's kana is left out of the three kana lists; when all four are empty it is taken if it is due or learning, otherwise the result is null. An introduction takes the first new kana of the selected track whose parts are all learned; the other track supplies it only when it has an introduced kana, trails the selected track by more than `TRACK_LAG` introduced kana and has an eligible one. A due kana is a recall that counts as a review; a learning kana is a recognition when the draw is below `RECOGNITION_SHARE`, otherwise a recall.
 
 `packages/sim` runs this planner: `createProductionPolicy` in `src/policies/production.ts` maps the simulator's items to keys, keeps a `Fold` and writes each task and answer as an event; it holds no rule of the fold or the planner. `pnpm --filter @nekotype/sim run p7` prints the acceptance tables (`PART=main|planner|forecast|cost`).
+
+## The session plan
+
+`createSessionPlan({ track, words, rng, features?, tasks? })` makes one session of P9 ([ADR 126](../adr/126-the-session-plan-in-the-model.md)) over `nextTask`: the caller asks `next({ state, stats }, now)` when a task is shown and calls `record(wrong)` after it with the kana its verdicts judged `wrong`. `words` are the `WordEntry`s of the selected track (`wordEntry` gives null for a word of one kana, of two tracks or with a character that is no kana of the model); entries of the other track are dropped. The plan keeps the session's own state: the count of tasks (`count`), the planner tasks since the last word slot, the planner's `previous` kana, the words given, the wrong list in the order of first errors, `seen` and the round (`roundKana`, `roundSize`, `roundCount`). It reads `state` only during a call, so the fold's live state is enough.
+
+Each `next` takes the first of: the round (once `count` reaches `tasks`, the closing word was given or the round started); the closing word at the last task; a word slot after `WORD_EVERY` planner tasks, which gives a rule introduction when one is due, else a word, else waits; the planner, whose null gives the closing word, then the round. Words open at the first call when `WORDS_START` words are readable. A word, a rule's example and the closing word are drawn by `rng` among the fresh words (not in `learner.words`, not given in the session); `rng` is the planner's too, so a test that replays the draws of a call into `nextTask` gets the same kana (`session.test.ts`, 200 seeded sessions on a fold). `features` turns kinds off: a word, the closing word, a rule or the round is then not given. Until the mix and the run are added, a planner task keeps its own kind (an introduction is `via: 'plain'`).
 
 ## Forecast, outline and the cost
 

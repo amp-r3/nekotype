@@ -502,6 +502,8 @@ export function createSessionPlan(deps: SessionPlanDeps): SessionPlan;
 7. **`record(wrong)`** comes after every task, with the kana its verdicts judged `wrong`, in the order they were answered; the plan keeps each kana's first error only.
 8. Words, the run and the rule introduction leave `previous` alone: it is the kana of the last planner task or round task.
 
+_(PR 12: the plan drops the entries of `deps.words` whose `track` is not `deps.track`, so a caller's mistake cannot give a word of the other track (Q1); `wordEntry` is also null for a kana that is not an item of the model.)_
+
 #### D14. The mix
 
 A task of the planner becomes the first kind of its rows whose condition holds and whose feature is on (ADR 118, point 7). The precedence and the limits are decided here; the research gave the conditions.
@@ -531,6 +533,7 @@ A task of the planner becomes the first kind of its rows whose condition holds a
   - or R is introduced with `errors ≥ RULE_ERRORS` (2).
 - When both rules are due, `rule:sokuon` comes first.
 - The task is `{ kind: 'rule', key: R, example, again }`. `example` is a word that needs R and is readable with R introduced, drawn uniformly, not recent; `again` is true when R was introduced before.
+  _(PR 12: the example is drawn as a word is, so not given in this session either; with no such word R cannot be shown and is not due, and the next rule is tried. The example counts as a word given in the session, and its kana join `seen`.)_
 - The app logs an `intro` of R once the learner has typed the example ([D4](#d4-what-each-task-logs)). The fold then introduces R or sets its count to 0 ([D8](#d8-the-rules-in-the-state)).
 - A word that needs a rule not yet introduced is never readable ([D11](#d11-words-in-the-model)), so no word task holds a rule before its introduction.
 
@@ -772,6 +775,7 @@ After a task with a `wrong` verdict the task waits for `Enter` (D21) and shows (
 - **Session code stays out of the first load.** Code that only a session runs lives in the session runtime, its two chunks below or the model chunk, never in `entities/learn`, `pages/learn/session-loader.ts` or `app/` beyond a type, a dynamic import and the call that forwards. The learn store keeps what needs its own state — `recordTokens` turns the tokens it is handed into events with K and the verdicts ([D21](#d21-the-session)) — while building the tokens (`tokenAnswers`), the views and the feedback stay in the session's chunks. This is the first thing to check when a pull request comes near its allowance below.
 - **The session's chunks** are decided here, not by the pull request that would pass a line:
   - `session-plan`: `packages/model/src/session.ts` and `words.ts`, a named chunk of `vite.config.ts` placed before `model` (PR 15). Only the session plans; the `model` chunk, which the home loads, keeps the fold, the forecast and the outline;
+    _(PR 12: until PR 15 the session plan is in the `model` chunk, 9.40 → 10.87 KB, and `readingTokens` with it. The engine's kana table (`packages/engine/src/data/tables.ts`), which `/progress` reads for the romaji of a kana, is a named chunk `kana-table` before `model`: otherwise the model's group takes it and the route imports the model, which `check-budget.mjs` fails.)_
   - `session-stream`: `pages/learn/model/stream.ts`, `pages/learn/lib/typed-answer.ts` and `shared/ui/kana-word.tsx`, a named chunk (PR 17);
   - both are static imports of the session runtime, so they load with it, in parallel, and the session never waits for them between tasks. `check-budget.mjs` finds each by name, as it finds `model`, and fails a build in which it is missing or part of the first load: PR 15 adds the check of `session-plan`, PR 17 that of `session-stream`;
   - the report dialog (PR 9) is a chunk of its own by the dynamic import of PR 17, and the strokes (`shared/ui/strokes.tsx`), which the details dialog and a transfer share, a chunk shared by the two.

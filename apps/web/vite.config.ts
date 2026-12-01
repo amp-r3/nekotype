@@ -55,6 +55,10 @@ export default defineConfig({
           // import and the session runtime shares it. `check-budget.mjs` finds it by this name.
           groups: [
             { name: 'index', tags: ['$initial'] },
+            // The kana table with the small and archaic rows, which `/progress` reads (the romaji
+            // of a kana) and the model reads (`readingTokens`): before the model's group, or the
+            // model would take it and the route would import the model.
+            { name: 'kana-table', test: /packages[\\/]engine[\\/]src[\\/]data[\\/]tables\.ts$/ },
             { name: 'model', test: /packages[\\/]model[\\/]src[\\/]/ },
           ],
         },
