@@ -112,7 +112,7 @@ export function Dialog({
             </button>
           )}
         </div>
-        <div className="flex flex-col gap-4">{children}</div>
+        <div className="nk-dialog__body flex flex-col gap-4">{children}</div>
         {actions !== undefined && (
           <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
             {note !== undefined && (
