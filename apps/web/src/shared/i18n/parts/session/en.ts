@@ -50,7 +50,7 @@ export const sessionEn = {
   'session.pair.k.so.n': 'ソ has its dot on top, ン on the left',
   'session.pair.k.shi.n': 'シ has two dots, ン has one',
   'session.pair.k.tsu.so': 'ツ has two dots, ソ has one',
-  'session.pair.k.ku.ke': "ケ's top bar runs past the stroke down, ク bends at the corner",
+  'session.pair.k.ku.ke': "ケ's bar runs past the downward stroke, ク bends at the corner",
   'session.pair.k.ku.ta': 'タ has a short dash inside, ク does not',
   'session.pair.k.ke.ta': 'タ has a short dash inside, ケ does not',
   'session.pair.k.u.wa': 'ウ has a short stroke on top, ワ does not',
