@@ -377,6 +377,27 @@
   display: none;
 }
 
+/* A kana or a romaji inside a line of text: the Japanese face and the romaji face without their
+   sizes; the learner's answer in `miss`. */
+.jp-inline {
+  font-family: var(--font-jp);
+  font-weight: 400;
+}
+
+.mono-inline {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.nk-task__fb-line {
+  color: var(--fur);
+}
+
+.nk-fb-yours {
+  color: var(--miss);
+}
+
 /* A held answer has nothing for the notice line. */
 .nk-task.is-wrong .nk-task__notice,
 .nk-task.is-held .nk-task__notice {
@@ -389,6 +410,21 @@
   text-align: center;
   gap: var(--space-4);
   padding: var(--space-12) var(--space-6);
+}
+
+.nk-break__t,
+.nk-break__k,
+.nk-break__d {
+  margin: 0;
+}
+
+.nk-break__k {
+  color: var(--fur);
+  letter-spacing: 0.3em;
+}
+
+.nk-break__d {
+  color: var(--fur-dim);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -444,6 +480,10 @@
   }
   .nk-task.is-held .nk-task__focus {
     display: none;
+  }
+  .nk-task__fb-line {
+    font-size: 12px;
+    line-height: 16px;
   }
   .nk-task--break .nk-task__card {
     padding: 0;

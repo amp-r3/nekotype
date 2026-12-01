@@ -3,11 +3,15 @@ import type { ReadonlySignal } from '@preact/signals';
 import type { LearnView, Reason } from '@nekotype/model';
 import type { Clock, Scheduler, TimeoutHandle, Track } from '@nekotype/shared/types';
 import { localDay, streakOfDays } from '@/entities/learn';
-import { REPLAN_MS } from '../lib/constants';
 
 // The page model of the learning home (P8 plan, D2, D5, D6): what Continue does first, whether it
 // may start, and what the screen derives from the learn view. The home owns it only while it is
 // mounted, so nothing runs during a session: the effect, the timer and the listener end with it.
+
+/** The home plans its reason again this often while it is mounted (P8 plan, D2): a review that has
+ *  come due turns "nothing to review" into `review`. Here, not in `lib/constants.ts`, which only the
+ *  session reads, so the session's constants stay out of the first load (P9 plan, D29). */
+export const REPLAN_MS = 60_000;
 
 export type HomeDeps = {
   readonly track: ReadonlySignal<Track>;

@@ -1,0 +1,79 @@
+import { describe, it, expect } from 'vitest';
+import { hasString, loadDictionaryPart } from '@/shared/i18n';
+import { keyOf } from '@/entities/learn';
+import { choiceError, differenceOf, promised, typedError } from './feedback';
+
+const hira = (kana: string) => keyOf('hiragana', kana);
+const kata = (kana: string) => keyOf('katakana', kana);
+
+describe('the difference of a similar pair (D23)', () => {
+  it('has no line until the session part of the dictionary is in', () => {
+    expect(hasString('session.pair.h.nu.me')).toBe(false);
+    expect(differenceOf(hira('ぬ'), hira('め'))).toBeNull();
+  });
+
+  it('names the pair in the table order, whichever kana is the right one', async () => {
+    await loadDictionaryPart('session');
+    expect(differenceOf(hira('ぬ'), hira('め'))).toBe('session.pair.h.nu.me');
+    expect(differenceOf(hira('め'), hira('ぬ'))).toBe('session.pair.h.nu.me');
+    // The romaji learning shows: ン is `n`.
+    expect(differenceOf(kata('ン'), kata('ソ'))).toBe('session.pair.k.so.n');
+  });
+
+  it('has none for kana the table does not pair, nor for kana of two tracks', async () => {
+    await loadDictionaryPart('session');
+    expect(differenceOf(hira('し'), hira('す'))).toBeNull();
+    expect(differenceOf(hira('ぬ'), kata('メ'))).toBeNull();
+  });
+});
+
+describe('what an error shows (D23)', () => {
+  it('compares a typed kana with the one its keys named', async () => {
+    await loadDictionaryPart('session');
+    expect(typedError(hira('は'), hira('ほ'))).toEqual({
+      compare: { yours: { kana: 'ほ', romaji: 'ho' }, right: { kana: 'は', romaji: 'ha' } },
+      pair: {
+        kind: 'typed',
+        yours: { kana: 'ほ', romaji: 'ho' },
+        right: { kana: 'は', romaji: 'ha' },
+      },
+      difference: 'session.pair.h.ha.ho',
+    });
+  });
+
+  it('shows the right kana alone when the keys named none', () => {
+    expect(typedError(hira('ん'), null)).toEqual({
+      compare: { yours: null, right: { kana: 'ん', romaji: 'n' } },
+      pair: { kind: 'revealed', right: { kana: 'ん', romaji: 'n' } },
+      difference: null,
+    });
+  });
+
+  it('leaves a choice to its marked options: no comparison in the stage', async () => {
+    await loadDictionaryPart('session');
+    expect(choiceError(hira('ぬ'), hira('め'))).toEqual({
+      compare: null,
+      pair: {
+        kind: 'chosen',
+        yours: { kana: 'め', romaji: 'me' },
+        right: { kana: 'ぬ', romaji: 'nu' },
+      },
+      difference: 'session.pair.h.nu.me',
+    });
+  });
+});
+
+describe('the promise (D23, Q5)', () => {
+  const errors = ['あ', 'い', 'う', 'え', 'お', 'か'].map(hira);
+
+  it('names the kana of the task among the first 5 wrong kana, in the order answered', () => {
+    expect(promised([hira('い')], errors, false)).toEqual(['い']);
+    expect(promised([hira('お'), hira('あ')], errors, false)).toEqual(['お', 'あ']);
+  });
+
+  it('names none once the round is full, and none in the round', () => {
+    expect(promised([hira('か')], errors, false)).toEqual([]);
+    expect(promised([hira('あ'), hira('か')], errors, false)).toEqual(['あ']);
+    expect(promised([hira('あ')], errors, true)).toEqual([]);
+  });
+});

@@ -37,6 +37,10 @@ export const DETAILS_ENTRY = 'src/features/kana-details/ui/kana-details-dialog.t
 // never a static import of a route (P7 plan, D22). A shared chunk has no `src` in the manifest, so
 // it is found by name.
 export const MODEL_CHUNK = 'model';
+// The session plan (`@nekotype/model/session`) is a chunk of its own too, named in
+// `vite.config.ts`: the session runtime imports it, the home never loads it (P9 plan, D29). It is
+// found by name, and it fails the check in the first load, in a route chunk or in the model.
+export const SESSION_PLAN_CHUNK = 'session-plan';
 const ROUTE_ENTRY = /^src\/pages\/[^/]+\/index\.ts$/;
 
 const kb = (bytes) => bytes / 1024;
@@ -199,24 +203,37 @@ export function checkBudget(distDir) {
     }
   }
 
-  // The model stays a chunk of its own that no first load and no route pulls in.
-  const modelKeys = Object.keys(manifest).filter((key) => manifest[key]?.name === MODEL_CHUNK);
-  if (modelKeys.length === 0) {
-    failures.push(
-      `No chunk named ${MODEL_CHUNK} is in the manifest: its lazy loading cannot be checked`,
-    );
-  }
-  for (const modelKey of modelKeys) {
-    const modelFile = manifest[modelKey]?.file;
-    if (initial.has(modelKey) || (modelFile !== undefined && initialJs.includes(modelFile))) {
-      failures.push(`The model (${modelKey}) is in the initial chunk: a first visit would load it`);
+  // The model and the session plan stay chunks of their own that no first load and no route pulls
+  // in; the model, which the home loads, does not pull in the session plan.
+  const keysNamed = (name) => Object.keys(manifest).filter((key) => manifest[key]?.name === name);
+  const modelKeys = keysNamed(MODEL_CHUNK);
+  for (const [name, keys, what] of [
+    [MODEL_CHUNK, modelKeys, 'The model'],
+    [SESSION_PLAN_CHUNK, keysNamed(SESSION_PLAN_CHUNK), 'The session plan'],
+  ]) {
+    if (keys.length === 0) {
+      failures.push(
+        `No chunk named ${name} is in the manifest: its lazy loading cannot be checked`,
+      );
     }
-    for (const [key, chunk] of Object.entries(manifest)) {
+    for (const namedKey of keys) {
+      const namedFile = manifest[namedKey]?.file;
+      if (initial.has(namedKey) || (namedFile !== undefined && initialJs.includes(namedFile))) {
+        failures.push(`${what} (${namedKey}) is in the initial chunk: a first visit would load it`);
+      }
+      for (const [key, chunk] of Object.entries(manifest)) {
+        if (
+          ROUTE_ENTRY.test(chunk.src ?? key) &&
+          staticImports(manifest, key, initial).has(namedKey)
+        ) {
+          failures.push(`${what} is a static import of the route chunk ${chunk.file}`);
+        }
+      }
       if (
-        ROUTE_ENTRY.test(chunk.src ?? key) &&
-        staticImports(manifest, key, initial).has(modelKey)
+        name === SESSION_PLAN_CHUNK &&
+        modelKeys.some((modelKey) => staticImports(manifest, modelKey, initial).has(namedKey))
       ) {
-        failures.push(`The model is a static import of the route chunk ${chunk.file}`);
+        failures.push(`${what} is a static import of the model: the home would load it`);
       }
     }
   }

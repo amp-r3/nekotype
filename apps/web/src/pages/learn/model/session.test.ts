@@ -1,14 +1,26 @@
 import { describe, it, expect, vi } from 'vitest';
 import { signal } from '@preact/signals';
 import type { LearnKanaKey } from '@nekotype/shared/types';
+import { loadDictionaryPart } from '@/shared/i18n';
 import { onSyncRequest } from '@/shared/lib';
 import type { LearnStore } from '@/entities/learn';
 import { canonicalFor, insights } from '@/entities/learn';
 import type { ShownForecast } from '@/entities/learn';
 import type { Strictness } from '../lib/prompt';
 import { createLearnSession } from './session';
-import type { LearnSession, SessionStore, TaskPort } from './session';
-import { Clock0, Timers, key as hira, learnKana, readyStore, seededRng } from '../lib/test-util';
+import type { LearnSession, SessionStore, TaskPort, TaskView } from './session';
+import {
+  Clock0,
+  Timers,
+  key as hira,
+  learnKana,
+  noWords,
+  readyStore,
+  seededRng,
+} from '../lib/test-util';
+
+// The lines of the similar pairs are in the session's part of the dictionary.
+await loadDictionaryPart('session');
 
 function port(): TaskPort & { calls: string[] } {
   const calls: string[] = [];
@@ -40,6 +52,7 @@ async function setup(
   const play = vi.fn();
   const session = createLearnSession({
     track: 'hiragana',
+    ...noWords,
     store,
     clock,
     scheduler,
@@ -70,21 +83,45 @@ function typeRomaji(session: LearnSession, text: string): void {
   for (const char of text) session.handleIntent({ kind: 'char', char });
 }
 
-/** Answers the current task correctly and lets the timers run (the record, the pause). */
+/** The kana a task asks for; none on the round's screen. */
+function keyOf(task: TaskView | null): LearnKanaKey | null {
+  return task === null || task.kind === 'break' ? null : task.key;
+}
+
+/**
+ * Answers the current task correctly and lets the timers run (the record, the pause); a held
+ * answer or the round's screen goes on.
+ */
 function answerRight({ session, scheduler, clock }: Env, ms = 600): void {
   const task = session.task.value;
   if (task === null) throw new Error('no task');
+  if (task.kind === 'break') {
+    session.advance();
+    return;
+  }
   show(session);
   clock.time += ms;
   if (task.kind === 'recognition') session.choose(task.options.indexOf(task.key));
   else typeRomaji(session, canonicalFor(task.key));
-  scheduler.flush();
+  scheduler.drain();
+}
+
+/** Answers the recall on screen with two keys no kana is spelled with: a `wrong` verdict. */
+function answerWrong({ session, scheduler, clock }: Env): LearnKanaKey {
+  const task = session.task.value;
+  if (task?.kind !== 'recall') throw new Error('not recall');
+  show(session);
+  clock.time += 600;
+  typeRomaji(session, 'qq');
+  typeRomaji(session, canonicalFor(task.key));
+  scheduler.drain();
+  return task.key;
 }
 
 /** Answers right until a task of `kind` is shown. */
-function until(env: Env, kind: 'introduction' | 'recall' | 'recognition'): void {
+function until(env: Env, kind: 'introduction' | 'recall' | 'recognition' | 'break'): void {
   for (let guard = 0; env.session.task.value?.kind !== kind; guard++) {
-    if (guard > 200 || env.session.phase.value !== 'task') throw new Error(`no ${kind} task`);
+    if (guard > 200 || env.session.phase.value === 'summary') throw new Error(`no ${kind} task`);
     answerRight(env);
   }
 }
@@ -204,7 +241,7 @@ describe('learning session: flow', () => {
     env.session.start();
     let last: LearnKanaKey | null = null;
     while (env.session.phase.value === 'task') {
-      const key = env.session.task.value?.key ?? null;
+      const key = keyOf(env.session.task.value);
       expect(key).not.toBe(last);
       last = key;
       answerRight(env);
@@ -220,7 +257,7 @@ describe('learning session: flow', () => {
     expect(env.session.phase.value).toBe('answered');
     typeRomaji(env.session, 'i');
     expect(env.session.task.value).toBe(first);
-    env.scheduler.flush();
+    env.scheduler.drain();
     expect(env.session.task.value?.n).toBe(2);
   });
 
@@ -237,19 +274,15 @@ describe('learning session: flow', () => {
     const env = await setup({ seed: 5 });
     env.session.start();
     until(env, 'recall');
-    const task = env.session.task.value;
-    if (task?.kind !== 'recall') throw new Error('not recall');
-    show(env.session);
-    typeRomaji(env.session, 'x');
-    typeRomaji(env.session, canonicalFor(task.key));
-    env.scheduler.flush();
+    const wrong = answerWrong(env);
+    env.session.advance();
     const seen: LearnKanaKey[] = [];
     for (let i = 0; i < 12 && env.session.phase.value === 'task'; i++) {
-      const next = env.session.task.value;
-      if (next !== null) seen.push(next.key);
+      const next = keyOf(env.session.task.value);
+      if (next !== null) seen.push(next);
       answerRight(env);
     }
-    expect(seen).toContain(task.key);
+    expect(seen).toContain(wrong);
   });
 
   it('ends early, with the end recorded, when the planner has nothing to offer', () => {
@@ -257,6 +290,7 @@ describe('learning session: flow', () => {
     const store: SessionStore = {
       view: signal(null),
       liveModelState: () => null,
+      stats: () => null,
       startSession: vi.fn(),
       endSession,
       introduce: vi.fn(),
@@ -265,6 +299,7 @@ describe('learning session: flow', () => {
     const clock = new Clock0();
     const session = createLearnSession({
       track: 'hiragana',
+      ...noWords,
       store,
       clock,
       scheduler: new Timers(),
@@ -335,8 +370,10 @@ describe('learning session: recall', () => {
     typeRomaji(env.session, 'xx');
     typeRomaji(env.session, canonicalFor(task.key));
     expect(p.calls[0]).toBe('reject');
-    expect(p.calls.at(-1)).toBe('finish:miss');
+    // The kana is marked once the verdict is known, after the key.
+    expect(p.calls).not.toContain('finish:miss');
     env.scheduler.flush();
+    expect(p.calls.at(-1)).toBe('finish:miss');
     expect(env.store.view.value?.kana.get(task.key)?.recall.at(-1)?.ok).toBe(false);
   });
 
@@ -352,6 +389,11 @@ describe('learning session: recall', () => {
     expect(p.calls[0]).toBe('reject');
     env.scheduler.flush();
     expect(env.store.view.value?.kana.get(task.key)?.recall.at(-1)?.ok).toBe(true);
+    // It looks right and is not held.
+    expect(p.calls.at(-1)).toBe('finish:correct');
+    expect(env.session.feedback.value).toBeNull();
+    expect(env.session.misses.value).toEqual([]);
+    expect(env.session.phase.value).toBe('answered');
   });
 
   it('shows the romaji on Esc and counts it as an error, with no kana as the wrong answer', async () => {
@@ -417,6 +459,7 @@ describe('learning session: recall', () => {
       hint: true,
       misses: 1,
     });
+    env.session.advance();
     until(env, 'recall');
     answerRight(env);
     expect(recordAnswer.mock.calls.at(-1)?.[0]).toMatchObject({
@@ -516,8 +559,11 @@ describe('learning session: recognition', () => {
     show(env.session);
     env.clock.time += 800;
     env.session.choose(task.options.indexOf(task.key));
-    expect(env.session.choice.value).toEqual({ chosen: task.key, correct: true });
+    // The pick is drawn with its record, after the key.
+    expect(env.session.choice.value).toBeNull();
     expect(env.session.phase.value).toBe('answered');
+    env.scheduler.flush();
+    expect(env.session.choice.value).toEqual({ chosen: task.key, correct: true });
     env.scheduler.flush();
     expect(env.session.task.value).not.toBe(task);
     const view = env.store.view.value?.kana.get(task.key);
@@ -532,10 +578,12 @@ describe('learning session: recognition', () => {
     show(env.session);
     const wrong = task.options.findIndex((option) => option !== task.key);
     const chosen = task.options[wrong];
+    if (chosen === undefined) throw new Error('no wrong option');
     env.session.choose(wrong);
-    expect(env.session.phase.value).toBe('waiting');
-    expect(env.session.notice.value).toEqual({ kind: 'next' });
     env.scheduler.flush();
+    expect(env.session.phase.value).toBe('waiting');
+    expect(env.session.choice.value).toEqual({ chosen, correct: false });
+    expect(env.session.feedback.value).toMatchObject({ compare: null, pair: { kind: 'chosen' } });
     expect(env.store.view.value?.kana.get(task.key)?.confusions).toEqual([
       { key: chosen, count: 1 },
     ]);
@@ -600,7 +648,7 @@ describe('learning session: misses and the forecast before (P8 D9, D13)', () => 
     if (task?.kind !== 'recall') throw new Error('not recall');
     const index = task.n - 1;
     show(env.session);
-    typeRomaji(env.session, 'x');
+    typeRomaji(env.session, 'xx');
     typeRomaji(env.session, canonicalFor(task.key));
     expect(env.session.misses.value).not.toContain(index);
     env.scheduler.flush();
@@ -616,7 +664,7 @@ describe('learning session: misses and the forecast before (P8 D9, D13)', () => 
     if (clean?.kind !== 'recall') throw new Error('not recall');
     show(env.session);
     typeRomaji(env.session, canonicalFor(clean.key));
-    env.scheduler.flush();
+    env.scheduler.drain();
     expect(env.session.misses.value).toEqual([]);
     until(env, 'recall');
     const next = env.session.task.value;
@@ -636,6 +684,8 @@ describe('learning session: misses and the forecast before (P8 D9, D13)', () => 
     if (task?.kind !== 'recognition') throw new Error('not recognition');
     show(env.session);
     env.session.choose(task.options.findIndex((option) => option !== task.key));
+    expect(env.session.misses.value).toEqual([]);
+    env.scheduler.flush();
     expect(env.session.misses.value).toEqual([task.n - 1]);
   });
 
@@ -664,6 +714,7 @@ describe('learning session: misses and the forecast before (P8 D9, D13)', () => 
     if (task?.kind !== 'recognition') throw new Error('not recognition');
     show(env.session);
     env.session.choose(task.options.findIndex((option) => option !== task.key));
+    env.scheduler.flush();
     env.session.start();
     expect(env.session.misses.value).toEqual([]);
   });
@@ -686,6 +737,7 @@ describe('learning session: misses and the forecast before (P8 D9, D13)', () => 
     };
     const session = createLearnSession({
       track: 'hiragana',
+      ...noWords,
       store,
       clock,
       scheduler,
@@ -735,7 +787,7 @@ describe('learning session: determinism and leaving', () => {
       const task = env.session.task.value;
       if (task === null) break;
       seen.push(
-        `${task.kind}:${task.key}:${task.kind === 'recognition' ? task.options.join(',') : ''}`,
+        `${task.kind}:${keyOf(task) ?? ''}:${task.kind === 'recognition' ? task.options.join(',') : ''}`,
       );
       answerRight(env);
     }
@@ -757,5 +809,202 @@ describe('learning session: determinism and leaving', () => {
     env.session.leave();
     expect(env.session.phase.value).toBe('summary');
     expect(env.session.summary.value).not.toBeNull();
+  });
+});
+
+describe('learning session: the held answer and its feedback (D21, D23)', () => {
+  /** A session whose first task is the review of `kana`, the only due kana. */
+  async function reviewing(kana: string) {
+    const env = await setup({ seedLog: dueLong(kana) });
+    env.session.start();
+    expect(env.session.task.value).toMatchObject({ kind: 'recall', key: hira(kana) });
+    return env;
+  }
+
+  it('holds a wrong recall and compares it with the kana its keys named, with their difference', async () => {
+    const env = await reviewing('は');
+    const p = show(env.session);
+    // `ho`: the `h` is a prefix of `ha`, the `o` is rejected, and `ho` is ほ.
+    typeRomaji(env.session, 'ho');
+    typeRomaji(env.session, 'ha');
+    expect(env.session.feedback.value).toBeNull();
+    env.scheduler.drain();
+    expect(env.session.phase.value).toBe('waiting');
+    expect(env.session.feedback.value).toEqual({
+      compare: { yours: { kana: 'ほ', romaji: 'ho' }, right: { kana: 'は', romaji: 'ha' } },
+      pair: {
+        kind: 'typed',
+        yours: { kana: 'ほ', romaji: 'ho' },
+        right: { kana: 'は', romaji: 'ha' },
+      },
+      difference: 'session.pair.h.ha.ho',
+      promise: ['は'],
+    });
+    expect(env.session.misses.value).toEqual([0]);
+    // Keys before Enter do nothing; then the next task.
+    const calls = p.calls.length;
+    typeRomaji(env.session, 'ha');
+    env.session.handleIntent({ kind: 'reveal' });
+    env.scheduler.drain();
+    expect(p.calls).toHaveLength(calls);
+    expect(env.session.task.value?.n).toBe(1);
+    env.session.advance();
+    expect(env.session.task.value?.n).toBe(2);
+    expect(env.session.feedback.value).toBeNull();
+  });
+
+  it('has no difference for a pair the table does not hold', async () => {
+    const env = await reviewing('し');
+    show(env.session);
+    typeRomaji(env.session, 'su');
+    typeRomaji(env.session, 'shi');
+    env.scheduler.drain();
+    expect(env.session.feedback.value).toMatchObject({
+      compare: { yours: { kana: 'す', romaji: 'su' } },
+      difference: null,
+      promise: ['し'],
+    });
+  });
+
+  it('compares with the right kana alone after Esc', async () => {
+    const env = await reviewing('は');
+    show(env.session);
+    env.session.handleIntent({ kind: 'reveal' });
+    typeRomaji(env.session, 'ha');
+    env.scheduler.drain();
+    expect(env.session.feedback.value).toEqual({
+      compare: { yours: null, right: { kana: 'は', romaji: 'ha' } },
+      pair: { kind: 'revealed', right: { kana: 'は', romaji: 'ha' } },
+      difference: null,
+      promise: ['は'],
+    });
+  });
+
+  it('shows nothing for a slip, keeps its tick and moves on after the pause', async () => {
+    const env = await reviewing('か');
+    show(env.session);
+    typeRomaji(env.session, 'g');
+    typeRomaji(env.session, 'ka');
+    env.scheduler.flush();
+    expect(env.session.feedback.value).toBeNull();
+    expect(env.session.misses.value).toEqual([]);
+    expect(env.session.phase.value).toBe('answered');
+    env.scheduler.flush();
+    expect(env.session.task.value?.n).toBe(2);
+  });
+
+  it('names a kana while it is among the first 5 wrong kana of the session, and none after', async () => {
+    const kana = ['あ', 'い', 'う', 'え', 'お', 'か', 'き'];
+    const env = await setup({ seed: 3, seedLog: dueLong(...kana) });
+    env.session.start();
+    const wrong: LearnKanaKey[] = [];
+    const promises: (readonly string[])[] = [];
+    for (let guard = 0; wrong.length < 6 && guard < 60; guard++) {
+      const task = env.session.task.value;
+      if (task?.kind !== 'recall' || wrong.includes(task.key)) {
+        answerRight(env);
+        continue;
+      }
+      wrong.push(answerWrong(env));
+      promises.push(env.session.feedback.value?.promise ?? ['none']);
+      env.session.advance();
+    }
+    expect(wrong).toHaveLength(6);
+    expect(promises).toEqual([
+      ...wrong.slice(0, 5).map((key) => [key.slice(key.indexOf(':') + 1)]),
+      [],
+    ]);
+  });
+});
+
+describe('learning session: the round (D13, rule 6; decision 162)', () => {
+  /** Plays a session of `tasks` tasks, answering the recalls of `wrongKana` wrong once each. */
+  async function toRound(tasks: number, wrongKana: readonly string[]) {
+    const env = await setup({ tasks, seed: 2, seedLog: dueLong('は', 'し', 'か', 'る') });
+    const endSession = vi.spyOn(env.store, 'endSession');
+    env.session.start();
+    const wrong: LearnKanaKey[] = [];
+    while (env.session.task.value?.kind !== 'break' && env.session.phase.value !== 'summary') {
+      const task = env.session.task.value;
+      if (task?.kind === 'recall' && wrongKana.includes(task.kana) && !wrong.includes(task.key)) {
+        wrong.push(answerWrong(env));
+        env.session.advance();
+      } else answerRight(env);
+    }
+    return { ...env, wrong, endSession };
+  }
+
+  it('opens with a screen of the kana answered wrong, brings each back once, then ends', async () => {
+    const env = await toRound(4, ['は', 'し', 'か', 'る']);
+    expect(env.wrong.length).toBeGreaterThan(0);
+    const size = env.wrong.length;
+    expect(env.session.task.value).toEqual({
+      kind: 'break',
+      n: 4,
+      round: { n: 0, size },
+      of: 'round',
+      keys: env.wrong,
+    });
+    expect(env.session.phase.value).toBe('waiting');
+    expect(env.endSession).not.toHaveBeenCalled();
+
+    const order: LearnKanaKey[] = [];
+    env.session.advance();
+    for (let n = 1; n <= size; n++) {
+      const task = env.session.task.value;
+      expect(task).toMatchObject({ kind: 'recall', n: 4, round: { n, size } });
+      if (task?.kind !== 'recall') throw new Error('not recall');
+      order.push(task.key);
+      if (n === 1) {
+        // An error in the round is held, but the round brings nothing back: no promise.
+        answerWrong(env);
+        expect(env.session.feedback.value?.promise).toEqual([]);
+        expect(env.session.roundMisses.value).toEqual([0]);
+        env.session.advance();
+      } else answerRight(env);
+    }
+    expect(order).toEqual(env.wrong);
+    expect(env.session.phase.value).toBe('summary');
+    expect(env.endSession).toHaveBeenCalledOnce();
+    expect(env.store.view.value?.stats.finished).toBe(1);
+  });
+
+  it('has no end when the learner leaves during the round', async () => {
+    const env = await toRound(4, ['は', 'し', 'か', 'る']);
+    env.session.advance();
+    expect(env.session.task.value).toMatchObject({ kind: 'recall', round: { n: 1 } });
+    env.session.leave();
+    env.scheduler.drain();
+    expect(env.endSession).not.toHaveBeenCalled();
+    expect(env.store.view.value?.stats.finished).toBe(0);
+  });
+
+  it('ends without a round when nothing was answered wrong', async () => {
+    const env = await toRound(3, []);
+    expect(env.session.phase.value).toBe('summary');
+    expect(env.endSession).toHaveBeenCalledOnce();
+  });
+
+  it('lists in the summary the kana answered wrong, and not a slip', async () => {
+    const env = await setup({ tasks: 2, seedLog: dueLong('し', 'か') });
+    env.session.start();
+    const played: string[] = [];
+    for (let guard = 0; env.session.phase.value !== 'summary' && guard < 20; guard++) {
+      const task = env.session.task.value;
+      if (task?.kind === 'recall' && task.round === null && task.kana === 'し') {
+        show(env.session);
+        typeRomaji(env.session, 'sushi');
+        env.scheduler.drain();
+        played.push('wrong');
+        env.session.advance();
+      } else if (task?.kind === 'recall' && task.round === null && task.kana === 'か') {
+        show(env.session);
+        typeRomaji(env.session, 'gka');
+        env.scheduler.drain();
+        played.push(env.session.feedback.value === null ? 'slip' : 'held');
+      } else answerRight(env);
+    }
+    expect(played.sort()).toEqual(['slip', 'wrong']);
+    expect(env.session.summary.value?.errors).toEqual([hira('し')]);
   });
 });

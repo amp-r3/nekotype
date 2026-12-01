@@ -1,28 +1,36 @@
-import { signal } from '@preact/signals';
+import { batch, signal } from '@preact/signals';
 import type { ReadonlySignal } from '@preact/signals';
-import { nextTask } from '@nekotype/model';
-import { MISSES_MAX } from '@nekotype/shared/runtime';
-import type { LearnView, ModelState } from '@nekotype/model';
+import { createSessionPlan } from '@nekotype/model/session';
+import type { PlanFeature, SessionPlan, SessionTask, WordEntry } from '@nekotype/model/session';
+import type { LearnView, LogStats, ModelState, Verdict } from '@nekotype/model';
 import type {
   AudioProvider,
   Clock,
   LearnKanaKey,
   Rng,
+  RuleKey,
   Scheduler,
   TimeoutHandle,
   Track,
 } from '@nekotype/shared/types';
 import type { KeyIntent } from '@/shared/lib';
 import { requestSync } from '@/shared/lib';
-import { compile, isComplete, start, step } from '../lib/prompt';
-import type { MatchState, Matcher, Strictness } from '../lib/prompt';
-import { chartRows, displayRomaji, keyOf, trackOfKey } from '@/entities/learn';
-import type { AnswerInput, Keystroke, RowId, ShownForecast } from '@/entities/learn';
+import type { WordItem } from '@/entities/prompt';
+import type { AnswerInput, RowId, ShownForecast } from '@/entities/learn';
+import type { Strictness } from '../lib/prompt';
 import { ANSWER_PAUSE_MS, SESSION_TASKS } from '../lib/constants';
-import { recognitionOptions } from '../lib/distractors';
+import { promised } from '../lib/feedback';
+import type { Feedback, TaskError } from '../lib/feedback';
 import { summarize } from '../lib/summary';
 import type { Mixup, SessionSummary } from '../lib/summary';
-import { wrongKana } from '../lib/wrong-kana';
+import { choiceTask } from './choice';
+import { typedTask } from './typed';
+
+// The core of a learning session (P9 plan, D21): the plan, the phases, the held answer, the
+// deferred recording, the ticks, the round and its screen, the summary. How a task takes its answer
+// is its mechanic's: `typed.ts` (one kana typed) and `choice.ts` (an option picked). The types
+// between the two are below and in docs/architecture/pages.md; a mechanic imports only types from
+// this file.
 
 /** The part of the controller of a task that the session drives. */
 export type TaskPort = {
@@ -42,10 +50,18 @@ export type IntroductionRow = {
   readonly known: readonly string[];
 };
 
+/** A task of the round: the session line reads `round · n of size` (decision 162). */
+export type RoundPlace = { readonly n: number; readonly size: number };
+
+/**
+ * What the screen shows of a task. `n` is the task's number in the session line; in the round it
+ * stays the session's last, and `round` says where the round is.
+ */
 export type TaskView =
   | {
       readonly kind: 'introduction';
       readonly n: number;
+      readonly round: RoundPlace | null;
       readonly key: LearnKanaKey;
       readonly kana: string;
       readonly romaji: string;
@@ -54,15 +70,26 @@ export type TaskView =
   | {
       readonly kind: 'recall';
       readonly n: number;
+      readonly round: RoundPlace | null;
       readonly key: LearnKanaKey;
       readonly kana: string;
     }
   | {
       readonly kind: 'recognition';
       readonly n: number;
+      readonly round: RoundPlace | null;
       readonly key: LearnKanaKey;
       readonly romaji: string;
       readonly options: readonly LearnKanaKey[];
+    }
+  | {
+      /** A screen of its own before the round (decision 162): it waits for Enter or `start`. */
+      readonly kind: 'break';
+      readonly n: number;
+      readonly round: RoundPlace;
+      readonly of: 'round';
+      /** The round's kana in their order (`plan.roundKana`). */
+      readonly keys: readonly LearnKanaKey[];
     };
 
 export type Choice = { readonly chosen: LearnKanaKey; readonly correct: boolean };
@@ -71,10 +98,12 @@ export type Choice = { readonly chosen: LearnKanaKey; readonly correct: boolean 
 export type Notice =
   | { readonly kind: 'none' }
   | { readonly kind: 'revealed'; readonly answer: string }
-  | { readonly kind: 'restarted' }
-  | { readonly kind: 'next' };
+  | { readonly kind: 'restarted' };
 
-/** `task`: waiting for the answer; `answered`: the result is held; `waiting`: for Enter, Space or a click. */
+/**
+ * `task`: waiting for the answer; `answered`: the answer is in, its record and the pause run;
+ * `waiting`: a held answer or the round's screen, until Enter, Space or a click.
+ */
 export type Phase = 'idle' | 'task' | 'answered' | 'waiting' | 'summary';
 
 /** What the session needs of the learn store (`entities/learn`). */
@@ -82,15 +111,86 @@ export type SessionStore = {
   readonly view: ReadonlySignal<LearnView | null>;
   /** Changed in place by the next event: read it synchronously and keep nothing from it. */
   readonly liveModelState: () => ModelState | null;
+  /** The fold's live statistics, valid until the next event. */
+  readonly stats: () => LogStats | null;
   readonly startSession: () => void;
   readonly endSession: () => void;
-  readonly introduce: (key: LearnKanaKey) => void;
-  readonly recordAnswer: (input: AnswerInput) => void;
+  readonly introduce: (key: LearnKanaKey | RuleKey) => void;
+  /** The verdict of the answer, computed before it is applied; null when the store is not ready. */
+  readonly recordAnswer: (input: AnswerInput) => Verdict | null;
 };
 
+// ---- Between the core and a mechanic ------------------------------------------------------------
+
+/** A task on screen as its mechanic runs it; the core hands it the keys once it is attached. */
+export interface TaskRun {
+  /** The task is on screen: its time runs from now, and keys are taken. */
+  attach(port: TaskPort): void;
+  /** A letter typed (a typed task; a choice ignores it). */
+  type(char: string): void;
+  /** Esc or "show the romaji": the romaji the notice shows, or null when there is none. */
+  reveal(): string | null;
+  /** The option at `index` (a choice; a typed task ignores it). */
+  choose(index: number): void;
+  /** The tab was hidden: the task starts over; false when it cannot (a choice). */
+  restart(): boolean;
+}
+
+/** What a recorded answer did, as its mechanic tells the core. */
+export type Judged = {
+  /** The kana its verdicts judged `wrong`, in the order they were answered: `plan.record`. */
+  readonly wrong: readonly LearnKanaKey[];
+  /** The task's tick turns `miss`. */
+  readonly miss: boolean;
+  /** It waits for Enter, Space or a click; otherwise it is held `ANSWER_PAUSE_MS`. */
+  readonly held: boolean;
+  /** What the held error shows; the core adds the promise. */
+  readonly error: TaskError | null;
+  /** A choice's marks, drawn in the answer's one render. */
+  readonly choice: Choice | null;
+  /** A wrong choice, for the summary. */
+  readonly mixup: Mixup | null;
+};
+
+/** An answer the mechanic is done with. */
+export type Answered = {
+  /** The kana the sound plays. */
+  readonly key: LearnKanaKey;
+  /**
+   * Writes the task's events: the core calls it in its deferred callback (D21), never in a key
+   * handler, even when the learner has left the session.
+   */
+  readonly record: (store: SessionStore) => Judged;
+};
+
+/** What the core gives a mechanic to build the task the plan gave. */
+export type TaskContext = {
+  readonly n: number;
+  readonly round: RoundPlace | null;
+  readonly clock: Clock;
+  readonly rng: Rng;
+  /** The strictness when the task is shown. */
+  readonly strictness: Strictness;
+  /** The learn view when the task is shown: rows and options are read from it. */
+  readonly view: LearnView | null;
+  /** The answer is complete; called once, in a key handler. */
+  readonly answered: (answer: Answered) => void;
+};
+
+/** A task a mechanic built: what the screen shows and how it takes its answer. */
+export type BuiltTask = { readonly view: TaskView; readonly run: TaskRun };
+
+// --------------------------------------------------------------------------------------------------
+
 export type LearnSessionDeps = {
-  /** `settings.learn.track`: where the planner takes new kana from. */
+  /** `settings.learn.track`: where the plan takes new kana and words from. */
   readonly track: Track;
+  /** The words of that track read by `wordEntry` (D20); empty when its chunk did not load. */
+  readonly words: readonly WordEntry[];
+  /** The items of those words by text: a word's meaning and the id of a report. */
+  readonly items: ReadonlyMap<string, WordItem>;
+  /** The kinds the screen draws (`SESSION_FEATURES`). */
+  readonly features: ReadonlySet<PlanFeature>;
   readonly store: SessionStore;
   readonly clock: Clock;
   readonly scheduler: Scheduler;
@@ -108,17 +208,20 @@ export type LearnSessionDeps = {
 
 export interface LearnSession {
   readonly task: ReadonlySignal<TaskView | null>;
-  /** The answer to a recognition task; changes once, on the answer. */
+  /** The answer to a choice; changes once, on the answer. */
   readonly choice: ReadonlySignal<Choice | null>;
+  /** What a task answered wrong shows while it is held (D23); null otherwise. */
+  readonly feedback: ReadonlySignal<Feedback | null>;
   readonly notice: ReadonlySignal<Notice>;
   readonly phase: ReadonlySignal<Phase>;
   readonly summary: ReadonlySignal<SessionSummary | null>;
   /**
-   * The 0-based numbers of the finished tasks answered with an error (a rejected key or Esc in
-   * recall, a wrong choice in recognition): the ticks under the session line (design 149). It
-   * grows when the answer is recorded, never in the key handler of a recall.
+   * The 0-based numbers of the session's tasks with a `wrong` verdict: their ticks are `miss`
+   * (design 149). It grows when the answer is recorded, never in a key handler.
    */
   readonly misses: ReadonlySignal<readonly number[]>;
+  /** The same for the round's tasks, numbered within the round. */
+  readonly roundMisses: ReadonlySignal<readonly number[]>;
   /** The track the session plans from. */
   readonly track: Track;
   /** The forecast of the session's track when it started; null when none was ready. */
@@ -129,52 +232,24 @@ export interface LearnSession {
   /** The task is on screen: its answer time runs from now, and keys are taken. */
   attach: (port: TaskPort) => void;
   handleIntent: (intent: KeyIntent) => void;
-  /** Recall: shows the romaji (Esc, or the button on a touch screen); counts as an error. */
+  /** A typed task: shows the romaji (Esc, or the button on a touch screen); counts as an error. */
   reveal: () => void;
-  /** Recognition: the option at `index` (0–3). */
+  /** A choice: the option at `index`. */
   choose: (index: number) => void;
-  /** After a wrong choice: on to the next task. */
+  /** A held answer or the round's screen: on to the next task. */
   advance: () => void;
   /** The tab was hidden during a task: it starts over. */
   restart: () => void;
-  /** Stops without a summary; every answer is already recorded. */
+  /** Stops without a summary or an end; every answer is already recorded or will be. */
   leave: () => void;
 }
 
-function kanaOfKey(key: LearnKanaKey): string {
-  return key.slice(key.indexOf(':') + 1);
-}
-
-/** The kana of a track that are not locked, for the filler of the options. */
-function introducedOf(view: LearnView | null, track: Track): readonly LearnKanaKey[] {
-  if (view === null) return [];
-  const keys: LearnKanaKey[] = [];
-  for (const [key, kana] of view.kana) {
-    if (kana.state !== 'locked' && trackOfKey(key) === track) keys.push(key);
-  }
-  return keys;
-}
-
-/** The row of `key` in the table, with the kana of it that are no longer locked. */
-function rowOf(view: LearnView | null, key: LearnKanaKey): IntroductionRow {
-  const track = trackOfKey(key);
-  const own = kanaOfKey(key);
-  const row = chartRows(track).find((each) => each.kana.includes(own));
-  // Every kana of the model stands in a row of its table.
-  const kana = row === undefined ? [own] : row.kana.filter((each) => each !== null);
-  const known = kana.filter((each) => {
-    const state = view?.kana.get(keyOf(track, each))?.state;
-    return each !== own && state !== undefined && state !== 'locked';
-  });
-  return { id: `${track}:${row?.id ?? ''}`, kana, known };
-}
-
 /**
- * A learning session (docs/spec/learning.md, "Learning session"): 30 tasks, each chosen by the
- * planner of the model when it is shown (introduction, recall or recognition). It holds no DOM: the screen
- * hands it a `TaskPort` once a task is on display and calls `handleIntent`, `choose` and
- * `advance`. The signals change once per task (`task`) and once per recognition answer
- * (`choice`); a recall keystroke changes none of them.
+ * A learning session (docs/spec/learning.md, "Learning session"): the tasks of the session plan
+ * of the model, each planned when it is shown, then the round. It holds no DOM: the screen hands it
+ * a `TaskPort` once a task is on display and calls `handleIntent`, `choose` and `advance`. The
+ * signals change once per task (`task`) and once per answer that the screen shows (`choice`,
+ * `feedback`, the ticks), in one batch; a keystroke changes none of them.
  */
 export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const { track, store, clock, scheduler, rng, audio } = deps;
@@ -182,235 +257,180 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
 
   const task = signal<TaskView | null>(null);
   const choice = signal<Choice | null>(null);
+  const feedback = signal<Feedback | null>(null);
   const notice = signal<Notice>({ kind: 'none' });
   const phase = signal<Phase>('idle');
   const summary = signal<SessionSummary | null>(null);
   const misses = signal<readonly number[]>([]);
+  const roundMisses = signal<readonly number[]>([]);
   let forecastBefore: ShownForecast | null = null;
 
-  let port: TaskPort | null = null;
-  let count = 0;
-  let previous: LearnKanaKey | null = null;
+  let plan: SessionPlan | null = null;
+  let run: TaskRun | null = null;
+  let attached = false;
+  /** The round's first task, behind the round's screen. */
+  let pending: SessionTask | null = null;
   let before: LearnView | null = store.view.value;
   let timer: TimeoutHandle | null = null;
   const mixups: Mixup[] = [];
-  const errors = new Set<LearnKanaKey>();
-
-  // The task on display.
-  let matcher: Matcher | null = null;
-  let matchState: MatchState | null = null;
-  let typed = '';
-  let keystrokes: Keystroke[] = [];
-  let ok = true;
-  /** Keys of a recall rejected so far, at most `MISSES_MAX`. */
-  let rejected = 0;
-  /** The romaji of the recall was shown (Esc or the button): a `hint` in the log. */
-  let revealed = false;
-  /** The romaji typed up to and including the first rejected key of a recall; null for none. */
-  let firstError: string | null = null;
-  let shownAt = 0;
+  /** The kana with a `wrong` verdict, in the order of their first error: the plan's wrong list. */
+  const errors: LearnKanaKey[] = [];
 
   const clearTimer = (): void => {
     if (timer !== null) scheduler.clearTimeout(timer);
     timer = null;
   };
 
-  const begin = (): void => {
-    matchState = matcher === null ? null : start(matcher);
-    typed = '';
-    keystrokes = [];
-    shownAt = clock.now();
-  };
-
   const finish = (): void => {
     clearTimer();
+    run = null;
+    // After the round (D21): a session left before it has no end.
     store.endSession();
     requestSync();
     const after = store.view.value;
+    // Copies: a new `start()` empties the session's lists.
+    const listed = { mixups: [...mixups], errors: [...errors] };
     if (before !== null && after !== null) {
-      summary.value = summarize({ before, after, mixups, errors: [...errors] });
+      summary.value = summarize({ before, after, ...listed });
     } else {
       summary.value = {
         introduced: [],
         learned: [],
         faster: [],
         slower: [],
-        mixups,
-        errors: [...errors],
+        ...listed,
         states: new Map(),
       };
     }
     phase.value = 'summary';
   };
 
-  // The planner runs here, when a task is shown, never in a key handler (D18).
-  const pick = (): { kind: TaskView['kind']; key: LearnKanaKey } | null => {
-    const state = store.liveModelState();
-    if (state === null) return null;
-    const task = nextTask(state, { now: clock.now(), track, previous, rng });
-    return task === null ? null : { kind: task.kind, key: task.key };
+  const show = (view: TaskView, next: TaskRun | null, waiting: boolean): void => {
+    run = next;
+    attached = false;
+    batch(() => {
+      task.value = view;
+      choice.value = null;
+      feedback.value = null;
+      notice.value = { kind: 'none' };
+      phase.value = waiting ? 'waiting' : 'task';
+    });
   };
 
-  const showNext = (): void => {
+  // The mechanic's deferred part, then what the screen shows of it, in one batch: one render.
+  const settle = (answered: Answered, from: TaskRun, view: TaskView): void => {
+    const judged = answered.record(store);
+    // The learner left, or the session went on: the answer is recorded, nothing is shown.
+    if (run !== from || phase.value !== 'answered' || plan === null) return;
+    plan.record(judged.wrong);
+    for (const key of judged.wrong) if (!errors.includes(key)) errors.push(key);
+    if (judged.mixup !== null) {
+      const { key, chosen } = judged.mixup;
+      if (!mixups.some((m) => m.key === key && m.chosen === chosen)) mixups.push(judged.mixup);
+    }
+    const round = view.round;
+    batch(() => {
+      if (judged.miss) {
+        if (round === null) misses.value = [...misses.value, view.n - 1];
+        else roundMisses.value = [...roundMisses.value, round.n - 1];
+      }
+      if (judged.choice !== null) choice.value = judged.choice;
+      if (judged.error !== null) {
+        feedback.value = {
+          ...judged.error,
+          promise: promised(judged.wrong, errors, round !== null),
+        };
+      }
+      if (judged.held) phase.value = 'waiting';
+    });
+    if (!judged.held) timer = scheduler.setTimeout(showNext, ANSWER_PAUSE_MS);
+  };
+
+  const context = (n: number, round: RoundPlace | null): TaskContext => ({
+    n,
+    round,
+    clock,
+    rng,
+    strictness: deps.strictness(),
+    view: store.view.value,
+    answered: (answered) => {
+      const from = run;
+      const view = task.value;
+      if (from === null || view === null || phase.value !== 'task') return;
+      phase.value = 'answered';
+      audio.play(answered.key);
+      // The record is deferred: a key handler does no fold, grade or IndexedDB call (D21). The
+      // pause starts once the verdict is known.
+      scheduler.setTimeout(() => {
+        settle(answered, from, view);
+      }, 0);
+    },
+  });
+
+  const present = (next: SessionTask): void => {
+    if (plan === null) return;
+    const round =
+      next.kind === 'recall' && next.round
+        ? { n: plan.roundCount, size: plan.roundSize ?? 0 }
+        : null;
+    const ctx = context(plan.count, round);
+    const built = typedTask(next, ctx) ?? choiceTask(next, ctx);
+    // A kind this screen does not draw is never planned (`SESSION_FEATURES`); were it given, the
+    // session goes on to the next task.
+    if (built === null) {
+      showNext();
+      return;
+    }
+    show(built.view, built.run, false);
+  };
+
+  // The plan runs here, when a task is shown, never in a key handler (D21).
+  function showNext(): void {
     clearTimer();
-    const next = count >= total ? null : pick();
-    if (next === null) {
+    const state = store.liveModelState();
+    const next =
+      plan === null || state === null
+        ? null
+        : plan.next({ state, stats: store.stats() }, clock.now());
+    if (next === null || plan === null) {
       finish();
       return;
     }
-    count += 1;
-    previous = next.key;
-    port = null;
-    matcher = null;
-    matchState = null;
-    ok = true;
-    rejected = 0;
-    revealed = false;
-    firstError = null;
-    const n = count;
-    const { key } = next;
-    const kana = kanaOfKey(key);
-    if (next.kind === 'recognition') {
-      const shown = store.view.value;
-      const own = trackOfKey(key);
-      matcher = null;
-      task.value = {
-        kind: 'recognition',
-        n,
-        key,
-        romaji: displayRomaji(key),
-        options: recognitionOptions({
-          track: own,
-          answer: key,
-          introduced: introducedOf(shown, own),
-          confusions: shown?.kana.get(key)?.confusions ?? [],
-          strictness: deps.strictness(),
-          rng,
-        }),
-      };
-    } else {
-      // An introduction takes only the romaji it shows, so only recall needs the matcher.
-      matcher = next.kind === 'recall' ? compile([{ key, text: kana }], deps.strictness()) : null;
-      task.value =
-        next.kind === 'introduction'
-          ? {
-              kind: 'introduction',
-              n,
-              key,
-              kana,
-              romaji: displayRomaji(key),
-              row: rowOf(store.view.value, key),
-            }
-          : { kind: 'recall', n, key, kana };
-    }
-    choice.value = null;
-    notice.value = { kind: 'none' };
-    phase.value = 'task';
-  };
-
-  const hold = (): void => {
-    phase.value = 'answered';
-    clearTimer();
-    timer = scheduler.setTimeout(showNext, ANSWER_PAUSE_MS);
-  };
-
-  // The record is deferred: a key handler does no fold, grade or IndexedDB call (D18). It runs
-  // before the hold timer, so the next task is planned on the answer.
-  const defer = (record: () => void): void => {
-    scheduler.setTimeout(record, 0);
-  };
-
-  const completeTyped = (current: TaskView): void => {
-    const { key } = current;
-    if (current.kind === 'introduction') {
-      port?.finish('correct');
-      defer(() => {
-        store.introduce(key);
-      });
-    } else if (current.kind === 'recall') {
-      const answered = { keystrokes: [...keystrokes], ok, rejected, revealed, firstError };
-      const strictness = deps.strictness();
-      if (!ok) errors.add(key);
-      const index = count - 1;
-      port?.finish(ok ? 'correct' : 'miss');
-      defer(() => {
-        if (!answered.ok) misses.value = [...misses.value, index];
-        store.recordAnswer({
-          task: 'recall',
-          key,
-          ok: answered.ok,
-          keystrokes: answered.keystrokes,
-          hint: answered.revealed,
-          misses: answered.rejected,
-          // The kana the typed romaji matched is worked out here, not in the key handler (D18).
-          wrong:
-            answered.firstError === null
-              ? null
-              : wrongKana(trackOfKey(key), strictness, answered.firstError),
-          alt: null,
-        });
-      });
-    }
-    audio.play(key);
-    hold();
-  };
-
-  // An introduction takes only the romaji it shows (ADR 062): another spelling of the kana is a
-  // rejected key, so the ghost hint and the typed letters always agree. Nothing is recorded.
-  const typeIntroduction = (current: TaskView & { kind: 'introduction' }, char: string): void => {
-    if (port === null) return;
-    if (current.romaji[typed.length] !== char) {
-      port.reject();
+    if (next.kind === 'recall' && next.round && plan.roundCount === 1) {
+      // The round opens with a screen of its own that lists its kana (decision 162).
+      pending = next;
+      const size = plan.roundSize ?? 0;
+      show(
+        {
+          kind: 'break',
+          n: plan.count,
+          round: { n: 0, size },
+          of: 'round',
+          keys: plan.roundKana ?? [],
+        },
+        null,
+        true,
+      );
       return;
     }
-    typed += char;
-    port.type(typed.length);
-    if (typed.length === current.romaji.length) completeTyped(current);
-  };
-
-  const typeChar = (current: TaskView, char: string): void => {
-    if (current.kind === 'introduction') {
-      typeIntroduction(current, char);
-      return;
-    }
-    if (matcher === null || matchState === null || port === null) return;
-    const t = clock.now() - shownAt;
-    const next = step(matcher, matchState, char);
-    if (next === null) {
-      if (current.kind === 'recall') {
-        keystrokes.push({ t, accepted: false });
-        // Only the first error names a kana: the prefix typed so far plus this key.
-        if (ok) firstError = typed + char;
-        ok = false;
-        rejected = Math.min(MISSES_MAX, rejected + 1);
-      }
-      port.reject();
-      return;
-    }
-    matchState = next;
-    typed += char;
-    keystrokes.push({ t, accepted: true });
-    port.setBuffer(typed);
-    if (isComplete(matcher, next)) completeTyped(current);
-  };
+    present(next);
+  }
 
   const reveal = (): void => {
-    const current = task.value;
-    if (current === null || current.kind !== 'recall') return;
-    if (phase.value !== 'task' || port === null || matcher === null) return;
-    keystrokes.push({ t: clock.now() - shownAt, accepted: false });
-    ok = false;
-    revealed = true;
-    notice.value = { kind: 'revealed', answer: displayRomaji(current.key) };
+    if (run === null || !attached || phase.value !== 'task') return;
+    const answer = run.reveal();
+    if (answer !== null) notice.value = { kind: 'revealed', answer };
   };
 
   return {
     task,
     choice,
+    feedback,
     notice,
     phase,
     summary,
     misses,
+    roundMisses,
     track,
     get forecastBefore() {
       return forecastBefore;
@@ -421,85 +441,61 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       before = store.view.value;
       // Read before `startSession`, which drops the insights request (D8).
       forecastBefore = deps.forecastBefore?.() ?? null;
-      count = 0;
-      previous = null;
+      plan = createSessionPlan({
+        track,
+        words: deps.words,
+        rng,
+        features: deps.features,
+        tasks: total,
+      });
+      pending = null;
+      errors.length = 0;
+      mixups.length = 0;
       misses.value = [];
+      roundMisses.value = [];
       store.startSession();
       showNext();
     },
 
-    attach(next) {
-      port = next;
-      begin();
+    attach(port) {
+      if (run === null || phase.value !== 'task') return;
+      attached = true;
+      run.attach(port);
     },
 
     handleIntent(intent) {
-      const current = task.value;
-      if (current === null || phase.value !== 'task' || port === null) return;
+      if (run === null || !attached || phase.value !== 'task') return;
       if (intent.kind === 'reveal') reveal();
-      else if (intent.kind === 'char' && current.kind !== 'recognition') {
-        typeChar(current, intent.char);
-      }
+      else if (intent.kind === 'char') run.type(intent.char);
     },
 
     reveal,
 
     choose(index) {
-      const current = task.value;
-      if (current === null || current.kind !== 'recognition') return;
-      if (phase.value !== 'task' || port === null) return;
-      const chosen = current.options[index];
-      if (chosen === undefined) return;
-      const correct = chosen === current.key;
-      const ms = clock.now() - shownAt;
-      const { key } = current;
-      defer(() => {
-        store.recordAnswer({
-          task: 'recognition',
-          key,
-          ok: correct,
-          ms,
-          hint: false,
-          wrong: correct ? null : chosen,
-          alt: null,
-          misses: 0,
-        });
-      });
-      audio.play(current.key);
-      if (!correct) {
-        if (!mixups.some((m) => m.key === current.key && m.chosen === chosen)) {
-          mixups.push({ key: current.key, chosen });
-        }
-        // The choice renders the screen anyway, so the tick turns with it.
-        misses.value = [...misses.value, count - 1];
-        notice.value = { kind: 'next' };
-        phase.value = 'waiting';
-        choice.value = { chosen, correct };
-        return;
-      }
-      phase.value = 'answered';
-      choice.value = { chosen, correct };
-      hold();
+      if (run === null || !attached || phase.value !== 'task') return;
+      run.choose(index);
     },
 
     advance() {
-      if (phase.value === 'waiting') showNext();
+      if (phase.value !== 'waiting') return;
+      const next = pending;
+      pending = null;
+      if (next === null) showNext();
+      else present(next);
     },
 
     restart() {
-      const current = task.value;
-      if (current === null || phase.value !== 'task' || port === null) return;
-      if (current.kind === 'recognition') return;
-      begin();
-      port.reset();
-      notice.value = { kind: 'restarted' };
+      if (run === null || !attached || phase.value !== 'task') return;
+      if (run.restart()) notice.value = { kind: 'restarted' };
     },
 
     leave() {
       // The summary is kept: leaving after the end must not wipe it.
       if (phase.value === 'summary') return;
       clearTimer();
-      port = null;
+      run = null;
+      attached = false;
+      pending = null;
       phase.value = 'idle';
     },
   };

@@ -4,7 +4,7 @@ import { render, createRef } from 'preact';
 import { act } from 'preact/test-utils';
 import { createLearnSession } from '../model/session';
 import type { LearnSession } from '../model/session';
-import { Clock0, Timers, readyStore, seededRng } from './test-util';
+import { Clock0, Timers, noWords, readyStore, seededRng } from './test-util';
 import { useSessionInput } from './use-session-input';
 
 function Probe({ session }: { session: LearnSession }) {
@@ -30,6 +30,7 @@ describe('useSessionInput', () => {
     const endSession = vi.spyOn(store, 'endSession');
     const session = createLearnSession({
       track: 'hiragana',
+      ...noWords,
       store,
       clock,
       scheduler: timers,

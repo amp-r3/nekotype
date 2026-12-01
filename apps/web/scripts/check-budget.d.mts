@@ -21,3 +21,4 @@ export const SYNC_ENTRY: string;
 export const DETAILS_ENTRY: string;
 
 export const MODEL_CHUNK: string;
+export const SESSION_PLAN_CHUNK: string;

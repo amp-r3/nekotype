@@ -13,6 +13,8 @@ import { createLearnStore, keyOf } from '@/entities/learn';
 import type { LearnStore } from '@/entities/learn';
 import { createMemoryDb } from '@/shared/lib';
 import type { Db } from '@/shared/lib';
+import type { LearnSessionDeps } from '../model/session';
+import { SESSION_FEATURES } from './constants';
 
 export { answer, intro };
 
@@ -31,6 +33,13 @@ export function seededRng(seed: number): Rng {
 }
 
 export const key = (kana: string): LearnKanaKey => keyOf('hiragana', kana);
+
+/** A session's words and features in a test: no words, and the kinds the screen draws. */
+export const noWords: Pick<LearnSessionDeps, 'words' | 'items' | 'features'> = {
+  words: [],
+  items: new Map(),
+  features: SESSION_FEATURES,
+};
 
 /** Tests only: numbers the events of one device and folds them into a view. */
 export function viewOfEvents(events: readonly LogEvent[]): LearnView {
@@ -79,6 +88,13 @@ export class Timers implements Scheduler {
     const due = [...this.tasks.values()];
     this.tasks.clear();
     for (const fn of due) fn();
+  }
+  /** Runs timers until none is pending: an answer's record, then its pause, then the next task. */
+  drain(): void {
+    for (let round = 0; this.tasks.size > 0; round++) {
+      if (round > 100) throw new Error('the timers never settle');
+      this.flush();
+    }
   }
 }
 

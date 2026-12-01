@@ -13,9 +13,12 @@ export function t(key: TranslationKey, params?: Record<string, string | number>)
   return str;
 }
 
-/** Whether the dictionary holds `key`: false while the lazy part that has it is not in. */
-export function hasString(key: TranslationKey): boolean {
-  return dictionary.value[key] !== undefined;
+/**
+ * Whether the dictionary holds `key`: false while the lazy part that has it is not in. A key built
+ * at run time (the difference of a similar pair) is a `TranslationKey` once this holds.
+ */
+export function hasString(key: string): key is TranslationKey {
+  return Object.hasOwn(dictionary.value, key);
 }
 
 /** A piece of a translated string: the text around the parameters, or the value of one parameter. */

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { seedLog } from './lib/app';
 import { learnedLog } from './lib/kana';
-import { answer } from './lib/learn';
+import { FIELD, answer, openRecall } from './lib/learn';
 
 test.describe('learning session on /', () => {
   test('a full session of 30 tasks ends on the summary, `home` shows what got stronger @mobile', async ({
@@ -63,6 +63,67 @@ test.describe('learning session on /', () => {
     await page.getByRole('button', { name: 'leave session' }).click();
     await expect(page.getByTestId('home-reason')).toBeVisible();
     await expect(page.getByRole('navigation')).toBeVisible();
+  });
+});
+
+test.describe('an error in a session (P9 plan, D23; decisions 160, 162)', () => {
+  test('a session with an error ends with its round, which brings the kana back', async ({
+    page,
+  }) => {
+    await openRecall(page, 'は');
+    // `ho`: the `o` is rejected, and `ho` is ほ: the answer compares the two and waits.
+    await page.keyboard.type('hoa');
+    const task = page.getByTestId('kana-task');
+    await expect(task).toHaveClass(/is-held/);
+    await expect(page.locator('.nk-task__yours')).toContainText('ほ');
+    await expect(page.locator('.nk-task__right-r')).toHaveText('ha');
+    await expect(page.locator('.nk-task__fb-line')).toBeVisible();
+    await expect(page.locator('.nk-task__promise')).toHaveText(
+      'は comes back at the end of the session',
+    );
+    // Keys before Enter do nothing.
+    await page.keyboard.type('ha');
+    await expect(page.getByTestId('task-session')).toHaveText('learning · 1 of 30');
+    await page.keyboard.press('Enter');
+
+    for (let n = 2; n <= 30; n++) {
+      await expect(page.getByTestId('task-session')).toHaveText(`learning · ${String(n)} of 30`);
+      await answer(page, false);
+    }
+
+    // The round's screen lists the kana, then the round brings it back once.
+    await expect(task).toHaveAttribute('data-kind', 'break');
+    await expect(page.getByTestId('task-session')).toHaveText('round · 1 kana');
+    await expect(
+      page.getByRole('heading', { name: 'once more: the kana you missed' }),
+    ).toBeVisible();
+    await expect(page.locator('.nk-break__k')).toHaveText('は');
+    await expect(page.locator(FIELD)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('task-session')).toHaveText('round · 1 of 1');
+    await expect(page.locator('.nk-task__ticks-round .nk-task__tick')).toHaveCount(1);
+    await answer(page, false);
+    await expect(page.getByRole('heading', { name: 'session summary' })).toBeVisible();
+  });
+
+  test('on a phone over its keyboard a held error keeps its key line in view @mobile', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 280 });
+    await openRecall(page, 'は');
+    if (isMobile) for (const char of 'hoa') await page.keyboard.insertText(char);
+    else await page.keyboard.type('hoa');
+    await expect(page.getByTestId('kana-task')).toHaveClass(/is-held/);
+    await expect(page.locator('.nk-task__yours')).toContainText('ほ');
+    // The promise stands in the key line, left of `next`.
+    await expect(page.locator('.nk-task__foot-promise')).toBeVisible();
+    await expect
+      .poll(async () => {
+        const box = await page.locator('.nk-task__foot').boundingBox();
+        return box === null ? null : box.y + box.height;
+      })
+      .toBeLessThanOrEqual(280);
   });
 });
 

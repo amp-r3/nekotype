@@ -4,28 +4,28 @@ Part of the [architecture description](README.md) of the current code. [ADR 100]
 
 ## The package
 
-`packages/model` (`@nekotype/model`) is consumed as source, like the engine. Entry points: `.` and `./testing` (event builders for tests: `intro`, `answer`, `start`, `end`; `syntheticLog` for the measurements). It runs in the browser, in a Worker and in Node (`packages/sim`). Lint enforces it: relative imports, `@nekotype/engine` and types of `@nekotype/shared/types` only; no `window`, `document`, `navigator`, storage, `fetch`, timers or `Date`; no `Math.random`. Time is passed as numbers and randomness as `Rng`. Coverage thresholds: 95% statements, functions and lines, 90% branches.
+`packages/model` (`@nekotype/model`) is consumed as source, like the engine. Entry points: `.`, `./session` (the session plan: `createSessionPlan`, `PLAN_FEATURES`, `wordEntry`, `isReadable` and their types; not in `.`, because the learn store loads `.` for the home, and a re-export there would load the plan with it: in the web build it is the chunk `session-plan`, which only the session runtime imports) and `./testing` (event builders for tests: `intro`, `answer`, `start`, `end`; `syntheticLog` for the measurements). It runs in the browser, in a Worker and in Node (`packages/sim`). Lint enforces it: relative imports, `@nekotype/engine` and types of `@nekotype/shared/types` only; no `window`, `document`, `navigator`, storage, `fetch`, timers or `Date`; no `Math.random`. Time is passed as numbers and randomness as `Rng`. Coverage thresholds: 95% statements, functions and lines, 90% branches.
 
-| File           | Holds                                                                                                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `constants.ts` | The constants of candidate A4, as simulated; a change needs a `sim` run and the maintainer's consent                                                                           |
-| `fsrs.ts`      | FSRS-6 with the default weights (moved from `packages/sim`), `Memory`, `Grade`, `intervalFactor`                                                                               |
-| `items.ts`     | `ITEMS`: the 229 kana of both tracks with row, category, `index` in the track, `parts` and `pair`; `trackItems`, `trackRows`, `kanaOfReading`                                  |
-| `order.ts`     | `compareEvents` (by `at`, `dev`, `n`), `eventKey` (`dev:n`), `localDay(at, tz)` in plain arithmetic (no `Date`)                                                                |
-| `learner.ts`   | The learner values of candidate A4 over the state: `pressure`, `requestedRetention`, `learningLimit`, `recallsToLearn`, `horizonMs`, `dueFrom`                                 |
-| `planner.ts`   | `nextTask(state, ctx)`: candidate A4 over the state (below)                                                                                                                    |
-| `fold.ts`      | `createFold`, `foldLog`: the state as a fold of the log (below)                                                                                                                |
-| `stats.ts`     | `LogStats` (last recall answers, recognition counts, days, session counters, `introducedIn`) and the data the fold keeps for it                                                |
-| `view.ts`      | `describe(state, stats)`: the plain `LearnView` the screens read (chart states, due times, confusions, `opensNext`)                                                            |
-| `home.ts`      | `reasonOf(state, view, { now, track })`: what Continue does first, read from the planner's first task; `isWeak(kana)`                                                          |
-| `rng.ts`       | `seededRng(seed)`: mulberry32, for the same plays from the same state (also used by `testing/synthetic-log.ts`)                                                                |
-| `stronger.ts`  | `strongerSince(before, after)`: kana whose chart state rose or whose stability doubled                                                                                         |
-| `forecast.ts`  | `habitsOf`, `nextRow`, `forecastRow`, `outlineSession`: plays of the planner forward (below)                                                                                   |
-| `grade.ts`     | `effectsOf(answer, line, learned)`: the table of ADR 100, point 4, as ADR 124 amends it, as memory updates and confusion changes; `isSlip`, `isAgain`; a grade is never stored |
-| `verdict.ts`   | `verdictOf(state, answer)`: `right`, `slip` or `wrong`, by the rule the fold applies (`verdictAt`)                                                                             |
-| `pace.ts`      | The pace of ADR 115: `lineOf` (a timed answer's line from its device's pace and the pace of every device), `notePace` (the streaming quantile)                                 |
-| `words.ts`     | `WordEntry` and `wordEntry(text)`: a word's kana and rules read by `readingTokens` of the engine; `isReadable(state, word)`                                                    |
-| `session.ts`   | `createSessionPlan(deps)`: the session plan of ADR 126 over `nextTask` (below); `PlanFeature`, `PLAN_FEATURES`, `SessionTask`                                                  |
+| File           | Holds                                                                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `constants.ts` | The constants of candidate A4, as simulated; a change needs a `sim` run and the maintainer's consent                                                                            |
+| `fsrs.ts`      | FSRS-6 with the default weights (moved from `packages/sim`), `Memory`, `Grade`, `intervalFactor`                                                                                |
+| `items.ts`     | `ITEMS`: the 229 kana of both tracks with row, category, `index` in the track, `parts` and `pair`; `trackItems`, `trackRows`, `kanaOfReading`                                   |
+| `order.ts`     | `compareEvents` (by `at`, `dev`, `n`), `eventKey` (`dev:n`), `localDay(at, tz)` in plain arithmetic (no `Date`)                                                                 |
+| `learner.ts`   | The learner values of candidate A4 over the state: `pressure`, `requestedRetention`, `learningLimit`, `recallsToLearn`, `horizonMs`, `dueFrom`                                  |
+| `planner.ts`   | `nextTask(state, ctx)`: candidate A4 over the state (below)                                                                                                                     |
+| `fold.ts`      | `createFold`, `foldLog`: the state as a fold of the log (below)                                                                                                                 |
+| `stats.ts`     | `LogStats` (last recall answers, recognition counts, days, session counters, `introducedIn`) and the data the fold keeps for it                                                 |
+| `view.ts`      | `describe(state, stats)`: the plain `LearnView` the screens read (chart states, due times, confusions, `opensNext`)                                                             |
+| `home.ts`      | `reasonOf(state, view, { now, track })`: what Continue does first, read from the planner's first task; `isWeak(kana)`                                                           |
+| `rng.ts`       | `seededRng(seed)`: mulberry32, for the same plays from the same state (also used by `testing/synthetic-log.ts`)                                                                 |
+| `stronger.ts`  | `strongerSince(before, after)`: kana whose chart state rose or whose stability doubled                                                                                          |
+| `forecast.ts`  | `habitsOf`, `nextRow`, `forecastRow`, `outlineSession`: plays of the planner forward (below)                                                                                    |
+| `grade.ts`     | `effectsOf(answer, line, learned)`: the table of ADR 100, point 4, as ADR 124 amends it, as memory updates and confusion changes; `isSlip`, `isAgain`; a grade is never stored  |
+| `verdict.ts`   | `verdictOf(state, answer)`: `right`, `slip` or `wrong`, by the rule the fold applies (`verdictAt`)                                                                              |
+| `pace.ts`      | The pace of ADR 115: `lineOf` (a timed answer's line from its device's pace and the pace of every device), `notePace` (the streaming quantile)                                  |
+| `words.ts`     | `WordEntry` and `wordEntry(text)`: a word's kana and rules read by `readingTokens` of the engine; `isReadable(state, word)`                                                     |
+| `session.ts`   | `createSessionPlan(deps)`: the session plan of ADR 126 over `nextTask` (below); `PlanFeature`, `PLAN_FEATURES`, `SessionTask`; the entry `./session`, with `words.ts`'s exports |
 
 ## FSRS-6
 
