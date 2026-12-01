@@ -1,0 +1,233 @@
+import { describe, expect, it } from 'vitest';
+import type { Track } from '@nekotype/shared/types';
+import { recallAnswerTime } from '@/entities/learn';
+import {
+  compile,
+  errorTarget,
+  isComplete,
+  ruleError,
+  start,
+  step,
+  type Matcher,
+  type MatchState,
+  type Strictness,
+} from './prompt';
+import { tokenAnswers, type TypedKey } from './typed-answer';
+
+const REVEAL = 'Esc';
+/** Each key comes this long after the one before it. */
+const GAP = 100;
+
+/** Types `strokes` into the stream of `prompts` as the key handler would, one key every 100 ms. */
+function typeStream(
+  prompts: readonly string[],
+  strokes: readonly string[],
+  strictness: Strictness = 'learner',
+): { matcher: Matcher; state: MatchState; keys: TypedKey[] } {
+  const matcher = compile(
+    prompts.map((text, i) => ({ key: `p${String(i)}`, text })),
+    strictness,
+  );
+  let state = start(matcher);
+  const keys: TypedKey[] = [];
+  strokes.forEach((stroke, i) => {
+    const t = (i + 1) * GAP;
+    if (stroke === REVEAL) {
+      const token = errorTarget(matcher, state);
+      keys.push({ t, key: '', accepted: false, token, rule: false, reveal: true });
+      return;
+    }
+    const next = step(matcher, state, stroke);
+    if (next === null) {
+      const token = errorTarget(matcher, state);
+      const rule = ruleError(matcher, state, stroke);
+      keys.push({ t, key: stroke, accepted: false, token, rule, reveal: false });
+      return;
+    }
+    state = next;
+    keys.push({ t, key: stroke, accepted: true, token: null, rule: false, reveal: false });
+  });
+  expect(isComplete(matcher, state)).toBe(true);
+  return { matcher, state, keys };
+}
+
+function answersOf(
+  prompts: readonly string[],
+  typed: string,
+  options: { readonly track?: Track; readonly strictness?: Strictness } = {},
+) {
+  const strictness = options.strictness ?? 'learner';
+  // `!` stands for a reveal.
+  const strokes = Array.from(typed).map((ch) => (ch === '!' ? REVEAL : ch));
+  const { matcher, state, keys } = typeStream(prompts, strokes, strictness);
+  return tokenAnswers({
+    matcher,
+    state,
+    keys,
+    track: options.track ?? 'hiragana',
+    strictness,
+  });
+}
+
+/** The answers without their keystrokes, to compare the verdicts. */
+function brief(answers: ReturnType<typeof tokenAnswers>) {
+  return answers.map(({ key, ok, hint, wrong, misses }) => ({ key, ok, hint, wrong, misses }));
+}
+
+const right = (key: string) => ({ key, ok: true, hint: false, wrong: null, misses: 0 });
+
+describe('tokenAnswers', () => {
+  it('gives each kana of a plain word its answer and its keys', () => {
+    const answers = answersOf(['ねこ'], 'neko');
+    expect(brief(answers)).toEqual([right('hiragana:ね'), right('hiragana:こ')]);
+    expect(answers.map((answer) => answer.keystrokes)).toEqual([
+      [
+        { t: 100, accepted: true },
+        { t: 200, accepted: true },
+      ],
+      // From the end of ね (200 ms), not from the task shown.
+      [
+        { t: 100, accepted: true },
+        { t: 200, accepted: true },
+      ],
+    ]);
+  });
+
+  it('times each token by A37 from the end of the token before it', () => {
+    // ね after 2 s of reading, こ typed at once after it.
+    const { matcher, state } = typeStream(['ねこ'], ['n', 'e', 'k', 'o']);
+    const keys: TypedKey[] = [2000, 2100, 2200, 2300].map((t, i) => ({
+      t,
+      key: 'neko'[i] ?? '',
+      accepted: true,
+      token: null,
+      rule: false,
+      reveal: false,
+    }));
+    const answers = tokenAnswers({
+      matcher,
+      state,
+      keys,
+      track: 'hiragana',
+      strictness: 'learner',
+    });
+    const times = answers.map((answer) => recallAnswerTime(answer.keystrokes, 100));
+    expect(times).toEqual([2000, 100]);
+  });
+
+  it('charges `te` for って to the rule: て is right', () => {
+    const answers = answersOf(['きって'], 'kitete');
+    expect(brief(answers)).toEqual([
+      right('hiragana:き'),
+      { key: 'rule:sokuon', ok: false, hint: false, wrong: null, misses: 1 },
+      right('hiragana:て'),
+    ]);
+    expect(answers[1]?.keystrokes).toEqual([]);
+  });
+
+  it('charges `ta` for って to て, wrong as た', () => {
+    const answers = answersOf(['きって'], 'kitate');
+    expect(brief(answers)).toEqual([
+      right('hiragana:き'),
+      right('rule:sokuon'),
+      { key: 'hiragana:て', ok: false, hint: false, wrong: 'hiragana:た', misses: 1 },
+    ]);
+  });
+
+  it('names こ for `kko` on っか: the doubling is dropped when the letters spell no kana', () => {
+    const answers = answersOf(['さっか'], 'sakkoa');
+    expect(brief(answers)[2]).toEqual({
+      key: 'hiragana:か',
+      ok: false,
+      hint: false,
+      wrong: 'hiragana:こ',
+      misses: 1,
+    });
+  });
+
+  it('charges every rejected key on a standalone っ to the rule', () => {
+    const answers = answersOf(['あっ'], 'akkxtu');
+    expect(brief(answers)).toEqual([
+      right('hiragana:あ'),
+      { key: 'rule:sokuon', ok: false, hint: false, wrong: null, misses: 2 },
+    ]);
+  });
+
+  it('charges a rejected key on ー to the rule of the long vowel', () => {
+    const answers = answersOf(['ケーキ'], 'keq-ki', { track: 'katakana' });
+    expect(brief(answers)).toEqual([
+      right('katakana:ケ'),
+      { key: 'rule:choon', ok: false, hint: false, wrong: null, misses: 1 },
+      right('katakana:キ'),
+    ]);
+  });
+
+  it('counts a reveal on a kana as its hint, and the kana must still be typed', () => {
+    const answers = answersOf(['ねこ'], 'ne!ko');
+    expect(brief(answers)).toEqual([
+      right('hiragana:ね'),
+      { key: 'hiragana:こ', ok: false, hint: true, wrong: null, misses: 0 },
+    ]);
+    expect(answers[1]?.keystrokes).toEqual([
+      { t: 100, accepted: false },
+      { t: 200, accepted: true },
+      { t: 300, accepted: true },
+    ]);
+  });
+
+  it('counts a reveal on a merged っX as X’s hint and a rule error', () => {
+    const answers = answersOf(['きって'], 'ki!tte');
+    expect(brief(answers)).toEqual([
+      right('hiragana:き'),
+      { key: 'rule:sokuon', ok: false, hint: false, wrong: null, misses: 1 },
+      { key: 'hiragana:て', ok: false, hint: true, wrong: null, misses: 0 },
+    ]);
+  });
+
+  it('saturates misses at 9', () => {
+    const answers = answersOf(['ねこ'], `${'q'.repeat(12)}neko`);
+    expect(brief(answers)[0]).toEqual({
+      key: 'hiragana:ね',
+      ok: false,
+      hint: false,
+      wrong: null,
+      misses: 9,
+    });
+  });
+
+  it('names the kana of the first miss only', () => {
+    const answers = answersOf(['しろ'], 'suhiro');
+    expect(brief(answers)[0]).toEqual({
+      key: 'hiragana:し',
+      ok: false,
+      hint: false,
+      wrong: 'hiragana:す',
+      misses: 1,
+    });
+  });
+
+  it('times every token of a word that ends in ん, typed `n` or `nn`', () => {
+    for (const typed of ['hon', 'honn']) {
+      const answers = answersOf(['ほん'], typed);
+      expect(brief(answers), typed).toEqual([right('hiragana:ほ'), right('hiragana:ん')]);
+      for (const answer of answers) {
+        expect(
+          answer.keystrokes.some((key) => key.accepted),
+          typed,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('answers each kana of a run of 12, in order', () => {
+    const run = ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ', 'さ', 'し'];
+    const answers = answersOf(run, 'aiueokakikukekosashi');
+    expect(answers.map((answer) => answer.key)).toEqual(run.map((kana) => `hiragana:${kana}`));
+    expect(answers.every((answer) => answer.ok)).toBe(true);
+    expect(answers[11]?.keystrokes).toEqual([
+      { t: 100, accepted: true },
+      { t: 200, accepted: true },
+      { t: 300, accepted: true },
+    ]);
+  });
+});

@@ -15,7 +15,7 @@ Every commit and pull request must satisfy `pnpm run verify`, which CI also runs
    - Initial CSS: ≤ 10 KB (actual 7.76 KB)
    - Fonts (woff2, read from `dist`): ≤ 45 KB per file (actual 20.38 KB Noto Sans JP 400, 10.79 and 10.61 KB JetBrains Mono 400/500, 9.42 and 9.56 KB Golos Text 400/500)
    - Total first load: ≤ 160 KB, including the SVG of the initial chunk, the logo (actual 99.79 KB)
-   - Content chunk (the generated JSON in `entities/prompt/content/`): ≤ 40 KB gzip; it fails the check in the initial chunk or as a static import of a route chunk (the stroke chunks are 7.27 and 6.76 KB)
+   - Content chunk (the generated JSON in `entities/prompt/content/`): ≤ 40 KB gzip; it fails the check in the initial chunk or as a static import of a route chunk (the stroke chunks are 7.27 and 6.76 KB, the word chunks 22.85 KB `words-hiragana` and 16.52 KB `words-katakana`, P9 PR 13)
    - Lazy route chunk: ≤ 25 KB (the largest lazy chunk is the learning session runtime, 10.41 KB; the model is 8.08 KB, `/progress` 7.11 KB, the sync engine 4.82 KB, the home's panels 1.85 KB, the insights 1.44 KB and the kana details dialog 1.30 KB)
    - It also fails when the chunk of `src/features/sync/index.ts` or of `src/features/kana-details/ui/kana-details-dialog.tsx` is missing from the manifest, is in the initial chunk or is a static import of a route chunk (the model's chunk has the same check).
    - Since ADR 067 (initial JS 28.24 KB) it also fails when the initial JS is more than one file, when a lazily imported module is folded into it, or when it lacks the Preact integration of `@preact/signals`.

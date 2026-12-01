@@ -22,7 +22,7 @@ const strokes = vi.hoisted((): { calls: string[]; load: () => Promise<Chunk> } =
   load: () => Promise.resolve({}),
 }));
 
-vi.mock('../lib/strokes', () => ({
+vi.mock('@/entities/prompt', () => ({
   loadStrokes: (track: string) => {
     strokes.calls.push(track);
     return strokes.load();

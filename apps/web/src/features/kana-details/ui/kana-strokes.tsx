@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '@/shared/i18n';
 import { StrokeOrder, type StrokeChunk, type StrokeGlyph } from '@/shared/ui/strokes';
 import { trackOfKey } from '@/entities/learn';
-import { loadStrokes } from '../lib/strokes';
+import { loadStrokes } from '@/entities/prompt';
 
 export type KanaStrokesProps = {
   readonly kanaKey: LearnKanaKey;

@@ -28,6 +28,7 @@ import {
   K_WINDOW,
   answerK,
   intervalsOf,
+  tokenIntervals,
   recallAnswerTime,
 } from '../lib/answer-time';
 import type { Keystroke } from '../lib/answer-time';
@@ -303,8 +304,8 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
   const typedMs = (keystrokes: readonly Keystroke[], k: number): number =>
     Math.round(recallAnswerTime(keystrokes, k));
 
-  const noteIntervals = (keystrokes: readonly Keystroke[]): void => {
-    intervals = [...intervals, ...intervalsOf(keystrokes)].slice(-K_WINDOW);
+  const noteIntervals = (noted: readonly number[]): void => {
+    intervals = [...intervals, ...noted].slice(-K_WINDOW);
     intervalsDirty = true;
   };
 
@@ -512,7 +513,7 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
       if (input.task === 'recall') {
         const keystrokes = input.keystrokes ?? [];
         ms = typedMs(keystrokes, answerK(intervals));
-        noteIntervals(keystrokes);
+        noteIntervals(intervalsOf(keystrokes));
       } else {
         ms = Math.min(ANSWER_TIME_CAP_MS, Math.max(0, Math.round(input.ms ?? 0)));
       }
@@ -556,7 +557,7 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
         });
         if (!rule && verdict !== 'none') verdicts.push(verdict);
       }
-      noteIntervals(input.answers.flatMap((token) => token.keystrokes));
+      noteIntervals(tokenIntervals(input.answers.map((token) => token.keystrokes)));
       publish();
       schedule();
       return verdicts;

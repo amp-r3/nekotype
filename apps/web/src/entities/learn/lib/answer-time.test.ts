@@ -3,6 +3,7 @@ import {
   ANSWER_TIME_CAP_MS,
   DEFAULT_K_MS,
   intervalsOf,
+  tokenIntervals,
   median,
   recallAnswerTime,
   answerK,
@@ -85,5 +86,26 @@ describe('answerK', () => {
     const before = Array.from({ length: 19 }, () => 100);
     expect(recallAnswerTime(typed, answerK(before))).toBe(800);
     expect(recallAnswerTime(typed, answerK([...before, 100]))).toBe(1000);
+  });
+});
+
+describe('tokenIntervals', () => {
+  it('joins the tokens of a word, each timed from the end of the one before it', () => {
+    // あ at 900; い 300 (rejected), 500, 700 from the end of あ; a rule's answer has no keys.
+    const word: Keystroke[][] = [
+      keys(900),
+      [],
+      [
+        { t: 300, accepted: false },
+        { t: 500, accepted: true },
+        { t: 700, accepted: true },
+      ],
+      keys(150, 250),
+    ];
+    // い starts with a rejected key, so only its own interval; the last token opens with 150.
+    expect(tokenIntervals(word)).toEqual([200, 150, 100]);
+  });
+  it('never takes the first key of the task: it runs from the task shown', () => {
+    expect(tokenIntervals([[], keys(900, 1000)])).toEqual([100]);
   });
 });

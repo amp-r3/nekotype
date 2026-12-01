@@ -60,3 +60,21 @@ export function recallAnswerTime(keystrokes: readonly Keystroke[], k: number): n
   const time = Math.max(first.t, last.t - (accepted.length - 1) * k);
   return Math.min(ANSWER_TIME_CAP_MS, Math.max(0, time));
 }
+
+/**
+ * The key intervals of a word or a run, whose tokens time their keys from the end of the token
+ * before them (P9 plan, D21): each token's own intervals, and the first key of a token after the
+ * first, when accepted, as the interval from the key that ended the token before it.
+ */
+export function tokenIntervals(tokens: readonly (readonly Keystroke[])[]): number[] {
+  const intervals: number[] = [];
+  let first = true;
+  for (const keystrokes of tokens) {
+    const opening = keystrokes[0];
+    if (opening === undefined) continue;
+    if (!first && opening.accepted) intervals.push(opening.t);
+    first = false;
+    intervals.push(...intervalsOf(keystrokes));
+  }
+  return intervals;
+}

@@ -2,6 +2,7 @@ import { loadDictionaryPart } from '@/shared/i18n';
 import type {
   openSession,
   openSummaryModel,
+  prefetchWords,
   SessionScreen,
   SummaryScreen,
 } from './ui/session-runtime';
@@ -9,6 +10,7 @@ import type {
 type SessionRuntime = {
   readonly openSession: typeof openSession;
   readonly openSummaryModel: typeof openSummaryModel;
+  readonly prefetchWords: typeof prefetchWords;
   readonly SessionScreen: typeof SessionScreen;
   readonly SummaryScreen: typeof SummaryScreen;
 };
@@ -46,7 +48,11 @@ export function loadSessionRuntime(): Promise<SessionRuntime | null> {
   return fetchRuntime();
 }
 
-/** Fetches the session code, its strings and its stylesheet ahead of time; a failure is ignored. */
+/**
+ * Fetches the session code, its strings and its stylesheet ahead of time, and then the word chunk
+ * of the selected track once it has an introduced kana (P9 plan, D20); a failure is ignored.
+ */
 export async function prefetchSessionRuntime(): Promise<void> {
-  await fetchRuntime();
+  const runtime = await fetchRuntime();
+  runtime?.prefetchWords();
 }

@@ -297,6 +297,27 @@ describe('actions', () => {
     ]);
   });
 
+  it('note the key intervals of a word across its tokens, each timed from the token before', async () => {
+    const env = await ready();
+    for (const key of [A, I] as const) env.store.introduce(key);
+    const typed = (key: LearnKanaKey, ...times: number[]) => ({
+      key,
+      ok: true,
+      hint: false,
+      wrong: null,
+      misses: 0,
+      keystrokes: times.map((t) => ({ t, accepted: true })),
+    });
+    env.store.recordTokens({
+      task: 'word',
+      w: 'あい',
+      answers: [typed(A, 900), typed(I, 400, 600)],
+    });
+    await settle(env);
+    // い's first key is 400 ms after あ's last; read as one list it would be 400 − 900.
+    expect(await env.db.get('meta', 'keyIntervals')).toEqual([400, 200]);
+  });
+
   it('record a run and return null until ready', async () => {
     const env = setup();
     const run = {

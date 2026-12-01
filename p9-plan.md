@@ -609,8 +609,9 @@ New constants of `packages/model/src/constants.ts`. Each chooses tasks, so a cha
 
 - **The slice** comes with PR 13 (the word functions and `loadContentVersion`); PR 11 adds `loadStrokes` and PR 19 `loadOrigins`. Whichever of PRs 11 and 13 merges first creates `index.ts`.
 - _(PR 11, built before PR 13: with the kana details as its one consumer, the slice would break `fsd/insignificant-slice`, and a slice with a single consumer is merged into it (AGENTS.md, ADR 015). So `loadStrokes` stands in `features/kana-details/lib/strokes.ts`, the types `StrokeGlyph` and `StrokeChunk` and `readStrokeChunk` in `shared/ui/strokes.tsx`, and no `index.ts` was created. PR 13 creates the slice, moves `loadStrokes` into it and exports it; the details import it from there. With the words in `pages/learn`, the slice then has its two consumers.)_
-- **Loading** (PR 15). The session loads the word chunk of `learn.track` with its runtime (`Promise.all`), and the runtime reads the items with `wordEntry` once, outside any key handler (in the loader, `wordEntry` would pull `session-plan` into the first load); an entry that is null is dropped. A chunk that fails to load gives a session without words (no word, closing word, rule introduction or find the error), never a blocked start.
-- **Prefetch** (PR 13). On idle after the store is ready, with the session runtime (`app/prefetch.ts`), when the selected track has an introduced kana.
+- **Loading** (PR 15). The session loads the word chunk of `learn.track` with its runtime (`Promise.all`), and the runtime reads the items with `wordEntry` once, outside any key handler (in the loader, `wordEntry` would pull `session-plan` into the first load); an entry that is null is dropped. A chunk that fails to load gives a session without words (no word, closing word, rule introduction or find the error), never a blocked start. _(PR 13: `session-loader.ts` is in the initial chunk, so it imports `@/entities/prompt` dynamically, as the runtime's prefetch does.)_
+- **Prefetch** (PR 13). On idle after the store is ready, with the session runtime, when the selected track has an introduced kana.
+- _(PR 13: the idle prefetch of the session runtime (`prefetchSessionRuntime`) calls the runtime's `prefetchWords()`, which waits for `learnReady` and then decides once from `learnTrack` and `learnView` (`pages/learn/lib/prefetch-words.ts`; a kana introduced later, during a session, reads no chunk while the learner types), and imports `entities/prompt` dynamically, so `app/` is unchanged. In `app/prefetch.ts` the watch and a static import of the slice cost 0.40 KB of initial JS, and a dynamic import with the watch there 0.20 KB, against an allowance of 0.05; as built, initial JS +0.09 KB and the session runtime +0.30 KB. Every importer of the slice imports it dynamically: a static import from the initial chunk or the session runtime puts it there.)_
 - **`check-budget.mjs`** (PR 13; built by PR 11, whose stroke chunks are the first content in the build): content chunks may be in the build from P9. A content chunk is never the initial chunk, nor a static import of it or of a route chunk (the checks of `SYNC_ENTRY`), and is at most 40 KB gzip.
 
 #### D21. The session
@@ -650,7 +651,7 @@ New constants of `packages/model/src/constants.ts`. Each chooses tasks, so a cha
   };
   ```
 
-  The store computes each kana's `ms` from its keystrokes with K (A37, `recallAnswerTime`, K taken before the task's own intervals), adds the task's accepted key intervals to K's window as for a recall, and computes each verdict with `verdictOf` before applying the event. A rule's `ms` is 0.
+  The store computes each kana's `ms` from its keystrokes with K (A37, `recallAnswerTime`, K taken before the task's own intervals), adds the task's key intervals to K's window (each token's own, and a token's first key when accepted, timed from the end of the token before it: `tokenIntervals`, PR 13), and computes each verdict with `verdictOf` before applying the event. A rule's `ms` is 0.
 
 - **Recording stays deferred.** In the deferred callback the session:
   - calls `plan.record` with the kana judged `wrong`;
@@ -670,6 +671,8 @@ A word and a fluency run are typed as one stream; each token gets its own answer
 export type TypedKey = {
   /** ms from the task shown. */
   readonly t: number;
+  /** The character typed; '' for a reveal (PR 13: `wrong` needs the letters, which a `PathNode` does not keep). */
+  readonly key: string;
   readonly accepted: boolean;
   /** A rejected key or a reveal: `errorTarget` at that moment. An accepted key: null. */
   readonly token: number | null;
@@ -688,7 +691,8 @@ export function tokenAnswers(input: {
 }): readonly TokenAnswer[];
 ```
 
-- **The key handler** only pushes a `TypedKey`, with `errorTarget` and `ruleError` for a rejected key; both are cheap reads of the match state. `tokenAnswers` runs in the deferred callback.
+- **The key handler** only pushes a `TypedKey`, with its character, and `errorTarget` and `ruleError` for a rejected key; both are cheap reads of the match state. `tokenAnswers` runs in the deferred callback. The characters stay in memory: a `TokenAnswer` keeps `t` and `accepted` only.
+- _(PR 13: `key` added to `TypedKey`. The letters typed of a token before its first miss, and the missed key itself, are not in the match state: a `PathNode` keeps the keys' indexes, not the spelling, and `chi` and `ti` part there. A finished stream may leave its last ん without a timing (relaxed `hon`: ん by `n` on one path, the start of `nn` on another); its keys are the accepted ones after the last timed token.)_
 - **The controller of a stream** (`shared/ui/task-controller.ts`, PR 8). The reference draws `KanaWord`'s caret and buffer from its props ([D31](#d31-the-design-reference-in-the-code)); in the code `KanaWord` renders them once, under token 0, and the controller moves them:
 
   ```ts
@@ -1329,7 +1333,7 @@ Done: #251, merged on 2026-11-28.
 - **Branch:** `p9-13-words-client`. **Depends on:** PRs 1 and 6.
 - **Goal.** [D20](#d20-words-in-the-app) without the session's loading (PR 15) and [D22](#d22-typed-answers-by-token)'s `tokenAnswers`: what a session needs to load words and to judge a typed stream, with no screen yet.
 - **Creates:** `entities/prompt/index.ts` (unless PR 11 created it) and `entities/prompt/model/content.ts` (`loadWordItems`, `prefetchWords`, `loadContentVersion`) and their tests; `pages/learn/lib/typed-answer.ts` and its test.
-- **Changes:** `app/prefetch.ts` (the word chunk on idle when the selected track has an introduced kana); `scripts/check-budget.mjs` and its test (content chunks from P9, with the checks of `SYNC_ENTRY`); `docs/spec/quality.md` if a row names "no content".
+- **Changes:** `app/prefetch.ts` (the word chunk on idle when the selected track has an introduced kana; _built in the session runtime, see D20_); `scripts/check-budget.mjs` and its test (content chunks from P9, with the checks of `SYNC_ENTRY`); `docs/spec/quality.md` if a row names "no content".
 - **Tests:**
   - `tokenAnswers`: a plain word; `te` for って (a rule error, て right); `ta` for って (て wrong as た); a standalone っ; ー; a reveal on a kana and on a merged token (the rule and X); `misses` saturating at 9; the time of each token by A37 from the token before it; a run of 12 kana;
   - `loadWordItems` reads a chunk into `WordItem`s; a failure rejects, and a second call tries again; `prefetchWords` swallows a failure;
@@ -1367,7 +1371,7 @@ Done: #251, merged on 2026-11-28.
 - **Layout:** a wrong answer turns the card `wrong` and waits (`held`); a recall answered wrong compares in the stage; under the card the pair's difference when its key exists (PR 10) and the promise while the round has room. The round's screen is `KanaTask kind="break"`: `round · 3 kana` in the session line, the ticks, a card with the cat `neutral`, `once more: the kana you missed` (`ui-heading`), the round's kana (`jp-test-sm`), one line, `start` (`primary`, `lg`, `Kbd enter`). Its tasks are recalls; the session line reads `round · 1 of 3`; an error in the round has no promise.
 - **Strings (en / ru):** `me is め · this is ぬ nu` / `me — это め · а здесь ぬ nu` and `this is ぬ nu` / `здесь ぬ nu` (screen reader); `め is me · nu is ぬ` / `め — это me · nu — это ぬ` (a choice, screen reader); the promise `session.promise`, plural by the number of kana: `ぬ comes back at the end of the session` / `ぬ вернётся в конце сессии`, `ぬ, め come back at the end of the session` / `ぬ, め вернутся в конце сессии`; `round · 3 kana` / `повтор · 3 каны` (a plural key with `tPlural`: `1 кана`, `3 каны`, `5 кан`); `once more: the kana you missed` / `ещё раз: каны с ошибками`; `each comes back once, then the summary` / `каждая — один раз, потом итог`; `start` / `начать`.
 - **Creates:** `pages/learn/lib/feedback.ts`; `pages/learn/model/typed.ts` and `model/choice.ts` (the mechanics, D21).
-- **Changes:** `pages/learn/model/session.ts` (the plan, verdicts, the held answer, the round and its screen, the ticks, the summary's errors, `end` after the round), `lib/constants.ts` (`SESSION_FEATURES` with `round`), `lib/summary.ts`, `ui/session-screen.tsx`, `ui/session-runtime.tsx`, `session-loader.ts` (the word chunk with `Promise.all`; the runtime reads it with `wordEntry`); `vite.config.ts` (`session-plan`) and `scripts/check-budget.mjs` with its test (the chunk by name); the `session` part; `e2e/learn-session.spec.ts`.
+- **Changes:** `pages/learn/model/session.ts` (the plan, verdicts, the held answer, the round and its screen, the ticks, the summary's errors, `end` after the round), `lib/constants.ts` (`SESSION_FEATURES` with `round`), `lib/summary.ts`, `ui/session-screen.tsx`, `ui/session-runtime.tsx`, `session-loader.ts` (the word chunk with `Promise.all`, by a dynamic import of `@/entities/prompt`; the runtime reads it with `wordEntry`); `vite.config.ts` (`session-plan`) and `scripts/check-budget.mjs` with its test (the chunk by name); the `session` part; `e2e/learn-session.spec.ts`.
 - **Tests:** `session-screen.test.tsx` shows 0 renders per keystroke and at most 1 on the answer; a wrong recall compares in the stage, shows the pair's difference for a pair with a key and none for one without, the promise while the round has room and none when it is full or in the round, and waits for `Enter` (keys before it do nothing); a wrong choice waits too; a slip shows nothing and keeps its tick; the round's screen lists `roundKana` before its first task, then the round's line, ticks and order, `end` after it, and no `end` when the learner leaves during it; the summary lists wrong kana, not slips; a word chunk that fails to load gives a session without words; e2e: a session with an error ends with its round; at 360 × 280 the key line of a held wrong answer is visible.
 - **Parity** (D31): the held states, the compare and the round's screen, at 1120 and at 360 × 280.
 - **Acceptance:** 1 (the screen), 7 (the hot path), 8 (the round).
@@ -1510,7 +1514,7 @@ One executor takes one pull request of section 7.
    - b. Words come from the selected track only, and a word's meaning is never shown before its answer.
    - c. The model's rules and constants are those of section 3. A change to `nextTask`, to the fold's rules or to a constant beyond section 3 stops the pull request; it needs a run of `pnpm --filter @nekotype/sim run p7` (and `p9` from PR 16) on the production model, an ADR, and the maintainer's consent.
    - d. `packages/sim` runs the production session plan, never a copy of its rules; the research options stay outside the production path.
-   - e. Nothing new on the hot path: a key handler pushes a key (`TypedKey`, with `errorTarget` and `ruleError`) and updates the DOM through the controller; no plan, verdict, fold, `wrongKana`, `tokenAnswers` or IndexedDB access in it; recording is deferred; 0 renders per keystroke, at most 1 on the answer.
+   - e. Nothing new on the hot path: a key handler pushes a key (`TypedKey`, with its character, `errorTarget` and `ruleError`) and updates the DOM through the controller; no plan, verdict, fold, `wrongKana`, `tokenAnswers` or IndexedDB access in it; recording is deferred; 0 renders per keystroke, at most 1 on the answer.
    - f. The raw keystroke log is never persisted: an event holds an outcome, and `misses` is a count.
    - g. Content comes from the pipeline: no generated chunk is edited by hand. The exclusion list, the origins table and the pair differences are read by the maintainer before their merge (M2, M7, M6).
    - h. A kind reaches the screen only through `SESSION_FEATURES`, in the pull request that builds it.

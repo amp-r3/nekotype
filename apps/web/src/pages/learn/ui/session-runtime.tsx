@@ -3,6 +3,7 @@ import {
   endSession,
   insights,
   introduce,
+  learnReady,
   learnVersion,
   learnView,
   liveModelState,
@@ -18,6 +19,7 @@ import type { SummaryModel } from '../model/summary';
 import type { LearnSession } from '../model/session';
 import { forecastBeforeOf } from '../lib/summary';
 import { silentAudio } from '../lib/audio';
+import { prefetchWordsWhenReady } from '../lib/prefetch-words';
 import { loadStylesheet } from '@/shared/ui/stylesheet';
 import sessionStyles from './session.css?url';
 
@@ -28,6 +30,25 @@ export { SummaryScreen } from './summary-screen';
 /** The styles of the session's tasks; the loader waits for them before the session is shown. */
 export function loadSessionStyles(): Promise<void> {
   return loadStylesheet(sessionStyles);
+}
+
+let watchingWords = false;
+
+/**
+ * Fetches the word chunk of the selected track ahead of time when the learn store is ready, if the
+ * track has an introduced kana then (P9 plan, D20). It comes with the session runtime, so none of
+ * it is in the first load; a second call does nothing.
+ */
+export function prefetchWords(): void {
+  if (watchingWords) return;
+  watchingWords = true;
+  prefetchWordsWhenReady({
+    ready: learnReady,
+    track: learnTrack,
+    view: learnView,
+    // The content slice is a chunk of its own, which the kana details share.
+    prefetch: (track) => import('@/entities/prompt').then((prompt) => prompt.prefetchWords(track)),
+  });
 }
 
 /** Opens a learning session on the planner of the model (P7 plan, D18). */

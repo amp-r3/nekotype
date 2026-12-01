@@ -1,13 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type * as Loader from './session-loader';
 
-const { loadPart, loadStyles } = vi.hoisted(() => ({
+const { loadPart, loadStyles, prefetchWords } = vi.hoisted(() => ({
   loadPart: vi.fn<(part: string) => Promise<void>>(),
   loadStyles: vi.fn<() => Promise<void>>(),
+  prefetchWords: vi.fn<() => void>(),
 }));
 
 vi.mock('@/shared/i18n', () => ({ loadDictionaryPart: loadPart }));
-vi.mock('./ui/session-runtime', () => ({ loadSessionStyles: loadStyles }));
+vi.mock('./ui/session-runtime', () => ({ loadSessionStyles: loadStyles, prefetchWords }));
 
 // The loader keeps what it has loaded: each test takes a fresh copy.
 async function freshLoader(): Promise<typeof Loader> {
@@ -20,6 +21,7 @@ beforeEach(() => {
   loadPart.mockResolvedValue(undefined);
   loadStyles.mockReset();
   loadStyles.mockResolvedValue(undefined);
+  prefetchWords.mockReset();
 });
 
 describe('loadSessionRuntime', () => {
@@ -73,5 +75,13 @@ describe('loadSessionRuntime', () => {
     const runtime = await loadSessionRuntime();
     expect(await loadSessionRuntime()).toBe(runtime);
     expect(loadPart).toHaveBeenCalledTimes(2);
+  });
+
+  it('starts the prefetch of the words once the runtime is in; opening a session does not', async () => {
+    const { loadSessionRuntime, prefetchSessionRuntime } = await freshLoader();
+    await loadSessionRuntime();
+    expect(prefetchWords).not.toHaveBeenCalled();
+    await prefetchSessionRuntime();
+    expect(prefetchWords).toHaveBeenCalledTimes(1);
   });
 });

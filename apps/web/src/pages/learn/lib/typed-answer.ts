@@ -1,0 +1,156 @@
+import type { RuleKey, Track } from '@nekotype/shared/types';
+import { isLearnKanaKey } from '@nekotype/shared/runtime';
+import type { Keystroke, TokenAnswer } from '@/entities/learn';
+import { committedTimings, type Matcher, type MatchState, type Strictness } from './prompt';
+import { wrongKana } from './wrong-kana';
+
+// A word or a run is typed as one stream, and each of its tokens gets its own answer (P9 plan,
+// D22). The key handler only pushes a `TypedKey`; the answers are worked out once the task is
+// finished, in the deferred callback, never in a key handler.
+
+/** One key of a typed stream. It stays in memory: the answers keep only `t` and `accepted`. */
+export type TypedKey = {
+  /** ms from the task shown. */
+  readonly t: number;
+  /** The character typed; Esc and "show the romaji" have none (''). */
+  readonly key: string;
+  readonly accepted: boolean;
+  /** A rejected key or a reveal: `errorTarget` at that moment. An accepted key: null. */
+  readonly token: number | null;
+  /** A rejected key that `ruleError` calls a rule error. */
+  readonly rule: boolean;
+  /** Esc or "show the romaji". */
+  readonly reveal: boolean;
+};
+
+/** `misses` is stored as one digit (the log's `misses`, 0–9). */
+const MISSES_MAX = 9;
+
+// The doubling a merged っX is typed with: a leading small-tsu spelling, or a first letter that the
+// second repeats (`kk`, `tt`), with `tch` (っち) as its one exception, whose `t` doubles a `c`.
+const SMALL_TSU = /^(?:xtsu|ltsu|xtu|ltu)/;
+
+function withoutDoubling(typed: string): string {
+  const small = SMALL_TSU.exec(typed);
+  if (small !== null) return typed.slice(small[0].length);
+  if (typed.length > 1 && (typed[0] === typed[1] || typed.startsWith('tch'))) return typed.slice(1);
+  return typed;
+}
+
+function ruleOf(kind: string): RuleKey {
+  return kind === 'choonpu' ? 'rule:choon' : 'rule:sokuon';
+}
+
+/**
+ * The answers of a finished word or run, in reading order; a merged っX gives the rule's, then X's.
+ * It answers every token of `matcher`: one matcher per word or run, never compacted.
+ */
+export function tokenAnswers(input: {
+  readonly matcher: Matcher;
+  readonly state: MatchState;
+  readonly keys: readonly TypedKey[];
+  readonly track: Track;
+  readonly strictness: Strictness;
+}): readonly TokenAnswer[] {
+  const { matcher, state, keys, track, strictness } = input;
+  // The accepted keys of the task, in order; the matcher numbers them from `base`.
+  const accepted = keys.filter((key) => key.accepted);
+  const base = state.keys - accepted.length;
+  const owner = new Map<number, number>();
+  const ends = new Map<number, number>();
+  const timedTokens = new Set<number>();
+  const untimed = (token: number): boolean => token >= 0 && !timedTokens.has(token);
+  const nextUntimed = (after: number): number => {
+    let token = after + 1;
+    while (matcher.tokens[token]?.kind === 'skip') token += 1;
+    return token;
+  };
+  for (const timing of committedTimings(matcher, state)) {
+    timedTokens.add(timing.tokenIndex);
+    for (let k = timing.firstKey; k <= timing.lastKey; k += 1)
+      owner.set(k - base, timing.tokenIndex);
+  }
+  // A finished stream can leave its last ん without a timing: relaxed `hon` is ん by `n` on one path
+  // and the start of `nn` on another. Its keys are the accepted ones after the last timed token.
+  let current = -1;
+  accepted.forEach((key, i) => {
+    const timed = owner.get(i);
+    if (timed === undefined) {
+      if (!untimed(current)) current = nextUntimed(current);
+      owner.set(i, current);
+    } else {
+      current = timed;
+    }
+    ends.set(current, key.t);
+  });
+  // The keys of each token: an accepted key by the timings, any other by its `token`.
+  const byToken = new Map<number, TypedKey[]>();
+  let a = 0;
+  for (const key of keys) {
+    const token = key.accepted ? owner.get(a++) : key.token;
+    if (token === undefined || token === null) continue;
+    const own = byToken.get(token);
+    if (own === undefined) byToken.set(token, [key]);
+    else own.push(key);
+  }
+
+  const answers: TokenAnswer[] = [];
+  let since = 0;
+  matcher.tokens.forEach((token, index) => {
+    if (token.kind === 'skip') return;
+    const own = byToken.get(index) ?? [];
+    const from = since;
+    since = ends.get(index) ?? since;
+    if (token.kind === 'sokuon' || token.kind === 'choonpu') {
+      // Every rejected key and a reveal is an error of the rule.
+      const errors = own.filter((key) => !key.accepted).length;
+      answers.push(ruleAnswer(ruleOf(token.kind), errors));
+      return;
+    }
+    const key = token.kanaKey;
+    if (key === null || !isLearnKanaKey(key)) return;
+    const reveal = own.some((typed) => typed.reveal);
+    if (token.sokuon) {
+      const ruleErrors = own.filter((typed) => typed.rule && !typed.accepted).length;
+      answers.push(ruleAnswer('rule:sokuon', ruleErrors + (reveal ? 1 : 0)));
+    }
+    const misses = own.filter((typed) => !typed.accepted && !typed.reveal && !typed.rule);
+    answers.push({
+      key,
+      ok: misses.length === 0 && !reveal,
+      hint: reveal,
+      wrong: wrongOf(own, misses[0], token.sokuon, track, strictness),
+      misses: Math.min(MISSES_MAX, misses.length),
+      keystrokes: own.map((typed): Keystroke => ({ t: typed.t - from, accepted: typed.accepted })),
+    });
+  });
+  return answers;
+}
+
+function ruleAnswer(key: RuleKey, errors: number): TokenAnswer {
+  return {
+    key,
+    ok: errors === 0,
+    hint: false,
+    wrong: null,
+    misses: Math.min(MISSES_MAX, errors),
+    keystrokes: [],
+  };
+}
+
+// The kana that the token's letters typed before its first miss, plus that key, spell (P7 plan,
+// D18); on a merged っX, without the doubling when the letters with it spell none.
+function wrongOf(
+  own: readonly TypedKey[],
+  miss: TypedKey | undefined,
+  sokuon: boolean,
+  track: Track,
+  strictness: Strictness,
+): TokenAnswer['wrong'] {
+  if (miss === undefined) return null;
+  const before = own.slice(0, own.indexOf(miss)).filter((typed) => typed.accepted);
+  const typed = (before.map((key) => key.key).join('') + miss.key).toLowerCase();
+  const wrong = wrongKana(track, strictness, typed);
+  if (wrong !== null || !sokuon) return wrong;
+  return wrongKana(track, strictness, withoutDoubling(typed));
+}
