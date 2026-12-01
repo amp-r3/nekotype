@@ -28,7 +28,7 @@ The executor of a pull request fills its row ([section 8](#8-instructions-for-ex
 | 7   | `p9-07-task-frame`     | done   | #262         |
 | 8   | `p9-08-stages`         | done   | #263         |
 | 9   | `p9-09-report-dialog`  | —      | —            |
-| 10  | `p9-10-pair-lines`     | —      | —            |
+| 10  | `p9-10-pair-lines`     | done   | #265         |
 | 11  | `p9-11-stroke-order`   | —      | —            |
 | 12  | `p9-12-session-plan`   | —      | —            |
 | 13  | `p9-13-words-client`   | —      | —            |
