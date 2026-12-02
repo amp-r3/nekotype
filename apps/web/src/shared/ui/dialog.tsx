@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { cx } from '../lib';
 
 export type DialogProps = {
@@ -56,7 +56,9 @@ export function Dialog({
     }
   }, [open, initialFocusRef]);
 
-  useEffect(() => {
+  // With the render, not after the paint: once a request ends and the dialog can be closed, a handler
+  // of the render before must not swallow `Esc`.
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 

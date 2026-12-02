@@ -236,3 +236,30 @@ describe('Dialog', () => {
     expect(document.activeElement).toBe(cancel.current);
   });
 });
+
+describe('Dialog whose request has just ended', () => {
+  it('lets Esc close it as soon as it can be closed, before the effects of the render run', () => {
+    const dialog = (onClose?: () => void) => (
+      <Dialog open title="report" closeLabel="close" onClose={onClose}>
+        text
+      </Dialog>
+    );
+    /** Whether `Esc` closes it: the browser closes a dialog whose `cancel` is not prevented. */
+    const escCloses = (): boolean =>
+      container
+        .querySelector('dialog')
+        ?.dispatchEvent(new Event('cancel', { cancelable: true })) === true;
+
+    // A request runs: nothing closes the dialog.
+    void act(() => {
+      mount(dialog());
+    });
+    expect(escCloses()).toBe(false);
+    // It ends: no `act`, so only what runs with the render has run.
+    render(
+      dialog(() => undefined),
+      container,
+    );
+    expect(escCloses()).toBe(true);
+  });
+});
