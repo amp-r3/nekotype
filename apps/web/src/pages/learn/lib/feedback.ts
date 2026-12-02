@@ -4,7 +4,7 @@ import { ROUND_MAX } from '@nekotype/model';
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import { hasString } from '@/shared/i18n';
 import type { TranslationKey } from '@/shared/i18n';
-import { displayRomaji, trackOfKey } from '@/entities/learn';
+import { displayRomaji, keysOfTrack, trackOfKey } from '@/entities/learn';
 
 // What a task answered wrong shows (P9 plan, D23; design decision 160): the learner's answer next
 // to the right one, the difference of a similar pair and the promise that the kana comes back. Pure
@@ -22,6 +22,24 @@ export type FeedbackPair =
   /** A choice: `め is me · nu is ぬ`. */
   | { readonly kind: 'chosen'; readonly yours: ShownKana; readonly right: ShownKana };
 
+/** The values of a line that only its task has; the screen holds the strings. */
+export type TaskLine =
+  /** Hiragana or katakana? answered wrong: `リ is katakana; its hiragana is り`. */
+  | {
+      readonly kind: 'script';
+      readonly script: Script;
+      readonly kana: string;
+      /** The same kana in the other script; null for a katakana that hiragana has none of (ファ). */
+      readonly twin: string | null;
+    }
+  /** Find the error answered wrong: `し was shown as chi; it is shi`. */
+  | {
+      readonly kind: 'mismatch';
+      readonly kana: string;
+      readonly wrong: string;
+      readonly right: string;
+    };
+
 /** What an error shows before the session adds the promise. */
 export type TaskError = {
   /** A typed kana: the stage compares; `yours` is null when the keys named no kana. */
@@ -30,6 +48,8 @@ export type TaskError = {
   readonly pair: FeedbackPair | null;
   /** The line on how the two kana differ, when they are a similar pair with a line. */
   readonly difference: TranslationKey | null;
+  /** A line of the task's own (a script, find the error), shown in place of the difference. */
+  readonly line?: TaskLine;
 };
 
 export type Feedback = TaskError & {
@@ -100,6 +120,51 @@ export function choiceError(right: LearnKanaKey, chosen: LearnKanaKey): TaskErro
     compare: null,
     pair: { kind: 'chosen', yours: shownKana(chosen), right: shownKana(right) },
     difference: differenceOf(right, chosen),
+  };
+}
+
+/**
+ * The same kana in the other script: hiragana and katakana are a fixed distance apart. Null where
+ * the other track has none (the katakana of foreign sounds, ファ).
+ */
+export function twinOf(key: LearnKanaKey): LearnKanaKey | null {
+  const hiragana = trackOfKey(key) === 'hiragana';
+  const shift = hiragana ? 0x60 : -0x60;
+  const twin = Array.from(kanaOf(key), (char) =>
+    String.fromCodePoint((char.codePointAt(0) ?? 0) + shift),
+  ).join('');
+  const other: LearnKanaKey = `${hiragana ? 'katakana' : 'hiragana'}:${twin}`;
+  return keysOfTrack(hiragana ? 'katakana' : 'hiragana').includes(other) ? other : null;
+}
+
+/** Hiragana or katakana? answered wrong (decision 172): no pair, no difference, no promise. */
+export function scriptError(key: LearnKanaKey): TaskError {
+  const twin = twinOf(key);
+  return {
+    compare: null,
+    pair: null,
+    difference: null,
+    line: {
+      kind: 'script',
+      script: trackOfKey(key),
+      kana: kanaOf(key),
+      twin: twin === null ? null : kanaOf(twin),
+    },
+  };
+}
+
+/** Find the error answered wrong (decision 171): the odd kana, the romaji it wore and its own. */
+export function mismatchError(odd: LearnKanaKey, wore: LearnKanaKey): TaskError {
+  return {
+    compare: null,
+    pair: null,
+    difference: null,
+    line: {
+      kind: 'mismatch',
+      kana: kanaOf(odd),
+      wrong: displayRomaji(wore),
+      right: displayRomaji(odd),
+    },
   };
 }
 

@@ -14,6 +14,9 @@ export const SESSION_FEATURES: ReadonlySet<PlanFeature> = /* @__PURE__ */ new Se
   'word',
   'closing',
   'rule',
+  'contrast',
+  'script',
+  'mismatch',
 ]);
 
 /** Recognition options: the right one and three distractors. */

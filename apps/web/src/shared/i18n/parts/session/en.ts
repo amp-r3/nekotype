@@ -3,6 +3,21 @@
 export const sessionEn = {
   'session.caption.newKana': 'new kana · {row}',
   'session.caption.which': 'which kana is it?',
+  'session.caption.contrast': 'which of the similar kana is it?',
+  'session.caption.mismatch': 'find the error',
+  'session.caption.script': 'hiragana or katakana?',
+  'session.script.hiragana': 'hiragana',
+  'session.script.katakana': 'katakana',
+  // What a wrong choice of the script says (decision 172); the kana's twin is its other script's.
+  'session.script.wrong.hiragana': '{kana} is hiragana; its katakana is {twin}',
+  'session.script.wrong.katakana': '{kana} is katakana; its hiragana is {twin}',
+  // Find the error (decision 171): the line of a wrong pick, and what a screen reader hears.
+  'session.script.only.hiragana': '{kana} is hiragana',
+  'session.script.only.katakana': '{kana} is katakana; hiragana has no such kana',
+  'session.mismatch.line': '{kana} was shown as {wrong}; it is {right}',
+  'session.ask.contrast': 'choose the kana for {romaji}, keys 1 to {count}',
+  'session.ask.script': 'is {kana} hiragana or katakana? keys 1 and 2',
+  'session.ask.mismatch': 'find the error in {word}, keys 1 to {count}',
   'session.caption.word': 'word',
   'session.caption.closing': "a word of today's kana",
   'session.caption.rule': 'rule',

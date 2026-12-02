@@ -1,7 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { hasString, loadDictionaryPart } from '@/shared/i18n';
-import { keyOf } from '@/entities/learn';
-import { choiceError, differenceOf, promised, typedError } from './feedback';
+import { keyOf, keysOfTrack } from '@/entities/learn';
+import {
+  choiceError,
+  differenceOf,
+  mismatchError,
+  promised,
+  scriptError,
+  twinOf,
+  typedError,
+} from './feedback';
 
 const hira = (kana: string) => keyOf('hiragana', kana);
 const kata = (kana: string) => keyOf('katakana', kana);
@@ -75,5 +83,38 @@ describe('the promise (D23, Q5)', () => {
     expect(promised([hira('か')], errors, false)).toEqual([]);
     expect(promised([hira('あ'), hira('か')], errors, false)).toEqual(['あ']);
     expect(promised([hira('あ')], errors, true)).toEqual([]);
+  });
+});
+
+describe('the lines of hiragana or katakana? and find the error (decisions 171, 172)', () => {
+  it('finds the twin of a kana in the other script, and of every basic one', () => {
+    expect(twinOf(hira('あ'))).toBe(kata('ア'));
+    expect(twinOf(kata('ヲ'))).toBe(hira('を'));
+    // Hiragana has none of the sounds katakana added.
+    expect(twinOf(kata('ファ'))).toBeNull();
+    for (const key of keysOfTrack('hiragana')) {
+      const twin = twinOf(key);
+      expect(twin, key).not.toBeNull();
+      if (twin !== null) expect(twinOf(twin)).toBe(key);
+    }
+  });
+
+  it('names the script, the kana and its twin; no pair, no difference', () => {
+    expect(scriptError(kata('ファ')).line).toMatchObject({ kind: 'script', twin: null });
+    expect(scriptError(kata('リ'))).toEqual({
+      compare: null,
+      pair: null,
+      difference: null,
+      line: { kind: 'script', script: 'katakana', kana: 'リ', twin: 'り' },
+    });
+  });
+
+  it('names the odd kana, the romaji it wore and its own', () => {
+    expect(mismatchError(hira('し'), hira('ち')).line).toEqual({
+      kind: 'mismatch',
+      kana: 'し',
+      wrong: 'chi',
+      right: 'shi',
+    });
   });
 });

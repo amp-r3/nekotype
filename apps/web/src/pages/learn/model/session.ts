@@ -90,6 +90,38 @@ export type TaskView =
       readonly options: readonly LearnKanaKey[];
     }
   | {
+      /** A recognition of a kana with similar ones among its options (decision 168). */
+      readonly kind: 'contrast';
+      readonly n: number;
+      readonly round: RoundPlace | null;
+      readonly key: LearnKanaKey;
+      readonly romaji: string;
+      readonly options: readonly LearnKanaKey[];
+    }
+  | {
+      /** Hiragana or katakana? (decision 172): two options, hiragana first. */
+      readonly kind: 'script';
+      readonly n: number;
+      readonly round: RoundPlace | null;
+      readonly key: LearnKanaKey;
+      readonly kana: string;
+    }
+  | {
+      /** Find the error (decision 171): a word whose kana wears the romaji of another. */
+      readonly kind: 'mismatch';
+      readonly n: number;
+      readonly round: RoundPlace | null;
+      /** The kana that wears another's romaji. */
+      readonly key: LearnKanaKey;
+      readonly text: string;
+      /** The word's kana, a card each. */
+      readonly keys: readonly LearnKanaKey[];
+      /** The romaji each card shows: `keys[index]` wears the one of another kana. */
+      readonly romaji: readonly string[];
+      /** The card of the odd kana. */
+      readonly index: number;
+    }
+  | {
       /** A word to type; its meaning comes with the screens of its answer. */
       readonly kind: 'word';
       readonly n: number;
@@ -140,7 +172,12 @@ export type WordScreen =
   /** The word with its errors, its reading and its meaning; `item` is what a report names. */
   | { readonly kind: 'word'; readonly marks: TokenMarks; readonly item: WordItem | null };
 
-export type Choice = { readonly chosen: LearnKanaKey; readonly correct: boolean };
+/** The option picked and the right one, by position; a choice's cards take their marks from it. */
+export type Choice = {
+  readonly index: number;
+  readonly right: number;
+  readonly correct: boolean;
+};
 
 /** What the notice line says; the screen words it. */
 export type Notice =

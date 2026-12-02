@@ -3,13 +3,22 @@ import type { LearnView } from '@nekotype/model';
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import { displayRomaji, trackOfKey } from '@/entities/learn';
 import { recognitionOptions } from '../lib/distractors';
-import { choiceError } from '../lib/feedback';
-import type { BuiltTask, TaskContext, TaskPort, TaskRun, TaskView } from './session';
+import { choiceError, mismatchError, scriptError } from '../lib/feedback';
+import { shuffled } from '../lib/shuffle';
+import type {
+  BuiltTask,
+  Judged,
+  SessionStore,
+  TaskContext,
+  TaskPort,
+  TaskRun,
+  TaskView,
+} from './session';
 
 // The choice mechanic of a session (P9 plan, D21): a task answered by picking one of its options,
-// by number or by a click. Recognition now; PR 18 adds contrast, hiragana or katakana? and find
-// the error, PR 19 the transfer. The pick is recorded in the core's deferred callback, and its
-// marks are drawn there with the feedback, so a choice renders once.
+// by number or by a click: a recognition, a contrast, hiragana or katakana? and find the error
+// (PR 19 adds the transfer). The pick is recorded in the core's deferred callback, and its marks
+// are drawn there with the feedback, so a choice renders once.
 
 /** The kana of a track that are not locked, for the filler of the options. */
 function introducedOf(view: LearnView | null, track: Track): readonly LearnKanaKey[] {
@@ -21,10 +30,24 @@ function introducedOf(view: LearnView | null, track: Track): readonly LearnKanaK
   return keys;
 }
 
-function recognitionRun(
+/** What a kind records and shows of the pick at `index`, once the store is there. */
+type Settle = (
+  store: SessionStore,
+  index: number,
+  correct: boolean,
+  ms: number,
+) => Omit<Judged, 'choice'>;
+
+/**
+ * A task of `count` options whose right one is at `right`. `key` is the kana the sound plays;
+ * `settle` is the kind's own part: its event and what it shows after a wrong pick.
+ */
+function pickRun(
+  count: number,
+  right: number,
   key: LearnKanaKey,
-  options: readonly LearnKanaKey[],
   ctx: TaskContext,
+  settle: Settle,
 ): TaskRun {
   let port: TaskPort | null = null;
   let shownAt = 0;
@@ -37,61 +60,167 @@ function recognitionRun(
     type: () => undefined,
     reveal: () => null,
     choose(index) {
-      const chosen = options[index];
-      if (port === null || done || chosen === undefined) return;
+      if (port === null || done || !Number.isInteger(index) || index < 0 || index >= count) return;
       done = true;
-      const correct = chosen === key;
+      const correct = index === right;
       const ms = ctx.clock.now() - shownAt;
       ctx.answered({
         key,
-        record: (store) => {
-          const verdict = store.recordAnswer({
-            task: 'recognition',
-            key,
-            ok: correct,
-            ms,
-            hint: false,
-            wrong: correct ? null : chosen,
-            alt: null,
-            misses: 0,
-          });
-          const isWrong = verdict === 'wrong';
-          return {
-            wrong: isWrong ? [key] : [],
-            miss: isWrong,
-            // A wrong choice waits, so its marks can be read.
-            held: !correct,
-            error: correct ? null : choiceError(key, chosen),
-            choice: { chosen, correct },
-            mixup: correct ? null : { key, chosen },
-          };
-        },
+        record: (store) => ({
+          ...settle(store, index, correct, ms),
+          choice: { index, right, correct },
+        }),
       });
     },
     restart: () => false,
   };
 }
 
-/** A recognition of the plan, built for the screen; null for another kind. */
-export function choiceTask(task: SessionTask, ctx: TaskContext): BuiltTask | null {
-  if (task.kind !== 'recognition') return null;
-  const { key } = task;
-  const track = trackOfKey(key);
-  const options = recognitionOptions({
-    track,
-    answer: key,
-    introduced: introducedOf(ctx.view, track),
-    confusions: ctx.view?.kana.get(key)?.confusions ?? [],
-    strictness: ctx.strictness,
-    rng: ctx.rng,
+function recognitionRun(
+  key: LearnKanaKey,
+  options: readonly LearnKanaKey[],
+  ctx: TaskContext,
+  task: 'recognition' | 'contrast',
+  alt: LearnKanaKey | null,
+): TaskRun {
+  return pickRun(options.length, options.indexOf(key), key, ctx, (store, index, correct, ms) => {
+    const chosen = options[index] ?? key;
+    const verdict = store.recordAnswer({
+      task,
+      key,
+      ok: correct,
+      ms,
+      hint: false,
+      wrong: correct ? null : chosen,
+      alt,
+      misses: 0,
+    });
+    const isWrong = verdict === 'wrong';
+    return {
+      wrong: isWrong ? [key] : [],
+      miss: isWrong,
+      // A wrong choice waits, so its marks can be read.
+      held: !correct,
+      error: correct ? null : choiceError(key, chosen),
+      mixup: correct ? null : { key, chosen },
+    };
   });
-  const view: TaskView = {
-    kind: 'recognition',
-    n: ctx.n,
-    round: ctx.round,
+}
+
+/** The scripts of hiragana or katakana?, in the order of its two cards. */
+const SCRIPTS: readonly Track[] = ['hiragana', 'katakana'];
+
+function scriptRun(key: LearnKanaKey, ctx: TaskContext): TaskRun {
+  return pickRun(
+    SCRIPTS.length,
+    SCRIPTS.indexOf(trackOfKey(key)),
     key,
-    romaji: displayRomaji(key),
-    options,
-  };
-  return { view, run: recognitionRun(key, options, ctx) };
+    ctx,
+    (store, _i, correct, ms) => {
+      // Nothing is graded and nothing comes back: the answer is logged for the record (D4, D6).
+      const verdict = store.recordAnswer({
+        task: 'script',
+        key,
+        ok: correct,
+        ms,
+        hint: false,
+        wrong: null,
+        alt: null,
+        misses: 0,
+      });
+      return {
+        wrong: verdict === 'wrong' ? [key] : [],
+        miss: verdict === 'wrong',
+        held: !correct,
+        error: correct ? null : scriptError(key),
+        mixup: null,
+      };
+    },
+  );
+}
+
+function mismatchRun(task: Extract<SessionTask, { kind: 'mismatch' }>, ctx: TaskContext): TaskRun {
+  const { key, alt, word, index: right } = task;
+  return pickRun(word.keys.length, right, key, ctx, (store, index, correct, ms) => {
+    // A kana that stands twice in the word is the odd one's own: picking it names no other kana.
+    const picked = word.keys[index] ?? key;
+    const other = picked === key ? null : picked;
+    const verdict = store.recordAnswer({
+      task: 'mismatch',
+      key,
+      ok: correct,
+      ms,
+      hint: false,
+      wrong: correct ? null : other,
+      alt,
+      misses: 0,
+    });
+    const isWrong = verdict === 'wrong';
+    return {
+      wrong: isWrong ? [key] : [],
+      miss: isWrong,
+      held: !correct,
+      error: correct ? null : mismatchError(key, alt),
+      mixup: other === null || correct ? null : { key, chosen: other },
+    };
+  });
+}
+
+/** A choice of the plan, built for the screen; null for another kind. */
+export function choiceTask(task: SessionTask, ctx: TaskContext): BuiltTask | null {
+  const base = { n: ctx.n, round: ctx.round };
+  switch (task.kind) {
+    case 'recognition':
+    case 'contrast': {
+      const { key } = task;
+      const options =
+        task.kind === 'contrast'
+          ? shuffled(task.options, ctx.rng)
+          : recognitionOptions({
+              track: trackOfKey(key),
+              answer: key,
+              introduced: introducedOf(ctx.view, trackOfKey(key)),
+              confusions: ctx.view?.kana.get(key)?.confusions ?? [],
+              strictness: ctx.strictness,
+              rng: ctx.rng,
+            });
+      const romaji = displayRomaji(key);
+      const view: TaskView =
+        task.kind === 'contrast'
+          ? { kind: 'contrast', ...base, key, romaji, options }
+          : { kind: 'recognition', ...base, key, romaji, options };
+      const alt = task.kind === 'contrast' ? task.alt : null;
+      return { view, run: recognitionRun(key, options, ctx, task.kind, alt) };
+    }
+    case 'script': {
+      const view: TaskView = {
+        kind: 'script',
+        ...base,
+        key: task.key,
+        kana: task.key.slice(task.key.indexOf(':') + 1),
+      };
+      return { view, run: scriptRun(task.key, ctx) };
+    }
+    case 'mismatch': {
+      const { word, alt, index } = task;
+      const view: TaskView = {
+        kind: 'mismatch',
+        ...base,
+        key: task.key,
+        text: word.text,
+        keys: word.keys,
+        romaji: word.keys.map((each, i) => displayRomaji(i === index ? alt : each)),
+        index,
+      };
+      return { view, run: mismatchRun(task, ctx) };
+    }
+    case 'introduction':
+    case 'recall':
+    case 'transfer':
+    case 'build':
+    case 'word':
+    case 'rule':
+    case 'fluency':
+      return null;
+  }
 }

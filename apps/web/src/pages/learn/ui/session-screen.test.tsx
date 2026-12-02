@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, options, createRef, Fragment } from 'preact';
+import { signal } from '@preact/signals';
 import type { VNode } from 'preact';
 import { act } from 'preact/test-utils';
 import { createMemoryDb, immersive, recordWrites } from '@/shared/lib';
@@ -8,8 +9,19 @@ import type { LearnStore } from '@/entities/learn';
 import { canonicalFor } from '@/entities/learn';
 import { loadDictionaryPart, t } from '@/shared/i18n';
 import { createLearnSession } from '../model/session';
-import type { LearnSession } from '../model/session';
-import { Clock0, Timers, dueLong, noWords, readyStore, seededRng, wordsOf } from '../lib/test-util';
+import type { Choice, LearnSession, TaskView } from '../model/session';
+import type { Feedback } from '../lib/feedback';
+import {
+  Clock0,
+  Timers,
+  dueLong,
+  key as kanaKey,
+  learnKana,
+  noWords,
+  readyStore,
+  seededRng,
+  wordsOf,
+} from '../lib/test-util';
 import { SessionScreen } from './session-screen';
 
 // The session's strings, the lines of the similar pairs among them, come with its runtime.
@@ -112,23 +124,56 @@ describe('learning session screen', () => {
   /** Answers tasks (introductions first) until the task on screen is `kind`. */
   async function toTask(
     env: Awaited<ReturnType<typeof setup>>,
-    kind: 'recall' | 'recognition',
+    kind: 'recall' | 'recognition' | 'contrast' | 'script',
   ): Promise<void> {
     while (env.session.task.value?.kind !== kind) {
       const task = env.session.task.value;
       if (task === null || task.kind === 'break') throw new Error('no task');
       if (task.kind === 'word' || task.kind === 'rule') throw new Error('a word');
-      if (task.kind === 'recognition') {
+      if (task.kind === 'recognition' || task.kind === 'contrast') {
         press(
           String(task.options.indexOf(task.key) + 1),
           `Digit${String(task.options.indexOf(task.key) + 1)}`,
         );
+      } else if (task.kind === 'script') {
+        press(task.key.startsWith('hiragana:') ? '1' : '2', 'Digit1');
+      } else if (task.kind === 'mismatch') {
+        press(String(task.index + 1), `Digit${String(task.index + 1)}`);
       } else {
         typeRomaji(canonicalFor(task.key));
       }
       await settle(env);
     }
   }
+
+  /** ぬ and め given for one another, in a session of kana learned a month ago. */
+  const confused =
+    (...kana: string[]) =>
+    (store: LearnStore, clock: Clock0): void => {
+      for (const each of kana) learnKana(store, clock, each);
+      for (const [asked, given] of [
+        ['ぬ', 'め'],
+        ['め', 'ぬ'],
+      ] as const) {
+        for (let i = 0; i < 3; i++) {
+          store.recordAnswer({
+            task: 'recognition',
+            key: kanaKey(asked),
+            ok: false,
+            ms: 900,
+            hint: false,
+            wrong: kanaKey(given),
+            alt: null,
+            misses: 0,
+          });
+        }
+      }
+      clock.time += 30 * 86_400_000;
+    };
+
+  const cards = (): HTMLButtonElement[] => [
+    ...container.querySelectorAll<HTMLButtonElement>('.nk-task__options .nk-opt'),
+  ];
 
   it('tells the page when the last task is answered', async () => {
     const env = await setup(1, 1);
@@ -265,7 +310,7 @@ describe('learning session screen', () => {
     expect(env.session.phase.value).toBe('waiting');
     expect(container.querySelector('[role="status"]')?.textContent).not.toBe('');
     press(String(wrong), `Digit${String(wrong)}`);
-    expect(env.session.choice.value?.chosen).toBe(task.options[wrong - 1]);
+    expect(env.session.choice.value?.index).toBe(wrong - 1);
     press('Enter');
     await act(tick);
     expect(env.session.task.value).not.toBe(task);
@@ -708,6 +753,152 @@ describe('learning session screen', () => {
       await settle(env);
       expect(reportButton()?.disabled).toBe(true);
       online.mockRestore();
+    });
+  });
+
+  describe('choices of the plan (decisions 168, 171, 172)', () => {
+    it('draws a contrast with larger kana in as many columns as it has options', async () => {
+      const env = await setup(1, undefined, confused('ぬ', 'め', 'あ', 'い', 'う'));
+      await mount(env.session);
+      await toTask(env, 'contrast');
+      const task = env.session.task.value;
+      if (task?.kind !== 'contrast') throw new Error('not a contrast');
+      expect(container.querySelector('[data-kind="recognition"]')).not.toBeNull();
+      expect(container.querySelector('.nk-task__caption')?.textContent).toBe(
+        t('session.caption.contrast'),
+      );
+      expect(container.querySelector('[data-testid="task-prompt"]')?.textContent).toBe(task.romaji);
+      const group = container.querySelector('.nk-task__options');
+      expect(group?.classList.contains('is-large')).toBe(true);
+      expect(group?.classList.contains(`nk-task__options--${String(task.options.length)}`)).toBe(
+        task.options.length < 4,
+      );
+      expect(cards().map((card) => card.textContent)).toEqual(
+        task.options.map((option, i) => `${String(i + 1)}${option.slice(option.indexOf(':') + 1)}`),
+      );
+    });
+
+    it('answers a contrast with its number: one render, and a wrong one waits with its pair', async () => {
+      const env = await setup(1, undefined, confused('ぬ', 'め', 'あ', 'い', 'う'));
+      await mount(env.session);
+      await toTask(env, 'contrast');
+      const task = env.session.task.value;
+      if (task?.kind !== 'contrast') throw new Error('not a contrast');
+      const wrong = task.options.findIndex((option) => option !== task.key) + 1;
+      const names = await rendered(() => {
+        press(String(wrong), `Digit${String(wrong)}`);
+        env.timers.drain();
+      });
+      expect(renders(names, 'SessionScreen')).toBe(1);
+      expect(env.session.phase.value).toBe('waiting');
+      expect(cards().filter((card) => card.classList.contains('is-wrong'))).toHaveLength(1);
+      expect(cards().filter((card) => card.classList.contains('is-reveal'))).toHaveLength(1);
+    });
+
+    it('draws hiragana or katakana? as a kana and two cards of words, keys 1 and 2', async () => {
+      const env = await setup(2, undefined, confused('ぬ', 'め', 'あ', 'い', 'う', 'ア', 'イ'));
+      await mount(env.session);
+      await toTask(env, 'script');
+      const task = env.session.task.value;
+      if (task?.kind !== 'script') throw new Error('not script');
+      expect(container.querySelector('.nk-task__caption')?.textContent).toBe(
+        t('session.caption.script'),
+      );
+      expect(container.querySelector('.nk-task__prompt-kana')?.textContent).toBe(task.kana);
+      expect(cards().map((card) => card.textContent)).toEqual([
+        `1${t('session.script.hiragana')}`,
+        `2${t('session.script.katakana')}`,
+      ]);
+      expect(container.querySelector('.nk-task__options--2')).not.toBeNull();
+      const wrong = task.key.startsWith('hiragana:') ? '2' : '1';
+      press(wrong, `Digit${wrong}`);
+      await settle(env);
+      expect(env.session.phase.value).toBe('waiting');
+      const line = container.querySelector('[role="status"] .nk-task__fb-line')?.textContent;
+      expect(line).toContain(task.kana);
+      // No promise: nothing of it comes back in the round.
+      expect(container.querySelector('.nk-task__promise')).toBeNull();
+    });
+
+    /**
+     * The screen of a find-the-error task, which the plan gives on its own conditions: the real
+     * session with the task's signals set, as its core sets them.
+     */
+    async function mismatch(): Promise<{
+      view: TaskView;
+      choice: ReturnType<typeof signal<Choice | null>>;
+      feedback: ReturnType<typeof signal<Feedback | null>>;
+      choose: ReturnType<typeof vi.fn>;
+      session: LearnSession;
+    }> {
+      const view: TaskView = {
+        kind: 'mismatch',
+        n: 4,
+        round: null,
+        key: kanaKey('し'),
+        text: 'しんぶん',
+        keys: ['しんぶん'.slice(0, 1), 'ん', 'ぶ', 'ん'].map((kana) => kanaKey(kana)),
+        romaji: ['chi', 'n', 'bu', 'n'],
+        index: 0,
+      };
+      const choice = signal<Choice | null>(null);
+      const feedback = signal<Feedback | null>(null);
+      const choose = vi.fn();
+      const { session: base } = await setup(1);
+      const session: LearnSession = {
+        ...base,
+        task: signal(view),
+        choice,
+        feedback,
+        phase: signal('task'),
+        choose,
+        start: () => undefined,
+      };
+      return { view, choice, feedback, choose, session };
+    }
+
+    it('draws find the error as a card per kana with the romaji it wears, keys 1 to 9', async () => {
+      const env = await mismatch();
+      await mount(env.session);
+      expect(container.querySelector('.nk-task__caption')?.textContent).toBe(
+        t('session.caption.mismatch'),
+      );
+      // No prompt: the cards are the task.
+      expect(container.querySelector('[data-testid="task-prompt"]')?.textContent).toBe('');
+      expect(container.querySelector('.nk-task__options--find')).not.toBeNull();
+      expect(cards().map((card) => card.textContent)).toEqual(['1しchi', '2んn', '3ぶbu', '4んn']);
+      press('3', 'Digit3');
+      expect(env.choose).toHaveBeenCalledWith(2);
+      press('7', 'Numpad7');
+      expect(env.choose).toHaveBeenLastCalledWith(6);
+      cards()[0]?.click();
+      expect(env.choose).toHaveBeenLastCalledWith(0);
+    });
+
+    it('strikes the wrong romaji of the odd card after a wrong pick, with the line and the promise', async () => {
+      const env = await mismatch();
+      await mount(env.session);
+      await act(() => {
+        env.choice.value = { index: 2, right: 0, correct: false };
+        env.feedback.value = {
+          compare: null,
+          pair: null,
+          difference: null,
+          line: { kind: 'mismatch', kana: 'し', wrong: 'chi', right: 'shi' },
+          promise: ['し'],
+        };
+      });
+      const [odd, , picked] = cards();
+      expect(odd?.classList.contains('is-reveal')).toBe(true);
+      expect(picked?.classList.contains('is-wrong')).toBe(true);
+      expect(odd?.querySelector('.nk-opt__was')?.textContent).toBe('chi');
+      expect(odd?.querySelector('.nk-opt__sub')?.textContent).toBe('chi shi');
+      expect(cards()[3]?.querySelector('.nk-opt__was')).toBeNull();
+      expect(container.querySelector('.nk-task__fb-line')?.textContent).toBe(
+        t('session.mismatch.line', { kana: 'し', wrong: 'chi', right: 'shi' }),
+      );
+      expect(container.querySelector('.nk-task__promise')?.textContent).toContain('し');
+      expect(cards().every((card) => card.disabled)).toBe(true);
     });
   });
 
