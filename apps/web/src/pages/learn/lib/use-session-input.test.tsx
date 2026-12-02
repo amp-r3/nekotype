@@ -46,6 +46,7 @@ describe('useSessionInput', () => {
     session.attach({
       setBuffer: () => undefined,
       type: () => undefined,
+      setToken: () => undefined,
       reject: () => undefined,
       finish: () => undefined,
       reset: () => undefined,

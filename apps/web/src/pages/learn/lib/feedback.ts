@@ -26,7 +26,8 @@ export type FeedbackPair =
 export type TaskError = {
   /** A typed kana: the stage compares; `yours` is null when the keys named no kana. */
   readonly compare: { readonly yours: ShownKana | null; readonly right: ShownKana } | null;
-  readonly pair: FeedbackPair;
+  /** Null where the screen names no pair: the rule and the marked word of an error in a word. */
+  readonly pair: FeedbackPair | null;
   /** The line on how the two kana differ, when they are a similar pair with a line. */
   readonly difference: TranslationKey | null;
 };
@@ -65,9 +66,16 @@ export function differenceOf(a: LearnKanaKey, b: LearnKanaKey): TranslationKey |
   return hasString(key) ? key : null;
 }
 
-/** A typed kana answered wrong: `yours` is the kana its first error named (`wrongKana`), if any. */
-export function typedError(right: LearnKanaKey, yours: LearnKanaKey | null): TaskError {
-  const shownRight = shownKana(right);
+/**
+ * A typed kana answered wrong: `yours` is the kana its first error named (`wrongKana`), if any.
+ * `romaji`: what the right one is typed as, where that is not its displayed romaji (ん in a word).
+ */
+export function typedError(
+  right: LearnKanaKey,
+  yours: LearnKanaKey | null,
+  romaji = displayRomaji(right),
+): TaskError {
+  const shownRight = { kana: kanaOf(right), romaji };
   if (yours === null) {
     return {
       compare: { yours: null, right: shownRight },
@@ -82,6 +90,9 @@ export function typedError(right: LearnKanaKey, yours: LearnKanaKey | null): Tas
     difference: differenceOf(right, yours),
   };
 }
+
+/** An error whose screen marks the word itself (decision 164): no comparison and no pair. */
+export const MARKED_ERROR: TaskError = { compare: null, pair: null, difference: null };
 
 /** A choice answered wrong: the options keep their marks, so the stage compares nothing. */
 export function choiceError(right: LearnKanaKey, chosen: LearnKanaKey): TaskError {

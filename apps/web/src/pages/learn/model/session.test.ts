@@ -12,6 +12,7 @@ import type { LearnSession, SessionStore, TaskPort, TaskView } from './session';
 import {
   Clock0,
   Timers,
+  dueLong,
   key as hira,
   learnKana,
   noWords,
@@ -28,6 +29,7 @@ function port(): TaskPort & { calls: string[] } {
     calls,
     setBuffer: (text) => calls.push(`buffer:${text}`),
     type: (count) => calls.push(`type:${String(count)}`),
+    setToken: (index) => calls.push(`token:${String(index)}`),
     reject: () => calls.push('reject'),
     finish: (result) => calls.push(`finish:${result}`),
     reset: () => calls.push('reset'),
@@ -64,14 +66,6 @@ async function setup(
   return { clock, scheduler, store, session, play };
 }
 
-/** A kana learned a month ago, so that its review is due. */
-const dueLong =
-  (...kana: string[]) =>
-  (store: LearnStore, clock: Clock0): void => {
-    for (const k of kana) learnKana(store, clock, k);
-    clock.time += 30 * 86_400_000;
-  };
-
 /** Puts the task on screen the way the view does, and returns its port. */
 function show(session: LearnSession): ReturnType<typeof port> {
   const p = port();
@@ -83,9 +77,11 @@ function typeRomaji(session: LearnSession, text: string): void {
   for (const char of text) session.handleIntent({ kind: 'char', char });
 }
 
-/** The kana a task asks for; none on the round's screen. */
+/** The kana a task asks for; none on the round's screen, in a word or for a rule. */
 function keyOf(task: TaskView | null): LearnKanaKey | null {
-  return task === null || task.kind === 'break' ? null : task.key;
+  return task === null || task.kind === 'break' || task.kind === 'word' || task.kind === 'rule'
+    ? null
+    : task.key;
 }
 
 /**
@@ -102,8 +98,12 @@ function answerRight({ session, scheduler, clock }: Env, ms = 600): void {
   show(session);
   clock.time += ms;
   if (task.kind === 'recognition') session.choose(task.options.indexOf(task.key));
+  else if (task.kind === 'word') typeRomaji(session, task.reading);
+  else if (task.kind === 'rule') typeRomaji(session, task.romaji);
   else typeRomaji(session, canonicalFor(task.key));
   scheduler.drain();
+  // A word waits with its meaning.
+  if (task.kind === 'word') session.advance();
 }
 
 /** Answers the recall on screen with two keys no kana is spelled with: a `wrong` verdict. */
@@ -295,6 +295,7 @@ describe('learning session: flow', () => {
       endSession,
       introduce: vi.fn(),
       recordAnswer: vi.fn(),
+      recordTokens: vi.fn(),
     };
     const clock = new Clock0();
     const session = createLearnSession({

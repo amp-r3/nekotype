@@ -15,6 +15,7 @@ const BETWEEN_SESSIONS_MS = 12 * 3_600_000;
 const noPort: TaskPort = {
   setBuffer: () => undefined,
   type: () => undefined,
+  setToken: () => undefined,
   reject: () => undefined,
   finish: () => undefined,
   reset: () => undefined,
@@ -79,6 +80,8 @@ async function simulate() {
         session.advance();
         continue;
       }
+      // The session has no words.
+      if (task.kind === 'word' || task.kind === 'rule') throw new Error('a word');
       session.attach(noPort);
       const done = answered.get(task.key) ?? 0;
       const mistake = rng.next() < Math.max(0.02, 0.3 * 0.7 ** done);

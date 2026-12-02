@@ -11,6 +11,9 @@ export const ANSWER_PAUSE_MS = 400;
  */
 export const SESSION_FEATURES: ReadonlySet<PlanFeature> = /* @__PURE__ */ new Set<PlanFeature>([
   'round',
+  'word',
+  'closing',
+  'rule',
 ]);
 
 /** Recognition options: the right one and three distractors. */

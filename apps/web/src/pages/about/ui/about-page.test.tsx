@@ -22,13 +22,27 @@ describe('about page', () => {
     });
     const headings = [...container.querySelectorAll('h2')].map((h) => h.textContent);
     expect(headings).toEqual([t('about.sources.title'), t('about.terms.title')]);
-    // KanjiVG is credited where its data is shown; JMdict comes with the words (decision 175).
-    expect(container.textContent).toContain(`Ulrich Apel · ${t('about.sources.kanjivg')}`);
-    const licence = [...container.querySelectorAll('a')].find(
-      (a) => a.textContent === 'CC BY-SA 3.0',
-    );
-    expect(licence?.getAttribute('href')).toBe('https://creativecommons.org/licenses/by-sa/3.0/');
-    expect(container.textContent).not.toContain('JMdict');
+    // JMdict for the words, then KanjiVG for the stroke order (decision 175).
+    const rows = [...container.querySelectorAll('#about-sources ~ ul > li')].map((row) => [
+      row.querySelector('span')?.textContent,
+      row.querySelector('a')?.textContent,
+      row.querySelector('a')?.getAttribute('href'),
+      row.querySelector('div:last-child')?.textContent,
+    ]);
+    expect(rows).toEqual([
+      [
+        'JMdict',
+        'CC BY-SA 4.0',
+        'https://creativecommons.org/licenses/by-sa/4.0/',
+        `Electronic Dictionary Research and Development Group (EDRDG) · ${t('about.sources.jmdict')}`,
+      ],
+      [
+        'KanjiVG',
+        'CC BY-SA 3.0',
+        'https://creativecommons.org/licenses/by-sa/3.0/',
+        `Ulrich Apel · ${t('about.sources.kanjivg')}`,
+      ],
+    ]);
     expect(container.textContent).toContain('AGPL-3.0-only');
     expect(container.textContent).toContain('OFL-1.1');
     expect(container.querySelector('nav')).toBeNull();

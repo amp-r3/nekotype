@@ -7,6 +7,7 @@ Working file of phase P9 ([phases.md](docs/spec/phases.md), item 10). It tells t
 - Changed on 2026-11-28 by PR D, against the design export (decisions 159–177, [ADR 119](docs/adr/119-the-p9-design.md)): the decisions in the last column of 4.2; D21, D23–D27 as the export draws them; with the maintainer's consent the data gain the part of the origin kanji a katakana kept (D2) and `roundKana` and `seen` of the session plan (D12); the cards of PRs 5, 6, 7, 8, 9, 10, 11 and 12 (numbered as before the review below).
 - Changed on 2026-11-28, after PR D was merged, by a review of the plan against `main` at b95e250: the phase cut into 21 pull requests of at most about 900 lines, with the components apart from the session and the session's code split by mechanic, so the critical path is 7 pull requests instead of 10 ([section 7](#7-pull-requests)); the forecast with words measured before any code ([D18](#d18-the-forecast-and-the-outline)); a visual audit of the origin kanji (D2, M7); the design reference's names kept in the code ([D31](#d31-the-design-reference-in-the-code)); the session's chunks and an allowance per pull request decided in advance ([D29](#d29-budgets)); a synthetic log with the load of a P9 session (D10); the maintainer's answers Q5–Q8 ([section 5](#5-answered-questions)). The pull requests after PR D are numbered anew, in the order they can start.
 - Changed on 2026-12-02 by PR 16, with the maintainer's decision after its first run missed three lines of D19 ([ADR 127](docs/adr/127-the-model-on-the-production-plan.md)): a slip has no time limit (D6, D7), `verdictOf(answer)` (D7), a word's kana moves no outcome of a review (D7), `isReadable(state, word, now)` waits for the learning step of a word's learning kana (D11), the forecast is measured on the app's row and D18's remedy is not used, and the line of the slow learners is one-sided (D19).
+- Changed on 2026-12-02 by PR 17, with the maintainer's answers to four questions it met ([ADR 128](docs/adr/128-errors-and-romaji-inside-a-word.md)): a wrong key and a reveal in a word belong to the kana the caret stands before, not to `errorTarget` (D22); ん inside a word is `nn` where one `n` does not complete it (D22); a word with a wrong kana and a rule error shows three screens (D23); the kana of the closing word's screen are smaller below 640px (D31).
 - Where this plan and `docs/spec/` disagree, the spec wins until the pull request named here changes the spec. Every such change is listed in [section 3.11](#311-spec-changes) with its pull request.
 - **Two kinds of content.** Section 3 holds the data, the rules and the computations as final contracts: types, names, files, keys and constants. An executor copies them and does not invent names. Everything that depends on how a screen looks is a brief for the design session ([section 4](#4-design-brief)): proposals, not decisions. The design export decides, and its decision numbers fill the brief's last column.
 - **The screens follow the design export.** No code pull request started before PR D was merged (ADR 116, point 7). PR D (#251) rewrote the cards of the screens against the export; the review of 2026-11-28 cut them into the cards of section 7, which keep their layouts and strings.
@@ -36,7 +37,7 @@ The executor of a pull request fills its row ([section 8](#8-instructions-for-ex
 | 14  | `p9-14-mix-run`        | done   | #269         |
 | 15  | `p9-15-session-screen` | done   | #270         |
 | 16  | `p9-16-sim`            | done   | #271         |
-| 17  | `p9-17-word-tasks`     | —      | —            |
+| 17  | `p9-17-word-tasks`     | done   | #272         |
 | 18  | `p9-18-choice-tasks`   | —      | —            |
 | 19  | `p9-19-build-transfer` | —      | —            |
 | 20  | `p9-20-fluency`        | —      | —            |
@@ -640,6 +641,8 @@ New constants of `packages/model/src/constants.ts`. Each chooses tasks, so a cha
 
   _(PR 15, as built: a mechanic exports a builder, `typedTask(task, ctx)` and `choiceTask(task, ctx)`, which returns `{ view, run }` for the kinds it draws and null for the rest; the core tries them in turn. `run` is a `TaskRun` (`attach`, `type`, `reveal`, `choose`, `restart`); a finished answer calls `ctx.answered({ key, record })`, and the core calls `record(store)` in its deferred callback, which writes the events and returns a `Judged` (the kana judged `wrong`, the tick, held or not, the `TaskError` of `lib/feedback.ts`, a choice's marks, the summary's mixup). The core adds the promise and sets the signals in one batch. `TaskView` gains `round` (its place in the round, or null) and the kind `break` (the round's screen); `LearnSession` gains `feedback` and `roundMisses`, and `Notice` loses `next` (`KanaTask`'s key line draws it). The marks of a choice and its tick are drawn in the deferred callback with its feedback, so a choice renders once. The types are in `model/session.ts`; a mechanic imports only types from it. PR 17 adds `streamTask` to the core's chain.)_
 
+  _(PR 17, as built: `TaskView` gains `word`, `rule` and the `break` `of: 'closing'`; `Judged` gains `screens`, the screens of an answered word in their order, in place of `error`, and `LearnSession` the signal `word` (`WordScreen`), which holds the meaning in its last screen only; `advance()` goes through the screens, then to the next task. `TaskContext` gains `items` and `clearReveal`, `TaskPort` `setToken`, `Answered.key` may be null (no sound for a word or a rule). The introduction of a kana and of a rule is `model/introduction.ts`. `streamRun({ matcher, track, record }, ctx)` of `model/stream.ts` is what PR 20's run builds on.)_
+
 - The session hands the plan `{ state: store.modelState(), stats: store.stats() }` when a task is shown.
 - **The learn store** (`entities/learn`):
   - `recordAnswer(input: AnswerInput): Verdict | null`, where `AnswerInput` gains `misses: number`;
@@ -688,7 +691,7 @@ export type TypedKey = {
   /** The character typed; '' for a reveal (PR 13: `wrong` needs the letters, which a `PathNode` does not keep). */
   readonly key: string;
   readonly accepted: boolean;
-  /** A rejected key or a reveal: `errorTarget` at that moment. An accepted key: null. */
+  /** A rejected key or a reveal: the token the caret stood before (PR 17; was `errorTarget`). An accepted key: null. */
   readonly token: number | null;
   /** A rejected key that `ruleError` calls a rule error. */
   readonly rule: boolean;
@@ -707,6 +710,9 @@ export function tokenAnswers(input: {
 
 - **The key handler** only pushes a `TypedKey`, with its character, and `errorTarget` and `ruleError` for a rejected key; both are cheap reads of the match state. `tokenAnswers` runs in the deferred callback. The characters stay in memory: a `TokenAnswer` keeps `t` and `accepted` only.
 - _(PR 13: `key` added to `TypedKey`. The letters typed of a token before its first miss, and the missed key itself, are not in the match state: a `PathNode` keeps the keys' indexes, not the spelling, and `chi` and `ti` part there. A finished stream may leave its last ん without a timing (relaxed `hon`: ん by `n` on one path, the start of `nn` on another); its keys are the accepted ones after the last timed token.)_
+- _(PR 17, with the maintainer's consent: a rejected key and a reveal belong to the token on display, `view().displayedTokens`, which the caret stands before. `errorTarget` is the earliest token any path is typing: after `sen` in せんたく that is ん, which one more `n` could still belong to, so two wrong keys on た sent ん back to learning with the caret already before た. 61 hiragana and 160 katakana words have ん inside. The engine and its D10 are unchanged; `ruleError` is asked only when the two agree. The reveal is cleared when the caret goes on.)_
+- _(PR 17, with the maintainer's consent: the romaji a word shows (`lib/token-romaji.ts`: the reading, the reveal, a rule's example) is each token's first spelling, and ん is `n` where the engine takes it and `nn` elsewhere. `displayRomaji` is always `n`, and ぼんやり, ゴールデンウィーク and ノンアルコール could not be typed as shown, nor, in strict mode, the 19 words with ん before the n row. The comparison of a wrong ん shows the same romaji.)_
+- _(PR 17, after its review, with the maintainer's consent: `wrong` is null when ん before the token was closed by `nn`, no letter of the token is typed and the missed key continues one of its spellings after `n` (strict `konna` for こんな): a slip, and no confusion な → あ. ADR 128, point 5.)_
 - **The controller of a stream** (`shared/ui/task-controller.ts`, PR 8). The reference draws `KanaWord`'s caret and buffer from its props ([D31](#d31-the-design-reference-in-the-code)); in the code `KanaWord` renders them once, under token 0, and the controller moves them:
 
   ```ts
@@ -732,7 +738,7 @@ After a task with a `wrong` verdict the task waits for `Enter` (D21) and shows (
   - A typed kana whose `wrong` names a kana: in the stage, the right kana in its place with its romaji under it, the learner's kana on its left, smaller, in `miss`, with `you typed` / `вы ввели` over it and its romaji under it.
   - A typed kana with no `wrong` (a reveal, several keys, a slow recovery): the right kana and its romaji.
   - A choice: the options keep their marks (`wrong`, `reveal`).
-  - A word: first its first wrong kana, as a typed kana, with the caption `word · <the word>`; `Enter`; then the word with every kana of a `wrong` verdict in `miss` (`marks`, decision 164), its meaning, and the promise naming each of them the round takes (Q5). A rule error: the word with the rule's mark in `miss` and the rule's line, no pair and no promise.
+  - A word: first its first wrong kana, as a typed kana, with the caption `word · <the word>`; `Enter`; then the word with every kana of a `wrong` verdict in `miss` (`marks`, decision 164), its meaning, and the promise naming each of them the round takes (Q5). A rule error: the word with the rule's mark in `miss` and the rule's line, no pair and no promise. _(PR 17: then the word with its meaning, as the export draws it; a word with both kinds of error shows three screens, the kana, the rule and the word, with the maintainer's consent. The first screen promises its own kana, the last every one. A rule error turns the tick `miss`, as the export draws it.)_
   - A missed find-the-error: the odd card shows the romaji it wore struck and its own; the line `し was shown as chi; it is shi` / `у し было chi, а это shi`.
   - A wrong hiragana-or-katakana: `リ is katakana; its hiragana is り` / `リ — катакана; в хирагане это り`.
   - A wrong transfer: the options keep their marks, and the line `タ is ta · か ka → カ` / `タ — это ta · か ka → カ` (the chosen katakana, then the prompt and the right one).
@@ -785,40 +791,41 @@ After a task with a `wrong` verdict the task waits for `Enter` (D21) and shows (
 
 - **Lines** after every pull request into `main`:
   - initial JS ≤ 31.5 KB gzip (Q9; was 31.0) and initial CSS ≤ 8.0 KB gzip;
-  - the session runtime chunk ≤ 20.0 KB gzip, the chunks `session-plan` and `session-stream` ≤ 5.0 KB gzip each, and the model chunk ≤ 12.0 KB gzip;
+  - the session runtime chunk ≤ 20.0 KB gzip, the chunk `session-plan` ≤ 5.0 KB gzip, and the model chunk ≤ 12.0 KB gzip;
   - each word, stroke and origin chunk ≤ 40 KB gzip (the content budget of [quality.md](docs/spec/quality.md)).
 
   Above a line: stop and ask. Reason: P11 and P12 still need the initial chunk (the first visit and the words on `/`), 3.5 KB below the limit of 35.
 
-- **Session code stays out of the first load.** Code that only a session runs lives in the session runtime, its two chunks below or the model chunk, never in `entities/learn`, `pages/learn/session-loader.ts` or `app/` beyond a type, a dynamic import and the call that forwards. The learn store keeps what needs its own state — `recordTokens` turns the tokens it is handed into events with K and the verdicts ([D21](#d21-the-session)) — while building the tokens (`tokenAnswers`), the views and the feedback stay in the session's chunks. This is the first thing to check when a pull request comes near its allowance below.
+- **Session code stays out of the first load.** Code that only a session runs lives in the session runtime, its chunk `session-plan` or the model chunk, never in `entities/learn`, `pages/learn/session-loader.ts` or `app/` beyond a type, a dynamic import and the call that forwards. The learn store keeps what needs its own state — `recordTokens` turns the tokens it is handed into events with K and the verdicts ([D21](#d21-the-session)) — while building the tokens (`tokenAnswers`), the views and the feedback stay in the session's chunks. This is the first thing to check when a pull request comes near its allowance below.
 - **The session's chunks** are decided here, not by the pull request that would pass a line:
   - `session-plan`: `packages/model/src/session.ts` and `words.ts`, a named chunk of `vite.config.ts` placed before `model` (PR 15). Only the session plans; the `model` chunk, which the home loads, keeps the fold, the forecast and the outline;
     _(PR 14: with the mix and the run the `model` chunk is 12.20 KB (10.82 before): about 1.0 KB of rules and 0.4 KB of the table of similar kana (`engine/src/data/similar.ts`), which the model's group took from the session runtime (11.99 → 11.60). With the maintainer's consent the line of `model` is 12.5 KB until PR 15 moves the session plan out; from PR 15 it is 12.0 again. A trial for PR 15: a `session-plan` group matching only `session.ts` and `words.ts` takes their dependencies with it (`session-plan` 10.25 KB over its line of 5.0, `model` 2.99), so the split needs rolldown's `includeDependenciesRecursively: false` on that group, or another way to leave the shared modules in `model`.)_
     _(PR 12: until PR 15 the session plan is in the `model` chunk, 9.40 → 10.87 KB, and `readingTokens` with it. The engine's kana table (`packages/engine/src/data/tables.ts`), which `/progress` reads for the romaji of a kana, is a named chunk `kana-table` before `model`: otherwise the model's group takes it and the route imports the model, which `check-budget.mjs` fails.)_
     _(PR 15, as built: the group `session-plan` has `includeDependenciesRecursively: false`, and the plan leaves the index for `@nekotype/model/session` (D12); `session-plan` is 2.51 KB, `model` 10.23 KB (12.20 before), and `check-budget.mjs` also fails a build in which `model` imports `session-plan`. `pages/learn/lib/constants.ts` holds `SESSION_FEATURES`, so it leaves the first load: `REPLAN_MS`, the home's, moved to `pages/learn/model/home.ts`.)_
-  - `session-stream`: `pages/learn/model/stream.ts`, `pages/learn/lib/typed-answer.ts` and `shared/ui/kana-word.tsx`, a named chunk (PR 17);
-  - both are static imports of the session runtime, so they load with it, in parallel, and the session never waits for them between tasks. `check-budget.mjs` finds each by name, as it finds `model`, and fails a build in which it is missing or part of the first load: PR 15 adds the check of `session-plan`, PR 17 that of `session-stream`;
+  - the stream mechanic (`pages/learn/model/stream.ts`, `pages/learn/lib/typed-answer.ts`, `shared/ui/kana-word.tsx`) is part of the session runtime;
+    _(PR 17, as built: a chunk `session-stream` was decided here and tried. It and the runtime imported each other, since the matcher and the feedback stay in the runtime, and a session always loaded both. With the maintainer's consent it is dropped ([ADR 129](docs/adr/129-the-stream-mechanic-in-the-session-runtime.md)): the runtime is 16.6 KB, the two were 17.3; with the allowances left (+3.0) it ends near 19.6, under its line of 20.0. `shared/api`, which the sync engine and the report dialog share, is in the chunk `sync-request`, and `useOnline` a chunk of 0.2 KB. The column `session-stream` of the allowances is now the runtime's.)_
+  - `session-plan` is a static import of the session runtime, so it loads with it, in parallel, and the session never waits for it between tasks. `check-budget.mjs` finds it by name, as it finds `model`, and fails a build in which it is missing or part of the first load (PR 15);
   - the report dialog (PR 9) is a chunk of its own by the dynamic import of PR 17, and the strokes (`shared/ui/strokes.tsx`), which the details dialog and a transfer share, a chunk shared by the two.
 - **Allowances.** What each pull request is expected to add, in KB gzip; a pull request not in the table adds nothing that the first load or a session loads. Its description gives each figure against its allowance, and a figure over its allowance by more than half of it says why.
 
-  | PR        | Initial JS | Initial CSS | Session runtime | `session-plan`                                | `session-stream` | Model     |
-  | --------- | ---------- | ----------- | --------------- | --------------------------------------------- | ---------------- | --------- |
-  | today     | 30.72      | 7.75        | 10.42           | —                                             | —                | 8.44      |
-  | 2         | +0.10      | —           | +0.05           | —                                             | —                | +0.05     |
-  | 3         | +0.02      | −1.0        | +0.05           | —                                             | —                | —         |
-  | 6         | +0.10      | —           | —               | —                                             | —                | +0.8      |
-  | 7         | —          | —           | +1.5            | —                                             | —                | —         |
-  | 13        | +0.05      | —           | —               | —                                             | —                | —         |
-  | 14        | +0.03      | —           | —               | —                                             | —                | +0.1      |
-  | 15        | +0.03      | —           | +1.5            | 3.0, new                                      | —                | —         |
-  | 16        | —          | —           | —               | +0.06 (as built: `now` and the learning step) | —                | −0.07     |
-  | 17        | —          | —           | +0.5            | —                                             | 3.0, new         | —         |
-  | 18        | —          | —           | +1.5            | —                                             | —                | —         |
-  | 19        | +0.02      | —           | +1.0            | —                                             | —                | —         |
-  | 20        | —          | —           | —               | —                                             | +0.5             | —         |
-  | End of P9 | about 31.1 | about 6.8   | about 16.5      | about 3.0                                     | about 3.5        | about 9.4 |
+  | PR        | Initial JS | Initial CSS | Session runtime | `session-plan`                                | Model     |
+  | --------- | ---------- | ----------- | --------------- | --------------------------------------------- | --------- |
+  | today     | 30.72      | 7.75        | 10.42           | —                                             | 8.44      |
+  | 2         | +0.10      | —           | +0.05           | —                                             | +0.05     |
+  | 3         | +0.02      | −1.0        | +0.05           | —                                             | —         |
+  | 6         | +0.10      | —           | —               | —                                             | +0.8      |
+  | 7         | —          | —           | +1.5            | —                                             | —         |
+  | 13        | +0.05      | —           | —               | —                                             | —         |
+  | 14        | +0.03      | —           | —               | —                                             | +0.1      |
+  | 15        | +0.03      | —           | +1.5            | 3.0, new                                      | —         |
+  | 16        | —          | —           | —               | +0.06 (as built: `now` and the learning step) | −0.07     |
+  | 17        | —          | —           | +3.5            | —                                             | —         |
+  | 18        | —          | —           | +1.5            | —                                             | —         |
+  | 19        | +0.02      | —           | +1.0            | —                                             | —         |
+  | 20        | —          | —           | +0.5            | —                                             | —         |
+  | End of P9 | about 31.1 | about 6.8   | about 19.6      | about 3.0                                     | about 9.4 |
 
-- Every pull request writes in its description the initial JS and CSS, the session runtime, `session-plan`, `session-stream` and model chunks, before and after.
+- Every pull request writes in its description the initial JS and CSS, the session runtime, `session-plan` and model chunks, before and after.
 - The limits of [quality.md](docs/spec/quality.md) are not raised.
 - **Measurements.** The latency gate samples word keystrokes too: PR 17 seeds its log so that words open, with a word of at least 8 kana among the samples, and PR 20 adds a run's keystrokes. `model-cost.spec.ts` and `home-cost.spec.ts` measure a log with words, rules, runs, rounds and slips from PR 6 ([D10](#d10-the-pace-of-a-word-and-the-synthetic-log)).
 
@@ -869,6 +876,12 @@ The export is a React reference; the code is Preact with a controller on the hot
   | the feedback's pair of kana that `recallMiss` draws for ぬ typed as `me` | the pair a typed recall can give: the accepted prefix plus the first rejected key must spell another kana (は typed `ho` gives ほ); `m` on ぬ is rejected at once and names no kana | `wrongKana` (PR 15) |
   | a boxed glyph's border outside its 112 or 88px | `box-sizing: content-box` on it | the same size under Tailwind's preflight (PR 11) |
 
+  | `report a problem` and the promise never in one key line (the export draws the last screen of an error in a word without a promise, Q5 came after it) | below 640px the promise stands between `report a problem` and `next`, and wraps there (`flex: 1 1 0`, an 8px gap); a status that holds the promise alone takes no place there | 280px (PR 17); with 5 wrong kana and a meaning of two lines, in Russian, the state is 298px |
+  | the closing word's screen with 5 kana in a line | below 640px the kana are `jp-cell` on 24px lines: up to 18 kana take the height of the export, 30 put `start` under the keyboard, where a tap anywhere goes on | a session has met 10 to 30 kana; the maintainer's choice (PR 17) |
+  | `word · ぬいぐるみ` in the caption's own face | the kana in `jp-inline`, with a line height of 1 | the Japanese face (PR 17) |
+  | the card has no key | keyed by the task (and by whether it is a break), so the screens of one answer share it | only a new task slides in (PR 17) |
+  | a text button 4px narrower (`report a problem` 131px) | the shared `Button`, 135px | as `leave session` and `next`, as shipped (PR 17) |
+
   An executor who finds another difference adds its row in the pull request, as a deviation ([section 8](#8-instructions-for-executor-agents), item 3).
 
 ### 3.10 Documents and decision records
@@ -876,12 +889,13 @@ The export is a React reference; the code is Preact with a controller on the hot
 - **ADRs.** Each takes the next free number when its pull request is opened (the last is 119). PRs 2, 3 and 4 open in one wave in any order, so the numbers are not fixed here; a document names another pull request's ADR by number once that ADR exists.
   - **119** in PR D: the P9 design export (the session screen, every task type, the round, the stroke order, the report dialog), and what it changes in the code or the spec;
   - in **PR 2**: the log and sync format 4 (`misses`, `w`, `mismatch`, `script`, the rule keys, `hint` as a reveal, the shortest encoding, format-3 pages still read, schema 8 and why it stays a reset);
-  - in **PR 3**: the session's lazy parts (the `session` part, the lazy stylesheet, the chunks `session-plan` and `session-stream`, session code out of the first load) and the initial JS line of P9 at 31.5 KB (Q9);
+  - in **PR 3**: the session's lazy parts (the `session` part, the lazy stylesheet, the chunk `session-plan`, session code out of the first load) and the initial JS line of P9 at 31.5 KB (Q9);
   - in **PR 4**: the stroke data and the origin kanji from KanjiVG (the choice ADR 099 left to P9), the origins table in the engine and its visual audit;
   - in **PR 5**: words written in kana in the pipeline (the port, the learnable filter, the exclusion list as part of the pipeline, the order by reading; the JLPT lists no longer select words);
   - in **PR 6**: the fold of P9 (verdicts and what they drive, a slip as a correct recall with a hint, contrast's confusion with the option chosen, one task per moment, the recent words, the rules' state, the `word` pace, the synthetic log with words);
   - in **PR 12**: the session plan in the model (the features, words of the selected track only as in Q1, the order of a session, the precedence of the mix, the contrast set without shared spellings, find the error on words of at most 9 kana, the run's kana as in Q4, the promise that names each kana the round takes as in Q5, the forecast on the kana planner and the outline that names the words as in Q6). It amends ADR 118, point 7, for the run;
   - **127** in **PR 16**: the model on the production plan (a word's kana out of the review outcomes, a slip without a time limit, a word that waits for the learning step, the one-sided line of the slow learners). It amends ADRs 117, 118, 124 and 126.
+  - **128** in **PR 17**: errors and romaji inside a word (the kana at the caret, ん as it must be typed, a screen for each kind of error, the closing word's kana on a phone); A56.
 - PRs 1, 7–11, 13–15 and 17–21 need no ADR: the engine's change is ADR 117's, and the screens follow the export and this plan. One that decides something new takes the next number.
 - **A-items** in [decisions.md](docs/spec/decisions.md): PR 6 adds A53 (a word is one recall per kana; a slip is "hard"; a rule error grades no kana; ADRs 117, 118 and the ADR of PR 6); PR 12 adds A54 (the session: a word after every 5 kana tasks of the selected track, the closing word, the round, the mix; ADR 118 and the ADR of PR 12). A47 gets "Amended by A53, A54". PR 16 adds A55 (ADR 127), which amends A53 and A54.
 - `docs/architecture/` changes with the code: `model.md` (PRs 6, 12, 14), `sync.md` and `entities.md` (PR 2), `entities.md` (PR 13: `entities/prompt`), `pages.md` (PRs 3, 7, 8, 9, 11, 15, 17–20), `quality-gates.md` (PR 13: content chunks and the session's chunks; PR 17: the latency gate with word keystrokes).
@@ -1422,12 +1436,12 @@ Done: #251, merged on 2026-11-28.
 ### PR 17 — Word tasks
 
 - **Branch:** `p9-17-word-tasks`. **Depends on:** PRs 5, 8, 9 and 15.
-- **Goal.** The features `word`, `closing` and `rule` as decisions 163–166 draw them: the stream mechanic (`model/stream.ts`) with `tokenAnswers` and `recordTokens`, the meaning after the answer, the closing word's screen, the rule introductions, the report action opening the dialog of PR 9, JMdict and EDRDG on `/about` (175), and the chunk `session-stream` ([D29](#d29-budgets)).
+- **Goal.** The features `word`, `closing` and `rule` as decisions 163–166 draw them: the stream mechanic (`model/stream.ts`) with `tokenAnswers` and `recordTokens`, the meaning after the answer, the closing word's screen, the rule introductions, the report action opening the dialog of PR 9, and JMdict and EDRDG on `/about` (175).
 - **The design.** `components/KanaWord`, `KanaTask` and `README.md` "Learning session"; the word, rule and report states of `ScreenLesson`, `ScreenLessonMobile` and `ScreenLessonKeyboard`.
 - **Layout:** a word is `KanaTask kind="word"` with `KanaWord`: the word in the place of the kana, one buffer under the current kana, typed kana `fur-dim`; once answered the reading in the reserved line, the English meaning under it, held for `Enter`. An error in a word: first its first wrong kana as a recall's error (caption `word · <the word>`), `Enter`, then the word with every wrong kana in `miss` and the promise naming the kana the round takes (Q5); a rule error: the word with the mark in `miss` and the rule's line, no promise. The closing word: first its screen (`kind="break"`, the cat `content`, `plan.seen`), then the word with its caption. A rule introduction: the example word, the mark and the letters it gives in `eye` (`marks`, `ghost.marks`), the ghost hint typed once, the rule's line (`note`). `report a problem` (`Button text`) at the end of the key line once answered (left of `next` below 640px); the session waits while the dialog is open, and closing it gives the focus back to the session's input. The word chunk's `WordItem` gives the meaning; the reading is the kana's `displayRomaji` joined.
 - **Strings (en / ru):** `word` / `слово`; `a word of today's kana` / `слово из сегодняшних кан`; `one last word` / `слово напоследок`; `all its kana were in this session` / `все его каны были в этой сессии`; `rule` / `правило`; `rule · once more` / `правило · ещё раз`; `っ doubles the next consonant` / `っ удваивает следующую согласную` (ッ on katakana); `ー makes the vowel long: type -` / `ー удлиняет гласную: набирайте -`; `っ doubles the next consonant: もっと is motto` / `っ удваивает следующую согласную: もっと — это motto`; `ー makes the vowel before it long: コーヒー is ko-hi-` / `ー удлиняет предыдущую гласную: コーヒー — это ko-hi-` (`-` is the spelling both strictness modes accept, engine.md); `report a problem` / `сообщить об ошибке`; on `/about` `JMdict`, `words and their meanings` / `слова и их значения`.
 - **Creates:** `pages/learn/model/stream.ts`; `e2e/learn-words.spec.ts`; `e2e/sync/report.spec.ts`.
-- **Changes:** `pages/learn/model/session.ts` (the closing screen), `lib/constants.ts`, the screen and its use of the stream controller; `vite.config.ts` (`session-stream`) and `scripts/check-budget.mjs` with its test (the chunk by name); `pages/about` (the JMdict row); the `session` and `about` parts; `e2e/latency.spec.ts` (a log in which words open, so word keystrokes are samples, a word of at least 8 kana among them); the e2e server's Turnstile verifier only if the test needs it.
+- **Changes:** `pages/learn/model/session.ts` (the closing screen), `lib/constants.ts`, the screen and its use of the stream controller; `vite.config.ts` (`sync-request`); `pages/about` (the JMdict row); the `session` and `about` parts; `e2e/latency.spec.ts` (a log in which words open, so word keystrokes are samples, a word of at least 8 kana among them); the e2e server's Turnstile verifier only if the test needs it.
 - **Tests:** only the selected track's words; 0 renders per keystroke of a word; the meaning absent before the answer and shown after it; an error in a word shows the pair first and, on `Enter`, the word with each wrong kana marked and the promise naming them; a rule error shows the rule and no promise; the closing word is the last task and its screen lists `plan.seen`; a rule introduction logs an `intro` of the rule; `report a problem` opens the dialog after the answer, never while the word is typed, and the focus comes back on close; e2e: a word task, its meaning after the answer, and a rule introduction; on the sync configuration, from a word task, open the dialog, choose a reason, send, and see the server's answer.
 - **Parity** (D31): the word, error, closing, rule and report states, at 1120 and at 360 × 280.
 - **Acceptance:** 1, 2, 7, 8, 9, 10 (JMdict).
@@ -1436,6 +1450,7 @@ Done: #251, merged on 2026-11-28.
 - **On production** (M8): once 25 words are readable, a word after every 5 tasks, its meaning, a closing word, a rule introduction, and a report sent from a word with the real Turnstile; the home's outline names the words.
 - **Done when:** `verify:quick` passes; CI is green with the latency gate and word keystrokes among its samples, the e2e and the sync e2e; the budgets of D29 with their allowances.
 - **Size:** about 900 lines.
+- _(Built, with these deviations: the four answers in the header (D22, D23, D31); the chunks of D29; `e2e/latency.spec.ts` puts words of 8 to 10 kana in place of the shipped chunk (`e2e/lib/words.ts`), since the shipped hiragana words have six that long and a session of 5 words may meet none; a screen reader hears the reading and the meaning of an answered word in the live region. About 2,300 changed lines, 1,300 of them tests.)_
 
 ### PR 18 — Choice tasks
 
@@ -1486,7 +1501,7 @@ Done: #251, merged on 2026-11-28.
 - **Docs:** S14; `docs/architecture/pages.md`.
 - **Preview URL:** with 8 accurate learned kana, the 15th task of a session is a run of the slowest of them in one line, with no timer or count, ending with `done`; a wrong kana in it comes back in the round.
 - **On production** (M8): a run on a desktop and a phone with its keyboard.
-- **Done when:** `verify:quick` passes; CI is green with the latency gate; the budgets of D29 with their allowances.
+- **Done when:** `verify:quick` passes; CI is green with the latency gate; the budgets of D29 with their allowances (+0.5 KB in the session runtime, ADR 129).
 - **Size:** about 500 lines.
 
 ### PR 21 — Close the phase
@@ -1572,7 +1587,7 @@ One executor takes one pull request of section 7.
 | The forecast drifts with words                       | Its median error over 1 session in PR 16                                                                | Unlikely: measured before the code (section 2). The remedy is decided in D18: the forecast plays the word slots, and PR 16 measures again                                          |
 | A rule error is charged wrongly                      | A golden row fails, or a learner sees a kana sent back for っ                                           | The rows of D5 are the contract; a spelling the rows miss (`ltu` forms, `cch`) gets a row first, then the fix                                                                      |
 | Timing by token is off                               | A word's first kana always slow                                                                         | Expected: it carries the time to start reading, which is why `word` has a pace of its own (ADR 117). `committedTimings` at the end of a word gives every token                     |
-| A chunk passes its line                              | The figures of a pull request against the allowances of D29                                             | The split is decided in D29 (`session-plan`, `session-stream`); session code stays out of the first load. A line passed after that: stop and ask                                   |
+| A chunk passes its line                              | The figures of a pull request against the allowances of D29                                             | The split is decided in D29 (`session-plan`); session code stays out of the first load. A line passed after that: stop and ask                                                     |
 | The initial JS passes 31.5 KB                        | The figures of PRs 2, 6, 13, 14, 15 or 19                                                               | D29's rule first: a module only a session runs leaves `entities/learn`, `session-loader.ts` and `app/`. Then stop and ask                                                          |
 | The schema reset loses unsent progress               | After PR 2 the account misses a device's last session                                                   | M4 as a hard gate: PR 2 is a draft until every device is ticked (Q7). Before the release nobody else uses production (ADR 061)                                                     |
 | A stale tab of format 3                              | It gets `400` and stops syncing                                                                         | A28 as designed: a reload loads the new client, whose schema reset clears its outbox                                                                                               |

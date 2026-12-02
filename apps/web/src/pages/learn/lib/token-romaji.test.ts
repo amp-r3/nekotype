@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { loadWordItems } from '@/entities/prompt';
+import { compile, isComplete, start, step } from './prompt';
+import type { Strictness } from './prompt';
+import { tokenRomaji, wordRomaji } from './token-romaji';
+
+const compiled = (text: string, strictness: Strictness = 'learner') =>
+  compile([{ key: text, text }], strictness);
+
+describe('the romaji of a word', () => {
+  it('joins the displayed romaji of its kana, with the doubling of っ and - for ー', () => {
+    expect(wordRomaji(compiled('おいしい'))).toBe('oishii');
+    expect(wordRomaji(compiled('もっと'))).toBe('motto');
+    expect(wordRomaji(compiled('まっちゃ'))).toBe('matcha');
+    expect(wordRomaji(compiled('コーヒー'))).toBe('ko-hi-');
+    // Decision 96: one `n` at the end and before a consonant.
+    expect(wordRomaji(compiled('しんぶん'))).toBe('shinbun');
+  });
+
+  it('shows ん as nn only where one n does not complete it', () => {
+    expect(wordRomaji(compiled('ぼんやり'))).toBe('bonnyari');
+    expect(wordRomaji(compiled('こんな'))).toBe('konna');
+    expect(wordRomaji(compiled('こんな', 'ime'))).toBe('konnna');
+    const matcher = compiled('ぼんやり');
+    expect(tokenRomaji(matcher, 1)).toBe('nn');
+    expect(tokenRomaji(matcher, 2)).toBe('ya');
+  });
+
+  it('can be typed as shown: every shipped word, in both modes', async () => {
+    const rejected: string[] = [];
+    for (const track of ['hiragana', 'katakana'] as const) {
+      for (const { text } of await loadWordItems(track)) {
+        for (const strictness of ['learner', 'ime'] as const) {
+          const matcher = compiled(text, strictness);
+          let state = start(matcher);
+          for (const char of wordRomaji(matcher)) {
+            const next = step(matcher, state, char);
+            if (next === null) rejected.push(`${text} ${strictness}`);
+            else state = next;
+          }
+          if (!isComplete(matcher, state)) rejected.push(`${text} ${strictness}`);
+        }
+      }
+    }
+    expect(rejected).toEqual([]);
+  });
+});

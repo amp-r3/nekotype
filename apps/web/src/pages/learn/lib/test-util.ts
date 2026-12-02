@@ -11,6 +11,9 @@ import type {
 } from '@nekotype/shared/types';
 import { createLearnStore, keyOf } from '@/entities/learn';
 import type { LearnStore } from '@/entities/learn';
+import type { WordItem } from '@/entities/prompt';
+import { wordEntry } from '@nekotype/model/session';
+import type { WordEntry } from '@nekotype/model/session';
 import { createMemoryDb } from '@/shared/lib';
 import type { Db } from '@/shared/lib';
 import type { LearnSessionDeps } from '../model/session';
@@ -32,7 +35,9 @@ export function seededRng(seed: number): Rng {
   };
 }
 
-export const key = (kana: string): LearnKanaKey => keyOf('hiragana', kana);
+/** The key of a kana, by its script. */
+export const key = (kana: string): LearnKanaKey =>
+  keyOf(/^[ァ-ヺ]/.test(kana) ? 'katakana' : 'hiragana', kana);
 
 /** A session's words and features in a test: no words, and the kinds the screen draws. */
 export const noWords: Pick<LearnSessionDeps, 'words' | 'items' | 'features'> = {
@@ -40,6 +45,35 @@ export const noWords: Pick<LearnSessionDeps, 'words' | 'items' | 'features'> = {
   items: new Map(),
   features: SESSION_FEATURES,
 };
+
+/** As many copies as open the words of a session (`WORDS_START` of the model). */
+const COPIES = 25;
+
+/**
+ * The words of a session in a test, with a meaning each: as many copies of them as open the words.
+ * `rest` is there once, as a word that is not readable yet.
+ */
+export function wordsOf(
+  texts: readonly string[],
+  rest: readonly string[] = [],
+): Pick<LearnSessionDeps, 'words' | 'items' | 'features'> {
+  const read = (text: string): WordEntry => {
+    const entry = wordEntry(text);
+    if (entry === null) throw new Error(`${text} is no word`);
+    return entry;
+  };
+  const items = new Map<string, WordItem>(
+    [...texts, ...rest].map((text) => [
+      text,
+      { id: `w:${read(text).track}:${text}`, text, meaning: `meaning of ${text}` },
+    ]),
+  );
+  return {
+    words: [...Array.from({ length: COPIES }, () => texts.map(read)).flat(), ...rest.map(read)],
+    items,
+    features: SESSION_FEATURES,
+  };
+}
 
 /** Tests only: numbers the events of one device and folds them into a view. */
 export function viewOfEvents(events: readonly LogEvent[]): LearnView {
@@ -117,6 +151,14 @@ export async function readyStore(
   await store.init();
   return store;
 }
+
+/** Kana learned a month ago, so that their reviews are due: the session starts with them. */
+export const dueLong =
+  (...kana: string[]) =>
+  (store: LearnStore, clock: Clock0): void => {
+    for (const k of kana) learnKana(store, clock, k);
+    clock.time += 30 * 86_400_000;
+  };
 
 /** Introduces a kana and answers it five times, fast and right, 40 s apart: it is learned. */
 export function learnKana(store: LearnStore, clock: Clock0, kana: string): void {

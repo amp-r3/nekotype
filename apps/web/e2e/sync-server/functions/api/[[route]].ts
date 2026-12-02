@@ -33,8 +33,8 @@ const app = createApp({
   clock: { now: () => Date.now() },
   randomBytes: (n) => crypto.getRandomValues(new Uint8Array(n)),
   oauth,
-  // The e2e never sends a report (Turnstile needs Cloudflare's network, p5-plan.md).
-  verifyTurnstile: () => Promise.resolve(false),
+  // Turnstile needs Cloudflare's network: the test stands in for its script, and this for its check.
+  verifyTurnstile: (token) => Promise.resolve(token === 'e2e-pass'),
 });
 
 function cookieValue(header: string | null, name: string): string | null {

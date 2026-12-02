@@ -68,6 +68,14 @@ export default defineConfig({
               includeDependenciesRecursively: false,
             },
             { name: 'model', test: /packages[\\/]model[\\/]src[\\/]/ },
+            // The wrapper of `fetch`, which the sync engine and the report dialog share, next to the
+            // sync request: a chunk of its own would be one more file in the preload lists of the
+            // initial chunk.
+            {
+              name: 'sync-request',
+              test: /src[\\/]shared[\\/](api[\\/]|lib[\\/]idb[\\/]sync-request)/,
+              includeDependenciesRecursively: false,
+            },
           ],
         },
       },

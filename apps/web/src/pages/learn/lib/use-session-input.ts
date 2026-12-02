@@ -78,7 +78,9 @@ export function useSessionInput(
       if (
         (event.key === 'Enter' || event.key === ' ') &&
         session.phase.value === 'waiting' &&
-        !isLinkOrControl(event.target)
+        !isLinkOrControl(event.target) &&
+        // A click inside the report dialog leaves the focus on the page: the session still waits.
+        document.querySelector('dialog[open]') === null
       ) {
         event.preventDefault();
         if (!event.repeat) session.advance();

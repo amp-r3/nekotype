@@ -1,20 +1,7 @@
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { allKanaRows } from '@nekotype/engine';
 import { seedLog } from './app';
-import { learnedLog } from './kana';
-
-// The romaji the page asks for or accepts, worked out from what the page shows (ADR 045): the kana
-// on screen, through the kana table.
-const romajiOf = new Map<string, string>();
-for (const row of allKanaRows) {
-  for (const entry of row.entries) {
-    const romaji = entry.ime[0];
-    if (romaji === undefined) continue;
-    if (entry.hiragana !== undefined) romajiOf.set(entry.hiragana, romaji);
-    romajiOf.set(entry.katakana, romaji);
-  }
-}
+import { learnedLog, romajiOf, romajiOfWord } from './kana';
 
 async function text(page: Page, selector: string): Promise<string> {
   return (await page.locator(selector).first().textContent()) ?? '';
@@ -29,6 +16,12 @@ async function typeRomaji(page: Page, romaji: string, screenKeyboard: boolean): 
   for (const char of romaji) await page.keyboard.insertText(char);
 }
 
+/** On from a held answer: Enter, or the `next` button of a touch screen. */
+export async function goOn(page: Page, touch: boolean): Promise<void> {
+  if (touch) await page.getByRole('button', { name: 'next' }).tap();
+  else await page.keyboard.press('Enter');
+}
+
 // Plays one task of whatever kind is on screen, correctly.
 export async function answer(page: Page, tapOptions: boolean): Promise<void> {
   const task = page.getByTestId('kana-task');
@@ -40,6 +33,17 @@ export async function answer(page: Page, tapOptions: boolean): Promise<void> {
     const romaji = romajiOf.get(await text(page, '[data-task-kana]'));
     expect(romaji).toBeDefined();
     await typeRomaji(page, romaji ?? '', tapOptions);
+  } else if (kind === 'word') {
+    const word = await page.locator('.nk-word__kana').getAttribute('aria-label');
+    await typeRomaji(page, romajiOfWord(word ?? ''), tapOptions);
+    // A word waits with its meaning.
+    await expect(task).toHaveClass(/is-held/);
+    await goOn(page, tapOptions);
+  } else if (kind === 'break') {
+    // The screen of the closing word (the round's is its test's own), then the word.
+    await page.getByRole('button', { name: 'start' }).click();
+    await expect(task).not.toHaveAttribute('data-kind', 'break');
+    await answer(page, tapOptions);
   } else {
     const wanted = await text(page, '[data-testid="task-prompt"]');
     const options = page.locator('.nk-opt');

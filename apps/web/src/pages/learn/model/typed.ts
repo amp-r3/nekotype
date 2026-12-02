@@ -8,10 +8,10 @@ import { compile, isComplete, start, step } from '../lib/prompt';
 import type { MatchState, Matcher } from '../lib/prompt';
 import { typedError } from '../lib/feedback';
 import { wrongKana } from '../lib/wrong-kana';
+import { introductionRun, NOTHING_WRONG } from './introduction';
 import type {
   BuiltTask,
   IntroductionRow,
-  Judged,
   TaskContext,
   TaskPort,
   TaskRun,
@@ -39,54 +39,6 @@ function rowOf(view: LearnView | null, key: LearnKanaKey): IntroductionRow {
     return each !== own && state !== undefined && state !== 'locked';
   });
   return { id: `${track}:${row?.id ?? ''}`, kana, known };
-}
-
-const NOTHING_WRONG: Judged = {
-  wrong: [],
-  miss: false,
-  held: false,
-  error: null,
-  choice: null,
-  mixup: null,
-};
-
-// An introduction takes only the romaji it shows (ADR 062): another spelling of the kana is a
-// rejected key, so the ghost hint and the typed letters always agree. Nothing is timed or judged.
-function introductionRun(key: LearnKanaKey, romaji: string, ctx: TaskContext): TaskRun {
-  let port: TaskPort | null = null;
-  let typed = 0;
-  return {
-    attach(next) {
-      port = next;
-      typed = 0;
-    },
-    type(char) {
-      if (port === null || typed === romaji.length) return;
-      if (romaji[typed] !== char) {
-        port.reject();
-        return;
-      }
-      typed += 1;
-      port.type(typed);
-      if (typed < romaji.length) return;
-      port.finish('correct');
-      ctx.answered({
-        key,
-        record: (store) => {
-          store.introduce(key);
-          return NOTHING_WRONG;
-        },
-      });
-    },
-    reveal: () => null,
-    choose: () => undefined,
-    restart() {
-      if (port === null) return false;
-      typed = 0;
-      port.reset();
-      return true;
-    },
-  };
 }
 
 // A recall: the kana is typed in full whatever happens; a rejected key or a reveal makes the answer
@@ -217,7 +169,7 @@ export function typedTask(task: SessionTask, ctx: TaskContext): BuiltTask | null
       romaji,
       row: rowOf(ctx.view, key),
     };
-    return { view, run: introductionRun(key, romaji, ctx) };
+    return { view, run: introductionRun({ key, romaji, sound: key }, ctx) };
   }
   if (task.kind === 'recall') {
     const { key } = task;
