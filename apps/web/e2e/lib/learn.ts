@@ -36,7 +36,7 @@ export async function answer(page: Page, tapOptions: boolean): Promise<void> {
   } else if (kind === 'word') {
     const word = await page.locator('.nk-word__kana').getAttribute('aria-label');
     await typeRomaji(page, romajiOfWord(word ?? ''), tapOptions);
-    // A word waits with its meaning.
+    // A word waits with its meaning; a fluency run (the same kind of card) with `done`.
     await expect(task).toHaveClass(/is-held/);
     await goOn(page, tapOptions);
   } else if (kind === 'break') {

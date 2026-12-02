@@ -52,6 +52,8 @@ const LONG_WORDS = Array.from({ length: 60 }, (_, i) =>
 
 /** The words typed, by their number of kana. */
 const wordsTyped: number[] = [];
+/** The fluency runs typed. */
+let runsTyped = 0;
 
 // Plays one task of whatever kind is on screen, correctly, with the keys of a typist.
 async function answerTask(page: Page): Promise<void> {
@@ -65,7 +67,9 @@ async function answerTask(page: Page): Promise<void> {
   }
   if (kind === 'word') {
     const word = (await page.locator('.nk-word__kana').getAttribute('aria-label')) ?? '';
-    wordsTyped.push(Array.from(word).length);
+    // The fluency run (decision 173) is a word card of kana in a row: its keys count among the samples.
+    if ((await page.locator('.nk-word__kana.is-run').count()) > 0) runsTyped += 1;
+    else wordsTyped.push(Array.from(word).length);
     for (const key of romajiOfWord(word)) {
       await page.keyboard.press(key);
       await page.waitForTimeout(50);
@@ -135,6 +139,7 @@ test(`keystroke latency of recall and words stays within the budgets at ${THROTT
   );
   expect(samples.length, 'a sample for the keys of two sessions').toBeGreaterThan(40);
   expect(wordsTyped.length, 'words among the tasks').toBeGreaterThanOrEqual(8);
+  expect(runsTyped, 'a run in each session').toBeGreaterThanOrEqual(SESSIONS);
   expect(Math.min(...wordsTyped), 'kana of the shortest word').toBeGreaterThanOrEqual(8);
   const works = samples.map((s) => s.work);
   const frames = samples.map((s) => s.frame);

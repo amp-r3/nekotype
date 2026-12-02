@@ -28,6 +28,11 @@ export const sessionEn = {
   'session.ask.transfer': 'choose the katakana for {kana}, keys 1 to {count}',
   'session.ask.build': 'type the kana made of {parts}',
   'session.caption.word': 'word',
+  'session.caption.run': 'run: type them in a row',
+  // The end of a run: `done`, or its first wrong kana as a line (decision 173).
+  'session.run.done': 'done',
+  'session.run.pair': 'you typed {yours} {yoursRomaji} · here {right} {rightRomaji}',
+  'session.ask.run': 'type the {count} kana in a row',
   'session.caption.closing': "a word of today's kana",
   'session.caption.rule': 'rule',
   'session.caption.ruleAgain': 'rule · once more',

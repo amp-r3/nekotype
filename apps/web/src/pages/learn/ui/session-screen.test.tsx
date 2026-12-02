@@ -131,7 +131,9 @@ describe('learning session screen', () => {
     while (env.session.task.value?.kind !== kind) {
       const task = env.session.task.value;
       if (task === null || task.kind === 'break') throw new Error('no task');
-      if (task.kind === 'word' || task.kind === 'rule') throw new Error('a word');
+      if (task.kind === 'word' || task.kind === 'rule' || task.kind === 'run') {
+        throw new Error('a word');
+      }
       if (task.kind === 'recognition' || task.kind === 'contrast' || task.kind === 'transfer') {
         press(
           String(task.options.indexOf(task.key) + 1),
@@ -952,7 +954,12 @@ describe('learning session screen', () => {
           press(at, `Digit${at}`);
         } else if (task.kind === 'script') {
           press(task.key.startsWith('hiragana:') ? '1' : '2', 'Digit1');
-        } else if (task.kind === 'word' || task.kind === 'rule' || task.kind === 'mismatch') {
+        } else if (
+          task.kind === 'word' ||
+          task.kind === 'rule' ||
+          task.kind === 'run' ||
+          task.kind === 'mismatch'
+        ) {
           throw new Error(`a ${task.kind}`);
         } else if (task.kind === 'contrast') throw new Error('a contrast');
         else typeRomaji(canonicalFor(task.key));
@@ -1055,6 +1062,101 @@ describe('learning session screen', () => {
       ).toEqual([...task.parts, task.kana]);
       expect(container.querySelector('.nk-word__reading')?.textContent).toBe(romaji);
       expect(env.session.phase.value).toBe('answered');
+    });
+  });
+
+  describe('the fluency run (decision 173)', () => {
+    const KANA = ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ'];
+
+    /** A session of 10 accurate kana, at its run. */
+    async function atRun() {
+      const env = await setup(7, undefined, (store, clock) => {
+        for (const each of KANA) learnKana(store, clock, each);
+      });
+      await mount(env.session);
+      for (let guard = 0; guard < 40 && env.session.task.value?.kind !== 'run'; guard++) {
+        const task = env.session.task.value;
+        if (task === null || task.kind === 'break' || task.kind === 'word') throw new Error('task');
+        if (task.kind === 'recognition' || task.kind === 'contrast' || task.kind === 'transfer') {
+          press(String(task.options.indexOf(task.key) + 1), 'Digit1');
+        } else if (task.kind === 'script') {
+          press(task.key.startsWith('hiragana:') ? '1' : '2', 'Digit1');
+        } else if (task.kind === 'mismatch') {
+          press(String(task.index + 1), 'Digit1');
+        } else if (task.kind === 'rule') {
+          throw new Error('unexpected');
+        } else {
+          typeRomaji(canonicalFor(task.key));
+        }
+        await settle(env);
+      }
+      const run = env.session.task.value;
+      if (run?.kind !== 'run') throw new Error('no run');
+      return { ...env, run };
+    }
+
+    it("is one line of the plan's kana, renders nothing for a key and once for its end", async () => {
+      const env = await atRun();
+      expect(container.querySelector('.nk-task__caption')?.textContent).toBe(
+        t('session.caption.run'),
+      );
+      expect(container.querySelector('.nk-word__kana.is-run')).not.toBeNull();
+      expect(
+        [...container.querySelectorAll('.nk-word__t')].map((token) => token.textContent.trim()),
+      ).toEqual(env.run.tokens);
+      const letters = env.run.keys.map(canonicalFor).join('');
+      for (const char of letters.slice(0, -1)) {
+        expect(
+          await rendered(() => {
+            press(char);
+          }),
+        ).toEqual([]);
+      }
+      await rendered(() => {
+        press(letters.slice(-1));
+      });
+      const answer = await rendered(() => {
+        env.timers.drain();
+      });
+      expect(renders(answer, 'SessionScreen')).toBe(1);
+      expect(renders(answer, 'KanaTask')).toBe(1);
+    });
+
+    it('ends with done and Enter, and shows no timer, count or score', async () => {
+      const env = await atRun();
+      typeRomaji(env.run.keys.map(canonicalFor).join(''));
+      await settle(env);
+      expect(container.querySelector('.nk-task')?.className).toContain('is-held');
+      expect(container.querySelector('.nk-task__fb-line')?.textContent).toBe(t('session.run.done'));
+      expect(container.querySelector('.nk-task__promise')).toBeNull();
+      expect(container.querySelector('.nk-task__foot kbd')?.textContent).toBe(t('key.enter'));
+      // Nothing but the kana and the session's own line carries a digit.
+      expect(container.querySelector('.nk-word')?.textContent).not.toMatch(/\d/);
+      const n = env.run.n;
+      press('x');
+      await act(tick);
+      expect(env.session.task.value?.n).toBe(n);
+      press('Enter');
+      await act(tick);
+      expect(env.session.task.value?.n).toBe(n + 1);
+    });
+
+    it('marks a wrong kana, names it in the promise and brings it back', async () => {
+      const flashes = vi.spyOn(Element.prototype, 'getAnimations').mockReturnValue([]);
+      const env = await atRun();
+      typeRomaji('zz');
+      typeRomaji(env.run.keys.map(canonicalFor).join(''));
+      await settle(env);
+      flashes.mockRestore();
+      const first = env.run.tokens[0] ?? '';
+      expect(
+        [...container.querySelectorAll('.nk-word__t.is-wrong')].map((token) => token.textContent),
+      ).toEqual([first]);
+      expect(container.querySelector('.nk-task__promise')?.textContent).toBe(
+        t('session.promise.one', { kana: first }),
+      );
+      expect(container.querySelector('.nk-task__fb-line')?.textContent).toContain(first);
+      expect(env.session.misses.value).toContain(env.run.n - 1);
     });
   });
 

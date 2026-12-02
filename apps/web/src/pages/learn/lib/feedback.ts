@@ -46,6 +46,14 @@ export type TaskLine =
       readonly kana: string;
       readonly wrong: string;
       readonly right: string;
+    }
+  /**
+   * The end of a fluency run (decision 173): `done`, or with an error the first wrong kana as a
+   * pair line. `yours` is null when its keys named no kana (a reveal).
+   */
+  | {
+      readonly kind: 'run';
+      readonly miss: { readonly yours: ShownKana | null; readonly right: ShownKana } | null;
     };
 
 /** What an error shows before the session adds the promise. */
@@ -192,6 +200,26 @@ export function mismatchError(odd: LearnKanaKey, wore: LearnKanaKey): TaskError 
       wrong: displayRomaji(wore),
       right: displayRomaji(odd),
     },
+  };
+}
+
+/** The end of a fluency run; `first` is its first wrong kana and the kana its keys named. */
+export function runError(
+  first: { readonly key: LearnKanaKey; readonly named: LearnKanaKey | null } | null,
+): TaskError {
+  const miss =
+    first === null
+      ? null
+      : {
+          yours: first.named === null ? null : shownKana(first.named),
+          right: shownKana(first.key),
+        };
+  return {
+    compare: null,
+    pair: null,
+    difference:
+      first === null || first.named === null ? null : differenceOf(first.key, first.named),
+    line: { kind: 'run', miss },
   };
 }
 

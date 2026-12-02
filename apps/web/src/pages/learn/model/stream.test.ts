@@ -85,10 +85,11 @@ function until<K extends TaskView['kind']>(env: Env, kind: K): Extract<TaskView,
     else if (task.kind === 'mismatch') session.choose(task.index);
     else if (task.kind === 'rule') type(session, task.romaji);
     else if (task.kind === 'word') type(session, task.reading);
+    else if (task.kind === 'run') type(session, task.keys.map(canonicalFor).join(''));
     else if (task.kind === 'break') session.advance();
     else type(session, canonicalFor(task.key));
     scheduler.drain();
-    if (task.kind === 'word') session.advance();
+    if (task.kind === 'word' || task.kind === 'run') session.advance();
   }
   throw new Error(`no ${kind} task`);
 }
@@ -404,7 +405,13 @@ describe('the closing word (decision 165)', () => {
     const seen: LearnKanaKey[] = [];
     for (let n = 1; n <= 3; n++) {
       const task = env.session.task.value;
-      if (task === null || task.kind === 'break' || task.kind === 'word' || task.kind === 'rule')
+      if (
+        task === null ||
+        task.kind === 'break' ||
+        task.kind === 'word' ||
+        task.kind === 'rule' ||
+        task.kind === 'run'
+      )
         throw new Error('no kana task');
       if (!seen.includes(task.key)) seen.push(task.key);
       show(env.session);
@@ -520,5 +527,90 @@ describe('a rule introduction (D15, decision 166)', () => {
     });
     session.start();
     expect(until({ clock, scheduler, store, session }, 'rule')).toMatchObject({ again: true });
+  });
+});
+
+describe('the fluency run (D16, D25, decision 173)', () => {
+  const KANA = ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ'];
+
+  /** A session whose learner knows 10 accurate kana, at its run. */
+  async function atRun() {
+    const clock = new Clock0();
+    const scheduler = new Timers();
+    const store = await readyStore(clock, scheduler);
+    KANA.forEach((kana) => {
+      learnKana(store, clock, kana);
+    });
+    const session = createLearnSession({
+      track: 'hiragana',
+      ...wordsOf([]),
+      store,
+      clock,
+      scheduler,
+      rng: seededRng(7),
+      audio: { play: vi.fn() },
+      strictness: () => 'learner',
+    });
+    const env = { clock, scheduler, store, session };
+    session.start();
+    const task = until(env, 'run');
+    clock.time += 600;
+    return { ...env, task, calls: show(session) };
+  }
+
+  it('comes at the 15th task as the slowest accurate kana, one token each', async () => {
+    const { task } = await atRun();
+    expect(task.n).toBe(15);
+    expect(task.keys.length).toBe(task.tokens.length);
+    expect(task.keys.length).toBeLessThanOrEqual(12);
+    expect(task.keys.length).toBeGreaterThanOrEqual(8);
+    expect(task.tokens).toEqual(task.keys.map((each) => each.slice(each.indexOf(':') + 1)));
+  });
+
+  it('is recorded as one fluency event per kana after the last key, and ends with Enter', async () => {
+    const env = await atRun();
+    const recordTokens = vi.spyOn(env.store, 'recordTokens');
+    type(env.session, env.task.keys.map(canonicalFor).join(''));
+    expect(env.calls.at(-1)).toBe('finish:correct');
+    expect(recordTokens).not.toHaveBeenCalled();
+    env.scheduler.drain();
+    expect(recordTokens).toHaveBeenCalledOnce();
+    expect(recordTokens.mock.calls[0]?.[0]).toMatchObject({ task: 'fluency', w: null });
+    expect(recordTokens.mock.calls[0]?.[0].answers.map((answer) => answer.key)).toEqual(
+      env.task.keys,
+    );
+    // The end waits for Enter: `done`, no error, nothing to promise.
+    expect(env.session.phase.value).toBe('waiting');
+    expect(env.session.word.value).toEqual({ kind: 'run', marks: {} });
+    expect(env.session.feedback.value).toEqual({
+      compare: null,
+      pair: null,
+      difference: null,
+      line: { kind: 'run', miss: null },
+      promise: [],
+    });
+    expect(env.session.misses.value).toEqual([]);
+    const n = env.session.task.value?.n;
+    env.session.advance();
+    expect(env.session.task.value?.n).toBe((n ?? 0) + 1);
+  });
+
+  it('marks a wrong kana, shows its pair and promises it for the round', async () => {
+    const env = await atRun();
+    const [first] = env.task.keys;
+    if (first === undefined) throw new Error('empty run');
+    // Two keys no kana is spelled with (one would be a slip), then the run goes on right.
+    type(env.session, 'zz');
+    type(env.session, env.task.keys.map(canonicalFor).join(''));
+    env.scheduler.drain();
+    expect(env.session.phase.value).toBe('waiting');
+    expect(env.session.misses.value).toContain(14);
+    const feedback = env.session.feedback.value;
+    expect(feedback?.promise).toEqual([first.slice(first.indexOf(':') + 1)]);
+    expect(feedback?.line).toMatchObject({
+      kind: 'run',
+      miss: { yours: null, right: { kana: first.slice(first.indexOf(':') + 1) } },
+    });
+    expect(env.session.word.value).toMatchObject({ kind: 'run', marks: { 0: 'wrong' } });
   });
 });

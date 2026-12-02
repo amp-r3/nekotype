@@ -83,6 +83,15 @@ async function simulate() {
       // The session has no words.
       if (task.kind === 'word' || task.kind === 'rule') throw new Error('a word');
       session.attach(noPort);
+      if (task.kind === 'run') {
+        // A fluency run, typed right; its kana are in the plan once each.
+        type(session, task.keys.map(canonicalFor).join(''));
+        for (const key of task.keys) answered.set(key, (answered.get(key) ?? 0) + 1);
+        timers.drain();
+        if (session.phase.value === 'waiting') session.advance();
+        timers.drain();
+        continue;
+      }
       const done = answered.get(task.key) ?? 0;
       const mistake = rng.next() < Math.max(0.02, 0.3 * 0.7 ** done);
       if (task.kind === 'introduction') {

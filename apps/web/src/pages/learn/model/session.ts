@@ -171,6 +171,15 @@ export type TaskView =
       readonly closing: boolean;
     }
   | {
+      /** The fluency run (decision 173): the kana typed in a row, no timer, count or score. */
+      readonly kind: 'run';
+      readonly n: number;
+      readonly round: RoundPlace | null;
+      /** The run's kana, one token each, in the order typed. */
+      readonly tokens: readonly string[];
+      readonly keys: readonly LearnKanaKey[];
+    }
+  | {
       /** The introduction of っ or ー on an example word (decision 166). */
       readonly kind: 'rule';
       readonly n: number;
@@ -206,7 +215,9 @@ export type WordScreen =
   /** The rules it broke, each with its mark in the word. */
   | { readonly kind: 'rule'; readonly rules: readonly RuleKey[]; readonly marks: TokenMarks }
   /** The word with its errors, its reading and its meaning; `item` is what a report names. */
-  | { readonly kind: 'word'; readonly marks: TokenMarks; readonly item: WordItem | null };
+  | { readonly kind: 'word'; readonly marks: TokenMarks; readonly item: WordItem | null }
+  /** The end of a fluency run: its kana with the wrong ones marked (decision 173). */
+  | { readonly kind: 'run'; readonly marks: TokenMarks };
 
 /** The option picked and the right one, by position; a choice's cards take their marks from it. */
 export type Choice = {

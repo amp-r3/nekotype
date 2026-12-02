@@ -19,6 +19,7 @@ export const SESSION_FEATURES: ReadonlySet<PlanFeature> = /* @__PURE__ */ new Se
   'mismatch',
   'transfer',
   'build',
+  'fluency',
 ]);
 
 /** Recognition options: the right one and three distractors. */

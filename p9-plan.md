@@ -40,7 +40,7 @@ The executor of a pull request fills its row ([section 8](#8-instructions-for-ex
 | 17  | `p9-17-word-tasks`     | done   | #272         |
 | 18  | `p9-18-choice-tasks`   | done   | #273         |
 | 19  | `p9-19-build-transfer` | done   | #274         |
-| 20  | `p9-20-fluency`        | —      | —            |
+| 20  | `p9-20-fluency`        | done   | #275         |
 | 21  | `p9-21-close`          | —      | —            |
 
 ## 1. Goal and scope
