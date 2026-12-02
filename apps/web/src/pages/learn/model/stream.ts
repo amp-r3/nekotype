@@ -2,12 +2,12 @@ import { isRuleKey } from '@nekotype/model';
 import type { SessionTask, WordEntry } from '@nekotype/model/session';
 import type { LearnKanaKey, RuleKey, Track } from '@nekotype/shared/types';
 import type { WordItem } from '@/entities/prompt';
-import { canonicalFor } from '@/entities/learn';
+import { canonicalFor, trackOfKey } from '@/entities/learn';
 import type { TokenAnswer } from '@/entities/learn';
 import type { KanaWordMark } from '@/shared/ui/kana-word';
 import { compile, errorTarget, isComplete, ruleError, start, step, view } from '../lib/prompt';
 import type { MatchState, Matcher } from '../lib/prompt';
-import { MARKED_ERROR, typedError } from '../lib/feedback';
+import { MARKED_ERROR, runError, typedError } from '../lib/feedback';
 import { tokenRomaji, wordRomaji } from '../lib/token-romaji';
 import { answerTokens, tokenAnswers } from '../lib/typed-answer';
 import type { TypedKey } from '../lib/typed-answer';
@@ -197,6 +197,39 @@ function recordWord(
   };
 }
 
+/**
+ * A finished fluency run (decision 173): one event per kana, one screen: the run with its wrong
+ * kana marked, `done` or the pair of the first one, and the promise naming every wrong kana.
+ * Each kana is in the run once, so the token of an answer is its position.
+ */
+function recordRun(
+  keys: readonly LearnKanaKey[],
+): (answers: readonly TokenAnswer[], store: SessionStore) => Judged {
+  return (answers, store) => {
+    const verdicts = store.recordTokens({ task: 'fluency', w: null, answers }) ?? [];
+    const marks: Record<number, KanaWordMark> = {};
+    const wrong: LearnKanaKey[] = [];
+    let first: { readonly key: LearnKanaKey; readonly named: LearnKanaKey | null } | null = null;
+    answers.forEach((answer, i) => {
+      const key = keys[i];
+      if (key === undefined || verdicts[i] !== 'wrong') return;
+      marks[i] = 'wrong';
+      if (wrong.includes(key)) return;
+      wrong.push(key);
+      first ??= { key, named: answer.wrong };
+    });
+    return {
+      wrong,
+      miss: wrong.length > 0,
+      held: true,
+      error: null,
+      choice: null,
+      mixup: null,
+      screens: [{ word: { kind: 'run', marks }, error: runError(first), promise: wrong }],
+    };
+  };
+}
+
 /** The tokens of an example that hold its rule, and the letters of its romaji that the rule gives. */
 function marksOfRule(
   matcher: Matcher,
@@ -222,8 +255,28 @@ function marksOfRule(
   return { marks, letters };
 }
 
-/** A word or a rule introduction of the plan, built for the screen; null for another kind. */
+/** A word, a rule introduction or a fluency run of the plan, built for the screen; else null. */
 export function streamTask(task: SessionTask, ctx: TaskContext): BuiltTask | null {
+  if (task.kind === 'fluency') {
+    const { keys } = task;
+    const [first] = keys;
+    if (first === undefined) return null;
+    // One prompt a kana: the stream knows no word, so a ん before a vowel kana stays `n`.
+    const matcher = compile(
+      keys.map((key) => ({ key, text: key.slice(key.indexOf(':') + 1) })),
+      ctx.strictness,
+    );
+    return {
+      view: {
+        kind: 'run',
+        n: ctx.n,
+        round: ctx.round,
+        tokens: matcher.tokens.map((token) => token.glyph),
+        keys,
+      },
+      run: streamRun({ matcher, track: trackOfKey(first), record: recordRun(keys) }, ctx),
+    };
+  }
   if (task.kind !== 'word' && task.kind !== 'rule') return null;
   const { n, round, strictness } = ctx;
   const word = task.kind === 'word' ? task.word : task.example;

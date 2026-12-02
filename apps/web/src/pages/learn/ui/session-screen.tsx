@@ -19,7 +19,14 @@ import { ReportAction, SessionReport } from './session-report';
 import type { ReportRequested } from './session-report';
 import { jp, kanaOfKey, mono, rich, withKana } from './session-text';
 import { buildStage, introductionStage } from './session-parts';
-import { compareProps, ruleErrorLines, ruleProps, ruleSentence, wordProps } from './session-word';
+import {
+  compareProps,
+  ruleErrorLines,
+  ruleProps,
+  ruleSentence,
+  runProps,
+  wordProps,
+} from './session-word';
 
 export type SessionScreenProps = {
   readonly session: LearnSession;
@@ -64,6 +71,8 @@ function announce(task: TaskView): string {
       return t('session.ask.mismatch', { word: task.text, count: task.keys.length });
     case 'word':
       return t('learn.session.ask.recall', { kana: task.text });
+    case 'run':
+      return t('session.ask.run', { count: task.tokens.length });
     case 'rule':
       return ruleSentence(task);
     case 'break':
@@ -91,6 +100,7 @@ function taskKind(task: TaskView): KanaTaskProps['kind'] {
       return 'recognition';
     // A build is typed like a word: a stage of its own, the caret in it.
     case 'build':
+    case 'run':
       return 'word';
     case 'introduction':
     case 'recall':
@@ -184,6 +194,19 @@ function taskLine(line: TaskLine): ComponentChildren {
       from: jp(line.from.kana),
       fromRomaji: mono(line.from.romaji),
       right: jp(line.right),
+    });
+  }
+  if (line.kind === 'run') {
+    const { miss } = line;
+    if (miss === null) return t('session.run.done');
+    const right = { right: jp(miss.right.kana), rightRomaji: mono(miss.right.romaji) };
+    if (miss.yours === null) {
+      return rich('session.feedback.revealed', { kana: right.right, romaji: right.rightRomaji });
+    }
+    return rich('session.run.pair', {
+      ...right,
+      yours: jp(miss.yours.kana, 'yours'),
+      yoursRomaji: mono(miss.yours.romaji, 'yours'),
     });
   }
   if (line.kind === 'mismatch') return withKana(t('session.mismatch.line', line));
@@ -417,6 +440,8 @@ export function SessionScreen({
         return wordProps(task, word, feedback);
       case 'rule':
         return ruleProps(task);
+      case 'run':
+        return runProps(task, word);
       case 'break':
         return {
           // `round · 3 kana`; before the closing word the line is the session's own.

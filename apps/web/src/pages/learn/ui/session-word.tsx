@@ -12,6 +12,7 @@ import { jp, kanaOfKey, mono, rich } from './session-text';
 
 type WordTask = Extract<TaskView, { kind: 'word' }>;
 type RuleTask = Extract<TaskView, { kind: 'rule' }>;
+type RunTask = Extract<TaskView, { kind: 'run' }>;
 
 /** A rule's mark as the word writes it: っ in hiragana, ッ in katakana, ー. */
 function markOf(rule: RuleKey, text: string): string {
@@ -111,6 +112,9 @@ export function wordProps(
           meaning: screen.item?.meaning ?? null,
         }),
       };
+    // The end of a run belongs to a run task (`runProps`).
+    case 'run':
+      return { caption, stage: word({ done: true, marks: screen.marks, reading: task.reading }) };
   }
 }
 
@@ -122,5 +126,21 @@ export function compareProps(
     yours: compare.yours?.kana ?? null,
     yoursRomaji: compare.yours?.romaji ?? null,
     romaji: compare.right.romaji,
+  };
+}
+
+/** A fluency run, typed or finished: its kana in one line, `done` and the pair in the lines under. */
+export function runProps(task: RunTask, screen: WordScreen | null): Partial<KanaTaskProps> {
+  const marks = screen?.kind === 'run' ? screen.marks : undefined;
+  return {
+    caption: t('session.caption.run'),
+    stage: (
+      <KanaWord
+        tokens={task.tokens}
+        run
+        done={marks !== undefined}
+        {...(marks === undefined ? {} : { marks })}
+      />
+    ),
   };
 }

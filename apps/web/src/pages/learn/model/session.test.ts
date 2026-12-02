@@ -79,7 +79,11 @@ function typeRomaji(session: LearnSession, text: string): void {
 
 /** The kana a task asks for; none on the round's screen, in a word or for a rule. */
 function keyOf(task: TaskView | null): LearnKanaKey | null {
-  return task === null || task.kind === 'break' || task.kind === 'word' || task.kind === 'rule'
+  return task === null ||
+    task.kind === 'break' ||
+    task.kind === 'word' ||
+    task.kind === 'rule' ||
+    task.kind === 'run'
     ? null
     : task.key;
 }
@@ -100,10 +104,11 @@ function answerRight({ session, scheduler, clock }: Env, ms = 600): void {
   if (task.kind === 'recognition') session.choose(task.options.indexOf(task.key));
   else if (task.kind === 'word') typeRomaji(session, task.reading);
   else if (task.kind === 'rule') typeRomaji(session, task.romaji);
+  else if (task.kind === 'run') typeRomaji(session, task.keys.map(canonicalFor).join(''));
   else typeRomaji(session, canonicalFor(task.key));
   scheduler.drain();
-  // A word waits with its meaning.
-  if (task.kind === 'word') session.advance();
+  // A word and a run wait for Enter.
+  if (task.kind === 'word' || task.kind === 'run') session.advance();
 }
 
 /** Answers the recall on screen with two keys no kana is spelled with: a `wrong` verdict. */
