@@ -38,7 +38,7 @@ The executor of a pull request fills its row ([section 8](#8-instructions-for-ex
 | 15  | `p9-15-session-screen` | done   | #270         |
 | 16  | `p9-16-sim`            | done   | #271         |
 | 17  | `p9-17-word-tasks`     | done   | #272         |
-| 18  | `p9-18-choice-tasks`   | —      | —            |
+| 18  | `p9-18-choice-tasks`   | done   | #273         |
 | 19  | `p9-19-build-transfer` | —      | —            |
 | 20  | `p9-20-fluency`        | —      | —            |
 | 21  | `p9-21-close`          | —      | —            |
