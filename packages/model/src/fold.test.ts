@@ -483,11 +483,30 @@ describe('verdicts in the fold (P9 plan, D7)', () => {
     expect(s.item(KA)?.streak).toBe(0);
   });
 
-  it('counts a word kana as a review and in the streak, but not in the recall statistics', () => {
+  it('keeps a learned kana learned on a slip slower than its pace (ADR 127)', () => {
+    const s = learned({ stats: false, line: () => 500 });
+    s.answer(KA, slip);
+    expect(s.item(KA)?.phase).toBe('learned');
+    expect(s.fold.state.learner.outcomes.review).toEqual([true]);
+  });
+
+  it('moves no outcome of a review for a word kana that is learned, right or wrong (ADR 127)', () => {
+    const s = learned();
+    const { observed } = s.fold.state.learner;
+    s.answer(KA, { task: 'word', w: 'かき' });
+    s.answer(KA, { task: 'word', w: 'かき', ok: false, wrong: SA });
+    expect(s.fold.state.learner.outcomes.review).toEqual([]);
+    expect(s.fold.state.learner.observed).toBe(observed);
+    // A learning kana of a word is an answer on a learning kana, as before.
+    const { learning } = s.fold.snapshot().state.learner.outcomes;
+    s.answer(KA, { task: 'word', w: 'かき' });
+    expect(s.fold.state.learner.outcomes.learning).toEqual([...learning, true]);
+  });
+
+  it('counts a word kana in the phase and the streak, but not in the recall statistics', () => {
     const s = learned();
     s.answer(KA, { task: 'word', w: 'かき', ok: false, wrong: SA });
     expect(s.item(KA)?.phase).toBe('learning');
-    expect(s.fold.state.learner.outcomes.review).toEqual([false]);
     s.answer(KA, { task: 'word', w: 'かき' });
     expect(s.item(KA)?.streak).toBe(1);
     expect(s.fold.stats?.kana.get(KA)?.recall).toHaveLength(5);

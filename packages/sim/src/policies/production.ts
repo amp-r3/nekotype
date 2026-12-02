@@ -1,4 +1,12 @@
-import { createFold, forecastRow, habitsOf, ITEMS, nextTask, SESSION_TASKS } from '@nekotype/model';
+import {
+  createFold,
+  forecastRow,
+  habitsOf,
+  ITEMS,
+  nextRow,
+  nextTask,
+  SESSION_TASKS,
+} from '@nekotype/model';
 import type { Fold, ModelState } from '@nekotype/model';
 import type { AnswerEvent, LearnKanaKey, LogEvent, Track } from '@nekotype/shared/types';
 import type { Item } from '../items';
@@ -408,6 +416,12 @@ export function createProductionPolicy(
         };
       },
       unlocked: () => fold.state.items.size,
+      nextRow() {
+        const row = nextRow(fold.state, trackOf(fold.state));
+        return row === null
+          ? undefined
+          : keys.flatMap((key, id) => (ITEMS.get(key)?.row === row ? [id] : []));
+      },
       forecast(ids, now, history) {
         const first = ids[0];
         const row = first === undefined ? undefined : ITEMS.get(keyOfId(first))?.row;

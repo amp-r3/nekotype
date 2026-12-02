@@ -365,7 +365,10 @@ export function simulate(
   );
 
   function forecast(day: number, now: number): void {
-    const row = rows.find((ids) => ids.some((id) => !introduced.has(id)));
+    const row =
+      policy.nextRow === undefined
+        ? rows.find((ids) => ids.some((id) => !introduced.has(id)))
+        : policy.nextRow();
     const targets = [
       ['row', row ?? []],
       ['basic', basic],

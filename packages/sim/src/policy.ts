@@ -78,6 +78,12 @@ export interface Policy {
     now: number,
     history: readonly { readonly forecast: number; readonly actual: number }[],
   ): ForecastAnswer | undefined;
+  /**
+   * The items of the row the app forecasts now: the first row of the selected track with a kana not
+   * introduced; undefined when every one is. Without it the harness takes the first such row of all
+   * the items, hiragana first: on two tracks the app never shows that one once katakana is selected.
+   */
+  nextRow?(): readonly number[] | undefined;
   /** The memory model chosen at each fit, when the policy fits one (part 3). */
   readonly fits?: readonly string[];
   /**

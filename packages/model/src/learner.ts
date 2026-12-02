@@ -10,8 +10,9 @@ import {
   RETENTION,
   RETENTION_MAX,
   REVIEW_WAIT_MS,
+  STEP_MS,
 } from './constants';
-import type { ModelState } from './fold';
+import type { ItemState, ModelState } from './fold';
 import { intervalFactor } from './fsrs';
 
 /** What the planner and the fold read of the state: the learner values of candidate A4. */
@@ -34,6 +35,11 @@ export function learningLimit(state: Observed): number {
 /** Correct recalls in a row that make a kana learned. */
 export function recallsToLearn(state: Observed): number {
   return GRADUATE + Math.round(EXTRA_RECALLS_MAX * pressure(state));
+}
+
+/** Whether the learning step of a learning kana has passed at `now`: STEP_MS, doubled per recall. */
+export function stepPassed(item: ItemState, now: number): boolean {
+  return now - item.lastAt >= STEP_MS * 2 ** item.streak;
 }
 
 // The planner asks for the horizon on every task, and the gaps change only when a sitting ends:

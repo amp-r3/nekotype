@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { trackItems } from '@nekotype/model';
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import { dependenciesOf } from '@/entities/learn';
 import { canonicalFor } from '@/entities/learn';
@@ -108,14 +109,17 @@ async function simulate() {
 describe('simulation: 40 learning sessions of hiragana from zero', () => {
   it('never introduces a kana before its parts are learned, and does not stall', async () => {
     const result = await simulate();
-    // Measured with seededRng(1): 82 kana introduced after 40 sessions, none of them early, and
+    // Measured with seededRng(1): all 104 kana introduced after 37 sessions (95 of them after 40
+    // before ADR 127, when a slip slower than the pace sent its kana back), none of them early, and
     // a session without a new kana is followed by one with.
     expect(result.violations).toEqual([]);
     expect(result.introduced.at(-1)).toBeGreaterThanOrEqual(70);
-    // A stall: a run of sessions that introduce nothing.
+    // A stall: a run of sessions that introduce nothing while the track has a kana to introduce.
+    const all = trackItems('hiragana').length;
     let stalled = 0;
     let longest = 0;
     for (let i = 1; i < result.introduced.length; i++) {
+      if (result.introduced[i - 1] === all) break;
       const grew = (result.introduced[i] ?? 0) > (result.introduced[i - 1] ?? 0);
       stalled = grew ? 0 : stalled + 1;
       longest = Math.max(longest, stalled);

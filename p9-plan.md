@@ -6,6 +6,7 @@ Working file of phase P9 ([phases.md](docs/spec/phases.md), item 10). It tells t
 - Changed on 2026-11-27, before the merge: the pull requests after PR 9 numbered in the order they run (10 the stroke order, 11 the choice tasks, 12 the fluency run).
 - Changed on 2026-11-28 by PR D, against the design export (decisions 159–177, [ADR 119](docs/adr/119-the-p9-design.md)): the decisions in the last column of 4.2; D21, D23–D27 as the export draws them; with the maintainer's consent the data gain the part of the origin kanji a katakana kept (D2) and `roundKana` and `seen` of the session plan (D12); the cards of PRs 5, 6, 7, 8, 9, 10, 11 and 12 (numbered as before the review below).
 - Changed on 2026-11-28, after PR D was merged, by a review of the plan against `main` at b95e250: the phase cut into 21 pull requests of at most about 900 lines, with the components apart from the session and the session's code split by mechanic, so the critical path is 7 pull requests instead of 10 ([section 7](#7-pull-requests)); the forecast with words measured before any code ([D18](#d18-the-forecast-and-the-outline)); a visual audit of the origin kanji (D2, M7); the design reference's names kept in the code ([D31](#d31-the-design-reference-in-the-code)); the session's chunks and an allowance per pull request decided in advance ([D29](#d29-budgets)); a synthetic log with the load of a P9 session (D10); the maintainer's answers Q5–Q8 ([section 5](#5-answered-questions)). The pull requests after PR D are numbered anew, in the order they can start.
+- Changed on 2026-12-02 by PR 16, with the maintainer's decision after its first run missed three lines of D19 ([ADR 127](docs/adr/127-the-model-on-the-production-plan.md)): a slip has no time limit (D6, D7), `verdictOf(answer)` (D7), a word's kana moves no outcome of a review (D7), `isReadable(state, word, now)` waits for the learning step of a word's learning kana (D11), the forecast is measured on the app's row and D18's remedy is not used, and the line of the slow learners is one-sided (D19).
 - Where this plan and `docs/spec/` disagree, the spec wins until the pull request named here changes the spec. Every such change is listed in [section 3.11](#311-spec-changes) with its pull request.
 - **Two kinds of content.** Section 3 holds the data, the rules and the computations as final contracts: types, names, files, keys and constants. An executor copies them and does not invent names. Everything that depends on how a screen looks is a brief for the design session ([section 4](#4-design-brief)): proposals, not decisions. The design export decides, and its decision numbers fill the brief's last column.
 - **The screens follow the design export.** No code pull request started before PR D was merged (ADR 116, point 7). PR D (#251) rewrote the cards of the screens against the export; the review of 2026-11-28 cut them into the cards of section 7, which keep their layouts and strings.
@@ -283,20 +284,21 @@ Every event of one task is written in one append with the same `at`: a word's ev
 
 `eachEffect` (`packages/model/src/grade.ts`), the table of ADR 100, point 4, as ADRs 115, 117 and 118 amend it. "By time" is good when `ms ≤ line` and no `hint`, hard otherwise; `line` is the pace of the task type and the device (ADR 115).
 
-| Task, `k`                        | `ok`                                                                            | Not `ok`                                                                                                                                                                                                 |
-| -------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| recall, a kana                   | by time; each learned part a hard review (credit)                               | **a slip** (`misses` = 1, `wrong` null, no `hint`, `ms ≤ line`) grades as a correct recall with a hint: hard, with the credit. Otherwise "again", and the confusion (k, `wrong`) + 1 when `wrong` is set |
-| word, a kana                     | as recall, against the pace `word`                                              | as recall                                                                                                                                                                                                |
-| word, a rule                     | no memory; the rule's errors in a row → 0 ([D8](#d8-the-rules-in-the-state))    | no memory; errors in a row + 1                                                                                                                                                                           |
-| word, a word key (P13)           | each learned kana of the reading a hard review (ADR 100's sketch, kept for P13) | nothing                                                                                                                                                                                                  |
-| fluency                          | good when `ms ≤ line`, otherwise no update                                      | `wrong` set: "again" and the confusion + 1; a slip, as recall's: no update; otherwise "again"                                                                                                            |
-| recognition, listening           | hard                                                                            | "again"; confusion (k, `wrong`) + 1                                                                                                                                                                      |
-| contrast                         | hard; confusion (k, `alt`) − 1                                                  | "again"; confusion (k, `wrong` ?? `alt`) + 1: the option chosen, which the four options of P9 make other than `alt` at times                                                                             |
-| mismatch                         | hard on X; confusion (X, `alt`) − 1                                             | "again" on X; confusion (X, `alt`) + 1                                                                                                                                                                   |
-| script                           | nothing                                                                         | nothing                                                                                                                                                                                                  |
-| transfer, build, dictation, pair | as now                                                                          | as now                                                                                                                                                                                                   |
+| Task, `k`                        | `ok`                                                                            | Not `ok`                                                                                                                                                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| recall, a kana                   | by time; each learned part a hard review (credit)                               | **a slip** (`misses` = 1, `wrong` null, no `hint`, whatever its `ms`) grades as a correct recall with a hint: hard, with the credit. Otherwise "again", and the confusion (k, `wrong`) + 1 when `wrong` is set |
+| word, a kana                     | as recall, against the pace `word`                                              | as recall                                                                                                                                                                                                      |
+| word, a rule                     | no memory; the rule's errors in a row → 0 ([D8](#d8-the-rules-in-the-state))    | no memory; errors in a row + 1                                                                                                                                                                                 |
+| word, a word key (P13)           | each learned kana of the reading a hard review (ADR 100's sketch, kept for P13) | nothing                                                                                                                                                                                                        |
+| fluency                          | good when `ms ≤ line`, otherwise no update                                      | `wrong` set: "again" and the confusion + 1; a slip, as recall's: no update; otherwise "again"                                                                                                                  |
+| recognition, listening           | hard                                                                            | "again"; confusion (k, `wrong`) + 1                                                                                                                                                                            |
+| contrast                         | hard; confusion (k, `alt`) − 1                                                  | "again"; confusion (k, `wrong` ?? `alt`) + 1: the option chosen, which the four options of P9 make other than `alt` at times                                                                                   |
+| mismatch                         | hard on X; confusion (X, `alt`) − 1                                             | "again" on X; confusion (X, `alt`) + 1                                                                                                                                                                         |
+| script                           | nothing                                                                         | nothing                                                                                                                                                                                                        |
+| transfer, build, dictation, pair | as now                                                                          | as now                                                                                                                                                                                                         |
 
 - Every event of format 3 decodes with `misses` 0, so a recall that is not `ok` is never a slip: an old log folds to the state it folds to today. The executor records a digest of the state and the statistics of `syntheticLog({ answers: 40_000, seed: 1 })` folded by the code before the change, as a fixture, and a test checks that the new fold gives the same digest.
+- _(PR 16: the slip's condition `ms ≤ line` is gone ([ADR 127](docs/adr/127-the-model-on-the-production-plan.md), point 2). In the first run on the production plan 75–87% of the simulated slips were over the line and "again", while part 3 of the research had simulated every slip as hard; a slow right recall is hard already. It holds in a run too, where a slip of any time has no update.)_
 - A slip in a recall keeps the credit to parts because the research simulated it so: a forgiven slip was a correct recall with a hint (`packages/sim/src/policies/production.ts`, `slips: 'hard'`).
 
 #### D7. Verdicts
@@ -306,19 +308,18 @@ What an answer did to its kana, in one function that the fold and the session sh
 ```ts
 /** `wrong`: the main grade is "again" (the round takes the kana); `slip`: not `ok`, spared by the slip rule. */
 export type Verdict = 'right' | 'slip' | 'wrong';
-/**
- * The verdict of an answer whose `k` is a kana, folded on `state` now: the same `line` and the same
- * rule as the fold. A rule's answer: `right` when `ok`, else `wrong`.
- */
-export function verdictOf(state: ModelState, answer: AnswerEvent): Verdict;
+/** The verdict of an answer, by the rule of the fold. A rule's answer: `right` when `ok`, else `wrong`. */
+export function verdictOf(answer: AnswerEvent): Verdict;
 ```
 
 _(PR 6: a wrong `script` grades nothing, so its main grade is not "again" and its verdict is `slip`, the one value left for "not `ok`, spared". The fold and the verdict share `verdictAt(answer, line)`, which `verdictOf` calls with the line read from `state`.)_
 
+_(PR 16: no grade of "again" depends on the pace any more (D6), so `verdictOf` takes the answer alone, without `state`, and `verdictAt` is gone.)_
+
 The fold uses it for:
 
 - **the learning streak:** a `recall` or a kana of a `word` adds 1 when `right` or `slip`, and sets 0 when `wrong`; the other tasks keep the rule of today (a correct recognition keeps the streak);
-- **the outcomes of reviews:** an answer on a learned kana with task `recall` or `word` moves `observed` and `outcomes.review` with `verdict !== 'wrong'`; any other task on a learned kana moves neither. An answer on a learning kana moves `outcomes.learning` the same way, except `script`, which has no effect;
+- **the outcomes of reviews:** an answer on a learned kana with task `recall` moves `observed` and `outcomes.review` with `verdict !== 'wrong'`; any other task on a learned kana, a kana of a `word` included, moves neither (PR 16, [ADR 127](docs/adr/127-the-model-on-the-production-plan.md), point 1: words meet a learned kana long before it is due, and their right answers hid the misses of the reviews from the pressure; until then `word` moved both). An answer on a learning kana moves `outcomes.learning` the same way, except `script`, which has no effect;
 - **the statistics:** `RecallStat.ok` = `verdict !== 'wrong'`, so a forgiven slip counts as right in a kana's accuracy, in "weak" and in the fluency run's choice ([D16](#d16-the-fluency-run)). `KanaLog.recall` still holds `recall` answers only: a kana read in a word is timed from the kana before it, not like a kana alone.
 
 The learn store returns the verdicts it computed before applying each event ([D21](#d21-the-session)).
@@ -356,7 +357,7 @@ export type ModelState = {
   - **rules:** a rule token in every 4th katakana word and every 20th hiragana word (part 1: 60 of 108 katakana words and 53 of 1,167 hiragana words need one), placed before a kana (っ) or after it (ー); an `intro` of the rule before its first word, then its `word` event with the rule key, not `ok` in 1 of 10;
   - **runs:** at the 15th task of a session, once 12 kana of the track are learned, a run of their 12 `fluency` events at one `at`;
   - **rounds:** after the 30th task, a `recall` of each kana answered wrong in the session, at most 5;
-  - **slips:** 1 recall in 30 is a slip (`misses` 1, `ok` false, in time).
+  - **slips:** 1 recall in 30 is a slip (`misses` 1, `ok` false).
 
   _(PR 6: a learned kana of a word or a run is read right with its retrievability, not with the share of a review. Words and runs meet a learned kana long before it is due, and the share of a review at every meeting sent most learned kana back to learning: at 40,000 answers the log had introduced 28 hiragana and no katakana. With the retrievability, which is the share of a review when one falls due, it holds the 104 hiragana and 94 katakana, both rules and a katakana row still to come.)_
 
@@ -382,11 +383,16 @@ export type WordEntry = {
 };
 /** Null when `readingTokens` is null, the kana are of two tracks, or it has fewer than 2 kana. */
 export function wordEntry(text: string): WordEntry | null;
-/** Every kana of the word introduced, and every rule it needs introduced. */
-export function isReadable(state: ModelState, word: WordEntry): boolean;
+/**
+ * Every rule the word needs introduced, and every kana of it learned, or learning with its step
+ * passed at `now`.
+ */
+export function isReadable(state: ModelState, word: WordEntry, now: number): boolean;
 ```
 
-A word of one kana is a recall, so it is never a word task (part 2 of the research). Readable means introduced, not learned (ADR 117, point 2).
+A word of one kana is a recall, so it is never a word task (part 2 of the research). Readable means introduced, not learned (ADR 117, point 2), and for a learning kana its step passed.
+
+_(PR 16: `isReadable` takes `now` ([ADR 127](docs/adr/127-the-model-on-the-production-plan.md), point 3). A learning kana counts once `now − lastAt ≥ STEP_MS × 2^streak`: `stepPassed(item, now)` of `learner.ts`, the rule the planner has, which now calls it too. A word seconds after a kana's last answer counted as one of its 5 correct recalls and graduated it early. The plan passes the `now` of `next` everywhere it asks: the count of `WORDS_START`, the word slots, the closing word, a rule's example and the word of find the error.)_
 
 #### D12. The session plan
 
@@ -533,7 +539,7 @@ _(PR 14: a mixed task stays a planner task for rule 3 and `previous`, and adds o
 #### D15. The two rules
 
 - A rule R is **due** at a word slot when the session has given no rule introduction yet and either:
-  - R is not introduced, and some word of `deps.words` needs R and would be readable with R introduced: every kana introduced, every other rule it needs introduced;
+  - R is not introduced, and some word of `deps.words` needs R and would be readable with R introduced: every kana readable as in D11, every other rule it needs introduced;
   - or R is introduced with `errors ≥ RULE_ERRORS` (2).
 - When both rules are due, `rule:sokuon` comes first.
 - The task is `{ kind: 'rule', key: R, example, again }`. `example` is a word that needs R and is readable with R introduced, drawn uniformly, not recent; `again` is true when R was introduced before.
@@ -574,6 +580,7 @@ New constants of `packages/model/src/constants.ts`. Each chooses tasks, so a cha
 `forecastRow` keeps playing `nextTask` alone, without words, runs, the mix or the round. `outlineSession` plays the word slots once the track has had a word.
 
 - **The forecast, measured before the code.** The home does not load the words. Part 3 measured the same pace per day with and without them (the 104 kana on day 13 both), and the review of 2026-11-28 measured the forecast itself ([section 2](#2-what-was-checked)): with the words, the closing word, the round and the 3% slips of part 3, the raw forecast of the next row is biased by −1 session, and the history's correction brings the forecast shown to a median error of 1 session with no bias, within ±1 session in 79% of the forecasts (76% without words). PR 16 measures it again on the production plan, on both tracks ([D19](#d19-the-simulator-on-the-production-plan)).
+  _(PR 16: the forecast shown is off by 1 session on hiragana (bias 0, within ±1 in 72%) and by 1 on both tracks (bias 0, 68%). The first run gave 2 on both tracks: the harness asked the forecast of the first row of all the items, hiragana first, also after the learner had moved to katakana. It now asks the row the app shows (`Policy.nextRow`). The remedy below is not used.)_
 - **If PR 16 misses the line** (a median error over 1 session), the remedy is decided here: the forecast plays the word slots as the outline does (below), PR 16 measures again and records the change as a deviation. Only a miss after that stops the pull request.
 - **The outline names the words** (Q6). Once `state.learner.words` holds a word of the track — a word whose first character is of the track's script (hiragana U+3041–U+3096, katakana U+30A1–U+30FA) — the outline plays a word slot after every `WORD_EVERY` planner tasks, as the session does ([D13](#d13-the-order-of-a-session)). A slot counts toward `SESSION_TASKS` and grades nothing: the play knows no words. `Outline` gains `words: number`, and the line reads `about 30 tasks: 5 reviews, 2 new kana, 5 words` / `около 30 заданий: 5 повторений, 2 новые каны, 5 слов`.
   - The words' part is the plural key `home.outline.words` of the lazy `home` part ([D28](#d28-strings-and-styles)), so the initial JS gains no string. The part loads with the home's panels, in parallel with the model; until it has loaded, the line leaves the words out.
@@ -587,7 +594,7 @@ New constants of `packages/model/src/constants.ts`. Each chooses tasks, so a cha
 - **Slips:** `ReferenceParams.slip` = 0.03 in the acceptance run (part 3, table 5).
 - **Research options** (`every`, `carrier`, `recheck`, `minPool`, `recent`, `closing`, `endRound`, `slips`) stay outside the production path, so the tables of parts 1–3 still reproduce.
 - **`src/p9.ts`** (`pnpm --filter @nekotype/sim run p9`), 50 beginners over 60 days, on hiragana and on both tracks with the katakana suggestion followed: the P7 line without words against the production plan, with the columns of part 3's table 5; the forecast's table of section 2 (median error, bias, within ±1, raw and shown) for the next row over 30 days; then the slow learners of P7 part 3 on the production plan.
-- **Lines** (P9 acceptance): the beginner reads the 46 basic hiragana by day 8 (median), with review retention of at least 90% and at most 10 minutes a day over days 1–14; each slow learner within 2 points of its P7 value; the forecast off by at most 1 session (median). A number outside its line stops the pull request, but for the forecast, whose remedy D18 decides; nothing is tuned to pass.
+- **Lines** (P9 acceptance): the beginner reads the 46 basic hiragana by day 8 (median), with review retention of at least 90% and at most 10 minutes a day over days 1–14; each slow learner at most 2 points under its P7 value (PR 16: one-sided, a learner above it is no failure; the P7 value is the one without slips; [ADR 127](docs/adr/127-the-model-on-the-production-plan.md), point 5); the forecast off by at most 1 session (median). A number outside its line stops the pull request, but for the forecast, whose remedy D18 decides; nothing is tuned to pass.
 
 ### 3.6 The session in the app
 
@@ -658,7 +665,7 @@ New constants of `packages/model/src/constants.ts`. Each chooses tasks, so a cha
   };
   ```
 
-  The store computes each kana's `ms` from its keystrokes with K (A37, `recallAnswerTime`, K taken before the task's own intervals), adds the task's key intervals to K's window (each token's own, and a token's first key when accepted, timed from the end of the token before it: `tokenIntervals`, PR 13), and computes each verdict with `verdictOf` before applying the event. A rule's `ms` is 0.
+  The store computes each kana's `ms` from its keystrokes with K (A37, `recallAnswerTime`, K taken before the task's own intervals), adds the task's key intervals to K's window (each token's own, and a token's first key when accepted, timed from the end of the token before it: `tokenIntervals`, PR 13), and computes each verdict with `verdictOf`. A rule's `ms` is 0.
 
 - **Recording stays deferred.** In the deferred callback the session:
   - calls `plan.record` with the kana judged `wrong`;
@@ -872,9 +879,10 @@ The export is a React reference; the code is Preact with a controller on the hot
   - in **PR 4**: the stroke data and the origin kanji from KanjiVG (the choice ADR 099 left to P9), the origins table in the engine and its visual audit;
   - in **PR 5**: words written in kana in the pipeline (the port, the learnable filter, the exclusion list as part of the pipeline, the order by reading; the JLPT lists no longer select words);
   - in **PR 6**: the fold of P9 (verdicts and what they drive, a slip as a correct recall with a hint, contrast's confusion with the option chosen, one task per moment, the recent words, the rules' state, the `word` pace, the synthetic log with words);
-  - in **PR 12**: the session plan in the model (the features, words of the selected track only as in Q1, the order of a session, the precedence of the mix, the contrast set without shared spellings, find the error on words of at most 9 kana, the run's kana as in Q4, the promise that names each kana the round takes as in Q5, the forecast on the kana planner and the outline that names the words as in Q6). It amends ADR 118, point 7, for the run.
-- PRs 1, 7–11 and 13–21 need no ADR: the engine's change is ADR 117's, and the screens follow the export and this plan. One that decides something new takes the next number.
-- **A-items** in [decisions.md](docs/spec/decisions.md): PR 6 adds A53 (a word is one recall per kana; a slip is "hard"; a rule error grades no kana; ADRs 117, 118 and the ADR of PR 6); PR 12 adds A54 (the session: a word after every 5 kana tasks of the selected track, the closing word, the round, the mix; ADR 118 and the ADR of PR 12). A47 gets "Amended by A53, A54".
+  - in **PR 12**: the session plan in the model (the features, words of the selected track only as in Q1, the order of a session, the precedence of the mix, the contrast set without shared spellings, find the error on words of at most 9 kana, the run's kana as in Q4, the promise that names each kana the round takes as in Q5, the forecast on the kana planner and the outline that names the words as in Q6). It amends ADR 118, point 7, for the run;
+  - **127** in **PR 16**: the model on the production plan (a word's kana out of the review outcomes, a slip without a time limit, a word that waits for the learning step, the one-sided line of the slow learners). It amends ADRs 117, 118, 124 and 126.
+- PRs 1, 7–11, 13–15 and 17–21 need no ADR: the engine's change is ADR 117's, and the screens follow the export and this plan. One that decides something new takes the next number.
+- **A-items** in [decisions.md](docs/spec/decisions.md): PR 6 adds A53 (a word is one recall per kana; a slip is "hard"; a rule error grades no kana; ADRs 117, 118 and the ADR of PR 6); PR 12 adds A54 (the session: a word after every 5 kana tasks of the selected track, the closing word, the round, the mix; ADR 118 and the ADR of PR 12). A47 gets "Amended by A53, A54". PR 16 adds A55 (ADR 127), which amends A53 and A54.
 - `docs/architecture/` changes with the code: `model.md` (PRs 6, 12, 14), `sync.md` and `entities.md` (PR 2), `entities.md` (PR 13: `entities/prompt`), `pages.md` (PRs 3, 7, 8, 9, 11, 15, 17–20), `quality-gates.md` (PR 13: content chunks and the session's chunks; PR 17: the latency gate with word keystrokes).
 - `README.md`: how a session looks (PRs 7, 15, 17), the shipped content and its credits (PRs 11, 17).
 - `docs/README.md` has a row for this plan (#250); PR 21 removes it.
@@ -882,23 +890,24 @@ The export is a React reference; the code is Preact with a controller on the hot
 
 ### 3.11 Spec changes
 
-| #   | Change                                                                                                                                                                                               | Spec file                                   | In PR    |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------- |
-| S1  | P9 specified in full: its acceptance; the maintainer's answers of the review (Q5, Q6)                                                                                                                | `phases.md`                                 | the plan |
-| S2  | "Words": the rule of D1 in place of steps 2–3 for words, the learnable filter, the exclusion list, the order by reading; the JLPT lists for phrases only                                             | `content.md`                                | 5        |
-| S3  | Events of format 4 (D3, D4); schema 8 in "Schema changes"; the data model's events                                                                                                                   | `storage-sync.md`, `metrics.md`             | 2        |
-| S4  | Sync format 4; `400` for another `v`                                                                                                                                                                 | `backend.md`                                | 2        |
-| S5  | `readingTokens`; rule errors and their golden rows                                                                                                                                                   | `engine.md`                                 | 1        |
-| S6  | Memory and grades: a slip, a word as recalls per kana, the rules, the pace `word`; accuracy by verdict; A53                                                                                          | `learning.md`, `metrics.md`, `decisions.md` | 6        |
-| S7  | The learning session: the plan (cadence, start, recent words, closing word, round, the mix, the rules, the run) and its constants; A54 (PR 12); the outline's words (PR 14)                          | `learning.md`, `decisions.md`               | 12, 14   |
-| S8  | The `session` part, the lazy styles and the session's chunks (PR 3); the task frame (PR 7); the session screen: feedback that teaches, the round, the ticks, the summary's errors by verdict (PR 15) | `learning.md`, `frontend.md`                | 3, 7, 15 |
-| S9  | The content shipped lazily and its budget row (PR 13); word tasks: the meaning after the answer, the closing word, the rule introductions, JMdict on `/about` (PR 17)                                | `learning.md`, `content.md`, `quality.md`   | 13, 17   |
-| S10 | The report action and dialog on word tasks                                                                                                                                                           | `content.md`, `frontend.md`                 | 17       |
-| S11 | KanjiVG: the source, the chunks, the credit                                                                                                                                                          | `content.md`                                | 4        |
-| S12 | The stroke order in the kana details; KanjiVG on `/about`                                                                                                                                            | `metrics.md`, `content.md`                  | 11       |
-| S13 | Contrast, hiragana or katakana? and find the error (PR 18); build and transfer (PR 19) on the screen                                                                                                 | `learning.md`                               | 18, 19   |
-| S14 | The fluency run on the screen; its keys on the hot path                                                                                                                                              | `learning.md`, `frontend.md`                | 20       |
-| S15 | The "Closed" line of P9; the "End of P9" budget column                                                                                                                                               | `phases.md`, `quality.md`                   | 21       |
+| #   | Change                                                                                                                                                                                               | Spec file                                                | In PR    |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------- |
+| S1  | P9 specified in full: its acceptance; the maintainer's answers of the review (Q5, Q6)                                                                                                                | `phases.md`                                              | the plan |
+| S2  | "Words": the rule of D1 in place of steps 2–3 for words, the learnable filter, the exclusion list, the order by reading; the JLPT lists for phrases only                                             | `content.md`                                             | 5        |
+| S3  | Events of format 4 (D3, D4); schema 8 in "Schema changes"; the data model's events                                                                                                                   | `storage-sync.md`, `metrics.md`                          | 2        |
+| S4  | Sync format 4; `400` for another `v`                                                                                                                                                                 | `backend.md`                                             | 2        |
+| S5  | `readingTokens`; rule errors and their golden rows                                                                                                                                                   | `engine.md`                                              | 1        |
+| S6  | Memory and grades: a slip, a word as recalls per kana, the rules, the pace `word`; accuracy by verdict; A53                                                                                          | `learning.md`, `metrics.md`, `decisions.md`              | 6        |
+| S7  | The learning session: the plan (cadence, start, recent words, closing word, round, the mix, the rules, the run) and its constants; A54 (PR 12); the outline's words (PR 14)                          | `learning.md`, `decisions.md`                            | 12, 14   |
+| S8  | The `session` part, the lazy styles and the session's chunks (PR 3); the task frame (PR 7); the session screen: feedback that teaches, the round, the ticks, the summary's errors by verdict (PR 15) | `learning.md`, `frontend.md`                             | 3, 7, 15 |
+| S9  | The content shipped lazily and its budget row (PR 13); word tasks: the meaning after the answer, the closing word, the rule introductions, JMdict on `/about` (PR 17)                                | `learning.md`, `content.md`, `quality.md`                | 13, 17   |
+| S10 | The report action and dialog on word tasks                                                                                                                                                           | `content.md`, `frontend.md`                              | 17       |
+| S11 | KanjiVG: the source, the chunks, the credit                                                                                                                                                          | `content.md`                                             | 4        |
+| S12 | The stroke order in the kana details; KanjiVG on `/about`                                                                                                                                            | `metrics.md`, `content.md`                               | 11       |
+| S13 | Contrast, hiragana or katakana? and find the error (PR 18); build and transfer (PR 19) on the screen                                                                                                 | `learning.md`                                            | 18, 19   |
+| S14 | The fluency run on the screen; its keys on the hot path                                                                                                                                              | `learning.md`, `frontend.md`                             | 20       |
+| S15 | The "Closed" line of P9; the "End of P9" budget column                                                                                                                                               | `phases.md`, `quality.md`                                | 21       |
+| S16 | The review retention from recalls only, the slip without a time limit, the learning step of a word's kana, the one-sided line of the slow learners; A55                                              | `learning.md`, `metrics.md`, `phases.md`, `decisions.md` | 16       |
 
 ## 4. Design brief
 
@@ -1398,13 +1407,16 @@ Done: #251, merged on 2026-11-28.
 - **Branch:** `p9-16-sim`. **Depends on:** PRs 5 and 14.
 - **Goal.** [D19](#d19-the-simulator-on-the-production-plan): `packages/sim` plays the production session plan, and its lines are measured.
 - **Creates:** `packages/sim/src/p9.ts`.
-- **Changes:** `packages/sim/src/policies/production.ts` (`plan: true`), the harness (the new kinds), `package.json` (`p9`).
+- **Changes:** `packages/sim/src/policies/production.ts` (`plan: true`), the harness (the new kinds, the app's row of the forecast), `package.json` (`p9`).
+- _(Built with changes of the model, by the maintainer's decision after the first run missed three lines of D19: `fold.ts`, `grade.ts`, `verdict.ts`, `learner.ts`, `planner.ts`, `words.ts`, `session.ts` and their tests, the digests of the words logs, the learn store's call of `verdictOf`, and the test that plays 40 sessions, which took a finished track for a stall.)_
 - **Tests:** the adapter turns each kind of `SessionTask` into the harness's task and its answers into the events of D4; the research options still give the tables of parts 1–3 (`p9-words`, `p9-tasks`, `p9-planner`).
 - **Acceptance:** 6.
 - **Docs:** the output of `pnpm --filter @nekotype/sim run p9` in the description, with each line of D19 and the forecast's table of [section 2](#2-what-was-checked) on the production plan, on hiragana and on both tracks.
-- **Preview URL:** nothing changes.
+- **Preview URL:** one stray key on a recall, then the right romaji after several seconds: the task passes as a slip (it was held as an error once the device had a pace). Nothing else changes: words are not on the screen yet.
+- **ADR:** 127.
+- **Spec:** S16.
 - **Done when:** the lines of D19 are met (D18 says what to do if the forecast misses); `verify:quick` passes.
-- **Size:** about 500 lines.
+- **Size:** about 500 lines; about 1,200 with the changes of the model and their documents.
 
 ### PR 17 — Word tasks
 
@@ -1555,7 +1567,7 @@ One executor takes one pull request of section 7.
 | A content chunk passes 40 KB gzip                    | The figures of PR 4 or PR 5                                                                             | Words: split a script's chunk by the first kana's row. Strokes: one decimal is already the rule; then a chunk per block of the path. Either is a deviation recorded in the plan    |
 | The fold slows with words                            | `model-cost.spec.ts` over 100 ms on the log with words, rules and runs (about 1.5 times the events)     | Profile first: D9 keeps a word one task, and the word's events skip `noteTask`. Then stop and ask; the P7 options (a Worker, statistics folded apart) stand                        |
 | The home misses its 300 ms                           | `home-cost.spec.ts` over 300 ms                                                                         | The P8 plan's order: profile, split the forecast's plays into callbacks, a Worker only by an ADR                                                                                   |
-| The simulator misses a line                          | A number of D19 outside its line in PR 16                                                               | Report the tables and the suspected cause (the mix, the run, the round); the maintainer decides; nothing is tuned                                                                  |
+| The simulator misses a line                          | A number of D19 outside its line in PR 16                                                               | Report the tables and the suspected cause (the mix, the run, the round); the maintainer decides; nothing is tuned. It happened: ADR 127                                            |
 | The forecast drifts with words                       | Its median error over 1 session in PR 16                                                                | Unlikely: measured before the code (section 2). The remedy is decided in D18: the forecast plays the word slots, and PR 16 measures again                                          |
 | A rule error is charged wrongly                      | A golden row fails, or a learner sees a kana sent back for っ                                           | The rows of D5 are the contract; a spelling the rows miss (`ltu` forms, `cch`) gets a row first, then the fix                                                                      |
 | Timing by token is off                               | A word's first kana always slow                                                                         | Expected: it carries the time to start reading, which is why `word` has a pace of its own (ADR 117). `committedTimings` at the end of a word gives every token                     |

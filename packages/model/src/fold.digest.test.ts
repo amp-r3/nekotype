@@ -14,46 +14,47 @@ import { syntheticLog } from './testing';
 // 84b68fe, before the work on the fold's cost; a digest that changes is a bug of the change, not a
 // digest to record again. The digests of the
 // words logs were recorded again when their longest word grew from 10 to 11 kana (P9 plan, D10), by
-// the fold and the forecast of `main` at 3dabf0a on the new log: only the input changed.
+// the fold and the forecast of `main` at 3dabf0a on the new log: only the input changed. They were
+// recorded once more when ADR 127 changed the rules of the fold (a word's kana moves no outcome of
+// a review, a slip has no line); the digests of the P7 logs, which have neither, stayed as they were.
 
 const ANSWERS = 40_000;
 const SEEDS = [1, 2, 3] as const;
 /** The incremental fold takes a snapshot every this many events. */
 const SNAPSHOT_EVERY = 5_000;
 /** The forecast starts from a state of this many events: most of katakana still to come. */
-const FORECAST_FROM = 4_000;
+const FORECAST_FROM = { words: 6_000, p7: 4_000 } as const;
 
 const FOLDED: Readonly<Record<string, string>> = {
-  'words-1': '5a6f7e4afdfa05b8',
-  'words-2': 'd8e478cc7a4e79ff',
-  'words-3': 'cf54cf017d8bb527',
+  'words-1': '1b5f3ff9791ced12',
+  'words-2': '8c13138eaeb75099',
+  'words-3': 'e966cab6817b0379',
   'p7-1': '75a9978e5d5b4a01',
   'p7-2': 'd49d4b1e933fc309',
   'p7-3': '0a823743c67fbdfc',
-  'words-1-line': '625650e4a6f8f456',
+  'words-1-line': '5678cdc96d5be6be',
 };
 const INCREMENTAL: readonly string[] = [
-  'f5f84906578e7a2f',
-  '663e3906953c8ec9',
-  '2bf8fdd8860a4c69',
-  'bb16e962fa472542',
-  '36c82cce86b4e123',
-  'df437d4b8c4d88cd',
-  'b77146ac726f3e50',
-  '3ca91579ed9a7ed9',
-  '0da9fb8f1c7934bb',
-  '5a6f7e4afdfa05b8',
+  '9853710097107c5c',
+  '3e86b12bd5a2a71d',
+  'b138fc8a7efff005',
+  '5250037c54dfdd37',
+  '1cb085ba2ee67a7f',
+  '379b493381114303',
+  '15c38939ad1ac621',
+  '0b9f6bcd1aed1a6f',
+  '1b5f3ff9791ced12',
 ];
-const CLONED = { clone: '12ec9cb90a48f6c6', from: 'd8e478cc7a4e79ff' };
+const CLONED = { clone: '92932d6478bab5d3', from: '8c13138eaeb75099' };
 const FROM_STATE: Readonly<Record<string, string>> = {
-  'words-1': 'a165863835621302',
-  'words-2': '12ec9cb90a48f6c6',
-  'words-3': '801672eb25a5def7',
+  'words-1': '48b8d7ab88a12202',
+  'words-2': '92932d6478bab5d3',
+  'words-3': 'bf8641d95d85acb4',
 };
 const FORECAST: Readonly<Record<string, Forecast>> = {
-  'words-1': { row: 'katakana:m', raw: 12, low: 9, median: 12, high: 16 },
-  'words-2': { row: 'katakana:s', raw: 16, low: 12, median: 16, high: 18 },
-  'words-3': { row: 'katakana:h', raw: 8, low: 5, median: 8, high: 12 },
+  'words-1': { row: 'katakana:h', raw: 24, low: 15, median: 24, high: 59 },
+  'words-2': { row: 'katakana:y', raw: 11, low: 6, median: 11, high: 18 },
+  'words-3': { row: 'katakana:y', raw: 9, low: 4, median: 9, high: 19 },
   'p7-1': { row: 'katakana:t', raw: 14, low: 9, median: 14, high: 24 },
   'p7-2': { row: 'katakana:t', raw: 38, low: 23, median: 38, high: 61 },
   'p7-3': { row: 'katakana:k', raw: 15, low: 11, median: 15, high: 23 },
@@ -240,12 +241,12 @@ describe('the fold of long logs keeps its digests', { timeout: 120_000 }, () => 
     expect(got).toEqual(FROM_STATE);
   });
 
-  it('forecastRow: the second katakana row to come after the first 4,000 events of each log', () => {
+  it('forecastRow: the second katakana row to come after the first events of each log', () => {
     const got: Record<string, Forecast> = {};
     const rows = trackRows('katakana').map((r) => r.id);
     for (const words of [true, false]) {
       for (const seed of SEEDS) {
-        const log = logOf(seed, words).slice(0, FORECAST_FROM);
+        const log = logOf(seed, words).slice(0, FORECAST_FROM[words ? 'words' : 'p7']);
         const { state } = foldLog(log, { stats: true });
         // Some 10–40 sessions away: the plays differ, and few reach the cap of 60.
         const next = rows.indexOf(nextRow(state, 'katakana') ?? fail());

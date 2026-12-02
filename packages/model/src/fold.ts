@@ -775,13 +775,15 @@ class LiveFold implements Fold, EffectSink {
       line = this.options.line?.(a) ?? lineOf(this.paceSlot.own, this.paceSlot.all);
     }
     // D7: what the answer did to its kana drives the streak, the outcomes and the statistics: its
-    // verdict (`verdictAt`) is not `wrong`.
-    const right = a.ok || !isAgain(a, line);
+    // verdict (`verdictOf`) is not `wrong`.
+    const right = a.ok || !isAgain(a);
     const slot = this.slotAt[kana.slot] ?? this.introduce(kana, dev, a.at);
     // Rule 6: outcomes and `observed`, read from the phase before the answer. A review is a
-    // recall or a word's kana; another task on a learned kana moves neither.
+    // recall; another task on a learned kana moves neither. A word's kana does not (ADR 127): words
+    // meet a learned kana long before it is due, and their right answers would hide the misses of
+    // the reviews from the pressure.
     if (slot.item.phase === 'learned') {
-      if (task === 'recall' || task === 'word') {
+      if (task === 'recall') {
         learner.observed += ADAPT_RATE * ((right ? 1 : 0) - learner.observed);
         lists.review.push(right);
       }

@@ -242,7 +242,7 @@ export function syntheticLog(options: {
             emit({ t: 'intro', at, dev, n: (n += 1), k: task.key });
           } else {
             const review = task.kind === 'recall' && task.review;
-            // A slip: one rejected key that names no kana, in time (D6).
+            // A slip: one rejected key that names no kana (D6).
             const slip = words && task.kind === 'recall' && rng.next() < 1 / SLIP_EVERY;
             const ok = !slip && rng.next() < (review ? REVIEW_OK : LEARNING_OK);
             const typedWrong = words && !ok && !slip && task.kind === 'recall';

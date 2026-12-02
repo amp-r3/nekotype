@@ -4,6 +4,7 @@ import { bothTracks, hiraganaItems } from '../items';
 import { REFERENCE } from '../learner';
 import type { Policy, Task } from '../policy';
 import { simulate } from '../run';
+import type { PolicyFactory } from '../run';
 import { createProductionPolicy } from './production';
 import { createRng } from '../rng';
 
@@ -45,6 +46,27 @@ describe('the production policy', () => {
       tracks: 'both',
     });
     expect(result.unlockedWeek).toBeGreaterThan(10);
+  });
+
+  it('is asked for the forecast of the row the app shows: the next one of the selected track', () => {
+    const items = bothTracks();
+    const asked: (string | undefined)[] = [];
+    const factory: PolicyFactory = (all, rng) => {
+      const policy = createProductionPolicy('katakana')(all, rng);
+      return {
+        ...policy,
+        forecast(ids, now, history) {
+          asked.push(items[ids[0] ?? -1]?.row);
+          expect(ids).toEqual(policy.nextRow?.());
+          return policy.forecast?.(ids, now, history);
+        },
+      };
+    };
+    simulate(factory, 'beginner', 1, 5, REFERENCE, { tracks: 'both', forward: 1, daily: true });
+    expect(asked.length).toBeGreaterThan(2);
+    // Hiragana comes first in the items, and none of it is introduced.
+    expect(asked[0]).toBe('katakana:vowels');
+    expect(asked.every((row) => row?.startsWith('katakana:') === true)).toBe(true);
   });
 
   it('ends a session after 30 tasks, offers recognition with four options and starts afresh', () => {

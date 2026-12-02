@@ -121,9 +121,7 @@ export function planSession(host: PlanHost): Session {
     const wrong: LearnKanaKey[] = [];
     for (const event of events) {
       if (event.t === 'answer' && !isRuleKey(event.k) && !isWordKey(event.k)) {
-        if (verdictOf(fold.state, event) === 'wrong' && !wrong.includes(event.k)) {
-          wrong.push(event.k);
-        }
+        if (verdictOf(event) === 'wrong' && !wrong.includes(event.k)) wrong.push(event.k);
       }
       host.emit(event);
     }

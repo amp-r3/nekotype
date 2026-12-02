@@ -2,6 +2,7 @@ import { readingTokens } from '@nekotype/engine';
 import type { LearnKanaKey, RuleKey, Track } from '@nekotype/shared/types';
 import type { ModelState } from './fold';
 import { ITEMS } from './items';
+import { stepPassed } from './learner';
 
 /** A word written in kana, as the session plan reads it (P9 plan, D11). */
 export type WordEntry = {
@@ -40,14 +41,22 @@ export function wordEntry(text: string): WordEntry | null {
   return { text, track, keys, rules };
 }
 
-/** Every kana of the word introduced, and every rule it needs introduced. */
-export function isReadable(state: ModelState, word: WordEntry): boolean {
+/** Every kana of the word readable at `now`, and every rule it needs introduced. */
+export function isReadable(state: ModelState, word: WordEntry, now: number): boolean {
   for (const rule of word.rules) if (!state.rules.has(rule)) return false;
-  return kanaIntroduced(state, word);
+  return kanaReadable(state, word, now);
 }
 
-/** Every kana of the word introduced: readable once its rules are (D15). Not part of the index. */
-export function kanaIntroduced(state: ModelState, word: WordEntry): boolean {
-  for (const key of word.keys) if (!state.items.has(key)) return false;
+/**
+ * Every kana of the word learned, or learning with its step passed (ADR 127): a word does not ask a
+ * learning kana sooner than the planner's own step. The word is readable once its rules are
+ * introduced (D15). Not part of the index.
+ */
+export function kanaReadable(state: ModelState, word: WordEntry, now: number): boolean {
+  for (const key of word.keys) {
+    const item = state.items.get(key);
+    if (item === undefined) return false;
+    if (item.phase === 'learning' && !stepPassed(item, now)) return false;
+  }
   return true;
 }

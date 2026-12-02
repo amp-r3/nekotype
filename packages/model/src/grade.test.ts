@@ -151,10 +151,10 @@ describe('grades by task type (ADR 100, point 4)', () => {
       const wrong = answer(KA, { task: 'fluency', ok: false, misses: 1, wrong: SA, ms: 100 });
       expect(effectsOf(wrong, LINE, all)).toEqual([grade(KA, 1), confusion(KA, SA, 1)]);
     });
-    it('has no effect on a slip', () => {
+    it('has no effect on a slip, within its line or not', () => {
       const slip = answer(KA, { task: 'fluency', ok: false, misses: 1, ms: LINE });
       expect(effectsOf(slip, LINE, all)).toEqual([]);
-      expect(effectsOf({ ...slip, ms: LINE + 1 }, LINE, all)).toEqual([grade(KA, 1)]);
+      expect(effectsOf({ ...slip, ms: LINE + 1 }, LINE, all)).toEqual([]);
       expect(effectsOf({ ...slip, misses: 2 }, LINE, all)).toEqual([grade(KA, 1)]);
       expect(effectsOf({ ...slip, hint: true }, LINE, all)).toEqual([grade(KA, 1)]);
     });
@@ -213,8 +213,9 @@ describe('grades by task type (ADR 100, point 4)', () => {
         grade(YA, 2, false),
       ]);
     });
-    it('is again one ms after its line', () => {
-      expect(effectsOf({ ...slip, ms: LINE + 1 }, LINE, all)).toEqual([grade(KYA, 1)]);
+    it('is hard past its line too, as a slow right recall is (ADR 127)', () => {
+      expect(effectsOf({ ...slip, ms: LINE + 1 }, LINE, none)).toEqual([grade(KYA, 2)]);
+      expect(effectsOf({ ...slip, ms: 10_000 }, LINE, none)).toEqual([grade(KYA, 2)]);
     });
     it('is again with two rejected keys, a wrong kana, a reveal, or none at all', () => {
       expect(effectsOf({ ...slip, misses: 2 }, LINE, all)).toEqual([grade(KYA, 1)]);
@@ -225,11 +226,6 @@ describe('grades by task type (ADR 100, point 4)', () => {
       expect(effectsOf({ ...slip, hint: true }, LINE, all)).toEqual([grade(KYA, 1)]);
       // An answer of format 3 has no misses: never a slip.
       expect(effectsOf({ ...slip, misses: 0 }, LINE, all)).toEqual([grade(KYA, 1)]);
-    });
-    it('is always within the line before a pace grades', () => {
-      expect(effectsOf({ ...slip, ms: 9000 }, Number.POSITIVE_INFINITY, none)).toEqual([
-        grade(KYA, 2),
-      ]);
     });
   });
 

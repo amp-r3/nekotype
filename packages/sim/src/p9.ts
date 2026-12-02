@@ -10,7 +10,8 @@ import type { Outcome, PolicyFactory, RunResult, SimOptions } from './run';
 /**
  * The acceptance run of P9 on the production session plan (P9 plan, D19): `createSessionPlan` with
  * the committed words, the 3% slips of part 3, the kinds the plan gives. `PART=main|forecast|slow`
- * picks one table; without it all are printed and the lines of D19 are checked at the end.
+ * picks one table; without it all are printed and the lines of D19 are checked at the end. A slow
+ * learner's line is one-sided: its review retention may be above its P7 value (ADR 127).
  * `SEEDS` (50), `DAYS` (60) and `SLOW_SEEDS` (30) change the sizes.
  */
 
@@ -227,8 +228,8 @@ if (want('slow')) {
     const delta = 100 * (after.retention - before.retention);
     if (name !== 'reference') {
       check(
-        `the learner "${name}" within 2 points of its P7 retention`,
-        Math.abs(delta) <= 2,
+        `the learner "${name}" at most 2 points under its P7 retention`,
+        delta >= -2,
         `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} points`,
       );
     }
