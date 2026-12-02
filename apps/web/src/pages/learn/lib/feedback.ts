@@ -32,6 +32,14 @@ export type TaskLine =
       /** The same kana in the other script; null for a katakana that hiragana has none of (ファ). */
       readonly twin: string | null;
     }
+  /** A transfer answered wrong: `タ is ta · か ka → カ`. */
+  | {
+      readonly kind: 'transfer';
+      readonly yours: ShownKana;
+      readonly from: ShownKana;
+      /** The katakana that was the answer. */
+      readonly right: string;
+    }
   /** Find the error answered wrong: `し was shown as chi; it is shi`. */
   | {
       readonly kind: 'mismatch';
@@ -149,6 +157,25 @@ export function scriptError(key: LearnKanaKey): TaskError {
       script: trackOfKey(key),
       kana: kanaOf(key),
       twin: twin === null ? null : kanaOf(twin),
+    },
+  };
+}
+
+/** A transfer answered wrong (decision 169): the katakana chosen, the hiragana asked and its katakana. */
+export function transferError(
+  right: LearnKanaKey,
+  chosen: LearnKanaKey,
+  from: LearnKanaKey,
+): TaskError {
+  return {
+    compare: null,
+    pair: null,
+    difference: null,
+    line: {
+      kind: 'transfer',
+      yours: shownKana(chosen),
+      from: shownKana(from),
+      right: kanaOf(right),
     },
   };
 }

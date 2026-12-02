@@ -2,4 +2,4 @@
 // is loaded when a screen needs it (P9 plan, D20).
 export type { WordItem } from './model/content';
 export { loadWordItems, prefetchWords, loadContentVersion } from './model/content';
-export { loadStrokes } from './model/strokes';
+export { loadStrokes, loadOrigins } from './model/strokes';

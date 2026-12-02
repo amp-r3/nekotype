@@ -18,6 +18,7 @@ import { requestSync } from '@/shared/lib';
 import type { WordItem } from '@/entities/prompt';
 import type { AnswerInput, RowId, ShownForecast, TokensInput } from '@/entities/learn';
 import type { KanaWordMark } from '@/shared/ui/kana-word';
+import type { StrokeChunk, StrokeGlyph } from '@/shared/ui/strokes';
 import type { Strictness } from '../lib/prompt';
 import { ANSWER_PAUSE_MS, SESSION_TASKS } from '../lib/constants';
 import { promised } from '../lib/feedback';
@@ -54,6 +55,18 @@ export type IntroductionRow = {
   readonly known: readonly string[];
 };
 
+/**
+ * What an introduction shows besides its kana (decisions 169, 170): the parts a kana is built from,
+ * or the hiragana a katakana comes from, with the kanji both come from when the origins have it.
+ */
+export type IntroductionVia =
+  | { readonly kind: 'build'; readonly parts: readonly string[] }
+  | {
+      readonly kind: 'transfer';
+      readonly from: string;
+      readonly origin: { readonly kanji: string; readonly glyph: StrokeGlyph } | null;
+    };
+
 /** A task of the round: the session line reads `round · n of size` (decision 162). */
 export type RoundPlace = { readonly n: number; readonly size: number };
 
@@ -73,6 +86,8 @@ export type TaskView =
       readonly kana: string;
       readonly romaji: string;
       readonly row: IntroductionRow;
+      /** A build's or a transfer's introduction; null for a plain one. */
+      readonly via: IntroductionVia | null;
     }
   | {
       readonly kind: 'recall';
@@ -97,6 +112,27 @@ export type TaskView =
       readonly key: LearnKanaKey;
       readonly romaji: string;
       readonly options: readonly LearnKanaKey[];
+    }
+  | {
+      /** The hiragana as the prompt and four katakana (decision 169). */
+      readonly kind: 'transfer';
+      readonly n: number;
+      readonly round: RoundPlace | null;
+      /** The katakana that is the answer. */
+      readonly key: LearnKanaKey;
+      /** The hiragana shown, as the prompt. */
+      readonly from: LearnKanaKey;
+      readonly options: readonly LearnKanaKey[];
+    }
+  | {
+      /** A kana typed from the parts it is made of (decision 170). */
+      readonly kind: 'build';
+      readonly n: number;
+      readonly round: RoundPlace | null;
+      readonly key: LearnKanaKey;
+      readonly kana: string;
+      /** The parts in order: か and ゛, or き and ゃ. */
+      readonly parts: readonly string[];
     }
   | {
       /** Hiragana or katakana? (decision 172): two options, hiragana first. */
@@ -248,6 +284,8 @@ export type Judged = {
   readonly mixup: Mixup | null;
   /** A word, always held: its screens in their order, in place of `error`. */
   readonly screens?: readonly HeldScreen[];
+  /** A build: its parts show the kana they make and its reading (decision 170). */
+  readonly built?: boolean;
 };
 
 /** An answer the mechanic is done with. */
@@ -273,6 +311,8 @@ export type TaskContext = {
   readonly view: LearnView | null;
   /** The items of the track's words by text. */
   readonly items: ReadonlyMap<string, WordItem>;
+  /** The origin kanji of the transfers, keyed by kanji; empty when the chunk is not loaded. */
+  readonly origins: StrokeChunk;
   /** The caret of a word went on: the romaji that a reveal showed is not the next token's. */
   readonly clearReveal: () => void;
   /** The answer is complete; called once, in a key handler. */
@@ -291,6 +331,8 @@ export type LearnSessionDeps = {
   readonly words: readonly WordEntry[];
   /** The items of those words by text: a word's meaning and the id of a report. */
   readonly items: ReadonlyMap<string, WordItem>;
+  /** The origin kanji of a katakana track's transfers (D27); none without the chunk. */
+  readonly origins?: StrokeChunk;
   /** The kinds the screen draws (`SESSION_FEATURES`). */
   readonly features: ReadonlySet<PlanFeature>;
   readonly store: SessionStore;
@@ -316,6 +358,8 @@ export interface LearnSession {
   readonly feedback: ReadonlySignal<Feedback | null>;
   /** The screen of an answered word; null otherwise. */
   readonly word: ReadonlySignal<WordScreen | null>;
+  /** A build is answered: the kana it makes and its reading are shown. Changes once, on the answer. */
+  readonly built: ReadonlySignal<boolean>;
   readonly notice: ReadonlySignal<Notice>;
   readonly phase: ReadonlySignal<Phase>;
   readonly summary: ReadonlySignal<SessionSummary | null>;
@@ -363,6 +407,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const choice = signal<Choice | null>(null);
   const feedback = signal<Feedback | null>(null);
   const word = signal<WordScreen | null>(null);
+  const built = signal(false);
   const notice = signal<Notice>({ kind: 'none' });
   const phase = signal<Phase>('idle');
   const summary = signal<SessionSummary | null>(null);
@@ -421,6 +466,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       choice.value = null;
       feedback.value = null;
       word.value = null;
+      built.value = false;
       notice.value = { kind: 'none' };
       phase.value = waiting ? 'waiting' : 'task';
     });
@@ -454,6 +500,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
         else roundMisses.value = [...roundMisses.value, round.n - 1];
       }
       if (judged.choice !== null) choice.value = judged.choice;
+      if (judged.built === true) built.value = true;
       if (first !== undefined) showScreen(first, round !== null);
       else if (judged.error !== null) {
         feedback.value = {
@@ -474,6 +521,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     strictness: deps.strictness(),
     view: store.view.value,
     items: deps.items,
+    origins: deps.origins ?? {},
     clearReveal: () => {
       if (notice.value.kind === 'revealed') notice.value = { kind: 'none' };
     },
@@ -554,6 +602,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     choice,
     feedback,
     word,
+    built,
     notice,
     phase,
     summary,

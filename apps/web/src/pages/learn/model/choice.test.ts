@@ -56,6 +56,7 @@ function built(task: SessionTask): {
     strictness: 'learner',
     view: null,
     items: new Map(),
+    origins: {},
     clearReveal: () => undefined,
     answered: (answer) => answers.push(answer),
   };
@@ -304,10 +305,69 @@ describe('the kinds that are not choices', () => {
       strictness: 'learner',
       view: null,
       items: new Map(),
+      origins: {},
       clearReveal: () => undefined,
       answered: () => undefined,
     };
     expect(choiceTask({ kind: 'recall', key: NU, review: false, round: false }, ctx)).toBeNull();
     expect(choiceTask({ kind: 'build', key: NU }, ctx)).toBeNull();
+  });
+});
+
+describe('transfer (P9 plan, D24; decision 169)', () => {
+  const KA = key('か');
+  const KATA_KA = key('カ');
+  const plan: SessionTask = { kind: 'transfer', key: KATA_KA, from: KA };
+
+  it('shows the hiragana as the prompt and four katakana with the answer among them', () => {
+    const { task } = built(plan);
+    if (task.view.kind !== 'transfer') throw new Error('not a transfer');
+    expect(task.view.from).toBe(KA);
+    expect(task.view.options).toHaveLength(4);
+    expect(task.view.options).toContain(KATA_KA);
+    expect(task.view.options.every((option) => option.startsWith('katakana:'))).toBe(true);
+  });
+
+  it('logs a right pick as a transfer, timed from the screen', () => {
+    const { task, clock, answers } = built(plan);
+    if (task.view.kind !== 'transfer') throw new Error('not a transfer');
+    clock.time += 900;
+    task.run.choose(task.view.options.indexOf(KATA_KA));
+    const store = fakeStore('wrong');
+    const judged = settle(answers, store);
+    expect(store.inputs).toEqual([
+      {
+        task: 'transfer',
+        key: KATA_KA,
+        ok: true,
+        ms: 900,
+        hint: false,
+        wrong: null,
+        alt: null,
+        misses: 0,
+      },
+    ]);
+    expect(judged).toMatchObject({ held: false, miss: false, wrong: [], error: null });
+  });
+
+  it('logs a wrong pick, keeps the marks and says what the hiragana is in katakana', () => {
+    const { task, answers } = built(plan);
+    if (task.view.kind !== 'transfer') throw new Error('not a transfer');
+    const other = task.view.options.find((option) => option !== KATA_KA);
+    if (other === undefined) throw new Error('one option only');
+    task.run.choose(task.view.options.indexOf(other));
+    const store = fakeStore('wrong');
+    const judged = settle(answers, store);
+    expect(store.inputs[0]).toMatchObject({ task: 'transfer', ok: false, wrong: other });
+    expect(judged).toMatchObject({ held: true, miss: true, wrong: [KATA_KA] });
+    expect(judged.choice?.correct).toBe(false);
+    expect(judged.error?.line).toMatchObject({
+      kind: 'transfer',
+      yours: { kana: other.slice('katakana:'.length) },
+      from: { kana: 'か', romaji: 'ka' },
+      right: 'カ',
+    });
+    expect(judged.error?.pair).toBeNull();
+    expect(judged.mixup).toEqual({ key: KATA_KA, chosen: other });
   });
 });

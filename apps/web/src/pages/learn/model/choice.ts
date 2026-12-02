@@ -3,7 +3,7 @@ import type { LearnView } from '@nekotype/model';
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import { displayRomaji, trackOfKey } from '@/entities/learn';
 import { recognitionOptions } from '../lib/distractors';
-import { choiceError, mismatchError, scriptError } from '../lib/feedback';
+import { choiceError, mismatchError, scriptError, transferError } from '../lib/feedback';
 import { shuffled } from '../lib/shuffle';
 import type {
   BuiltTask,
@@ -16,8 +16,8 @@ import type {
 } from './session';
 
 // The choice mechanic of a session (P9 plan, D21): a task answered by picking one of its options,
-// by number or by a click: a recognition, a contrast, hiragana or katakana? and find the error
-// (PR 19 adds the transfer). The pick is recorded in the core's deferred callback, and its marks
+// by number or by a click: a recognition, a contrast, a transfer, hiragana or katakana? and find the
+// error. The pick is recorded in the core's deferred callback, and its marks
 // are drawn there with the feedback, so a choice renders once.
 
 /** The kana of a track that are not locked, for the filler of the options. */
@@ -80,8 +80,9 @@ function recognitionRun(
   key: LearnKanaKey,
   options: readonly LearnKanaKey[],
   ctx: TaskContext,
-  task: 'recognition' | 'contrast',
+  task: 'recognition' | 'contrast' | 'transfer',
   alt: LearnKanaKey | null,
+  from: LearnKanaKey | null = null,
 ): TaskRun {
   return pickRun(options.length, options.indexOf(key), key, ctx, (store, index, correct, ms) => {
     const chosen = options[index] ?? key;
@@ -101,7 +102,11 @@ function recognitionRun(
       miss: isWrong,
       // A wrong choice waits, so its marks can be read.
       held: !correct,
-      error: correct ? null : choiceError(key, chosen),
+      error: correct
+        ? null
+        : from === null
+          ? choiceError(key, chosen)
+          : transferError(key, chosen, from),
       mixup: correct ? null : { key, chosen },
     };
   });
@@ -192,6 +197,19 @@ export function choiceTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
       const alt = task.kind === 'contrast' ? task.alt : null;
       return { view, run: recognitionRun(key, options, ctx, task.kind, alt) };
     }
+    case 'transfer': {
+      const { key, from } = task;
+      const options = recognitionOptions({
+        track: 'katakana',
+        answer: key,
+        introduced: introducedOf(ctx.view, 'katakana'),
+        confusions: ctx.view?.kana.get(key)?.confusions ?? [],
+        strictness: ctx.strictness,
+        rng: ctx.rng,
+      });
+      const view: TaskView = { kind: 'transfer', ...base, key, from, options };
+      return { view, run: recognitionRun(key, options, ctx, 'transfer', null, from) };
+    }
     case 'script': {
       const view: TaskView = {
         kind: 'script',
@@ -216,7 +234,6 @@ export function choiceTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
     }
     case 'introduction':
     case 'recall':
-    case 'transfer':
     case 'build':
     case 'word':
     case 'rule':

@@ -9,7 +9,7 @@ import type { LearnStore } from '@/entities/learn';
 import { canonicalFor } from '@/entities/learn';
 import { loadDictionaryPart, t } from '@/shared/i18n';
 import { createLearnSession } from '../model/session';
-import type { Choice, LearnSession, TaskView } from '../model/session';
+import type { Choice, LearnSession, LearnSessionDeps, TaskView } from '../model/session';
 import type { Feedback } from '../lib/feedback';
 import {
   Clock0,
@@ -34,6 +34,7 @@ async function setup(
   tasks?: number,
   seedLog?: (store: LearnStore, clock: Clock0) => void,
   words = noWords,
+  extra: Partial<LearnSessionDeps> = {},
 ) {
   const clock = new Clock0();
   const timers = new Timers();
@@ -51,6 +52,7 @@ async function setup(
     audio: { play: vi.fn() },
     strictness: () => 'learner',
     ...(tasks === undefined ? {} : { tasks }),
+    ...extra,
   });
   return { clock, timers, store, session, writes };
 }
@@ -124,13 +126,13 @@ describe('learning session screen', () => {
   /** Answers tasks (introductions first) until the task on screen is `kind`. */
   async function toTask(
     env: Awaited<ReturnType<typeof setup>>,
-    kind: 'recall' | 'recognition' | 'contrast' | 'script',
+    kind: 'recall' | 'recognition' | 'contrast' | 'script' | 'build' | 'transfer',
   ): Promise<void> {
     while (env.session.task.value?.kind !== kind) {
       const task = env.session.task.value;
       if (task === null || task.kind === 'break') throw new Error('no task');
       if (task.kind === 'word' || task.kind === 'rule') throw new Error('a word');
-      if (task.kind === 'recognition' || task.kind === 'contrast') {
+      if (task.kind === 'recognition' || task.kind === 'contrast' || task.kind === 'transfer') {
         press(
           String(task.options.indexOf(task.key) + 1),
           `Digit${String(task.options.indexOf(task.key) + 1)}`,
@@ -899,6 +901,160 @@ describe('learning session screen', () => {
       );
       expect(container.querySelector('.nk-task__promise')?.textContent).toContain('し');
       expect(cards().every((card) => card.disabled)).toBe(true);
+    });
+  });
+
+  describe('build and transfer (decisions 169, 170)', () => {
+    /**
+     * Kana learned and reviewed over three months, so that none is due and the session goes on to
+     * the new kana at once.
+     */
+    const grown =
+      (...kana: string[]) =>
+      (store: LearnStore, clock: Clock0): void => {
+        for (const each of kana) learnKana(store, clock, each);
+        for (const days of [2, 6, 16, 40, 90]) {
+          clock.time += days * 86_400_000;
+          for (const each of kana) {
+            store.recordAnswer({
+              task: 'recall',
+              key: kanaKey(each),
+              ok: true,
+              keystrokes: [{ t: 700, accepted: true }],
+              hint: false,
+              wrong: null,
+              alt: null,
+              misses: 0,
+            });
+            clock.time += 5000;
+          }
+        }
+        clock.time += 3 * 86_400_000;
+      };
+    const TEN = ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ'];
+    const BASIC = Array.from(
+      'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん',
+    );
+    const origins = { 加: { s: ['M10,10 L90,10', 'M10,50 L90,50'], kept: [1] } };
+
+    /** Answers the tasks right, until the introduction of `kana` is on screen. */
+    async function toIntroduction(
+      env: Awaited<ReturnType<typeof setup>>,
+      kana: string,
+    ): Promise<Extract<TaskView, { kind: 'introduction' }>> {
+      for (let i = 0; i < 60; i++) {
+        const task = env.session.task.value;
+        if (task === null || task.kind === 'break') throw new Error('no task');
+        if (task.kind === 'introduction' && task.kana === kana) return task;
+        if (task.kind === 'introduction') typeRomaji(task.romaji);
+        else if (task.kind === 'recognition' || task.kind === 'transfer') {
+          const at = String(task.options.indexOf(task.key) + 1);
+          press(at, `Digit${at}`);
+        } else if (task.kind === 'script') {
+          press(task.key.startsWith('hiragana:') ? '1' : '2', 'Digit1');
+        } else if (task.kind === 'word' || task.kind === 'rule' || task.kind === 'mismatch') {
+          throw new Error(`a ${task.kind}`);
+        } else if (task.kind === 'contrast') throw new Error('a contrast');
+        else typeRomaji(canonicalFor(task.key));
+        await settle(env);
+      }
+      throw new Error(`no introduction of ${kana}`);
+    }
+
+    it('draws a transfer introduction: the origin kanji with its kept strokes, the pair, the hint', async () => {
+      const env = await setup(3, undefined, grown(...TEN), noWords, { track: 'katakana', origins });
+      await mount(env.session);
+      await toIntroduction(env, 'カ');
+      expect(container.querySelector('.nk-task__caption')?.textContent).toBe(
+        t('session.caption.transferIntro'),
+      );
+      const strokes = container.querySelector('.nk-parts__node .nk-strokes.is-origin');
+      expect(strokes?.getAttribute('aria-label')).toBe('加');
+      expect(strokes?.querySelectorAll('.is-kept')).toHaveLength(1);
+      expect(container.querySelector('.nk-parts__node')?.textContent).toContain(
+        t('session.from', { kanji: '加' }),
+      );
+      expect(
+        [...container.querySelectorAll('.nk-parts__k')].map((kana) => kana.textContent),
+      ).toEqual(['か', 'カ']);
+      // One letter of the hint per key, and no render for a keystroke.
+      const names = await rendered(() => {
+        press('k');
+      });
+      expect(names).toEqual([]);
+      expect(container.querySelectorAll('.nk-task__letter.is-typed')).toHaveLength(1);
+    });
+
+    it('shows the pair alone when the origins did not load, or the kana has none', async () => {
+      const env = await setup(3, undefined, grown(...TEN), noWords, { track: 'katakana' });
+      await mount(env.session);
+      const task = await toIntroduction(env, 'カ');
+      if (task.via?.kind !== 'transfer') throw new Error('not a transfer introduction');
+      expect(container.querySelector('.nk-strokes')).toBeNull();
+      expect(
+        [...container.querySelectorAll('.nk-parts__k')].map((kana) => kana.textContent),
+      ).toEqual(['か', 'カ']);
+    });
+
+    it('draws a transfer as the hiragana and four katakana, and a wrong pick shows its line', async () => {
+      const env = await setup(3, undefined, grown(...TEN), noWords, { track: 'katakana' });
+      await mount(env.session);
+      await toTask(env, 'transfer');
+      const task = env.session.task.value;
+      if (task?.kind !== 'transfer') throw new Error('not a transfer');
+      expect(container.querySelector('.nk-task__caption')?.textContent).toBe(
+        t('session.caption.transfer'),
+      );
+      expect(container.querySelector('.nk-task__prompt-kana')?.textContent).toBe(
+        task.from.slice(task.from.indexOf(':') + 1),
+      );
+      expect(cards()).toHaveLength(4);
+      const wrong = task.options.findIndex((option) => option !== task.key) + 1;
+      const names = await rendered(() => {
+        press(String(wrong), `Digit${String(wrong)}`);
+        env.timers.drain();
+      });
+      expect(renders(names, 'SessionScreen')).toBe(1);
+      expect(env.session.phase.value).toBe('waiting');
+      const line = container.querySelector('[role="status"] .nk-task__fb-line');
+      expect(line?.textContent).toContain('→');
+      expect(line?.textContent).toContain(task.key.slice(task.key.indexOf(':') + 1));
+      expect(line?.querySelector('.nk-fb-yours')).not.toBeNull();
+    });
+
+    it('draws a build, types it with no render and shows its result once', async () => {
+      const env = await setup(5, undefined, grown(...BASIC));
+      await mount(env.session);
+      await toTask(env, 'build');
+      const task = env.session.task.value;
+      if (task?.kind !== 'build') throw new Error('not a build');
+      expect(container.querySelector('.nk-task__caption')?.textContent).toBe(
+        t('session.caption.build'),
+      );
+      expect(
+        [...container.querySelectorAll('.nk-parts__k')].map((kana) => kana.textContent),
+      ).toEqual(task.parts);
+      expect(container.querySelector('.nk-parts .nk-caret')).not.toBeNull();
+      const romaji = canonicalFor(task.key);
+      for (const char of romaji.slice(0, -1)) {
+        expect(
+          await rendered(() => {
+            press(char);
+          }),
+        ).toEqual([]);
+      }
+      expect(container.querySelector('.nk-word__buf')?.textContent).toBe(romaji.slice(0, -1));
+      const names = await rendered(() => {
+        press(romaji.slice(-1));
+        // The record, not the pause after it.
+        env.timers.flush();
+      });
+      expect(renders(names, 'SessionScreen')).toBe(1);
+      expect(
+        [...container.querySelectorAll('.nk-parts__k')].map((kana) => kana.textContent),
+      ).toEqual([...task.parts, task.kana]);
+      expect(container.querySelector('.nk-word__reading')?.textContent).toBe(romaji);
+      expect(env.session.phase.value).toBe('answered');
     });
   });
 

@@ -87,12 +87,12 @@ async function simulate() {
       const mistake = rng.next() < Math.max(0.02, 0.3 * 0.7 ** done);
       if (task.kind === 'introduction') {
         type(session, task.romaji);
-      } else if (task.kind === 'recall') {
+      } else if (task.kind === 'recall' || task.kind === 'build') {
         if (mistake) type(session, 'q');
         type(session, canonicalFor(task.key));
         answered.set(task.key, done + 1);
       } else {
-        // A recognition and a contrast pick among kana; hiragana or katakana? picks a script
+        // A recognition, a contrast and a transfer pick among kana; hiragana or katakana? picks a script
         // (hiragana first); find the error picks a card of the word.
         const [right, wrong] =
           task.kind === 'script'
