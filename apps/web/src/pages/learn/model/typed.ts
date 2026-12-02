@@ -1,3 +1,4 @@
+import { originOf } from '@nekotype/engine';
 import { MISSES_MAX } from '@nekotype/shared/runtime';
 import type { SessionTask } from '@nekotype/model/session';
 import type { LearnView } from '@nekotype/model';
@@ -6,12 +7,14 @@ import { chartRows, displayRomaji, keyOf, trackOfKey } from '@/entities/learn';
 import type { Keystroke } from '@/entities/learn';
 import { compile, isComplete, start, step } from '../lib/prompt';
 import type { MatchState, Matcher } from '../lib/prompt';
-import { typedError } from '../lib/feedback';
+import { typedError, twinOf } from '../lib/feedback';
+import { partsOfKana } from '../lib/parts';
 import { wrongKana } from '../lib/wrong-kana';
 import { introductionRun, NOTHING_WRONG } from './introduction';
 import type {
   BuiltTask,
   IntroductionRow,
+  IntroductionVia,
   TaskContext,
   TaskPort,
   TaskRun,
@@ -19,9 +22,10 @@ import type {
 } from './session';
 
 // The typed mechanic of a session (P9 plan, D21): a task answered by typing the romaji of one kana.
-// An introduction takes only the romaji it shows; a recall takes every spelling of the strictness
-// (PR 19 adds the build). A key handler pushes the key and writes the DOM through the port; the
-// verdict, the kana a wrong answer named and the feedback come in `record`, which the core defers.
+// An introduction takes only the romaji it shows; a recall takes every spelling of the strictness,
+// and a build is a recall from the parts shown. A key handler pushes the key and writes the DOM
+// through the port; the verdict, the kana a wrong answer named and the feedback come in `record`,
+// which the core defers.
 
 function kanaOfKey(key: LearnKanaKey): string {
   return key.slice(key.indexOf(':') + 1);
@@ -42,8 +46,13 @@ function rowOf(view: LearnView | null, key: LearnKanaKey): IntroductionRow {
 }
 
 // A recall: the kana is typed in full whatever happens; a rejected key or a reveal makes the answer
-// not `ok`, and the store's verdict says whether it was a slip or an error (D7).
-function recallRun(key: LearnKanaKey, ctx: TaskContext): TaskRun {
+// not `ok`, and the store's verdict says whether it was a slip or an error (D7). A build is the same
+// answer to the parts of the kana (decision 170): its event is `build`, and it shows its result.
+function recallRun(
+  key: LearnKanaKey,
+  ctx: TaskContext,
+  task: 'recall' | 'build' = 'recall',
+): TaskRun {
   const { clock, strictness } = ctx;
   const matcher: Matcher = compile([{ key, text: kanaOfKey(key) }], strictness);
   let port: TaskPort | null = null;
@@ -87,7 +96,7 @@ function recallRun(key: LearnKanaKey, ctx: TaskContext): TaskRun {
             ? null
             : wrongKana(trackOfKey(key), strictness, answer.firstError);
         const verdict = store.recordAnswer({
-          task: 'recall',
+          task,
           key,
           ok: answer.ok,
           keystrokes: answer.keystrokes,
@@ -99,7 +108,8 @@ function recallRun(key: LearnKanaKey, ctx: TaskContext): TaskRun {
         const isWrong = verdict === 'wrong';
         // A slip looks right: the caret flashed, the kana stays (decision 160).
         if (!answer.ok) current.finish(isWrong ? 'miss' : 'correct');
-        if (!isWrong) return NOTHING_WRONG;
+        const built = task === 'build' ? { built: true } : {};
+        if (!isWrong) return { ...NOTHING_WRONG, ...built };
         return {
           wrong: [key],
           miss: true,
@@ -107,6 +117,7 @@ function recallRun(key: LearnKanaKey, ctx: TaskContext): TaskRun {
           error: typedError(key, wrong),
           choice: null,
           mixup: null,
+          ...built,
         };
       },
     });
@@ -154,7 +165,26 @@ function recallRun(key: LearnKanaKey, ctx: TaskContext): TaskRun {
   };
 }
 
-/** An introduction or a recall of the plan, built for the screen; null for another kind. */
+/** What the introduction of `key` shows besides it: its parts, or the hiragana and the kanji it comes from. */
+function introductionVia(
+  key: LearnKanaKey,
+  via: 'plain' | 'transfer' | 'build',
+  ctx: TaskContext,
+): IntroductionVia | null {
+  if (via === 'build') return { kind: 'build', parts: partsOfKana(kanaOfKey(key)) };
+  if (via === 'plain') return null;
+  const from = twinOf(key);
+  if (from === null) return null;
+  const kanji = originOf(kanaOfKey(key));
+  const glyph = kanji === null ? undefined : ctx.origins[kanji];
+  return {
+    kind: 'transfer',
+    from: kanaOfKey(from),
+    origin: kanji === null || glyph === undefined ? null : { kanji, glyph },
+  };
+}
+
+/** An introduction, a recall or a build of the plan, built for the screen; null for another kind. */
 export function typedTask(task: SessionTask, ctx: TaskContext): BuiltTask | null {
   const { n, round } = ctx;
   if (task.kind === 'introduction') {
@@ -168,6 +198,7 @@ export function typedTask(task: SessionTask, ctx: TaskContext): BuiltTask | null
       kana: kanaOfKey(key),
       romaji,
       row: rowOf(ctx.view, key),
+      via: introductionVia(key, task.via, ctx),
     };
     return { view, run: introductionRun({ key, romaji, sound: key }, ctx) };
   }
@@ -175,6 +206,12 @@ export function typedTask(task: SessionTask, ctx: TaskContext): BuiltTask | null
     const { key } = task;
     const view: TaskView = { kind: 'recall', n, round, key, kana: kanaOfKey(key) };
     return { view, run: recallRun(key, ctx) };
+  }
+  if (task.kind === 'build') {
+    const { key } = task;
+    const kana = kanaOfKey(key);
+    const view: TaskView = { kind: 'build', n, round, key, kana, parts: partsOfKana(kana) };
+    return { view, run: recallRun(key, ctx, 'build') };
   }
   return null;
 }

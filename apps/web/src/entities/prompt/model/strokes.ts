@@ -8,3 +8,9 @@ export async function loadStrokes(track: Track): Promise<StrokeChunk> {
     : import('../content/strokes-katakana.json'));
   return readStrokeChunk(module.default);
 }
+
+/** The origin kanji of the kana a transfer introduces, keyed by kanji: a chunk of its own. */
+export async function loadOrigins(): Promise<StrokeChunk> {
+  const module = await import('../content/origins.json');
+  return readStrokeChunk(module.default);
+}

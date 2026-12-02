@@ -18,6 +18,7 @@ import type { LearnSession, Notice as SessionNotice, TaskView } from '../model/s
 import { ReportAction, SessionReport } from './session-report';
 import type { ReportRequested } from './session-report';
 import { jp, kanaOfKey, mono, rich, withKana } from './session-text';
+import { buildStage, introductionStage } from './session-parts';
 import { compareProps, ruleErrorLines, ruleProps, ruleSentence, wordProps } from './session-word';
 
 export type SessionScreenProps = {
@@ -48,6 +49,13 @@ function announce(task: TaskView): string {
       return t('learn.session.ask.recall', { kana: task.kana });
     case 'recognition':
       return t('learn.session.ask.recognition', { romaji: task.romaji });
+    case 'transfer':
+      return t('session.ask.transfer', {
+        kana: kanaOfKey(task.from),
+        count: task.options.length,
+      });
+    case 'build':
+      return t('session.ask.build', { parts: task.parts.join(' ') });
     case 'contrast':
       return t('session.ask.contrast', { romaji: task.romaji, count: task.options.length });
     case 'script':
@@ -76,10 +84,14 @@ function taskKind(task: TaskView): KanaTaskProps['kind'] {
   switch (task.kind) {
     case 'rule':
       return 'introduction';
+    case 'transfer':
     case 'contrast':
     case 'script':
     case 'mismatch':
       return 'recognition';
+    // A build is typed like a word: a stage of its own, the caret in it.
+    case 'build':
+      return 'word';
     case 'introduction':
     case 'recall':
     case 'recognition':
@@ -152,9 +164,7 @@ function feedbackLines(feedback: Feedback): JSX.Element | null {
   if (feedback.pair === null && feedback.difference === null && line === undefined) return null;
   return (
     <>
-      {line !== undefined && (
-        <p className="nk-task__fb-line text-ui-body">{withKana(taskLine(line))}</p>
-      )}
+      {line !== undefined && <p className="nk-task__fb-line text-ui-body">{taskLine(line)}</p>}
       {feedback.pair !== null && (
         <p className="nk-task__fb-pair text-ui-body sr-only">{pairSentence(feedback.pair)}</p>
       )}
@@ -165,12 +175,21 @@ function feedbackLines(feedback: Feedback): JSX.Element | null {
   );
 }
 
-// A task's own line under the card (decisions 171, 172).
-function taskLine(line: TaskLine): string {
-  if (line.kind === 'mismatch') return t('session.mismatch.line', line);
+// A task's own line under the card (decisions 169, 171, 172).
+function taskLine(line: TaskLine): ComponentChildren {
+  if (line.kind === 'transfer') {
+    return rich('session.transfer.line', {
+      yours: jp(line.yours.kana, 'yours'),
+      yoursRomaji: mono(line.yours.romaji, 'yours'),
+      from: jp(line.from.kana),
+      fromRomaji: mono(line.from.romaji),
+      right: jp(line.right),
+    });
+  }
+  if (line.kind === 'mismatch') return withKana(t('session.mismatch.line', line));
   const { kana, twin, script } = line;
-  if (twin === null) return t(`session.script.only.${script}`, { kana });
-  return t(`session.script.wrong.${script}`, { kana, twin });
+  if (twin === null) return withKana(t(`session.script.only.${script}`, { kana }));
+  return withKana(t(`session.script.wrong.${script}`, { kana, twin }));
 }
 
 // `ぬ, め come back at the end of the session`: plural by the number of kana (Q5).
@@ -288,6 +307,7 @@ export function SessionScreen({
   const feedback = session.feedback.value;
   // The screen of an answered word (decisions 163, 164).
   const word = session.word.value;
+  const built = session.built.value;
   // The ticks: a tick turns `miss` when its task's answer is recorded with a `wrong` verdict, and
   // the screen renders for that answer (once) or for the next task; never for a keystroke.
   const misses = session.misses.value;
@@ -350,6 +370,10 @@ export function SessionScreen({
     switch (task.kind) {
       case 'recognition':
         return { romaji: task.romaji };
+      case 'transfer':
+        return { promptKana: kanaOfKey(task.from), caption: t('session.caption.transfer') };
+      case 'build':
+        return { caption: t('session.caption.build'), stage: buildStage(task, built) };
       case 'contrast':
         return {
           romaji: task.romaji,
@@ -365,13 +389,23 @@ export function SessionScreen({
       case 'mismatch':
         return { caption: t('session.caption.mismatch'), options: { find: true } };
       case 'introduction':
-        return {
-          kana: task.kana,
-          romaji: task.romaji,
-          // `new kana · the m row`: the caption names the row the introduction shows.
-          caption: t('session.caption.newKana', { row: rowLabel(task.row.id) }),
-          row: task.row,
-        };
+        return task.via === null
+          ? {
+              kana: task.kana,
+              romaji: task.romaji,
+              // `new kana · the m row`: the caption names the row the introduction shows.
+              caption: t('session.caption.newKana', { row: rowLabel(task.row.id) }),
+              row: task.row,
+            }
+          : {
+              kana: task.kana,
+              romaji: task.romaji,
+              // A build's keeps `new kana`; a transfer's is a new katakana (decisions 169, 170).
+              ...(task.via.kind === 'transfer'
+                ? { caption: t('session.caption.transferIntro') }
+                : {}),
+              stage: introductionStage(task),
+            };
       case 'recall': {
         const compare = feedback?.compare ?? null;
         return {
@@ -463,7 +497,7 @@ export function SessionScreen({
         onNext={session.advance}
         onReady={onReady}
       >
-        {(task.kind === 'recognition' || task.kind === 'contrast') &&
+        {(task.kind === 'recognition' || task.kind === 'contrast' || task.kind === 'transfer') &&
           task.options.map((option, index) => (
             <OptionCard
               key={option}

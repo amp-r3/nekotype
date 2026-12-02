@@ -28,15 +28,20 @@ import { forecastBeforeOf } from '../lib/summary';
 import { silentAudio } from '../lib/audio';
 import { prefetchWordsWhenReady } from '../lib/prefetch-words';
 import { loadStylesheet } from '@/shared/ui/stylesheet';
+import strokeStyles from '@/shared/ui/strokes.css?url';
+import type { StrokeChunk } from '@/shared/ui/strokes';
 import sessionStyles from './session.css?url';
 
 export { SessionScreen } from './session-screen';
 // The end of a session is reached only through a session, so its screen travels with this chunk.
 export { SummaryScreen } from './summary-screen';
 
-/** The styles of the session's tasks; the loader waits for them before the session is shown. */
-export function loadSessionStyles(): Promise<void> {
-  return loadStylesheet(sessionStyles);
+/**
+ * The styles of the session's tasks and of the strokes a transfer draws; the loader waits for them
+ * before the session is shown.
+ */
+export async function loadSessionStyles(): Promise<void> {
+  await Promise.all([loadStylesheet(sessionStyles), loadStylesheet(strokeStyles)]);
 }
 
 let watchingWords = false;
@@ -74,11 +79,27 @@ function loadWordItems(track: Track): Promise<readonly WordItem[]> {
  * of the track is dropped (D20).
  */
 export async function openSession(track: Track): Promise<LearnSession> {
-  return sessionOf(track, await loadWordItems(track));
+  const [items, origins] = await Promise.all([loadWordItems(track), loadOrigins(track)]);
+  return sessionOf(track, items, origins);
 }
 
-/** A learning session of `track` with the items of its word chunk. */
-export function sessionOf(track: Track, items: readonly WordItem[]): LearnSession {
+/**
+ * The origin kanji of a katakana track's transfers (D27); none for hiragana, and none when the chunk
+ * fails to load: a transfer then shows the pair alone.
+ */
+function loadOrigins(track: Track): Promise<StrokeChunk> {
+  if (track !== 'katakana') return Promise.resolve({});
+  return import('@/entities/prompt')
+    .then((prompt) => prompt.loadOrigins())
+    .catch((): StrokeChunk => ({}));
+}
+
+/** A learning session of `track` with the items of its word chunk and its origin kanji. */
+export function sessionOf(
+  track: Track,
+  items: readonly WordItem[],
+  origins: StrokeChunk = {},
+): LearnSession {
   const words: WordEntry[] = [];
   const byText = new Map<string, WordItem>();
   for (const item of items) {
@@ -91,6 +112,7 @@ export function sessionOf(track: Track, items: readonly WordItem[]): LearnSessio
     track,
     words,
     items: byText,
+    origins,
     features: SESSION_FEATURES,
     forecastBefore: () => forecastBeforeOf(insights.value, learnVersion.value, track),
     store: {

@@ -7,6 +7,7 @@ import {
   mismatchError,
   promised,
   scriptError,
+  transferError,
   twinOf,
   typedError,
 } from './feedback';
@@ -115,6 +116,23 @@ describe('the lines of hiragana or katakana? and find the error (decisions 171, 
       kana: 'し',
       wrong: 'chi',
       right: 'shi',
+    });
+  });
+});
+
+describe('transferError (decision 169)', () => {
+  it('names the katakana chosen, the hiragana asked and the katakana it is', () => {
+    const error = transferError(kata('カ'), kata('タ'), hira('か'));
+    expect(error).toEqual({
+      compare: null,
+      pair: null,
+      difference: null,
+      line: {
+        kind: 'transfer',
+        yours: { kana: 'タ', romaji: 'ta' },
+        from: { kana: 'か', romaji: 'ka' },
+        right: 'カ',
+      },
     });
   });
 });

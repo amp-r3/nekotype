@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { kanaOf } from '@nekotype/engine';
-import { loadStrokes } from './strokes';
+import { kanaOf, originOf } from '@nekotype/engine';
+import { loadOrigins, loadStrokes } from './strokes';
 
 describe('loadStrokes', () => {
   it('has a numbered glyph for every character of every kana of its track', async () => {
@@ -18,5 +18,22 @@ describe('loadStrokes', () => {
     const chunk = await loadStrokes('hiragana');
     expect(chunk['ゃ']?.small).toBe(true);
     expect(chunk['や']?.small).toBeUndefined();
+  });
+});
+
+describe('loadOrigins', () => {
+  it('draws the kanji of every kana that has an origin, with the strokes the katakana kept', async () => {
+    const chunk = await loadOrigins();
+    const kanji = new Set(
+      kanaOf('hiragana')
+        .map((kana) => originOf(kana))
+        .filter((each) => each !== null),
+    );
+    expect(kanji.size).toBeGreaterThan(0);
+    for (const each of kanji) {
+      const glyph = chunk[each];
+      expect(glyph?.s.length, each).toBeGreaterThan(0);
+      expect(glyph?.kept?.length, each).toBeGreaterThan(0);
+    }
   });
 });

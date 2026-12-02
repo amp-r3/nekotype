@@ -6,6 +6,13 @@ export const sessionEn = {
   'session.caption.contrast': 'which of the similar kana is it?',
   'session.caption.mismatch': 'find the error',
   'session.caption.script': 'hiragana or katakana?',
+  'session.caption.transferIntro': 'new katakana',
+  'session.caption.transfer': 'the same kana in katakana',
+  'session.caption.build': 'type the kana they make',
+  // The origin of a katakana, under its kanji (decision 169).
+  'session.from': 'from {kanji}',
+  // What a wrong transfer says: `タ is ta · か ka → カ`.
+  'session.transfer.line': '{yours} is {yoursRomaji} · {from} {fromRomaji} → {right}',
   'session.script.hiragana': 'hiragana',
   'session.script.katakana': 'katakana',
   // What a wrong choice of the script says (decision 172); the kana's twin is its other script's.
@@ -18,6 +25,8 @@ export const sessionEn = {
   'session.ask.contrast': 'choose the kana for {romaji}, keys 1 to {count}',
   'session.ask.script': 'is {kana} hiragana or katakana? keys 1 and 2',
   'session.ask.mismatch': 'find the error in {word}, keys 1 to {count}',
+  'session.ask.transfer': 'choose the katakana for {kana}, keys 1 to {count}',
+  'session.ask.build': 'type the kana made of {parts}',
   'session.caption.word': 'word',
   'session.caption.closing': "a word of today's kana",
   'session.caption.rule': 'rule',

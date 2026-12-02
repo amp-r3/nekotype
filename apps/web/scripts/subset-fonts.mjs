@@ -8,7 +8,7 @@ import { allKanaRows } from '@nekotype/engine';
 // The Noto subset (glyphs.txt) is the kana table, the generated content chunks and the characters
 // below (C12, ADR 071); the other sets are fixed here.
 // data.test.ts keeps the mandatory list below in sync with this script.
-const mandatoryChars = 'ーっッゃゅょャュョァィゥェォ、。';
+const mandatoryChars = 'ーっッゃゅょャュョァィゥェォ、。゛゜';
 
 const range = (from, to) =>
   Array.from({ length: to - from + 1 }, (_, i) => String.fromCodePoint(from + i)).join('');

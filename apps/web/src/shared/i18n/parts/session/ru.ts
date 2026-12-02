@@ -6,6 +6,13 @@ export const sessionRu = {
   'session.caption.contrast': 'какая из похожих кан?',
   'session.caption.mismatch': 'найдите ошибку',
   'session.caption.script': 'хирагана или катакана?',
+  'session.caption.transferIntro': 'новая катакана',
+  'session.caption.transfer': 'та же кана катаканой',
+  'session.caption.build': 'наберите кану из частей',
+  // The origin of a katakana, under its kanji (decision 169).
+  'session.from': 'из {kanji}',
+  // What a wrong transfer says: `タ — это ta · か ka → カ`.
+  'session.transfer.line': '{yours} — это {yoursRomaji} · {from} {fromRomaji} → {right}',
   'session.script.hiragana': 'хирагана',
   'session.script.katakana': 'катакана',
   'session.script.wrong.hiragana': '{kana} — хирагана; в катакане это {twin}',
@@ -16,6 +23,8 @@ export const sessionRu = {
   'session.ask.contrast': 'выберите кану для {romaji}, клавиши от 1 до {count}',
   'session.ask.script': '{kana}: хирагана или катакана? клавиши 1 и 2',
   'session.ask.mismatch': 'найдите ошибку в {word}, клавиши от 1 до {count}',
+  'session.ask.transfer': 'выберите катакану для {kana}, клавиши от 1 до {count}',
+  'session.ask.build': 'наберите кану из частей {parts}',
   'session.caption.word': 'слово',
   'session.caption.closing': 'слово из сегодняшних кан',
   'session.caption.rule': 'правило',
