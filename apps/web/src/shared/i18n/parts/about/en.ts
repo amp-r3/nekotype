@@ -2,6 +2,7 @@
 // Licence names, usernames and URLs are data and stay out of the dictionary.
 export const aboutEn = {
   'about.sources.title': 'Sources',
+  'about.sources.jmdict': 'words and their meanings',
   'about.sources.kanjivg': 'stroke order and origin kanji',
   'about.terms.title': 'Nekotype',
   'about.terms.code': 'code',

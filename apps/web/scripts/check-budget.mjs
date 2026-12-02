@@ -41,6 +41,9 @@ export const MODEL_CHUNK = 'model';
 // `vite.config.ts`: the session runtime imports it, the home never loads it (P9 plan, D29). It is
 // found by name, and it fails the check in the first load, in a route chunk or in the model.
 export const SESSION_PLAN_CHUNK = 'session-plan';
+// The stream mechanic of a session (`pages/learn/model/stream.ts`, with `KanaWord`), named there as
+// well and found the same way: only the session runtime imports it (P9 plan, D29).
+export const SESSION_STREAM_CHUNK = 'session-stream';
 const ROUTE_ENTRY = /^src\/pages\/[^/]+\/index\.ts$/;
 
 const kb = (bytes) => bytes / 1024;
@@ -203,13 +206,14 @@ export function checkBudget(distDir) {
     }
   }
 
-  // The model and the session plan stay chunks of their own that no first load and no route pulls
-  // in; the model, which the home loads, does not pull in the session plan.
+  // The model, the session plan and the stream mechanic stay chunks of their own that no first load
+  // and no route pulls in; the model, which the home loads, does not pull in the session's two.
   const keysNamed = (name) => Object.keys(manifest).filter((key) => manifest[key]?.name === name);
   const modelKeys = keysNamed(MODEL_CHUNK);
   for (const [name, keys, what] of [
     [MODEL_CHUNK, modelKeys, 'The model'],
     [SESSION_PLAN_CHUNK, keysNamed(SESSION_PLAN_CHUNK), 'The session plan'],
+    [SESSION_STREAM_CHUNK, keysNamed(SESSION_STREAM_CHUNK), 'The stream mechanic'],
   ]) {
     if (keys.length === 0) {
       failures.push(
@@ -230,7 +234,7 @@ export function checkBudget(distDir) {
         }
       }
       if (
-        name === SESSION_PLAN_CHUNK &&
+        name !== MODEL_CHUNK &&
         modelKeys.some((modelKey) => staticImports(manifest, modelKey, initial).has(namedKey))
       ) {
         failures.push(`${what} is a static import of the model: the home would load it`);

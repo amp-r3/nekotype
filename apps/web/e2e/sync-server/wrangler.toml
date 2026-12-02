@@ -16,6 +16,9 @@ GOOGLE_CLIENT_SECRET = "e2e"
 GITHUB_CLIENT_ID = "e2e"
 GITHUB_CLIENT_SECRET = "e2e"
 
+# The report route is closed without a secret; the verifier of these tests does not use it.
+TURNSTILE_SECRET_KEY = "e2e"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "nekotype-e2e"

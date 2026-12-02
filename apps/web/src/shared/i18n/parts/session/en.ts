@@ -3,6 +3,10 @@
 export const sessionEn = {
   'session.caption.newKana': 'new kana · {row}',
   'session.caption.which': 'which kana is it?',
+  'session.caption.word': 'word',
+  'session.caption.closing': "a word of today's kana",
+  'session.caption.rule': 'rule',
+  'session.caption.ruleAgain': 'rule · once more',
   'session.youTyped': 'you typed',
   'session.round': 'round',
   // The round's screen (decision 162): `round · 3 kana`, its title, its line and its action.
@@ -12,7 +16,15 @@ export const sessionEn = {
   'session.round.kana.other': '{count} kana',
   'session.round.title': 'once more: the kana you missed',
   'session.round.line': 'each comes back once, then the summary',
+  // The closing word's screen (decision 165).
+  'session.closing.title': 'one last word',
+  'session.closing.line': 'all its kana were in this session',
   'session.start': 'start',
+  // The rules of っ and ー (decisions 164, 166): the line of an introduction, and of an error in a word.
+  'session.rule.sokuon': '{mark} doubles the next consonant',
+  'session.rule.choon': '{mark} makes the vowel long: type {key}',
+  'session.rule.sokuon.error': '{mark} doubles the next consonant: {word} is {romaji}',
+  'session.rule.choon.error': '{mark} makes the vowel before it long: {word} is {romaji}',
   // The answer next to the right one, as a sentence for a screen reader (D23): a typed kana, a
   // typed kana after a reveal, a choice.
   'session.feedback.typed': '{yoursRomaji} is {yours} · this is {kana} {romaji}',
@@ -23,6 +35,7 @@ export const sessionEn = {
   'session.promise.few': '{kana} come back at the end of the session',
   'session.promise.many': '{kana} come back at the end of the session',
   'session.promise.other': '{kana} come back at the end of the session',
+  'session.report.open': 'report a problem',
   'session.report.title': 'Report a problem with this word',
   'session.report.reason': 'What is wrong',
   'session.report.reasonReading': 'wrong reading',

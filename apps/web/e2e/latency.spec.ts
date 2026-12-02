@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { seedLog } from './lib/app';
-import { learnedLog, romajiOf } from './lib/kana';
+import { learnedLog, romajiOf, romajiOfWord } from './lib/kana';
 import { median, speedIndex, timeReferenceApart } from './lib/reference';
+import { rulesLog, serveWords } from './lib/words';
 
 // Keystroke latency (docs/spec/quality.md, "Budgets" and "Latency measurement"), measured by the
-// probe of the test build under 4x CPU throttling on recall, the one task that types: two learning
-// sessions of 30 tasks. Two checks: the p95 against the budget, and the worst keystroke against a
+// probe of the test build under 4x CPU throttling on recall and on words (P9 PR 17): two learning
+// sessions of 30 tasks, with words of 8 to 10 kana. Two checks: the p95 against the budget, and the worst keystroke against a
 // ceiling (ADR 048). The p95 alone cannot see a redraw that happens about one key in sixty. The
 // budgets stay absolute (ADR 125): a frame includes the wait for the next frame, which a runner's
 // speed does not change; the runner's speed index is printed with the result.
@@ -42,9 +43,37 @@ async function readSamples(page: Page): Promise<Sample[]> {
 const SESSIONS = 2;
 const SESSION_TASKS = 30;
 
+// The kana the log knows, and the words the session draws from them: each of 8, 9 or 10 kana, since
+// the shipped chunk has six hiragana words that long and a session of 5 words may meet none.
+const KANA = Array.from('あいうえおかきくけこ');
+const LONG_WORDS = Array.from({ length: 60 }, (_, i) =>
+  Array.from({ length: 8 + (i % 3) }, (_, k) => KANA[(i * 7 + k * (1 + (i % 4))) % 10]).join(''),
+);
+
+/** The words typed, by their number of kana. */
+const wordsTyped: number[] = [];
+
 // Plays one task of whatever kind is on screen, correctly, with the keys of a typist.
 async function answerTask(page: Page): Promise<void> {
   const kind = await page.getByTestId('kana-task').getAttribute('data-kind');
+  if (kind === 'break') {
+    // The screen of the closing word: Enter starts it.
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('kana-task')).toHaveAttribute('data-kind', 'word');
+    await answerTask(page);
+    return;
+  }
+  if (kind === 'word') {
+    const word = (await page.locator('.nk-word__kana').getAttribute('aria-label')) ?? '';
+    wordsTyped.push(Array.from(word).length);
+    for (const key of romajiOfWord(word)) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(50);
+    }
+    await expect(page.getByTestId('kana-task')).toHaveClass(/is-held/);
+    await page.keyboard.press('Enter');
+    return;
+  }
   if (kind === 'recognition') {
     const wanted = (await page.getByTestId('task-prompt').textContent()) ?? '';
     const labels = await page.locator('.nk-opt .nk-opt__label').allTextContents();
@@ -64,15 +93,13 @@ async function answerTask(page: Page): Promise<void> {
   }
 }
 
-test(`keystroke latency of recall stays within the budgets at ${THROTTLE}x CPU throttling`, async ({
+test(`keystroke latency of recall and words stays within the budgets at ${THROTTLE}x CPU throttling`, async ({
   page,
 }) => {
-  // Ten kana learned a month ago: both sessions open on reviews, then go on to new kana.
-  await seedLog(
-    page,
-    '/',
-    learnedLog(['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ'], 30 * 864e5),
-  );
+  // Ten kana learned a month ago: both sessions open on reviews, then go on to new kana, with a long
+  // word after every 5 kana tasks.
+  await serveWords(page, LONG_WORDS);
+  await seedLog(page, '/', [...rulesLog(30 * 864e5 + 1000), ...learnedLog(KANA, 30 * 864e5)]);
   const client = await page.context().newCDPSession(page);
   await client.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
 
@@ -107,6 +134,8 @@ test(`keystroke latency of recall stays within the budgets at ${THROTTLE}x CPU t
     (s) => Number.isFinite(s.work) && Number.isFinite(s.frame),
   );
   expect(samples.length, 'a sample for the keys of two sessions').toBeGreaterThan(40);
+  expect(wordsTyped.length, 'words among the tasks').toBeGreaterThanOrEqual(8);
+  expect(Math.min(...wordsTyped), 'kana of the shortest word').toBeGreaterThanOrEqual(8);
   const works = samples.map((s) => s.work);
   const frames = samples.map((s) => s.frame);
   const work = percentile(works, 0.95);
@@ -115,10 +144,10 @@ test(`keystroke latency of recall stays within the budgets at ${THROTTLE}x CPU t
   const index = speedIndex(reference, 'apart');
   const report =
     `speed index ${index.toFixed(2)} (reference ${median(reference).toFixed(1)} ms); ` +
-    `recall: ${String(samples.length)} keys, work p95 ${work.toFixed(2)} ms (budget ${WORK_BUDGET_MS}, max ${Math.max(...works).toFixed(2)}, ceiling ${WORK_MAX_MS}), ` +
+    `recall and ${String(wordsTyped.length)} words of 8 to 10 kana: ${String(samples.length)} keys, work p95 ${work.toFixed(2)} ms (budget ${WORK_BUDGET_MS}, max ${Math.max(...works).toFixed(2)}, ceiling ${WORK_MAX_MS}), ` +
     `frame p95 ${frame.toFixed(2)} ms (budget ${FRAME_BUDGET_MS.toFixed(1)}, max ${Math.max(...frames).toFixed(2)}, ceiling ${FRAME_MAX_MS})`;
   test.info().annotations.push({ type: 'latency', description: report });
-  console.log(`\nKeystroke latency of recall at ${THROTTLE}x CPU throttling\n${report}`);
+  console.log(`\nKeystroke latency of recall and words at ${THROTTLE}x CPU throttling\n${report}`);
 
   expect(work, 'keystroke work, p95').toBeLessThanOrEqual(WORK_BUDGET_MS);
   expect(frame, 'keystroke to next frame, p95').toBeLessThanOrEqual(FRAME_BUDGET_MS);

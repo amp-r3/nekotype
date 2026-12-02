@@ -10,6 +10,7 @@ import {
   logStats,
   reasonAt,
   recordAnswer,
+  recordTokens,
   requestInsights,
   startSession,
 } from '@/entities/learn';
@@ -100,6 +101,7 @@ export function sessionOf(track: Track, items: readonly WordItem[]): LearnSessio
       endSession,
       introduce,
       recordAnswer,
+      recordTokens,
     },
     clock: defaultClock,
     scheduler: defaultScheduler,

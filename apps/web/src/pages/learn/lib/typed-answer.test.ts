@@ -8,11 +8,12 @@ import {
   ruleError,
   start,
   step,
+  view,
   type Matcher,
   type MatchState,
   type Strictness,
 } from './prompt';
-import { tokenAnswers, type TypedKey } from './typed-answer';
+import { answerTokens, tokenAnswers, type TypedKey } from './typed-answer';
 
 const REVEAL = 'Esc';
 /** Each key comes this long after the one before it. */
@@ -30,17 +31,19 @@ function typeStream(
   );
   let state = start(matcher);
   const keys: TypedKey[] = [];
+  // The token the caret stands before, as `model/stream.ts` draws it.
+  const caret = (): number =>
+    Math.min(view(matcher, state).displayedTokens, matcher.tokens.length - 1);
   strokes.forEach((stroke, i) => {
     const t = (i + 1) * GAP;
     if (stroke === REVEAL) {
-      const token = errorTarget(matcher, state);
-      keys.push({ t, key: '', accepted: false, token, rule: false, reveal: true });
+      keys.push({ t, key: '', accepted: false, token: caret(), rule: false, reveal: true });
       return;
     }
     const next = step(matcher, state, stroke);
     if (next === null) {
-      const token = errorTarget(matcher, state);
-      const rule = ruleError(matcher, state, stroke);
+      const token = caret();
+      const rule = errorTarget(matcher, state) === token && ruleError(matcher, state, stroke);
       keys.push({ t, key: stroke, accepted: false, token, rule, reveal: false });
       return;
     }
@@ -217,6 +220,23 @@ describe('tokenAnswers', () => {
         ).toBe(true);
       }
     }
+  });
+
+  it('charges a wrong key after ん to the kana that follows it, which the caret stands before', () => {
+    // `sen` leaves ん open (`n` or `nn`); the two wrong keys are た's.
+    const answers = answersOf(['せんたく'], 'senkataku');
+    expect(brief(answers)).toEqual([
+      right('hiragana:せ'),
+      right('hiragana:ん'),
+      { key: 'hiragana:た', ok: false, hint: false, wrong: null, misses: 2 },
+      right('hiragana:く'),
+    ]);
+  });
+
+  it('names the token of each answer: a merged っX twice, a ー once', () => {
+    const matcher = compile([{ key: 'w', text: 'シャッター' }], 'learner');
+    expect(matcher.tokens.map((token) => token.glyph)).toEqual(['シャ', 'ッタ', 'ー']);
+    expect(answerTokens(matcher)).toEqual([0, 1, 1, 2]);
   });
 
   it('answers each kana of a run of 12, in order', () => {

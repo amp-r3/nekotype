@@ -291,6 +291,11 @@
   color: var(--fur-dim);
 }
 
+/* The word an error belongs to: its taller face does not push the prompt down. */
+.nk-task__caption .jp-inline {
+  line-height: 1;
+}
+
 .nk-task__row {
   display: inline-flex;
   gap: var(--space-3);
@@ -398,10 +403,20 @@
   color: var(--miss);
 }
 
+.nk-fb-mark {
+  color: var(--eye);
+}
+
 /* A held answer has nothing for the notice line. */
 .nk-task.is-wrong .nk-task__notice,
 .nk-task.is-held .nk-task__notice {
   display: none;
+}
+
+/* `report a problem` at the end of the key line of an answered word (167). */
+.nk-task__foot .nk-task__report {
+  margin-left: auto;
+  margin-right: calc(-1 * var(--space-2));
 }
 
 /* A screen of its own in the session: the round, the closing word. */
@@ -471,9 +486,18 @@
   .nk-task__feedback .nk-task__promise {
     display: none;
   }
+  /* Between `report a problem` and `next` after an error in a word: it wraps, the line does not. */
+  .nk-task__foot {
+    column-gap: var(--space-2);
+  }
   .nk-task__foot-promise {
     display: block;
+    flex: 1 1 0;
+    min-width: 0;
     align-self: center;
+  }
+  .nk-task__feedback.is-promise {
+    display: none;
   }
   .nk-task .nk-task__next {
     margin-left: auto;
@@ -485,8 +509,17 @@
     font-size: 12px;
     line-height: 16px;
   }
+  .nk-task__foot .nk-task__report {
+    order: -1;
+    margin-left: calc(-1 * var(--space-2));
+    margin-right: 0;
+  }
   .nk-task--break .nk-task__card {
     padding: 0;
+  }
+  .nk-break__k.is-seen {
+    line-height: 24px;
+    letter-spacing: 0.15em;
   }
 }
 
@@ -497,7 +530,8 @@
 
 .nk-task.is-coarse .nk-task__leave,
 .nk-task.is-coarse .nk-task__show,
-.nk-task.is-coarse .nk-task__next {
+.nk-task.is-coarse .nk-task__next,
+.nk-task.is-coarse .nk-task__report {
   min-height: var(--touch-min);
 }
 

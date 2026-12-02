@@ -2,6 +2,7 @@ import type { aboutEn } from './en';
 
 export const aboutRu = {
   'about.sources.title': 'Источники',
+  'about.sources.jmdict': 'слова и их значения',
   'about.sources.kanjivg': 'порядок черт и иероглифы-предки',
   'about.terms.title': 'Nekotype',
   'about.terms.code': 'код',

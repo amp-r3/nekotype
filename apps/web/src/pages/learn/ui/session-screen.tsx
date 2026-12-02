@@ -1,10 +1,9 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type { RefObject } from 'preact';
-import { useComputed, useSignalEffect } from '@preact/signals';
+import { useComputed, useSignal, useSignalEffect } from '@preact/signals';
 import { pluralForm, t, tPluralParts } from '@/shared/i18n';
-import type { TranslationKey } from '@/shared/i18n';
-import { setImmersive } from '@/shared/lib';
+import { cx, setImmersive } from '@/shared/lib';
 import { Button, Notice } from '@/shared/ui';
 import { Cat } from '@/shared/ui/cat';
 import { KanaTask } from '@/shared/ui/kana-task';
@@ -16,6 +15,10 @@ import type { Feedback, FeedbackPair } from '../lib/feedback';
 import { rowLabel } from '../lib/home-copy';
 import { useSessionInput } from '../lib/use-session-input';
 import type { LearnSession, Notice as SessionNotice, TaskView } from '../model/session';
+import { ReportAction, SessionReport } from './session-report';
+import type { ReportRequested } from './session-report';
+import { jp, kanaOfKey, mono, rich, withKana } from './session-text';
+import { compareProps, ruleErrorLines, ruleProps, ruleSentence, wordProps } from './session-word';
 
 export type SessionScreenProps = {
   readonly session: LearnSession;
@@ -24,10 +27,6 @@ export type SessionScreenProps = {
   /** The last task is answered: the summary is ready. */
   readonly onEnd: () => void;
 };
-
-function kanaOfKey(key: LearnKanaKey): string {
-  return key.slice(key.indexOf(':') + 1);
-}
 
 function noticeText(notice: SessionNotice): string {
   switch (notice.kind) {
@@ -49,8 +48,12 @@ function announce(task: TaskView): string {
       return t('learn.session.ask.recall', { kana: task.kana });
     case 'recognition':
       return t('learn.session.ask.recognition', { romaji: task.romaji });
+    case 'word':
+      return t('learn.session.ask.recall', { kana: task.text });
+    case 'rule':
+      return ruleSentence(task);
     case 'break':
-      return t('session.round.title');
+      return t(task.of === 'round' ? 'session.round.title' : 'session.closing.title');
   }
 }
 
@@ -73,40 +76,6 @@ function labels(): TaskLabels {
   };
 }
 
-// A kana or a romaji inside a line of text: the Japanese face, or the romaji face, without their
-// sizes (design `jp-inline`, `mono-inline`); the learner's answer in `miss` (`nk-fb-yours`).
-const jp = (kana: string, yours = false): JSX.Element => (
-  <span lang="ja" className={yours ? 'jp-inline nk-fb-yours' : 'jp-inline'}>
-    {kana}
-  </span>
-);
-const mono = (romaji: string, yours = false): JSX.Element => (
-  <span className={yours ? 'mono-inline nk-fb-yours' : 'mono-inline'}>{romaji}</span>
-);
-
-/** The string of `key` with each `{name}` replaced by the element of that name. */
-function rich(
-  key: TranslationKey,
-  values: Readonly<Record<string, ComponentChildren>>,
-): ComponentChildren[] {
-  // Without parameters `t` keeps the placeholders, which are split out here.
-  return t(key)
-    .split(/(\{\w+\})/)
-    .filter((piece) => piece !== '')
-    .map((piece) => {
-      const name = /^\{(\w+)\}$/.exec(piece)?.[1];
-      return name !== undefined && name in values ? values[name] : piece;
-    });
-}
-
-/** The kana of a line written in the Japanese face: the difference of a similar pair. */
-function withKana(text: string): ComponentChildren[] {
-  return text
-    .split(/([ぁ-ヿ]+)/)
-    .filter((piece) => piece !== '')
-    .map((piece) => (/^[ぁ-ヿ]+$/.test(piece) ? jp(piece) : piece));
-}
-
 // The learner's answer next to the right one, as one sentence for a screen reader (D23).
 function pairSentence(pair: FeedbackPair): ComponentChildren[] {
   const right = { kana: jp(pair.right.kana), romaji: mono(pair.right.romaji) };
@@ -114,14 +83,14 @@ function pairSentence(pair: FeedbackPair): ComponentChildren[] {
     case 'typed':
       return rich('session.feedback.typed', {
         ...right,
-        yours: jp(pair.yours.kana, true),
-        yoursRomaji: mono(pair.yours.romaji, true),
+        yours: jp(pair.yours.kana, 'yours'),
+        yoursRomaji: mono(pair.yours.romaji, 'yours'),
       });
     case 'chosen':
       return rich('session.feedback.chosen', {
         ...right,
-        yours: jp(pair.yours.kana, true),
-        yoursRomaji: mono(pair.yours.romaji, true),
+        yours: jp(pair.yours.kana, 'yours'),
+        yoursRomaji: mono(pair.yours.romaji, 'yours'),
       });
     case 'revealed':
       return rich('session.feedback.revealed', right);
@@ -130,10 +99,13 @@ function pairSentence(pair: FeedbackPair): ComponentChildren[] {
 
 // The lines under the card (decision 160): the pair as a sentence, which the stage or the marked
 // options show, and the difference of a similar pair.
-function feedbackLines(feedback: Feedback): JSX.Element {
+function feedbackLines(feedback: Feedback): JSX.Element | null {
+  if (feedback.pair === null && feedback.difference === null) return null;
   return (
     <>
-      <p className="nk-task__fb-pair text-ui-body sr-only">{pairSentence(feedback.pair)}</p>
+      {feedback.pair !== null && (
+        <p className="nk-task__fb-pair text-ui-body sr-only">{pairSentence(feedback.pair)}</p>
+      )}
       {feedback.difference !== null && (
         <p className="nk-task__fb-line text-ui-body">{withKana(t(feedback.difference))}</p>
       )}
@@ -147,6 +119,45 @@ function promiseLine(kana: readonly string[]): ComponentChildren[] {
   return rich(`session.promise.${pluralForm(count)}`, {
     kana: kana.flatMap((each, i) => (i === 0 ? [jp(each)] : [', ', jp(each)])),
   });
+}
+
+// The closing word's screen and the round's (decisions 162, 165): the cat, a title, the kana, one
+// line and `start`.
+function breakStage(
+  task: Extract<TaskView, { kind: 'break' }>,
+  onStart: () => void,
+): ComponentChildren {
+  const round = task.of === 'round';
+  return (
+    <>
+      <Cat mood={round ? 'neutral' : 'content'} size={72} className="max-sm:size-14" />
+      <h2 className="nk-break__t text-ui-heading">
+        {t(round ? 'session.round.title' : 'session.closing.title')}
+      </h2>
+      {/* A session has met 10 to 30 kana: below 640px they are smaller, so `start` stays in view. */}
+      <p
+        className={cx(
+          'nk-break__k text-jp-test-sm font-jp',
+          !round && 'is-seen max-sm:text-jp-cell',
+        )}
+        lang="ja"
+      >
+        {task.keys.map(kanaOfKey).join(' ')}
+      </p>
+      <p className="nk-break__d text-ui-label">
+        {t(round ? 'session.round.line' : 'session.closing.line')}
+      </p>
+      <Button
+        variant="primary"
+        size="lg"
+        hint={t('key.enter')}
+        hintClassName="max-sm:hidden"
+        onClick={onStart}
+      >
+        {t('session.start')}
+      </Button>
+    </>
+  );
 }
 
 // The session line on the round's screen: `round · 3 kana`.
@@ -197,6 +208,7 @@ export function SessionScreen({
   );
   const revealAnswer = useComputed(() => revealed.value?.answer ?? '');
   const live = useRef<HTMLParagraphElement>(null);
+  const reportAsked = useSignal<ReportRequested | null>(null);
 
   // The page changes view for the end of the session only, not for each of its phases.
   useSignalEffect(() => {
@@ -213,6 +225,8 @@ export function SessionScreen({
   const task = session.task.value;
   const choice = session.choice.value;
   const feedback = session.feedback.value;
+  // The screen of an answered word (decisions 163, 164).
+  const word = session.word.value;
   // The ticks: a tick turns `miss` when its task's answer is recorded with a `wrong` verdict, and
   // the screen renders for that answer (once) or for the next task; never for a keystroke.
   const misses = session.misses.value;
@@ -221,6 +235,17 @@ export function SessionScreen({
   useEffect(() => {
     if (live.current !== null && task !== null) live.current.textContent = announce(task);
   }, [task]);
+
+  // The last screen of a word: a screen reader hears its reading and its meaning. A report asked for
+  // before it and still loading is dropped when the session goes on.
+  useEffect(() => {
+    if (live.current !== null && task?.kind === 'word' && word?.kind === 'word') {
+      live.current.textContent = [task.reading, word.item?.meaning ?? ''].join(' · ');
+    }
+    return () => {
+      reportAsked.value = null;
+    };
+  }, [task, word, reportAsked]);
 
   if (task === null) return null;
 
@@ -255,8 +280,8 @@ export function SessionScreen({
     }
   };
 
-  // A held answer waits for Enter, Space or a click (decision 160): an error, a wrong choice.
-  const held = feedback !== null || choice?.correct === false;
+  // A held answer waits for Enter, Space or a click (decision 160): an error, a wrong choice, a word.
+  const held = feedback !== null || choice?.correct === false || word !== null;
   const wrong = feedback !== null;
 
   const shown = (): Partial<KanaTaskProps> => {
@@ -275,45 +300,31 @@ export function SessionScreen({
         const compare = feedback?.compare ?? null;
         return {
           kana: task.kana,
-          ...(compare === null
-            ? {}
-            : {
-                compare: {
-                  yours: compare.yours?.kana ?? null,
-                  yoursRomaji: compare.yours?.romaji ?? null,
-                  romaji: compare.right.romaji,
-                },
-              }),
+          ...(compare === null ? {} : { compare: compareProps(compare) }),
         };
       }
+      case 'word':
+        return wordProps(task, word, feedback);
+      case 'rule':
+        return ruleProps(task);
       case 'break':
-        // The round's screen (decision 162): the cat, a title, the kana, one line and `start`.
         return {
-          progress: roundProgress(task.keys.length),
-          stage: (
-            <>
-              <Cat mood="neutral" size={72} className="max-sm:size-14" />
-              <h2 className="nk-break__t text-ui-heading">{t('session.round.title')}</h2>
-              <p className="nk-break__k text-jp-test-sm font-jp" lang="ja">
-                {task.keys.map(kanaOfKey).join(' ')}
-              </p>
-              <p className="nk-break__d text-ui-label">{t('session.round.line')}</p>
-              <Button
-                variant="primary"
-                size="lg"
-                hint={t('key.enter')}
-                hintClassName="max-sm:hidden"
-                onClick={session.advance}
-              >
-                {t('session.start')}
-              </Button>
-            </>
-          ),
+          // `round · 3 kana`; before the closing word the line is the session's own.
+          ...(task.of === 'round' ? { progress: roundProgress(task.keys.length) } : {}),
+          stage: breakStage(task, session.advance),
         };
     }
   };
 
-  return (
+  const lines =
+    feedback === null
+      ? null
+      : word?.kind === 'rule' && task.kind === 'word'
+        ? ruleErrorLines(task, word.rules)
+        : feedbackLines(feedback);
+  const reported = word?.kind === 'word' ? word.item : null;
+
+  const screen = (
     <div
       className="flex flex-1 flex-col"
       onMouseDown={(event) => {
@@ -341,7 +352,7 @@ export function SessionScreen({
     >
       <p ref={live} className="sr-only" aria-live="polite" />
       <KanaTask
-        kind={task.kind}
+        kind={task.kind === 'rule' ? 'introduction' : task.kind}
         {...shown()}
         session={line}
         labels={labels()}
@@ -350,8 +361,19 @@ export function SessionScreen({
         {...(feedback === null
           ? {}
           : {
-              feedback: feedbackLines(feedback),
+              feedback: lines,
               ...(feedback.promise.length > 0 ? { promise: promiseLine(feedback.promise) } : {}),
+            })}
+        {...(reported === null
+          ? {}
+          : {
+              footEnd: (
+                <ReportAction
+                  onOpen={() => {
+                    reportAsked.value = { item: reported };
+                  }}
+                />
+              ),
             })}
         notice={
           <div className="flex items-baseline gap-3">
@@ -382,5 +404,11 @@ export function SessionScreen({
           ))}
       </KanaTask>
     </div>
+  );
+  return (
+    <>
+      {screen}
+      <SessionReport asked={reportAsked} inputRef={inputRef} />
+    </>
   );
 }

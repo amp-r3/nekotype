@@ -1,0 +1,487 @@
+import { describe, it, expect, vi } from 'vitest';
+import type { LearnKanaKey, Track } from '@nekotype/shared/types';
+import { loadDictionaryPart } from '@/shared/i18n';
+import { canonicalFor } from '@/entities/learn';
+import type { Strictness } from '../lib/prompt';
+import {
+  Clock0,
+  Timers,
+  dueLong,
+  key,
+  learnKana,
+  readyStore,
+  seededRng,
+  wordsOf,
+} from '../lib/test-util';
+import { createLearnSession } from './session';
+import type { LearnSession, TaskPort, TaskView } from './session';
+
+// The lines of the similar pairs are in the session's part of the dictionary.
+await loadDictionaryPart('session');
+
+type Env = Awaited<ReturnType<typeof setup>>;
+
+async function setup(options: {
+  /** The kana the learner knows; each is due for review. */
+  readonly kana: readonly string[];
+  readonly words: readonly string[];
+  /** Words that are there once. */
+  readonly rest?: readonly string[];
+  readonly track?: Track;
+  readonly strictness?: Strictness;
+  readonly tasks?: number;
+  readonly introduced?: readonly ('rule:sokuon' | 'rule:choon')[];
+}) {
+  const clock = new Clock0();
+  const scheduler = new Timers();
+  const store = await readyStore(clock, scheduler);
+  for (const rule of options.introduced ?? []) store.introduce(rule);
+  dueLong(...options.kana)(store, clock);
+  const session = createLearnSession({
+    track: options.track ?? 'hiragana',
+    ...wordsOf(options.words, options.rest),
+    store,
+    clock,
+    scheduler,
+    rng: seededRng(7),
+    audio: { play: vi.fn() },
+    strictness: () => options.strictness ?? 'learner',
+    ...(options.tasks === undefined ? {} : { tasks: options.tasks }),
+  });
+  return { clock, scheduler, store, session };
+}
+
+/** Puts the task on screen the way the view does; the port's calls in their order. */
+function show(session: LearnSession): string[] {
+  const calls: string[] = [];
+  const port: TaskPort = {
+    setBuffer: (text) => calls.push(`buffer:${text}`),
+    type: (count) => calls.push(`type:${String(count)}`),
+    setToken: (index) => calls.push(`token:${String(index)}`),
+    reject: () => calls.push('reject'),
+    finish: (result) => calls.push(`finish:${result}`),
+    reset: () => calls.push('reset'),
+  };
+  session.attach(port);
+  return calls;
+}
+
+function type(session: LearnSession, text: string): void {
+  for (const char of text) session.handleIntent({ kind: 'char', char });
+}
+
+/** Answers the kana tasks right until a task of `kind` is shown. */
+function until<K extends TaskView['kind']>(env: Env, kind: K): Extract<TaskView, { kind: K }> {
+  const { session, scheduler, clock } = env;
+  for (let guard = 0; guard < 60; guard++) {
+    const task = session.task.value;
+    if (task === null || session.phase.value === 'summary') break;
+    if (isKind(task, kind)) return task;
+    clock.time += 600;
+    show(session);
+    if (task.kind === 'recognition') session.choose(task.options.indexOf(task.key));
+    else if (task.kind === 'rule') type(session, task.romaji);
+    else if (task.kind === 'word') type(session, task.reading);
+    else if (task.kind === 'break') session.advance();
+    else type(session, canonicalFor(task.key));
+    scheduler.drain();
+    if (task.kind === 'word') session.advance();
+  }
+  throw new Error(`no ${kind} task`);
+}
+
+function isKind<K extends TaskView['kind']>(
+  task: TaskView,
+  kind: K,
+): task is Extract<TaskView, { kind: K }> {
+  return task.kind === kind;
+}
+
+const ANIMAL = ['ぬ', 'い', 'ぐ', 'る', 'み'];
+
+/** A session at its first word, which is `text`. */
+async function atWord(
+  text: string,
+  kana: readonly string[],
+  options: Partial<Parameters<typeof setup>[0]> = {},
+): Promise<Env & { readonly calls: string[] }> {
+  const env = await setup({ kana, words: [text], ...options });
+  env.session.start();
+  expect(until(env, 'word').text).toBe(text);
+  env.clock.time += 600;
+  return { ...env, calls: show(env.session) };
+}
+
+describe('a word in a session (P9 plan, D21, D22; decision 163)', () => {
+  it('comes after 5 kana tasks, is typed token by token and recorded after the last key', async () => {
+    const env = await atWord('おいしい', ['お', 'い', 'し', 'か', 'き']);
+    const recordTokens = vi.spyOn(env.store, 'recordTokens');
+    expect(env.session.task.value).toEqual({
+      kind: 'word',
+      n: 6,
+      round: null,
+      text: 'おいしい',
+      tokens: ['お', 'い', 'し', 'い'],
+      reading: 'oishii',
+      closing: false,
+    });
+    type(env.session, 'oishii');
+    expect(env.calls).toEqual([
+      'buffer:',
+      'token:1',
+      'buffer:',
+      'token:2',
+      'buffer:s',
+      'buffer:sh',
+      'buffer:',
+      'token:3',
+      'buffer:',
+      'token:4',
+      'finish:correct',
+    ]);
+    expect(recordTokens).not.toHaveBeenCalled();
+    env.scheduler.drain();
+    expect(recordTokens).toHaveBeenCalledOnce();
+    expect(recordTokens.mock.calls[0]?.[0]).toMatchObject({
+      task: 'word',
+      w: 'おいしい',
+      answers: ['お', 'い', 'し', 'い'].map((kana) => ({ key: key(kana), ok: true, misses: 0 })),
+    });
+    // The fold has the word among the recent ones.
+    expect(env.store.liveModelState()?.learner.words).toEqual(['おいしい']);
+  });
+
+  it('is a word of the selected track only', async () => {
+    const env = await setup({ kana: ['お', 'い', 'し', 'イ', 'カ'], words: ['イカ'] });
+    env.session.start();
+    expect(() => until(env, 'word')).toThrow('no word task');
+    expect(env.session.phase.value).toBe('summary');
+  });
+
+  it('waits with its meaning, which is nowhere before the answer, and goes on with Enter', async () => {
+    const env = await atWord('おいしい', ['お', 'い', 'し', 'か', 'き']);
+    expect(JSON.stringify(env.session.task.value)).not.toContain('meaning');
+    expect(env.session.word.value).toBeNull();
+    type(env.session, 'oishii');
+    expect(env.session.word.value).toBeNull();
+    env.scheduler.drain();
+    expect(env.session.phase.value).toBe('waiting');
+    expect(env.session.word.value).toEqual({
+      kind: 'word',
+      marks: {},
+      item: { id: 'w:hiragana:おいしい', text: 'おいしい', meaning: 'meaning of おいしい' },
+    });
+    expect(env.session.feedback.value).toBeNull();
+    expect(env.session.misses.value).toEqual([]);
+    type(env.session, 'a');
+    expect(env.session.task.value?.n).toBe(6);
+    env.session.advance();
+    expect(env.session.task.value?.n).toBe(7);
+    expect(env.session.word.value).toBeNull();
+  });
+
+  it('shows a slip as a right answer', async () => {
+    const env = await atWord('おいしい', ['お', 'い', 'し', 'か', 'き']);
+    type(env.session, 'oiqshii');
+    expect(env.calls).toContain('reject');
+    env.scheduler.drain();
+    expect(env.session.word.value).toMatchObject({ kind: 'word', marks: {} });
+    expect(env.session.feedback.value).toBeNull();
+    expect(env.session.misses.value).toEqual([]);
+  });
+
+  it('reveals the romaji of the current kana, gone when the caret goes on', async () => {
+    const env = await atWord('ぬいぐるみ', ANIMAL);
+    type(env.session, 'nui');
+    env.session.reveal();
+    expect(env.session.notice.value).toEqual({ kind: 'revealed', answer: 'gu' });
+    type(env.session, 'g');
+    expect(env.session.notice.value.kind).toBe('revealed');
+    type(env.session, 'u');
+    expect(env.session.notice.value.kind).toBe('none');
+    type(env.session, 'rumi');
+    env.scheduler.drain();
+    expect(env.session.word.value).toEqual({ kind: 'kana', key: key('ぐ') });
+    expect(env.session.feedback.value?.compare).toEqual({
+      yours: null,
+      right: { kana: 'ぐ', romaji: 'gu' },
+    });
+  });
+
+  it('after ん charges a wrong key and a reveal to the kana at the caret, not to ん', async () => {
+    const env = await atWord('せんたく', ['せ', 'ん', 'た', 'く', 'い']);
+    const recordTokens = vi.spyOn(env.store, 'recordTokens');
+    type(env.session, 'sen');
+    expect(env.calls.at(-1)).toBe('token:2');
+    env.session.reveal();
+    expect(env.session.notice.value).toEqual({ kind: 'revealed', answer: 'ta' });
+    type(env.session, 'kataku');
+    env.scheduler.drain();
+    expect(recordTokens.mock.calls[0]?.[0].answers).toMatchObject([
+      { key: key('せ'), ok: true },
+      { key: key('ん'), ok: true, misses: 0 },
+      { key: key('た'), ok: false, hint: true, misses: 2 },
+      { key: key('く'), ok: true },
+    ]);
+  });
+
+  it('shows ん as nn where one n does not complete it, so the word can be finished', async () => {
+    const env = await atWord('ぼんやり', ['ぼ', 'ん', 'や', 'り', 'い']);
+    type(env.session, 'bony');
+    expect(env.calls.at(-1)).toBe('reject');
+    env.session.reveal();
+    expect(env.session.notice.value).toEqual({ kind: 'revealed', answer: 'nn' });
+    type(env.session, 'nyari');
+    expect(env.calls.at(-1)).toBe('finish:correct');
+  });
+
+  it('starts over when the tab was hidden, and what was missed still names its kana', async () => {
+    const env = await atWord('しろい', ['し', 'ろ', 'い', 'か', 'き']);
+    const recordTokens = vi.spyOn(env.store, 'recordTokens');
+    type(env.session, 'su');
+    env.session.restart();
+    expect(env.calls.at(-1)).toBe('reset');
+    expect(env.session.notice.value).toEqual({ kind: 'restarted' });
+    type(env.session, 'shiroi');
+    env.scheduler.drain();
+    expect(recordTokens.mock.calls[0]?.[0].answers[0]).toMatchObject({
+      key: key('し'),
+      ok: false,
+      misses: 1,
+      wrong: key('す'),
+    });
+  });
+
+  it('is recorded when the learner leaves before the timers run', async () => {
+    const env = await atWord('おいしい', ['お', 'い', 'し', 'か', 'き']);
+    type(env.session, 'oishii');
+    env.session.leave();
+    env.scheduler.drain();
+    expect(env.store.liveModelState()?.learner.words).toEqual(['おいしい']);
+    expect(env.session.word.value).toBeNull();
+  });
+});
+
+describe('an error in a word (decision 164, D23, Q5)', () => {
+  it('compares its first wrong kana, then marks each one and promises them all', async () => {
+    const env = await atWord('ぬいぐるみ', ANIMAL);
+    // い typed `a` names あ; る typed `re` names れ.
+    type(env.session, 'nuaiguremi');
+    type(env.session, 'rumi');
+    env.scheduler.drain();
+    expect(env.session.phase.value).toBe('waiting');
+    expect(env.session.word.value).toEqual({ kind: 'kana', key: key('い') });
+    expect(env.session.feedback.value).toMatchObject({
+      compare: { yours: { kana: 'あ', romaji: 'a' }, right: { kana: 'い', romaji: 'i' } },
+      pair: { kind: 'typed' },
+      promise: ['い'],
+    });
+    expect(env.session.misses.value).toEqual([5]);
+
+    env.session.advance();
+    expect(env.session.task.value?.n).toBe(6);
+    expect(env.session.word.value).toMatchObject({
+      kind: 'word',
+      marks: { 1: 'wrong', 3: 'wrong' },
+      item: { meaning: 'meaning of ぬいぐるみ' },
+    });
+    expect(env.session.feedback.value).toEqual({
+      compare: null,
+      pair: null,
+      difference: null,
+      promise: ['い', 'る'],
+    });
+    env.session.advance();
+    expect(env.session.task.value?.n).toBe(7);
+    expect(env.session.feedback.value).toBeNull();
+  });
+
+  it('brings each wrong kana back in the round and lists them in the summary', async () => {
+    const env = await atWord('ぬいぐるみ', ANIMAL, { tasks: 6 });
+    type(env.session, 'nuaiguremirumi');
+    env.scheduler.drain();
+    env.session.advance();
+    env.session.advance();
+    expect(env.session.task.value).toMatchObject({
+      kind: 'break',
+      of: 'round',
+      keys: [key('い'), key('る')],
+    });
+    while (env.session.phase.value !== 'summary') {
+      const task = env.session.task.value;
+      if (task?.kind === 'recall') {
+        show(env.session);
+        type(env.session, canonicalFor(task.key));
+        env.scheduler.drain();
+      } else env.session.advance();
+    }
+    expect(env.session.summary.value?.errors).toEqual([key('い'), key('る')]);
+  });
+
+  it('shows the rule of a rule error on the word, then its meaning; no kana comes back', async () => {
+    const env = await atWord('もっと', ['も', 'と', 'い', 'か', 'き'], {
+      introduced: ['rule:sokuon'],
+    });
+    // `moto`: the `o` is rejected, the second t is missing.
+    type(env.session, 'mototo');
+    env.scheduler.drain();
+    expect(env.session.word.value).toEqual({
+      kind: 'rule',
+      rules: ['rule:sokuon'],
+      marks: { 1: 'rule' },
+    });
+    expect(env.session.feedback.value?.promise).toEqual([]);
+    expect(env.session.misses.value).toEqual([5]);
+    env.session.advance();
+    expect(env.session.word.value).toMatchObject({ kind: 'word', marks: { 1: 'rule' } });
+    expect(env.session.feedback.value?.promise).toEqual([]);
+    expect(env.store.liveModelState()?.rules.get('rule:sokuon')).toEqual({ errors: 1 });
+    expect(env.store.liveModelState()?.items.get(key('と'))?.phase).toBe('learned');
+  });
+
+  it('shows a wrong kana, then the rule, then the word when a word has both', async () => {
+    const env = await atWord('きって', ['き', 'て', 'い', 'か', 'も'], {
+      introduced: ['rule:sokuon'],
+    });
+    // き typed `ka` names か; って without its doubling is a rule error.
+    type(env.session, 'kaitette');
+    env.scheduler.drain();
+    const screens: unknown[] = [];
+    for (let i = 0; i < 3; i++) {
+      screens.push(env.session.word.value);
+      env.session.advance();
+    }
+    expect(screens).toMatchObject([
+      { kind: 'kana', key: key('き') },
+      { kind: 'rule', rules: ['rule:sokuon'], marks: { 1: 'rule' } },
+      { kind: 'word', marks: { 0: 'wrong', 1: 'rule' } },
+    ]);
+    expect(env.session.task.value?.n).toBe(7);
+  });
+});
+
+describe('the closing word (decision 165)', () => {
+  it('is the last task, behind a screen with the kana of the session', async () => {
+    const env = await setup({ kana: ['お', 'い', 'し'], words: ['おいしい'], tasks: 4 });
+    env.session.start();
+    const seen: LearnKanaKey[] = [];
+    for (let n = 1; n <= 3; n++) {
+      const task = env.session.task.value;
+      if (task === null || task.kind === 'break' || task.kind === 'word' || task.kind === 'rule')
+        throw new Error('no kana task');
+      if (!seen.includes(task.key)) seen.push(task.key);
+      show(env.session);
+      env.clock.time += 600;
+      if (task.kind === 'recognition') env.session.choose(task.options.indexOf(task.key));
+      else type(env.session, canonicalFor(task.key));
+      env.scheduler.drain();
+    }
+    expect(env.session.task.value).toEqual({
+      kind: 'break',
+      n: 4,
+      round: null,
+      of: 'closing',
+      keys: seen,
+    });
+    expect(env.session.phase.value).toBe('waiting');
+    env.session.advance();
+    expect(env.session.task.value).toMatchObject({ kind: 'word', n: 4, closing: true });
+    show(env.session);
+    type(env.session, 'oishii');
+    env.scheduler.drain();
+    env.session.advance();
+    expect(env.session.phase.value).toBe('summary');
+    expect(env.store.view.value?.stats.finished).toBe(1);
+  });
+});
+
+describe('a rule introduction (D15, decision 166)', () => {
+  it('shows an example before the first word that needs the rule and logs its intro', async () => {
+    const env = await setup({
+      kana: ['も', 'と', 'い', 'か', 'き'],
+      words: ['いか'],
+      rest: ['もっと'],
+    });
+    env.session.start();
+    const task = until(env, 'rule');
+    expect(task).toEqual({
+      kind: 'rule',
+      n: 6,
+      round: null,
+      key: 'rule:sokuon',
+      again: false,
+      text: 'もっと',
+      tokens: ['も', 'っと'],
+      marks: { 1: 'eye' },
+      romaji: 'motto',
+      letters: [2, 3],
+    });
+    const introduce = vi.spyOn(env.store, 'introduce');
+    const calls = show(env.session);
+    type(env.session, 'moxtto');
+    expect(calls).toEqual([
+      'type:1',
+      'type:2',
+      'reject',
+      'type:3',
+      'type:4',
+      'type:5',
+      'finish:correct',
+    ]);
+    expect(introduce).not.toHaveBeenCalled();
+    env.scheduler.flush();
+    expect(introduce).toHaveBeenCalledExactlyOnceWith('rule:sokuon');
+    expect(env.store.liveModelState()?.rules.get('rule:sokuon')).toEqual({ errors: 0 });
+    // It is an introduction: it moves on by itself.
+    env.scheduler.flush();
+    expect(env.session.task.value?.n).toBe(7);
+  });
+
+  it('marks each ー and the letter it gives', async () => {
+    const env = await setup({
+      track: 'katakana',
+      kana: ['コ', 'ヒ', 'イ', 'カ', 'キ'],
+      words: ['イカ'],
+      rest: ['コーヒー'],
+    });
+    env.session.start();
+    expect(until(env, 'rule')).toMatchObject({
+      key: 'rule:choon',
+      tokens: ['コ', 'ー', 'ヒ', 'ー'],
+      marks: { 1: 'eye', 3: 'eye' },
+      romaji: 'ko-hi-',
+      letters: [2, 5],
+    });
+  });
+
+  it('comes again after two errors in a row', async () => {
+    const clock = new Clock0();
+    const scheduler = new Timers();
+    const store = await readyStore(clock, scheduler);
+    store.introduce('rule:sokuon');
+    for (const kana of ['も', 'と', 'い', 'か', 'き']) learnKana(store, clock, kana);
+    for (let i = 0; i < 2; i++) {
+      clock.time += 1000;
+      store.recordTokens({
+        task: 'word',
+        w: 'いっか',
+        answers: [
+          { key: 'rule:sokuon', ok: false, hint: false, wrong: null, misses: 1, keystrokes: [] },
+        ],
+      });
+    }
+    clock.time += 30 * 86_400_000;
+    const session = createLearnSession({
+      track: 'hiragana',
+      ...wordsOf(['いか'], ['もっと']),
+      store,
+      clock,
+      scheduler,
+      rng: seededRng(7),
+      audio: { play: vi.fn() },
+      strictness: () => 'learner',
+    });
+    session.start();
+    expect(until({ clock, scheduler, store, session }, 'rule')).toMatchObject({ again: true });
+  });
+});

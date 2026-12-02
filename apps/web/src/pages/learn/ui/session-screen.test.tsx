@@ -9,7 +9,7 @@ import { canonicalFor } from '@/entities/learn';
 import { loadDictionaryPart, t } from '@/shared/i18n';
 import { createLearnSession } from '../model/session';
 import type { LearnSession } from '../model/session';
-import { Clock0, Timers, learnKana, noWords, readyStore, seededRng } from '../lib/test-util';
+import { Clock0, Timers, dueLong, noWords, readyStore, seededRng, wordsOf } from '../lib/test-util';
 import { SessionScreen } from './session-screen';
 
 // The session's strings, the lines of the similar pairs among them, come with its runtime.
@@ -17,18 +17,11 @@ await loadDictionaryPart('session');
 
 const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
-/** Kana learned a month ago, so that their reviews are due: the session starts with them. */
-const dueLong =
-  (...kana: string[]) =>
-  (store: LearnStore, clock: Clock0): void => {
-    for (const k of kana) learnKana(store, clock, k);
-    clock.time += 30 * 86_400_000;
-  };
-
 async function setup(
   seed: number,
   tasks?: number,
   seedLog?: (store: LearnStore, clock: Clock0) => void,
+  words = noWords,
 ) {
   const clock = new Clock0();
   const timers = new Timers();
@@ -38,7 +31,7 @@ async function setup(
   seedLog?.(store, clock);
   const session = createLearnSession({
     track: 'hiragana',
-    ...noWords,
+    ...words,
     store,
     clock,
     scheduler: timers,
@@ -124,6 +117,7 @@ describe('learning session screen', () => {
     while (env.session.task.value?.kind !== kind) {
       const task = env.session.task.value;
       if (task === null || task.kind === 'break') throw new Error('no task');
+      if (task.kind === 'word' || task.kind === 'rule') throw new Error('a word');
       if (task.kind === 'recognition') {
         press(
           String(task.options.indexOf(task.key) + 1),
@@ -472,6 +466,248 @@ describe('learning session screen', () => {
       expect(container.querySelector('.nk-task__ticks-round .is-miss')).not.toBeNull();
       expect(container.querySelector('.nk-task__fb-line')).not.toBeNull();
       expect(container.querySelector('.nk-task__promise')).toBeNull();
+    });
+  });
+
+  describe('a word (decisions 163–167)', () => {
+    const KANA = ['ぬ', 'い', 'ぐ', 'る', 'み'];
+
+    /** A session at its first word or rule introduction, after 5 reviews. */
+    async function atWord(
+      texts: readonly string[],
+      kana: readonly string[],
+      rest: readonly string[] = [],
+      seedRules: (store: LearnStore) => void = () => undefined,
+    ) {
+      const env = await setup(
+        7,
+        undefined,
+        (store, clock) => {
+          seedRules(store);
+          dueLong(...kana)(store, clock);
+        },
+        wordsOf(texts, rest),
+      );
+      await mount(env.session);
+      for (let n = 1; n <= 5; n++) {
+        const task = env.session.task.value;
+        if (task?.kind !== 'recall') throw new Error('not recall');
+        typeRomaji(canonicalFor(task.key));
+        await settle(env);
+      }
+      return env;
+    }
+
+    const caption = (): string => container.querySelector('.nk-task__caption')?.textContent ?? '';
+    const reading = (): string =>
+      container.querySelector('.nk-word__reading')?.textContent.trim() ?? '';
+    const meaning = (): string | null =>
+      container.querySelector('.nk-word__meaning')?.textContent ?? null;
+    const reportButton = (): HTMLButtonElement | null =>
+      container.querySelector<HTMLButtonElement>('.nk-task__report');
+    const enter = async (): Promise<void> => {
+      press('Enter');
+      await act(tick);
+    };
+
+    it('renders nothing for its keys, Esc among them, and once for its answer', async () => {
+      const env = await atWord(['ぬいぐるみ'], KANA);
+      expect(env.session.task.value).toMatchObject({ kind: 'word', text: 'ぬいぐるみ' });
+      for (const each of ['n', 'q', 'u', 'i', 'Escape', ...Array.from('gurumi')])
+        expect(
+          await rendered(() => {
+            press(each);
+          }),
+        ).toEqual([]);
+      const answer = await rendered(() => {
+        env.timers.drain();
+      });
+      expect(renders(answer, 'SessionScreen')).toBe(1);
+      expect(renders(answer, 'KanaTask')).toBe(1);
+    });
+
+    it('moves the caret by token and shows the romaji of the current kana on Esc', async () => {
+      await atWord(['ぬいぐるみ'], KANA);
+      const typed = (): string =>
+        Array.from(container.querySelectorAll('.nk-word__t.is-typed'))
+          .map((token) => token.textContent.replace(/[^ぁ-ん]/g, ''))
+          .join('');
+      typeRomaji('nuig');
+      expect(typed()).toBe('ぬい');
+      expect(container.querySelector('.nk-word__buf')?.textContent).toBe('g');
+      press('Escape');
+      await act(tick);
+      expect(container.querySelector('.nk-task__notice')?.textContent).toContain('gu');
+      press('u');
+      await act(tick);
+      expect(container.querySelector('.nk-task__notice')?.textContent).not.toContain('gu');
+    });
+
+    it('has its reading, its meaning and the report action only once answered', async () => {
+      const env = await atWord(['ぬいぐるみ'], KANA);
+      expect(caption()).toBe(t('session.caption.word'));
+      typeRomaji('nuigurum');
+      expect(container.textContent).not.toContain('meaning of');
+      expect(reading()).toBe('');
+      expect(reportButton()).toBeNull();
+      press('i');
+      await settle(env);
+      expect(reading()).toBe('nuigurumi');
+      expect(meaning()).toBe('meaning of ぬいぐるみ');
+      expect(container.querySelector('.nk-word__meaning')?.getAttribute('lang')).toBe('en');
+      expect(reportButton()?.textContent).toBe(t('session.report.open'));
+      const task = container.querySelector('.nk-task');
+      expect(task?.className).toContain('is-held');
+      expect(task?.className).not.toContain('is-wrong');
+      expect(container.querySelector('.nk-task__foot kbd')?.textContent).toBe(t('key.enter'));
+      // A screen reader hears the reading and the meaning.
+      expect(container.querySelector('[aria-live="polite"].sr-only')?.textContent).toBe(
+        'nuigurumi · meaning of ぬいぐるみ',
+      );
+      await enter();
+      expect(env.session.task.value?.n).toBe(7);
+    });
+
+    it('compares its first wrong kana, then marks each wrong kana and promises them', async () => {
+      // happy-dom leaves the rejection of a cancelled animation unhandled: several keys are rejected.
+      const flashes = vi.spyOn(Element.prototype, 'getAnimations').mockReturnValue([]);
+      const env = await atWord(['ぬいぐるみ'], KANA);
+      const card = container.querySelector('.nk-task__card');
+      typeRomaji('nuaiguremirumi');
+      await settle(env);
+      expect(caption()).toBe(`${t('session.caption.word')} · ぬいぐるみ`);
+      expect(container.querySelector('.nk-task__yours')?.textContent).toBe(
+        `${t('session.youTyped')}あa`,
+      );
+      expect(container.querySelector('.nk-task__right [data-task-kana]')?.textContent).toBe('い');
+      expect(container.querySelector('.nk-task__promise')?.textContent).toBe(
+        t('session.promise.one', { kana: 'い' }),
+      );
+      expect(meaning()).toBeNull();
+      expect(reportButton()).toBeNull();
+
+      await enter();
+      const marked = Array.from(container.querySelectorAll('.nk-word__t.is-wrong'));
+      expect(marked.map((token) => token.textContent)).toEqual(['い', 'る']);
+      expect(meaning()).toBe('meaning of ぬいぐるみ');
+      expect(container.querySelector('.nk-task__promise')?.textContent).toBe(
+        t('session.promise.other', { kana: 'い, る' }),
+      );
+      expect(container.querySelector('.nk-task')?.className).toContain('is-wrong');
+      expect(reportButton()).not.toBeNull();
+      // The screens of one task share its card: only a new task slides in.
+      expect(container.querySelector('.nk-task__card')).toBe(card);
+      await enter();
+      expect(env.session.task.value?.n).toBe(7);
+      flashes.mockRestore();
+    });
+
+    it('shows the rule of a rule error with the mark in the word, and no promise', async () => {
+      const env = await atWord(['もっと'], ['も', 'と', 'い', 'か', 'き'], [], (store) => {
+        store.introduce('rule:sokuon');
+      });
+      typeRomaji('mototo');
+      await settle(env);
+      expect(caption()).toBe(`${t('session.caption.word')} · ${t('session.caption.rule')}`);
+      expect(container.querySelector('.nk-word__rule')?.textContent).toBe('っ');
+      expect(container.querySelector('.nk-task__fb-line')?.textContent).toBe(
+        t('session.rule.sokuon.error', { mark: 'っ', word: 'もっと', romaji: 'motto' }),
+      );
+      expect(container.querySelector('.nk-task__promise')).toBeNull();
+      expect(meaning()).toBeNull();
+      await enter();
+      expect(meaning()).toBe('meaning of もっと');
+      expect(container.querySelector('.nk-word__rule')?.textContent).toBe('っ');
+      expect(container.querySelector('.nk-task__promise')).toBeNull();
+      expect(container.querySelector('.nk-task__feedback')).toBeNull();
+    });
+
+    it('introduces a rule on its example: the mark and its letters, the line, the shown romaji', async () => {
+      const env = await atWord(['いか'], ['も', 'と', 'い', 'か', 'き'], ['もっと']);
+      expect(env.session.task.value?.kind).toBe('rule');
+      expect(container.querySelector('.nk-task')?.getAttribute('data-kind')).toBe('introduction');
+      expect(caption()).toBe(t('session.caption.rule'));
+      expect(container.querySelector('.nk-word__mark')?.textContent).toBe('っ');
+      expect(
+        Array.from(container.querySelectorAll('.nk-word__ghost-mark'))
+          .map((letter) => letter.textContent)
+          .join(''),
+      ).toBe('tt');
+      expect(container.querySelector('.nk-word__note')?.textContent).toBe(
+        t('session.rule.sokuon', { mark: 'っ' }),
+      );
+      for (const each of 'motto')
+        expect(
+          await rendered(() => {
+            press(each);
+          }),
+        ).toEqual([]);
+      await settle(env);
+      expect(env.session.task.value?.n).toBe(7);
+    });
+
+    it('opens the closing word with a screen of the kana of the session', async () => {
+      const env = await setup(7, 2, dueLong('い'), wordsOf(['いい']));
+      await mount(env.session);
+      typeRomaji('i');
+      await settle(env);
+      expect(container.querySelector('.nk-task')?.getAttribute('data-kind')).toBe('break');
+      expect(container.querySelector('.nk-break__t')?.textContent).toBe(t('session.closing.title'));
+      expect(container.querySelector('.nk-break__k')?.textContent).toBe('い');
+      expect(container.querySelector('.nk-break__d')?.textContent).toBe(t('session.closing.line'));
+      expect(container.querySelector('[data-testid="task-session"]')?.textContent).toBe(
+        `${t('learn.session.learning')} · 2 ${t('learn.session.of')} 2`,
+      );
+      await enter();
+      expect(caption()).toBe(t('session.caption.closing'));
+      typeRomaji('ii');
+      await settle(env);
+      expect(meaning()).toBe('meaning of いい');
+      await enter();
+      expect(env.session.phase.value).toBe('summary');
+    });
+
+    it('opens the report dialog after the answer; the session waits and gets the focus back', async () => {
+      // Turnstile's script is outside the test; the dialog's own tests load a fake one.
+      const script = vi.spyOn(document.head, 'appendChild').mockImplementation((node) => node);
+      const env = await atWord(['ぬいぐるみ'], KANA);
+      typeRomaji('nuigurumi');
+      await settle(env);
+      const open = (): boolean => container.querySelector('dialog')?.open === true;
+      await act(() => {
+        reportButton()?.click();
+      });
+      await vi.waitFor(() => {
+        expect(open()).toBe(true);
+      });
+      expect(container.querySelector('dialog')?.textContent).toContain('meaning of ぬいぐるみ');
+      expect(env.session.task.value?.n).toBe(6);
+      // Enter on the page under the dialog is not the session's.
+      await enter();
+      expect(env.session.task.value?.n).toBe(6);
+
+      input.blur();
+      const cancel = Array.from(container.querySelectorAll('dialog button')).find(
+        (button) => button.textContent === t('session.report.cancel'),
+      );
+      await act(async () => {
+        cancel?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        await tick();
+      });
+      expect(open()).toBe(false);
+      expect(document.activeElement).toBe(input);
+      await enter();
+      expect(env.session.task.value?.n).toBe(7);
+      script.mockRestore();
+    });
+
+    it('has the report action disabled offline', async () => {
+      const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+      const env = await atWord(['ぬいぐるみ'], KANA);
+      typeRomaji('nuigurumi');
+      await settle(env);
+      expect(reportButton()?.disabled).toBe(true);
+      online.mockRestore();
     });
   });
 

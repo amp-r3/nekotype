@@ -362,8 +362,12 @@ export function KanaTask({
           )}
         </div>
       )}
-      {/* A new element for each task, so it slides in; an answer keeps it. */}
-      <div key={`${kind}:${session.n}:${round?.n ?? 0}`} className="nk-task__card">
+      {/* A new element for each task, so it slides in; an answer keeps it, also when its screens are
+          of other kinds (an error in a word). A break stands before a task of the same number. */}
+      <div
+        key={`${isBreak ? 'break' : 'task'}:${session.n}:${round?.n ?? 0}`}
+        className="nk-task__card"
+      >
         <div data-task-stage className="nk-task__stage">
           {!isBreak && (
             <span
@@ -387,7 +391,7 @@ export function KanaTask({
         </div>
       )}
       {(Boolean(feedback) || (held && hasPromise)) && (
-        <div className="nk-task__feedback" role="status">
+        <div className={cx('nk-task__feedback', !Boolean(feedback) && 'is-promise')} role="status">
           {feedback}
           {hasPromise && <p className="nk-task__promise text-ui-label">{promise}</p>}
         </div>

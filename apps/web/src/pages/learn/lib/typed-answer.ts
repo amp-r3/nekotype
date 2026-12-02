@@ -1,7 +1,13 @@
 import type { RuleKey, Track } from '@nekotype/shared/types';
 import { isLearnKanaKey } from '@nekotype/shared/runtime';
 import type { Keystroke, TokenAnswer } from '@/entities/learn';
-import { committedTimings, type Matcher, type MatchState, type Strictness } from './prompt';
+import {
+  committedTimings,
+  type Matcher,
+  type MatchState,
+  type Strictness,
+  type Token,
+} from './prompt';
 import { wrongKana } from './wrong-kana';
 
 // A word or a run is typed as one stream, and each of its tokens gets its own answer (P9 plan,
@@ -15,7 +21,7 @@ export type TypedKey = {
   /** The character typed; Esc and "show the romaji" have none (''). */
   readonly key: string;
   readonly accepted: boolean;
-  /** A rejected key or a reveal: `errorTarget` at that moment. An accepted key: null. */
+  /** A rejected key or a reveal: the token the caret stood before. An accepted key: null. */
   readonly token: number | null;
   /** A rejected key that `ruleError` calls a rule error. */
   readonly rule: boolean;
@@ -39,6 +45,21 @@ function withoutDoubling(typed: string): string {
 
 function ruleOf(kind: string): RuleKey {
   return kind === 'choonpu' ? 'rule:choon' : 'rule:sokuon';
+}
+
+/** How many answers a token gives: a merged っX the rule's and X's, a kana that is no item none. */
+function answersOf(token: Token): number {
+  if (token.kind === 'skip') return 0;
+  if (token.kind === 'sokuon' || token.kind === 'choonpu') return 1;
+  if (token.kanaKey === null || !isLearnKanaKey(token.kanaKey)) return 0;
+  return token.sokuon ? 2 : 1;
+}
+
+/** The token of each answer of `tokenAnswers`, in the same order. */
+export function answerTokens(matcher: Matcher): readonly number[] {
+  return matcher.tokens.flatMap((token, index) =>
+    Array.from({ length: answersOf(token) }, () => index),
+  );
 }
 
 /**

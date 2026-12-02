@@ -9,6 +9,7 @@ import {
   SIGNALS_MARKER,
   MODEL_CHUNK,
   SESSION_PLAN_CHUNK,
+  SESSION_STREAM_CHUNK,
   SYNC_ENTRY,
   DETAILS_ENTRY,
 } from '../../scripts/check-budget.mjs';
@@ -61,6 +62,8 @@ type Fixture = {
   // (default), folded into the initial chunk, a static import of a route chunk or of the model, or
   // missing from the manifest.
   sessionPlan?: 'lazy' | 'initial' | 'route' | 'model' | 'absent';
+  // Where the stream mechanic's chunk (named `session-stream`) is, as the session plan's.
+  sessionStream?: 'lazy' | 'initial' | 'route' | 'absent';
   // A content chunk where it may not be: folded into the first load, or a static import of a route.
   content?: 'initial' | 'route';
 };
@@ -219,6 +222,29 @@ function makeDist(f: Fixture): string {
     const modelChunk = manifest['_model.js'];
     if (plan === 'model' && modelChunk !== undefined) {
       modelChunk.imports = [...(modelChunk.imports ?? []), '_session-plan.js'];
+    }
+  }
+  const stream = f.sessionStream ?? 'lazy';
+  if (stream !== 'absent') {
+    write(root, 'assets/session-stream.js', blob(1));
+    manifest['_session-stream.js'] = {
+      file: stream === 'initial' ? 'assets/index.js' : 'assets/session-stream.js',
+      name: SESSION_STREAM_CHUNK,
+      // The session runtime and this chunk import each other.
+      imports: ['index.html', 'src/pages/learn/ui/session-runtime.tsx'],
+    };
+    const runtime = manifest['src/pages/learn/ui/session-runtime.tsx'];
+    if (runtime !== undefined) {
+      runtime.imports = [...(runtime.imports ?? []), '_session-stream.js'];
+    }
+    if (stream === 'route') {
+      write(root, 'assets/stream-route.js', blob(1));
+      manifest['src/pages/stream/index.ts'] = {
+        file: 'assets/stream-route.js',
+        src: 'src/pages/stream/index.ts',
+        isDynamicEntry: true,
+        imports: ['_session-stream.js'],
+      };
     }
   }
   if (f.content !== undefined) {
@@ -416,6 +442,29 @@ describe('check-budget', () => {
   it('fails when the session plan is missing from the manifest', () => {
     expect(failuresFor({ sessionPlan: 'absent' })).toEqual([
       `No chunk named ${SESSION_PLAN_CHUNK} is in the manifest: its lazy loading cannot be checked`,
+    ]);
+  });
+
+  it('passes when the stream mechanic is a chunk that the session runtime imports', () => {
+    expect(failuresFor({ sessionStream: 'lazy' })).toEqual([]);
+  });
+
+  it('fails when the stream mechanic is in the initial chunk or a static import of a route', () => {
+    for (const [where, words] of [
+      ['initial', 'initial chunk'],
+      ['route', 'static import of the route chunk assets/stream-route.js'],
+    ] as const) {
+      const failures = failuresFor({ sessionStream: where });
+      expect(
+        failures.some((f) => f.startsWith('The stream mechanic') && f.includes(words)),
+        where,
+      ).toBe(true);
+    }
+  });
+
+  it('fails when the stream mechanic is missing from the manifest', () => {
+    expect(failuresFor({ sessionStream: 'absent' })).toEqual([
+      `No chunk named ${SESSION_STREAM_CHUNK} is in the manifest: its lazy loading cannot be checked`,
     ]);
   });
 
