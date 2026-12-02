@@ -1,6 +1,12 @@
 /** What a candidate model shows and asks; the harness plays the learner's side. */
 
-export type TaskKind = 'introduction' | 'recall' | 'recognition' | 'word';
+/**
+ * `rule`, `script` and `run` are the production plan's (P9 plan, D19): a rule introduction and
+ * "hiragana or katakana?", which the harness answers and the memory does not hear, and a fluency
+ * run, whose kana (`word`) are recalled one by one.
+ */
+export type TaskKind =
+  'introduction' | 'recall' | 'recognition' | 'word' | 'rule' | 'script' | 'run';
 
 export interface Task {
   readonly item: number;

@@ -2,6 +2,8 @@ import { createFold, forecastRow, habitsOf, ITEMS, nextTask, SESSION_TASKS } fro
 import type { Fold, ModelState } from '@nekotype/model';
 import type { AnswerEvent, LearnKanaKey, LogEvent, Track } from '@nekotype/shared/types';
 import type { Item } from '../items';
+import { planWords } from '../words';
+import { planSession } from './production-plan';
 import { recognitionOptions } from '../options';
 import { createRng } from '../rng';
 import type { Answer, Policy, Session, Task } from '../policy';
@@ -61,6 +63,12 @@ export interface ProductionOptions {
    * recall, at most this many, in the order of their first error; none without it.
    */
   readonly endRound?: number | undefined;
+  /**
+   * The production session plan (P9 plan, D19): each session is `createSessionPlan` with the words
+   * of the committed chunks, the fold keeps statistics and logs the events of D4. The research
+   * options above (`words`, `recheck`, `slips`, `endRound`) stay outside this path.
+   */
+  readonly plan?: boolean | undefined;
 }
 
 /**
@@ -126,7 +134,8 @@ export function createProductionPolicy(
       if (recentWords.length > (words?.recent ?? 0)) recentWords.shift();
       return { item: word[0], kind: 'word', options: [], review: false, word };
     };
-    const fold: Fold = createFold(line === undefined ? { stats: false } : { stats: false, line });
+    const stats = options.plan === true;
+    const fold: Fold = createFold(line === undefined ? { stats } : { stats, line });
     let n = 0;
     const emit = (event: LogEvent): void => {
       if (fold.apply(event) !== 'applied') {
@@ -215,6 +224,21 @@ export function createProductionPolicy(
       name: 'production model',
       learned: (id) => fold.state.items.get(keyOfId(id))?.phase === 'learned',
       session(): Session {
+        if (options.plan === true) {
+          return planSession({
+            items,
+            fold,
+            rng,
+            words: planWords(),
+            track: () => trackOf(fold.state),
+            idOf,
+            keyOfId,
+            introduced,
+            emit,
+            deviceOf,
+            number: () => (n += 1),
+          });
+        }
         let count = 0;
         let sinceWord = 0;
         let previous: LearnKanaKey | null = null;
@@ -364,11 +388,14 @@ export function createProductionPolicy(
               recordWord(answer);
               return;
             }
+            // The kinds of the production plan come with `plan`, which has its own session.
+            const { kind } = answer.task;
+            if (kind === 'rule' || kind === 'script' || kind === 'run') return;
             const wrong = answer.wrong === undefined ? null : keyOfId(answer.wrong);
             emit({
               ...base,
               t: 'answer',
-              task: answer.task.kind,
+              task: kind,
               k: key,
               ok: seenOk(answer.ok, answer.slip),
               ms: Math.min(MS_CAP, Math.max(0, Math.round(answer.ms))),

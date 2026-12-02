@@ -81,4 +81,57 @@ describe('the production policy', () => {
     session.record({ task: second, ok: false, ms: 20_000, at: 60_000, wrong: 3 });
     expect(session.next(120_000)).toBeDefined();
   });
+
+  describe('on the production plan', () => {
+    const reference = { ...REFERENCE, slip: 0.03 };
+
+    it('plays the plan: words, the round, and a run of seven days that repeats', () => {
+      const a = simulate(
+        createProductionPolicy('hiragana', { plan: true }),
+        'beginner',
+        1,
+        14,
+        reference,
+      );
+      const b = simulate(
+        createProductionPolicy('hiragana', { plan: true }),
+        'beginner',
+        1,
+        14,
+        reference,
+      );
+      expect(a).toEqual(b);
+      expect(a.words).toBeGreaterThan(0);
+      expect(a.wordsOk).toBeLessThanOrEqual(a.words);
+      expect(a.unlocked).toBeGreaterThan(40);
+    });
+
+    it('turns every kind of the plan into a task and its answer into events the fold takes', () => {
+      const policy = createProductionPolicy('hiragana', { plan: true })(
+        hiraganaItems(),
+        createRng(4),
+      );
+      const kinds = new Set<string>();
+      let at = 0;
+      for (let day = 0; day < 20; day += 1) {
+        const session = policy.session(at, true);
+        for (let task = session.next(at); task !== undefined; task = session.next(at)) {
+          kinds.add(task.kind);
+          const ok = task.kind === 'introduction' || task.kind === 'rule' || at % 7 !== 0;
+          session.record({ task, ok, ms: 900, at, wrong: undefined });
+          at += 9_000;
+        }
+        at += 86_400_000;
+      }
+      for (const kind of ['introduction', 'recall', 'recognition', 'word']) {
+        expect(kinds.has(kind)).toBe(true);
+      }
+    });
+
+    it('keeps the research options out of the plan path', () => {
+      const plain = simulate(createProductionPolicy(), 'beginner', 2, 7);
+      const same = simulate(createProductionPolicy('hiragana', { plan: false }), 'beginner', 2, 7);
+      expect(same).toEqual(plain);
+    });
+  });
 });

@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { wordEntry } from '@nekotype/model/session';
+import type { WordEntry } from '@nekotype/model/session';
 import { isObject } from '@nekotype/shared/runtime';
 import type { Item } from './items';
 
@@ -49,4 +51,20 @@ export function wordKana(text: string, items: readonly Item[]): readonly number[
     at += 1;
   }
   return ids;
+}
+
+let committed: readonly WordEntry[] | undefined;
+
+/**
+ * The readable words of both committed chunks as the session plan reads them (P9 plan, D19): the
+ * plan keeps those of the selected track. Read once.
+ */
+export function planWords(): readonly WordEntry[] {
+  committed ??= ['words-hiragana', 'words-katakana'].flatMap((chunk) =>
+    load(chunk).flatMap((text) => {
+      const entry = wordEntry(text.text);
+      return entry === null ? [] : [entry];
+    }),
+  );
+  return committed;
 }
