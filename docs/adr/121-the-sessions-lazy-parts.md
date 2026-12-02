@@ -1,6 +1,6 @@
 # ADR 121: The Session's Lazy Parts: the `session` Dictionary Part, a Stylesheet of Its Own, Two More Chunks, and an Initial JS Line of 31.5 KB
 
-- **Status:** In force.
+- **Status:** In force. Point 3 amended by [ADR 129](129-the-stream-mechanic-in-the-session-runtime.md): `session-stream` is not a chunk.
 - **Context:** P9 adds task types, feedback, a round, a report dialog and more than 47 strings to the learning session ([ADR 116](116-words-written-in-kana-and-varied-tasks-in-p9.md), [ADR 119](119-the-p9-design.md)). Most of this belongs to the session alone, but before this decision the styles of its tasks were in the initial CSS and its strings in the English core. The P9 plan set a line of 31.0 KB gzip for the initial JS; the chunk was at 30.94 KB, and P11 and P12 still need room in it (the limit of [quality.md](../spec/quality.md) is 35 KB).
 - **Decision:**
   1. **A dictionary part `session`** (en and ru) holds the strings P9 adds to the session. It loads with the session runtime: `loadSessionRuntime` waits for it, and a failure of the part fails the load as a failure of the runtime does. The `learn.session.*` strings stay in the English core.

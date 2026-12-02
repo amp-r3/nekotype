@@ -76,15 +76,6 @@ export default defineConfig({
               test: /src[\\/]shared[\\/](api[\\/]|lib[\\/]idb[\\/]sync-request)/,
               includeDependenciesRecursively: false,
             },
-            // The stream mechanic of a session and the word it draws (P9 plan, D29), with the
-            // `useOnline` that the session shares with its report dialog. What it shares with the
-            // rest of the session (the matcher, the feedback) stays in the session runtime, so the
-            // two chunks import each other: its modules call the runtime's only inside functions.
-            {
-              name: 'session-stream',
-              test: /src[\\/](pages[\\/]learn[\\/](model[\\/]stream|lib[\\/]typed-answer)\.ts|shared[\\/](ui[\\/]kana-word|lib[\\/]platform)\.tsx?)$/,
-              includeDependenciesRecursively: false,
-            },
           ],
         },
       },

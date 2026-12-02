@@ -209,6 +209,7 @@ export function SessionScreen({
   const revealAnswer = useComputed(() => revealed.value?.answer ?? '');
   const live = useRef<HTMLParagraphElement>(null);
   const reportAsked = useSignal<ReportRequested | null>(null);
+  const reportFailed = useSignal(false);
 
   // The page changes view for the end of the session only, not for each of its phases.
   useSignalEffect(() => {
@@ -244,8 +245,9 @@ export function SessionScreen({
     }
     return () => {
       reportAsked.value = null;
+      reportFailed.value = false;
     };
-  }, [task, word, reportAsked]);
+  }, [task, word, reportAsked, reportFailed]);
 
   if (task === null) return null;
 
@@ -369,6 +371,7 @@ export function SessionScreen({
           : {
               footEnd: (
                 <ReportAction
+                  failed={reportFailed}
                   onOpen={() => {
                     reportAsked.value = { item: reported };
                   }}
@@ -408,7 +411,7 @@ export function SessionScreen({
   return (
     <>
       {screen}
-      <SessionReport asked={reportAsked} inputRef={inputRef} />
+      <SessionReport asked={reportAsked} failed={reportFailed} inputRef={inputRef} />
     </>
   );
 }

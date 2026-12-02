@@ -419,6 +419,15 @@
   margin-right: calc(-1 * var(--space-2));
 }
 
+/* Its dialog did not load: the line stands left of the action; below 640px on a line of its own. */
+.nk-task__report-failed {
+  align-self: center;
+  margin-left: auto;
+}
+.nk-task__foot .nk-task__report-failed + .nk-task__report {
+  margin-left: 0;
+}
+
 /* A screen of its own in the session: the round, the closing word. */
 .nk-task--break .nk-task__card {
   align-items: center;
@@ -513,6 +522,10 @@
     order: -1;
     margin-left: calc(-1 * var(--space-2));
     margin-right: 0;
+  }
+  .nk-task__report-failed {
+    order: 1;
+    flex-basis: 100%;
   }
   .nk-task--break .nk-task__card {
     padding: 0;

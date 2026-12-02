@@ -144,8 +144,11 @@ function recordWord(
     const marks: Record<number, KanaWordMark> = {};
     const ruleMarks: Record<number, KanaWordMark> = {};
     const rules: RuleKey[] = [];
-    /** The kana judged `wrong`, each once, with the kana its first error named. */
-    const errors = new Map<LearnKanaKey, TokenAnswer['wrong']>();
+    /** The kana judged `wrong`, each once, with its first wrong token and the kana that one named. */
+    const errors = new Map<
+      LearnKanaKey,
+      { readonly token: number; readonly named: TokenAnswer['wrong'] }
+    >();
     // The verdicts are those of the kana: a rule's answer grades none.
     let kana = 0;
     answers.forEach((answer, i) => {
@@ -163,14 +166,20 @@ function recordWord(
       kana += 1;
       if (verdict !== 'wrong') return;
       marks[token] = 'wrong';
-      if (!errors.has(key)) errors.set(key, answer.wrong);
+      if (!errors.has(key)) errors.set(key, { token, named: answer.wrong });
     });
 
     const wrong = [...errors.keys()];
     const missed = wrong.length > 0 || rules.length > 0;
     const screens: HeldScreen[] = [];
-    for (const [key, named] of [...errors].slice(0, 1)) {
-      screens.push({ word: { kind: 'kana', key }, error: typedError(key, named), promise: [key] });
+    for (const [key, { token, named }] of [...errors].slice(0, 1)) {
+      // ん as this word is typed: `nn` where one `n` does not complete it (ADR 128).
+      const romaji = matcher.tokens[token]?.kind === 'n' ? tokenRomaji(matcher, token) : undefined;
+      screens.push({
+        word: { kind: 'kana', key },
+        error: typedError(key, named, romaji),
+        promise: [key],
+      });
     }
     if (rules.length > 0) {
       screens.push({

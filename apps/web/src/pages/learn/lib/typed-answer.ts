@@ -140,7 +140,9 @@ export function tokenAnswers(input: {
       key,
       ok: misses.length === 0 && !reveal,
       hint: reveal,
-      wrong: wrongOf(own, misses[0], token.sokuon, track, strictness),
+      wrong: lacksN(matcher, index, byToken, misses[0])
+        ? null
+        : wrongOf(own, misses[0], token.sokuon, track, strictness),
       misses: Math.min(MISSES_MAX, misses.length),
       keystrokes: own.map((typed): Keystroke => ({ t: typed.t - from, accepted: typed.accepted })),
     });
@@ -157,6 +159,28 @@ function ruleAnswer(key: RuleKey, errors: number): TokenAnswer {
     misses: Math.min(MISSES_MAX, errors),
     keystrokes: [],
   };
+}
+
+// `konna` for strict こんな: `nn` closed ん, so `a` is rejected at な, though the learner meant the
+// second `n` for it. The miss names no kana: it is a missing `n`, not あ read for な (ADR 128).
+function lacksN(
+  matcher: Matcher,
+  index: number,
+  byToken: ReadonlyMap<number, readonly TypedKey[]>,
+  miss: TypedKey | undefined,
+): boolean {
+  if (miss === undefined || matcher.tokens[index - 1]?.kind !== 'n') return false;
+  const typedOf = (token: number, until?: TypedKey): string => {
+    const own = byToken.get(token) ?? [];
+    return (until === undefined ? own : own.slice(0, own.indexOf(until)))
+      .filter((typed) => typed.accepted)
+      .map((typed) => typed.key)
+      .join('')
+      .toLowerCase();
+  };
+  if (typedOf(index - 1) !== 'nn' || typedOf(index, miss) !== '') return false;
+  const continued = `n${miss.key.toLowerCase()}`;
+  return matcher.tokens[index]?.spellings.some(({ text }) => text.startsWith(continued)) === true;
 }
 
 // The kana that the token's letters typed before its first miss, plus that key, spell (P7 plan,

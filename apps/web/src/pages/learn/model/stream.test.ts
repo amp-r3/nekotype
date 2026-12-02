@@ -235,6 +235,40 @@ describe('a word in a session (P9 plan, D21, D22; decision 163)', () => {
     expect(env.calls.at(-1)).toBe('finish:correct');
   });
 
+  it.each([
+    ['ぼんやり', 'learner', 'bo', 'nnyari', 'nn'],
+    ['こんな', 'ime', 'ko', 'nnna', 'nn'],
+    ['こんな', 'learner', 'ko', 'nna', 'n'],
+  ] as const)(
+    'compares a revealed ん of %s (%s) with the romaji the word takes',
+    async (text, strictness, before, rest, romaji) => {
+      const env = await atWord(text, [...new Set([...Array.from(text), 'い', 'か', 'き'])], {
+        strictness,
+      });
+      type(env.session, before);
+      env.session.reveal();
+      type(env.session, rest);
+      env.scheduler.drain();
+      const right = { kana: 'ん', romaji };
+      expect(env.session.feedback.value).toMatchObject({
+        compare: { right },
+        pair: { right },
+      });
+    },
+  );
+
+  it('takes a missing n after ん for a slip in strict mode, not for another kana', async () => {
+    const env = await atWord('こんな', ['こ', 'ん', 'な', 'い', 'か'], { strictness: 'ime' });
+    // `konna`: `nn` is ん and な still needs its own `n`.
+    type(env.session, 'konna');
+    expect(env.calls.at(-1)).toBe('reject');
+    type(env.session, 'na');
+    env.scheduler.drain();
+    expect(env.session.word.value).toMatchObject({ kind: 'word', marks: {} });
+    expect(env.session.feedback.value).toBeNull();
+    expect(env.store.liveModelState()?.confusions.get(key('な'))?.get(key('あ')) ?? 0).toBe(0);
+  });
+
   it('starts over when the tab was hidden, and what was missed still names its kana', async () => {
     const env = await atWord('しろい', ['し', 'ろ', 'い', 'か', 'き']);
     const recordTokens = vi.spyOn(env.store, 'recordTokens');

@@ -1,10 +1,10 @@
 import type { JSX, RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import type { Signal } from '@preact/signals';
+import type { ReadonlySignal, Signal } from '@preact/signals';
 import type { WordItem } from '@/entities/prompt';
 import { t } from '@/shared/i18n';
 import { useOnline } from '@/shared/lib';
-import { Button } from '@/shared/ui';
+import { Button, Notice } from '@/shared/ui';
 import type { ReportDialog } from './report/report-dialog';
 
 // `report a problem` of a word task (design decision 167). The dialog is a chunk of its own, asked
@@ -20,18 +20,32 @@ type Loaded = {
   readonly contentVersion: string;
 };
 
-export function ReportAction({ onOpen }: { readonly onOpen: () => void }): JSX.Element {
+/** The action, with a notice once the dialog did not load; the next press tries again. */
+export function ReportAction({
+  failed,
+  onOpen,
+}: {
+  readonly failed: ReadonlySignal<boolean>;
+  readonly onOpen: () => void;
+}): JSX.Element {
   const online = useOnline();
   return (
-    <Button
-      variant="text"
-      size="sm"
-      className="nk-task__report"
-      disabled={!online}
-      onClick={onOpen}
-    >
-      {t('session.report.open')}
-    </Button>
+    <>
+      {failed.value && (
+        <div className="nk-task__report-failed">
+          <Notice tone="miss">{t('session.report.notLoaded')}</Notice>
+        </div>
+      )}
+      <Button
+        variant="text"
+        size="sm"
+        className="nk-task__report"
+        disabled={!online}
+        onClick={onOpen}
+      >
+        {t('session.report.open')}
+      </Button>
+    </>
   );
 }
 
@@ -41,9 +55,12 @@ export function ReportAction({ onOpen }: { readonly onOpen: () => void }): JSX.E
  */
 export function SessionReport({
   asked,
+  failed,
   inputRef,
 }: {
   readonly asked: Signal<ReportRequested | null>;
+  /** The dialog did not load: `ReportAction` says so. */
+  readonly failed: Signal<boolean>;
   readonly inputRef: RefObject<HTMLInputElement | null>;
 }): JSX.Element | null {
   const request = asked.value;
@@ -52,6 +69,7 @@ export function SessionReport({
   useEffect(() => {
     if (request === null) return undefined;
     let current = true;
+    failed.value = false;
     Promise.all([
       import('./report/report-dialog'),
       import('@/entities/prompt').then((prompt) => prompt.loadContentVersion()),
@@ -67,14 +85,15 @@ export function SessionReport({
         }));
       },
       () => {
-        // Nothing is drawn; the next press tries again.
-        if (current) asked.value = null;
+        if (!current) return;
+        failed.value = true;
+        asked.value = null;
       },
     );
     return () => {
       current = false;
     };
-  }, [request, asked]);
+  }, [request, asked, failed]);
 
   if (loaded === null) return null;
   return (

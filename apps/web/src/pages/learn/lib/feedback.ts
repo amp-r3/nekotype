@@ -66,9 +66,16 @@ export function differenceOf(a: LearnKanaKey, b: LearnKanaKey): TranslationKey |
   return hasString(key) ? key : null;
 }
 
-/** A typed kana answered wrong: `yours` is the kana its first error named (`wrongKana`), if any. */
-export function typedError(right: LearnKanaKey, yours: LearnKanaKey | null): TaskError {
-  const shownRight = shownKana(right);
+/**
+ * A typed kana answered wrong: `yours` is the kana its first error named (`wrongKana`), if any.
+ * `romaji`: what the right one is typed as, where that is not its displayed romaji (ん in a word).
+ */
+export function typedError(
+  right: LearnKanaKey,
+  yours: LearnKanaKey | null,
+  romaji = displayRomaji(right),
+): TaskError {
+  const shownRight = { kana: kanaOf(right), romaji };
   if (yours === null) {
     return {
       compare: { yours: null, right: shownRight },

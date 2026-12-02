@@ -233,6 +233,16 @@ describe('tokenAnswers', () => {
     ]);
   });
 
+  it('names no kana for the n that strict mode misses after a ん closed by nn', () => {
+    const na = (typed: string) => brief(answersOf(['こんな'], typed, { strictness: 'ime' }))[2];
+    const missed = { key: 'hiragana:な', ok: false, hint: false, misses: 1 };
+    expect(na('konnana')).toEqual({ ...missed, wrong: null });
+    // Not the rest of な, な already begun, or ん closed by `n'`: the keys name their kana.
+    expect(na('konnina')).toEqual({ ...missed, wrong: 'hiragana:い' });
+    expect(na('konnnia')).toEqual({ ...missed, wrong: 'hiragana:に' });
+    expect(na("kon'ana")).toEqual({ ...missed, wrong: 'hiragana:あ' });
+  });
+
   it('names the token of each answer: a merged っX twice, a ー once', () => {
     const matcher = compile([{ key: 'w', text: 'シャッター' }], 'learner');
     expect(matcher.tokens.map((token) => token.glyph)).toEqual(['シャ', 'ッタ', 'ー']);

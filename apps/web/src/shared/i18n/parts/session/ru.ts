@@ -30,6 +30,7 @@ export const sessionRu = {
   'session.promise.many': '{kana} вернутся в конце сессии',
   'session.promise.other': '{kana} вернутся в конце сессии',
   'session.report.open': 'сообщить об ошибке',
+  'session.report.notLoaded': 'не загрузилось. попробуйте ещё раз.',
   'session.report.title': 'Ошибка в слове',
   'session.report.reason': 'Что не так',
   'session.report.reasonReading': 'неверное чтение',

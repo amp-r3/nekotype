@@ -36,6 +36,7 @@ export const sessionEn = {
   'session.promise.many': '{kana} come back at the end of the session',
   'session.promise.other': '{kana} come back at the end of the session',
   'session.report.open': 'report a problem',
+  'session.report.notLoaded': 'failed to load. try again.',
   'session.report.title': 'Report a problem with this word',
   'session.report.reason': 'What is wrong',
   'session.report.reasonReading': 'wrong reading',
