@@ -35,7 +35,7 @@ The executor of a pull request fills its row ([section 8](#8-instructions-for-ex
 | 13  | `p9-13-words-client`   | done   | #268         |
 | 14  | `p9-14-mix-run`        | done   | #269         |
 | 15  | `p9-15-session-screen` | done   | #270         |
-| 16  | `p9-16-sim`            | —      | —            |
+| 16  | `p9-16-sim`            | done   | #271         |
 | 17  | `p9-17-word-tasks`     | —      | —            |
 | 18  | `p9-18-choice-tasks`   | —      | —            |
 | 19  | `p9-19-build-transfer` | —      | —            |
@@ -801,21 +801,22 @@ After a task with a `wrong` verdict the task waits for `Enter` (D21) and shows (
   - the report dialog (PR 9) is a chunk of its own by the dynamic import of PR 17, and the strokes (`shared/ui/strokes.tsx`), which the details dialog and a transfer share, a chunk shared by the two.
 - **Allowances.** What each pull request is expected to add, in KB gzip; a pull request not in the table adds nothing that the first load or a session loads. Its description gives each figure against its allowance, and a figure over its allowance by more than half of it says why.
 
-  | PR        | Initial JS | Initial CSS | Session runtime | `session-plan` | `session-stream` | Model     |
-  | --------- | ---------- | ----------- | --------------- | -------------- | ---------------- | --------- |
-  | today     | 30.72      | 7.75        | 10.42           | —              | —                | 8.44      |
-  | 2         | +0.10      | —           | +0.05           | —              | —                | +0.05     |
-  | 3         | +0.02      | −1.0        | +0.05           | —              | —                | —         |
-  | 6         | +0.10      | —           | —               | —              | —                | +0.8      |
-  | 7         | —          | —           | +1.5            | —              | —                | —         |
-  | 13        | +0.05      | —           | —               | —              | —                | —         |
-  | 14        | +0.03      | —           | —               | —              | —                | +0.1      |
-  | 15        | +0.03      | —           | +1.5            | 3.0, new       | —                | —         |
-  | 17        | —          | —           | +0.5            | —              | 3.0, new         | —         |
-  | 18        | —          | —           | +1.5            | —              | —                | —         |
-  | 19        | +0.02      | —           | +1.0            | —              | —                | —         |
-  | 20        | —          | —           | —               | —              | +0.5             | —         |
-  | End of P9 | about 31.1 | about 6.8   | about 16.5      | about 3.0      | about 3.5        | about 9.4 |
+  | PR        | Initial JS | Initial CSS | Session runtime | `session-plan`                                | `session-stream` | Model     |
+  | --------- | ---------- | ----------- | --------------- | --------------------------------------------- | ---------------- | --------- |
+  | today     | 30.72      | 7.75        | 10.42           | —                                             | —                | 8.44      |
+  | 2         | +0.10      | —           | +0.05           | —                                             | —                | +0.05     |
+  | 3         | +0.02      | −1.0        | +0.05           | —                                             | —                | —         |
+  | 6         | +0.10      | —           | —               | —                                             | —                | +0.8      |
+  | 7         | —          | —           | +1.5            | —                                             | —                | —         |
+  | 13        | +0.05      | —           | —               | —                                             | —                | —         |
+  | 14        | +0.03      | —           | —               | —                                             | —                | +0.1      |
+  | 15        | +0.03      | —           | +1.5            | 3.0, new                                      | —                | —         |
+  | 16        | —          | —           | —               | +0.06 (as built: `now` and the learning step) | —                | −0.07     |
+  | 17        | —          | —           | +0.5            | —                                             | 3.0, new         | —         |
+  | 18        | —          | —           | +1.5            | —                                             | —                | —         |
+  | 19        | +0.02      | —           | +1.0            | —                                             | —                | —         |
+  | 20        | —          | —           | —               | —                                             | +0.5             | —         |
+  | End of P9 | about 31.1 | about 6.8   | about 16.5      | about 3.0                                     | about 3.5        | about 9.4 |
 
 - Every pull request writes in its description the initial JS and CSS, the session runtime, `session-plan`, `session-stream` and model chunks, before and after.
 - The limits of [quality.md](docs/spec/quality.md) are not raised.
@@ -1416,7 +1417,7 @@ Done: #251, merged on 2026-11-28.
 - **ADR:** 127.
 - **Spec:** S16.
 - **Done when:** the lines of D19 are met (D18 says what to do if the forecast misses); `verify:quick` passes.
-- **Size:** about 500 lines; about 1,200 with the changes of the model and their documents.
+- **Size:** about 500 lines; about 1,500 with the changes of the model, their tests and documents.
 
 ### PR 17 — Word tasks
 
