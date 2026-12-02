@@ -564,7 +564,11 @@ describe('learning session: recognition', () => {
     expect(env.session.choice.value).toBeNull();
     expect(env.session.phase.value).toBe('answered');
     env.scheduler.flush();
-    expect(env.session.choice.value).toEqual({ chosen: task.key, correct: true });
+    expect(env.session.choice.value).toEqual({
+      index: task.options.indexOf(task.key),
+      right: task.options.indexOf(task.key),
+      correct: true,
+    });
     env.scheduler.flush();
     expect(env.session.task.value).not.toBe(task);
     const view = env.store.view.value?.kana.get(task.key);
@@ -583,7 +587,11 @@ describe('learning session: recognition', () => {
     env.session.choose(wrong);
     env.scheduler.flush();
     expect(env.session.phase.value).toBe('waiting');
-    expect(env.session.choice.value).toEqual({ chosen, correct: false });
+    expect(env.session.choice.value).toEqual({
+      index: wrong,
+      right: task.options.indexOf(task.key),
+      correct: false,
+    });
     expect(env.session.feedback.value).toMatchObject({ compare: null, pair: { kind: 'chosen' } });
     expect(env.store.view.value?.kana.get(task.key)?.confusions).toEqual([
       { key: chosen, count: 1 },

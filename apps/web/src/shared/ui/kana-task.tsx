@@ -66,6 +66,8 @@ export type KanaTaskProps = {
   readonly kana?: string;
   // Introduction: the hint under the kana. Recognition: the prompt.
   readonly romaji?: string;
+  // Recognition: a kana as the prompt (hiragana or katakana?).
+  readonly promptKana?: string;
   // The line over the prompt that names the kind; its place is held when it is empty. By default
   // `labels.newKana` for an introduction, `labels.which` for a recognition, none for the rest.
   readonly caption?: ComponentChildren;
@@ -90,7 +92,14 @@ export type KanaTaskProps = {
   readonly footEnd?: ComponentChildren;
   // The content of the reserved notice line.
   readonly notice?: ComponentChildren;
-  // Recognition: the four options.
+  // Recognition: the options, as many columns as `count` (2 or 3; four by default), `large` kana
+  // (contrast), `find` the error (a card per kana of a word).
+  readonly options?: {
+    readonly count?: 2 | 3;
+    readonly large?: boolean;
+    readonly find?: boolean;
+  };
+  // Recognition: the OptionCards.
   readonly children?: ComponentChildren;
   readonly labels: TaskLabels;
   readonly onLeave?: () => void;
@@ -129,6 +138,7 @@ export function KanaTask({
   kind,
   kana,
   romaji,
+  promptKana,
   caption,
   row,
   stage,
@@ -141,6 +151,7 @@ export function KanaTask({
   held = false,
   footEnd,
   notice,
+  options,
   children,
   labels,
   onLeave,
@@ -259,6 +270,18 @@ export function KanaTask({
       );
     }
     if (kind === 'recognition') {
+      if (promptKana !== undefined) {
+        return (
+          <span
+            data-testid="task-prompt"
+            className={cx('nk-task__prompt-kana font-jp', solo)}
+            lang="ja"
+          >
+            {promptKana}
+          </span>
+        );
+      }
+      // Find the error has no prompt, and the design keeps the empty line the prompt would stand on.
       return (
         <span
           data-testid="task-prompt"
@@ -380,7 +403,16 @@ export function KanaTask({
           {stage ?? built()}
         </div>
         {kind === 'recognition' && (
-          <div className="nk-task__options" role="group" aria-label={labels.options}>
+          <div
+            className={cx(
+              'nk-task__options',
+              options?.count !== undefined && `nk-task__options--${options.count}`,
+              options?.large === true && 'is-large',
+              options?.find === true && 'nk-task__options--find',
+            )}
+            role="group"
+            aria-label={labels.options}
+          >
             {children}
           </div>
         )}

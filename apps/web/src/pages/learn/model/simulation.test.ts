@@ -92,8 +92,14 @@ async function simulate() {
         type(session, canonicalFor(task.key));
         answered.set(task.key, done + 1);
       } else {
-        const right = task.options.indexOf(task.key);
-        const wrong = task.options.findIndex((key) => key !== task.key);
+        // A recognition and a contrast pick among kana; hiragana or katakana? picks a script
+        // (hiragana first); find the error picks a card of the word.
+        const [right, wrong] =
+          task.kind === 'script'
+            ? [task.key.startsWith('hiragana:') ? 0 : 1, task.key.startsWith('hiragana:') ? 1 : 0]
+            : task.kind === 'mismatch'
+              ? [task.index, task.index === 0 ? 1 : 0]
+              : [task.options.indexOf(task.key), task.options.findIndex((key) => key !== task.key)];
         session.choose(mistake ? wrong : right);
         answered.set(task.key, done + 1);
       }

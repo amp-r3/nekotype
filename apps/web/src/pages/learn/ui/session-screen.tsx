@@ -10,8 +10,8 @@ import { KanaTask } from '@/shared/ui/kana-task';
 import type { KanaTaskProps, TaskLabels, TaskSession } from '@/shared/ui/kana-task';
 import { OptionCard } from '@/shared/ui/option-card';
 import type { OptionState } from '@/shared/ui/option-card';
-import type { LearnKanaKey } from '@nekotype/shared/types';
-import type { Feedback, FeedbackPair } from '../lib/feedback';
+import { displayRomaji } from '@/entities/learn';
+import type { Feedback, FeedbackPair, TaskLine } from '../lib/feedback';
 import { rowLabel } from '../lib/home-copy';
 import { useSessionInput } from '../lib/use-session-input';
 import type { LearnSession, Notice as SessionNotice, TaskView } from '../model/session';
@@ -48,6 +48,12 @@ function announce(task: TaskView): string {
       return t('learn.session.ask.recall', { kana: task.kana });
     case 'recognition':
       return t('learn.session.ask.recognition', { romaji: task.romaji });
+    case 'contrast':
+      return t('session.ask.contrast', { romaji: task.romaji, count: task.options.length });
+    case 'script':
+      return t('session.ask.script', { kana: task.kana });
+    case 'mismatch':
+      return t('session.ask.mismatch', { word: task.text, count: task.keys.length });
     case 'word':
       return t('learn.session.ask.recall', { kana: task.text });
     case 'rule':
@@ -55,6 +61,48 @@ function announce(task: TaskView): string {
     case 'break':
       return t(task.of === 'round' ? 'session.round.title' : 'session.closing.title');
   }
+}
+
+// The names of the two cards of hiragana or katakana?, in their order (decision 172).
+const SCRIPT_NAMES = ['session.script.hiragana', 'session.script.katakana'] as const;
+
+// A choice with two or three options has its own columns; four is the default (decision 168).
+function countOf(count: number): { count?: 2 | 3 } {
+  return count === 2 ? { count: 2 } : count === 3 ? { count: 3 } : {};
+}
+
+// The kinds of the plan that the card of `KanaTask` draws as a choice.
+function taskKind(task: TaskView): KanaTaskProps['kind'] {
+  switch (task.kind) {
+    case 'rule':
+      return 'introduction';
+    case 'contrast':
+    case 'script':
+    case 'mismatch':
+      return 'recognition';
+    case 'introduction':
+    case 'recall':
+    case 'recognition':
+    case 'word':
+    case 'break':
+      return task.kind;
+  }
+}
+
+// The romaji under a card of find the error; after a wrong pick the odd card's wrong one is struck
+// and its own stands beside it (decision 171).
+function mismatchSub(
+  task: Extract<TaskView, { kind: 'mismatch' }>,
+  index: number,
+  state: OptionState,
+): ComponentChildren {
+  const shown = task.romaji[index] ?? '';
+  if (index !== task.index || state !== 'reveal') return shown;
+  return (
+    <>
+      <span className="nk-opt__was">{shown}</span> {displayRomaji(task.keys[index] ?? 'hiragana:')}
+    </>
+  );
 }
 
 function labels(): TaskLabels {
@@ -100,9 +148,13 @@ function pairSentence(pair: FeedbackPair): ComponentChildren[] {
 // The lines under the card (decision 160): the pair as a sentence, which the stage or the marked
 // options show, and the difference of a similar pair.
 function feedbackLines(feedback: Feedback): JSX.Element | null {
-  if (feedback.pair === null && feedback.difference === null) return null;
+  const { line } = feedback;
+  if (feedback.pair === null && feedback.difference === null && line === undefined) return null;
   return (
     <>
+      {line !== undefined && (
+        <p className="nk-task__fb-line text-ui-body">{withKana(taskLine(line))}</p>
+      )}
       {feedback.pair !== null && (
         <p className="nk-task__fb-pair text-ui-body sr-only">{pairSentence(feedback.pair)}</p>
       )}
@@ -111,6 +163,14 @@ function feedbackLines(feedback: Feedback): JSX.Element | null {
       )}
     </>
   );
+}
+
+// A task's own line under the card (decisions 171, 172).
+function taskLine(line: TaskLine): string {
+  if (line.kind === 'mismatch') return t('session.mismatch.line', line);
+  const { kana, twin, script } = line;
+  if (twin === null) return t(`session.script.only.${script}`, { kana });
+  return t(`session.script.wrong.${script}`, { kana, twin });
 }
 
 // `ぬ, め come back at the end of the session`: plural by the number of kana (Q5).
@@ -261,22 +321,22 @@ export function SessionScreen({
       : { round: { n: task.round.n, size: task.round.size, misses: roundMisses } }),
   };
 
-  const optionState = (key: LearnKanaKey): OptionState => {
-    if (choice === null || task.kind !== 'recognition') return 'idle';
-    if (key === choice.chosen) return choice.correct ? 'correct' : 'wrong';
-    return key === task.key && !choice.correct ? 'reveal' : 'idle';
+  // The state of the card at `index`: the picked one, and the right one after a wrong pick.
+  const optionState = (index: number): OptionState => {
+    if (choice === null) return 'idle';
+    if (index === choice.index) return choice.correct ? 'correct' : 'wrong';
+    return index === choice.right && !choice.correct ? 'reveal' : 'idle';
   };
 
-  const labelProp = (key: LearnKanaKey): { ariaLabel?: string } => {
-    const state = optionState(key);
-    const kana = kanaOfKey(key);
-    switch (state) {
+  // What a screen reader hears of a card after the answer; `name` is its kana or its word.
+  const labelProp = (index: number, name: string): { ariaLabel?: string } => {
+    switch (optionState(index)) {
       case 'correct':
-        return { ariaLabel: t('learn.option.correct', { kana }) };
+        return { ariaLabel: t('learn.option.correct', { kana: name }) };
       case 'wrong':
-        return { ariaLabel: t('learn.option.wrong', { kana }) };
+        return { ariaLabel: t('learn.option.wrong', { kana: name }) };
       case 'reveal':
-        return { ariaLabel: t('learn.option.reveal', { kana }) };
+        return { ariaLabel: t('learn.option.reveal', { kana: name }) };
       case 'idle':
         return {};
     }
@@ -290,6 +350,20 @@ export function SessionScreen({
     switch (task.kind) {
       case 'recognition':
         return { romaji: task.romaji };
+      case 'contrast':
+        return {
+          romaji: task.romaji,
+          caption: t('session.caption.contrast'),
+          options: { large: true, ...countOf(task.options.length) },
+        };
+      case 'script':
+        return {
+          promptKana: task.kana,
+          caption: t('session.caption.script'),
+          options: { count: 2 },
+        };
+      case 'mismatch':
+        return { caption: t('session.caption.mismatch'), options: { find: true } };
       case 'introduction':
         return {
           kana: task.kana,
@@ -354,7 +428,7 @@ export function SessionScreen({
     >
       <p ref={live} className="sr-only" aria-live="polite" />
       <KanaTask
-        kind={task.kind === 'rule' ? 'introduction' : task.kind}
+        kind={taskKind(task)}
         {...shown()}
         session={line}
         labels={labels()}
@@ -389,20 +463,54 @@ export function SessionScreen({
         onNext={session.advance}
         onReady={onReady}
       >
-        {task.kind === 'recognition' &&
+        {(task.kind === 'recognition' || task.kind === 'contrast') &&
           task.options.map((option, index) => (
             <OptionCard
               key={option}
               n={index + 1}
               kana
-              state={optionState(option)}
-              {...labelProp(option)}
+              state={optionState(index)}
+              {...labelProp(index, kanaOfKey(option))}
               disabled={choice !== null}
               onClick={() => {
                 session.choose(index);
               }}
             >
               {kanaOfKey(option)}
+            </OptionCard>
+          ))}
+        {task.kind === 'script' &&
+          SCRIPT_NAMES.map((name, index) => (
+            <OptionCard
+              key={name}
+              n={index + 1}
+              text
+              state={optionState(index)}
+              {...labelProp(index, t(name))}
+              disabled={choice !== null}
+              onClick={() => {
+                session.choose(index);
+              }}
+            >
+              {t(name)}
+            </OptionCard>
+          ))}
+        {task.kind === 'mismatch' &&
+          task.keys.map((each, index) => (
+            <OptionCard
+              // A word may hold a kana twice: the position is the card's identity.
+              key={index}
+              n={index + 1}
+              kana
+              state={optionState(index)}
+              {...labelProp(index, kanaOfKey(each))}
+              disabled={choice !== null}
+              sub={mismatchSub(task, index, optionState(index))}
+              onClick={() => {
+                session.choose(index);
+              }}
+            >
+              {kanaOfKey(each)}
             </OptionCard>
           ))}
       </KanaTask>

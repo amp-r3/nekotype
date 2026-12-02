@@ -774,6 +774,88 @@
   display: none;
 }
 
+/* ---- The choices of P9 (design decisions 168–172) ------------------------------------------
+   2 or 3 options in their own columns; contrast with larger kana; find the error with the romaji
+   each kana wears; hiragana or katakana? with a word in a card. */
+.nk-task__prompt-kana {
+  color: var(--fur);
+}
+
+.nk-task__options--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 320px;
+}
+
+.nk-task__options--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 400px;
+}
+
+.nk-task__options.is-large .nk-opt {
+  min-height: 136px;
+}
+
+.nk-task__options.is-large .nk-opt__label {
+  font-size: 48px;
+  line-height: 72px;
+}
+
+.nk-opt__sub {
+  color: var(--fur-dim);
+}
+
+.nk-opt.is-correct .nk-opt__sub,
+.nk-opt.is-reveal .nk-opt__sub {
+  color: var(--fur);
+}
+
+.nk-opt__was {
+  color: var(--miss);
+  text-decoration: line-through var(--stroke-hair);
+}
+
+.nk-task__options--find .nk-opt {
+  padding-bottom: var(--space-4);
+}
+
+.nk-opt--text {
+  min-height: 72px;
+  justify-content: center;
+}
+
+.nk-opt--text .nk-opt__label {
+  margin-top: 0;
+}
+
+@media (max-width: 639px) {
+  .nk-task .nk-task__prompt-kana {
+    line-height: 56px;
+  }
+  .nk-task__options.is-large .nk-opt {
+    min-height: 56px;
+  }
+  .nk-task__options.is-large .nk-opt__label {
+    font-size: 32px;
+    line-height: 48px;
+  }
+  .nk-task__options--find {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .nk-task__options--find .nk-opt {
+    min-height: 64px;
+    gap: 0;
+    padding-bottom: var(--space-2);
+  }
+  .nk-opt__sub {
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+  .nk-opt--text {
+    min-height: 56px;
+  }
+}
+
 /* ---- The report dialog (design Input and RadioGroup, decisions 127, 167) ----------------------
    The comment field and the reasons. The dialog is the shared one; `.nk-dialog` on it adds what
    only this dialog needs of the design's. */

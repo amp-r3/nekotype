@@ -11,9 +11,10 @@ export type SessionInput = {
   readonly onReady: (controller: TaskController) => void;
 };
 
-// The number row and the numeric keypad: `Digit1`–`Digit4`, `Numpad1`–`Numpad4`.
+// The number row and the numeric keypad: `Digit1`–`Digit9`, `Numpad1`–`Numpad9` (find the error has
+// up to nine cards; a choice ignores a number it has no option for).
 function optionIndex(event: KeyboardEvent): number {
-  const match = /^(?:Digit|Numpad)([1-4])$/.exec(event.code);
+  const match = /^(?:Digit|Numpad)([1-9])$/.exec(event.code);
   return match?.[1] === undefined ? -1 : Number(match[1]) - 1;
 }
 
@@ -26,7 +27,7 @@ function isLinkOrControl(target: EventTarget | null): boolean {
 
 /**
  * Binds a learning session to the keyboard: letters through the input source (also Esc), the
- * numbers 1–4 and Enter or Space for the choice and the pause after a wrong one, and the markers
+ * numbers 1–9 and Enter or Space for the choice and the pause after a wrong one, and the markers
  * of a task that lost the window or the field. The hidden field belongs to the page and keeps the
  * focus through the session. Nothing here sets component state, so a key renders nothing.
  */

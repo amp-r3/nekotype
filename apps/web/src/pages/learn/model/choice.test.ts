@@ -1,0 +1,313 @@
+import { describe, it, expect } from 'vitest';
+import { signal } from '@preact/signals';
+import { wordEntry } from '@nekotype/model/session';
+import type { SessionTask } from '@nekotype/model/session';
+import type { Verdict } from '@nekotype/model';
+import { loadDictionaryPart } from '@/shared/i18n';
+import type { AnswerInput } from '@/entities/learn';
+import { Clock0, key, seededRng } from '../lib/test-util';
+import { choiceTask } from './choice';
+import type { Answered, BuiltTask, Judged, SessionStore, TaskContext, TaskPort } from './session';
+
+// The strings of the lines are in the session's part of the dictionary.
+await loadDictionaryPart('session');
+
+const port: TaskPort = {
+  setBuffer: () => undefined,
+  type: () => undefined,
+  setToken: () => undefined,
+  reject: () => undefined,
+  finish: () => undefined,
+  reset: () => undefined,
+};
+
+/** A store that keeps the answers it is given and judges them as the model does. */
+function fakeStore(verdict: Verdict): SessionStore & { readonly inputs: AnswerInput[] } {
+  const inputs: AnswerInput[] = [];
+  return {
+    inputs,
+    view: signal(null),
+    liveModelState: () => null,
+    stats: () => null,
+    startSession: () => undefined,
+    endSession: () => undefined,
+    introduce: () => undefined,
+    recordAnswer: (input) => {
+      inputs.push(input);
+      return input.ok ? 'right' : verdict;
+    },
+    recordTokens: () => null,
+  };
+}
+
+/** A task built on a clock, with the answer it gives caught: `record` plays the deferred part. */
+function built(task: SessionTask): {
+  readonly task: BuiltTask;
+  readonly clock: Clock0;
+  readonly answers: Answered[];
+} {
+  const clock = new Clock0();
+  const answers: Answered[] = [];
+  const ctx: TaskContext = {
+    n: 3,
+    round: null,
+    clock,
+    rng: seededRng(5),
+    strictness: 'learner',
+    view: null,
+    items: new Map(),
+    clearReveal: () => undefined,
+    answered: (answer) => answers.push(answer),
+  };
+  const made = choiceTask(task, ctx);
+  if (made === null) throw new Error('not a choice');
+  made.run.attach(port);
+  return { task: made, clock, answers };
+}
+
+function settle(answers: readonly Answered[], store: SessionStore): Judged {
+  const [answer] = answers;
+  if (answer === undefined) throw new Error('not answered');
+  return answer.record(store);
+}
+
+const NU = key('ぬ');
+const ME = key('め');
+const SHI = key('し');
+const CHI = key('ち');
+const RI = key('り');
+const KATA_RI = key('リ');
+
+describe('contrast (P9 plan, D24; decision 168)', () => {
+  const plan: SessionTask = {
+    kind: 'contrast',
+    key: NU,
+    options: [NU, ME, key('ね')],
+    alt: ME,
+  };
+
+  it('shows the plan’s options, shuffled with the session’s rng, and the romaji of the kana', () => {
+    const { task } = built(plan);
+    if (task.view.kind !== 'contrast') throw new Error('not a contrast');
+    expect(task.view.romaji).toBe('nu');
+    expect([...task.view.options].sort()).toEqual([NU, ME, key('ね')].sort());
+    expect(task.view.n).toBe(3);
+  });
+
+  it('logs a right pick with the plan’s `alt`, in the time from the screen', () => {
+    const { task, clock, answers } = built(plan);
+    if (task.view.kind !== 'contrast') throw new Error('not a contrast');
+    clock.time += 1200;
+    task.run.choose(task.view.options.indexOf(NU));
+    const store = fakeStore('wrong');
+    const judged = settle(answers, store);
+    expect(store.inputs).toEqual([
+      {
+        task: 'contrast',
+        key: NU,
+        ok: true,
+        ms: 1200,
+        hint: false,
+        wrong: null,
+        alt: ME,
+        misses: 0,
+      },
+    ]);
+    expect(judged).toMatchObject({ held: false, miss: false, wrong: [], error: null, mixup: null });
+    expect(judged.choice).toEqual({
+      index: task.view.options.indexOf(NU),
+      right: task.view.options.indexOf(NU),
+      correct: true,
+    });
+  });
+
+  it('logs a wrong pick as the option chosen, waits, and shows the pair', () => {
+    const { task, answers } = built(plan);
+    if (task.view.kind !== 'contrast') throw new Error('not a contrast');
+    const picked = task.view.options.indexOf(key('ね'));
+    task.run.choose(picked);
+    const store = fakeStore('wrong');
+    const judged = settle(answers, store);
+    expect(store.inputs[0]).toMatchObject({
+      task: 'contrast',
+      ok: false,
+      wrong: key('ね'),
+      alt: ME,
+    });
+    expect(judged).toMatchObject({
+      held: true,
+      miss: true,
+      wrong: [NU],
+      mixup: { key: NU, chosen: key('ね') },
+    });
+    expect(judged.error?.pair).toMatchObject({ kind: 'chosen' });
+  });
+
+  it('takes one pick, and none outside its options', () => {
+    const { task, answers } = built(plan);
+    task.run.choose(3);
+    task.run.choose(-1);
+    expect(answers).toHaveLength(0);
+    task.run.choose(0);
+    task.run.choose(1);
+    expect(answers).toHaveLength(1);
+  });
+});
+
+describe('hiragana or katakana? (decision 172)', () => {
+  it('shows the kana, and `1` is hiragana, `2` katakana', () => {
+    const { task, answers } = built({ kind: 'script', key: KATA_RI });
+    expect(task.view).toMatchObject({ kind: 'script', kana: 'リ' });
+    task.run.choose(1);
+    const store = fakeStore('slip');
+    const judged = settle(answers, store);
+    expect(store.inputs).toEqual([
+      {
+        task: 'script',
+        key: KATA_RI,
+        ok: true,
+        ms: 0,
+        hint: false,
+        wrong: null,
+        alt: null,
+        misses: 0,
+      },
+    ]);
+    expect(judged.choice).toEqual({ index: 1, right: 1, correct: true });
+    expect(judged.held).toBe(false);
+  });
+
+  it('logs the wrong script with no kana named, holds, and says what the kana is', () => {
+    const { task, answers } = built({ kind: 'script', key: KATA_RI });
+    task.run.choose(0);
+    const store = fakeStore('slip');
+    const judged = settle(answers, store);
+    expect(store.inputs[0]).toMatchObject({ task: 'script', ok: false, wrong: null, alt: null });
+    // Nothing is graded: the verdict is a slip, so no tick turns `miss` and no round is owed.
+    expect(judged).toMatchObject({ held: true, miss: false, wrong: [], mixup: null });
+    expect(judged.choice).toEqual({ index: 0, right: 1, correct: false });
+    expect(judged.error).toMatchObject({
+      pair: null,
+      line: { kind: 'script', script: 'katakana', kana: 'リ', twin: 'り' },
+    });
+  });
+
+  it('knows hiragana’s twin the other way round', () => {
+    const { task, answers } = built({ kind: 'script', key: RI });
+    task.run.choose(1);
+    const judged = settle(answers, fakeStore('slip'));
+    expect(judged.error?.line).toEqual({
+      kind: 'script',
+      script: 'hiragana',
+      kana: 'り',
+      twin: 'リ',
+    });
+  });
+});
+
+describe('find the error (decision 171)', () => {
+  const word = wordEntry('しんぶん');
+  if (word === null) throw new Error('no word');
+  const plan: SessionTask = { kind: 'mismatch', key: SHI, alt: CHI, word, index: 0 };
+
+  it('has a card per kana, the odd one under the romaji of `alt`', () => {
+    const { task } = built(plan);
+    expect(task.view).toMatchObject({
+      kind: 'mismatch',
+      key: SHI,
+      text: 'しんぶん',
+      index: 0,
+      romaji: ['chi', 'n', 'bu', 'n'],
+    });
+  });
+
+  it('is right at `index` only, and logs `alt` with no kana picked', () => {
+    const { task, clock, answers } = built(plan);
+    clock.time += 900;
+    task.run.choose(0);
+    const store = fakeStore('wrong');
+    const judged = settle(answers, store);
+    expect(store.inputs).toEqual([
+      {
+        task: 'mismatch',
+        key: SHI,
+        ok: true,
+        ms: 900,
+        hint: false,
+        wrong: null,
+        alt: CHI,
+        misses: 0,
+      },
+    ]);
+    expect(judged).toMatchObject({ held: false, miss: false, error: null });
+    expect(judged.choice).toEqual({ index: 0, right: 0, correct: true });
+  });
+
+  it('logs the kana picked when it is not the odd one, holds, and states the correction', () => {
+    const { task, answers } = built(plan);
+    task.run.choose(2);
+    const store = fakeStore('wrong');
+    const judged = settle(answers, store);
+    expect(store.inputs[0]).toMatchObject({
+      task: 'mismatch',
+      ok: false,
+      wrong: key('ぶ'),
+      alt: CHI,
+    });
+    expect(judged).toMatchObject({
+      held: true,
+      miss: true,
+      wrong: [SHI],
+      mixup: { key: SHI, chosen: key('ぶ') },
+    });
+    expect(judged.choice).toEqual({ index: 2, right: 0, correct: false });
+    expect(judged.error).toMatchObject({
+      pair: null,
+      line: { kind: 'mismatch', kana: 'し', wrong: 'chi', right: 'shi' },
+    });
+  });
+
+  it('names no kana when the pick is another card of the odd kana itself', () => {
+    const twice = wordEntry('しんし');
+    if (twice === null) throw new Error('no word');
+    const { task, answers } = built({
+      kind: 'mismatch',
+      key: SHI,
+      alt: CHI,
+      word: twice,
+      index: 0,
+    });
+    task.run.choose(2);
+    const store = fakeStore('wrong');
+    const judged = settle(answers, store);
+    expect(store.inputs[0]).toMatchObject({ ok: false, wrong: null });
+    expect(judged.mixup).toBeNull();
+  });
+
+  it('takes the numbers up to the word’s kana: five does nothing in a word of four', () => {
+    const { task, answers } = built(plan);
+    task.run.choose(4);
+    expect(answers).toHaveLength(0);
+    task.run.choose(3);
+    expect(answers).toHaveLength(1);
+  });
+});
+
+describe('the kinds that are not choices', () => {
+  it('are left to the other mechanics', () => {
+    const clock = new Clock0();
+    const ctx: TaskContext = {
+      n: 1,
+      round: null,
+      clock,
+      rng: seededRng(1),
+      strictness: 'learner',
+      view: null,
+      items: new Map(),
+      clearReveal: () => undefined,
+      answered: () => undefined,
+    };
+    expect(choiceTask({ kind: 'recall', key: NU, review: false, round: false }, ctx)).toBeNull();
+    expect(choiceTask({ kind: 'build', key: NU }, ctx)).toBeNull();
+  });
+});

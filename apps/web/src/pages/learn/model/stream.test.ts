@@ -79,7 +79,10 @@ function until<K extends TaskView['kind']>(env: Env, kind: K): Extract<TaskView,
     if (isKind(task, kind)) return task;
     clock.time += 600;
     show(session);
-    if (task.kind === 'recognition') session.choose(task.options.indexOf(task.key));
+    if (task.kind === 'recognition' || task.kind === 'contrast') {
+      session.choose(task.options.indexOf(task.key));
+    } else if (task.kind === 'script') session.choose(task.key.startsWith('hiragana:') ? 0 : 1);
+    else if (task.kind === 'mismatch') session.choose(task.index);
     else if (task.kind === 'rule') type(session, task.romaji);
     else if (task.kind === 'word') type(session, task.reading);
     else if (task.kind === 'break') session.advance();
