@@ -1,0 +1,108 @@
+import { similarPairs } from '@nekotype/engine';
+import type { Script } from '@nekotype/engine';
+import { ROUND_MAX } from '@nekotype/model';
+import type { LearnKanaKey } from '@nekotype/shared/types';
+import { hasString } from '@/shared/i18n';
+import type { TranslationKey } from '@/shared/i18n';
+import { displayRomaji, trackOfKey } from '@/entities/learn';
+
+// What a task answered wrong shows (P9 plan, D23; design decision 160): the learner's answer next
+// to the right one, the difference of a similar pair and the promise that the kana comes back. Pure
+// functions of the answer: the session calls them in its deferred callback, never in a key handler.
+
+/** A kana as the feedback shows it: the character and its romaji (decision 96). */
+export type ShownKana = { readonly kana: string; readonly romaji: string };
+
+/** The learner's answer next to the right one, as a sentence for a screen reader. */
+export type FeedbackPair =
+  /** A typed kana whose keys named another kana: `me is め · this is ぬ nu`. */
+  | { readonly kind: 'typed'; readonly yours: ShownKana; readonly right: ShownKana }
+  /** A typed kana after a reveal, or keys that named no kana: `this is ぬ nu`. */
+  | { readonly kind: 'revealed'; readonly right: ShownKana }
+  /** A choice: `め is me · nu is ぬ`. */
+  | { readonly kind: 'chosen'; readonly yours: ShownKana; readonly right: ShownKana };
+
+/** What an error shows before the session adds the promise. */
+export type TaskError = {
+  /** A typed kana: the stage compares; `yours` is null when the keys named no kana. */
+  readonly compare: { readonly yours: ShownKana | null; readonly right: ShownKana } | null;
+  readonly pair: FeedbackPair;
+  /** The line on how the two kana differ, when they are a similar pair with a line. */
+  readonly difference: TranslationKey | null;
+};
+
+export type Feedback = TaskError & {
+  /** The kana the round brings back, named by the promise in the order answered; none: no promise. */
+  readonly promise: readonly string[];
+};
+
+const SCRIPT_LETTER: Readonly<Record<Script, string>> = { hiragana: 'h', katakana: 'k' };
+
+function kanaOf(key: LearnKanaKey): string {
+  return key.slice(key.indexOf(':') + 1);
+}
+
+export function shownKana(key: LearnKanaKey): ShownKana {
+  return { kana: kanaOf(key), romaji: displayRomaji(key) };
+}
+
+/**
+ * The key of the line on how `a` and `b` differ (`session.pair.h.nu.me`): the romaji of the pair in
+ * the order of `similarPairs`, as learning shows them (ン is `n`). Null for kana of two tracks, for a
+ * pair the table does not hold, and while the dictionary has no line for it.
+ */
+export function differenceOf(a: LearnKanaKey, b: LearnKanaKey): TranslationKey | null {
+  const script = trackOfKey(a);
+  if (trackOfKey(b) !== script) return null;
+  const one = kanaOf(a);
+  const other = kanaOf(b);
+  const pair = similarPairs[script].find(
+    ([x, y]) => (x === one && y === other) || (x === other && y === one),
+  );
+  if (pair === undefined) return null;
+  const [first, second] = pair;
+  const key = `session.pair.${SCRIPT_LETTER[script]}.${displayRomaji(`${script}:${first}`)}.${displayRomaji(`${script}:${second}`)}`;
+  return hasString(key) ? key : null;
+}
+
+/** A typed kana answered wrong: `yours` is the kana its first error named (`wrongKana`), if any. */
+export function typedError(right: LearnKanaKey, yours: LearnKanaKey | null): TaskError {
+  const shownRight = shownKana(right);
+  if (yours === null) {
+    return {
+      compare: { yours: null, right: shownRight },
+      pair: { kind: 'revealed', right: shownRight },
+      difference: null,
+    };
+  }
+  const shownYours = shownKana(yours);
+  return {
+    compare: { yours: shownYours, right: shownRight },
+    pair: { kind: 'typed', yours: shownYours, right: shownRight },
+    difference: differenceOf(right, yours),
+  };
+}
+
+/** A choice answered wrong: the options keep their marks, so the stage compares nothing. */
+export function choiceError(right: LearnKanaKey, chosen: LearnKanaKey): TaskError {
+  return {
+    compare: null,
+    pair: { kind: 'chosen', yours: shownKana(chosen), right: shownKana(right) },
+    difference: differenceOf(right, chosen),
+  };
+}
+
+/**
+ * The kana of a task that the promise names (D23): those of `wrong` among the first `ROUND_MAX`
+ * kana of `errors`, the session's kana answered wrong in the order of their first error (the list
+ * the round takes, this task's included). None in the round, which brings nothing back.
+ */
+export function promised(
+  wrong: readonly LearnKanaKey[],
+  errors: readonly LearnKanaKey[],
+  inRound: boolean,
+): readonly string[] {
+  if (inRound) return [];
+  const taken = new Set(errors.slice(0, ROUND_MAX));
+  return wrong.filter((key) => taken.has(key)).map(kanaOf);
+}

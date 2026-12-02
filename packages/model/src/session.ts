@@ -27,6 +27,11 @@ import { median } from './view';
 import { isReadable, kanaIntroduced } from './words';
 import type { WordEntry } from './words';
 
+// The session plan is `@nekotype/model/session`, not a part of the index: the learn store loads the
+// index for the home, and a re-export there would load the plan with it (P9 plan, D29).
+export { isReadable, wordEntry } from './words';
+export type { WordEntry } from './words';
+
 /** What the screen can show (P9 plan, D12): each pull request turns on the kinds it draws. */
 export type PlanFeature =
   | 'word'

@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@/shared/i18n';
 import { initLearn } from '@/entities/learn';
+import { learnTrack } from '@/entities/settings';
 import type { LearnSession } from '../model/session';
 import type { SummaryModel } from '../model/summary';
 import { loadSessionRuntime } from '../session-loader';
@@ -56,7 +57,8 @@ export function LearnPage(): JSX.Element {
       setView('home');
       return;
     }
-    const next = loaded.openSession();
+    // The runtime loads the word chunk of the track (P9 plan, D20).
+    const next = await loaded.openSession(learnTrack.peek());
     setRuntime(loaded);
     setSession(next);
     setView('session');

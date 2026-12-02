@@ -4,7 +4,7 @@ import { dependenciesOf } from '@/entities/learn';
 import { canonicalFor } from '@/entities/learn';
 import { createLearnSession } from './session';
 import type { LearnSession, TaskPort } from './session';
-import { Clock0, Timers, readyStore, seededRng } from '../lib/test-util';
+import { Clock0, Timers, noWords, readyStore, seededRng } from '../lib/test-util';
 
 const KEY_MS = 250;
 const SESSIONS = 40;
@@ -61,6 +61,7 @@ async function simulate() {
   for (let n = 0; n < SESSIONS; n++) {
     const session = createLearnSession({
       track: 'hiragana',
+      ...noWords,
       store,
       clock,
       scheduler: timers,
@@ -72,6 +73,11 @@ async function simulate() {
     while (session.phase.value !== 'summary') {
       const task = session.task.value;
       if (task === null) throw new Error('no task');
+      // The round opens with a screen of its own.
+      if (task.kind === 'break') {
+        session.advance();
+        continue;
+      }
       session.attach(noPort);
       const done = answered.get(task.key) ?? 0;
       const mistake = rng.next() < Math.max(0.02, 0.3 * 0.7 ** done);
@@ -86,9 +92,11 @@ async function simulate() {
         const wrong = task.options.findIndex((key) => key !== task.key);
         session.choose(mistake ? wrong : right);
         answered.set(task.key, done + 1);
-        if (session.phase.value === 'waiting') session.advance();
       }
-      timers.flush();
+      timers.drain();
+      // A wrong answer is held until the learner goes on.
+      if (session.phase.value === 'waiting') session.advance();
+      timers.drain();
       checkIntroductions();
     }
     clock.time += BETWEEN_SESSIONS_MS;

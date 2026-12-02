@@ -98,7 +98,6 @@ export const ru = {
   'learn.option.correct': '{kana}, верно',
   'learn.option.wrong': '{kana}, неверно',
   'learn.option.reveal': '{kana}, правильный ответ',
-  'learn.session.answer': 'правильный ответ: {kana}',
   'learn.session.ask.introduction': 'новая кана {kana}: наберите {romaji}',
   'learn.session.ask.recall': 'наберите ромадзи для {kana}',
   'learn.session.ask.recognition': 'выберите кану для {romaji}, клавиши от 1 до 4',

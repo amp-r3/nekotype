@@ -7,12 +7,18 @@ import {
   learnVersion,
   learnView,
   liveModelState,
+  logStats,
   reasonAt,
   recordAnswer,
   requestInsights,
   startSession,
 } from '@/entities/learn';
+import type { WordItem } from '@/entities/prompt';
+import { wordEntry } from '@nekotype/model/session';
+import type { WordEntry } from '@nekotype/model/session';
+import type { Track } from '@nekotype/shared/types';
 import { defaultClock, defaultRng, defaultScheduler } from '@/shared/lib';
+import { SESSION_FEATURES } from '../lib/constants';
 import { createLearnSession } from '../model/session';
 import { createSummaryModel } from '../model/summary';
 import type { SummaryModel } from '../model/summary';
@@ -51,13 +57,50 @@ export function prefetchWords(): void {
   });
 }
 
-/** Opens a learning session on the planner of the model (P7 plan, D18). */
-export function openSession(): LearnSession {
-  const track = learnTrack.value;
+/**
+ * The items of the word chunk of `track`; a chunk that fails to load gives a session without words,
+ * never a blocked start (P9 plan, D20). The content slice is a chunk of its own.
+ */
+function loadWordItems(track: Track): Promise<readonly WordItem[]> {
+  return import('@/entities/prompt')
+    .then((prompt) => prompt.loadWordItems(track))
+    .catch((): readonly WordItem[] => []);
+}
+
+/**
+ * Opens a learning session of `track` on the session plan of the model (P9 plan, D21), once the
+ * track's word chunk is in: each item is read with `wordEntry` here, once, and one that is no word
+ * of the track is dropped (D20).
+ */
+export async function openSession(track: Track): Promise<LearnSession> {
+  return sessionOf(track, await loadWordItems(track));
+}
+
+/** A learning session of `track` with the items of its word chunk. */
+export function sessionOf(track: Track, items: readonly WordItem[]): LearnSession {
+  const words: WordEntry[] = [];
+  const byText = new Map<string, WordItem>();
+  for (const item of items) {
+    const entry = wordEntry(item.text);
+    if (entry === null || entry.track !== track) continue;
+    words.push(entry);
+    byText.set(item.text, item);
+  }
   return createLearnSession({
     track,
+    words,
+    items: byText,
+    features: SESSION_FEATURES,
     forecastBefore: () => forecastBeforeOf(insights.value, learnVersion.value, track),
-    store: { view: learnView, liveModelState, startSession, endSession, introduce, recordAnswer },
+    store: {
+      view: learnView,
+      liveModelState,
+      stats: logStats,
+      startSession,
+      endSession,
+      introduce,
+      recordAnswer,
+    },
     clock: defaultClock,
     scheduler: defaultScheduler,
     rng: defaultRng,

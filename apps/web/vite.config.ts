@@ -59,6 +59,14 @@ export default defineConfig({
             // of a kana) and the model reads (`readingTokens`): before the model's group, or the
             // model would take it and the route would import the model.
             { name: 'kana-table', test: /packages[\\/]engine[\\/]src[\\/]data[\\/]tables\.ts$/ },
+            // The session plan (`@nekotype/model/session`), which only a session runs: a chunk the
+            // session runtime imports, out of the model the home loads (P9 plan, D29). Its own two
+            // modules only: the planner, the fold's types and the tables it reads stay in `model`.
+            {
+              name: 'session-plan',
+              test: /packages[\\/]model[\\/]src[\\/](session|words)\.ts$/,
+              includeDependenciesRecursively: false,
+            },
             { name: 'model', test: /packages[\\/]model[\\/]src[\\/]/ },
           ],
         },

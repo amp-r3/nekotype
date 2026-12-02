@@ -8,6 +8,7 @@ import {
   PROBE_MARKER,
   SIGNALS_MARKER,
   MODEL_CHUNK,
+  SESSION_PLAN_CHUNK,
   SYNC_ENTRY,
   DETAILS_ENTRY,
 } from '../../scripts/check-budget.mjs';
@@ -56,6 +57,10 @@ type Fixture = {
   // Where the model's chunk (named `model`) is: shared by lazy chunks (default), folded into the
   // initial chunk, a static import of a route chunk, or missing from the manifest.
   model?: 'lazy' | 'initial' | 'route' | 'absent';
+  // Where the session plan's chunk (named `session-plan`) is: imported by the session runtime
+  // (default), folded into the initial chunk, a static import of a route chunk or of the model, or
+  // missing from the manifest.
+  sessionPlan?: 'lazy' | 'initial' | 'route' | 'model' | 'absent';
   // A content chunk where it may not be: folded into the first load, or a static import of a route.
   content?: 'initial' | 'route';
 };
@@ -185,6 +190,35 @@ function makeDist(f: Fixture): string {
         isDynamicEntry: true,
         imports: ['_model.js'],
       };
+    }
+  }
+  const plan = f.sessionPlan ?? 'lazy';
+  if (plan !== 'absent') {
+    write(root, 'assets/session-plan.js', blob(1));
+    manifest['_session-plan.js'] = {
+      file: plan === 'initial' ? 'assets/index.js' : 'assets/session-plan.js',
+      name: SESSION_PLAN_CHUNK,
+      imports: model === 'absent' ? ['index.html'] : ['index.html', '_model.js'],
+    };
+    write(root, 'assets/session-runtime.js', blob(1));
+    manifest['src/pages/learn/ui/session-runtime.tsx'] = {
+      file: 'assets/session-runtime.js',
+      src: 'src/pages/learn/ui/session-runtime.tsx',
+      isDynamicEntry: true,
+      imports: ['_session-plan.js'],
+    };
+    if (plan === 'route') {
+      write(root, 'assets/about.js', blob(1));
+      manifest['src/pages/about/index.ts'] = {
+        file: 'assets/about.js',
+        src: 'src/pages/about/index.ts',
+        isDynamicEntry: true,
+        imports: ['_session-plan.js'],
+      };
+    }
+    const modelChunk = manifest['_model.js'];
+    if (plan === 'model' && modelChunk !== undefined) {
+      modelChunk.imports = [...(modelChunk.imports ?? []), '_session-plan.js'];
     }
   }
   if (f.content !== undefined) {
@@ -352,6 +386,36 @@ describe('check-budget', () => {
   it('fails when the model is missing from the manifest', () => {
     expect(failuresFor({ model: 'absent' })).toEqual([
       `No chunk named ${MODEL_CHUNK} is in the manifest: its lazy loading cannot be checked`,
+    ]);
+  });
+
+  it('passes when the session plan is a chunk that the session runtime imports', () => {
+    expect(failuresFor({ sessionPlan: 'lazy' })).toEqual([]);
+  });
+
+  it('fails when the session plan is in the initial chunk', () => {
+    const failures = failuresFor({ sessionPlan: 'initial' });
+    expect(
+      failures.some((f) => f.startsWith('The session plan') && f.includes('initial chunk')),
+    ).toBe(true);
+  });
+
+  it('fails when a route chunk imports the session plan statically', () => {
+    // The model comes with it, and is named too.
+    expect(failuresFor({ sessionPlan: 'route' })).toContain(
+      'The session plan is a static import of the route chunk assets/about.js',
+    );
+  });
+
+  it('fails when the model imports the session plan statically: the home would load it', () => {
+    expect(failuresFor({ sessionPlan: 'model' })).toEqual([
+      'The session plan is a static import of the model: the home would load it',
+    ]);
+  });
+
+  it('fails when the session plan is missing from the manifest', () => {
+    expect(failuresFor({ sessionPlan: 'absent' })).toEqual([
+      `No chunk named ${SESSION_PLAN_CHUNK} is in the manifest: its lazy loading cannot be checked`,
     ]);
   });
 

@@ -1,11 +1,17 @@
+import type { PlanFeature } from '@nekotype/model/session';
+
 // Code constants of the learning session (learning.md, "Constants").
 /** Tasks of a session; equals `SESSION_TASKS` of the model (a test checks it). */
 export const SESSION_TASKS = 30;
 export const ANSWER_PAUSE_MS = 400;
 
+/**
+ * The kinds of the session plan this screen draws (P9 plan, D21): a kind reaches the screen only
+ * through this list, which each pull request extends with what it builds.
+ */
+export const SESSION_FEATURES: ReadonlySet<PlanFeature> = /* @__PURE__ */ new Set<PlanFeature>([
+  'round',
+]);
+
 /** Recognition options: the right one and three distractors. */
 export const OPTION_COUNT = 4;
-
-/** The home plans its reason again this often while it is mounted (P8 plan, D2): a review that has
- *  come due turns "nothing to review" into `review`. */
-export const REPLAN_MS = 60_000;

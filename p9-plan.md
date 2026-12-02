@@ -33,7 +33,7 @@ The executor of a pull request fills its row ([section 8](#8-instructions-for-ex
 | 12  | `p9-12-session-plan`   | done   | #267         |
 | 13  | `p9-13-words-client`   | done   | #268         |
 | 14  | `p9-14-mix-run`        | done   | #269         |
-| 15  | `p9-15-session-screen` | —      | —            |
+| 15  | `p9-15-session-screen` | done   | #270         |
 | 16  | `p9-16-sim`            | —      | —            |
 | 17  | `p9-17-word-tasks`     | —      | —            |
 | 18  | `p9-18-choice-tasks`   | —      | —            |
@@ -392,6 +392,8 @@ A word of one kana is a recall, so it is never a word task (part 2 of the resear
 
 `packages/model/src/session.ts`, exported from the index:
 
+_(PR 15: exported from the entry `@nekotype/model/session` (`session.ts`, which re-exports `wordEntry`, `isReadable` and `WordEntry` of `words.ts`), not from the index. The learn store loads the index for the home by a dynamic import, so a re-export there made the `model` chunk import `session-plan` statically, and `session-plan` import `model`: the home would load the plan. Measured on the build: with the index re-export `model` imports `session-plan`; without it, only the session runtime does.)_
+
 ```ts
 export type PlanFeature =
   | 'word'
@@ -580,7 +582,7 @@ New constants of `packages/model/src/constants.ts`. Each chooses tasks, so a cha
 
 #### D19. The simulator on the production plan
 
-- `createProductionPolicy` gains the option `plan: true`: each session is `createSessionPlan({ track, words, rng, features: all })`, with `words` the readable entries of the track's committed chunk (`apps/web/src/entities/prompt/content/words-<track>.json` after PR 5, read with `fs` and `wordEntry`; no import of `apps/web` code). Its fold keeps statistics for the run. The adapter converts the plan's tasks to the harness's tasks and the answers to the events of [D4](#d4-what-each-task-logs), and holds no rule of the plan.
+- `createProductionPolicy` gains the option `plan: true`: each session is `createSessionPlan({ track, words, rng, features: all })` (from `@nekotype/model/session`, PR 15), with `words` the readable entries of the track's committed chunk (`apps/web/src/entities/prompt/content/words-<track>.json` after PR 5, read with `fs` and `wordEntry`; no import of `apps/web` code). Its fold keeps statistics for the run. The adapter converts the plan's tasks to the harness's tasks and the answers to the events of [D4](#d4-what-each-task-logs), and holds no rule of the plan.
 - **The harness answers the new kinds:** contrast, transfer and find the error as a recognition of their kana; build as a recall; hiragana or katakana? always right; a word's kana by `Learner.read`; a run's kana as recalls; the round as recalls; a rule introduction as nothing, and a rule token always right (the reference learner has no rules).
 - **Slips:** `ReferenceParams.slip` = 0.03 in the acceptance run (part 3, table 5).
 - **Research options** (`every`, `carrier`, `recheck`, `minPool`, `recent`, `closing`, `endRound`, `slips`) stay outside the production path, so the tables of parts 1–3 still reproduce.
@@ -612,7 +614,7 @@ New constants of `packages/model/src/constants.ts`. Each chooses tasks, so a cha
 
 - **The slice** comes with PR 13 (the word functions and `loadContentVersion`); PR 11 adds `loadStrokes` and PR 19 `loadOrigins`. Whichever of PRs 11 and 13 merges first creates `index.ts`.
 - _(PR 11, built before PR 13: with the kana details as its one consumer, the slice would break `fsd/insignificant-slice`, and a slice with a single consumer is merged into it (AGENTS.md, ADR 015). So `loadStrokes` stands in `features/kana-details/lib/strokes.ts`, the types `StrokeGlyph` and `StrokeChunk` and `readStrokeChunk` in `shared/ui/strokes.tsx`, and no `index.ts` was created. PR 13 creates the slice, moves `loadStrokes` into it and exports it; the details import it from there. With the words in `pages/learn`, the slice then has its two consumers.)_
-- **Loading** (PR 15). The session loads the word chunk of `learn.track` with its runtime (`Promise.all`), and the runtime reads the items with `wordEntry` once, outside any key handler (in the loader, `wordEntry` would pull `session-plan` into the first load); an entry that is null is dropped. A chunk that fails to load gives a session without words (no word, closing word, rule introduction or find the error), never a blocked start. _(PR 13: `session-loader.ts` is in the initial chunk, so it imports `@/entities/prompt` dynamically, as the runtime's prefetch does.)_
+- **Loading** (PR 15). The session loads the word chunk of `learn.track` with its runtime (`Promise.all`), and the runtime reads the items with `wordEntry` once, outside any key handler (in the loader, `wordEntry` would pull `session-plan` into the first load); an entry that is null is dropped. A chunk that fails to load gives a session without words (no word, closing word, rule introduction or find the error), never a blocked start. _(PR 13: `session-loader.ts` is in the initial chunk, so it imports `@/entities/prompt` dynamically, as the runtime's prefetch does.)_ _(PR 15: the runtime loads the chunk, not the loader: `openSession(track)` of `ui/session-runtime.tsx` is async, imports `@/entities/prompt` dynamically once the runtime is in and reads the items there; `session-loader.ts` is unchanged. Built in the loader with `Promise.all`, the dynamic import, its preload list and the call cost 0.06 KB of initial JS, which with the rest of the pull request put it at 31.57 KB, over the line of 31.5. The chunk now starts once the runtime is in, not with it: the idle prefetch of the runtime usually has it in by the click, and the words are prefetched when the track has an introduced kana.)_
 - **Prefetch** (PR 13). On idle after the store is ready, with the session runtime, when the selected track has an introduced kana.
 - _(PR 13: the idle prefetch of the session runtime (`prefetchSessionRuntime`) calls the runtime's `prefetchWords()`, which waits for `learnReady` and then decides once from `learnTrack` and `learnView` (`pages/learn/lib/prefetch-words.ts`; a kana introduced later, during a session, reads no chunk while the learner types), and imports `entities/prompt` dynamically, so `app/` is unchanged. In `app/prefetch.ts` the watch and a static import of the slice cost 0.40 KB of initial JS, and a dynamic import with the watch there 0.20 KB, against an allowance of 0.05; as built, initial JS +0.09 KB and the session runtime +0.30 KB. Every importer of the slice imports it dynamically: a static import from the initial chunk or the session runtime puts it there.)_
 - **`check-budget.mjs`** (PR 13; built by PR 11, whose stroke chunks are the first content in the build): content chunks may be in the build from P9. A content chunk is never the initial chunk, nor a static import of it or of a route chunk (the checks of `SYNC_ENTRY`), and is at most 40 KB gzip.
@@ -628,6 +630,8 @@ New constants of `packages/model/src/constants.ts`. Each chooses tasks, so a cha
   - `model/stream.ts` (PR 17): a task typed as a stream of tokens (a word, a rule's example, a run).
 
   PR 15 writes the functions between the core and a mechanic into `docs/architecture/pages.md`. A later pull request adds its kind to its mechanic's file, its view to `TaskView` and its feature to `SESSION_FEATURES`, and changes the core only where its card says.
+
+  _(PR 15, as built: a mechanic exports a builder, `typedTask(task, ctx)` and `choiceTask(task, ctx)`, which returns `{ view, run }` for the kinds it draws and null for the rest; the core tries them in turn. `run` is a `TaskRun` (`attach`, `type`, `reveal`, `choose`, `restart`); a finished answer calls `ctx.answered({ key, record })`, and the core calls `record(store)` in its deferred callback, which writes the events and returns a `Judged` (the kana judged `wrong`, the tick, held or not, the `TaskError` of `lib/feedback.ts`, a choice's marks, the summary's mixup). The core adds the promise and sets the signals in one batch. `TaskView` gains `round` (its place in the round, or null) and the kind `break` (the round's screen); `LearnSession` gains `feedback` and `roundMisses`, and `Notice` loses `next` (`KanaTask`'s key line draws it). The marks of a choice and its tick are drawn in the deferred callback with its feedback, so a choice renders once. The types are in `model/session.ts`; a mechanic imports only types from it. PR 17 adds `streamTask` to the core's chain.)_
 
 - The session hands the plan `{ state: store.modelState(), stats: store.stats() }` when a task is shown.
 - **The learn store** (`entities/learn`):
@@ -784,6 +788,7 @@ After a task with a `wrong` verdict the task waits for `Enter` (D21) and shows (
   - `session-plan`: `packages/model/src/session.ts` and `words.ts`, a named chunk of `vite.config.ts` placed before `model` (PR 15). Only the session plans; the `model` chunk, which the home loads, keeps the fold, the forecast and the outline;
     _(PR 14: with the mix and the run the `model` chunk is 12.20 KB (10.82 before): about 1.0 KB of rules and 0.4 KB of the table of similar kana (`engine/src/data/similar.ts`), which the model's group took from the session runtime (11.99 → 11.60). With the maintainer's consent the line of `model` is 12.5 KB until PR 15 moves the session plan out; from PR 15 it is 12.0 again. A trial for PR 15: a `session-plan` group matching only `session.ts` and `words.ts` takes their dependencies with it (`session-plan` 10.25 KB over its line of 5.0, `model` 2.99), so the split needs rolldown's `includeDependenciesRecursively: false` on that group, or another way to leave the shared modules in `model`.)_
     _(PR 12: until PR 15 the session plan is in the `model` chunk, 9.40 → 10.87 KB, and `readingTokens` with it. The engine's kana table (`packages/engine/src/data/tables.ts`), which `/progress` reads for the romaji of a kana, is a named chunk `kana-table` before `model`: otherwise the model's group takes it and the route imports the model, which `check-budget.mjs` fails.)_
+    _(PR 15, as built: the group `session-plan` has `includeDependenciesRecursively: false`, and the plan leaves the index for `@nekotype/model/session` (D12); `session-plan` is 2.51 KB, `model` 10.23 KB (12.20 before), and `check-budget.mjs` also fails a build in which `model` imports `session-plan`. `pages/learn/lib/constants.ts` holds `SESSION_FEATURES`, so it leaves the first load: `REPLAN_MS`, the home's, moved to `pages/learn/model/home.ts`.)_
   - `session-stream`: `pages/learn/model/stream.ts`, `pages/learn/lib/typed-answer.ts` and `shared/ui/kana-word.tsx`, a named chunk (PR 17);
   - both are static imports of the session runtime, so they load with it, in parallel, and the session never waits for them between tasks. `check-budget.mjs` finds each by name, as it finds `model`, and fails a build in which it is missing or part of the first load: PR 15 adds the check of `session-plan`, PR 17 that of `session-stream`;
   - the report dialog (PR 9) is a chunk of its own by the dynamic import of PR 17, and the strokes (`shared/ui/strokes.tsx`), which the details dialog and a transfer share, a chunk shared by the two.
@@ -852,6 +857,8 @@ The export is a React reference; the code is Preact with a controller on the hot
 
   | `StrokeOrder` `replayLabel` optional, `'replay'` by default | required | strings come from i18n (PR 11) |
   | `Strokes` `useNarrow()` | `StrokeOrder` reads `useMediaQuery` | the code's hook (PR 11) |
+  | the round's screen (`breakTask` of `screens.js`): the cat `size: narrow ? 56 : 72`, `start`'s `hint: narrow ? null : 'enter'` | `size={72}` with `max-sm:size-14`, `hintClassName="max-sm:hidden"` | a resize renders nothing (PR 15) |
+  | the feedback's pair of kana that `recallMiss` draws for ぬ typed as `me` | the pair a typed recall can give: the accepted prefix plus the first rejected key must spell another kana (は typed `ho` gives ほ); `m` on ぬ is rejected at once and names no kana | `wrongKana` (PR 15) |
   | a boxed glyph's border outside its 112 or 88px | `box-sizing: content-box` on it | the same size under Tailwind's preflight (PR 11) |
 
   An executor who finds another difference adds its row in the pull request, as a deviation ([section 8](#8-instructions-for-executor-agents), item 3).
@@ -1384,6 +1391,7 @@ Done: #251, merged on 2026-11-28.
 - **On production** (M8): an error with its feedback and the round at the end, on a desktop and a phone with its keyboard.
 - **Done when:** `verify:quick` passes; CI is green with the latency gate; the budgets of D29 with their allowances.
 - **Size:** about 900 lines.
+- _(Built, with these deviations: the plan comes from `@nekotype/model/session` (D12); the runtime's `openSession(track)` loads the word chunk, and `session-loader.ts` is unchanged (D20); `REPLAN_MS` moved to `model/home.ts`, so `lib/constants.ts` and `SESSION_FEATURES` are out of the first load (D29); `hasString` of `shared/i18n` takes a string and narrows it to a `TranslationKey`, so the key of a pair's difference, built at run time, is checked without an assertion; `learn.session.answer` left the core dictionary, since the held answer's status line says the pair (D23). The contract of the core and its mechanics is in D21.)_
 
 ### PR 16 — The simulator on the production plan
 

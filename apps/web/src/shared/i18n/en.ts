@@ -96,7 +96,6 @@ export const en = {
   'learn.option.correct': '{kana}, right',
   'learn.option.wrong': '{kana}, wrong',
   'learn.option.reveal': '{kana}, the right answer',
-  'learn.session.answer': 'the right answer: {kana}',
   'learn.session.ask.introduction': 'new kana {kana}: type {romaji}',
   'learn.session.ask.recall': 'type the romaji of {kana}',
   'learn.session.ask.recognition': 'choose the kana for {romaji}, keys 1 to 4',

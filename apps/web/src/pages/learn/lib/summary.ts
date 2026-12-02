@@ -42,9 +42,9 @@ export type SessionSummary = {
   readonly learned: readonly LearnKanaKey[];
   readonly faster: readonly MedianChange[];
   readonly slower: readonly MedianChange[];
-  /** Recognition: a kana picked instead of the right one. */
+  /** A choice: a kana picked instead of the right one. */
   readonly mixups: readonly Mixup[];
-  /** Recall: kana typed with errors. */
+  /** Kana with the verdict `wrong`, in the order of their first error; a slip is not one (D21). */
   readonly errors: readonly LearnKanaKey[];
   /** The state of each kana of `introduced` and `learned` at the end: the colour of its cell. */
   readonly states: ReadonlyMap<LearnKanaKey, KanaView['state']>;

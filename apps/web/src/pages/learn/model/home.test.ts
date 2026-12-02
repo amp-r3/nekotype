@@ -2,9 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { signal } from '@preact/signals';
 import type { LearnView, Reason } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
-import { REPLAN_MS } from '../lib/constants';
 import { Clock0, Timers, intro, key, learnedEvents, viewOfEvents } from '../lib/test-util';
-import { createHomeModel } from './home';
+import { createHomeModel, REPLAN_MS } from './home';
 
 const DAY = 24 * 3600 * 1000;
 
