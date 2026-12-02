@@ -277,7 +277,7 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
 
   // An action never touches IndexedDB: it gives the event its provisional identity, applies it to
   // the fold and queues the write (D17).
-  /** Applies one event; the verdict of an answer on the state before it, or `none`. */
+  /** Applies one event; the verdict of an answer, or `none`. */
   const add = (fields: EventDraft): Verdict | 'none' => {
     if (model === null || fold === null) return 'none';
     const current = ensureMeta();
@@ -285,7 +285,7 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
     const at = Math.max(Math.round(fields.at), current.lastAt);
     const event: LogEvent = { ...fields, at, dev: current.dev, n: current.next };
     meta = { dev: current.dev, next: current.next + 1, lastAt: at };
-    const verdict = event.t === 'answer' ? model.verdictOf(fold.state, event) : 'none';
+    const verdict = event.t === 'answer' ? model.verdictOf(event) : 'none';
     drafts.push(fields);
     provisional.push(event);
     place(event);

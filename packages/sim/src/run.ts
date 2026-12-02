@@ -2,7 +2,7 @@ import { basicIds, bothTracks, hiraganaItems } from './items';
 import type { Item } from './items';
 import { createLearner, DAY_MS, REFERENCE } from './learner';
 import type { Learner, Profile, ReferenceParams } from './learner';
-import type { Answer, Policy, Task } from './policy';
+import type { Answer, KanaRead, Policy, Task } from './policy';
 import type { Timing } from './timing';
 import type { Planner } from './policies/fsrs-planner';
 import { createRng } from './rng';
@@ -252,6 +252,22 @@ export function perform(learner: Learner, items: readonly Item[], task: Task, no
       const ms = reads.reduce((sum, r) => sum + r.ms, 0);
       return { task, ok: miss === undefined, ms, at: now, wrong: miss?.confusedWith, reads };
     }
+    case 'run': {
+      // A run's kana are recalls (P9 plan, D19), one after the other.
+      const reads = (task.word ?? [task.item]).map((id): KanaRead => {
+        const r = learner.recall(id, now);
+        const read = { item: id, ok: r.ok, ms: r.ms, confusedWith: r.confusedWith };
+        return r.slip === true ? { ...read, slip: true } : read;
+      });
+      const miss = reads.find((r) => !r.ok);
+      const ms = reads.reduce((sum, r) => sum + r.ms, 0);
+      return { task, ok: miss === undefined, ms, at: now, wrong: miss?.confusedWith, reads };
+    }
+    case 'script':
+      // Always right (P9 plan, D19), and the memory does not hear of it.
+      return { task, ok: true, ms: 900, at: now, wrong: undefined };
+    case 'rule':
+      return { task, ok: true, ms: 0, at: now, wrong: undefined };
   }
 }
 
@@ -260,7 +276,7 @@ export function perform(learner: Learner, items: readonly Item[], task: Task, no
  * answer after an error, and an introduction's reading.
  */
 export function durationOf(answer: Answer): number {
-  const reading = answer.task.kind === 'introduction' ? 3000 : 0;
+  const reading = answer.task.kind === 'introduction' || answer.task.kind === 'rule' ? 3000 : 0;
   const error = answer.ok ? 0 : 1500;
   return 1000 + answer.ms + 400 + reading + error;
 }
@@ -349,7 +365,10 @@ export function simulate(
   );
 
   function forecast(day: number, now: number): void {
-    const row = rows.find((ids) => ids.some((id) => !introduced.has(id)));
+    const row =
+      policy.nextRow === undefined
+        ? rows.find((ids) => ids.some((id) => !introduced.has(id)))
+        : policy.nextRow();
     const targets = [
       ['row', row ?? []],
       ['basic', basic],
@@ -507,13 +526,24 @@ export function simulate(
               });
           }
           const answer = perform(learner, items, task, now);
-          if (task.kind === 'word') {
-            words += 1;
-            if (answer.ok) wordsOk += 1;
-            firstWordSession ??= sessions + 1;
-            const wordKey = (task.word ?? []).join(',');
-            if (wordDay.get(wordKey) === day) wordRepeats += 1;
-            wordDay.set(wordKey, day);
+          if (task.kind === 'rule' || task.kind === 'script') {
+            // They take time and teach the memory nothing, so no statistic counts them.
+            const ms = durationOf(answer);
+            now += ms;
+            dayMs += ms;
+            count += 1;
+            session.record(answer);
+            continue;
+          }
+          if (task.kind === 'word' || task.kind === 'run') {
+            if (task.kind === 'word') {
+              words += 1;
+              if (answer.ok) wordsOk += 1;
+              firstWordSession ??= sessions + 1;
+              const wordKey = (task.word ?? []).join(',');
+              if (wordDay.get(wordKey) === day) wordRepeats += 1;
+              wordDay.set(wordKey, day);
+            }
             for (const id of task.word ?? []) lastSeen.set(id, now);
             const ms = durationOf(answer);
             now += ms;

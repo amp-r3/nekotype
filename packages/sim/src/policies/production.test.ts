@@ -4,6 +4,7 @@ import { bothTracks, hiraganaItems } from '../items';
 import { REFERENCE } from '../learner';
 import type { Policy, Task } from '../policy';
 import { simulate } from '../run';
+import type { PolicyFactory } from '../run';
 import { createProductionPolicy } from './production';
 import { createRng } from '../rng';
 
@@ -47,6 +48,27 @@ describe('the production policy', () => {
     expect(result.unlockedWeek).toBeGreaterThan(10);
   });
 
+  it('is asked for the forecast of the row the app shows: the next one of the selected track', () => {
+    const items = bothTracks();
+    const asked: (string | undefined)[] = [];
+    const factory: PolicyFactory = (all, rng) => {
+      const policy = createProductionPolicy('katakana')(all, rng);
+      return {
+        ...policy,
+        forecast(ids, now, history) {
+          asked.push(items[ids[0] ?? -1]?.row);
+          expect(ids).toEqual(policy.nextRow?.());
+          return policy.forecast?.(ids, now, history);
+        },
+      };
+    };
+    simulate(factory, 'beginner', 1, 5, REFERENCE, { tracks: 'both', forward: 1, daily: true });
+    expect(asked.length).toBeGreaterThan(2);
+    // Hiragana comes first in the items, and none of it is introduced.
+    expect(asked[0]).toBe('katakana:vowels');
+    expect(asked.every((row) => row?.startsWith('katakana:') === true)).toBe(true);
+  });
+
   it('ends a session after 30 tasks, offers recognition with four options and starts afresh', () => {
     const items = hiraganaItems();
     const policy: Policy = createProductionPolicy()(items, createRng(5));
@@ -80,5 +102,58 @@ describe('the production policy', () => {
     if (second === undefined) throw new Error('no second task');
     session.record({ task: second, ok: false, ms: 20_000, at: 60_000, wrong: 3 });
     expect(session.next(120_000)).toBeDefined();
+  });
+
+  describe('on the production plan', () => {
+    const reference = { ...REFERENCE, slip: 0.03 };
+
+    it('plays the plan: words, the round, and a run of seven days that repeats', () => {
+      const a = simulate(
+        createProductionPolicy('hiragana', { plan: true }),
+        'beginner',
+        1,
+        14,
+        reference,
+      );
+      const b = simulate(
+        createProductionPolicy('hiragana', { plan: true }),
+        'beginner',
+        1,
+        14,
+        reference,
+      );
+      expect(a).toEqual(b);
+      expect(a.words).toBeGreaterThan(0);
+      expect(a.wordsOk).toBeLessThanOrEqual(a.words);
+      expect(a.unlocked).toBeGreaterThan(40);
+    });
+
+    it('turns every kind of the plan into a task and its answer into events the fold takes', () => {
+      const policy = createProductionPolicy('hiragana', { plan: true })(
+        hiraganaItems(),
+        createRng(4),
+      );
+      const kinds = new Set<string>();
+      let at = 0;
+      for (let day = 0; day < 20; day += 1) {
+        const session = policy.session(at, true);
+        for (let task = session.next(at); task !== undefined; task = session.next(at)) {
+          kinds.add(task.kind);
+          const ok = task.kind === 'introduction' || task.kind === 'rule' || at % 7 !== 0;
+          session.record({ task, ok, ms: 900, at, wrong: undefined });
+          at += 9_000;
+        }
+        at += 86_400_000;
+      }
+      for (const kind of ['introduction', 'recall', 'recognition', 'word']) {
+        expect(kinds.has(kind)).toBe(true);
+      }
+    });
+
+    it('keeps the research options out of the plan path', () => {
+      const plain = simulate(createProductionPolicy(), 'beginner', 2, 7);
+      const same = simulate(createProductionPolicy('hiragana', { plan: false }), 'beginner', 2, 7);
+      expect(same).toEqual(plain);
+    });
   });
 });

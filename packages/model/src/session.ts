@@ -24,7 +24,7 @@ import { nextTask } from './planner';
 import type { PlannedTask } from './planner';
 import type { LogStats } from './stats';
 import { median } from './view';
-import { isReadable, kanaIntroduced } from './words';
+import { isReadable, kanaReadable } from './words';
 import type { WordEntry } from './words';
 
 // The session plan is `@nekotype/model/session`, not a part of the index: the learn store loads the
@@ -206,7 +206,7 @@ class LivePlan implements SessionPlan {
 
   next(input: PlanInput, now: number): SessionTask | null {
     const { state } = input;
-    this.wordsOpen ??= this.features.has('word') && this.readableCount(state) >= WORDS_START;
+    this.wordsOpen ??= this.features.has('word') && this.readableCount(state, now) >= WORDS_START;
 
     // The end: the round.
     if (this.over || this.round !== null || this.closingGiven || this.given >= this.tasks) {
@@ -214,7 +214,7 @@ class LivePlan implements SessionPlan {
     }
     // The closing slot.
     if (this.given === this.tasks - 1) {
-      const closing = this.closingWord(state);
+      const closing = this.closingWord(state, now);
       if (closing !== null) return closing;
     }
     // The run's slot.
@@ -224,7 +224,7 @@ class LivePlan implements SessionPlan {
     }
     // The word slot: a rule when one is due, else a word; with neither it waits for the next call.
     if (this.wordsOpen && this.sinceSlot >= WORD_EVERY) {
-      const task = this.slotTask(state);
+      const task = this.slotTask(state, now);
       if (task !== null) return task;
     }
     // The planner.
@@ -234,12 +234,12 @@ class LivePlan implements SessionPlan {
       previous: this.previous,
       rng: this.rng,
     });
-    if (planned === null) return this.closingWord(state) ?? this.roundTask();
+    if (planned === null) return this.closingWord(state, now) ?? this.roundTask();
     this.sinceSlot += 1;
     this.previous = planned.key;
     this.see(planned.key);
     this.given += 1;
-    return this.mix(state, planned);
+    return this.mix(state, planned, now);
   }
 
   record(wrong: readonly LearnKanaKey[]): void {
@@ -251,10 +251,10 @@ class LivePlan implements SessionPlan {
     }
   }
 
-  private readableCount(state: ModelState): number {
+  private readableCount(state: ModelState, now: number): number {
     let count = 0;
     for (const word of this.words) {
-      if (isReadable(state, word)) count += 1;
+      if (isReadable(state, word, now)) count += 1;
       if (count >= WORDS_START) break;
     }
     return count;
@@ -284,12 +284,13 @@ class LivePlan implements SessionPlan {
   }
 
   /** The closing word (rule 5), when the session gives one and one is made of its kana. */
-  private closingWord(state: ModelState): SessionTask | null {
+  private closingWord(state: ModelState, now: number): SessionTask | null {
     if (this.wordsOpen !== true || !this.features.has('closing') || this.closingGiven) return null;
     const fresh = this.fresh(state);
     const word = this.draw(
       this.words.filter(
-        (w) => fresh(w) && isReadable(state, w) && w.keys.every((key) => this.seenSet.has(key)),
+        (w) =>
+          fresh(w) && isReadable(state, w, now) && w.keys.every((key) => this.seenSet.has(key)),
       ),
     );
     if (word === null) return null;
@@ -299,9 +300,10 @@ class LivePlan implements SessionPlan {
   }
 
   /** The word slot (rule 3): a rule introduction when one is due (D15), else a word (rule 4). */
-  private slotTask(state: ModelState): SessionTask | null {
+  private slotTask(state: ModelState, now: number): SessionTask | null {
     const fresh = this.fresh(state);
-    const rule = this.features.has('rule') && !this.ruleGiven ? this.dueRule(state, fresh) : null;
+    const rule =
+      this.features.has('rule') && !this.ruleGiven ? this.dueRule(state, fresh, now) : null;
     if (rule !== null) {
       this.ruleGiven = true;
       this.ruleOfWords = rule.key;
@@ -310,7 +312,7 @@ class LivePlan implements SessionPlan {
       this.giveWord(rule.example);
       return rule;
     }
-    const readable = this.words.filter((w) => fresh(w) && isReadable(state, w));
+    const readable = this.words.filter((w) => fresh(w) && isReadable(state, w, now));
     let pool = readable;
     const ruleOfWords = this.ruleOfWords;
     if (this.ruleWordsLeft > 0 && ruleOfWords !== null) {
@@ -333,12 +335,15 @@ class LivePlan implements SessionPlan {
   private dueRule(
     state: ModelState,
     fresh: (word: WordEntry) => boolean,
+    now: number,
   ): Extract<SessionTask, { kind: 'rule' }> | null {
     for (const key of RULES) {
       const rule = state.rules.get(key);
       if (rule !== undefined && rule.errors < RULE_ERRORS) continue;
       const example = this.draw(
-        this.words.filter((w) => w.rules.includes(key) && fresh(w) && readableWith(state, w, key)),
+        this.words.filter(
+          (w) => w.rules.includes(key) && fresh(w) && readableWith(state, w, key, now),
+        ),
       );
       if (example !== null) return { kind: 'rule', key, example, again: rule !== undefined };
     }
@@ -380,7 +385,7 @@ class LivePlan implements SessionPlan {
   }
 
   /** A task of the planner as the session's task: the first row of the mix that holds (D14). */
-  private mix(state: ModelState, task: PlannedTask): SessionTask {
+  private mix(state: ModelState, task: PlannedTask, now: number): SessionTask {
     const item = ITEMS.get(task.key);
     switch (task.kind) {
       case 'introduction':
@@ -388,7 +393,7 @@ class LivePlan implements SessionPlan {
       case 'recognition':
         return this.recognitionTask(state, task.key, item);
       case 'recall': {
-        const mismatch = task.review ? this.mismatchTask(state, task.key) : null;
+        const mismatch = task.review ? this.mismatchTask(state, task.key, now) : null;
         return mismatch ?? { kind: 'recall', key: task.key, review: task.review, round: false };
       }
     }
@@ -430,7 +435,7 @@ class LivePlan implements SessionPlan {
    * "Find the error" (D14) for a review of `key`: a fresh readable word that holds it, where it
    * wears the romaji of the first kana of its contrast set.
    */
-  private mismatchTask(state: ModelState, key: LearnKanaKey): SessionTask | null {
+  private mismatchTask(state: ModelState, key: LearnKanaKey, now: number): SessionTask | null {
     if (!this.features.has('mismatch') || this.mismatchGiven) return null;
     const [alt] = contrastSet(state, key);
     if (alt === undefined || confusionsOf(state, key, alt) < WEAK_CONFUSIONS) return null;
@@ -441,7 +446,7 @@ class LivePlan implements SessionPlan {
           w.keys.length <= MISMATCH_MAX_KANA &&
           w.keys.includes(key) &&
           fresh(w) &&
-          isReadable(state, w),
+          isReadable(state, w, now),
       ),
     );
     if (word === null) return null;
@@ -470,10 +475,10 @@ class LivePlan implements SessionPlan {
   }
 }
 
-/** Every kana introduced, and every rule it needs but `rule` introduced. */
-function readableWith(state: ModelState, word: WordEntry, rule: RuleKey): boolean {
+/** Every kana readable at `now`, and every rule it needs but `rule` introduced. */
+function readableWith(state: ModelState, word: WordEntry, rule: RuleKey, now: number): boolean {
   for (const other of word.rules) if (other !== rule && !state.rules.has(other)) return false;
-  return kanaIntroduced(state, word);
+  return kanaReadable(state, word, now);
 }
 
 type IntroductionVia = Extract<SessionTask, { kind: 'introduction' }>['via'];

@@ -37,27 +37,25 @@ export interface EffectSink {
 }
 
 /**
- * A slip (ADR 117; P9 plan, D6): one rejected key that names no kana, no reveal, and the answer
- * still within its line. Read only on a `recall`, a kana of a `word` and a `fluency` kana.
+ * A slip (ADR 117; P9 plan, D6): one rejected key that names no kana, and no reveal. Its time does
+ * not matter (ADR 127): a slow right recall is hard, and so is a slip. Read only on a `recall`, a
+ * kana of a `word` and a `fluency` kana.
  */
-export function isSlip(answer: AnswerEvent, line: number): boolean {
-  return (
-    !answer.ok && answer.misses === 1 && answer.wrong === null && !answer.hint && answer.ms <= line
-  );
+export function isSlip(answer: AnswerEvent): boolean {
+  return !answer.ok && answer.misses === 1 && answer.wrong === null && !answer.hint;
 }
 
 /**
  * Whether the main grade of an answer on a kana that is not `ok` is "again": the one rule the fold
- * and `verdictOf` share. A slip spares a recall and a word's kana; a fluency kana is spared by a
- * slip; `script` grades nothing.
+ * and `verdictOf` share. A slip spares a recall, a word's kana and a fluency kana; `script` grades
+ * nothing.
  */
-export function isAgain(answer: AnswerEvent, line: number): boolean {
+export function isAgain(answer: AnswerEvent): boolean {
   switch (answer.task) {
     case 'recall':
     case 'word':
-      return !isSlip(answer, line);
     case 'fluency':
-      return answer.wrong !== null || !isSlip(answer, line);
+      return !isSlip(answer);
     case 'script':
       return false;
     case 'recognition':
@@ -128,7 +126,7 @@ export function eachKanaEffect(
       case 'recall':
       case 'word':
         // A slip is a correct recall with a hint: hard, with the credit (D6).
-        if (isSlip(answer, line)) {
+        if (isSlip(answer)) {
           sink.gradeAsked(k, 2);
           credit(item, sink);
           return;
@@ -157,7 +155,7 @@ export function eachKanaEffect(
         if (answer.wrong !== null) {
           sink.gradeAsked(k, 1);
           sink.confusion(k, answer.wrong, 1);
-        } else if (!isSlip(answer, line)) {
+        } else if (!isSlip(answer)) {
           sink.gradeAsked(k, 1);
         }
         return;

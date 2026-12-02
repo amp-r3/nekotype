@@ -1,10 +1,10 @@
 import type { LearnKanaKey, Rng, Track } from '@nekotype/shared/types';
-import { DAY_MS, RECOGNITION_SHARE, REVIEW_WAIT_MS, STEP_MS, TRACK_LAG } from './constants';
+import { DAY_MS, RECOGNITION_SHARE, REVIEW_WAIT_MS, TRACK_LAG } from './constants';
 import { itemSlots } from './fold';
 import type { ItemState, ModelState } from './fold';
 import { intervalFactor } from './fsrs';
 import { ITEMS, trackItems } from './items';
-import { horizonMs, learningLimit, requestedRetention } from './learner';
+import { horizonMs, learningLimit, requestedRetention, stepPassed } from './learner';
 
 export type PlannedTask =
   | { readonly kind: 'introduction'; readonly key: LearnKanaKey }
@@ -118,8 +118,7 @@ export function nextTask(state: ModelState, ctx: PlanContext): PlannedTask | nul
       }
     } else if (item.phase === 'learning') {
       const score = -item.lastTask;
-      const isReady = now - item.lastAt >= STEP_MS * 2 ** item.streak;
-      if (isReady) {
+      if (stepPassed(item, now)) {
         if (better(key, score, ready, readyScore)) {
           ready = key;
           readyScore = score;

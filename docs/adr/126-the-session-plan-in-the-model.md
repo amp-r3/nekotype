@@ -1,6 +1,6 @@
 # ADR 126: The Session Plan in the Model: Words of the Selected Track, the Closing Word, the Round, the Rules, the Mix and the Run
 
-- **Status:** In force.
+- **Status:** In force. Amended by [ADR 127](127-the-model-on-the-production-plan.md), point 3: a word is readable only once the learning step of each of its learning kana has passed (point 3).
 - **Context:**
   - [ADR 118](118-the-p9-planner.md) decided how a P9 session is made: a word after every 5 kana tasks once 25 words are readable, the closing word, a round of the kana answered wrong, the rule introductions, and the other task types entering by conditions. In the research these rules were options of the simulator's own policy (`packages/sim/src/policies/production.ts`); the model had no notion of a session, and the app asked `nextTask` for each task.
   - The app and the simulator must run the same rules (P7 plan, rule 3a: the simulator runs the production model, never a copy).

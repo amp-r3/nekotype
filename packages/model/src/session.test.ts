@@ -213,6 +213,22 @@ describe('words', () => {
     expect(shape.slice(8, 14)).toEqual(['p', 'p', 'p', 'p', 'p', 'word']);
   });
 
+  it('take a learning kana only once its step has passed (ADR 127)', () => {
+    // あ was answered at the start of the session and its step lasts longer than the session.
+    const items = new Map(vowels.items);
+    items.set(hira('あ'), learning({ lastAt: NOW, streak: 4 }));
+    const waiting: ModelState = { ...vowels, items };
+    const more = [...VOWEL_WORDS, ...pairsOf(['い', 'う', 'え', 'お', 'か'])];
+    const withKa: ModelState = { ...waiting, items: new Map(items).set(hira('か'), learned()) };
+    const words = run(plan(more, { features: ['word', 'closing'] }), withKa).flatMap((task) =>
+      task.kind === 'word' ? [task.word] : [],
+    );
+    expect(words.length).toBeGreaterThan(0);
+    expect(words.some((word) => word.keys.includes(hira('あ')))).toBe(false);
+    // The words that wait do not count toward the start either: 16 of the 25 are readable.
+    expect(run(plan(VOWEL_WORDS), waiting).some((task) => task.kind === 'word')).toBe(false);
+  });
+
   it('give no word of learner.words and none twice in a session', () => {
     const recent = VOWEL_WORDS.slice(0, 10).map((w) => w.text);
     const state = stateOf({ learning: VOWELS, recent });
@@ -960,7 +976,7 @@ describe('a property over 200 seeded sessions', () => {
             misses: ok || !(typed || kind === 'fluency') ? 0 : 1,
             w,
           });
-          if (verdictOf(fold.state, event) === 'wrong') wrong.push(k);
+          if (verdictOf(event) === 'wrong') wrong.push(k);
           apply(event);
         };
         switch (task.kind) {

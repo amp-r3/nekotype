@@ -1,6 +1,6 @@
 # ADR 118: The P9 Planner: a Word After Every 5 Kana Tasks, a Round of Errors After the Session, a Slip in a Recall Graded Hard
 
-- **Status:** In force. Amended by [ADR 126](126-the-session-plan-in-the-model.md), point 9: the fluency run takes the 12 slowest of the accurate learned kana, not the kana slower than their pace.
+- **Status:** In force. Amended by [ADR 126](126-the-session-plan-in-the-model.md), point 9: the fluency run takes the 12 slowest of the accurate learned kana, not the kana slower than their pace. Amended by [ADR 127](127-the-model-on-the-production-plan.md), point 2: a slip is "hard" however long the answer took, not only within its pace (point 5).
 - **Context:**
   - [ADR 100](100-knowledge-model-fsrs-planner-and-answer-log.md), point 2, has the planner pick a kana and a task for it. A session has `SESSION_TASKS` = 30 tasks and ends early when the planner has nothing to offer ([learning.md](../spec/learning.md)).
   - [ADR 116](116-words-written-in-kana-and-varied-tasks-in-p9.md) added words and new task types to P9 and asked that they be interleaved. [ADR 117](117-grades-of-the-p9-task-types.md) graded them. It left to part 3 of the research when word tasks start, how many a session holds, and the threshold of rule errors.

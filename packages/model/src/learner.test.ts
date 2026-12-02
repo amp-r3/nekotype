@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DAY_MS, HORIZON_DEFAULT_MS, REVIEW_WAIT_MS } from './constants';
+import { DAY_MS, HORIZON_DEFAULT_MS, REVIEW_WAIT_MS, STEP_MS } from './constants';
 import { createFold } from './fold';
-import type { ModelState } from './fold';
+import type { ItemState, ModelState } from './fold';
 import { intervalFactor } from './fsrs';
 import {
   dueFrom,
@@ -10,6 +10,7 @@ import {
   pressure,
   recallsToLearn,
   requestedRetention,
+  stepPassed,
 } from './learner';
 
 const withLearner = (over: Partial<ModelState['learner']>): ModelState => {
@@ -42,6 +43,27 @@ describe('pressure and what follows from it', () => {
     expect(requestedRetention(s)).toBeCloseTo(0.932, 10);
     expect(learningLimit(s)).toBe(3); // round(5 − 1.6)
     expect(recallsToLearn(s)).toBe(6);
+  });
+});
+
+describe('stepPassed', () => {
+  it('waits STEP_MS after the last answer, doubled per correct recall in a row', () => {
+    for (const [streak, step] of [
+      [0, STEP_MS],
+      [1, 2 * STEP_MS],
+      [4, 16 * STEP_MS],
+    ] as const) {
+      const item: ItemState = {
+        phase: 'learning',
+        memory: { stability: 0.2, difficulty: 5 },
+        lastAt: 1000,
+        lastDay: 0,
+        streak,
+        lastTask: 0,
+      };
+      expect(stepPassed(item, 1000 + step - 1)).toBe(false);
+      expect(stepPassed(item, 1000 + step)).toBe(true);
+    }
   });
 });
 
