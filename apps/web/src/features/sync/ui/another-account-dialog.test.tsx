@@ -56,7 +56,8 @@ describe('AnotherAccountDialog', () => {
       render(<AnotherAccountDialog />, container);
     });
     await act(() => {
-      container.querySelector('dialog')?.dispatchEvent(new Event('close'));
+      // The browser closes the dialog, then dispatches `close`.
+      container.querySelector('dialog')?.close();
     });
     expect(resolveAnotherAccount).toHaveBeenCalledWith('cancel');
   });
