@@ -61,6 +61,7 @@ const item = (over: Partial<ItemState> = {}): ItemState => ({
   lastDay: Math.floor(NOW / DAY_MS),
   streak: 0,
   lastTask: 0,
+  stepAt: over.lastAt ?? NOW,
   ...over,
 });
 

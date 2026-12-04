@@ -5,7 +5,7 @@ import { act } from 'preact/test-utils';
 import { getDatabase } from '@/shared/lib';
 import { tPlural } from '@/shared/i18n';
 import { LearnPage } from './learn-page';
-import { key, seedLog } from '../lib/test-util';
+import { LEARN_GAPS, key, seedLog } from '../lib/test-util';
 
 // A file of its own: the learning store is read once per page load, so the log is seeded before
 // the page first renders.
@@ -26,8 +26,8 @@ describe('learn page: the reason when kana are due', () => {
     await seedLog(db, Date.now() - 30 * DAY, (store, clock) => {
       for (const kana of ['あ', 'い']) {
         store.introduce(key(kana));
-        for (let i = 0; i < 5; i++) {
-          clock.time += 40_000;
+        for (const gap of LEARN_GAPS) {
+          clock.time += gap;
           store.recordAnswer({
             task: 'recall',
             key: key(kana),
@@ -42,8 +42,8 @@ describe('learn page: the reason when kana are due', () => {
       }
       // A katakana kana learned a month ago counts too: `continue` reviews both tracks.
       store.introduce('katakana:ア');
-      for (let i = 0; i < 5; i++) {
-        clock.time += 40_000;
+      for (const gap of LEARN_GAPS) {
+        clock.time += gap;
         store.recordAnswer({
           task: 'recall',
           key: 'katakana:ア',

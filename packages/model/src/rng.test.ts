@@ -17,11 +17,12 @@ describe('seededRng', () => {
     }
   });
 
+  // The log changed with ADR 131 (an early answer is right at EARLY_OK), not with the generator.
   it('keeps the generator of syntheticLog: the same log as before the move', () => {
     const events = syntheticLog({ answers: 1000, seed: 1 });
-    expect(events).toHaveLength(1099);
+    expect(events).toHaveLength(1085);
     expect(createHash('sha256').update(JSON.stringify(events)).digest('hex')).toBe(
-      '31d79c82a5cd05f6878b4babc93c84e02b0ce2beb1c5cf52687f480878e884df',
+      'ca78db5dbe627fdcbb3c653a4ffb60b1489de705e92977b923e56e2800dfe3c7',
     );
   });
 });

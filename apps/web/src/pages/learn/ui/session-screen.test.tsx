@@ -17,6 +17,7 @@ import {
   dueLong,
   key as kanaKey,
   learnKana,
+  learnKey,
   noWords,
   readyStore,
   seededRng,
@@ -934,6 +935,15 @@ describe('learning session screen', () => {
         clock.time += 3 * 86_400_000;
       };
     const TEN = ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ'];
+    /**
+     * TEN grown, and the katakana vowels learned: カ is the next katakana. Since ADR 131 a session
+     * of quick answers learns no kana, so the vowels could not make room for it within the session.
+     */
+    const grownWithVowels = (store: LearnStore, clock: Clock0): void => {
+      grown(...TEN)(store, clock);
+      for (const vowel of ['ア', 'イ', 'ウ', 'エ', 'オ'])
+        learnKey(store, clock, `katakana:${vowel}`);
+    };
     const BASIC = Array.from(
       'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん',
     );
@@ -969,7 +979,10 @@ describe('learning session screen', () => {
     }
 
     it('draws a transfer introduction: the origin kanji with its kept strokes, the pair, the hint', async () => {
-      const env = await setup(3, undefined, grown(...TEN), noWords, { track: 'katakana', origins });
+      const env = await setup(3, undefined, grownWithVowels, noWords, {
+        track: 'katakana',
+        origins,
+      });
       await mount(env.session);
       await toIntroduction(env, 'カ');
       expect(container.querySelector('.nk-task__caption')?.textContent).toBe(
@@ -993,7 +1006,7 @@ describe('learning session screen', () => {
     });
 
     it('shows the pair alone when the origins did not load, or the kana has none', async () => {
-      const env = await setup(3, undefined, grown(...TEN), noWords, { track: 'katakana' });
+      const env = await setup(3, undefined, grownWithVowels, noWords, { track: 'katakana' });
       await mount(env.session);
       const task = await toIntroduction(env, 'カ');
       if (task.via?.kind !== 'transfer') throw new Error('not a transfer introduction');

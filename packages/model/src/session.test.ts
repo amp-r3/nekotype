@@ -36,6 +36,7 @@ const learning = (over: Partial<ItemState> = {}): ItemState => ({
   lastDay: 99,
   streak: 0,
   lastTask: 0,
+  stepAt: over.lastAt ?? NOW - DAY_MS,
   ...over,
 });
 
@@ -47,6 +48,7 @@ const learned = (): ItemState => ({
   lastDay: 100,
   streak: 0,
   lastTask: 0,
+  stepAt: NOW,
 });
 
 const hira = (kana: string): LearnKanaKey => `hiragana:${kana}`;
@@ -922,7 +924,9 @@ describe('a property over 200 seeded sessions', () => {
       for (;;) {
         calls += 1;
         expect(calls).toBeLessThan(SESSION_TASKS + ROUND_MAX + 2);
-        now += 4000;
+        // A task every 8 s: since ADR 131 a kana counts a recall only once its step has passed, and
+        // at 4 s the sessions of hiragana end before a kana with parts is introduced.
+        now += 8000;
         rng.draws.length = 0;
         const state = fold.state;
         const before = previous;

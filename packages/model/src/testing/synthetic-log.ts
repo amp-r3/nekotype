@@ -3,6 +3,7 @@ import { DAY_MS, PLAY_OK_MS, PLAY_WRONG_MS, SESSION_TASKS, TASK_DEFAULT_MS } fro
 import { createFold } from '../fold';
 import { retrievability } from '../fsrs';
 import { ITEMS, trackItems } from '../items';
+import { stepPassed } from '../learner';
 import { nextTask } from '../planner';
 import { seededRng } from '../rng';
 
@@ -12,6 +13,13 @@ const SITTING_MS = 300_000;
 /** The learner's chance of a correct answer: on reviews, and on everything else. */
 const REVIEW_OK = 0.9;
 const LEARNING_OK = 0.8;
+/**
+ * The chance of a correct answer on a learning kana met again before its step has passed: the
+ * planner's fallback, a word or the round, seconds after the kana was last seen. Since ADR 131 such
+ * an answer adds nothing to the streak and an error still resets it, so LEARNING_OK there would
+ * keep most kana from being learned and the log from reaching katakana.
+ */
+const EARLY_OK = 0.99;
 /** Katakana introduced before the track goes back to hiragana. */
 const KATAKANA_STAGE = 80;
 /** The log is a test fixture: a run that needs more days than this has a bug. */
@@ -95,6 +103,11 @@ export function syntheticLog(options: {
     emit({ t: 'answer', at, dev, n: (n += 1), ...fields });
     answers += 1;
   };
+  /** A learning kana: EARLY_OK before its step has passed, else LEARNING_OK. */
+  const learningChance = (key: LearnKanaKey, at: number): number => {
+    const item = fold.state.items.get(key);
+    return item !== undefined && !stepPassed(item, at) ? EARLY_OK : LEARNING_OK;
+  };
   /**
    * The chance that a word's or a run's kana is read right: a learning kana's is a recall's; a
    * learned kana's is its retrievability, which is REVIEW_OK when a review falls due. A word or a
@@ -103,7 +116,7 @@ export function syntheticLog(options: {
    */
   const readChance = (key: LearnKanaKey, at: number): number => {
     const item = fold.state.items.get(key);
-    if (item?.phase !== 'learned') return LEARNING_OK;
+    if (item?.phase !== 'learned') return learningChance(key, at);
     return retrievability(item.memory.stability, Math.max(0, at - item.lastAt) / DAY_MS);
   };
   /** A typed answer of a kana of a word or a run; returns whether it was wrong. */
@@ -244,7 +257,7 @@ export function syntheticLog(options: {
             const review = task.kind === 'recall' && task.review;
             // A slip: one rejected key that names no kana (D6).
             const slip = words && task.kind === 'recall' && rng.next() < 1 / SLIP_EVERY;
-            const ok = !slip && rng.next() < (review ? REVIEW_OK : LEARNING_OK);
+            const ok = !slip && rng.next() < (review ? REVIEW_OK : learningChance(task.key, at));
             const typedWrong = words && !ok && !slip && task.kind === 'recall';
             emit({
               t: 'answer',
@@ -272,7 +285,7 @@ export function syntheticLog(options: {
         // The round: each kana answered wrong once more, as a recall.
         if (words && tasks >= SESSION_TASKS) {
           for (const key of erred.slice(0, ROUND_MAX)) {
-            const ok = rng.next() < (learned(key) ? REVIEW_OK : LEARNING_OK);
+            const ok = rng.next() < (learned(key) ? REVIEW_OK : learningChance(key, at));
             answerAt(at, {
               task: 'recall',
               k: key,

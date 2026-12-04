@@ -56,7 +56,8 @@ describe('syntheticLog with words (P9 plan, D10)', () => {
     expect(fold.ignored).toBe(0);
     const introduced = (track: string): number =>
       [...fold.state.items.keys()].filter((key) => ITEMS.get(key)?.track === track).length;
-    expect(introduced('hiragana')).toBe(104);
+    // Since ADR 131 the words' learning kana take longer: a few hiragana are still to come.
+    expect(introduced('hiragana')).toBeGreaterThanOrEqual(100);
     expect(introduced('katakana')).toBeGreaterThanOrEqual(80);
     expect(nextRow(fold.state, 'katakana')).not.toBeNull();
     expect([...fold.state.rules.keys()].sort()).toEqual(['rule:choon', 'rule:sokuon']);

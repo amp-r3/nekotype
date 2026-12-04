@@ -5,8 +5,9 @@ import type { LogStats } from './stats';
 import { syntheticLog } from './testing';
 
 // P9 plan, D6: a log of format 3 folds to the state and the statistics it folded to before the
-// fold of P9. The digests were recorded by the fold of `main` at 0bdb582, before the change.
-const DIGEST_40K = { state: 'f78507ff9ad78aaf', stats: '013274bbfafe10cc' };
+// fold of P9. The digests were recorded by the fold of `main` at 0bdb582, before the change, and
+// again with ADR 131, which changed the rule of the streak and the synthetic log.
+const DIGEST_40K = { state: '07567cff09b38eed', stats: 'd7a268d1aee301df' };
 
 /** FNV-1a, 64 bits as two halves: enough to tell two folds apart, with no Node module. */
 function hash(text: string): string {

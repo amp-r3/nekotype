@@ -4,7 +4,7 @@ import { loadDictionaryPart } from '@/shared/i18n';
 import { cellInfos, keyOf } from '@/entities/learn';
 import type { KanaCellInfo } from '@/entities/learn';
 import { chartBlockLabels, chartLegend, chartModel, kanaStateLines } from './chart';
-import { answer, intro, learnedEvents, viewOfEvents } from './test-util';
+import { answer, intro, learnAts, learnedEvents, viewOfEvents } from './test-util';
 
 // The chart's strings are the `progress` part of the dictionary, loaded with the route.
 await loadDictionaryPart('progress');
@@ -27,15 +27,17 @@ const view = viewOfEvents([
       wrong: wrong === a ? null : wrong,
     }),
   ),
-  ...Array.from({ length: 10 }, (_, n) =>
-    answer(a, { at: START + 100_000 + n * 40_000, ms: n < 5 ? 1000 : 800 }),
+  // Five that learn it, each after its step (ADR 131), then five more.
+  ...learnAts(START + 70_000).map((at) => answer(a, { at, ms: 1000 })),
+  ...Array.from({ length: 5 }, (_, n) =>
+    answer(a, { at: START + 1_000_000 + (n + 1) * 40_000, ms: 800 }),
   ),
-  ...learnedEvents('い', START + 900_000),
-  intro(u, { at: START + 1_200_000 }),
+  ...learnedEvents('い', START + 1_300_000),
+  intro(u, { at: START + 2_400_000 }),
   ...Array.from({ length: 3 }, (_, n) =>
-    answer(u, { at: START + 1_200_100 + n * 40_000, ms: 2000 }),
+    answer(u, { at: START + 2_400_100 + n * 40_000, ms: 2000 }),
   ),
-  intro(e, { at: START + 1_800_000 }),
+  intro(e, { at: START + 3_000_000 }),
 ]);
 
 /** A moment before `a` is due, and one after `i` is. */

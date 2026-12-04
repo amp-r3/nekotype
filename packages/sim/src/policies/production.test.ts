@@ -135,11 +135,13 @@ describe('the production policy', () => {
       );
       const kinds = new Set<string>();
       let at = 0;
-      for (let day = 0; day < 20; day += 1) {
+      for (let day = 0; day < 40; day += 1) {
         const session = policy.session(at, true);
         for (let task = session.next(at); task !== undefined; task = session.next(at)) {
           kinds.add(task.kind);
-          const ok = task.kind === 'introduction' || task.kind === 'rule' || at % 7 !== 0;
+          // One answer in 13 wrong: with one in 7 every learning kana erred before it could be
+          // learned across sessions (ADR 131), and no word became readable.
+          const ok = task.kind === 'introduction' || task.kind === 'rule' || at % 13 !== 0;
           session.record({ task, ok, ms: 900, at, wrong: undefined });
           at += 9_000;
         }

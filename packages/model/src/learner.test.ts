@@ -47,7 +47,7 @@ describe('pressure and what follows from it', () => {
 });
 
 describe('stepPassed', () => {
-  it('waits STEP_MS after the last answer, doubled per correct recall in a row', () => {
+  it('waits STEP_MS after stepAt, doubled per correct recall in a row; a later answer does not move it (ADR 131)', () => {
     for (const [streak, step] of [
       [0, STEP_MS],
       [1, 2 * STEP_MS],
@@ -56,10 +56,11 @@ describe('stepPassed', () => {
       const item: ItemState = {
         phase: 'learning',
         memory: { stability: 0.2, difficulty: 5 },
-        lastAt: 1000,
+        lastAt: 1000 + step - 2,
         lastDay: 0,
         streak,
         lastTask: 0,
+        stepAt: 1000,
       };
       expect(stepPassed(item, 1000 + step - 1)).toBe(false);
       expect(stepPassed(item, 1000 + step)).toBe(true);
@@ -93,6 +94,7 @@ describe('dueFrom', () => {
       lastDay: 0,
       streak: 5,
       lastTask: 0,
+      stepAt: 1000,
     });
     const s: ModelState = { ...base, items };
     expect(dueFrom(s, 'hiragana:か')).toBeCloseTo(
@@ -109,6 +111,7 @@ describe('dueFrom', () => {
       lastDay: 0,
       streak: 5,
       lastTask: 0,
+      stepAt: 5000,
     });
     expect(dueFrom({ ...base, items }, 'hiragana:か')).toBe(5000 + REVIEW_WAIT_MS);
   });
