@@ -1,4 +1,5 @@
 import { allKanaRows, createEngine, engineTable } from '@nekotype/engine';
+import { LEARN_GAPS } from '@nekotype/model/testing';
 import type { EventDraft } from '@nekotype/shared/types';
 import { wordRomaji } from '../../src/pages/learn/lib/token-romaji';
 
@@ -22,20 +23,23 @@ export function romajiOfWord(text: string): string {
 }
 
 /**
- * The events of kana learned `ago` ms before now and due for review now: an introduction and five
- * fast, correct recalls 40 s apart for each (the fold graduates a kana at the fifth).
+ * The events of kana introduced `ago` ms before now and learned since: an introduction and five
+ * fast, correct recalls for each, each after its learning step (`LEARN_GAPS`, ADR 131), so the fold
+ * graduates a kana at the fifth, some 15.5 minutes later. The kana learn side by side, 100 ms
+ * apart, so the times never decrease. `ago` must be over 16 minutes.
  */
 export function learnedLog(kana: readonly string[], ago: number): EventDraft[] {
   const events: EventDraft[] = [];
-  let at = Date.now() - ago;
-  for (const k of kana) {
-    const key = `${/^[ァ-ヺ]/.test(k) ? 'katakana' : 'hiragana'}:${k}` as const;
-    events.push({ t: 'intro', at, k: key });
-    for (let i = 0; i < 5; i++) {
-      at += 40_000;
+  const start = Date.now() - ago;
+  const keys = kana.map((k) => `${/^[ァ-ヺ]/.test(k) ? 'katakana' : 'hiragana'}:${k}` as const);
+  keys.forEach((key, j) => events.push({ t: 'intro', at: start + j * 100, k: key }));
+  let step = start;
+  for (const gap of LEARN_GAPS) {
+    step += gap;
+    keys.forEach((key, j) =>
       events.push({
         t: 'answer',
-        at,
+        at: step + j * 100,
         task: 'recall',
         k: key,
         ok: true,
@@ -45,8 +49,8 @@ export function learnedLog(kana: readonly string[], ago: number): EventDraft[] {
         alt: null,
         misses: 0,
         w: null,
-      });
-    }
+      }),
+    );
   }
   return events;
 }
