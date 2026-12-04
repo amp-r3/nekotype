@@ -263,3 +263,91 @@ describe('Dialog whose request has just ended', () => {
     expect(escCloses()).toBe(true);
   });
 });
+
+describe('Dialog closing', () => {
+  /** An owner that keeps `open` in its state, as the features do: `onClose` closes it. */
+  function setup(): {
+    readonly onClose: ReturnType<typeof vi.fn>;
+    readonly setOpen: (open: boolean) => void;
+    readonly dialog: () => HTMLDialogElement;
+    readonly opener: HTMLButtonElement;
+  } {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    let open = false;
+    const onClose = vi.fn(() => {
+      setOpen(false);
+    });
+    const setOpen = (next: boolean): void => {
+      open = next;
+      void act(() => {
+        render(
+          <Dialog open={open} onClose={onClose} title="details" closeLabel="close">
+            text
+          </Dialog>,
+          container,
+        );
+      });
+    };
+    mount(null);
+    opener.focus();
+    setOpen(true);
+    const dialog = (): HTMLDialogElement => {
+      const element = container.querySelector('dialog');
+      if (element === null) throw new Error('no dialog');
+      return element;
+    };
+    return { onClose, setOpen, dialog, opener };
+  }
+
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  it('ignores a close event that arrives once it has been reopened', () => {
+    const { onClose, setOpen, dialog } = setup();
+    const element = dialog();
+    // The browser dispatches `close` as a task of its own: hold it back until the dialog is reopened.
+    const close = element.close.bind(element);
+    element.close = () => {
+      element.removeAttribute('open');
+    };
+    setOpen(false);
+    setOpen(true);
+    element.close = close;
+    element.dispatchEvent(new Event('close'));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(element.open).toBe(true);
+  });
+
+  it('reports Esc once and returns the focus', () => {
+    const { onClose, dialog, opener } = setup();
+    // The browser closes a dialog whose `cancel` is not prevented, then dispatches `close`.
+    void act(() => {
+      dialog().close();
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(dialog().open).toBe(false);
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('reports ✕ once and returns the focus', () => {
+    const { onClose, dialog, opener } = setup();
+    void act(() => {
+      dialog().querySelector<HTMLButtonElement>('button[aria-label="close"]')?.click();
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(dialog().open).toBe(false);
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('reports a click on the backdrop once and returns the focus', () => {
+    const { onClose, dialog, opener } = setup();
+    void act(() => {
+      dialog().dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(dialog().open).toBe(false);
+    expect(document.activeElement).toBe(opener);
+  });
+});

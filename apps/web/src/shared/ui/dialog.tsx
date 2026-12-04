@@ -32,6 +32,8 @@ export function Dialog({
 }: DialogProps): JSX.Element {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const previouslyFocusedElementRef = useRef<HTMLElement | null>(null);
+  // The `open` of the latest render, read by the `close` listener.
+  const openRef = useRef(open);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -56,6 +58,10 @@ export function Dialog({
     }
   }, [open, initialFocusRef]);
 
+  useLayoutEffect(() => {
+    openRef.current = open;
+  }, [open]);
+
   // With the render, not after the paint: once a request ends and the dialog can be closed, a handler
   // of the render before must not swallow `Esc`.
   useLayoutEffect(() => {
@@ -63,11 +69,16 @@ export function Dialog({
     if (!dialog) return;
 
     const handleClose = () => {
+      // The browser dispatches `close` as a task of its own. A `close` that arrives once the dialog has
+      // been opened again is stale: handling it would close the dialog just reopened.
+      if (dialog.open) return;
       if (previouslyFocusedElementRef.current) {
         previouslyFocusedElementRef.current.focus();
         previouslyFocusedElementRef.current = null;
       }
-      onClose?.();
+      // Only a close the owner has not asked for (`Esc`) is reported: after `✕`, the backdrop or a
+      // closing render, the owner already knows.
+      if (openRef.current) onClose?.();
     };
     // `Esc` cannot close a dialog whose request is running.
     const handleCancel = (event: Event) => {
