@@ -376,7 +376,7 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
 .nk-strokes.is-boxed svg { border: var(--stroke-hair) solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
 .nk-strokes__s { fill: none; stroke: var(--fur); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: nk-stroke 380ms linear forwards; }
 .nk-strokes.is-origin .nk-strokes__s { stroke: var(--fur-dim); }
-.nk-strokes__s.is-kept { stroke: var(--eye); }
+.nk-strokes.is-origin .nk-strokes__s.is-kept { stroke: var(--eye); }
 @keyframes nk-stroke { 0% { opacity: 1; stroke-dashoffset: 1; stroke: var(--eye); } 92% { opacity: 1; stroke-dashoffset: 0; stroke: var(--eye); } 100% { opacity: 1; stroke-dashoffset: 0; } }
 .nk-strokes.is-origin .nk-strokes__s { animation-name: nk-stroke-origin; }
 @keyframes nk-stroke-origin { from { opacity: 1; } to { opacity: 1; stroke-dashoffset: 0; } }

@@ -44,8 +44,7 @@
 .nk-strokes.is-origin .nk-strokes__s {
   stroke: var(--fur-dim);
 }
-/* The strokes a katakana kept (decision 169). The reference's `.nk-strokes__s.is-kept` loses to the
-   rule above, so its kanji is all `fur-dim`; this one names `is-origin` too and wins. */
+/* The strokes a katakana kept (decisions 169, 178): `is-origin` too, or the rule above wins. */
 .nk-strokes.is-origin .nk-strokes__s.is-kept {
   stroke: var(--eye);
 }

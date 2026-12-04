@@ -883,8 +883,6 @@ The export is a React reference; the code is Preact with a controller on the hot
   | `word · ぬいぐるみ` in the caption's own face | the kana in `jp-inline`, with a line height of 1 | the Japanese face (PR 17) |
   | the card has no key | keyed by the task (and by whether it is a break), so the screens of one answer share it | only a new task slides in (PR 17) |
   | a text button 4px narrower (`report a problem` 131px) | the shared `Button`, 135px | as `leave session` and `next`, as shipped (PR 17) |
-  | the origin's kept strokes: `.nk-strokes__s.is-kept` loses to `.nk-strokes.is-origin .nk-strokes__s`, so the kanji is all `fur-dim` | `.nk-strokes.is-origin .nk-strokes__s.is-kept`: the kept strokes in `eye` | decision 169; the export's rule is weaker than the one it should override (the parity check after P9) |
-  | a run's wrong kana in `miss` while the run is typed (`u-middle`, `u-esc`) | marked when the run ends | a wrong kana is told from a slip by its verdict, which the hot path does not compute (section 8, rule 4e); the maintainer's choice (the parity check after P9) |
 
   An executor who finds another difference adds its row in the pull request, as a deviation ([section 8](#8-instructions-for-executor-agents), item 3).
 
