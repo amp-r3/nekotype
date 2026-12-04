@@ -28,6 +28,7 @@ function item(over: Partial<ItemState> = {}): ItemState {
     lastDay: 0,
     streak: 0,
     lastTask: 0,
+    stepAt: over.lastAt ?? NOW,
     ...over,
   };
 }

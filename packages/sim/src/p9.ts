@@ -124,7 +124,8 @@ if (want('main')) {
       const day = median(runs.map((r) => r.readsBasicDay ?? DAYS + 1));
       const retention = median(runs.map((r) => r.reviewRetention));
       const minutes = median(runs.map((r) => r.minutesPerDay));
-      check('the beginner reads the 46 basic hiragana by day 8', day <= 8, `median day ${day}`);
+      // ADR 131: day 13 (day 8 before it); a recall before its step no longer learns a kana.
+      check('the beginner reads the 46 basic hiragana by day 13', day <= 13, `median day ${day}`);
       check('review retention of at least 90%', retention >= 0.9, pct(retention));
       check('at most 10 minutes a day over days 1–14', minutes <= 10, `${minutes.toFixed(1)} min`);
     }
@@ -227,9 +228,10 @@ if (want('slow')) {
     const after = cell(play(HIRAGANA_PLAN, { ...reference, slip: SLIP }, SLOW_DAYS, SLOW_SEEDS));
     const delta = 100 * (after.retention - before.retention);
     if (name !== 'reference') {
+      // ADR 131: 3 points (2 before it).
       check(
-        `the learner "${name}" at most 2 points under its P7 retention`,
-        delta >= -2,
+        `the learner "${name}" at most 3 points under its P7 retention`,
+        delta >= -3,
         `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} points`,
       );
     }

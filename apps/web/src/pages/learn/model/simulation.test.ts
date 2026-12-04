@@ -8,6 +8,11 @@ import type { LearnSession, TaskPort } from './session';
 import { Clock0, Timers, noWords, readyStore, seededRng } from '../lib/test-util';
 
 const KEY_MS = 250;
+/**
+ * The time a task takes before its keys: since ADR 131 a kana counts a recall only once its step
+ * has passed, so the sessions must last as long as real ones (some 2–3 minutes) for steps to pass.
+ */
+const THINK_MS = 4000;
 const SESSIONS = 40;
 /** Two sittings a day. */
 const BETWEEN_SESSIONS_MS = 12 * 3_600_000;
@@ -25,7 +30,7 @@ const kanaOf = (key: LearnKanaKey): string => key.slice(key.indexOf(':') + 1);
 
 /**
  * A learner who gets better with practice: the chance of a mistake on a kana falls from 30 % with
- * every answer to 2 %, and every key takes 250 ms. Forty sessions of hiragana from zero, two a
+ * every answer to 2 %, each task takes 4 s and every key 250 ms. Forty sessions of hiragana from zero, two a
  * day, show that the planner neither introduces a kana before its parts are learned nor stalls.
  */
 async function simulate() {
@@ -75,6 +80,7 @@ async function simulate() {
     while (session.phase.value !== 'summary') {
       const task = session.task.value;
       if (task === null) throw new Error('no task');
+      clock.time += THINK_MS;
       // The round opens with a screen of its own.
       if (task.kind === 'break') {
         session.advance();
@@ -127,11 +133,12 @@ async function simulate() {
 describe('simulation: 40 learning sessions of hiragana from zero', () => {
   it('never introduces a kana before its parts are learned, and does not stall', async () => {
     const result = await simulate();
-    // Measured with seededRng(1): all 104 kana introduced after 37 sessions (95 of them after 40
-    // before ADR 127, when a slip slower than the pace sent its kana back), none of them early, and
-    // a session without a new kana is followed by one with.
+    // Measured with seededRng(1): 53 kana introduced after 40 sessions (all 104 after 37 before
+    // ADR 131, when quick recalls within one session learned a kana; 95 after 40 before ADR 127,
+    // when a slip slower than the pace sent its kana back), none of them early, and at most two
+    // sessions in a row without a new kana.
     expect(result.violations).toEqual([]);
-    expect(result.introduced.at(-1)).toBeGreaterThanOrEqual(70);
+    expect(result.introduced.at(-1)).toBeGreaterThanOrEqual(45);
     // A stall: a run of sessions that introduce nothing while the track has a kana to introduce.
     const all = trackItems('hiragana').length;
     let stalled = 0;

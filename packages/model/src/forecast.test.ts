@@ -39,6 +39,7 @@ function learned(lastAt: number, stability: number): ItemState {
     lastDay: 0,
     streak: 5,
     lastTask: 0,
+    stepAt: lastAt,
   };
 }
 
@@ -237,11 +238,11 @@ describe('forecastRow', () => {
 });
 
 describe('outlineSession', () => {
-  it('counts the tasks of the next session of an empty log (a seeded play: kana graduate within it, and are not reviewed within REVIEW_WAIT_MS)', () => {
+  it('counts the tasks of the next session of an empty log (a seeded play: no kana is learned within it, ADR 131)', () => {
     expect(outlineSession(EMPTY, ctx())).toEqual({
       reviews: 0,
-      learning: 24,
-      introductions: 6,
+      learning: 25,
+      introductions: 5,
       words: 0,
     });
   });

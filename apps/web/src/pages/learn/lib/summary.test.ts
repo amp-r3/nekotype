@@ -2,7 +2,7 @@ import { RECENT_RECALLS } from '@nekotype/model';
 import { describe, it, expect } from 'vitest';
 import type { Track } from '@nekotype/shared/types';
 import type { Insights, ShownForecast } from '@/entities/learn';
-import { answer, intro, key, learnedEvents, viewOfEvents } from './test-util';
+import { answer, intro, key, learnAts, learnedEvents, viewOfEvents } from './test-util';
 import { RECALL_WINDOW, forecastBeforeOf, isEmptySummary, summarize } from './summary';
 
 const NOW = 1_700_000_000_000;
@@ -36,9 +36,7 @@ describe('summarize', () => {
     const before = viewOfEvents(start);
     const after = viewOfEvents([
       ...start,
-      ...Array.from({ length: 5 }, (_, i) =>
-        answer(key('あ'), { at: NOW + 2_000_000 + 40_000 * i, ms: 900 }),
-      ),
+      ...learnAts(NOW + 2_000_000).map((at) => answer(key('あ'), { at, ms: 900 })),
     ]);
     expect(summarize({ ...noConfusion, before, after }).learned).toEqual([key('あ')]);
   });

@@ -1,6 +1,6 @@
 import type { LearnKanaKey, LogEvent } from '@nekotype/shared/types';
 import { describe, expect, it } from 'vitest';
-import { DAY_MS, GAP_MIN_MS, PACE_MIN, WORDS_RECENT } from './constants';
+import { DAY_MS, GAP_MIN_MS, PACE_MIN, STEP_MS, WORDS_RECENT } from './constants';
 import { createFold, foldLog } from './fold';
 import type { Fold, FoldOptions } from './fold';
 import { firstMemory, nextMemory } from './fsrs';
@@ -14,6 +14,8 @@ const SA = 'hiragana:さ';
 const TA = 'hiragana:た';
 const KATA_KA = 'katakana:カ';
 const THREE: readonly LearnKanaKey[] = [KA, KI, TA];
+/** A gap past the longest learning step: a correct recall after it adds to the streak (ADR 131). */
+const LATE = 16 * STEP_MS;
 
 /** A fold that numbers and spaces events itself: `at` and `n` grow with every call. */
 function session(startAt = 0, options: FoldOptions = { stats: false }) {
@@ -54,6 +56,7 @@ describe('introduction', () => {
       lastDay: 0,
       streak: 0,
       lastTask: 0,
+      stepAt: 1000,
     });
     expect(s.fold.state.learner.tasks).toBe(1);
   });
@@ -75,7 +78,9 @@ describe('introduction', () => {
     viaIntro.answer(KA, {}, 0);
     expect(viaAnswer.item(KA)).toBeDefined();
     expect(viaAnswer.item(KA)?.phase).toBe('learning');
-    expect(viaAnswer.item(KA)?.streak).toBe(1);
+    // At the moment of its introduction: before its first step, so no recall counts (ADR 131).
+    expect(viaAnswer.item(KA)?.streak).toBe(0);
+    expect(viaIntro.item(KA)?.streak).toBe(0);
     expect(viaAnswer.item(KA)?.memory).toEqual(nextMemory(firstMemory(1), 3, 0, true));
     expect(viaIntro.item(KA)?.memory).toEqual(viaAnswer.item(KA)?.memory);
   });
@@ -85,8 +90,8 @@ describe('streak and phase', () => {
   it('counts correct recalls, keeps it on recognition, resets on an error', () => {
     const s = session();
     s.intro(KA);
-    s.answer(KA);
-    s.answer(KA);
+    s.answer(KA, {}, LATE);
+    s.answer(KA, {}, LATE);
     expect(s.item(KA)?.streak).toBe(2);
     s.answer(KA, { task: 'recognition' });
     expect(s.item(KA)?.streak).toBe(2);
@@ -98,10 +103,48 @@ describe('streak and phase', () => {
   it('is learned at 5 correct recalls', () => {
     const s = session();
     s.intro(KA);
-    for (let i = 0; i < 4; i++) s.answer(KA);
+    for (let i = 0; i < 4; i++) s.answer(KA, {}, LATE);
     expect(s.item(KA)?.phase).toBe('learning');
-    s.answer(KA);
+    s.answer(KA, {}, LATE);
     expect(s.item(KA)?.phase).toBe('learned');
+  });
+
+  it('does not learn a kana from 5 recalls in a row before their steps pass (ADR 131)', () => {
+    const s = session();
+    s.intro(KA);
+    // The planner's fallback: KA again every 5 s, each answer right.
+    for (let i = 0; i < 5; i++) s.answer(KA, {}, 5000);
+    expect(s.item(KA)).toMatchObject({ phase: 'learning', streak: 0, stepAt: 1000 });
+  });
+
+  it('counts a recall once its step has passed from stepAt, which early answers leave (ADR 131)', () => {
+    const s = session();
+    s.intro(KA); // at 1000: the step of 30 s counts from here
+    s.answer(KA, {}, STEP_MS - 1000); // at STEP_MS: 1 s short
+    expect(s.item(KA)).toMatchObject({ streak: 0, stepAt: 1000 });
+    s.answer(KA, {}, 1000); // at STEP_MS + 1000: the step has passed
+    const passed = STEP_MS + 1000;
+    expect(s.item(KA)).toMatchObject({ streak: 1, stepAt: passed });
+    // Early answers in between, right and recognition, do not move the next step of 2 × STEP_MS.
+    s.answer(KA, {}, 10_000);
+    s.answer(KA, { task: 'recognition' }, 10_000);
+    expect(s.item(KA)).toMatchObject({ streak: 1, stepAt: passed });
+    s.answer(KA, {}, 2 * STEP_MS - 20_000); // at passed + 2 × STEP_MS
+    expect(s.item(KA)).toMatchObject({ streak: 2, stepAt: passed + 2 * STEP_MS });
+    // Each step after the last counted recall: 4, 8 and 16 × STEP_MS.
+    for (const k of [4, 8]) s.answer(KA, {}, k * STEP_MS);
+    expect(s.item(KA)).toMatchObject({ phase: 'learning', streak: 4 });
+    s.answer(KA, {}, 16 * STEP_MS);
+    expect(s.item(KA)).toMatchObject({ phase: 'learned', streak: 5 });
+  });
+
+  it('restarts the step from an error', () => {
+    const s = session();
+    s.intro(KA);
+    s.answer(KA, {}, STEP_MS);
+    s.answer(KA, { ok: false, wrong: KI }, 5000);
+    const at = s.fold.last?.at;
+    expect(s.item(KA)).toMatchObject({ streak: 0, stepAt: at });
   });
 
   it('is learned at 5 + round(2p) under pressure', () => {
@@ -109,21 +152,23 @@ describe('streak and phase', () => {
     // Three learned kana, each lapsing on a review: `observed` falls under 0.80, full pressure.
     for (const k of THREE) {
       s.intro(k);
-      for (let i = 0; i < 5; i++) s.answer(k);
+      for (let i = 0; i < 5; i++) s.answer(k, {}, LATE);
     }
     for (const k of THREE) s.answer(k, { ok: false, wrong: SA });
     expect(s.fold.state.learner.observed).toBeLessThan(0.8);
     s.intro(SA);
-    for (let i = 0; i < 6; i++) s.answer(SA);
+    // The steps double up to 2⁶ × STEP_MS before the seventh recall.
+    const longest = 64 * STEP_MS;
+    for (let i = 0; i < 6; i++) s.answer(SA, {}, longest);
     expect(s.item(SA)?.phase).toBe('learning');
-    s.answer(SA);
+    s.answer(SA, {}, longest);
     expect(s.item(SA)?.phase).toBe('learned');
   });
 
   it('sends a learned kana back to learning on a lapse', () => {
     const s = session();
     s.intro(KA);
-    for (let i = 0; i < 5; i++) s.answer(KA);
+    for (let i = 0; i < 5; i++) s.answer(KA, {}, LATE);
     expect(s.item(KA)?.phase).toBe('learned');
     s.answer(KA, { ok: false, wrong: KI });
     expect(s.item(KA)).toMatchObject({ phase: 'learning', streak: 0 });
@@ -132,7 +177,7 @@ describe('streak and phase', () => {
   it('keeps a learned kana learned on a correct answer of another task', () => {
     const s = session();
     s.intro(KA);
-    for (let i = 0; i < 5; i++) s.answer(KA);
+    for (let i = 0; i < 5; i++) s.answer(KA, {}, LATE);
     s.answer(KA, { task: 'recognition' });
     expect(s.item(KA)?.phase).toBe('learned');
   });
@@ -152,7 +197,7 @@ describe('observed and outcomes', () => {
     const s = session();
     expect(s.fold.state.learner.observed).toBe(0.9);
     s.intro(KA);
-    for (let i = 0; i < 5; i++) s.answer(KA);
+    for (let i = 0; i < 5; i++) s.answer(KA, {}, LATE);
     expect(s.fold.state.learner.observed).toBe(0.9);
     expect(s.fold.state.learner.outcomes.review).toEqual([]);
     expect(s.fold.state.learner.outcomes.learning).toHaveLength(5);
@@ -259,7 +304,7 @@ describe('credit, pairs and confusions', () => {
     s.intro(KYA);
     s.answer(KYA, {}, 50_000);
     expect(s.item(KI)?.lastAt).toBe(1000); // き is learning: no credit
-    for (let i = 0; i < 5; i++) s.answer(KI);
+    for (let i = 0; i < 5; i++) s.answer(KI, {}, LATE);
     const before = s.copy(KI);
     s.answer(KYA, {}, 50_000);
     const after = s.item(KI);
@@ -276,7 +321,7 @@ describe('credit, pairs and confusions', () => {
     s.intro(KATA_KA);
     s.answer(KATA_KA, { task: 'transfer' });
     expect(s.item(KA)?.lastAt).toBe(1000);
-    for (let i = 0; i < 5; i++) s.answer(KA);
+    for (let i = 0; i < 5; i++) s.answer(KA, {}, LATE);
     s.answer(KATA_KA, { task: 'transfer' }, 10_000);
     expect(s.item(KA)?.lastAt).toBe(s.item(KATA_KA)?.lastAt);
   });
@@ -306,7 +351,7 @@ describe('credit, pairs and confusions', () => {
   it('grades the kana of a word that are learned', () => {
     const s = session();
     s.intro(KA);
-    for (let i = 0; i < 5; i++) s.answer(KA);
+    for (let i = 0; i < 5; i++) s.answer(KA, {}, LATE);
     s.intro(KI);
     const kiBefore = s.copy(KI);
     s.add((id) => answer('word:かき', { task: 'word', ...id }), 10_000);
@@ -458,7 +503,7 @@ describe('verdicts in the fold (P9 plan, D7)', () => {
   function learned(options: FoldOptions = { stats: true }) {
     const s = session(0, options);
     s.intro(KA);
-    for (let i = 0; i < 5; i++) s.answer(KA);
+    for (let i = 0; i < 5; i++) s.answer(KA, {}, LATE);
     expect(s.item(KA)?.phase).toBe('learned');
     return s;
   }
@@ -476,8 +521,8 @@ describe('verdicts in the fold (P9 plan, D7)', () => {
   it('adds a slip to the streak of a learning kana', () => {
     const s = session();
     s.intro(KA);
-    s.answer(KA);
-    s.answer(KA, slip);
+    s.answer(KA, {}, LATE);
+    s.answer(KA, slip, LATE);
     expect(s.item(KA)?.streak).toBe(2);
     s.answer(KA, { ...slip, misses: 2 });
     expect(s.item(KA)?.streak).toBe(0);
@@ -507,7 +552,7 @@ describe('verdicts in the fold (P9 plan, D7)', () => {
     const s = learned();
     s.answer(KA, { task: 'word', w: 'かき', ok: false, wrong: SA });
     expect(s.item(KA)?.phase).toBe('learning');
-    s.answer(KA, { task: 'word', w: 'かき' });
+    s.answer(KA, { task: 'word', w: 'かき' }, LATE);
     expect(s.item(KA)?.streak).toBe(1);
     expect(s.fold.stats?.kana.get(KA)?.recall).toHaveLength(5);
   });

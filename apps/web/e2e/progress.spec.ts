@@ -104,7 +104,7 @@ test.describe('the kana table on /progress', () => {
   test('a cell opens the details by mouse and by keys, Esc and ✕ return the focus to it', async ({
     page,
   }) => {
-    await seedLog(page, '/progress', learnedLog(['あ'], 5 * 60_000));
+    await seedLog(page, '/progress', learnedLog(['あ'], 20 * 60_000));
     const cell = page.getByTestId('kana-cell').first();
     await expect(cell).toHaveAttribute('data-state', 'learned');
     await expect(cell).toHaveAttribute('aria-haspopup', 'dialog');
@@ -133,7 +133,7 @@ test.describe('the kana table on /progress', () => {
   test('the details draw the stroke order, long strokes taking longer, and replay draws it again', async ({
     page,
   }) => {
-    await seedLog(page, '/progress', learnedLog(['あ'], 5 * 60_000));
+    await seedLog(page, '/progress', learnedLog(['あ'], 20 * 60_000));
     await page.getByTestId('kana-cell').first().click();
     const dialog = page.getByRole('dialog');
     const image = dialog.getByRole('img', { name: 'stroke order: あ' });
@@ -173,7 +173,7 @@ test.describe('the kana table on /progress', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 360, height: 800 });
-    await seedLog(page, '/progress', learnedLog(['あ'], 5 * 60_000));
+    await seedLog(page, '/progress', learnedLog(['あ'], 20 * 60_000));
     await page.getByTestId('kana-cell').first().click();
     const image = page.getByRole('dialog').getByRole('img', { name: 'stroke order: あ' });
     await expect(image.locator('.nk-strokes__s')).toHaveCount(3);
@@ -188,7 +188,7 @@ test.describe('the kana table on /progress', () => {
   test('the tooltip does not stay after the details are closed with the mouse', async ({
     page,
   }) => {
-    await seedLog(page, '/progress', learnedLog(['あ'], 5 * 60_000));
+    await seedLog(page, '/progress', learnedLog(['あ'], 20 * 60_000));
     const cell = page.getByTestId('kana-cell').first();
     await expect(cell).toHaveAttribute('data-state', 'learned');
     await cell.click();
@@ -200,7 +200,7 @@ test.describe('the kana table on /progress', () => {
   });
 
   test('the switch shows the other track and leaves the learning track alone', async ({ page }) => {
-    await seedLog(page, '/progress', learnedLog(['あ'], 5 * 60_000));
+    await seedLog(page, '/progress', learnedLog(['あ'], 20 * 60_000));
     await expect(page.getByTestId('kana-cell').first()).toHaveText('あ');
     await page.getByRole('radio', { name: 'katakana' }).click();
     await expect(page.getByTestId('kana-cell').first()).toHaveText('ア');

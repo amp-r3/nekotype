@@ -28,6 +28,7 @@ function viewOf(entries: [LearnKanaKey, ItemState['phase'], number][]) {
         lastDay: 0,
         streak: 0,
         lastTask: 0,
+        stepAt: 0,
       },
     ]),
   );

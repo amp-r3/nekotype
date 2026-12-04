@@ -23,7 +23,7 @@ import { eachKanaEffect, eachWordEffect, isAgain } from './grade';
 import type { EffectSink } from './grade';
 import { ITEMS, isRuleKey, isWordKey, itemOf } from './items';
 import type { KanaItem } from './items';
-import { recallsToLearn } from './learner';
+import { recallsToLearn, stepPassed } from './learner';
 import { compareEvents, eventKey, localDay } from './order';
 import { allDevices, isTimed, lineOf, logMs, notePace, oneDevice } from './pace';
 import type { LivePace, Pace, TimedTask } from './pace';
@@ -52,13 +52,21 @@ export type ItemState = {
   readonly lastAt: number;
   /** Local day of `lastAt`, in the zone of the device that wrote that event. */
   readonly lastDay: number;
-  /** Correct recalls in a row while learning: a recall or a word's kana not judged `wrong`. */
+  /**
+   * Correct recalls in a row while learning: a recall or a word's kana not judged `wrong`, given
+   * once its step has passed (ADR 131).
+   */
   readonly streak: number;
   /**
    * The number of the last task that asked it (credit does not move it): `learner.tasks` before
    * that task. Every kana of one task (a word, a run) takes the same number (P9 plan, D9).
    */
   readonly lastTask: number;
+  /**
+   * `at` the learning step counts from (ADR 131): the introduction, the last error that reset the
+   * streak, or the last recall that added to it. An answer before the step has passed leaves it.
+   */
+  readonly stepAt: number;
 };
 
 /**
@@ -73,6 +81,7 @@ type LiveItem = {
   lastDay: number;
   streak: number;
   lastTask: number;
+  stepAt: number;
 };
 
 /**
@@ -87,6 +96,7 @@ function copyItem(item: ItemState): LiveItem {
     lastDay: item.lastDay,
     streak: item.streak,
     lastTask: item.lastTask,
+    stepAt: item.stepAt,
   };
 }
 
@@ -640,8 +650,15 @@ class LiveFold implements Fold, EffectSink {
       if (g === 1) {
         item.phase = 'learning';
         item.streak = 0;
-      } else if (item.phase === 'learning' && this.correctRecall) {
+        item.stepAt = this.answerAt;
+      } else if (
+        item.phase === 'learning' &&
+        this.correctRecall &&
+        // ADR 131: a recall before its step has passed (the planner's fallback) adds nothing.
+        stepPassed(item, this.answerAt)
+      ) {
         item.streak += 1;
+        item.stepAt = this.answerAt;
       }
       if (item.phase === 'learning' && item.streak >= this.recallsNow()) item.phase = 'learned';
       item.lastTask = this.data.task.no;
@@ -751,6 +768,7 @@ class LiveFold implements Fold, EffectSink {
       lastDay: this.dayOf(dev, at),
       streak: 0,
       lastTask: this.data.task.no,
+      stepAt: at,
     };
     const { key } = kana;
     const slot: KeptSlot = { key, item, track: kana.track, log: null };

@@ -113,8 +113,9 @@ describe('isReadable', () => {
     const fold = createFold({ stats: false });
     fold.apply(intro('hiragana:こ', { at: 0, n: 1 }));
     let at = 0;
+    // Each recall after its step (ADR 131): 16 × STEP_MS is past the longest one.
     for (let n = 2; n < 2 + GRADUATE; n += 1)
-      fold.apply(answer('hiragana:こ', { at: (at += 1000), n }));
+      fold.apply(answer('hiragana:こ', { at: (at += 16 * STEP_MS), n }));
     expect(fold.state.items.get('hiragana:こ')?.phase).toBe('learned');
     expect(isReadable(fold.state, entry('ここ'), at)).toBe(true);
   });

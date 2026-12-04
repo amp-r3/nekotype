@@ -29,6 +29,7 @@ function item(over: Partial<ItemState> & Pick<ItemState, 'phase'>): ItemState {
     lastDay: 0,
     streak: 0,
     lastTask: 0,
+    stepAt: over.lastAt ?? 1_000_000,
     ...over,
   };
 }

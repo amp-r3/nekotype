@@ -2,7 +2,7 @@ import { LOG_PAGE_EVENTS, encodePage } from '@nekotype/shared/runtime';
 import { describe, foldLog } from '@nekotype/model';
 import type { LearnView } from '@nekotype/model';
 import type { LogEvent } from '@nekotype/shared/types';
-import { answer, intro, start } from '@nekotype/model/testing';
+import { answer, intro, learnAts, start } from '@nekotype/model/testing';
 import { getDatabase } from '@/shared/lib';
 import { dayStart, keyOf } from '@/entities/learn';
 
@@ -55,7 +55,7 @@ export async function seedStatsLog(
   });
 }
 
-export { answer, intro };
+export { answer, intro, learnAts };
 
 /** Tests only: numbers the events of one device and folds them into a view. */
 export function viewOfEvents(events: readonly LogEvent[]): LearnView {
@@ -65,11 +65,8 @@ export function viewOfEvents(events: readonly LogEvent[]): LearnView {
   return describe(snapshot.state, snapshot.stats);
 }
 
-/** An introduction and five fast, correct recalls 40 s apart: the kana is learned at the end. */
+/** An introduction and five fast, correct recalls, each after its step: learned at the end. */
 export function learnedEvents(kana: string, at: number): LogEvent[] {
   const key = keyOf('hiragana', kana);
-  return [
-    intro(key, { at }),
-    ...Array.from({ length: 5 }, (_, i) => answer(key, { at: at + 40_000 * (i + 1), ms: 900 })),
-  ];
+  return [intro(key, { at }), ...learnAts(at).map((t) => answer(key, { at: t, ms: 900 }))];
 }

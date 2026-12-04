@@ -4,6 +4,7 @@ import type {
   SessionEndEvent,
   SessionStartEvent,
 } from '@nekotype/shared/types';
+import { STEP_MS } from '../constants';
 
 /** Event builders for tests: the defaults of a correct recall by device `d1`; override what matters. */
 const BASE = { at: 0, dev: 'd1', n: 1 } as const;
@@ -44,4 +45,16 @@ export function start(
 
 export function end(over: Partial<Omit<SessionEndEvent, 't'>> = {}): SessionEndEvent {
   return { ...BASE, ...over, t: 'end' };
+}
+
+/**
+ * The waits before the five correct recalls that make a new kana learned: each is its learning
+ * step, STEP_MS doubled per recall, so that every recall counts (ADR 131).
+ */
+export const LEARN_GAPS: readonly number[] = [1, 2, 4, 8, 16].map((k) => k * STEP_MS);
+
+/** The `at` of each of those recalls after an introduction at `at`. */
+export function learnAts(at: number): number[] {
+  let t = at;
+  return LEARN_GAPS.map((gap) => (t += gap));
 }

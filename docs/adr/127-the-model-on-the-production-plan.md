@@ -1,6 +1,6 @@
 # ADR 127: The Model on the Production Plan: Words Leave the Review Outcomes, a Slip Has No Time Limit, a Word Waits for the Step of a Learning Kana
 
-- **Status:** In force.
+- **Status:** In force. Amended by [ADR 131](131-a-recall-counts-once-its-step-has-passed.md): a word's step counts from `stepAt` (point 3), and the slow learners' line is 3 points (point 5).
 - **Context:**
   - The P9 plan, D19, had `packages/sim` play the production session plan ([ADR 126](126-the-session-plan-in-the-model.md)) and set the lines of P9's acceptance. The first run (`pnpm --filter @nekotype/sim run p9`, 2026-12-02) missed three of them: 10.3 minutes a day over days 1–14 against at most 10; the forecast of the next row on both tracks off by 2 sessions; the slow learner `gainExponent ×1.5` 9.6 points under its review retention of P7 (67.2% against 76.8%).
   - **The forecast was a fault of the harness.** It asked the forecast of the first row not introduced of all the items, hiragana first; the app asks the next row of the selected track (`nextRow`). After the learner moved to katakana, 1,073 of 1,447 forecasts were of rows the app does not show, which open only once katakana is more than `TRACK_LAG` kana ahead. With the app's row the line was met, so the remedy of the plan's D18 (the forecast plays the word slots) is not used: with the fault it did not help, and without it nothing needs it.

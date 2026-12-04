@@ -17,47 +17,50 @@ import { syntheticLog } from './testing';
 // the fold and the forecast of `main` at 3dabf0a on the new log: only the input changed. They were
 // recorded once more when ADR 127 changed the rules of the fold (a word's kana moves no outcome of
 // a review, a slip has no line); the digests of the P7 logs, which have neither, stayed as they were.
+// All of them were recorded again with ADR 131 (a recall counts once its step has passed from
+// `stepAt`), which changed the rules of the fold and, through EARLY_OK, the synthetic logs; the
+// state's text took `stepAt`, and the forecast starts later, as the logs reach katakana later.
 
 const ANSWERS = 40_000;
 const SEEDS = [1, 2, 3] as const;
 /** The incremental fold takes a snapshot every this many events. */
 const SNAPSHOT_EVERY = 5_000;
 /** The forecast starts from a state of this many events: most of katakana still to come. */
-const FORECAST_FROM = { words: 6_000, p7: 4_000 } as const;
+const FORECAST_FROM = { words: 10_000, p7: 6_000 } as const;
 
 const FOLDED: Readonly<Record<string, string>> = {
-  'words-1': '1b5f3ff9791ced12',
-  'words-2': '8c13138eaeb75099',
-  'words-3': 'e966cab6817b0379',
-  'p7-1': '75a9978e5d5b4a01',
-  'p7-2': 'd49d4b1e933fc309',
-  'p7-3': '0a823743c67fbdfc',
-  'words-1-line': '5678cdc96d5be6be',
+  'words-1': '4d5597594beb26db',
+  'words-2': '4933ccae6fc6ee60',
+  'words-3': 'af9ce143eb0af267',
+  'p7-1': '1882d93392a26b68',
+  'p7-2': 'a787d5b7d714e814',
+  'p7-3': 'c1f7ccf37ece3c02',
+  'words-1-line': '8fac826f20134f37',
 };
 const INCREMENTAL: readonly string[] = [
-  '9853710097107c5c',
-  '3e86b12bd5a2a71d',
-  'b138fc8a7efff005',
-  '5250037c54dfdd37',
-  '1cb085ba2ee67a7f',
-  '379b493381114303',
-  '15c38939ad1ac621',
-  '0b9f6bcd1aed1a6f',
-  '1b5f3ff9791ced12',
+  'e022a69cb503f29f',
+  '2be429153f35f6c3',
+  'dea2b11851ac1299',
+  '5a52d914f9e8e39e',
+  'b3e794df697259c3',
+  '752bf1028d17f761',
+  'b30a0077770e4815',
+  '2785aa7125d8fd62',
+  '4d5597594beb26db',
 ];
-const CLONED = { clone: '92932d6478bab5d3', from: '8c13138eaeb75099' };
+const CLONED = { clone: '058edaaac9d1c716', from: '4933ccae6fc6ee60' };
 const FROM_STATE: Readonly<Record<string, string>> = {
-  'words-1': '48b8d7ab88a12202',
-  'words-2': '92932d6478bab5d3',
-  'words-3': 'bf8641d95d85acb4',
+  'words-1': '46714826243ff736',
+  'words-2': '46b77c0fed677325',
+  'words-3': '89eb1880c5753975',
 };
 const FORECAST: Readonly<Record<string, Forecast>> = {
-  'words-1': { row: 'katakana:h', raw: 24, low: 15, median: 24, high: 59 },
-  'words-2': { row: 'katakana:y', raw: 11, low: 6, median: 11, high: 18 },
-  'words-3': { row: 'katakana:y', raw: 9, low: 4, median: 9, high: 19 },
-  'p7-1': { row: 'katakana:t', raw: 14, low: 9, median: 14, high: 24 },
-  'p7-2': { row: 'katakana:t', raw: 38, low: 23, median: 38, high: 61 },
-  'p7-3': { row: 'katakana:k', raw: 15, low: 11, median: 15, high: 23 },
+  'words-1': { row: 'katakana:s', raw: 49, low: 37, median: 49, high: 61 },
+  'words-2': { row: 'katakana:k', raw: 29, low: 21, median: 29, high: 41 },
+  'words-3': { row: 'katakana:k', raw: 17, low: 13, median: 17, high: 21 },
+  'p7-1': { row: 'katakana:k', raw: 37, low: 19, median: 37, high: 43 },
+  'p7-2': { row: 'katakana:k', raw: 40, low: 34, median: 40, high: 46 },
+  'p7-3': { row: 'katakana:k', raw: 61, low: 61, median: 61, high: 61 },
 };
 
 /**
@@ -99,6 +102,7 @@ function stateText(state: ModelState): string {
       item.lastDay,
       item.streak,
       item.lastTask,
+      item.stepAt,
     ]),
     learner: [
       learner.tasks,

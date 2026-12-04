@@ -1,6 +1,6 @@
 import { describe, foldLog } from '@nekotype/model';
 import type { LearnView } from '@nekotype/model';
-import { answer, intro } from '@nekotype/model/testing';
+import { LEARN_GAPS, answer, intro, learnAts } from '@nekotype/model/testing';
 import type {
   Clock,
   LearnKanaKey,
@@ -19,7 +19,7 @@ import type { Db } from '@/shared/lib';
 import type { LearnSessionDeps } from '../model/session';
 import { SESSION_FEATURES } from './constants';
 
-export { answer, intro };
+export { LEARN_GAPS, answer, intro, learnAts };
 
 /** Mulberry32: a small seeded generator with good low bits, for statistical tests. */
 export function seededRng(seed: number): Rng {
@@ -83,13 +83,11 @@ export function viewOfEvents(events: readonly LogEvent[]): LearnView {
   return describe(snapshot.state, snapshot.stats);
 }
 
-/** An introduction and five fast, correct recalls 40 s apart: the kana is learned at the end. */
+/** An introduction and five fast, correct recalls, each after its step: learned at the end. */
 export function learnedEvents(kana: string, at: number): LogEvent[] {
   return [
     intro(key(kana), { at }),
-    ...Array.from({ length: 5 }, (_, i) =>
-      answer(key(kana), { at: at + 40_000 * (i + 1), ms: 900 }),
-    ),
+    ...learnAts(at).map((t) => answer(key(kana), { at: t, ms: 900 })),
   ];
 }
 
@@ -160,14 +158,19 @@ export const dueLong =
     clock.time += 30 * 86_400_000;
   };
 
-/** Introduces a kana and answers it five times, fast and right, 40 s apart: it is learned. */
+/** Introduces a kana and answers it five times, fast and right, each after its step: it is learned. */
 export function learnKana(store: LearnStore, clock: Clock0, kana: string): void {
-  store.introduce(key(kana));
-  for (let i = 0; i < 5; i++) {
-    clock.time += 40_000;
+  learnKey(store, clock, key(kana));
+}
+
+/** `learnKana` for a kana of either track, by its key. */
+export function learnKey(store: LearnStore, clock: Clock0, k: LearnKanaKey): void {
+  store.introduce(k);
+  for (const gap of LEARN_GAPS) {
+    clock.time += gap;
     store.recordAnswer({
       task: 'recall',
-      key: key(kana),
+      key: k,
       ok: true,
       keystrokes: [{ t: 700, accepted: true }],
       hint: false,
