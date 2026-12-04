@@ -113,6 +113,25 @@ describe('selectKanaWords: fit to show, and a word', () => {
     expect(one(sense({ glossEn: [] }), sense()).excluded).toEqual({ noEnglishSense: 1 });
   });
 
+  it('drops a euphemistic sense before the rule, and leaves out an entry of only such senses', () => {
+    // The first kept sense is the one the rule reads.
+    expect(one(sense({ misc: ['euph'] }), sense({ misc: ['place'] })).excluded).toEqual({
+      name: 1,
+    });
+    expect(one(sense({ misc: ['euph'], pos: ['prt'] }), sense()).rows).toHaveLength(1);
+    expect(one(sense({ misc: ['euph'] })).excluded).toEqual({ euphemism: 1 });
+    expect(one(sense({ misc: ['euph'] }), sense({ misc: ['euph'] })).rows).toEqual([]);
+  });
+
+  it('reads "written in kana" on the first sense that is not euphemistic', () => {
+    const kana = (senses: JmdictSense[]): Selection =>
+      selectKanaWords([entry(1, 'あそこ', { kanji, senses })]);
+    expect(kana([sense({ misc: ['euph', 'uk'] }), sense()]).rows).toEqual([]);
+    expect(kana([sense({ misc: ['euph'] }), sense({ misc: ['uk'] })]).rows).toHaveLength(1);
+    // With no sense kept, the first sense says it: the entry is counted, not skipped.
+    expect(kana([sense({ misc: ['euph', 'uk'] })]).excluded).toEqual({ euphemism: 1 });
+  });
+
   it('counts no entry that has no common reading', () => {
     const uncommon = entry(1, 'あめ', {
       readings: [{ text: 'あめ', searchOnly: false, pri: [] }],
@@ -189,6 +208,20 @@ describe('buildWords', () => {
       }),
     ]);
     expect(result.items.hiragana[0]?.meaning.en).toBe(long);
+  });
+
+  it('leaves a euphemistic sense out of the meaning and of the Russian coverage', () => {
+    const result = build([
+      entry(1, 'あそこ', {
+        senses: [
+          sense({ glossEn: ['there'] }),
+          sense({ misc: ['col', 'uk', 'euph'], glossEn: ['genitals'], glossRu: ['x'] }),
+          sense({ glossEn: ['that far'] }),
+        ],
+      }),
+    ]);
+    expect(result.items.hiragana[0]?.meaning.en).toBe('there; that far');
+    expect(result.russian['w:hiragana:あそこ']).toBe(false);
   });
 
   it('counts a reading to which no English sense applies', () => {
