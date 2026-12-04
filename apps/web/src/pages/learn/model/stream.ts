@@ -23,7 +23,7 @@ import type {
 } from './session';
 
 // The stream mechanic of a session (P9 plan, D21, D22): a word typed as one stream, token by token,
-// and the introduction of a rule on an example word (PR 20 adds the run). A key handler pushes the
+// the introduction of a rule on an example word, and the fluency run. A key handler pushes the
 // key and writes the DOM through the port; the answers of the tokens, their verdicts and the screens
 // of the error come in `record`, which the core defers.
 
