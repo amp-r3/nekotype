@@ -9,17 +9,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "sim": "tsx src/main.ts",
-    "sensitivity": "tsx src/sensitivity.ts",
-    "part3": "tsx src/part3.ts",
-    "part4": "tsx src/part4.ts",
-    "part5": "tsx src/part5.ts",
-    "p7": "tsx src/p7.ts",
-    "answer-time": "tsx src/answer-time.ts",
-    "p9": "tsx src/p9.ts",
-    "p9-words": "tsx src/p9-words.ts",
-    "p9-tasks": "tsx src/p9-tasks.ts",
-    "p9-planner": "tsx src/p9-planner.ts"
+    "p9": "tsx src/p9.ts"
   },
   "dependencies": {
     "@nekotype/engine": "workspace:*",
@@ -29,7 +19,6 @@
   "devDependencies": {
     "@types/node": "^22.13.10",
     "eslint": "^10.13.0",
-    "ts-fsrs": "6.0.0",
     "tsx": "^4.20.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.1",

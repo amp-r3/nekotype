@@ -4,7 +4,6 @@ import { createLearner, DAY_MS, REFERENCE } from './learner';
 import type { Learner, Profile, ReferenceParams } from './learner';
 import type { Answer, KanaRead, Policy, Task } from './policy';
 import type { Timing } from './timing';
-import type { Planner } from './policies/fsrs-planner';
 import { createRng } from './rng';
 import type { Rng } from './rng';
 
@@ -16,23 +15,13 @@ export const SKIP_CHANCE = 0.15;
 export const READS_SHARE = 0.9;
 
 /**
- * How a forecast in sessions is made: from the kana introduced per session so far, or (`forward`,
- * part 4) by playing the planner forward: the learner answers as the planner's memory model
- * predicts (`forward`), or with the learner's observed share of correct answers on learning tasks
- * and on reviews (`forward, observed`); `forward, corrected` multiplies the observed one by the
- * median ratio of actual to forecast sessions of its last 10 settled forecasts for the same target.
+ * How a forecast in sessions is made: from the kana introduced per session so far, or by the
+ * production model's own forecast (`SimOptions.forward`): its raw median (`forward, observed`) and
+ * the median corrected by its past forecasts, with its range (`forward, corrected`).
  */
 export type Estimator =
-  | 'last 6 sessions'
-  | 'last 3 days'
-  | 'all sessions'
-  | 'forward'
-  | 'forward, observed'
-  | 'forward, corrected';
-export type RateEstimator = Exclude<
-  Estimator,
-  'forward' | 'forward, observed' | 'forward, corrected'
->;
+  'last 6 sessions' | 'last 3 days' | 'all sessions' | 'forward, observed' | 'forward, corrected';
+export type RateEstimator = Exclude<Estimator, 'forward, observed' | 'forward, corrected'>;
 export const ESTIMATORS: readonly RateEstimator[] = [
   'last 6 sessions',
   'last 3 days',
@@ -50,7 +39,7 @@ export interface Outcome {
 
 /** Options of a run beyond the learner (part 4). */
 export interface SimOptions {
-  /** Runs of the forward forecast; 0 turns it off. It needs a planner with `clone`. */
+  /** Set: the production model forecasts the next row (`Policy.forecast`). */
   readonly forward?: number;
   /** Forecasts only at the first session of each day, instead of at every session. */
   readonly daily?: boolean;
@@ -63,72 +52,6 @@ export interface SimOptions {
    * track order, given to `Policy.calibrate` only. The learner's memory takes them as recalls.
    */
   readonly placement?: number;
-}
-
-/** The longest forecast the forward estimator plays, in sessions. */
-const FORWARD_MAX = 60;
-
-function isPlanner(policy: Policy): policy is Planner {
-  return 'clone' in policy && 'predict' in policy;
-}
-
-/** The learner's observed share of correct answers, on learning tasks and on reviews. */
-interface Accuracy {
-  readonly learning: number;
-  readonly review: number;
-}
-
-/**
- * Sessions until every kana of `ids` is introduced, playing a copy of the planner forward: the
- * learner answers as the planner's own model predicts, or with the observed `accuracy`; the
- * current sitting runs to `sittingEnd`,
- * and the next sittings start every `gapMs` and last `sittingMs`. FORWARD_MAX + 1 when not reached.
- */
-function playForward(
-  planner: Planner,
-  ids: readonly number[],
-  now: number,
-  sittingEnd: number,
-  gapMs: number,
-  sittingMs: number,
-  rng: Rng,
-  accuracy: Accuracy | undefined,
-): number {
-  const copy = planner.clone(rng);
-  const done = (): boolean => {
-    const known = new Set(copy.introduced());
-    return ids.every((id) => known.has(id));
-  };
-  let sessions = 0;
-  let start = sittingEnd - sittingMs;
-  let end = sittingEnd;
-  let t = now;
-  while (sessions <= FORWARD_MAX) {
-    while (t < end) {
-      const session = copy.session(t, false);
-      let count = 0;
-      for (let task = session.next(t); task !== undefined; task = session.next(t)) {
-        const p = copy.predict(task.item, t);
-        const modelled = task.kind === 'recognition' ? p + (1 - p) / 4 : p;
-        const observed = task.review ? accuracy?.review : accuracy?.learning;
-        const chance = observed ?? modelled;
-        const ok = task.kind === 'introduction' || rng.next() < chance;
-        const ms = task.kind === 'introduction' ? 1800 : ok ? 1200 : 2500;
-        const answer: Answer = { task, ok, ms, at: t, wrong: undefined };
-        session.record(answer);
-        t += durationOf(answer);
-        count += 1;
-      }
-      if (count === 0) break;
-      sessions += 1;
-      if (done()) return sessions;
-      if (sessions > FORWARD_MAX) break;
-    }
-    start += gapMs;
-    end = start + sittingMs;
-    t = start;
-  }
-  return FORWARD_MAX + 1;
 }
 
 /** The forecasts of one estimator over a run. */
@@ -294,14 +217,6 @@ export function simulate(
   const kataBasic = options.tracks === 'both' ? basicIds(items, 'katakana') : [];
   let readsKatakanaDay: number | undefined;
   let unlockedKatakanaDay: number | undefined;
-  const sittingStarts: number[] = [];
-  let sittingEnd = 0;
-  const forwardRng = createRng(seed ^ 0x1b873593);
-  const outcomes: { learning: boolean[]; review: boolean[] } = { learning: [], review: [] };
-  const share = (list: readonly boolean[]): number | undefined => {
-    const recent = list.slice(-200);
-    return recent.length < 20 ? undefined : recent.filter(Boolean).length / recent.length;
-  };
   const rng = createRng(seed);
   const routine = createRng(seed ^ 0x5bd1e995);
   const start = 0;
@@ -356,7 +271,6 @@ export function simulate(
     'last 6 sessions': empty(),
     'last 3 days': empty(),
     'all sessions': empty(),
-    forward: empty(),
     'forward, observed': empty(),
     'forward, corrected': empty(),
   };
@@ -422,50 +336,6 @@ export function simulate(
           });
         }
       }
-      const runs = options.forward ?? 0;
-      if (runs > 0 && isPlanner(policy)) {
-        const gaps = sittingStarts
-          .slice(-11)
-          .flatMap((t, i, all) => (i === 0 ? [] : [t - (all[i - 1] ?? t)]))
-          .sort((a, b) => a - b);
-        const gapMs = gaps[Math.floor(gaps.length / 2)] ?? 12 * 3_600_000;
-        const learning = share(outcomes.learning);
-        const review = share(outcomes.review);
-        const accuracy =
-          learning === undefined ? undefined : { learning, review: review ?? learning };
-        const play = (observed: boolean): number[] =>
-          Array.from({ length: runs }, () =>
-            playForward(
-              policy,
-              ids,
-              now,
-              sittingEnd,
-              gapMs,
-              SITTING_MS,
-              forwardRng,
-              observed ? accuracy : undefined,
-            ),
-          ).sort((a, b) => a - b);
-        const quantiles = (played: readonly number[]): [number, number, number] => {
-          const at = (q: number): number => played[Math.round(q * (played.length - 1))] ?? 0;
-          return [at(0.5), at(0.1), at(0.9)];
-        };
-        const model = quantiles(play(false));
-        const observed = quantiles(play(true));
-        const ratios = errors['forward, observed'][target]
-          .slice(-10)
-          .map((o) => o.actual / o.forecast)
-          .sort((a, b) => a - b);
-        const ratio = ratios.length >= 3 ? (ratios[Math.floor(ratios.length / 2)] ?? 1) : 1;
-        const corrected = observed.map((n) => Math.max(1, Math.round(n * ratio)));
-        for (const [estimator, [forecast, low, high]] of [
-          ['forward', model],
-          ['forward, observed', observed],
-          ['forward, corrected', corrected],
-        ] as const) {
-          pending.push({ estimator, target, ids, made: intros.length, forecast, low, high });
-        }
-      }
     }
   }
 
@@ -502,8 +372,6 @@ export function simulate(
       if (routine.next() < SKIP_CHANCE) continue;
       let now = start + day * DAY_MS + hour * 3_600_000;
       const end = now + SITTING_MS;
-      sittingStarts.push(now);
-      sittingEnd = end;
       let first = true;
       let firstOfDay = dayMs === 0;
       while (now < end) {
@@ -561,8 +429,6 @@ export function simulate(
             retentionAnswers += 1;
             if (answer.ok) retained += 1;
           }
-          if (task.kind !== 'introduction')
-            (task.review ? outcomes.review : outcomes.learning).push(answer.ok);
           if (task.review) {
             reviews += 1;
             if (answer.ok) reviewsOk += 1;
