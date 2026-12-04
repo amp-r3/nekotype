@@ -97,10 +97,35 @@ describe('namedKana (ADR 132)', () => {
     expect(named(asked, 'n', more, all, 'ime')).toBe(keyIn(given));
   });
 
-  it('takes a whole spelling first: relaxed `n` is ん, whatever keys follow', () => {
-    expect(named('め', 'n', 'e')).toBe(key('ん'));
-    expect(named('メ', 'n', 'a')).toBe(kata('ン'));
-    expect(named('わ', 'n')).toBe(key('ん'));
+  it.each([
+    ['わ', 'n', '', 'ね'],
+    ['め', 'n', 'e', 'ね'],
+    ['め', 'n', 'u', 'ぬ'],
+    ['メ', 'n', 'a', 'ナ'],
+    ['メ', 'n', 'o', 'ノ'],
+    ['ソ', 'n', '', 'ン'],
+    ['シ', 'n', '', 'ン'],
+  ])(
+    'in relaxed mode takes a similar kana before ん: %s %s%s is %s',
+    (asked, typed, more, given) => {
+      expect(named(asked, typed, more)).toBe(keyIn(given));
+    },
+  );
+
+  it('in relaxed mode names none for a tie after `n`, not ん', () => {
+    expect(named('め', 'n')).toBeNull();
+    expect(named('メ', 'n')).toBeNull();
+  });
+
+  it('falls back to a whole spelling when no similar kana fits', () => {
+    // `nn` starts neither ぬ nor ね: relaxed `n` is ん.
+    expect(named('め', 'n', 'n')).toBe(key('ん'));
+    expect(named('メ', 'n', 'n')).toBe(kata('ン'));
+    // A key after `n` that starts neither (`nx`) leaves none too.
+    expect(named('め', 'n', 'x')).toBe(key('ん'));
+    // ね not introduced: わ typed `n` is ん, as before ADR 132.
+    expect(named('わ', 'n', '', (k) => k !== key('ね'))).toBe(key('ん'));
+    expect(named('し', 'su')).toBe(key('す'));
   });
 
   it('is null when two similar kana still fit: it does not guess', () => {

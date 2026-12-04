@@ -47,12 +47,13 @@ export function introducedIn(view: LearnView | null): (key: LearnKanaKey) => boo
 }
 
 /**
- * The kana a typed error named (ADR 132). First `wrongKana` of `typed` (the accepted prefix plus the
- * first rejected key). When that names none, the introduced kana that look like `asked` (the
- * engine's table of similar pairs) one of whose spellings in the strictness starts with `typed`:
- * ね typed `r` gives れ, シ typed `t` gives ツ. When two of them do (ツ typed `s`: シ and ソ), the
- * rejected keys right after the first (`more`, none accepted between) narrow them a letter at a
- * time; a tie they leave, or none, is null: the error is a slip of the finger, not a kana.
+ * The kana a typed error named (ADR 132). First the introduced kana that look like `asked` (the
+ * engine's table of similar pairs) one of whose spellings in the strictness starts with `typed`
+ * (the accepted prefix plus the first rejected key): ね typed `r` gives れ, わ typed `n` gives ね,
+ * though relaxed `n` alone spells ん. When two of them do (ツ typed `s`: シ and ソ), the rejected keys
+ * right after the first (`more`, none accepted between) narrow them a letter at a time; a tie they
+ * leave is null, not ん. Only when no similar kana is left, `wrongKana` of `typed`: し typed `su`
+ * gives す, め typed `nn` gives ん in relaxed mode, ね typed `h` gives null.
  */
 export function namedKana(input: {
   readonly asked: LearnKanaKey;
@@ -63,8 +64,7 @@ export function namedKana(input: {
 }): LearnKanaKey | null {
   const { asked, strictness, typed, more, introduced } = input;
   const track = trackOfKey(asked);
-  const exact = wrongKana(track, strictness, typed);
-  if (exact !== null || typed === '') return exact;
+  if (typed === '') return null;
   const kana = asked.slice(asked.indexOf(':') + 1);
   const neighbours = similarKana(kana)
     .map((other) => keyOf(track, other))
@@ -77,5 +77,8 @@ export function namedKana(input: {
     prefix += letter;
     left = left.filter(({ spellings }) => spellings.some((s) => s.startsWith(prefix)));
   }
-  return left.length === 1 ? (left[0]?.key ?? null) : null;
+  if (left.length === 1) return left[0]?.key ?? null;
+  // A tie of similar kana names none: neither of them, nor the kana `typed` alone spells.
+  if (left.length > 1) return null;
+  return wrongKana(track, strictness, typed);
 }
