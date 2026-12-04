@@ -1,5 +1,6 @@
-import type { RuleKey, Track } from '@nekotype/shared/types';
+import type { LearnKanaKey, RuleKey } from '@nekotype/shared/types';
 import { isLearnKanaKey } from '@nekotype/shared/runtime';
+import { trackOfKey } from '@/entities/learn';
 import type { Keystroke, TokenAnswer } from '@/entities/learn';
 import {
   committedTimings,
@@ -8,7 +9,7 @@ import {
   type Strictness,
   type Token,
 } from './prompt';
-import { wrongKana } from './wrong-kana';
+import { namedKana, wrongKana } from './wrong-kana';
 
 // A word or a run is typed as one stream, and each of its tokens gets its own answer (P9 plan,
 // D22). The key handler only pushes a `TypedKey`; the answers are worked out once the task is
@@ -70,10 +71,11 @@ export function tokenAnswers(input: {
   readonly matcher: Matcher;
   readonly state: MatchState;
   readonly keys: readonly TypedKey[];
-  readonly track: Track;
   readonly strictness: Strictness;
+  /** Whether a kana is introduced: only those can be named as a similar kana (ADR 132). */
+  readonly introduced: (key: LearnKanaKey) => boolean;
 }): readonly TokenAnswer[] {
-  const { matcher, state, keys, track, strictness } = input;
+  const { matcher, state, keys, strictness, introduced } = input;
   // The accepted keys of the task, in order; the matcher numbers them from `base`.
   const accepted = keys.filter((key) => key.accepted);
   const base = state.keys - accepted.length;
@@ -142,7 +144,7 @@ export function tokenAnswers(input: {
       hint: reveal,
       wrong: lacksN(matcher, index, byToken, misses[0])
         ? null
-        : wrongOf(own, misses[0], token.sokuon, track, strictness),
+        : wrongOf(own, misses[0], token.sokuon, key, strictness, introduced),
       misses: Math.min(MISSES_MAX, misses.length),
       keystrokes: own.map((typed): Keystroke => ({ t: typed.t - from, accepted: typed.accepted })),
     });
@@ -184,18 +186,27 @@ function lacksN(
 }
 
 // The kana that the token's letters typed before its first miss, plus that key, spell (P7 plan,
-// D18); on a merged っX, without the doubling when the letters with it spell none.
+// D18); on a merged っX, without the doubling when the letters with it spell none. Else a kana that
+// looks like the one asked, as a recall names it (ADR 132).
 function wrongOf(
   own: readonly TypedKey[],
   miss: TypedKey | undefined,
   sokuon: boolean,
-  track: Track,
+  asked: LearnKanaKey,
   strictness: Strictness,
+  introduced: (key: LearnKanaKey) => boolean,
 ): TokenAnswer['wrong'] {
   if (miss === undefined) return null;
-  const before = own.slice(0, own.indexOf(miss)).filter((typed) => typed.accepted);
-  const typed = (before.map((key) => key.key).join('') + miss.key).toLowerCase();
-  const wrong = wrongKana(track, strictness, typed);
-  if (wrong !== null || !sokuon) return wrong;
-  return wrongKana(track, strictness, withoutDoubling(typed));
+  const at = own.indexOf(miss);
+  const before = own.slice(0, at).filter((typed) => typed.accepted);
+  let typed = (before.map((key) => key.key).join('') + miss.key).toLowerCase();
+  const track = trackOfKey(asked);
+  if (sokuon && wrongKana(track, strictness, typed) === null) typed = withoutDoubling(typed);
+  // The keys rejected right after the miss, up to the next accepted key or reveal.
+  let more = '';
+  for (const key of own.slice(at + 1)) {
+    if (key.accepted || key.reveal || key.rule) break;
+    more += key.key.toLowerCase();
+  }
+  return namedKana({ asked, strictness, typed, more, introduced });
 }

@@ -1,8 +1,8 @@
 import { isRuleKey } from '@nekotype/model';
 import type { SessionTask, WordEntry } from '@nekotype/model/session';
-import type { LearnKanaKey, RuleKey, Track } from '@nekotype/shared/types';
+import type { LearnKanaKey, RuleKey } from '@nekotype/shared/types';
 import type { WordItem } from '@/entities/prompt';
-import { canonicalFor, trackOfKey } from '@/entities/learn';
+import { canonicalFor } from '@/entities/learn';
 import type { TokenAnswer } from '@/entities/learn';
 import type { KanaWordMark } from '@/shared/ui/kana-word';
 import { compile, errorTarget, isComplete, ruleError, start, step, view } from '../lib/prompt';
@@ -10,6 +10,7 @@ import type { MatchState, Matcher } from '../lib/prompt';
 import { MARKED_ERROR, runError, typedError } from '../lib/feedback';
 import { tokenRomaji, wordRomaji } from '../lib/token-romaji';
 import { answerTokens, tokenAnswers } from '../lib/typed-answer';
+import { introducedIn } from '../lib/wrong-kana';
 import type { TypedKey } from '../lib/typed-answer';
 import { introductionRun } from './introduction';
 import type {
@@ -29,7 +30,6 @@ import type {
 
 type Stream = {
   readonly matcher: Matcher;
-  readonly track: Track;
   /** Writes the events of the finished stream and judges them; deferred by the core. */
   readonly record: (answers: readonly TokenAnswer[], store: SessionStore) => Judged;
 };
@@ -39,7 +39,7 @@ type Stream = {
  * rejected key and a reveal belong to that token. Not to `errorTarget`, which waits on ん until the
  * next key tells `n` from `nn` and would charge it with the error of the kana after it.
  */
-function streamRun({ matcher, track, record }: Stream, ctx: TaskContext): TaskRun {
+function streamRun({ matcher, record }: Stream, ctx: TaskContext): TaskRun {
   const { clock, strictness } = ctx;
   const last = matcher.tokens.length - 1;
   let port: TaskPort | null = null;
@@ -110,7 +110,16 @@ function streamRun({ matcher, track, record }: Stream, ctx: TaskContext): TaskRu
       ctx.answered({
         key: null,
         record: (store) =>
-          record(tokenAnswers({ matcher, state: next, keys, track, strictness }), store),
+          record(
+            tokenAnswers({
+              matcher,
+              state: next,
+              keys,
+              strictness,
+              introduced: introducedIn(ctx.view),
+            }),
+            store,
+          ),
       });
     },
     reveal() {
@@ -274,13 +283,13 @@ export function streamTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
         tokens: matcher.tokens.map((token) => token.glyph),
         keys,
       },
-      run: streamRun({ matcher, track: trackOfKey(first), record: recordRun(keys) }, ctx),
+      run: streamRun({ matcher, record: recordRun(keys) }, ctx),
     };
   }
   if (task.kind !== 'word' && task.kind !== 'rule') return null;
   const { n, round, strictness } = ctx;
   const word = task.kind === 'word' ? task.word : task.example;
-  const { text, track } = word;
+  const { text } = word;
   const matcher = compile([{ key: text, text }], strictness);
   const tokens = matcher.tokens.map((token) => token.glyph);
   const romaji = wordRomaji(matcher);
@@ -295,6 +304,6 @@ export function streamTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
   const item = ctx.items.get(text) ?? null;
   return {
     view: { kind: 'word', n, round, text, tokens, reading: romaji, closing: task.closing },
-    run: streamRun({ matcher, track, record: recordWord(word, item, matcher) }, ctx),
+    run: streamRun({ matcher, record: recordWord(word, item, matcher) }, ctx),
   };
 }

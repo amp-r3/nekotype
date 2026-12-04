@@ -1,5 +1,7 @@
+import { similarKana } from '@nekotype/engine';
+import type { LearnView } from '@nekotype/model';
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
-import { keysOfTrack } from '@/entities/learn';
+import { keyOf, keysOfTrack, trackOfKey } from '@/entities/learn';
 import { spellingsFor } from './prompt';
 import type { Strictness } from './prompt';
 
@@ -34,4 +36,49 @@ export function wrongKana(
   typed: string,
 ): LearnKanaKey | null {
   return spellingMap(track, strictness).get(typed) ?? null;
+}
+
+/** Whether a kana is introduced in `view` (not locked); none is without a view. */
+export function introducedIn(view: LearnView | null): (key: LearnKanaKey) => boolean {
+  return (key) => {
+    const state = view?.kana.get(key)?.state;
+    return state !== undefined && state !== 'locked';
+  };
+}
+
+/**
+ * The kana a typed error named (ADR 132). First the introduced kana that look like `asked` (the
+ * engine's table of similar pairs) one of whose spellings in the strictness starts with `typed`
+ * (the accepted prefix plus the first rejected key): ね typed `r` gives れ, わ typed `n` gives ね,
+ * though relaxed `n` alone spells ん. When two of them do (ツ typed `s`: シ and ソ), the rejected keys
+ * right after the first (`more`, none accepted between) narrow them a letter at a time; a tie they
+ * leave is null, not ん. Only when no similar kana is left, `wrongKana` of `typed`: し typed `su`
+ * gives す, め typed `nn` gives ん in relaxed mode, ね typed `h` gives null.
+ */
+export function namedKana(input: {
+  readonly asked: LearnKanaKey;
+  readonly strictness: Strictness;
+  readonly typed: string;
+  readonly more: string;
+  readonly introduced: (key: LearnKanaKey) => boolean;
+}): LearnKanaKey | null {
+  const { asked, strictness, typed, more, introduced } = input;
+  const track = trackOfKey(asked);
+  if (typed === '') return null;
+  const kana = asked.slice(asked.indexOf(':') + 1);
+  const neighbours = similarKana(kana)
+    .map((other) => keyOf(track, other))
+    .filter(introduced)
+    .map((key) => ({ key, spellings: spellingsFor(key, strictness) }));
+  let prefix = typed;
+  let left = neighbours.filter(({ spellings }) => spellings.some((s) => s.startsWith(prefix)));
+  for (const letter of more) {
+    if (left.length < 2) break;
+    prefix += letter;
+    left = left.filter(({ spellings }) => spellings.some((s) => s.startsWith(prefix)));
+  }
+  if (left.length === 1) return left[0]?.key ?? null;
+  // A tie of similar kana names none: neither of them, nor the kana `typed` alone spells.
+  if (left.length > 1) return null;
+  return wrongKana(track, strictness, typed);
 }
