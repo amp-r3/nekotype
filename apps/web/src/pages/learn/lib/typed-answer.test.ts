@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Track } from '@nekotype/shared/types';
+import type { LearnKanaKey } from '@nekotype/shared/types';
 import { recallAnswerTime } from '@/entities/learn';
 import {
   compile,
@@ -57,7 +57,10 @@ function typeStream(
 function answersOf(
   prompts: readonly string[],
   typed: string,
-  options: { readonly track?: Track; readonly strictness?: Strictness } = {},
+  options: {
+    readonly strictness?: Strictness;
+    readonly introduced?: (key: LearnKanaKey) => boolean;
+  } = {},
 ) {
   const strictness = options.strictness ?? 'learner';
   // `!` stands for a reveal.
@@ -67,8 +70,8 @@ function answersOf(
     matcher,
     state,
     keys,
-    track: options.track ?? 'hiragana',
     strictness,
+    introduced: options.introduced ?? (() => true),
   });
 }
 
@@ -111,8 +114,8 @@ describe('tokenAnswers', () => {
       matcher,
       state,
       keys,
-      track: 'hiragana',
       strictness: 'learner',
+      introduced: () => true,
     });
     const times = answers.map((answer) => recallAnswerTime(answer.keystrokes, 100));
     expect(times).toEqual([2000, 100]);
@@ -157,7 +160,7 @@ describe('tokenAnswers', () => {
   });
 
   it('charges a rejected key on ー to the rule of the long vowel', () => {
-    const answers = answersOf(['ケーキ'], 'keq-ki', { track: 'katakana' });
+    const answers = answersOf(['ケーキ'], 'keq-ki');
     expect(brief(answers)).toEqual([
       right('katakana:ケ'),
       { key: 'rule:choon', ok: false, hint: false, wrong: null, misses: 1 },
@@ -196,6 +199,22 @@ describe('tokenAnswers', () => {
       wrong: null,
       misses: 9,
     });
+  });
+
+  it('names a similar kana that the first key starts, as a recall does (ADR 132)', () => {
+    const ne = (typed: string, introduced?: (key: LearnKanaKey) => boolean) =>
+      brief(answersOf(['ねこ'], typed, introduced === undefined ? {} : { introduced }))[0];
+    expect(ne('rneko')).toEqual({
+      key: 'hiragana:ね',
+      ok: false,
+      hint: false,
+      wrong: 'hiragana:れ',
+      misses: 1,
+    });
+    expect(ne('reneko')).toMatchObject({ wrong: 'hiragana:れ', misses: 2 });
+    // `h` starts no kana like ね; れ not introduced is not named.
+    expect(ne('hneko')).toMatchObject({ wrong: null, misses: 1 });
+    expect(ne('rneko', () => false)).toMatchObject({ wrong: null, misses: 1 });
   });
 
   it('names the kana of the first miss only', () => {

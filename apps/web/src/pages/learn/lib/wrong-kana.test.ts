@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { SESSION_TASKS as MODEL_SESSION_TASKS } from '@nekotype/model';
 import { SESSION_TASKS } from './constants';
 import { key } from './test-util';
-import { wrongKana } from './wrong-kana';
+import type { LearnKanaKey } from '@nekotype/shared/types';
+import { namedKana, wrongKana } from './wrong-kana';
 
 describe('wrongKana', () => {
   it('names the kana a typed spelling stands for', () => {
@@ -18,6 +19,109 @@ describe('wrongKana', () => {
   it('is null when two kana of the track accept the spelling (ji: じ and ぢ in relaxed)', () => {
     expect(wrongKana('hiragana', 'learner', 'ji')).toBeNull();
     expect(wrongKana('hiragana', 'ime', 'ji')).toBe(key('じ'));
+  });
+});
+
+describe('namedKana (ADR 132)', () => {
+  const kata = (kana: string): LearnKanaKey => `katakana:${kana}`;
+  const keyIn = (kana: string): LearnKanaKey =>
+    kana.charCodeAt(0) >= 0x30a0 ? kata(kana) : key(kana);
+  const all = (): boolean => true;
+  const named = (
+    asked: string,
+    typed: string,
+    more = '',
+    introduced: (k: LearnKanaKey) => boolean = all,
+    strictness: 'learner' | 'ime' = 'learner',
+  ): LearnKanaKey | null => namedKana({ asked: keyIn(asked), strictness, typed, more, introduced });
+
+  it('names a whole spelling as wrongKana does, similar or not', () => {
+    expect(named('し', 'su')).toBe(key('す'));
+    expect(named('か', 'ga')).toBe(key('が'));
+  });
+
+  it.each([
+    ['ね', 'r', 'れ'],
+    ['ね', 'w', 'わ'],
+    ['ね', 'm', 'め'],
+    ['シ', 't', 'ツ'],
+    ['シ', 'n', 'ン'],
+    ['ソ', 'n', 'ン'],
+    ['ソ', 't', 'ツ'],
+    ['さ', 'c', 'ち'],
+    ['さ', 't', 'ち'],
+    ['さ', 'k', 'き'],
+    ['ぬ', 'm', 'め'],
+    ['ワ', 'h', 'フ'],
+    ['ワ', 'f', 'フ'],
+    ['ブ', 'v', 'ヴ'],
+  ])('names the similar kana a first key starts: %s typed %s is %s', (asked, typed, given) => {
+    expect(named(asked, typed)).toBe(keyIn(given));
+  });
+
+  it('reads the accepted prefix with the key', () => {
+    // ち typed `t` (ti), then `s`: no spelling of さ or ら starts with `ts`.
+    expect(named('ち', 'ts')).toBeNull();
+    // ン in strict mode: `n` accepted, then `s`; ソ and シ do not start with `ns`.
+    expect(named('ン', 'ns', '', all, 'ime')).toBeNull();
+  });
+
+  it('is null for a key no similar kana starts: a slip of the finger', () => {
+    // ね typed `h`: へ is not like ね.
+    expect(named('ね', 'h')).toBeNull();
+    expect(named('か', 'g')).toBeNull();
+    expect(named('あ', 'q')).toBeNull();
+  });
+
+  it.each([
+    ['ツ', 's', 'o', 'ソ'],
+    ['ツ', 's', 'h', 'シ'],
+    ['ツ', 's', 'i', 'シ'],
+    ['ン', 's', 'o', 'ソ'],
+    ['ン', 's', 'hi', 'シ'],
+    ['タ', 'k', 'u', 'ク'],
+    ['タ', 'k', 'e', 'ケ'],
+  ])(
+    'tells two similar kana of one first key by the next rejected key: %s %s%s is %s',
+    (asked, typed, more, given) => {
+      expect(named(asked, typed, more)).toBe(keyIn(given));
+    },
+  );
+
+  it.each([
+    ['メ', 'a', 'ナ'],
+    ['メ', 'o', 'ノ'],
+    ['め', 'u', 'ぬ'],
+    ['め', 'e', 'ね'],
+  ])('tells them apart after `n` in strict mode: %s n%s is %s', (asked, more, given) => {
+    expect(named(asked, 'n', more, all, 'ime')).toBe(keyIn(given));
+  });
+
+  it('takes a whole spelling first: relaxed `n` is ん, whatever keys follow', () => {
+    expect(named('め', 'n', 'e')).toBe(key('ん'));
+    expect(named('メ', 'n', 'a')).toBe(kata('ン'));
+    expect(named('わ', 'n')).toBe(key('ん'));
+  });
+
+  it('is null when two similar kana still fit: it does not guess', () => {
+    expect(named('ツ', 's')).toBeNull();
+    expect(named('タ', 'k')).toBeNull();
+    expect(named('メ', 'n', 'x', all, 'ime')).toBeNull();
+    expect(named('め', 'n', '', all, 'ime')).toBeNull();
+  });
+
+  it('names an introduced kana only', () => {
+    const only =
+      (...kana: string[]) =>
+      (k: LearnKanaKey): boolean =>
+        kana.some((each) => keyIn(each) === k);
+    expect(named('ね', 'r', '', only('わ'))).toBeNull();
+    expect(named('ね', 'r', '', only('れ'))).toBe(key('れ'));
+    // One of the two is introduced: the first key is enough.
+    expect(named('め', 'n', '', only('ね'), 'ime')).toBe(key('ね'));
+    expect(named('ツ', 's', '', only('ソ'))).toBe(kata('ソ'));
+    // A whole spelling names its kana as before, introduced or not.
+    expect(named('し', 'su', '', only())).toBe(key('す'));
   });
 });
 

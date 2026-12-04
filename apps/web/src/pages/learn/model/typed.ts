@@ -9,7 +9,7 @@ import { compile, isComplete, start, step } from '../lib/prompt';
 import type { MatchState, Matcher } from '../lib/prompt';
 import { typedError, twinOf } from '../lib/feedback';
 import { partsOfKana } from '../lib/parts';
-import { wrongKana } from '../lib/wrong-kana';
+import { introducedIn, namedKana } from '../lib/wrong-kana';
 import { introductionRun, NOTHING_WRONG } from './introduction';
 import type {
   BuiltTask,
@@ -26,6 +26,9 @@ import type {
 // and a build is a recall from the parts shown. A key handler pushes the key and writes the DOM
 // through the port; the verdict, the kana a wrong answer named and the feedback come in `record`,
 // which the core defers.
+
+/** The rejected keys after the first that `namedKana` reads: more than a spelling is long is noise. */
+const MORE_MAX = 3;
 
 function kanaOfKey(key: LearnKanaKey): string {
   return key.slice(key.indexOf(':') + 1);
@@ -67,12 +70,17 @@ function recallRun(
   let revealed = false;
   /** The romaji typed up to and including the first rejected key; null for none. */
   let firstError: string | null = null;
+  /** The keys rejected right after the first one, before any key is accepted (ADR 132). */
+  let more = '';
+  /** Whether a rejected key still adds to `more`. */
+  let moreOpen = false;
   let done = false;
 
   const begin = (): void => {
     state = start(matcher);
     typed = '';
     keystrokes = [];
+    moreOpen = false;
     shownAt = clock.now();
   };
 
@@ -84,6 +92,7 @@ function recallRun(
       misses: rejected,
       hint: revealed,
       firstError,
+      more,
     };
     // A clean answer is right whatever the verdict says; any other waits for it.
     if (answer.ok) current.finish('correct');
@@ -94,7 +103,13 @@ function recallRun(
         const wrong =
           answer.firstError === null
             ? null
-            : wrongKana(trackOfKey(key), strictness, answer.firstError);
+            : namedKana({
+                asked: key,
+                strictness,
+                typed: answer.firstError,
+                more: answer.more,
+                introduced: introducedIn(ctx.view),
+              });
         const verdict = store.recordAnswer({
           task,
           key,
@@ -134,8 +149,14 @@ function recallRun(
       const next = step(matcher, state, char);
       if (next === null) {
         keystrokes.push({ t, accepted: false });
-        // Only the first error names a kana: the prefix typed so far plus this key.
-        if (ok) firstError = typed + char;
+        // Only the first error names a kana: the prefix typed so far plus this key, and the keys
+        // rejected right after it when two similar kana fit (ADR 132).
+        if (ok) {
+          firstError = typed + char;
+          moreOpen = true;
+        } else if (moreOpen && more.length < MORE_MAX) {
+          more += char;
+        }
         ok = false;
         rejected = Math.min(MISSES_MAX, rejected + 1);
         port.reject();
@@ -143,6 +164,7 @@ function recallRun(
       }
       state = next;
       typed += char;
+      moreOpen = false;
       keystrokes.push({ t, accepted: true });
       port.setBuffer(typed);
       if (isComplete(matcher, next)) complete(port);
@@ -152,6 +174,7 @@ function recallRun(
       keystrokes.push({ t: clock.now() - shownAt, accepted: false });
       ok = false;
       revealed = true;
+      moreOpen = false;
       return displayRomaji(key);
     },
     choose: () => undefined,
