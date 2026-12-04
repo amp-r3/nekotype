@@ -17,5 +17,15 @@
   { "seq": 1422200, "text": "ちくしょう", "reason": "a crude expletive" },
   { "seq": 2083720, "text": "っぽい", "reason": "a bound suffix, not a word on its own" },
   { "seq": 2136890, "text": "とする", "reason": "a grammar-like expression, not a word" },
-  { "seq": 1004550, "text": "ことができる", "reason": "a grammar pattern of several words" }
+  { "seq": 1004550, "text": "ことができる", "reason": "a grammar pattern of several words" },
+  {
+    "seq": 1549400,
+    "text": "あい",
+    "reason": "a plant name hardly anyone knows (\"dyer's knotweed\"); あい \"love\" is written 愛"
+  },
+  {
+    "seq": 2538870,
+    "text": "ああああ",
+    "reason": "a drawn-out interjection (\"aaah!\"), not a word to learn"
+  }
 ]

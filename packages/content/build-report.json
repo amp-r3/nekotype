@@ -1,11 +1,11 @@
 {
-  "contentVersion": "8e6356674274",
+  "contentVersion": "62760fcbe397",
   "counts": {
     "credits": 500,
     "phrases-hiragana": 389,
     "phrases-katakana": 0,
     "phrases-mixed": 111,
-    "words-hiragana": 1072,
+    "words-hiragana": 1070,
     "words-katakana": 825
   },
   "phrases": {
@@ -57,8 +57,8 @@
       "raw": 32361
     },
     "words-hiragana.json": {
-      "gzip": 23832,
-      "raw": 170719
+      "gzip": 23776,
+      "raw": 170384
     },
     "words-katakana.json": {
       "gzip": 17233,
@@ -69,7 +69,7 @@
     "compileFailed": [],
     "excluded": {
       "archaicOrRare": 1,
-      "excludedByList": 15,
+      "excludedByList": 17,
       "grammar": 278,
       "notLearnable": 1,
       "unfit": 26
@@ -78,6 +78,6 @@
       "hiragana": 1083,
       "katakana": 830
     },
-    "selected": 1897
+    "selected": 1895
   }
 }
