@@ -1,6 +1,6 @@
 /**
  * The constants of the knowledge model, as simulated for candidate A4 (ADR 100). A change to one
- * is made only with a run of `pnpm --filter @nekotype/sim run p7`, its output in the pull
+ * is made only with a run of `pnpm --filter @nekotype/sim run p9`, its output in the pull
  * request and the maintainer's consent (rule 3b of the P7 plan).
  */
 

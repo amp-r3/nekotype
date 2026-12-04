@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fast local checks before every commit. Full verification runs in pre-push.
+# Fast local checks before every commit, in seconds. Full verification runs in pre-push.
 # Bypass in an emergency with `git commit --no-verify`.
 set -eu
 
@@ -24,9 +24,10 @@ if [ -n "$files" ]; then
   printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 pnpm exec prettier --check --ignore-unknown
 fi
 
-# Code checks are skipped when only Markdown files are staged.
-if printf '%s\n' "$staged" | grep -qv '\.md$'; then
-  pnpm run typecheck
-  pnpm run lint
-  pnpm run test
+# ESLint runs on the staged code files of the packages only, each under its package's config, so a
+# commit takes seconds. Typecheck, the whole lint (Steiger included) and the unit tests run once per
+# push in pre-push and again in CI (ADR 134).
+code=$(printf '%s\n' "$files" | grep -E '^(apps|packages)/[^/]+/.+\.(ts|tsx|js|mjs|cjs)$' || true)
+if [ -n "$code" ]; then
+  printf '%s\n' "$code" | tr '\n' '\0' | xargs -0 pnpm exec eslint --no-warn-ignored
 fi

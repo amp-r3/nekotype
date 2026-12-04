@@ -25,7 +25,7 @@ Every commit and pull request must satisfy `pnpm run verify`, which CI also runs
 
 CI does not run the same steps for every change ([ADR 097](../adr/097-ci-scope-and-trees-verified-in-pull-requests.md)). A `scope` job (`apps/web/scripts/ci-scope.mjs`) reads the changed files: Markdown files only need `format:check` and `docs:check`; a change to `apps/api` alone skips the Chromium and WebKit tests; `apps/bench` and `packages/content` skip every browser test; any other path runs everything. A pull request run that passes uploads the artifact `verified-<git tree hash>`; a push to `main` whose tree has that artifact (from a run of this repository, not expired) builds, deploys and smoke-tests without repeating the tests and the latency test. A push to `main` with any other tree runs everything, and `workflow_dispatch` too. The steps in `deploy.yml` are the steps of `verify` one by one, and `app/ci-scope.test.ts` keeps them equal to the scripts. They run as parallel jobs ([ADR 098](../adr/098-parallel-ci-jobs.md)): `checks` (`verify:quick`, on the plain runner), `e2e-web`, `e2e-sync` and `latency` (in the Playwright image, each building the bundle it tests), and `deploy`, which waits for all of them and runs when none failed.
 
-Git hooks run the same checks earlier (`pre-commit`: staged formatting, typecheck, lint, unit tests; `pre-push`: `verify:quick`, which is `verify` without the browser tests).
+Git hooks run the same checks earlier (`pre-commit`: Prettier and ESLint on staged files; `pre-push`: `verify:quick`, which is `verify` without the browser tests).
 
 ## End-to-end tests (`e2e/`)
 
