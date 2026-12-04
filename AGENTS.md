@@ -82,7 +82,7 @@ When an `advisor` tool is available (ADR 105):
 
 ## Decisions and docs
 
-- A new architectural or process decision is the next file in `docs/adr/` with a row in its index. Old ADRs are never rewritten: they get a Status line. Rules for documents: `docs/README.md`.
+- An ADR (next file in `docs/adr/`, a row in its index) only for a decision that meets the threshold in `docs/adr/README.md` (ADR 133): hard to reverse, structure, a constraint on later work, an external commitment, process, product. Any other decision lives beside what it changes: a rule in the spec with its reason, alternatives and figures in the PR. In doubt, no ADR. Old ADRs are never rewritten: they get a Status line. Rules for documents: `docs/README.md`.
 - When behaviour defined in `docs/spec/` changes, update the spec in the same PR. `README.md` and `docs/architecture/` describe the code after the latest finished phase: update them in the PR that changes that code.
 - Design: variants are drawn in a workbench artifact, never in the design system, which holds only approved design; `docs/design/source/` is its export, never edited by hand (`docs/design/workflow.md`).
 
