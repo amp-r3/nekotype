@@ -168,18 +168,33 @@ function pairSentence(pair: FeedbackPair): ComponentChildren[] {
 }
 
 // The lines under the card (decision 160): the pair as a sentence, which the stage or the marked
-// options show, and the difference of a similar pair.
+// options show, and the difference of a similar pair. A run's end (decision 173) is the reference's
+// pair line, which keeps its size below 640px: `done` in `ui-body`; with an error its pair and the
+// difference in `ui-label`.
 function feedbackLines(feedback: Feedback): JSX.Element | null {
   const { line } = feedback;
   if (feedback.pair === null && feedback.difference === null && line === undefined) return null;
+  const run = line?.kind === 'run';
+  const small = run && line.miss !== null;
   return (
     <>
-      {line !== undefined && <p className="nk-task__fb-line text-ui-body">{taskLine(line)}</p>}
+      {line !== undefined && (
+        <p
+          className={cx(
+            run ? 'nk-task__fb-pair' : 'nk-task__fb-line',
+            small ? 'text-ui-label' : 'text-ui-body',
+          )}
+        >
+          {taskLine(line)}
+        </p>
+      )}
       {feedback.pair !== null && (
         <p className="nk-task__fb-pair text-ui-body sr-only">{pairSentence(feedback.pair)}</p>
       )}
       {feedback.difference !== null && (
-        <p className="nk-task__fb-line text-ui-body">{withKana(t(feedback.difference))}</p>
+        <p className={cx('nk-task__fb-line', small ? 'text-ui-label' : 'text-ui-body')}>
+          {withKana(t(feedback.difference))}
+        </p>
       )}
     </>
   );

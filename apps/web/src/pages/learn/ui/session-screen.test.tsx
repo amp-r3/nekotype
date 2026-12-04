@@ -1127,7 +1127,11 @@ describe('learning session screen', () => {
       typeRomaji(env.run.keys.map(canonicalFor).join(''));
       await settle(env);
       expect(container.querySelector('.nk-task')?.className).toContain('is-held');
-      expect(container.querySelector('.nk-task__fb-line')?.textContent).toBe(t('session.run.done'));
+      // The reference's pair line, in `ui-body` at every width (decision 173).
+      const done = container.querySelector('[role="status"] .nk-task__fb-pair');
+      expect(done?.textContent).toBe(t('session.run.done'));
+      expect(done?.className).toBe('nk-task__fb-pair text-ui-body');
+      expect(container.querySelector('.nk-task__fb-line')).toBeNull();
       expect(container.querySelector('.nk-task__promise')).toBeNull();
       expect(container.querySelector('.nk-task__foot kbd')?.textContent).toBe(t('key.enter'));
       // Nothing but the kana and the session's own line carries a digit.
@@ -1155,7 +1159,13 @@ describe('learning session screen', () => {
       expect(container.querySelector('.nk-task__promise')?.textContent).toBe(
         t('session.promise.one', { kana: first }),
       );
-      expect(container.querySelector('.nk-task__fb-line')?.textContent).toContain(first);
+      // The pair of the first wrong kana is the reference's small pair line (decision 173).
+      const pair = container.querySelector('[role="status"] .nk-task__fb-pair');
+      expect(pair?.textContent).toContain(first);
+      expect(pair?.className).toBe('nk-task__fb-pair text-ui-label');
+      for (const line of container.querySelectorAll('[role="status"] .nk-task__fb-line')) {
+        expect(line.className).toBe('nk-task__fb-line text-ui-label');
+      }
       expect(env.session.misses.value).toContain(env.run.n - 1);
     });
   });

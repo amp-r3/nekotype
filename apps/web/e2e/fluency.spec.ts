@@ -50,7 +50,7 @@ test.describe('the fluency run', () => {
     await expect(page.getByTestId('kana-task')).not.toHaveClass(/is-held/);
     await page.keyboard.type(romaji.slice(-1));
     await expect(page.getByTestId('kana-task')).toHaveClass(/is-held/);
-    await expect(page.locator('.nk-task__fb-line')).toHaveText('done');
+    await expect(page.locator('.nk-task__fb-pair')).toHaveText('done');
     // The end waits for Enter.
     await page.keyboard.type('a');
     await expect(page.getByTestId('task-session')).toHaveText('learning · 15 of 30');

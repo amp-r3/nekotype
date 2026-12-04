@@ -129,6 +129,15 @@ describe('strokes', () => {
     expect(paths()[0]).toBe(drawn);
   });
 
+  it('draws the kept strokes of an origin in eye over its fur-dim', () => {
+    const css = readFileSync(join(process.cwd(), 'src/shared/ui/strokes.css'), 'utf-8');
+    // The kept rule must be more specific than `.nk-strokes.is-origin .nk-strokes__s` (decision 169).
+    expect(css).toMatch(/\.nk-strokes\.is-origin \.nk-strokes__s\s*\{\s*stroke: var\(--fur-dim\);/);
+    expect(css).toMatch(
+      /\.nk-strokes\.is-origin \.nk-strokes__s\.is-kept\s*\{\s*stroke: var\(--eye\);/,
+    );
+  });
+
   it('shows every stroke at once under reduced motion', () => {
     const css = readFileSync(join(process.cwd(), 'src/shared/ui/strokes.css'), 'utf-8');
     const from = css.indexOf('@media (prefers-reduced-motion: reduce)');
