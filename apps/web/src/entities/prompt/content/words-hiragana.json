@@ -8,28 +8,12 @@
     "text": "ああ"
   },
   {
-    "id": "w:hiragana:ああああ",
-    "meaning": {
-      "en": "aaah!"
-    },
-    "script": "hiragana",
-    "text": "ああああ"
-  },
-  {
     "id": "w:hiragana:ああいう",
     "meaning": {
       "en": "that sort of"
     },
     "script": "hiragana",
     "text": "ああいう"
-  },
-  {
-    "id": "w:hiragana:あい",
-    "meaning": {
-      "en": "dyer's knotweed (Persicaria tinctoria, used to produce indigo dye)"
-    },
-    "script": "hiragana",
-    "text": "あい"
   },
   {
     "id": "w:hiragana:あいにく",
@@ -114,7 +98,7 @@
   {
     "id": "w:hiragana:あそこ",
     "meaning": {
-      "en": "there; genitals; that far"
+      "en": "there; that far"
     },
     "script": "hiragana",
     "text": "あそこ"

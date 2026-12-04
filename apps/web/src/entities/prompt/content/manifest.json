@@ -1,5 +1,5 @@
 {
-  "contentVersion": "8e6356674274",
+  "contentVersion": "f51f241ec307",
   "counts": {
     "credits": 500,
     "origins": 30,
@@ -8,7 +8,7 @@
     "phrases-mixed": 111,
     "strokes-hiragana": 74,
     "strokes-katakana": 80,
-    "words-hiragana": 1072,
+    "words-hiragana": 1070,
     "words-katakana": 825
   }
 }

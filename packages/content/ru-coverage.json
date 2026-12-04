@@ -1,9 +1,7 @@
 {
   "items": {
     "w:hiragana:ああ": true,
-    "w:hiragana:ああああ": false,
     "w:hiragana:ああいう": false,
-    "w:hiragana:あい": true,
     "w:hiragana:あいにく": true,
     "w:hiragana:あえて": true,
     "w:hiragana:あくび": true,
@@ -1898,7 +1896,7 @@
     "w:katakana:ヴァイオリニスト": false,
     "w:katakana:ヴィンテージ": false
   },
-  "percent": 80.3,
-  "total": 1897,
-  "withRussian": 1524
+  "percent": 80.4,
+  "total": 1895,
+  "withRussian": 1523
 }

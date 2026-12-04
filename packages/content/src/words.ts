@@ -38,6 +38,8 @@ const COMMON: Readonly<Record<WordScript, ReadonlySet<string>>> = {
 };
 const UNFIT_ANYWHERE = new Set(['vulg', 'X', 'derog', 'sens']);
 const UNFIT_FIRST = new Set(['arch', 'obs', 'rare', 'dated', 'hist']);
+/** A sense with one of these tags is dropped before the rule: neither the rule nor the meaning reads it. */
+const DROPPED_SENSE = new Set(['euph']);
 const NAMES = new Set([
   'company',
   'given',
@@ -67,9 +69,16 @@ const GRAMMAR = new Set([
 ]);
 
 /** Why the rule leaves out an entry that has a common reading, in the order it is checked. */
-export type RuleReason = 'unfit' | 'archaicOrRare' | 'name' | 'grammar' | 'noEnglishSense';
+export type RuleReason =
+  'euphemism' | 'unfit' | 'archaicOrRare' | 'name' | 'grammar' | 'noEnglishSense';
 
-function unfitReason(entry: JmdictEntry, first: JmdictSense): RuleReason | null {
+/** The senses the rule and the meaning read: every sense but a dropped one (`euph`). */
+function kept(entry: JmdictEntry): JmdictSense[] {
+  return entry.senses.filter((s) => !s.misc.some((tag) => DROPPED_SENSE.has(tag)));
+}
+
+function unfitReason(entry: JmdictEntry, first: JmdictSense | undefined): RuleReason | null {
+  if (first === undefined) return 'euphemism';
   if (entry.senses.some((s) => s.misc.some((tag) => UNFIT_ANYWHERE.has(tag)))) return 'unfit';
   if (first.misc.some((tag) => UNFIT_FIRST.has(tag))) return 'archaicOrRare';
   if (first.misc.some((tag) => NAMES.has(tag))) return 'name';
@@ -91,9 +100,12 @@ export function selectKanaWords(entries: Iterable<JmdictEntry>): Selection {
   const rows: WordRow[] = [];
   const excluded: Selection['excluded'] = {};
   for (const entry of entries) {
-    const first = entry.senses[0];
-    if (first === undefined) continue;
-    if (entry.kanji.length > 0 && !first.misc.includes('uk')) continue;
+    const original = entry.senses[0];
+    if (original === undefined) continue;
+    // Written in kana by the first kept sense; with none kept, by the first sense, so that the
+    // entry is counted as `euphemism` below.
+    const first = kept(entry)[0];
+    if (entry.kanji.length > 0 && !(first ?? original).misc.includes('uk')) continue;
     for (const script of SCRIPTS) {
       const reading = entry.readings.find(
         (r) =>
@@ -128,9 +140,9 @@ export function parseExclusions(text: string): WordExclusion[] {
   return data;
 }
 
-/** Senses with an English gloss that apply to the reading (`stagr` absent or listing it). */
+/** Kept senses with an English gloss that apply to the reading (`stagr` absent or listing it). */
 function sensesFor(entry: JmdictEntry, kana: string): JmdictSense[] {
-  return entry.senses.filter(
+  return kept(entry).filter(
     (s) => s.glossEn.length > 0 && (s.stagr === undefined || s.stagr.includes(kana)),
   );
 }
@@ -234,7 +246,7 @@ export function buildWords(
     const en = members.length === 1 ? entryMeaning(first.entry, kana) : homonymMeaning(members);
     items[script].push({ id, text: kana, script, meaning: { en } });
     sources[id] = members.map(({ entry }) => entry.seq);
-    russian[id] = members.some(({ entry }) => entry.senses.some((s) => s.glossRu.length > 0));
+    russian[id] = members.some(({ entry }) => kept(entry).some((s) => s.glossRu.length > 0));
   }
   return {
     items,
