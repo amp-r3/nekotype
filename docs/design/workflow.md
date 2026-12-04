@@ -29,7 +29,7 @@ A session answers a brief: the design section of a phase plan, or a question a c
 5. **Approval.** When the maintainer approves the round, the agent marks it approved with the chosen variants and starts the next round.
 6. **Breaks.** A session may stop after any round and continue in another conversation. The status on the workbench's first screen is the state: a new agent reads it, the brief and this file, then goes on.
 7. **Transfer.** When every round is approved, the agent moves the approved variants into the design system in one change. It numbers the decisions from where the plan says. Each decision names, in one line, the variants that were considered. The agent checks every changed preview in a browser and lists for the maintainer what to look at in the design system.
-8. **Export.** After the maintainer's last approval, a pull request copies the exported files into [`source/`](source/README.md), with an ADR when the decisions change the code or the spec ([Decision logs](../README.md#decision-logs)).
+8. **Export.** After the maintainer's last approval, a pull request copies the exported files into [`source/`](source/README.md), with the spec changes that cite the decisions, and an ADR only when one of them meets the threshold ([Decision logs](../README.md#decision-logs)).
 9. **Deletion.** After the export is merged, the agent deletes the workbench, and the maintainer confirms the deletion. Nothing of it goes into the repository.
 
 ## The workbench page

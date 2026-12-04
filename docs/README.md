@@ -61,11 +61,12 @@ Decisions are recorded in three places, by where they were made. Each has its ow
 | ------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------- |
 | [spec/README.md](spec/README.md), "Changes from the baseline" | D1…                         | What the MVP changes in the v1 code                                                         |
 | [spec/decisions.md](spec/decisions.md)                        | A1… (decisions), O1… (open) | Decisions taken while writing the spec, and questions still open                            |
-| [adr/](adr/README.md)                                         | ADR 001…                    | Decisions taken during implementation; the log for anything new                             |
+| [adr/](adr/README.md)                                         | ADR 001…                    | Decisions taken during implementation that meet its threshold (ADR 133)                     |
 | [design/source/decisions.md](design/source/decisions.md)      | design decision 1…          | How each design question was resolved; exported from the design artifact, never edited here |
 
-- A new decision about code, architecture or process is an ADR. When it changes a requirement, the spec changes in the same pull request and gets a one-line A-item that links the ADR (as A46 links [ADR 078](adr/078-user-stats-targeted-updates.md)); an open question becomes an O-item and moves to "Resolved items" when answered.
-- A design decision that changes the code or the spec gets an ADR that cites it (as [ADR 080](adr/080-design-system-clean-up.md) cites design decision 125). A purely visual one stays in the design log.
+- A new decision is an ADR only when it meets a test of [When to write an ADR](adr/README.md#when-to-write-an-adr): hard to reverse, a change of structure, a constraint on later work, an external commitment, the process or the product. When it changes a requirement, the spec changes in the same pull request and gets a one-line A-item that links the ADR (as A46 links [ADR 078](adr/078-user-stats-targeted-updates.md)); an open question becomes an O-item and moves to "Resolved items" when answered.
+- Any other decision lives beside what it changes ([ADR 133](adr/133-a-threshold-for-adrs.md)). A rule of the app or the model is the spec item, with its reason in a sentence or two; the pull request description holds the alternatives and the figures.
+- A design decision stays in the design log, and the spec cites it where it changes a requirement. It gets an ADR only when it meets the threshold, as [ADR 080](adr/080-design-system-clean-up.md) does for design decision 125.
 - Where two logs disagree, the spec wins, then the newest ADR.
 
 ## Conventions
