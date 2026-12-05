@@ -26,16 +26,16 @@ One unit test file: `cd <package> && pnpm exec vitest run src/path/file.test.ts`
 - Work in the current branch. If it is `main` or its PR is already merged, create a branch from `origin/main`, one per logical change (`pN-...`, `fix/...`, `docs/...`). Never commit to `main`: every push to it deploys to production.
 - Conventional Commits in English: `feat(scope): ...`, `fix(...)`, `chore: ...`, `docs: ...`. No AI attribution: no `Co-Authored-By` trailer for an assistant, no "Generated with …" line.
 - Hooks in `.githooks/` run the checks: pre-commit the fast ones, pre-push `pnpm run verify:quick`. Do not run `verify:quick` by hand. Never bypass a hook with `--no-verify` unless the maintainer asks; if one fails, fix the cause.
-- When the task is done, commit, push and open a PR without asking (with an advisor, push after its review: see below). The description lists what changed, why, anything touched outside the task's scope and what to check on the preview URL.
+- When the task is done, commit, push and open a PR without asking (a risky change with an advisor: push after its review, see below). The description lists what changed, why, anything touched outside the task's scope and what to check on the preview URL.
 - Never merge: merging deploys to production and is the maintainer's review step. When the maintainer says to merge: `gh pr merge --squash --delete-branch`.
 
 ## Advisor
 
-When an `advisor` tool is available (ADR 105):
+When an `advisor` tool is available (ADR 105, ADR 136):
 
 - On a task longer than a few steps, call it after reading the code and before the first edit, to choose the approach. Not on small edits.
 - Call it when an error repeats or before you change the approach.
-- Before the final call: run the tests of the change, commit locally and print `git diff <base>...HEAD` (`<base>`: the PR's target branch, usually `origin/main`) so it sees the real change. Then call it as a reviewer, fix what it finds, and only then push.
+- Only for a risky change (`packages/engine`, `packages/model`, the sync, the IndexedDB or D1 schema, CI, hooks, budgets), before the push: run the tests of the change, commit locally and print `git diff <base>...HEAD` (`<base>`: the PR's target branch, usually `origin/main`) so it sees the real change. Then call it as a reviewer, fix what it finds, and only then push.
 - If its advice contradicts what you saw in the code or the test output, do not switch silently: describe the conflict and ask it again; if that does not settle it, ask the maintainer.
 
 ## Architecture
@@ -84,7 +84,7 @@ When an `advisor` tool is available (ADR 105):
 
 - An ADR (next file in `docs/adr/`, a row in its index) only for a decision that meets the threshold in `docs/adr/README.md` (ADR 133): hard to reverse, structure, a constraint on later work, an external commitment, process, product. Any other decision lives beside what it changes: a rule in the spec with its reason, alternatives and figures in the PR. In doubt, no ADR. Old ADRs are never rewritten: they get a Status line. Rules for documents: `docs/README.md`.
 - When behaviour defined in `docs/spec/` changes, update the spec in the same PR. `README.md` and `docs/architecture/` describe the code after the latest finished phase: update them in the PR that changes that code.
-- Design: variants are drawn in a workbench artifact, never in the design system, which holds only approved design; `docs/design/source/` is its export, never edited by hand (`docs/design/workflow.md`).
+- Design: variants are drawn in a workbench artifact, never in the design system, which holds only approved design; a small change (no new screen, no choice between variants) goes straight into the design system, never first into the code. `docs/design/source/` is its export, never edited by hand, copied in by the next code PR (`docs/design/workflow.md`).
 
 ## Communication
 

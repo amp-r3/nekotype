@@ -1,6 +1,6 @@
 # ADR 106: Design Sessions Run in a Workbench Artifact, and the Design System Holds Only What Is Approved
 
-- **Status:** In force.
+- **Status:** In force; amended by [ADR 136](136-advisor-review-for-risky-changes-and-small-design-changes-in-the-design-system.md): a small change goes straight into the design system, and the export waits for the next code pull request.
 - **Context:**
   - Design changes have been drawn straight into the design-system artifact since [ADR 062](062-design-review-of-the-p3-build.md). Variants, explorations and proposal notes went in with them and stayed after the choice. [ADR 080](080-design-system-clean-up.md) removed one such sheet, `StatsExplorations`.
   - On 2026-11-23 the artifact still draws the model before P7 (`confident`, Leitner boxes, `review (N)`, a review session), the phase numbers before [ADR 099](099-learning-home-methods-and-phases-after-p6.md), the typing trainer on its cover, and notes such as "proposal, open question". The export in `docs/design/source/` is the same, byte for byte.

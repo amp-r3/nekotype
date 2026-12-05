@@ -1,6 +1,6 @@
 # Design workflow
 
-How the design changes: who draws what where, how the maintainer reviews it, and how it reaches the repository. Decided by [ADR 106](../adr/106-design-sessions-in-a-workbench-artifact.md).
+How the design changes: who draws what where, how the maintainer reviews it, and how it reaches the repository. Decided by [ADR 106](../adr/106-design-sessions-in-a-workbench-artifact.md), amended by [ADR 136](../adr/136-advisor-review-for-risky-changes-and-small-design-changes-in-the-design-system.md).
 
 ## Two artifacts
 
@@ -16,7 +16,7 @@ Both live on claude.ai in the maintainer's account. Only the design system reach
 - It shows what is approved. No variants, no explorations, no "proposal" or "open question" notes.
 - Guidelines and captions describe what is. The history of a change lives in `decisions.md` only.
 - It matches the code, or the code of the phase whose export it is. A state of a later phase is drawn only when a brief asks for it: switched off and named with its phase.
-- It changes in two ways only: by the transfer at the end of a session, or by a direct change that has no visual choice (a guideline's text, a catch-up with decisions already made in ADRs). Either way the maintainer approves it, and the export follows.
+- It changes in two ways only: by the transfer at the end of a session, or by a [small change](#a-small-change) made in it directly. Either way the maintainer approves it, and the next code pull request exports it.
 
 ## A design session
 
@@ -29,8 +29,18 @@ A session answers a brief: the design section of a phase plan, or a question a c
 5. **Approval.** When the maintainer approves the round, the agent marks it approved with the chosen variants and starts the next round.
 6. **Breaks.** A session may stop after any round and continue in another conversation. The status on the workbench's first screen is the state: a new agent reads it, the brief and this file, then goes on.
 7. **Transfer.** When every round is approved, the agent moves the approved variants into the design system in one change. It numbers the decisions from where the plan says. Each decision names, in one line, the variants that were considered. The agent checks every changed preview in a browser and lists for the maintainer what to look at in the design system.
-8. **Export.** After the maintainer's last approval, a pull request copies the exported files into [`source/`](source/README.md), with the spec changes that cite the decisions, and an ADR only when one of them meets the threshold ([Decision logs](../README.md#decision-logs)).
+8. **Export.** After the maintainer's last approval, the next code pull request copies the exported files into [`source/`](source/README.md), with the spec changes that cite the decisions, and an ADR only when one of them meets the threshold ([Decision logs](../README.md#decision-logs)).
 9. **Deletion.** After the export is merged, the agent deletes the workbench, and the maintainer confirms the deletion. Nothing of it goes into the repository.
+
+## A small change
+
+A change is small when it adds no screen and leaves no choice between variants: a spacing, a label, a state that follows from an approved one, a guideline's text, a catch-up with a decision already made. It needs no workbench.
+
+1. The agent makes it in the design system ([Changing the design system](#changing-the-design-system)) and lists what to look at.
+2. The maintainer approves it there. The code is changed only after that, never first.
+3. Approved changes pile up in the design system; the next code pull request copies the export into [`source/`](source/README.md) with its code. No pull request exports them alone.
+
+If drawing it shows a real choice, it becomes a round of a design session.
 
 ## The workbench page
 
