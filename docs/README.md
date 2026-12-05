@@ -8,6 +8,7 @@ Start here. Each folder has its own `README.md` with an index.
 | [design/](design/README.md)                   | Design system: tokens, components, assets            | Visual reference; the spec wins                    |
 | [adr/](adr/README.md)                         | Architecture decision records, one file per decision | Append-only log                                    |
 | [architecture/](architecture/README.md)       | Architecture of the current code                     | Describes the code after the latest finished phase |
+| [guides/](guides/phase-plans.md)              | How-to instructions                                  | Maintained with the process it describes           |
 | [archive/](archive/v1-implementation-plan.md) | Historical documents                                 | Not maintained; kept for context                   |
 
 ## Where to find
@@ -51,6 +52,7 @@ Start here. Each folder has its own `README.md` with an index.
 | How the current code is structured                                                                                 | [architecture/README.md](architecture/README.md)                                                     |
 | Licences of the code, brand and fonts                                                                              | [../NOTICE.md](../NOTICE.md), [../BRAND.md](../BRAND.md)                                             |
 | Setup, scripts, git hooks, deployment                                                                              | [../README.md](../README.md)                                                                         |
+| How is a phase plan written, and how does an executor work from it?                                                | [guides/phase-plans.md](guides/phase-plans.md)                                                       |
 | Rules for AI agents                                                                                                | [../AGENTS.md](../AGENTS.md)                                                                         |
 
 ## Decision logs
@@ -79,5 +81,5 @@ Decisions are recorded in three places, by where they were made. Each has its ow
   - `research/` — investigations and benchmarks that informed a decision;
   - `reports/` — point-in-time reports, such as state audits. Name them `YYYY-MM-DD-topic.md`.
 - When a document stops being maintained, move it to `archive/` and add a note at the top saying what replaced it.
-- The working plan of a phase is `pN-plan.md` in the repository root, outside `docs/`: it tells the executor of each pull request what to build and is updated as the phase goes. Where it and the spec disagree, the spec wins. The last pull request of the phase moves it to `archive/`, and the row in "Where to find" points to the next plan or is removed.
+- The working plan of a phase is `pN-plan.md` in the repository root, outside `docs/`. It holds the decisions an executor must not take and a list of pull requests, each a card of 5–10 lines; contracts stay in the spec and the code, and the plan links them instead of restating them. How it is written and how an executor works from it: [guides/phase-plans.md](guides/phase-plans.md). Where it and the spec disagree, the spec wins. The last pull request of the phase moves it to `archive/`, and the row in "Where to find" points to the next plan or is removed.
 - `pnpm run docs:check` (`scripts/check-docs.mjs`) fails on a relative link whose file or `#anchor` does not exist and lists the files and paragraphs over the size rule above. It runs in `verify:quick` and in the pre-push hook. `design/source/` is not checked; `archive/`, `adr/` and the phase plan are checked for links only.
