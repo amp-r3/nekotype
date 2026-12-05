@@ -43,12 +43,12 @@ One executor takes one pull request. `AGENTS.md` holds the rules of every change
 
 1. **Read first:** the plan's goal, rules of the phase and risks; your card; the decisions it names and the ones they link; the spec items and ADRs they cite. For a screen, the design export in `docs/design/source/`. Check that every pull request yours depends on is merged and every manual step it waits for is done; if not, stop and tell the maintainer what is missing.
 2. **Make no decision the plan does not hold.** Names, types, files, keys and constants are copied as written. How a screen looks is the export's. What the plan and the export leave open is not filled by taste: ask the maintainer and wait.
-3. **Deviations.** Where the code and the plan disagree, the code wins. When a decision cannot be built as written (an API that does not exist or behaves otherwise, a name that clashes, a measured cost over a line, a rule that contradicts another):
+3. **Deviations.** Where the code and the plan disagree, the code wins. When a decision cannot be built as written (an API that does not exist or behaves otherwise, a name that clashes, a rule that contradicts another):
    - build the smallest change that keeps the decision's intent;
    - write it in the pull request description under "Deviations from the plan", with the reason and what you checked;
    - edit the decision's text in the plan in the same pull request, and any later card it affects.
 
-   **Stop and ask instead** when the deviation would change a rule or a constant of the model, the log or the sync format, behaviour the spec defines or the export draws, a budget line, or another pull request's scope.
+   **Stop and ask instead** when the deviation would change a rule or a constant of the model, the log or the sync format, behaviour the spec defines or the export draws, or another pull request's scope, or when a figure would pass a budget of [quality.md](../spec/quality.md) (a cost of the model or the home included, although until P14 CI only warns). The budget is the only line: a plan sets none inside it.
 
 4. **Stay in scope.** Build what your card lists and name in the description anything else you had to touch. A pull request that grows well past its card's size stops and proposes a split to the maintainer instead of cutting scope.
 5. **Branches.** Cut the branch from fresh `origin/main`. When two pull requests of the plan change one file, the second to merge rebases on `main` and keeps both sides.
