@@ -1,6 +1,6 @@
 # ADR 125: The Cost Budgets of the Model and the Home Hold on a Standard Runner, Measured Against a Frozen Reference Workload
 
-- **Status:** In force. Amends [ADR 100](100-knowledge-model-fsrs-planner-and-answer-log.md), point 10 ("Client cost"), and [ADR 113](113-lazy-home-panels-and-the-home-line.md): how their budgets are measured.
+- **Status:** In force. Amended by [ADR 135](135-the-budgets-are-the-only-lines-and-cost-tests-report-until-p14.md): until P14 a cost over its budget and a runner outside the speed range are warnings, not failures. Amends [ADR 100](100-knowledge-model-fsrs-planner-and-answer-log.md), point 10 ("Client cost"), and [ADR 113](113-lazy-home-panels-and-the-home-line.md): how their budgets are measured.
 - **Context:** The fold of 40,000 answers must take at most 100 ms at 4× CPU throttling, the forecast at most 200 ms (ADR 100), and the home's forecast and "since the last session" must appear within 300 ms of a ready store (ADR 113). [Quality](../spec/quality.md) defined the machine as the CI runner. A GitHub runner, though, is one of several CPUs, and the gate's numbers depend on which one a job gets.
   - On 2026-11-30 ten runners of four CPUs folded the same log in 51–101 ms; `main` itself failed on an AMD EPYC 7763 ([research note](../research/2026-11-30-cost-gate-runners.md)).
   - P9 PR 6 (#259) failed three times on that CPU, while its own cost is about 8% of the fold.

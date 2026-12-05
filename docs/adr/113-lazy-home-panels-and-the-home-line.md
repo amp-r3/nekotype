@@ -1,6 +1,6 @@
 # ADR 113: The Home's Path, Forecast and Cells Are a Lazy Chunk, and the Line of 300 ms Is Measured From a Ready Store
 
-- **Status:** In force. Amended by [ADR 125](125-cost-budgets-on-a-reference-runner.md): the line of 300 ms is measured on a standard runner, against a frozen reference workload.
+- **Status:** In force. Amended by [ADR 125](125-cost-budgets-on-a-reference-runner.md): the line of 300 ms is measured on a standard runner, against a frozen reference workload. Amended by [ADR 135](135-the-budgets-are-the-only-lines-and-cost-tests-report-until-p14.md): until P14 a time over 300 ms is a warning, not a failure.
 - **Context:**
   - P8 PR 4 builds the learning home ([p8-plan.md](../archive/p8-plan.md), D14 and D8; [ADR 108](108-p8-design-export.md)). D14 put the home's views and `entities/learn/lib/path.ts` in the initial chunk and set the line at 31.0 KB gzip. Built that way, the initial JS was 32.81 KB (30.43 KB before the PR, with the chart on `/`): the home weighs about 4.8 KB.
   - D8 measured the 300 ms of [phases.md](../spec/phases.md) from the moment the model chunk has loaded. At 4× throttling with 40,000 answers the home missed it: 566 ms for the forecast and 456 ms for what got stronger (medians of three loads). The timeline showed the model loaded at about 170 ms and the store ready at about 610 ms: about 440 ms go to reading and folding the log before the insights can start. The insights themselves, from the ready store to the forecast, take about 100–150 ms.

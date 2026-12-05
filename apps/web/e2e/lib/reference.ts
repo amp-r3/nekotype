@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-// The cost gates on the standard runner (ADR 125). The speed of a CI runner depends on the CPU of
+// The cost tests on the standard runner (ADR 125); until P14 they report and block nothing
+// (ADR 135, `COSTS_BLOCK`). The speed of a CI runner depends on the CPU of
 // the machine it gets, about twofold, so a cost is measured next to a reference workload:
 // `fixtures/reference-fold.js`, the fold of the model frozen at commit 0bdb582
 // (`scripts/build-reference-workload.mjs`). A cost on the standard runner is its time × the
@@ -26,9 +27,9 @@ export type Procedure = 'paired' | 'apart';
 export const NOMINAL_MS: Readonly<Record<Procedure, number>> = { paired: 66.5, apart: 73.0 };
 
 /**
- * The speed indices a gate accepts (the reference's time over its nominal; 0.9–1.8 on the runners
- * of 30.11). Outside them the CPU was not throttled or the machine is not one the gate
- * was calibrated on, and no number of the run means anything.
+ * The speed indices a cost test accepts (the reference's time over its nominal; 0.9–1.8 on the runners
+ * of 30.11). Outside them the CPU was not throttled or the machine is not one the costs
+ * were calibrated on, and no number of the run means anything.
  */
 const SPEED_RANGE = { min: 0.5, max: 3 } as const;
 
@@ -93,14 +94,36 @@ export function speedIndex(reference: readonly number[], procedure: Procedure): 
   return median(reference) / NOMINAL_MS[procedure];
 }
 
-/** Fails unless the runner's speed index is one a cost gate can turn into the standard runner. */
-export function expectKnownRunner(reference: readonly number[], procedure: Procedure): void {
+/**
+ * Whether a cost test fails on a cost over its budget or on a runner outside `SPEED_RANGE`. Until
+ * P14 it does not (ADR 135): the test prints its costs and each breach is a warning in the run's
+ * summary. P14 sets it to `true`.
+ */
+export const COSTS_BLOCK = false;
+
+/** A breach: a failed expectation when costs block, a warning in the CI summary otherwise. */
+function breach(passed: boolean, message: string): void {
+  if (COSTS_BLOCK) {
+    expect(passed, message).toBe(true);
+    return;
+  }
+  if (passed) return;
+  test.info().annotations.push({ type: 'warning', description: message });
+  // A workflow command: GitHub Actions shows the line as a warning of the job.
+  console.log(`::warning title=Cost report::${message}`);
+}
+
+/** Checks a cost against its budget (ADR 135: a warning until P14). */
+export function checkCost(what: string, cost: number, budget: number): void {
+  breach(cost <= budget, `${what}: ${cost.toFixed(1)} ms over the budget of ${String(budget)} ms`);
+}
+
+/** Checks that the runner's speed index is one the costs can be scaled from (ADR 135: a warning until P14). */
+export function checkKnownRunner(reference: readonly number[], procedure: Procedure): void {
   const index = speedIndex(reference, procedure);
   const what = `speed index ${index.toFixed(2)} (reference ${median(reference).toFixed(1)} ms, nominal ${String(NOMINAL_MS[procedure])})`;
-  expect(index, `${what}: is the CPU throttled?`).toBeGreaterThanOrEqual(SPEED_RANGE.min);
-  expect(index, `${what}: a machine the gate was not calibrated on`).toBeLessThanOrEqual(
-    SPEED_RANGE.max,
-  );
+  breach(index >= SPEED_RANGE.min, `${what}: is the CPU throttled?`);
+  breach(index <= SPEED_RANGE.max, `${what}: a machine the costs were not calibrated on`);
 }
 
 /**

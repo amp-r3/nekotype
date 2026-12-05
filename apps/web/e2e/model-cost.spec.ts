@@ -3,7 +3,8 @@ import { syntheticLog } from '@nekotype/model/testing';
 import {
   NOMINAL_MS,
   addReference,
-  expectKnownRunner,
+  checkCost,
+  checkKnownRunner,
   median,
   pairedOnStandard,
   speedIndex,
@@ -14,19 +15,19 @@ import {
 // plan, D10), and the forecast of the next katakana row, under the 4x CPU throttling of the latency
 // test, on the standard runner. The probe is in the test build only (`model-probe.ts`); it runs the
 // reference workload (`lib/reference.ts`) right before each fold, and a cost on the standard runner
-// is the median of cost ÷ reference × the nominal. Pass: the fold within 100 ms and the forecast
+// is the median of cost ÷ reference × the nominal. Budgets: the fold within 100 ms and the forecast
 // within 200 ms on the standard runner, and neither raw median above twice its budget; every run is
-// printed.
+// printed. Until P14 a cost over its budget is a warning, not a failure (ADR 135, `COSTS_BLOCK`).
 const THROTTLE = 4;
 const ANSWERS = 40_000;
 const RUNS = 7;
 const FOLD_BUDGET_MS = 100;
 const FORECAST_BUDGET_MS = 200;
-// Raw medians above this many budgets fail whatever the runner: a backstop for a slowdown that the
-// reference shares (a browser that got slower for everything).
+// A raw median above this many budgets is a breach whatever the runner: a backstop for a slowdown
+// that the reference shares (a browser that got slower for everything).
 const RAW_CEILING = 2;
 
-test(`the fold and the forecast of the model stay within budget at ${THROTTLE}x CPU throttling`, async ({
+test(`the fold and the forecast of the model are reported against their budgets at ${THROTTLE}x CPU throttling`, async ({
   page,
 }) => {
   // The log of a P9 learner: words, rules, runs, rounds and slips (P9 plan, D10).
@@ -62,7 +63,7 @@ test(`the fold and the forecast of the model stay within budget at ${THROTTLE}x 
 
   expect(cost.fold, 'timed folds').toHaveLength(RUNS);
   expect(cost.reference, 'a reference run before each fold').toHaveLength(RUNS);
-  expectKnownRunner(cost.reference, 'paired');
+  checkKnownRunner(cost.reference, 'paired');
   const index = speedIndex(cost.reference, 'paired');
   const fold = pairedOnStandard(cost.fold, cost.reference);
   const forecast = pairedOnStandard(cost.forecast, cost.reference);
@@ -77,10 +78,8 @@ test(`the fold and the forecast of the model stay within budget at ${THROTTLE}x 
   test.info().annotations.push({ type: 'model cost', description: report });
   console.log(`\nModel cost at ${String(THROTTLE)}x CPU throttling\n${report}`);
 
-  expect(fold, 'fold on the standard runner').toBeLessThanOrEqual(FOLD_BUDGET_MS);
-  expect(forecast, 'forecast on the standard runner').toBeLessThanOrEqual(FORECAST_BUDGET_MS);
-  expect(median(cost.fold), 'fold, raw median').toBeLessThanOrEqual(RAW_CEILING * FOLD_BUDGET_MS);
-  expect(median(cost.forecast), 'forecast, raw median').toBeLessThanOrEqual(
-    RAW_CEILING * FORECAST_BUDGET_MS,
-  );
+  checkCost('fold on the standard runner', fold, FOLD_BUDGET_MS);
+  checkCost('forecast on the standard runner', forecast, FORECAST_BUDGET_MS);
+  checkCost('fold, raw median', median(cost.fold), RAW_CEILING * FOLD_BUDGET_MS);
+  checkCost('forecast, raw median', median(cost.forecast), RAW_CEILING * FORECAST_BUDGET_MS);
 });
