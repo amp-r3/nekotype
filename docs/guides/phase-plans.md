@@ -1,0 +1,57 @@
+# Phase plans
+
+How a phase plan is written and how an executor works from it. A phase plan is `pN-plan.md` in the repository root ([Conventions](../README.md#conventions)). Executors are often weaker models than the one that wrote the plan, so the plan takes every decision for them, and nothing else.
+
+## What a plan holds
+
+1. **Goal and scope:** what the phase delivers, a link to its item in [phases.md](../spec/phases.md), what it leaves out.
+2. **What was checked:** a short list of the code and the facts the decisions rest on, with the commit the plan was written against.
+3. **Decisions** (D1…): everything an executor would otherwise have to choose.
+4. **Design brief**, when the phase has screens: the data and states of each screen for the design session ([design workflow](../design/workflow.md)). The pull request of the design export removes it and writes the design decision numbers into the cards of the screens.
+5. **Rules of the phase:** only the rules of this phase that `AGENTS.md` and this guide do not already hold.
+6. **Maintainer's manual steps** (M1…): what the maintainer does, and which pull request each step blocks. A step done gets "Done on <date>" under its heading.
+7. **Pull requests:** a table of their dependencies and a card for each.
+8. **Risks:** a short list, each with what the plan does about it.
+
+A plan holds no status table: GitHub shows which pull requests are open and merged. Nor does it keep a history of its changes: git does.
+
+## Decisions
+
+A decision is in the plan when an executor would otherwise have to choose: a name, a type, a file, a key, a constant, an algorithm, an edge case, the order of steps.
+
+- It states the choice, its names, types, constants and edge cases, and its reason in a line.
+- It links the spec, an ADR or the code instead of restating them. A fact the spec already holds is not a decision of the plan.
+- It holds no alternatives or measurements: those go to a research note or the pull request description.
+- When it changes, its text is edited in place, never annotated ("_PR n: …_").
+- What a decision changes in the spec is written into the spec by the pull request that builds it, as its card says.
+
+## Pull request cards
+
+A card is 5–10 lines:
+
+- **Branch** and **depends on:** the pull requests and manual steps it waits for.
+- **Goal:** one or two sentences, and the decisions it builds (D-numbers).
+- **Done when:** the checks that prove it, the acceptance items of [phases.md](../spec/phases.md) it closes with the test that proves each, and what to check on the preview URL.
+- **Spec:** the spec items it changes; the ADR it writes, if any.
+- **Size:** about how many changed lines with tests.
+
+A card holds no lists of files, contracts or test cases beyond what the decisions say. A pull request is at most about 900 changed lines with tests: a size one executor session holds. The last pull request of a phase checks every acceptance item of [phases.md](../spec/phases.md), writes its "Closed" line and moves the plan to `docs/archive/`.
+
+## Instructions for executors
+
+One executor takes one pull request. `AGENTS.md` holds the rules of every change; these add what working from a plan needs.
+
+1. **Read first:** the plan's goal, rules of the phase and risks; your card; the decisions it names and the ones they link; the spec items and ADRs they cite. For a screen, the design export in `docs/design/source/`. Check that every pull request yours depends on is merged and every manual step it waits for is done; if not, stop and tell the maintainer what is missing.
+2. **Make no decision the plan does not hold.** Names, types, files, keys and constants are copied as written. How a screen looks is the export's. What the plan and the export leave open is not filled by taste: ask the maintainer and wait.
+3. **Deviations.** Where the code and the plan disagree, the code wins. When a decision cannot be built as written (an API that does not exist or behaves otherwise, a name that clashes, a measured cost over a line, a rule that contradicts another):
+   - build the smallest change that keeps the decision's intent;
+   - write it in the pull request description under "Deviations from the plan", with the reason and what you checked;
+   - edit the decision's text in the plan in the same pull request, and any later card it affects.
+
+   **Stop and ask instead** when the deviation would change a rule or a constant of the model, the log or the sync format, behaviour the spec defines or the export draws, a budget line, or another pull request's scope.
+
+4. **Stay in scope.** Build what your card lists and name in the description anything else you had to touch. A pull request that grows well past its card's size stops and proposes a split to the maintainer instead of cutting scope.
+5. **Branches.** Cut the branch from fresh `origin/main`. When two pull requests of the plan change one file, the second to merge rebases on `main` and keeps both sides.
+6. **Budgets.** When the change touches `apps/web`, run `pnpm run build && pnpm run budget` before and after and write the figures in the description.
+7. **Tests.** Run the e2e files you touched on Chromium, and `pnpm run e2e:latency` when the hot path or `packages/model` changed (CI is the gate). Sign-in is hidden on previews ([backend.md](../spec/backend.md)): check what needs it locally with `pnpm run dev` and `pnpm run dev:api`.
+8. **The description** lists what changed and why, the deviations from the plan, anything outside the scope, what to check on the preview URL, the acceptance items closed with their tests, and the budget figures before and after.
