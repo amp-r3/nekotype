@@ -18,7 +18,7 @@ export function recordKey(row: RowId, day: number): string {
 
 export function isForecastRecord(value: unknown): value is ForecastRecord {
   if (!isObject(value)) return false;
-  const { row, day, at, raw, started, actual } = value;
+  const { row, day, at, raw, started, tested, actual } = value;
   return (
     typeof row === 'string' &&
     row.length > 0 &&
@@ -27,6 +27,7 @@ export function isForecastRecord(value: unknown): value is ForecastRecord {
     Number.isFinite(at) &&
     Number.isSafeInteger(raw) &&
     Number.isSafeInteger(started) &&
+    Number.isSafeInteger(tested) &&
     (actual === null || Number.isSafeInteger(actual))
   );
 }

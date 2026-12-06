@@ -181,6 +181,8 @@ describe('the fold is a function of the set of events (ADR 100, point 1)', () =>
       const fold = createFold(OPTIONS);
       for (const e of sorted(events)) expect(fold.apply(e)).toBe('applied');
       expect(fold.snapshot(), `seed ${seed}`).toEqual(foldLog(events, OPTIONS).snapshot());
+      // The live statistics, the placement test's included, are those of the snapshot.
+      expect(fold.stats, `seed ${seed}`).toEqual(fold.snapshot().stats);
     }
   });
 

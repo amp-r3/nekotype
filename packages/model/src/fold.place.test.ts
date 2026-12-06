@@ -96,9 +96,9 @@ describe('a place answer on a new kana', () => {
       [KA, 1],
       [KI, 1],
     ]);
-    expect([...stats(fold).placedAt]).toEqual([
-      [KA, 1000],
-      [KI, 1000],
+    expect([...stats(fold).placedIn]).toEqual([
+      [KA, 1],
+      [KI, 1],
     ]);
   });
 
@@ -220,47 +220,75 @@ describe('the time of a place answer', () => {
 describe('the learner’s clock (P11 plan, D2)', () => {
   const HOUR = GAP_MIN_MS;
   const clock = (l: LearnerState) => [l.lastTaskAt, l.sittingStart, l.gaps, l.sittings, l.taskMs];
+  const habits = (l: LearnerState) => [l.gaps, l.sittings, l.taskMs];
   const session = [intro(A, { at: 1000 }), answer(A, { at: 6000 })];
-  const later = [answer(A, { at: 6000 + 2 * HOUR }), answer(A, { at: 10_000 + 2 * HOUR })];
+  /** Tasks after a test that ends at 35 s: 6 s later, then a sitting 2 hours later; `early` sooner. */
+  const after = (early: number): LogEvent[] => [
+    answer(A, { at: 41_000 - early }),
+    answer(A, { at: 41_000 + 2 * HOUR - early }),
+    answer(A, { at: 45_000 + 2 * HOUR - early }),
+  ];
 
-  it('numbers each test row as a task and moves none of the habits', () => {
+  it('stands from the first row of a test to its last, and numbers each row as a task', () => {
     const test = [
       testEvent('hiragana', 0, { at: 20_000 }),
       ...row('hiragana', 'k', 20_000, () => true),
       ...row('hiragana', 's', 35_000, () => true),
     ];
-    const without = folded([...session, ...later]).state;
-    const fold = folded([...session, ...test, ...later]);
-    expect(clock(fold.state.learner)).toEqual(clock(without.learner));
+    const fold = folded([...session, ...test, ...after(0)]);
+    // The same learner with the 15 s between the first row and the last taken out.
+    const without = folded([...session, ...after(15_000)]).state;
+    expect(habits(fold.state.learner)).toEqual(habits(without.learner));
     expect(habitsOf(fold.state)).toEqual(habitsOf(without));
+    // 14 s before the first row and 6 s after the last; the sitting is 25 s long.
+    expect(habits(fold.state.learner)).toEqual([[2 * HOUR], [25_000], [5000, 20_000, 4000]]);
     // Two rows, two tasks of the count: the placed kana are ranked by the row that asked them.
     expect(fold.state.learner.tasks).toBe(without.learner.tasks + 2);
     expect(fold.state.items.get(KA)?.lastTask).toBe(2);
     expect(fold.state.items.get(SA)?.lastTask).toBe(3);
   });
 
-  it('is not started by a test that comes first', () => {
+  it('runs between two tests: a test stops it from its own first row', () => {
+    const fold = folded([
+      ...session,
+      testEvent('hiragana', 0, { at: 20_000 }),
+      place(KA, { at: 20_000 }),
+      testEvent('katakana', 0, { at: 20_000 + 2 * HOUR }),
+      place(KATA_A, { at: 20_000 + 2 * HOUR }),
+      answer(A, { at: 80_000 + 2 * HOUR }),
+    ]);
+    // The two hours between the tests are a gap of the learner's.
+    expect(habits(fold.state.learner)).toEqual([[2 * HOUR + 74_000], [5000], [5000]]);
+  });
+
+  it('is not started by a test that comes first, and runs from a task at a test row’s moment', () => {
     const test = folded([testEvent('hiragana', 0, { at: 1000 }), place(A, { at: 1000 })]);
     expect(clock(test.state.learner)).toEqual([null, null, [], [], []]);
     const fold = folded([place(A, { at: 1000 }), intro(KA, { at: 5000 }), intro(KI, { at: 8000 })]);
     expect(clock(fold.state.learner)).toEqual([8000, 5000, [], [], [3000]]);
+    // An introduction at the moment of a test row is the same task, and it starts the clock.
+    const same = folded([place(A, { at: 1000 }), intro(KA, { at: 1000 }), intro(KI, { at: 4000 })]);
+    expect(clock(same.state.learner)).toEqual([4000, 1000, [], [], [3000]]);
+    expect(same.state.learner.tasks).toBe(2);
   });
 });
 
 describe('the statistics of the test', () => {
-  it('keep the moment a place answer introduced a kana, and only then', () => {
+  it('keep the test whose place answer introduced a kana, and only then', () => {
     const fold = folded([
       intro(A, { at: 1000 }),
+      testEvent('hiragana', 0, { at: 2000 }),
       place(A, { at: 2000 }),
+      testEvent('hiragana', 0, { at: 3000 }),
       place(KA, { at: 3000 }),
       place(KI, { at: 3000, ok: false, hint: true }),
       answer(SA, { at: 4000 }),
     ]);
-    expect([...stats(fold).placedAt]).toEqual([[KA, 3000]]);
+    expect([...stats(fold).placedIn]).toEqual([[KA, 2]]);
     const view = viewOf(fold);
-    expect(view.kana.get(KA)?.placedAt).toBe(3000);
+    expect(view.kana.get(KA)?.placedIn).toBe(2);
     const others: readonly LearnKanaKey[] = [A, KI, SA];
-    expect(others.map((key) => view.kana.get(key)?.placedAt)).toEqual([null, null, null]);
+    expect(others.map((key) => view.kana.get(key)?.placedIn)).toEqual([null, null, null]);
   });
 
   it('count a place answer in its day and in no kana', () => {
@@ -311,9 +339,12 @@ describe('the statistics of the test', () => {
     const clone = fold.clone();
     fold.apply(testEvent('hiragana', 0, { at: 2000, n: 3 }));
     fold.apply(place(KA, { at: 2000, n: 4 }));
-    expect([...(snapshot?.placedAt ?? [])]).toEqual([[A, 1000]]);
-    expect(clone.stats?.placedAt.size).toBe(1);
-    expect(stats(fold).placedAt.size).toBe(2);
+    expect([...(snapshot?.placedIn ?? [])]).toEqual([[A, 1]]);
+    expect(clone.stats?.placedIn.size).toBe(1);
+    expect([...stats(fold).placedIn]).toEqual([
+      [A, 1],
+      [KA, 2],
+    ]);
     expect(snapshot?.tested).toEqual({ hiragana: 1, katakana: 0 });
     expect(snapshot?.testedTo.hiragana).toBe('hiragana:vowels');
     expect(clone.stats?.tested.hiragana).toBe(1);

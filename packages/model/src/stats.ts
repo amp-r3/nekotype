@@ -27,10 +27,10 @@ export type LogStats = {
   /** Kana → `started` when the fold introduced it: the number of the session that introduced it. */
   readonly introducedIn: ReadonlyMap<LearnKanaKey, number>;
   /**
-   * Kana → `at` of the `place` answer that introduced it (P11 plan, D2): a forecast shown before it
-   * is dropped from the history, whatever the sessions between.
+   * Kana → `tested` of its track when a `place` answer introduced it: the number of the test that
+   * placed it (P11 plan, D2). A forecast shown with fewer tests is dropped from the history.
    */
-  readonly placedAt: ReadonlyMap<LearnKanaKey, number>;
+  readonly placedIn: ReadonlyMap<LearnKanaKey, number>;
   /** The `test` events of each track: placement tests taken (P11 plan, D2). They are no session. */
   readonly tested: Readonly<Record<Track, number>>;
   /** The row of the last `place` answer of each track, in the fold's order; null before any. */
@@ -62,7 +62,7 @@ export type StatsData = {
   started: number;
   finished: number;
   readonly introducedIn: Map<LearnKanaKey, number>;
-  readonly placedAt: Map<LearnKanaKey, number>;
+  readonly placedIn: Map<LearnKanaKey, number>;
   readonly tested: Record<Track, number>;
   readonly testedTo: Record<Track, RowId | null>;
 };
@@ -76,7 +76,7 @@ export function emptyStats(): StatsData {
     started: 0,
     finished: 0,
     introducedIn: new Map(),
-    placedAt: new Map(),
+    placedIn: new Map(),
     tested: { hiragana: 0, katakana: 0 },
     testedTo: { hiragana: null, katakana: null },
   };
@@ -111,7 +111,7 @@ export function copyStats(s: StatsData): StatsData {
     started: s.started,
     finished: s.finished,
     introducedIn: new Map(s.introducedIn),
-    placedAt: new Map(s.placedAt),
+    placedIn: new Map(s.placedIn),
     tested: { ...s.tested },
     testedTo: { ...s.testedTo },
   };
@@ -178,13 +178,13 @@ function kanaLog(s: StatsData, kana: KanaLogSlot): MutableKana {
 }
 
 /**
- * The fold introduces `key` (an `intro` event or an answer on a new kana): once per kana. `placedAt`:
- * the `at` of the `place` answer that introduced it, if one did.
+ * The fold introduces `key` (an `intro` event or an answer on a new kana): once per kana. `placedIn`:
+ * the number of the test whose `place` answer introduced it, if one did.
  */
-export function noteIntro(s: StatsData, key: LearnKanaKey, placedAt: number | null = null): void {
+export function noteIntro(s: StatsData, key: LearnKanaKey, placedIn: number | null = null): void {
   if (s.introducedIn.has(key)) return;
   s.introducedIn.set(key, s.started);
-  if (placedAt !== null) s.placedAt.set(key, placedAt);
+  if (placedIn !== null) s.placedIn.set(key, placedIn);
 }
 
 export function noteSession(s: StatsData, kind: 'start' | 'end'): void {
@@ -214,7 +214,7 @@ export function liveStats(s: StatsData): LogStats {
       return s.finished;
     },
     introducedIn: s.introducedIn,
-    placedAt: s.placedAt,
+    placedIn: s.placedIn,
     tested: s.tested,
     testedTo: s.testedTo,
   };
@@ -229,7 +229,7 @@ export function snapshotStats(s: StatsData): LogStats {
     started: s.started,
     finished: s.finished,
     introducedIn: new Map(s.introducedIn),
-    placedAt: new Map(s.placedAt),
+    placedIn: new Map(s.placedIn),
     tested: { ...s.tested },
     testedTo: { ...s.testedTo },
   };

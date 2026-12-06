@@ -50,7 +50,7 @@ function statsOf(kana: ReadonlyMap<LearnKanaKey, KanaLog> = new Map()): LogStats
     started: 0,
     finished: 0,
     introducedIn: new Map(),
-    placedAt: new Map(),
+    placedIn: new Map(),
     tested: { hiragana: 0, katakana: 0 },
     testedTo: { hiragana: null, katakana: null },
   };

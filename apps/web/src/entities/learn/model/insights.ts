@@ -87,17 +87,18 @@ export function createInsightsEngine(deps: {
 
   /**
    * The sessions the record's row took: `introducedIn` of its last kana minus `started`; null while
-   * one is locked. 0, so the record is dropped, once a placement test introduced a kana of the row
-   * after the forecast, whatever the sessions between and though a kana is still locked (P11 plan,
-   * D2): the sessions did not learn that row.
+   * one is locked. 0, so the record is dropped, once a placement test taken after the forecast (one
+   * of a higher number than its `tested`) placed a kana of the row, whatever the sessions between
+   * and though a kana is still locked (P11 plan, D2): the sessions did not learn that row. Counts,
+   * not times: the test may come from a device of another clock.
    */
   const actualOf = (view: LearnView, record: ForecastRecord): number | null => {
     let last = 0;
     let locked = false;
     for (const key of rowKeys.get(record.row) ?? []) {
       const kana = view.kana.get(key);
-      const placedAt = kana?.placedAt ?? null;
-      if (placedAt !== null && placedAt >= record.at) return 0;
+      const placedIn = kana?.placedIn ?? null;
+      if (placedIn !== null && placedIn > record.tested) return 0;
       const introducedIn = kana?.introducedIn ?? null;
       if (introducedIn === null) locked = true;
       else last = Math.max(last, introducedIn);
@@ -155,6 +156,7 @@ export function createInsightsEngine(deps: {
           at: input.now,
           raw: forecast.raw,
           started: view.stats.started,
+          tested: view.stats.tested[input.track],
           actual: null,
         },
       };

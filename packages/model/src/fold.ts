@@ -113,12 +113,13 @@ function copyItems(from: ReadonlyMap<LearnKanaKey, ItemState>): Map<LearnKanaKey
 export type LearnerState = {
   /**
    * Tasks folded: the introductions and answers of one `(dev, at)` are one task (P9 plan, D9). A row
-   * of a placement test is a task of this count, but of none of the clock below.
+   * of a placement test is a task of this count, but it moves none of the clock below.
    */
   readonly tasks: number;
   /**
-   * The clock of the learner's habits: `lastTaskAt` to `taskMs` move on every task but a row of a
-   * placement test, whose pace is not the learner's (P11 plan, D2).
+   * The clock of the learner's habits, `lastTaskAt` to `taskMs`: it moves on every task but a row of
+   * a placement test, and stops from the first row of a test to its last, so the time a test takes
+   * is in no interval, gap or sitting (P11 plan, D2).
    */
   readonly lastTaskAt: number | null;
   /** `at` of the first task of the current sitting (a sitting ends at a gap over an hour). */
@@ -251,13 +252,22 @@ type MutableLearner = {
 };
 
 /**
- * The task being folded (P9 plan, D9): the `(dev, at)` of its first event, its number, and whether
- * it has given `learner.words` its word.
+ * The task being folded (P9 plan, D9): the `(dev, at)` of its first event, its number, whether it
+ * has given `learner.words` its word, and whether it moves the learner's clock (a row of a
+ * placement test does not). `testRow`: the `at` of the last row of the running test while the clock
+ * is stopped, null while it runs (P11 plan, D2).
  */
-type CurrentTask = { dev: string | null; at: number; no: number; word: boolean };
+type CurrentTask = {
+  dev: string | null;
+  at: number;
+  no: number;
+  word: boolean;
+  clock: boolean;
+  testRow: number | null;
+};
 
 function noTask(): CurrentTask {
-  return { dev: null, at: 0, no: 0, word: false };
+  return { dev: null, at: 0, no: 0, word: false, clock: true, testRow: null };
 }
 
 /**
@@ -578,6 +588,8 @@ class LiveFold implements Fold, EffectSink {
       // A placement test sets the zone as a session start does, and is no session (P11 plan, D2).
       learner.tz[dev] = event.tz;
       this.zoneDev = null;
+      // Its rows stop the clock from the first: the time since an earlier test's rows runs.
+      data.task.testRow = null;
       if (data.stats !== null) noteTest(data.stats, event.track);
     } else {
       // The key is told apart once: a kana of the table, a rule, a word item or unknown.
@@ -732,20 +744,43 @@ class LiveFold implements Fold, EffectSink {
   /**
    * Starts the task of an introduction or an answer, or continues it: an event with the `dev` and
    * the `at` of the last task event continues that task (P9 plan, D9), so a word's events are one
-   * task of the learner's clock. `clock` false: a row of a placement test, which takes a number but
-   * moves no clock of the habits (P11 plan, D2).
+   * task of the learner's clock. `clock` false: a row of a placement test, which takes a number and
+   * stops the clock (P11 plan, D2).
    */
   private beginTask(dev: string, at: number, clock = true): void {
     const { learner, task } = this.data;
-    if (task.dev === dev && task.at === at) return;
+    if (task.dev === dev && task.at === at) {
+      // An event of the clock at the moment of a test row: the clock runs again from there.
+      if (clock && !task.clock) this.runClock(at);
+      return;
+    }
     task.dev = dev;
     task.at = at;
     task.no = learner.tasks;
     task.word = false;
     learner.tasks += 1;
-    if (!clock) return;
+    if (clock) {
+      this.runClock(at);
+      return;
+    }
+    task.clock = false;
+    // From the first row of a test to its last the clock stands: the clock's moments move on by
+    // the time between two rows, so that time is in no interval, gap or sitting.
+    if (task.testRow !== null) {
+      const stopped = Math.max(0, at - task.testRow);
+      if (learner.lastTaskAt !== null) learner.lastTaskAt += stopped;
+      if (learner.sittingStart !== null) learner.sittingStart += stopped;
+    }
+    task.testRow = at;
+  }
+
+  /** A task that moves the learner's clock, at `at`. */
+  private runClock(at: number): void {
+    const { learner, task } = this.data;
     this.noteTask(at);
     learner.lastTaskAt = at;
+    task.clock = true;
+    task.testRow = null;
   }
 
   /** The first `w` of a task goes to the recent words (D9). */
@@ -756,7 +791,7 @@ class LiveFold implements Fold, EffectSink {
     pushKept(this.data.learner.words, a.w, WORDS_RECENT);
   }
 
-  /** Rule 3: the learner's clock moves on every task. */
+  /** Rule 3: the learner's clock moves on every task but a row of a placement test (P11 plan, D2). */
   private noteTask(at: number): void {
     const { learner } = this.data;
     const { lastTaskAt } = learner;
@@ -796,7 +831,8 @@ class LiveFold implements Fold, EffectSink {
     this.slotByKey.set(key, slot);
     this.slotAt[kana.slot] = slot;
     this.data.items.set(key, item);
-    if (this.data.stats !== null) noteIntro(this.data.stats, key, placed ? at : null);
+    const { stats } = this.data;
+    if (stats !== null) noteIntro(stats, key, placed ? stats.tested[kana.track] : null);
     return slot;
   }
 

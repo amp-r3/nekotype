@@ -16,6 +16,7 @@ const record = (over: Partial<ForecastRecord> = {}): ForecastRecord => ({
   at: 1000,
   raw: 2,
   started: 10,
+  tested: 0,
   actual: null,
   ...over,
 });

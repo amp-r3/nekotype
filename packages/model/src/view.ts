@@ -18,8 +18,8 @@ export type KanaView = {
   readonly stability: number | null;
   /** The session that introduced it (`LogStats.introducedIn`); null while locked. */
   readonly introducedIn: number | null;
-  /** `at` of the `place` answer that introduced it (`LogStats.placedAt`); null otherwise. */
-  readonly placedAt: number | null;
+  /** The number of the test whose `place` answer introduced it (`LogStats.placedIn`); else null. */
+  readonly placedIn: number | null;
   readonly recall: readonly RecallStat[];
   /** Of `recall`; 0 when empty. The median of an even count is the mean of the two middle values. */
   readonly medianMs: number;
@@ -99,7 +99,7 @@ function viewOf(state: ModelState, stats: LogStats, key: LearnKanaKey): KanaView
     nextReviewAt: known ? item.lastAt + item.memory.stability * DAY_MS : null,
     stability: item === undefined ? null : item.memory.stability,
     introducedIn: stats.introducedIn.get(key) ?? null,
-    placedAt: stats.placedAt.get(key) ?? null,
+    placedIn: stats.placedIn.get(key) ?? null,
     recall,
     medianMs: median(recall.map((r) => r.ms)),
     accuracy: recall.length === 0 ? 0 : recall.filter((r) => r.ok).length / recall.length,

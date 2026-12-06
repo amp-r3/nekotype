@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as model from '@nekotype/model';
-import { answer, intro, start, syntheticLog } from '@nekotype/model/testing';
+import { answer, intro, start, syntheticLog, testEvent } from '@nekotype/model/testing';
 import type { LearnKanaKey, LogEvent } from '@nekotype/shared/types';
 import { createMemoryDb } from '@/shared/lib';
 import { localDay } from '../lib/day';
@@ -39,6 +39,7 @@ const record = (over: Partial<ForecastRecord> = {}): ForecastRecord => ({
   at: 1,
   raw: 1,
   started: 0,
+  tested: 0,
   actual: 2,
   ...over,
 });
@@ -112,6 +113,7 @@ describe('forecast (D8–D10)', () => {
         at: NOW,
         raw: f.raw,
         started: 0,
+        tested: 0,
         actual: null,
       });
     }
@@ -183,44 +185,54 @@ describe('forecast (D8–D10)', () => {
   describe('a row a placement test took (P11 plan, D2)', () => {
     const DAY = 86_400_000;
     const KEY = `${ROW}@19000`;
-    /** `place` answers on `keys` at `at`, numbered from `n`. */
-    const placed = (keys: readonly LearnKanaKey[], at: number, n: number): LogEvent[] =>
-      keys.map((key, i) => answer(key, { task: 'place', at, n: n + i }));
-    const open = (at: number) => record({ at, raw: 3, started: 0, actual: null });
+    /** A hiragana test at `at` that places `keys`, its events numbered from `n`. */
+    const test = (keys: readonly LearnKanaKey[], at: number, n: number): LogEvent[] => [
+      testEvent('hiragana', 0, { at, n }),
+      ...keys.map((key, i) => answer(key, { task: 'place', at, n: n + 1 + i })),
+    ];
+    /** A record shown at `at` with `tested` hiragana tests before it. */
+    const open = (at: number, tested: number) =>
+      record({ at, raw: 3, started: 0, tested, actual: null });
 
     it('drops a record shown before the test, whatever the sessions between', async () => {
       const db = createMemoryDb();
-      await db.put('forecasts', KEY, open(NOW - 10 * DAY));
+      await db.put('forecasts', KEY, open(NOW - 10 * DAY, 0));
       // Two sessions after the forecast, then the test places the row: they did not learn it.
       const events = [
         start(0, { at: NOW - 9 * DAY, n: 1 }),
         start(0, { at: NOW - 8 * DAY, n: 2 }),
-        ...placed(VOWELS, NOW - DAY, 3),
+        ...test(VOWELS, NOW - DAY, 3),
       ];
       const { engine } = engineFor(db);
       await engine.forecast(live(events), () => true);
       expect(await db.getAll('forecasts')).toEqual([]);
     });
 
-    it('drops it at once when the test placed part of the row', async () => {
+    it('drops it at once when the test placed part of the row, by the tests and not the clocks', async () => {
       const db = createMemoryDb();
-      await db.put('forecasts', KEY, open(NOW - 10 * DAY));
+      // Shown on a device whose clock is ahead of the one that took the test.
+      await db.put('forecasts', KEY, open(NOW, 0));
       const { engine } = engineFor(db);
-      await engine.forecast(live(placed([A, I], NOW - DAY, 1)), () => true);
+      await engine.forecast(live(test([A, I], NOW - DAY, 1)), () => true);
       expect(await db.getAll('forecasts')).toEqual([]);
     });
 
     it('settles a record shown after the test from its sessions', async () => {
       const db = createMemoryDb();
-      await db.put('forecasts', KEY, open(NOW - 4 * DAY));
-      const events = placed([A, I], NOW - 5 * DAY, 1);
+      await db.put('forecasts', KEY, open(NOW - 4 * DAY, 1));
+      const events = test([A, I], NOW - 5 * DAY, 1);
       (['hiragana:う', 'hiragana:え', 'hiragana:お'] as const).forEach((key, i) => {
         const at = NOW - (3 - i) * DAY;
-        events.push(start(0, { at, n: 3 + 2 * i }), intro(key, { at: at + 1, n: 4 + 2 * i }));
+        events.push(start(0, { at, n: 4 + 2 * i }), intro(key, { at: at + 1, n: 5 + 2 * i }));
       });
       const { engine } = engineFor(db);
       await engine.forecast(live(events), () => true);
-      expect(await db.get('forecasts', KEY)).toEqual({ ...open(NOW - 4 * DAY), actual: 3 });
+      expect(await db.get('forecasts', KEY)).toEqual({ ...open(NOW - 4 * DAY, 1), actual: 3 });
+    });
+
+    it('keeps the tests of the track in a new record', async () => {
+      const result = await engineFor().engine.forecast(live(test([A], NOW - DAY, 1)), () => true);
+      expect(result?.record).toMatchObject({ row: ROW, started: 0, tested: 1 });
     });
   });
 
