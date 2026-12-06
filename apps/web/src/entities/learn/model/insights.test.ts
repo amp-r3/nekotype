@@ -180,6 +180,50 @@ describe('forecast (D8–D10)', () => {
     );
   });
 
+  describe('a row a placement test took (P11 plan, D2)', () => {
+    const DAY = 86_400_000;
+    const KEY = `${ROW}@19000`;
+    /** `place` answers on `keys` at `at`, numbered from `n`. */
+    const placed = (keys: readonly LearnKanaKey[], at: number, n: number): LogEvent[] =>
+      keys.map((key, i) => answer(key, { task: 'place', at, n: n + i }));
+    const open = (at: number) => record({ at, raw: 3, started: 0, actual: null });
+
+    it('drops a record shown before the test, whatever the sessions between', async () => {
+      const db = createMemoryDb();
+      await db.put('forecasts', KEY, open(NOW - 10 * DAY));
+      // Two sessions after the forecast, then the test places the row: they did not learn it.
+      const events = [
+        start(0, { at: NOW - 9 * DAY, n: 1 }),
+        start(0, { at: NOW - 8 * DAY, n: 2 }),
+        ...placed(VOWELS, NOW - DAY, 3),
+      ];
+      const { engine } = engineFor(db);
+      await engine.forecast(live(events), () => true);
+      expect(await db.getAll('forecasts')).toEqual([]);
+    });
+
+    it('drops it at once when the test placed part of the row', async () => {
+      const db = createMemoryDb();
+      await db.put('forecasts', KEY, open(NOW - 10 * DAY));
+      const { engine } = engineFor(db);
+      await engine.forecast(live(placed([A, I], NOW - DAY, 1)), () => true);
+      expect(await db.getAll('forecasts')).toEqual([]);
+    });
+
+    it('settles a record shown after the test from its sessions', async () => {
+      const db = createMemoryDb();
+      await db.put('forecasts', KEY, open(NOW - 4 * DAY));
+      const events = placed([A, I], NOW - 5 * DAY, 1);
+      (['hiragana:う', 'hiragana:え', 'hiragana:お'] as const).forEach((key, i) => {
+        const at = NOW - (3 - i) * DAY;
+        events.push(start(0, { at, n: 3 + 2 * i }), intro(key, { at: at + 1, n: 4 + 2 * i }));
+      });
+      const { engine } = engineFor(db);
+      await engine.forecast(live(events), () => true);
+      expect(await db.get('forecasts', KEY)).toEqual({ ...open(NOW - 4 * DAY), actual: 3 });
+    });
+  });
+
   it('uses basis `habits` with enough answers and fewer than three settled forecasts', async () => {
     const events = syntheticLog({ answers: 1500, seed: 1 });
     const f = folded(events);

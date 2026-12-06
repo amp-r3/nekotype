@@ -36,6 +36,7 @@ describe('verdictOf (P9 plan, D7)', () => {
     expect(verdictOf({ ...place, misses: 3 })).toBe('wrong');
     expect(verdictOf({ ...place, wrong: SA })).toBe('wrong');
     expect(verdictOf({ ...place, misses: 0, hint: true })).toBe('wrong');
+    expect(verdictOf({ ...place, misses: 0 })).toBe('wrong');
   });
 
   it('is wrong on a choice, a build and a transfer, slip or not', () => {

@@ -380,6 +380,33 @@ describe('actions', () => {
     expect(events[1]).toMatchObject({ task: 'place', ms: 700, w: null });
   });
 
+  it('keep the keystrokes of a test row out of K (P11 plan, D5)', async () => {
+    const env = await ready();
+    const typed = (key: LearnKanaKey, ...times: number[]) => ({
+      key,
+      ok: true,
+      hint: false,
+      wrong: null,
+      misses: 0,
+      keystrokes: times.map((t) => ({ t, accepted: true })),
+    });
+    env.store.recordTokens({
+      task: 'place',
+      w: null,
+      test: 'hiragana',
+      answers: [typed(A, 3000), typed(I, 2500, 4000)],
+    });
+    await settle(env);
+    expect(await env.db.get('meta', 'keyIntervals')).toBeUndefined();
+    env.store.recordTokens({
+      task: 'word',
+      w: 'あい',
+      answers: [typed(A, 900), typed(I, 400, 600)],
+    });
+    await settle(env);
+    expect(await env.db.get('meta', 'keyIntervals')).toEqual([400, 200]);
+  });
+
   it('never write a keystroke', async () => {
     const env = await ready();
     env.store.introduce(A);

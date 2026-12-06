@@ -85,15 +85,24 @@ export function createInsightsEngine(deps: {
     for (const row of model.trackRows(track)) rowKeys.set(row.id, row.keys);
   }
 
-  /** `introducedIn` of the row's last kana; null while one is locked. */
-  const lastIntroduced = (view: LearnView, row: RowId): number | null => {
+  /**
+   * The sessions the record's row took: `introducedIn` of its last kana minus `started`; null while
+   * one is locked. 0, so the record is dropped, once a placement test introduced a kana of the row
+   * after the forecast, whatever the sessions between and though a kana is still locked (P11 plan,
+   * D2): the sessions did not learn that row.
+   */
+  const actualOf = (view: LearnView, record: ForecastRecord): number | null => {
     let last = 0;
-    for (const key of rowKeys.get(row) ?? []) {
-      const introducedIn = view.kana.get(key)?.introducedIn ?? null;
-      if (introducedIn === null) return null;
-      last = Math.max(last, introducedIn);
+    let locked = false;
+    for (const key of rowKeys.get(record.row) ?? []) {
+      const kana = view.kana.get(key);
+      const placedAt = kana?.placedAt ?? null;
+      if (placedAt !== null && placedAt >= record.at) return 0;
+      const introducedIn = kana?.introducedIn ?? null;
+      if (introducedIn === null) locked = true;
+      else last = Math.max(last, introducedIn);
     }
-    return last;
+    return locked ? null : last - record.started;
   };
 
   return {
@@ -102,7 +111,7 @@ export function createInsightsEngine(deps: {
       if (!current()) return null;
       const settleView = input.view();
       if (settleView === null) return null;
-      await history.settle((row) => lastIntroduced(settleView, row));
+      await history.settle((record) => actualOf(settleView, record));
       if (!current()) return null;
       const view = input.view();
       const state = input.state();

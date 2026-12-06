@@ -84,7 +84,7 @@ export type TokensInput = {
   readonly answers: readonly TokenAnswer[];
   /**
    * The first recorded row of a placement test (P11 plan, D5): its `test` event, of this track, is
-   * written before the answers, at their `at`.
+   * written before the answers, at their `at`. The keystrokes of a test row never go into K.
    */
   readonly test?: Track;
 };
@@ -565,7 +565,11 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
         });
         if (!rule && verdict !== 'none') verdicts.push(verdict);
       }
-      noteIntervals(tokenIntervals(input.answers.map((token) => token.keystrokes)));
+      // A test row's keystrokes are the first contact with the line, not the learner's typing: they
+      // stay out of K, so the time of a `place` answer moves nothing (P11 plan, D5).
+      if (input.task !== 'place') {
+        noteIntervals(tokenIntervals(input.answers.map((token) => token.keystrokes)));
+      }
       publish();
       schedule();
       return verdicts;

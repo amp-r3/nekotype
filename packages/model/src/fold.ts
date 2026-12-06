@@ -111,8 +111,15 @@ function copyItems(from: ReadonlyMap<LearnKanaKey, ItemState>): Map<LearnKanaKey
 }
 
 export type LearnerState = {
-  /** Tasks folded: the introductions and answers of one `(dev, at)` are one task (P9 plan, D9). */
+  /**
+   * Tasks folded: the introductions and answers of one `(dev, at)` are one task (P9 plan, D9). A row
+   * of a placement test is a task of this count, but of none of the clock below.
+   */
   readonly tasks: number;
+  /**
+   * The clock of the learner's habits: `lastTaskAt` to `taskMs` move on every task but a row of a
+   * placement test, whose pace is not the learner's (P11 plan, D2).
+   */
   readonly lastTaskAt: number | null;
   /** `at` of the first task of the current sitting (a sitting ends at a gap over an hour). */
   readonly sittingStart: number | null;
@@ -587,7 +594,7 @@ class LiveFold implements Fold, EffectSink {
           data.ignored += 1;
         }
       } else if (kana !== undefined) {
-        this.beginTask(dev, event.at);
+        this.beginTask(dev, event.at, event.task !== 'place');
         this.noteWord(event);
         this.applyAnswer(event, kana, dev);
       } else if (isRuleKey(event.k)) {
@@ -725,17 +732,19 @@ class LiveFold implements Fold, EffectSink {
   /**
    * Starts the task of an introduction or an answer, or continues it: an event with the `dev` and
    * the `at` of the last task event continues that task (P9 plan, D9), so a word's events are one
-   * task of the learner's clock.
+   * task of the learner's clock. `clock` false: a row of a placement test, which takes a number but
+   * moves no clock of the habits (P11 plan, D2).
    */
-  private beginTask(dev: string, at: number): void {
+  private beginTask(dev: string, at: number, clock = true): void {
     const { learner, task } = this.data;
     if (task.dev === dev && task.at === at) return;
-    this.noteTask(at);
     task.dev = dev;
     task.at = at;
     task.no = learner.tasks;
     task.word = false;
     learner.tasks += 1;
+    if (!clock) return;
+    this.noteTask(at);
     learner.lastTaskAt = at;
   }
 
@@ -787,7 +796,7 @@ class LiveFold implements Fold, EffectSink {
     this.slotByKey.set(key, slot);
     this.slotAt[kana.slot] = slot;
     this.data.items.set(key, item);
-    if (this.data.stats !== null) noteIntro(this.data.stats, key);
+    if (this.data.stats !== null) noteIntro(this.data.stats, key, placed ? at : null);
     return slot;
   }
 

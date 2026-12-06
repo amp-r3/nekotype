@@ -40,12 +40,14 @@ export interface EffectSink {
 /**
  * A slip (ADR 117; P9 plan, D6): one rejected key that names no kana, and no reveal. Its time does
  * not matter (ADR 127): a slow right recall is hard, and so is a slip. A `place` answer is a slip
- * with up to PLACE_SLIP_MISSES rejected keys (P11 plan, D2), and is then right. Read only on a
+ * with 1 to PLACE_SLIP_MISSES rejected keys (P11 plan, D2), and is then right. Read only on a
  * `recall`, a kana of a `word`, a `fluency` kana and a `place` answer.
  */
 export function isSlip(answer: AnswerEvent): boolean {
   if (answer.ok || answer.wrong !== null || answer.hint) return false;
-  return answer.task === 'place' ? answer.misses <= PLACE_SLIP_MISSES : answer.misses === 1;
+  if (answer.task !== 'place') return answer.misses === 1;
+  // Not `ok` with no rejected key and no reveal is no typo: nothing says the kana is known.
+  return answer.misses >= 1 && answer.misses <= PLACE_SLIP_MISSES;
 }
 
 /**

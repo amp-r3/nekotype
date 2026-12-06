@@ -60,7 +60,7 @@ describe('forecast history (P8 D10)', () => {
     await history.add(record({ raw: 3 }));
     expect(await stored(db)).toEqual([record({ raw: 7 })]);
     // This tab holds the other tab's record: settling does not write its own over it.
-    await history.settle(() => 11);
+    await history.settle((r) => 11 - r.started);
     expect(await stored(db)).toEqual([record({ raw: 7, actual: 1 })]);
   });
 
@@ -71,17 +71,17 @@ describe('forecast history (P8 D10)', () => {
     await history.settle(() => null);
     expect(await stored(db)).toEqual([record({ started: 10 })]);
     // Shown with 10 sessions behind it, the last kana introduced in session 11: 1 session.
-    await history.settle(() => 11);
+    await history.settle((r) => 11 - r.started);
     expect(await stored(db)).toEqual([record({ started: 10, actual: 1 })]);
     // Settled records do not settle again.
-    await history.settle(() => 15);
+    await history.settle((r) => 15 - r.started);
     expect(await stored(db)).toEqual([record({ started: 10, actual: 1 })]);
   });
 
   it('deletes a record that settles below 1', async () => {
     const { db, history } = setup();
     await put(db, record({ started: 10 }));
-    await history.settle(() => 10);
+    await history.settle((r) => 10 - r.started);
     expect(await stored(db)).toEqual([]);
     expect(history.settled()).toEqual([]);
   });
@@ -136,7 +136,7 @@ describe('forecast history (P8 D10)', () => {
     const history = createForecastHistory(() => Promise.reject(new Error('closed')));
     await expect(history.load()).resolves.toBeUndefined();
     await expect(history.add(record())).resolves.toBeUndefined();
-    await expect(history.settle(() => 20)).resolves.toBeUndefined();
+    await expect(history.settle((r) => 20 - r.started)).resolves.toBeUndefined();
     expect(history.settled()).toEqual([]);
   });
 });

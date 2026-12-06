@@ -166,12 +166,14 @@ describe('grades by task type (ADR 100, point 4)', () => {
       expect(effectsOf(place, 0, all)).toEqual([grade(KA, 3)]);
       expect(effectsOf(answer(GA, { task: 'place' }), LINE, all)).toEqual([grade(GA, 3)]);
     });
-    it('is good with up to two rejected keys that named no kana and no reveal', () => {
+    it('is good with one or two rejected keys that named no kana and no reveal', () => {
       const typo = { ...place, ok: false, misses: 2 };
       expect(effectsOf({ ...typo, misses: 1 }, LINE, all)).toEqual([grade(KA, 3)]);
       expect(effectsOf(typo, LINE, all)).toEqual([grade(KA, 3)]);
       expect(effectsOf({ ...typo, misses: 3 }, LINE, all)).toEqual([grade(KA, 1)]);
       expect(effectsOf({ ...typo, misses: 0, hint: true }, LINE, all)).toEqual([grade(KA, 1)]);
+      // Not `ok` with no rejected key and no reveal is no typo.
+      expect(effectsOf({ ...typo, misses: 0 }, LINE, all)).toEqual([grade(KA, 1)]);
     });
     it('is again with a confusion when the typed romaji named a kana', () => {
       const named = answer(KA, { task: 'place', ok: false, misses: 1, wrong: SA });

@@ -37,10 +37,10 @@ export type ForecastHistory = {
   /** The settled records, oldest first, at most `HISTORY_SETTLED_KEPT`. */
   settled: () => readonly ForecastRecord[];
   /**
-   * Settles the open records whose row has no locked kana: `lastIntroduced` gives the `introducedIn`
-   * of the row's last kana, null while one is locked. Never rejects.
+   * Settles the open records `actualOf` gives a number for: the sessions the record's row took, null
+   * while the record stays open. Below 1 the record is deleted. Never rejects.
    */
-  settle: (lastIntroduced: (row: RowId) => number | null) => Promise<void>;
+  settle: (actualOf: (record: ForecastRecord) => number | null) => Promise<void>;
   /** Keeps the record unless its key (row and day) is already there. Never rejects. */
   add: (record: ForecastRecord) => Promise<void>;
   /** Forgets what was read: the store was cleared underneath (reset, sign-out). */
@@ -109,16 +109,16 @@ export function createForecastHistory(db: () => Promise<Db>): ForecastHistory {
         .sort(byAt)
         .slice(-HISTORY_SETTLED_KEPT),
 
-    async settle(lastIntroduced) {
+    async settle(actualOf) {
       await load();
       if (cache === null) return;
       const writes: Write[] = [];
       for (const [key, record] of cache) {
         if (record.actual !== null) continue;
-        const last = lastIntroduced(record.row);
-        if (last === null) continue;
-        const actual = last - record.started;
-        // Below 1 the row was finished in a session older than the forecast (a late pull).
+        const actual = actualOf(record);
+        if (actual === null) continue;
+        // Below 1 the row was finished in a session older than the forecast (a late pull), or a
+        // placement test took part of it after the forecast (P11 plan, D2).
         writes.push(
           actual < 1
             ? { op: 'delete', store: FORECASTS_STORE, key }
