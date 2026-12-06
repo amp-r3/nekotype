@@ -20,7 +20,7 @@ function isLogEvent(value: unknown): value is LogEvent {
   const t: unknown = Reflect.get(value, 't');
   const numbers = ['at', 'n'].every((key) => typeof Reflect.get(value, key) === 'number');
   if (!numbers || typeof Reflect.get(value, 'dev') !== 'string') return false;
-  return t === 'start' || t === 'end' || t === 'intro' || t === 'answer';
+  return t === 'start' || t === 'end' || t === 'test' || t === 'intro' || t === 'answer';
 }
 
 function seeded(seed: number): Rng {

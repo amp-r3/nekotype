@@ -23,7 +23,7 @@ describe('buildBatch', () => {
     const unsent = eventsOf(LOG_DEV, 3, 4);
     const batch = buildBatch(input({ unsent, firstN: 3 }), 1_000_000);
     expect(batch?.request).toMatchObject({
-      v: 4,
+      v: 5,
       deviceId: 'dev',
       seq: 4,
       after: 9,

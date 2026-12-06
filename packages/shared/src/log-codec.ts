@@ -6,6 +6,7 @@ import type {
   LogPage,
   RuleKey,
   TaskKind,
+  Track,
   WordKey,
 } from './types';
 
@@ -41,6 +42,7 @@ const TASKS: ReadonlySet<string> = new Set<TaskKind>([
   'word',
   'mismatch',
   'script',
+  'place',
 ]);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -73,6 +75,10 @@ function isWordKey(value: unknown): value is WordKey {
 
 function isRuleKey(value: unknown): value is RuleKey {
   return value === 'rule:sokuon' || value === 'rule:choon';
+}
+
+function isTrack(value: unknown): value is Track {
+  return value === 'hiragana' || value === 'katakana';
 }
 
 function isFlag(value: unknown): value is 0 | 1 {
@@ -120,6 +126,8 @@ function isEncodedEvent(value: unknown): value is EncodedEvent {
       return event.length === 3 && isInt(event[2], MIN_TZ, MAX_TZ);
     case 'e':
       return event.length === 2;
+    case 't':
+      return event.length === 4 && isInt(event[2], MIN_TZ, MAX_TZ) && isTrack(event[3]);
     default:
       return false;
   }
@@ -180,6 +188,9 @@ export function decodePage(value: unknown): readonly LogEvent[] | null {
       case 'e':
         events.push({ ...id, t: 'end' });
         break;
+      case 't':
+        events.push({ ...id, t: 'test', tz: event[2], track: event[3] });
+        break;
     }
   });
   return events;
@@ -209,6 +220,8 @@ function encodeEvent(event: LogEvent, dt: number): EncodedEvent {
       return [dt, 's', event.tz];
     case 'end':
       return [dt, 'e'];
+    case 'test':
+      return [dt, 't', event.tz, event.track];
   }
 }
 

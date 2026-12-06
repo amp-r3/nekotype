@@ -53,7 +53,8 @@ export type TaskKind =
   | 'pair' // minimal pair か or が (P10)
   | 'word' // a word (P9, ADR 116)
   | 'mismatch' // find the error: the kana shown under another kana's romaji (P9)
-  | 'script'; // hiragana or katakana? (P9)
+  | 'script' // hiragana or katakana? (P9)
+  | 'place'; // one kana of a row of the placement test (P11)
 
 /** A word item of P12: `word:` and its reading in kana. */
 export type WordKey = `word:${string}`;
@@ -106,15 +107,26 @@ export type AnswerEvent = EventId & {
 /** `tz`: the device's UTC offset at the start, in minutes east of UTC (−720…840). */
 export type SessionStartEvent = EventId & { readonly t: 'start'; readonly tz: number };
 export type SessionEndEvent = EventId & { readonly t: 'end' };
+/**
+ * A placement test of `track` (P11 plan, D1): written with the answers of its first row, at their
+ * `at`. `tz` as a session start's. It is not a session.
+ */
+export type TestEvent = EventId & {
+  readonly t: 'test';
+  readonly tz: number;
+  readonly track: Track;
+};
 
-export type LogEvent = IntroductionEvent | AnswerEvent | SessionStartEvent | SessionEndEvent;
+export type LogEvent =
+  IntroductionEvent | AnswerEvent | SessionStartEvent | SessionEndEvent | TestEvent;
 
 /** An event before the log gave it its identity (D16). */
 export type EventDraft =
   | Omit<IntroductionEvent, 'dev' | 'n'>
   | Omit<AnswerEvent, 'dev' | 'n'>
   | Omit<SessionStartEvent, 'dev' | 'n'>
-  | Omit<SessionEndEvent, 'dev' | 'n'>;
+  | Omit<SessionEndEvent, 'dev' | 'n'>
+  | Omit<TestEvent, 'dev' | 'n'>;
 
 // The log as it travels and is stored (P7 plan, D11): one page is a sync batch, a D1 row and an
 // IndexedDB record.
@@ -145,7 +157,8 @@ export type EncodedEvent =
   | readonly [dt: number, t: 'i', k: LearnKanaKey | RuleKey]
   | EncodedAnswer
   | readonly [dt: number, t: 's', tz: number]
-  | readonly [dt: number, t: 'e'];
+  | readonly [dt: number, t: 'e']
+  | readonly [dt: number, t: 't', tz: number, track: Track];
 
 export type LogPage = {
   readonly dev: string;
@@ -158,9 +171,9 @@ export type LogPage = {
 
 // Sync batches (spec backend.md, "Request and response bodies")
 
-/** Sync format 4 (P9 plan, D3): the log as batches. */
+/** Sync format 5 (P11 plan, D1): the log as batches. */
 export type SyncRequest = {
-  readonly v: 4;
+  readonly v: 5;
   readonly deviceId: string;
   readonly seq: number;
   /** The highest row id the device has pulled (`meta.pulledId`). */

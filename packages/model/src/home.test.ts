@@ -44,7 +44,15 @@ function stateOf(
 }
 
 function statsOf(kana: ReadonlyMap<LearnKanaKey, KanaLog> = new Map()): LogStats {
-  return { kana, days: new Map(), started: 0, finished: 0, introducedIn: new Map() };
+  return {
+    kana,
+    days: new Map(),
+    started: 0,
+    finished: 0,
+    introducedIn: new Map(),
+    tested: { hiragana: 0, katakana: 0 },
+    testedTo: { hiragana: null, katakana: null },
+  };
 }
 
 const recalls = (oks: readonly boolean[]): KanaLog => ({

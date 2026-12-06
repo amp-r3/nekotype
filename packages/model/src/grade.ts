@@ -1,4 +1,5 @@
 import type { AnswerEvent, LearnKanaKey, WordKey } from '@nekotype/shared/types';
+import { PLACE_SLIP_MISSES } from './constants';
 import type { Grade } from './fsrs';
 import { ITEMS, isRuleKey, isWordKey, itemAt, kanaOfReading } from './items';
 import type { KanaItem } from './items';
@@ -38,23 +39,26 @@ export interface EffectSink {
 
 /**
  * A slip (ADR 117; P9 plan, D6): one rejected key that names no kana, and no reveal. Its time does
- * not matter (ADR 127): a slow right recall is hard, and so is a slip. Read only on a `recall`, a
- * kana of a `word` and a `fluency` kana.
+ * not matter (ADR 127): a slow right recall is hard, and so is a slip. A `place` answer is a slip
+ * with up to PLACE_SLIP_MISSES rejected keys (P11 plan, D2), and is then right. Read only on a
+ * `recall`, a kana of a `word`, a `fluency` kana and a `place` answer.
  */
 export function isSlip(answer: AnswerEvent): boolean {
-  return !answer.ok && answer.misses === 1 && answer.wrong === null && !answer.hint;
+  if (answer.ok || answer.wrong !== null || answer.hint) return false;
+  return answer.task === 'place' ? answer.misses <= PLACE_SLIP_MISSES : answer.misses === 1;
 }
 
 /**
  * Whether the main grade of an answer on a kana that is not `ok` is "again": the one rule the fold
- * and `verdictOf` share. A slip spares a recall, a word's kana and a fluency kana; `script` grades
- * nothing.
+ * and `verdictOf` share. A slip spares a recall, a word's kana, a fluency kana and a `place`
+ * answer; `script` grades nothing.
  */
 export function isAgain(answer: AnswerEvent): boolean {
   switch (answer.task) {
     case 'recall':
     case 'word':
     case 'fluency':
+    case 'place':
       return !isSlip(answer);
     case 'script':
       return false;
@@ -159,6 +163,15 @@ export function eachKanaEffect(
           sink.gradeAsked(k, 1);
         }
         return;
+      case 'place':
+        // Right with its slip (P11 plan, D2): good, as an answer that is `ok`.
+        if (isSlip(answer)) {
+          sink.gradeAsked(k, 3);
+          return;
+        }
+        sink.gradeAsked(k, 1);
+        if (answer.wrong !== null) sink.confusion(k, answer.wrong, 1);
+        return;
       case 'script':
         return;
       case 'transfer':
@@ -198,6 +211,10 @@ export function eachKanaEffect(
     }
     case 'fluency':
       if (answer.ms <= line) sink.gradeAsked(k, 3);
+      return;
+    case 'place':
+      // Not timed, and no credit (P11 plan, D2).
+      sink.gradeAsked(k, 3);
       return;
     case 'dictation':
       sink.gradeAsked(k, byTime);

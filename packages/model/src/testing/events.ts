@@ -3,6 +3,8 @@ import type {
   IntroductionEvent,
   SessionEndEvent,
   SessionStartEvent,
+  TestEvent,
+  Track,
 } from '@nekotype/shared/types';
 import { STEP_MS } from '../constants';
 
@@ -45,6 +47,15 @@ export function start(
 
 export function end(over: Partial<Omit<SessionEndEvent, 't'>> = {}): SessionEndEvent {
   return { ...BASE, ...over, t: 'end' };
+}
+
+/** The event of a placement test of `track` (P11 plan, D1). */
+export function testEvent(
+  track: Track,
+  tz = 0,
+  over: Partial<Omit<TestEvent, 't' | 'tz' | 'track'>> = {},
+): TestEvent {
+  return { ...BASE, ...over, t: 'test', tz, track };
 }
 
 /**

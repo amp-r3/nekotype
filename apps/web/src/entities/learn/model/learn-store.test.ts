@@ -334,6 +334,52 @@ describe('actions', () => {
     expect((await readLog(env.db)).at(-1)).toMatchObject({ task: 'fluency', w: null });
   });
 
+  it('record a test row, writing the test with the first row only, at its at (P11 plan, D5)', async () => {
+    const env = await ready();
+    const U = 'hiragana:う';
+    const start = 1_700_000_000_000;
+    env.clock.time = start;
+    const token = (
+      key: LearnKanaKey,
+      over: { ok?: boolean; misses?: number; hint?: boolean } = {},
+    ) => ({
+      key,
+      ok: true,
+      hint: false,
+      wrong: null,
+      misses: 0,
+      keystrokes: [{ t: 700, accepted: true }],
+      ...over,
+    });
+    const first = env.store.recordTokens({
+      task: 'place',
+      w: null,
+      test: 'hiragana',
+      answers: [token(A), token(I, { ok: false, misses: 2 })],
+    });
+    expect(first).toEqual(['right', 'slip']);
+    env.clock.advance(5000);
+    const next = env.store.recordTokens({
+      task: 'place',
+      w: null,
+      answers: [token(U, { ok: false, hint: true })],
+    });
+    expect(next).toEqual(['wrong']);
+    expect(env.store.view.value?.stats.tested).toEqual({ hiragana: 1, katakana: 0 });
+    expect(env.store.view.value?.stats.started).toBe(0);
+    expect(env.store.liveModelState()?.items.get(I)?.phase).toBe('learned');
+    await settle(env);
+    const events = await readLog(env.db);
+    expect(events.map((e) => [e.t, e.t === 'answer' ? e.k : null, e.at])).toEqual([
+      ['test', null, start],
+      ['answer', A, start],
+      ['answer', I, start],
+      ['answer', U, start + 5000],
+    ]);
+    expect(events[0]).toMatchObject({ tz: 60, track: 'hiragana' });
+    expect(events[1]).toMatchObject({ task: 'place', ms: 700, w: null });
+  });
+
   it('never write a keystroke', async () => {
     const env = await ready();
     env.store.introduce(A);

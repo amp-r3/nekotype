@@ -6,7 +6,7 @@ import { lastNOf, readOutbox } from './stored';
 const outbox = () => ({
   seq: 1,
   request: {
-    v: 4,
+    v: 5,
     deviceId: 'dev',
     seq: 1,
     after: 0,

@@ -34,7 +34,7 @@ Learning measures how fast and how reliably the learner recalls each kana. Every
 
 **Daily median (A42, superseded in P7).** The fold keeps the recall answer times of each track and local day exactly, in fold order; nothing is bucketed and no day is dropped, however old. The day's median is the exact median of those times (the mean of the two middle times when there are an even number).
 
-**What learning writes.** An introduction, an answer, the start and the end of a session are appended to the log in IndexedDB after the key handler, never inside it ([Learning](learning.md#learning-session)). Nothing derived from the log is written: the state is the fold of what is stored.
+**What learning writes.** An introduction, an answer, the start and the end of a session, and the start of a placement test are appended to the log in IndexedDB after the key handler, never inside it ([Learning](learning.md#learning-session)). Nothing derived from the log is written: the state is the fold of what is stored.
 
 ## Data model
 
@@ -53,7 +53,7 @@ type LogEvent =
   | (EventId & { t: 'intro'; k: KanaKey | RuleKey })
   | (EventId & {
       t: 'answer';
-      task: TaskKind; // 'recall' | 'recognition' now; more in later phases
+      task: TaskKind; // 'recall', 'recognition', …, 'place' (a kana of a placement test row)
       k: KanaKey | RuleKey; // a rule only for a rule token of a word
       ok: boolean; // typed: no rejected key and no reveal; a choice: the right one
       ms: number; // answer time, integer, 0–10,000
@@ -64,10 +64,11 @@ type LogEvent =
       w: string | null; // the reading of the word, at most 32 characters; null outside a word task
     })
   | (EventId & { t: 'start'; tz: number }) // the device's UTC offset in minutes
-  | (EventId & { t: 'end' });
+  | (EventId & { t: 'end' })
+  | (EventId & { t: 'test'; tz: number; track: Track }); // a placement test: no session
 ```
 
-- **The state is a fold.** `foldLog` of `@nekotype/model` applies the events in order (time, then device id, then `n`) to an empty state and gives the memory of each kana, the learner's values and the statistics; it is never stored or synced. The screens read `describe(state, stats)`: each kana's state, due and next review time, last 10 recall answers, median, accuracy, recognition counts and confusions; the statistics hold the per-day answers, the counts of sessions started and finished, and for each kana the number of the session that introduced it (`introducedIn`: the count of `start` events folded when the kana entered the state, so 0 before any start).
+- **The state is a fold.** `foldLog` of `@nekotype/model` applies the events in order (time, then device id, then `n`) to an empty state and gives the memory of each kana, the learner's values and the statistics; it is never stored or synced. The screens read `describe(state, stats)`: each kana's state, due and next review time, last 10 recall answers, median, accuracy, recognition counts and confusions; the statistics hold the per-day answers, the counts of sessions started and finished, and for each kana the number of the session that introduced it (`introducedIn`: the count of `start` events folded when the kana entered the state, so 0 before any start). For the placement test ([ADR 137](../adr/137-log-and-sync-format-5-and-the-placement-answer.md)) they hold the `test` events of each track (`tested`) and the row of the last `place` answer of each track in the fold's order (`testedTo`, null before any); the view gives from it the row a new test continues from (`continueFrom`): the first later row of the track with a kana not introduced, null when there is none and while the track has no kana introduced. A `test` event sets its device's zone as `start` does and is no session.
 - **Confusions** count, for each ordered pair (kana asked, kana given), the wrong answers; they replace the old `mixups`.
 - The raw keystroke log MUST NOT be persisted: an event holds the outcome and the time, never the keys.
 

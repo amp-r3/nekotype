@@ -11,6 +11,7 @@ import {
   ADAPT_RATE,
   GAP_MIN_MS,
   GAPS_KEPT,
+  GRADUATE,
   OUTCOMES_KEPT,
   SITTINGS_KEPT,
   TASK_MS_KEPT,
@@ -33,7 +34,9 @@ import {
   liveStats,
   noteAnswer,
   noteIntro,
+  notePlace,
   noteSession,
+  noteTest,
   snapshotStats,
 } from './stats';
 import type { LogStats, MutableKana, StatsData } from './stats';
@@ -564,6 +567,11 @@ class LiveFold implements Fold, EffectSink {
       if (data.stats !== null) noteSession(data.stats, 'start');
     } else if (event.t === 'end') {
       if (data.stats !== null) noteSession(data.stats, 'end');
+    } else if (event.t === 'test') {
+      // A placement test sets the zone as a session start does, and is no session (P11 plan, D2).
+      learner.tz[dev] = event.tz;
+      this.zoneDev = null;
+      if (data.stats !== null) noteTest(data.stats, event.track);
     } else {
       // The key is told apart once: a kana of the table, a rule, a word item or unknown.
       const kana = itemOf(event.k);
@@ -759,14 +767,17 @@ class LiveFold implements Fold, EffectSink {
     }
   }
 
-  /** Rule 4 for a kana that is new: never called for one in the map. */
-  private introduce(kana: KanaItem, dev: string, at: number): KeptSlot {
+  /**
+   * Rule 4 for a kana that is new: never called for one in the map. `placed`: a right answer of the
+   * placement test introduces it as learned, with the first memory of a good answer (P11 plan, D2).
+   */
+  private introduce(kana: KanaItem, dev: string, at: number, placed = false): KeptSlot {
     const item: LiveItem = {
-      phase: 'learning',
-      memory: firstMemory(1),
+      phase: placed ? 'learned' : 'learning',
+      memory: firstMemory(placed ? 3 : 1),
       lastAt: at,
       lastDay: this.dayOf(dev, at),
-      streak: 0,
+      streak: placed ? GRADUATE : 0,
       lastTask: this.data.task.no,
       stepAt: at,
     };
@@ -785,6 +796,10 @@ class LiveFold implements Fold, EffectSink {
     const { data } = this;
     const { learner, lists } = data;
     const { task } = a;
+    if (task === 'place') {
+      this.applyPlace(a, kana, dev);
+      return;
+    }
     // ADR 115: the line is the pace before the answer; a correct answer without a hint moves it.
     let line = Number.POSITIVE_INFINITY;
     const timed = isTimed(task);
@@ -823,6 +838,33 @@ class LiveFold implements Fold, EffectSink {
       notePace((paces.own ??= this.newPace(oneDevice(task, dev))), x);
       notePace((paces.all ??= this.newPace(allDevices(task))), x);
     }
+  }
+
+  /**
+   * A `place` answer (P11 plan, D2): never timed, no outcome, no credit, and not in the kana's
+   * recall statistics. A right one introduces a new kana as learned; a wrong one leaves it new. On
+   * an introduced kana (another device introduced it meanwhile) it is good or again, and a right
+   * one counts as a recall by the step rule (ADR 131).
+   */
+  private applyPlace(a: AnswerEvent, kana: KanaItem, dev: string): void {
+    const { stats } = this.data;
+    const right = a.ok || !isAgain(a);
+    const day = this.dayOf(dev, a.at);
+    const slot = this.slotAt[kana.slot];
+    if (stats !== null) {
+      notePlace(stats, kana.track, kana.row);
+      noteAnswer(stats, a, slot ?? null, kana.track, day, right);
+    }
+    if (slot === undefined) {
+      if (right) this.introduce(kana, dev, a.at, true);
+      else if (a.wrong !== null) this.confusion(kana.key, a.wrong, 1);
+      return;
+    }
+    this.answerAt = a.at;
+    this.answerDay = day;
+    this.correctRecall = right;
+    this.answerSlot = slot;
+    eachKanaEffect(a, kana.key, Number.POSITIVE_INFINITY, this, kana);
   }
 
   /** An answer on a word item, `key` its `k`: it is never timed and has no outcome of its own. */

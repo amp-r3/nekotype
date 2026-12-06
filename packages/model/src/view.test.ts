@@ -20,6 +20,8 @@ const EMPTY_STATS: LogStats = {
   started: 0,
   finished: 0,
   introducedIn: new Map(),
+  tested: { hiragana: 0, katakana: 0 },
+  testedTo: { hiragana: null, katakana: null },
 };
 
 function item(over: Partial<ItemState> & Pick<ItemState, 'phase'>): ItemState {
