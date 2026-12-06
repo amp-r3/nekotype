@@ -28,7 +28,7 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 - The home's first visit is "no answer on any track" (`pages/learn/model/home.ts`); `/progress` has a track switch of its own. The input strictness is `learner` by default (`entities/settings/model/store.ts`).
 - Dictionary parts are `shared/i18n/parts/<part>/{en,ru}.ts` with `{name}` placeholders. `kana-details-dialog.tsx` leaves the mnemonic's place right of the strokes (decision 174), and the export's "Later phases" sketch the question on `/`, the line on "Progress" and the mnemonic's places.
 - `packages/sim` has `SimOptions.placement`, a count of recalls for `Policy.calibrate` left by the answer-time research: no run passes it and no policy implements `calibrate`. `Timing.motor` scales the motor part of an answer's time.
-- Two prototypes of D2–D4 in `packages/sim`, not committed: the plan's, and the review's (pull request #290; its note was removed once its decisions went into this plan and stays in git history). On 30 seeds and 30 days on hiragana:
+- Two prototypes of D2–D4 in `packages/sim`, not committed: the plan's, and the review's (pull request #290; its note is [archived](docs/archive/2026-12-05-p11-review.md) with its tables). On 30 seeds and 30 days on hiragana:
   - a learner who knows every kana places 99 of 104 in 142 s at the reference typing speed, and in 191 s with 1.6 times its motor time;
   - with every right answer `good` and no credit, that learner keeps a review retention of 98.8% (99.2% graded by time, with credits) with 169 reviews in 30 days instead of 186; the credits of a full test gave や, ゆ and よ a difficulty of 9.87 against 2.12;
   - when 5% of its known kana get 2 rejected keys, it meets 7 known kana as new instead of 5, and 5 when those keys are a slip;
@@ -57,7 +57,7 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 - A `place` answer never moves an outcome list or `observed`, and is not in the kana's recall statistics (`noteAnswer` keeps `recall` and `recognition` only). It counts in its day's answers, so a test day counts for the streak.
 - `test` sets `learner.tz[dev]` as `start` does and adds 1 to `LogStats.tested[track]`. It is not a session: `started` and `finished` do not move. A placed kana's `introducedIn` is therefore the number of sessions before the test, and a forecast record whose row the test placed settles at 0 sessions and is dropped.
 - `LogStats` gains `tested: Readonly<Record<Track, number>>` and `testedTo: Readonly<Record<Track, RowId | null>>`: the row of the last `place` answer of the track in the fold's order, null before any.
-- `LearnView` gains `continueFrom: Readonly<Record<Track, RowId | null>>`: the first row of `trackRows(track)` after `testedTo[track]` that has a kana not introduced; null when `testedTo[track]` is null or no later row has one (D6, D7).
+- `LearnView` gains `continueFrom: Readonly<Record<Track, RowId | null>>`: the first row of `trackRows(track)` after `testedTo[track]` that has a kana not introduced; null when `testedTo[track]` is null, when no later row has one, or when the track has no kana introduced, so a beginner is never offered to continue (D6, D7).
 - `PLACE_SLIP_MISSES` goes into `packages/model/src/constants.ts`. phases.md calls a `place` answer "timed"; PR 1 changes that word (card 1).
 - Reason: a right answer in the test is the evidence a recall gives, so the kana is never met as new (the learning goal "Placement"). The time of a test answer measures the first contact with the screen, the layout and the reading of the line more than memory; a credit repeats a part answered minutes before; and a typo is no evidence of not knowing. Each would keep a known kana new or put a lasting error into its difficulty.
 
@@ -77,7 +77,7 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 - `SimOptions.placement` becomes `placement?: { readonly track: Track; readonly typos: number; readonly motor: number; readonly continues: number }`, and `Policy.calibrate` goes (§2: nothing uses them). Before day 1 the learner takes the test of `track` on `createPlacementPlan`, answering each kana as it answers a recall, and its answers are `place` events.
   - `typos`: the share of right answers on a kana the learner knows given with 2 rejected keys that name no kana.
   - `motor`: multiplies the motor part of each test answer's time, as `Timing.motor` does (1 is the reference typing speed).
-  - `continues`: how many times the learner takes `continueFrom` right after the result, while it is set and the test placed a kana (0 or 1).
+  - `continues`: how many times the learner takes `continueFrom` right after the result, while it is set (0 or 1).
   - The test's time is `ROW_READ_MS` = 1,000 before each row, the answer time of each kana, `ERROR_MS` = 1,000 more for each wrong kana, and `ANSWER_PAUSE_MS` = 400 after each row.
 - `learner.ts` gains five profiles of prior memory; every kana not named is never seen:
   - `basic`: the 46 basic kana at a stability of 120 days, last seen 2 days ago;
@@ -112,7 +112,7 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 - When `next` gives null, or on Leave once a row is recorded, the phase is `'result'` with `result: { track, placed: readonly LearnKanaKey[], next: RowId | null, continueFrom: RowId | null }`:
   - `placed`: the kana of the track learned after the test and not introduced before it, in track order;
   - `next`: the first row of the track with a kana not introduced, null when there is none;
-  - `continueFrom`: `view.continueFrom[track]` (D2) when `placed` is not empty, else null.
+  - `continueFrom`: `view.continueFrom[track]` (D2), the same row "Progress" offers.
 - The result shows the placed kana as cells of the track's table and the row learning starts from. With `continueFrom`, it says the rows from that row on were not checked and offers `continue the test from row X`, which calls `startTest(track, continueFrom)`. With a placed kana, it says the next days start with reviews of the kana placed. Enter, or its main button, returns to `/`.
 - `continueFrom` comes from the `place` answers in the log, so it holds after the result is closed and after a reload, and "Progress" offers it too (D7); the `test` event needs no field for it.
 - Leave before any recorded row returns to `/` and leaves nothing in the log.
@@ -123,7 +123,7 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 - On `/` the question takes the action's place while the selected track has no kana introduced (`view.introduced[track] === 0`) and has had no test (`view.stats.tested[track] === 0`), whatever the reason, as phases.md asks. `start from zero` (primary, Enter) starts a session as Continue does, so due reviews of any track still come first; with reviews due (reason `review`), the question's caption gives their number as the reason line does. `take the test` asks for the test of the selected track. So the question comes back for katakana once katakana is selected, even while hiragana reviews are due.
 - On `/progress`, under the table, for the track the page shows:
   - while it has a kana not introduced: the line and `take the test`, which asks for a test from the track's first row with a new kana;
-  - while `view.continueFrom[track]` is set and the track has a kana introduced: `continue the test from row X`, which asks for a test from that row.
+  - while `view.continueFrom[track]` is set: `continue the test from row X`, which asks for a test from that row.
   - Both buttons then call `navigate('/')`.
 - `entities/learn` holds the request: `requestPlacement(track: Track, from?: RowId): void` and `placementRequest: ReadonlySignal<{ readonly track: Track; readonly from: RowId | null } | null>`. Every button calls `requestPlacement`. The learn page starts the test whenever a request waits and the store is ready: it loads the session runtime as `startSession` does, opens it on the request's track, sets the signal back to null and calls `startTest(track, from)`. A request does not survive a reload.
 - Reason: the test runs where sessions run, so it needs no route and no chunk of its own; the question follows phases.md, so switching tracks with reviews due never loses it.
@@ -167,7 +167,7 @@ For M1, in a workbench "Nekotype · P11 design" by the [design workflow](docs/de
    - a row as one line of 1–5 kana, with the caret and the buffer of a run;
    - a caption that tells the learner to skip a kana they do not know with Esc, or with the button on a touch screen;
    - no feedback after a row, the next one after 400 ms, and Leave, which leads to the result once a row is recorded.
-3. **The result:** the kana placed as cells of the track's table, the row learning starts from, and the action back to `/` (Enter). When kana were placed: the line that the next days start with reviews of them, and, when the test stopped before the last row, the rows not checked and `continue the test from row X` (D6). Also the result with nothing placed, and the result of a test left early.
+3. **The result:** the kana placed as cells of the track's table, the row learning starts from, and the action back to `/` (Enter). When kana were placed: the line that the next days start with reviews of them. When the test stopped before the last row of a track with a kana learned: the rows not checked and `continue the test from row X` (D6). Also the result with nothing placed, and the result of a test left early.
 4. **`/progress`:** the line and `take the test` under the table, as sketched; `continue the test from row X` beside it when the last test stopped early (D7); nothing once every kana of the track is introduced.
 5. **The mnemonic:** one or two lines of `ui-body` in an introduction's notice line, right of the strokes in the details, and on the held error of a typed kana whose keys named no kana, where a similar pair's line would be (D9); how a kana inside the text is set; nothing while the part loads, with the line keeping its height.
 
@@ -218,7 +218,7 @@ PRs 1, 3 and M1 can start at once; PR 2 follows PR 1.
 - **Done when:**
   - the codec round-trips both, and a page of format 4 decodes and encodes back to the same bytes;
   - `POST /api/sync` answers `400` to `v` 4, and a database of schema 8 is reset;
-  - a fold test covers each rule of D2: a right answer and one with 2 rejected keys introduce a new kana as learned with `firstMemory(3)` and no credit to its parts; 3 rejected keys, a reveal or a named kana leave it new; `ms` changes no grade; an answer on an introduced kana is `good` or `again` by the step rule and moves no outcome; `tested`, `testedTo` and `continueFrom` follow the answers;
+  - a fold test covers each rule of D2: a right answer and one with 2 rejected keys introduce a new kana as learned with `firstMemory(3)` and no credit to its parts; 3 rejected keys, a reveal or a named kana leave it new; `ms` changes no grade; an answer on an introduced kana is `good` or `again` by the step rule and moves no outcome; `tested`, `testedTo` and `continueFrom` follow the answers, and `continueFrom` stays null on a track with no kana introduced;
   - a property test shows two devices converge with `place` and `test` events, and the digests of `fold.digest.test.ts` do not change;
   - the store writes `test` with the first row only;
   - preview: the app starts empty and behaves as before.
@@ -246,26 +246,26 @@ PRs 1, 3 and M1 can start at once; PR 2 follows PR 1.
 ### PR 4 — The test and its result
 
 - **Branch:** `p11-04-test-screen`. **Depends on:** PR 1, PR 2, M1.
-- **Goal:** D6, with the test and its result as the export draws them. It copies the export in and edits this plan: the design brief out, the decision numbers into cards 4–6.
+- **Goal:** D6 without the result's `continueFrom`, with the test and its result as the export draws them; `startTest` takes `from` already, and PR 5 adds the rows not checked and `continue the test from row X`. It copies the export in and edits this plan: the design brief out, the decision numbers into cards 4–6.
 - **Done when:**
-  - unit tests of the core: the opening screen logs nothing, the rows follow without a held screen, only the first row writes `test`, a test from `from` starts at that row, Leave after a recorded row shows the result and Leave before it returns to `/`, and the result lists the placed kana, the next row and `continueFrom`, which is offered only with a kana placed and starts a test from that row;
+  - unit tests of the core: the opening screen logs nothing, the rows follow without a held screen, only the first row writes `test`, a test from `from` starts at that row, Leave after a recorded row shows the result and Leave before it returns to `/`, and the result lists the placed kana and the next row, with the line on reviews when a kana was placed;
   - a keystroke of a row renders nothing (`session-screen.test.tsx`), and the latency job holds;
   - the opening screen, the test and the result work from the keyboard and are named for screen readers;
   - the budgets before and after are in the description; preview: nothing starts the test yet.
 - **Spec:** learning.md (the test's screen and result), frontend.md (the test in the session runtime).
-- **Size:** about 900 lines without the export.
+- **Size:** about 850 lines without the export.
 
 ### PR 5 — The first visit and "Progress"
 
 - **Branch:** `p11-05-first-visit`. **Depends on:** PR 4.
-- **Goal:** D7.
+- **Goal:** D7, and the continuation of D6: the result's `continueFrom`, its rows not checked and `continue the test from row X`.
 - **Done when:**
-  - unit tests of the question's rule: each track, the reasons `new` and `review` (the question shows with reviews due), a kana introduced, a test already taken; and of "Progress": `take the test` while a kana is not introduced, `continue the test from row X` while `continueFrom` is set and a kana is introduced;
+  - unit tests of the question's rule: each track, the reasons `new` and `review` (the question shows with reviews due), a kana introduced, a test already taken; of "Progress": `take the test` while a kana is not introduced, `continue the test from row X` while `continueFrom` is set; and of the result: the rows not checked and `continue the test from row X` while `continueFrom` is set, which starts a test from that row;
   - an e2e takes the test from a first visit: the vowels and the k row right, the s and t rows wrong; it sees the result and finds the vowels and the k row learned on `/progress`;
   - an e2e starts the katakana test from `/progress`;
-  - preview: the first visit asks, and "Progress" starts and continues the test.
-- **Spec:** learning.md (`/`), metrics.md ("Progress").
-- **Size:** about 550 lines.
+  - preview: the first visit asks, "Progress" starts the test, and the result and "Progress" continue it.
+- **Spec:** learning.md (`/` and the test's result), metrics.md ("Progress").
+- **Size:** about 600 lines.
 
 ### PR 6 — Mnemonics on screen
 
