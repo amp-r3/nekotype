@@ -10,7 +10,7 @@ P11 starts learning where the learner is: a learner who knows kana is placed by 
 - **The placement test** goes through the rows of the track in order. A row's new kana are typed as one line; a right answer introduces its kana as learned, with the first memory of a good answer. The test stops after 2 rows in a row the learner does not know and shows what it placed, where learning starts and the row a new test can continue from. "Progress" offers the test again for the track it shows, and to continue from where the last one stopped.
 - **Mnemonics** for the shapes of the 46 basic kana of each script, in English and Russian, and two shared hints: one for the kana with ゛ or ゜, one for the kana of two characters. An introduction shows the kana's mnemonic, and so do its details and the error of a typed kana whose keys named no kana.
 
-It leaves out the sound (P10), the words the learner can read (P12), the rules of っ and ー in the test (sessions still introduce them), a test by recognition, and any change to the planner or to the session plan of a learning session.
+It leaves out the sound (P10), the words the learner can read (P12), the rules of っ and ー in the test (sessions still introduce them), a test by recognition, and any change to the planner or to the session plan of a learning session. The questions the plan's review left for later phases are open items O10–O16 of [decisions.md](docs/spec/decisions.md#open-items).
 
 ## 2. What was checked
 
@@ -294,5 +294,6 @@ PRs 1, 3 and M1 can start at once; PR 2 follows PR 1.
 - **A guess placed by elimination inside a row:** the opening screen asks not to guess and the session line does not name the row; a placed kana that fails its first review is relearned as any lapse and shows its mnemonic on the error (D9).
 - **A gap of rows stops the test:** the result and "Progress" offer to continue from the row after it (D6, D7), and `p11.ts` reports `patchy` with and without it.
 - **A slow typist or a phone:** the 180 s hold at the reference typing speed; `p11.ts` reports the test at 1.6 and 2.5 times the motor time, and Leave keeps what was placed.
+- **`TRACK_LAG` after a test of the other track:** a test from "Progress" that places a few kana of the other track makes the planner pull that track's introductions into sessions of the selected one. P11 keeps it; changing it is a change of the planner, left open (O14).
 - **Two devices testing one track at once:** D2's rule for an introduced kana keeps the fold the same on both, and the second test asks only for what has not synced yet.
 - **The mnemonics are a matter of taste:** M4 reviews them before they ship, and a text can change later without code.
