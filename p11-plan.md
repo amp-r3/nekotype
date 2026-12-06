@@ -121,6 +121,7 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 ### D7. Where the test starts
 
 - On `/` the question takes the action's place while the selected track has no kana introduced (`view.introduced[track] === 0`) and has had no test (`view.stats.tested[track] === 0`), whatever the reason, as phases.md asks. `start from zero` (primary, Enter) starts a session as Continue does, so due reviews of any track still come first; with reviews due (reason `review`), the question's caption gives their number as the reason line does. `take the test` asks for the test of the selected track. So the question comes back for katakana once katakana is selected, even while hiragana reviews are due.
+- On the very first visit (`home.first`: no answer on any track) the cat stands over the question, and while `userId` is null a line under its caption offers to sign in: `Learned on another device? Sign in and your progress comes here.`, its `Sign in` a link to `/settings` (decision 179). It goes beyond the design brief, and the maintainer kept it when reviewing the transfer: a learner who has learned on another device then pulls their progress instead of taking the test or starting from zero.
 - On `/progress`, under the table, for the track the page shows:
   - while it has a kana not introduced: the line and `take the test`, which asks for a test from the track's first row with a new kana;
   - while `view.continueFrom[track]` is set: `continue the test from row X`, which asks for a test from that row.
@@ -258,13 +259,13 @@ PRs 1, 3 and M1 can start at once; PR 2 follows PR 1.
 ### PR 5 — The first visit and "Progress"
 
 - **Branch:** `p11-05-first-visit`. **Depends on:** PR 4.
-- **Goal:** D7, and the continuation of D6: the result's `continueFrom`, its rows not checked and `continue the test from row X`.
+- **Goal:** D7, the very first visit's cat and sign-in line included, and the continuation of D6: the result's `continueFrom`, its rows not checked and `continue the test from row X`.
 - **Done when:**
-  - unit tests of the question's rule: each track, the reasons `new` and `review` (the question shows with reviews due), a kana introduced, a test already taken; of "Progress": `take the test` while a kana is not introduced, `continue the test from row X` while `continueFrom` is set; and of the result: the rows not checked and `continue the test from row X` while `continueFrom` is set, which starts a test from that row;
+  - unit tests of the question's rule: each track, the reasons `new` and `review` (the question shows with reviews due), a kana introduced, a test already taken; of the very first visit: the cat only with no answer on any track, the sign-in line only then and while signed out, its link to `/settings`; of "Progress": `take the test` while a kana is not introduced, `continue the test from row X` while `continueFrom` is set; and of the result: the rows not checked and `continue the test from row X` while `continueFrom` is set, which starts a test from that row;
   - an e2e takes the test from a first visit: the vowels and the k row right, the s and t rows wrong; it sees the result and finds the vowels and the k row learned on `/progress`;
   - an e2e starts the katakana test from `/progress`;
-  - preview: the first visit asks, "Progress" starts the test, and the result and "Progress" continue it.
-- **Spec:** learning.md (`/` and the test's result), metrics.md ("Progress").
+  - preview: the first visit asks and, signed out, offers to sign in; "Progress" starts the test, and the result and "Progress" continue it.
+- **Spec:** learning.md (`/`: the question in the action's place, the very first visit's cat and sign-in line with its rule, and the reason `new` no longer naming the first visit, which now asks; the test's result), metrics.md ("Progress").
 - **Size:** about 600 lines.
 
 ### PR 6 — Mnemonics on screen
