@@ -22,6 +22,7 @@ const LOADERS: Readonly<Record<Locale, Readonly<Record<Piece, () => Promise<Word
     details: () => import('./parts/details/en').then((module) => module.detailsEn),
     settings: () => import('./parts/settings/en').then((module) => module.settingsEn),
     about: () => import('./parts/about/en').then((module) => module.aboutEn),
+    mnemonics: () => import('./parts/mnemonics/en').then((module) => module.mnemonicsEn),
   },
   ru: {
     core: () => import('./ru').then((module) => module.ru),
@@ -31,6 +32,7 @@ const LOADERS: Readonly<Record<Locale, Readonly<Record<Piece, () => Promise<Word
     details: () => import('./parts/details/ru').then((module) => module.detailsRu),
     settings: () => import('./parts/settings/ru').then((module) => module.settingsRu),
     about: () => import('./parts/about/ru').then((module) => module.aboutRu),
+    mnemonics: () => import('./parts/mnemonics/ru').then((module) => module.mnemonicsRu),
   },
 };
 

@@ -73,6 +73,21 @@ type StrokeChunk = Record<string, StrokeGlyph>;
 
 `generate --strokes` builds the stroke chunks alone and keeps the committed word and phrase chunks; the manifest and `contentVersion` cover both.
 
+## Mnemonics
+
+The mnemonics of the kana shapes are not output of the pipeline: they are written by hand for the project, under its licence, as the dictionary part `mnemonics` of each language (`apps/web/src/shared/i18n/parts/mnemonics/`), and the maintainer reviews them as one table before they ship (O9). D19 covers words and phrases only.
+
+- **Keys.** `mnemonic.h.<romaji>` and `mnemonic.k.<romaji>` hold a text for each of the 46 basic kana of hiragana and of katakana, `<romaji>` its romaji as learning shows it (`displayRomaji`: `mnemonic.h.shi`, `mnemonic.k.n`, `mnemonic.h.wo`). Two templates are shared: `mnemonic.mark` (`{kana}`, `{base}`, `{mark}`, `{from}`, `{to}`) for a kana of one character with ゛ or ゜, ヴ included, and `mnemonic.small` (`{kana}`, `{first}`, `{small}`, `{to}`) for a kana of two characters. `mnemonicOf` of `entities/learn` gives the text of any learnable kana: the base by canonical decomposition, as the dependencies take it (learning.md, "Unlocking"), and the romaji by `displayRomaji`; null while the part is not loaded.
+- **Rules of a text:**
+  - at most 80 characters, tying the shape to the sound, with the kana's romaji as a word in the text;
+  - the sound, not the spelling: an English text names a word by its sound ("use" says /juː/, "apple" says /æ/); a Russian one minds the iotated е, ю, я and ё (や, ゆ and よ are я, ю and ё) and gives し, ち and つ by their sound ("щи", "чи", "цу"), not by the letters of the romaji;
+  - a kana in the text is the kana itself, its twin in the other script, or one earlier in track order: a kana the learner has not met does not help;
+  - each kana of a similar pair (`packages/engine/src/data/similar.ts`) names the feature that tells it from the other and never contradicts the pair's line (`session.pair.*`); シ/ツ and ソ/ン name the direction of their strokes;
+  - a katakana's text may use the shape of its hiragana (カ/か, キ/き, ヘ/へ, リ/り, モ/も, ヤ/や), without repeating what the transfer introduction shows;
+  - English and Russian are each written for their reader, not translated from each other;
+  - no kanji, emoji or stereotypes; original, not taken from published sets (Tofugu, WaniKani, Heisig).
+- **Checks.** Unit tests check that every learnable kana of both scripts has a text in both languages, that the keys of `en` and `ru` match, the length, the placeholders of each template, the romaji in each basic text, the kana a text may hold, and that no text holds a kanji or an emoji. The sound, the pairs and the originality are the review's.
+
 ## Output
 
 Generated files are committed to `apps/web/src/entities/prompt/content/`. A chunk that the application ships is loaded with dynamic `import()`, so Vite hashes it: the stroke chunk of a track when a kana's details open, the word chunk of the selected track when a session opens (or on idle, once the track has an introduced kana), the manifest's `contentVersion` when a report is opened. The phrase chunks follow with the phase that ships phrases; until then nothing in `apps/web/src` imports them, so no phrase chunk reaches `dist/`. `check-budget.mjs` treats a chunk whose source is under `content/` as content: at most 40 KB gzip, never in the first load and never a static import of a route chunk. `apps/web` does not import `packages/content`; it only reads these files.

@@ -7,6 +7,7 @@ import { sessionEn } from './parts/session/en';
 import { detailsEn } from './parts/details/en';
 import { settingsEn } from './parts/settings/en';
 import { aboutEn } from './parts/about/en';
+import { mnemonicsEn } from './parts/mnemonics/en';
 
 // A part of the dictionary is loaded with its route (`app/routes.tsx`), so only that screen may use
 // its keys: anywhere else they would show as raw keys until the screen had been opened once.
@@ -29,6 +30,8 @@ const PARTS: readonly (readonly [string, Record<string, string>, RegExp])[] = [
   // The "another account" dialog loads the settings part before it shows (design decision 118).
   ['settings', settingsEn, /^(pages\/settings|features\/sync\/ui)\//],
   ['about', aboutEn, /^pages\/about\//],
+  // Optional: `mnemonicOf` reads it and gives null until it is in (P11 plan, D8).
+  ['mnemonics', mnemonicsEn, /^entities\/learn\/lib\/mnemonic\.ts$/],
 ];
 
 function sources(dir: string): string[] {
