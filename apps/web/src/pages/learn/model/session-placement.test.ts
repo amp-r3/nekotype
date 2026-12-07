@@ -33,7 +33,10 @@ const port = (): TaskPort => ({
   reset: () => undefined,
 });
 
-async function setup(seedLog?: (store: LearnStore, clock: Clock0) => void) {
+/** A store that records rows until `recording.on` is false, as one that left `ready` would. */
+type Gate = { on: boolean };
+
+async function setup(seedLog?: (store: LearnStore, clock: Clock0) => void, gate?: Gate) {
   const clock = new Clock0();
   const scheduler = new Timers();
   const store = await readyStore(clock, scheduler);
@@ -41,7 +44,13 @@ async function setup(seedLog?: (store: LearnStore, clock: Clock0) => void) {
   const session = createLearnSession({
     track: 'hiragana',
     ...noWords,
-    store,
+    store:
+      gate === undefined
+        ? store
+        : {
+            ...store,
+            recordTokens: (input) => (gate.on ? store.recordTokens(input) : null),
+          },
     clock,
     scheduler,
     rng: seededRng(7),
@@ -181,6 +190,19 @@ describe('placement test: the rows (D5, D6)', () => {
     expect(tested(env)).toBe(1);
   });
 
+  it('counts only the kana it asked, not those a sync brings in during the test', async () => {
+    const env = await setup();
+    env.session.startTest('hiragana');
+    // The opening screen waits; meanwhile another device's kana arrive.
+    learnKana(env.store, env.clock, 'さ');
+    env.session.advance();
+    typeRow(env, 'right');
+    env.scheduler.drain();
+    learnKana(env.store, env.clock, 'し');
+    env.session.leave();
+    expect(env.session.result.value?.placed).toEqual(['あ', 'い', 'う', 'え', 'お'].map(hira));
+  });
+
   it('lists the placed kana in track order and the row learning starts from', async () => {
     const env = await setup();
     env.session.startTest('hiragana');
@@ -259,6 +281,52 @@ describe('placement test: leaving (D6)', () => {
     expect(env.session.phase.value).toBe('result');
     expect(env.session.result.value?.placed).toHaveLength(5);
     expect(tested(env)).toBe(1);
+  });
+});
+
+describe('placement test: a row the store cannot record', () => {
+  it('stops the test before any row is recorded, as Leave would', async () => {
+    const gate = { on: false };
+    const env = await setup(undefined, gate);
+    env.session.startTest('hiragana');
+    env.session.advance();
+    typeRow(env, 'right');
+    env.scheduler.drain();
+    expect(env.session.phase.value).toBe('idle');
+    expect(env.session.result.value).toBeNull();
+    expect(tested(env)).toBe(0);
+  });
+
+  it('ends with the result of the rows recorded, the lost row counting as not known', async () => {
+    const gate = { on: true };
+    const env = await setup(undefined, gate);
+    env.session.startTest('hiragana');
+    env.session.advance();
+    typeRow(env, 'right');
+    env.scheduler.drain();
+    gate.on = false;
+    const k = typeRow(env, 'right');
+    env.scheduler.drain();
+    expect(env.session.phase.value).toBe('result');
+    expect(env.session.result.value).toEqual({
+      track: 'hiragana',
+      placed: ['あ', 'い', 'う', 'え', 'お'].map(hira),
+      next: 'hiragana:k',
+    });
+    for (const key of k) expect(stateOf(env, key)).toBe('locked');
+  });
+
+  it('returns with nothing when left while a row that cannot be recorded settles', async () => {
+    const gate = { on: false };
+    const env = await setup(undefined, gate);
+    env.session.startTest('hiragana');
+    env.session.advance();
+    typeRow(env, 'right');
+    env.session.leave();
+    expect(env.session.phase.value).toBe('answered');
+    env.scheduler.drain();
+    expect(env.session.phase.value).toBe('idle');
+    expect(env.session.result.value).toBeNull();
   });
 });
 

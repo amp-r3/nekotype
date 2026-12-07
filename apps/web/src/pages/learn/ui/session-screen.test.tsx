@@ -1263,6 +1263,18 @@ describe('learning session screen', () => {
       expect(env.session.task.value?.kind).toBe('place');
     });
 
+    it('a tap on the opening screen starts the first row and focuses the field, for a phone', async () => {
+      const env = await setup(11);
+      await mountTest(env);
+      input.blur();
+      const cat = container.querySelector('.nk-break__t');
+      await act(() => {
+        cat?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      });
+      expect(env.session.task.value?.kind).toBe('place');
+      expect(document.activeElement).toBe(input);
+    });
+
     it('shows a row as one line, names neither the row nor its consonant, and skips with Esc', async () => {
       const env = await setup(11);
       await mountTest(env);

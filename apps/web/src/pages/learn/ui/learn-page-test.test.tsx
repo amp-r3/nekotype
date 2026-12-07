@@ -78,4 +78,33 @@ describe('learn page: the placement test', () => {
     });
     await until(container, '[data-testid="home-reason"]');
   });
+
+  it('keeps a request made during a session until the session is left', async () => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    render(<LearnPage />, container);
+    await until(container, '[data-testid="home-reason"]');
+    const start = [...container.querySelectorAll('button')].find((button) =>
+      button.textContent.includes(t('learn.continue')),
+    );
+    await act(() => {
+      start?.click();
+    });
+    await until(container, '.nk-task');
+    expect(container.querySelector('.nk-task__leave')?.textContent).toBe(t('learn.session.leave'));
+
+    requestPlacement('katakana');
+    await act(settle);
+    expect(placementRequest.value).not.toBeNull();
+    expect(container.querySelector('.nk-task__leave')?.textContent).toBe(t('learn.session.leave'));
+
+    await act(() => {
+      container.querySelector<HTMLButtonElement>('.nk-task__leave')?.click();
+    });
+    await until(container, '.nk-task--break');
+    expect(placementRequest.value).toBeNull();
+    expect(container.querySelector('h2')?.textContent).toBe(
+      t('test.open.title', { track: t('learn.track.katakana') }),
+    );
+  });
 });

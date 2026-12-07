@@ -248,11 +248,13 @@ function recordPlace(
   keys: readonly LearnKanaKey[],
 ): (answers: readonly TokenAnswer[], store: SessionStore) => Judged {
   return (answers, store) => {
-    const verdicts = store.recordTokens({ task: 'place', w: null, answers }) ?? [];
+    const verdicts = store.recordTokens({ task: 'place', w: null, answers });
     const wrong: LearnKanaKey[] = [];
+    // A row the store could not record places nothing: none of its kana counts as known.
     answers.forEach((_, i) => {
       const key = keys[i];
-      if (key !== undefined && verdicts[i] === 'wrong' && !wrong.includes(key)) wrong.push(key);
+      const known = verdicts !== null && verdicts[i] !== 'wrong';
+      if (key !== undefined && !known && !wrong.includes(key)) wrong.push(key);
     });
     return { wrong, miss: false, held: false, error: null, choice: null, mixup: null };
   };

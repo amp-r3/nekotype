@@ -1,6 +1,5 @@
 import type { JSX } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { useSignalEffect } from '@preact/signals';
 import type { RowId } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
@@ -11,6 +10,7 @@ import {
   placementRequest,
   takePlacementRequest,
 } from '@/entities/learn';
+import type { PlacementRequest } from '@/entities/learn';
 import { learnTrack } from '@/entities/settings';
 import type { LearnSession } from '../model/session';
 import type { SummaryModel } from '../model/summary';
@@ -29,6 +29,7 @@ export function LearnPage(): JSX.Element {
   const [runtime, setRuntime] = useState<SessionRuntime | null>(null);
   const [summaryModel, setSummaryModel] = useState<SummaryModel | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [failedTest, setFailedTest] = useState<PlacementRequest | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -59,6 +60,7 @@ export function LearnPage(): JSX.Element {
     inputRef.current?.focus();
     endSummary();
     setLoadFailed(false);
+    setFailedTest(null);
     setView('loading');
     const loaded = await loadSessionRuntime();
     if (loaded === null) {
@@ -78,11 +80,15 @@ export function LearnPage(): JSX.Element {
   // request's track, with the strings of the kana table for its result.
   const startTest = useCallback(
     async (track: Track, from: RowId | null) => {
+      inputRef.current?.focus();
       endSummary();
       setLoadFailed(false);
+      setFailedTest(null);
       setView('loading');
       const loaded = await loadTestRuntime();
       if (loaded === null) {
+        // The home's next start tries the test again, not a session (D7).
+        setFailedTest({ track, from });
         setLoadFailed(true);
         setView('home');
         return;
@@ -97,12 +103,15 @@ export function LearnPage(): JSX.Element {
     [endSummary],
   );
 
-  // A test asked for (`requestPlacement`) starts once the store is ready; the request is taken.
-  useSignalEffect(() => {
-    if (placementRequest.value === null || !learnReady.value) return;
+  // A test asked for (`requestPlacement`) starts once the store is ready, never over a session or
+  // a load: it waits for the session's end. The request is taken.
+  const request = placementRequest.value;
+  const ready = learnReady.value;
+  useEffect(() => {
+    if (request === null || !ready || view === 'session' || view === 'loading') return;
     const taken = takePlacementRequest();
     if (taken !== null) void startTest(taken.track, taken.from);
-  });
+  }, [request, ready, view, startTest]);
 
   const toHome = useCallback((): void => {
     session?.leave();
@@ -146,12 +155,18 @@ export function LearnPage(): JSX.Element {
           session={session}
           inputRef={inputRef}
           onLeave={() => {
-            session.leave();
-            // A test with a recorded row shows its result (D6): the phase is no longer idle.
+            // Leave goes home through `onEnd` once the phase is idle; a test with a recorded row
+            // shows its result instead (D6).
             if (session.phase.peek() === 'idle') toHome();
+            else session.leave();
           }}
           onEnd={() => {
-            if (session.phase.peek() === 'result') {
+            const phase = session.phase.peek();
+            if (phase === 'idle') {
+              toHome();
+              return;
+            }
+            if (phase === 'result') {
               setView('result');
               return;
             }
@@ -212,7 +227,9 @@ export function LearnPage(): JSX.Element {
       <HomeScreen
         loadFailed={loadFailed}
         onStart={() => {
-          void startSession();
+          // After a test that failed to load, the next try is that test.
+          if (failedTest === null) void startSession();
+          else void startTest(failedTest.track, failedTest.from);
         }}
       />
     </>

@@ -475,8 +475,12 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   let tested = false;
   /** An answer's deferred record has not run yet. */
   let recording = false;
-  /** Leave came while a row was being recorded: the result follows its record. */
+  /** Leave came while a row was being recorded: the test ends once it is recorded. */
   let leaving = false;
+  /** A row the store could not record (it was not ready): the test cannot go on. */
+  let lost = false;
+  /** The kana of the rows the test recorded: the result lists those it introduced. */
+  const asked = new Set<string>();
 
   // A test writes its `test` event with its first recorded row (D5), so a test left before that row
   // leaves nothing in the log.
@@ -486,7 +490,11 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       const verdicts = store.recordTokens(
         tested || testTrack === null ? input : { ...input, test: testTrack },
       );
-      if (verdicts !== null) tested = true;
+      if (verdicts === null) lost = true;
+      else {
+        tested = true;
+        for (const answer of input.answers) asked.add(answer.key);
+      }
       return verdicts;
     },
   };
@@ -503,8 +511,23 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     pending = null;
     leaving = false;
     requestSync();
-    result.value = testResultOf(of, before, store.view.value);
+    result.value = testResultOf(of, asked, store.view.value);
     phase.value = 'result';
+  };
+
+  const toIdle = (): void => {
+    clearTimer();
+    run = null;
+    attached = false;
+    pending = null;
+    screens = [];
+    phase.value = 'idle';
+  };
+
+  // A test ends with its result once a row is recorded; before that it leaves nothing (D6).
+  const endTest = (of: Track): void => {
+    if (tested) finishTest(of);
+    else toIdle();
   };
 
   const finish = (): void => {
@@ -562,8 +585,8 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const settle = (answered: Answered, from: TaskRun, view: TaskView): void => {
     const judged = answered.record(testTrack === null ? store : testStore);
     recording = false;
-    if (leaving && testTrack !== null) {
-      finishTest(testTrack);
+    if (testTrack !== null && (leaving || lost)) {
+      endTest(testTrack);
       return;
     }
     // The learner left, or the session went on: the answer is recorded, nothing is shown.
@@ -734,7 +757,8 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       tested = false;
       recording = false;
       leaving = false;
-      before = store.view.value;
+      lost = false;
+      asked.clear();
       forecastBefore = null;
       result.value = null;
       plan = createPlacementPlan({ track: of, rng, ...(from === undefined ? {} : { from }) });
@@ -797,17 +821,10 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
           leaving = true;
           return;
         }
-        if (tested) {
-          finishTest(testTrack);
-          return;
-        }
+        endTest(testTrack);
+        return;
       }
-      clearTimer();
-      run = null;
-      attached = false;
-      pending = null;
-      screens = [];
-      phase.value = 'idle';
+      toIdle();
     },
   };
 }

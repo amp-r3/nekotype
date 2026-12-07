@@ -338,10 +338,14 @@ export function SessionScreen({
   const reportAsked = useSignal<ReportRequested | null>(null);
   const reportFailed = useSignal(false);
 
-  // The page changes view for the end of the session or the test only, not for each of its phases.
+  // The page changes view for the end of the session or the test only, not for each of its phases:
+  // the summary, the result, or the core going back to idle (Leave, or a test that cannot go on).
+  const lastPhase = useRef(session.phase.peek());
   useSignalEffect(() => {
     const phase = session.phase.value;
-    if (phase === 'summary' || phase === 'result') onEnd();
+    const was = lastPhase.current;
+    lastPhase.current = phase;
+    if (phase === 'summary' || phase === 'result' || (phase === 'idle' && was !== 'idle')) onEnd();
   });
 
   useEffect(() => {
@@ -516,8 +520,10 @@ export function SessionScreen({
           inputRef.current?.focus({ preventScroll: true });
           return;
         }
+        // A tap gives a phone its keyboard, on a screen that waits too: the test's opening screen
+        // comes without a gesture (decision 181).
+        inputRef.current?.focus();
         if (session.phase.value === 'waiting') session.advance();
-        else inputRef.current?.focus();
       }}
     >
       <p ref={live} className="sr-only" aria-live="polite" />
