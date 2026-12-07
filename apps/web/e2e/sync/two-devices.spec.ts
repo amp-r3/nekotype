@@ -8,6 +8,7 @@ import {
   signIn,
   uniqueUser,
 } from '../lib/sync';
+import { homeReady, startFromHome } from '../lib/learn';
 
 test.describe('two devices of one account (storage-sync.md, "Batches")', () => {
   test('one is offline while both answer a session: both converge on the same chart and counts', async ({
@@ -42,8 +43,8 @@ test.describe('two devices of one account (storage-sync.md, "Batches")', () => {
     await contextB.setOffline(true);
     await b.getByRole('link', { name: 'settings', exact: true }).click();
     await b.getByRole('link', { name: 'learn', exact: true }).click();
-    await expect(b.getByTestId('home-reason')).toBeVisible();
-    await b.getByRole('button', { name: 'continue' }).click();
+    await expect(homeReady(b)).toBeVisible();
+    await startFromHome(b);
     await answerSession(b);
     await playLearningSession(a);
     await a.clock.fastForward(10_000);

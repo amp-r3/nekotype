@@ -163,6 +163,38 @@ describe('home page model', () => {
     expect(started.model.suggestKatakana.value).toBe(false);
     started.model.dispose();
   });
+
+  it('asks on a track with no kana introduced and no test, whatever the reason', () => {
+    const reviews: Reason = { kind: 'review', due: 5 };
+    const { model, track, view, reasons } = setup();
+    expect(model.asks.value).toBe(true);
+
+    // Hiragana learned, reviews due: katakana still asks, hiragana does not.
+    reasons.unshift(reviews);
+    view.value = viewOfEvents(learnedEvents('あ', 1_700_000_000_000 - 30 * DAY));
+    expect(model.asks.value).toBe(false);
+    track.value = 'katakana';
+    expect(model.reason.value).toEqual(reviews);
+    expect(model.asks.value).toBe(true);
+    model.dispose();
+  });
+
+  it('does not ask once the track has had a test, nor before the store is ready', () => {
+    const empty = viewOfEvents([]);
+    const tested: LearnView = {
+      ...empty,
+      stats: { ...empty.stats, tested: { hiragana: 1, katakana: 0 } },
+    };
+    const { model, track } = setup({ view: tested });
+    expect(model.asks.value).toBe(false);
+    track.value = 'katakana';
+    expect(model.asks.value).toBe(true);
+    model.dispose();
+
+    const loading = setup({ ready: false, view: null });
+    expect(loading.model.asks.value).toBe(false);
+    loading.model.dispose();
+  });
 });
 
 function basicLearned() {

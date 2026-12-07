@@ -590,3 +590,15 @@ describe('home: since the last session (H10)', () => {
     );
   });
 });
+
+describe('home: the path of a first visit (decision 179)', () => {
+  it('is a map: no caret, no counters, each block gives its size', () => {
+    mount(<HomePath view={viewOfEvents([])} track="hiragana" map />);
+    expect(container.querySelector('[aria-current="step"]')).toBeNull();
+    expect(container.querySelector('.nk-home__caret')).toBeNull();
+    const basic = container.querySelector('[data-testid="home-block-basic"]');
+    expect(basic?.textContent).toBe('あbasic46');
+    expect(basic?.getAttribute('aria-label')).toBe('basic: 46 kana');
+    expect(container.querySelector('ol .text-fur-faint')).toBeNull();
+  });
+});

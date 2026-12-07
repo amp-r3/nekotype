@@ -26,12 +26,12 @@ describe('learn page: storage unavailable (H12)', () => {
     render(<LearnPage />, container);
     for (
       let i = 0;
-      i < 100 && container.querySelector('[data-testid="home-reason"]') === null;
+      i < 100 && container.querySelector('[data-testid="home-first"]') === null;
       i++
     ) {
       await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
     }
     expect(container.textContent).toContain(t('learn.storage'));
-    expect(container.querySelector('[data-testid="home-reason"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="home-first"]')).not.toBeNull();
   });
 });

@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { LearnPage } from './learn-page';
+import { initLearn, introduce } from '@/entities/learn';
+import { key } from '../lib/test-util';
 import { learnTrack } from '@/entities/settings';
 import { t } from '@/shared/i18n';
 
@@ -19,6 +21,12 @@ async function until(root: HTMLElement, selector: string): Promise<void> {
 describe('learn page: the learning home', () => {
   let container: HTMLDivElement;
 
+  // A learner who has begun hiragana: the home of a first visit is in `learn-page-first.test.tsx`.
+  beforeAll(async () => {
+    await initLearn();
+    introduce(key('あ'));
+  });
+
   afterEach(() => {
     render(null, container);
     container.remove();
@@ -30,17 +38,13 @@ describe('learn page: the learning home', () => {
     render(<LearnPage />, container);
   }
 
-  it('a fresh start reads "next: the vowels", has no streak, no chart and nothing stronger', async () => {
+  it('after a first kana has no chart, nothing stronger and `continue`', async () => {
     mount();
     await until(container, '[data-testid="home-reason"]');
 
-    expect(container.querySelector('[data-testid="home-reason"]')?.textContent).toBe(
-      'next: the vowels',
-    );
+    expect(container.querySelector('[data-testid="home-first"]')).toBeNull();
     expect(container.querySelector('[data-testid="kana-chart"]')).toBeNull();
     expect(container.querySelector('[data-testid="kana-cell"]')).toBeNull();
-    expect(container.querySelector('[data-testid="learn-streak"]')).toBeNull();
-    expect(container.querySelector('[data-testid="home-stronger"]')).toBeNull();
     const labels = Array.from(container.querySelectorAll('button')).map((el) => el.textContent);
     expect(labels).toContain(`${t('learn.continue')}${t('key.enter')}`);
   });
@@ -61,7 +65,7 @@ describe('learn page: the learning home', () => {
     expect(container.querySelector('#home-path-basic')).not.toBeNull();
     expect(container.querySelector('#home-path-dakuten')).toBeNull();
     const current = container.querySelector('[aria-current="step"]');
-    expect(current?.getAttribute('aria-label')).toBe('the vowels: 0 of 5 open, you are here');
+    expect(current?.getAttribute('aria-label')).toBe('the vowels: 1 of 5 open, you are here');
     // No answers yet: the forecast is from the model's prediction, a rough estimate.
     expect(container.querySelector('[data-testid="home-forecast"]')?.textContent).toContain(
       'A rough estimate for now.',
@@ -121,8 +125,9 @@ describe('learn page: the learning home', () => {
     expect(learnTrack.value).toBe('katakana');
     expect(container.querySelector('#home-path-title')?.textContent).toBe('path · katakana');
     expect(container.querySelectorAll('[data-testid^="home-block-"]')).toHaveLength(4);
-    expect(container.querySelector('[data-testid="home-reason"]')?.textContent).toBe(
-      'next: the vowels',
+    // Katakana has nothing learned: the home asks instead of giving a reason.
+    expect(container.querySelector('#home-first-question')?.textContent).toBe(
+      t('learn.first.question.katakana'),
     );
   });
 });

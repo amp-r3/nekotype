@@ -14,6 +14,8 @@ export type TestResultScreenProps = {
   readonly view: LearnView | null;
   /** Back to `/`, the home. */
   readonly onHome: () => void;
+  /** A new test from the row this one did not check. */
+  readonly onContinue: (from: RowId) => void;
   /** The hidden field of the page: it holds the focus, so Enter on it still means "go home". */
   readonly inputRef: RefObject<HTMLInputElement | null>;
 };
@@ -27,16 +29,17 @@ function fromRow(row: RowId): string {
 /**
  * The result of a placement test (P11 plan, D6; design decision 184), a page as the session summary:
  * the kana it placed, the row learning starts from, the line on reviews, the track's table with the
- * placed kana and that row marked, and `go home` (Enter). Below 640px the action stands over the
- * table, so a phone reaches it.
+ * placed kana and that row marked, the rows not checked, `go home` (Enter) and `continue the test`.
+ * Below 640px the line and the actions stand over the table, so a phone reaches them.
  */
 export function TestResultScreen({
   result,
   view,
   onHome,
+  onContinue,
   inputRef,
 }: TestResultScreenProps): JSX.Element {
-  const { track, placed, next } = result;
+  const { track, placed, next, continueFrom, left } = result;
   const count = placed.length;
   const all = t(`test.result.all.${track}`);
 
@@ -115,16 +118,36 @@ export function TestResultScreen({
           <KanaTable view={view} track={track} now={defaultClock.now()} startRow={next} />
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-2 max-sm:order-2">
-        <Button
-          variant="primary"
-          size="lg"
-          onClick={onHome}
-          hint={t('key.enter')}
-          hintClassName="pointer-coarse:hidden"
-        >
-          {t('test.result.home')}
-        </Button>
+      <div className="flex flex-col items-start gap-4 max-sm:order-2">
+        {continueFrom !== null && (
+          <p className="text-ui-body text-fur-dim max-w-[60ch]" data-testid="test-result-unchecked">
+            {t(left ? 'test.result.left' : 'test.result.stopped', {
+              head: headOfRow(continueFrom),
+            })}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={onHome}
+            hint={t('key.enter')}
+            hintClassName="pointer-coarse:hidden"
+          >
+            {t('test.result.home')}
+          </Button>
+          {continueFrom !== null && (
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={() => {
+                onContinue(continueFrom);
+              }}
+            >
+              {t('test.result.continue', { head: headOfRow(continueFrom) })}
+            </Button>
+          )}
+        </div>
       </div>
     </section>
   );

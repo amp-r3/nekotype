@@ -184,6 +184,9 @@ describe('placement test: the rows (D5, D6)', () => {
       track: 'hiragana',
       placed: [],
       next: 'hiragana:vowels',
+      // Nothing introduced: a beginner is not offered to continue.
+      continueFrom: null,
+      left: false,
     });
     // Skipped kana stay new; the test still counts.
     expect(stateOf(env, hira('あ'))).toBe('locked');
@@ -200,6 +203,7 @@ describe('placement test: the rows (D5, D6)', () => {
     env.scheduler.drain();
     learnKana(env.store, env.clock, 'し');
     env.session.leave();
+    expect(env.session.result.value?.left).toBe(true);
     expect(env.session.result.value?.placed).toEqual(['あ', 'い', 'う', 'え', 'お'].map(hira));
   });
 
@@ -219,6 +223,8 @@ describe('placement test: the rows (D5, D6)', () => {
       track: 'hiragana',
       placed: ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ'].map(hira),
       next: 'hiragana:s',
+      continueFrom: 'hiragana:n',
+      left: false,
     });
   });
 });
@@ -312,6 +318,8 @@ describe('placement test: a row the store cannot record', () => {
       track: 'hiragana',
       placed: ['あ', 'い', 'う', 'え', 'お'].map(hira),
       next: 'hiragana:k',
+      continueFrom: 'hiragana:k',
+      left: true,
     });
     for (const key of k) expect(stateOf(env, key)).toBe('locked');
   });

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { seedLog } from './app';
 import { learnedLog, romajiOf, romajiOfWord } from './kana';
 
@@ -20,6 +20,16 @@ async function typeRomaji(page: Page, romaji: string, screenKeyboard: boolean): 
 export async function goOn(page: Page, touch: boolean): Promise<void> {
   if (touch) await page.getByRole('button', { name: 'next' }).tap();
   else await page.keyboard.press('Enter');
+}
+
+/** The home of `/` once it is ready: its reason, or the question of a first visit. */
+export function homeReady(page: Page): Locator {
+  return page.getByTestId('home-reason').or(page.getByTestId('home-first'));
+}
+
+/** Starts a learning session from the home: `continue`, or on a first visit `start from zero`. */
+export async function startFromHome(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /^(continue|start from zero)/ }).click();
 }
 
 // Plays one task of whatever kind is on screen, correctly.

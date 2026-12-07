@@ -112,10 +112,11 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
   - Its `Judged` shows nothing (`held: false`, `miss: false`, no error and no screens) and gives `wrong`, the kana whose verdict is `wrong` by D2, which the core passes to `plan.record`.
   - The next row follows after `ANSWER_PAUSE_MS`.
 - Esc, or the reveal button on a touch screen, shows the current kana's romaji as in a run: it is how the learner skips a kana they do not know, and the kana is then `wrong`.
-- When `next` gives null, or on Leave once a row is recorded, the phase is `'result'` with `result: { track, placed: readonly LearnKanaKey[], next: RowId | null, continueFrom: RowId | null }`:
+- When `next` gives null, or on Leave once a row is recorded, the phase is `'result'` with `result: { track, placed: readonly LearnKanaKey[], next: RowId | null, continueFrom: RowId | null, left: boolean }`:
   - `placed`: the kana of the track learned after the test and not introduced before it, in track order;
   - `next`: the first row of the track with a kana not introduced, null when there is none;
-  - `continueFrom`: `view.continueFrom[track]` (D2), the same row "Progress" offers.
+  - `continueFrom`: `view.continueFrom[track]` (D2), the same row "Progress" offers;
+  - `left`: Leave (or a row the store could not record) ended the test, not the plan; the result's line on the rows not checked says which (decision 184).
 - The result shows the placed kana as cells of the track's table and the row learning starts from. With `continueFrom`, it says the rows from that row on were not checked and offers `continue the test from row X`, which calls `startTest(track, continueFrom)`. With a placed kana, it says the next days start with reviews of the kana placed. Enter, or its main button, returns to `/`.
 - `continueFrom` comes from the `place` answers in the log, so it holds after the result is closed and after a reload, and "Progress" offers it too (D7); the `test` event needs no field for it.
 - Leave before any recorded row returns to `/` and leaves nothing in the log.
@@ -124,7 +125,7 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 ### D7. Where the test starts
 
 - On `/` the question takes the action's place while the selected track has no kana introduced (`view.introduced[track] === 0`) and has had no test (`view.stats.tested[track] === 0`), whatever the reason, as phases.md asks. `start from zero` (primary, Enter) starts a session as Continue does, so due reviews of any track still come first; with reviews due (reason `review`), the question's caption gives their number as the reason line does. `take the test` asks for the test of the selected track. So the question comes back for katakana once katakana is selected, even while hiragana reviews are due.
-- On the very first visit (`home.first`: no answer on any track) the cat stands over the question, and while `userId` is null a line under its caption offers to sign in: `Learned on another device? Sign in and your progress comes here.`, its `Sign in` a link to `/settings` (decision 179). It goes beyond the design brief, and the maintainer kept it when reviewing the transfer: a learner who has learned on another device then pulls their progress instead of taking the test or starting from zero.
+- On the very first visit (`home.first`: no answer on any track) the cat stands over the question, and while `userId` is null and the host offers sign-in (`authAvailable`: never on a preview) a line under its caption offers to sign in: `Learned on another device? Sign in and your progress comes here.`, its `Sign in` a link to `/settings` (decision 179). It goes beyond the design brief, and the maintainer kept it when reviewing the transfer: a learner who has learned on another device then pulls their progress instead of taking the test or starting from zero.
 - On `/progress`, under the table, for the track the page shows:
   - while it has a kana not introduced: the line and `take the test`, which asks for a test from the track's first row with a new kana;
   - while `view.continueFrom[track]` is set: `continue the test from row X`, which asks for a test from that row.

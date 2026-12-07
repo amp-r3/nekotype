@@ -75,6 +75,18 @@ export const ru = {
   'learn.outline.new.other': '{count} новые каны',
   'learn.suggest.text': 'Основная хирагана выучена. Можно начинать катакану.',
   'learn.suggest.start': 'начать катакану',
+  'learn.first.question.hiragana': 'Вы уже знаете хирагану?',
+  'learn.first.question.katakana': 'Вы уже знаете катакану?',
+  'learn.first.zero': 'начать с нуля',
+  'learn.first.test': 'пройти тест',
+  'learn.first.about':
+    'Тест идёт по рядам и останавливается после двух незнакомых рядов подряд. Знакомые каны сразу станут выученными.',
+  'learn.first.reviews.one': '{count} кана ждёт повторения, сессия начнётся с неё',
+  'learn.first.reviews.few': '{count} каны ждут повторения, сессия начнётся с них',
+  'learn.first.reviews.many': '{count} кан ждут повторения, сессия начнётся с них',
+  'learn.first.reviews.other': '{count} кан ждут повторения, сессия начнётся с них',
+  'learn.first.signIn': 'Уже учились на другом устройстве? {link}, и прогресс перенесётся сюда.',
+  'learn.first.signInLink': 'Войдите',
   'learn.path.title': 'путь · {track}',
 
   'learn.chart.block.basic': 'основные',

@@ -12,13 +12,15 @@ import {
   learnView,
   reasonAt,
   requestInsights,
+  requestPlacement,
   retryLearn,
 } from '@/entities/learn';
-import { authError, signInCheck } from '@/entities/user';
+import { authAvailable, authError, signInCheck, userId } from '@/entities/user';
 import { openKanaDetails } from '@/features/kana-details';
 import { createHomeModel } from '../../model/home';
 import type { HomeModel } from '../../model/home';
 import { HomeAction } from './home-action';
+import { FirstVisit } from './first-visit';
 import { loadHomePanels } from '../../home-loader';
 import type { HomePanels } from '../../home-loader';
 
@@ -51,15 +53,18 @@ function newModel(): HomeModel {
 export type HomeScreenProps = {
   /** The session code failed to load. */
   readonly loadFailed: boolean;
-  /** Starts a learning session; the home calls it only when there is something to do. */
+  /** Continue: a learning session, or again the test that failed to load. */
   readonly onStart: () => void;
+  /** `start from zero` of the first visit: always a learning session. */
+  readonly onStartSession: () => void;
 };
 
-// The learning home, `/` (docs/spec/learning.md, "`/` screen"; design decisions 140–145): what the
-// next session does and why, the path and its forecast, and what got stronger since the last one.
+// The learning home, `/` (docs/spec/learning.md, "`/` screen"; design decisions 140–145, 179): what
+// the next session does and why, the path and its forecast, and what got stronger since the last one.
+// On the first visit of a track the question of the placement test stands in the action's place.
 // It exists only while the home is shown: its page model plans and asks for the insights, and
 // nothing of that runs during a session.
-export function HomeScreen({ loadFailed, onStart }: HomeScreenProps): JSX.Element {
+export function HomeScreen({ loadFailed, onStart, onStartSession }: HomeScreenProps): JSX.Element {
   const [model, setModel] = useState<HomeModel | null>(null);
   const [panels, setPanels] = useState<HomePanels | null>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
@@ -99,9 +104,11 @@ export function HomeScreen({ loadFailed, onStart }: HomeScreenProps): JSX.Elemen
   }, [focusTarget]);
 
   const streak = model?.streak.value ?? null;
+  const asks = model?.asks.value ?? false;
+  const veryFirst = model?.first.value === true;
 
-  const start = (): void => {
-    if (model?.canStart.peek() === true) onStart();
+  const startIfCan = (begin: () => void): void => {
+    if (model?.canStart.peek() === true) begin();
   };
 
   // One reserved line: what holds the screen back, most serious first.
@@ -131,8 +138,11 @@ export function HomeScreen({ loadFailed, onStart }: HomeScreenProps): JSX.Elemen
       </h2>
       {view !== null && panels !== null && (
         <>
-          <panels.HomeForecast state={mine?.forecast ?? { kind: 'pending' }} track={track} />
-          <panels.HomePath view={view} track={track} />
+          {/* The first visit of a track has no forecast, and its path is a map (design 179). */}
+          {!asks && (
+            <panels.HomeForecast state={mine?.forecast ?? { kind: 'pending' }} track={track} />
+          )}
+          <panels.HomePath view={view} track={track} map={asks} />
         </>
       )}
     </section>
@@ -169,22 +179,42 @@ export function HomeScreen({ loadFailed, onStart }: HomeScreenProps): JSX.Elemen
           )}
         </div>
 
-        <div className="nk-home">
+        {/* On the very first visit nothing stands right of the question: it takes the width. */}
+        <div className={asks && veryFirst ? 'nk-home nk-home--first' : 'nk-home'}>
           <div className="nk-home__act flex flex-col gap-4">
-            <HomeAction
-              reason={reason}
-              outline={mine?.outline ?? null}
-              track={track}
-              canStart={canStart}
-              suggest={suggest}
-              now={defaultClock.now()}
-              onStart={start}
-              onSuggest={() => {
-                setTrack('katakana');
-              }}
-              continueRef={continueRef}
-              suggestRef={suggestRef}
-            />
+            {asks && reason !== null ? (
+              <FirstVisit
+                track={track}
+                reason={reason}
+                canStart={canStart}
+                cat={veryFirst ? (desktop ? 72 : 56) : null}
+                signIn={veryFirst && authAvailable.value && userId.value === null}
+                onStart={() => {
+                  startIfCan(onStartSession);
+                }}
+                onTest={() => {
+                  requestPlacement(track);
+                }}
+                startRef={continueRef}
+              />
+            ) : (
+              <HomeAction
+                reason={reason}
+                outline={mine?.outline ?? null}
+                track={track}
+                canStart={canStart}
+                suggest={suggest}
+                now={defaultClock.now()}
+                onStart={() => {
+                  startIfCan(onStart);
+                }}
+                onSuggest={() => {
+                  setTrack('katakana');
+                }}
+                continueRef={continueRef}
+                suggestRef={suggestRef}
+              />
+            )}
             <Notice
               reserve
               loading={status === 'loading'}

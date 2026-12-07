@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
-import { answer } from './learn';
+import { answer, homeReady, startFromHome } from './learn';
 
 /** A name no other test of the run uses: the database of the sync server lives for the whole run. */
 export function uniqueUser(prefix: string): string {
@@ -21,7 +21,7 @@ export async function signIn(page: Page, user: string): Promise<void> {
   await page.goto('/settings');
   await page.getByRole('button', { name: 'sign in with Google' }).click();
   await page.waitForURL('/');
-  await expect(page.getByTestId('home-reason')).toBeVisible();
+  await expect(homeReady(page)).toBeVisible();
   await page.getByRole('link', { name: 'settings', exact: true }).click();
   await expect(page.getByTestId('account-name')).toHaveText(user);
 }
@@ -47,8 +47,8 @@ export async function answerSession(page: Page): Promise<void> {
 /** One learning session of 30 tasks on `/`, started from the table and played correctly. */
 export async function playLearningSession(page: Page): Promise<void> {
   await page.goto('/');
-  await expect(page.getByTestId('home-reason')).toBeVisible();
-  await page.getByRole('button', { name: 'continue' }).click();
+  await expect(homeReady(page)).toBeVisible();
+  await startFromHome(page);
   await answerSession(page);
 }
 

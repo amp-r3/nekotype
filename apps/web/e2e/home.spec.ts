@@ -16,22 +16,24 @@ function vowelsSession(): EventDraft[] {
 }
 
 test.describe('the learning home', () => {
-  test('a fresh start reads "next: the vowels", has no chart, and a session introduces them', async ({
+  test('a first visit asks, has a map for a path and `start from zero` begins with the vowels', async ({
     page,
   }) => {
     await page.goto('/');
-    await expect(page.getByTestId('home-reason')).toHaveText('next: the vowels');
+    await expect(page.getByTestId('home-first')).toBeVisible();
+    await expect(page.getByTestId('home-block-basic')).toBeVisible();
+    await expect(page.getByTestId('home-forecast')).toHaveCount(0);
     await expect(page.getByTestId('kana-chart')).toHaveCount(0);
     await expect(page.getByTestId('home-stronger')).toHaveCount(0);
-    // `continue` has the focus: Enter starts the session, which opens on the first vowel.
-    await expect(page.getByRole('button', { name: /^continue/ })).toBeFocused();
+    // `start from zero` has the focus: Enter starts the session, which opens on the first vowel.
+    await expect(page.getByRole('button', { name: /^start from zero/ })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('kana-task')).toHaveAttribute('data-kind', 'introduction');
     await expect(page.locator('[data-task-kana]').first()).toHaveText('あ');
   });
 
   test('shows the path and opens another block by keyboard', async ({ page }) => {
-    await page.goto('/');
+    await seedLog(page, '/', vowelsSession());
     await expect(page.getByTestId('home-forecast')).toBeVisible();
     const basic = page.getByTestId('home-block-basic');
     const voiced = page.getByTestId('home-block-dakuten');
