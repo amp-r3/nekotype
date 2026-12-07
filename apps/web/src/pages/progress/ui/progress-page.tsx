@@ -9,8 +9,8 @@ import { learnTrack } from '@/entities/settings';
 import type { LearnTrack } from '@/entities/settings';
 import { initLearn, learnStatus, learnView, localDay, retryLearn } from '@/entities/learn';
 import { LearningSection } from './learning-section';
-import { ProgressChart } from './progress-chart';
 import { TrackSwitch } from './track-switch';
+import { KanaTable } from '@/widgets/kana-table';
 
 // Progress: the kana table of the shown track, then the statistics (design decisions 130, 137, 146).
 export function ProgressPage(): JSX.Element {
@@ -52,7 +52,7 @@ export function ProgressPage(): JSX.Element {
       )}
       {status === 'ready' && view !== null && (
         <>
-          <ProgressChart view={view} track={track} now={defaultClock.now()} />
+          <KanaTable view={view} track={track} now={defaultClock.now()} />
           {has ? (
             <LearningSection view={view} today={localDay(defaultClock.now())} track={track} />
           ) : (

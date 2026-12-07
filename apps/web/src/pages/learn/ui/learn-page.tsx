@@ -1,18 +1,27 @@
 import type { JSX } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useSignalEffect } from '@preact/signals';
+import type { RowId } from '@nekotype/model';
+import type { Track } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
-import { initLearn } from '@/entities/learn';
+import {
+  initLearn,
+  learnReady,
+  learnView,
+  placementRequest,
+  takePlacementRequest,
+} from '@/entities/learn';
 import { learnTrack } from '@/entities/settings';
 import type { LearnSession } from '../model/session';
 import type { SummaryModel } from '../model/summary';
-import { loadSessionRuntime } from '../session-loader';
+import { loadSessionRuntime, loadTestRuntime } from '../session-loader';
 import type { SessionRuntime } from '../session-loader';
 import { HomeScreen } from './home/home-screen';
 
-type View = 'home' | 'loading' | 'session' | 'summary';
+type View = 'home' | 'loading' | 'session' | 'summary' | 'result';
 
-// The learning screen: the home, the learning session and its summary (docs/spec/learning.md,
-// "`/` screen"). The hidden input field belongs to the page and keeps the
+// The learning screen: the home, the learning session and its summary, the placement test and its
+// result (docs/spec/learning.md, "`/` screen"). The hidden input field belongs to the page and keeps the
 // focus through a session, so "Continue" can focus it inside its click (a phone keeps its keyboard).
 export function LearnPage(): JSX.Element {
   const [view, setView] = useState<View>('home');
@@ -65,6 +74,36 @@ export function LearnPage(): JSX.Element {
     next.start();
   }, [endSummary]);
 
+  // A placement test runs on the session core (P11 plan, D6, D7): the same runtime, opened on the
+  // request's track, with the strings of the kana table for its result.
+  const startTest = useCallback(
+    async (track: Track, from: RowId | null) => {
+      endSummary();
+      setLoadFailed(false);
+      setView('loading');
+      const loaded = await loadTestRuntime();
+      if (loaded === null) {
+        setLoadFailed(true);
+        setView('home');
+        return;
+      }
+      const next = loaded.openTest(track);
+      setRuntime(loaded);
+      setSession(next);
+      setView('session');
+      if (from === null) next.startTest(track);
+      else next.startTest(track, from);
+    },
+    [endSummary],
+  );
+
+  // A test asked for (`requestPlacement`) starts once the store is ready; the request is taken.
+  useSignalEffect(() => {
+    if (placementRequest.value === null || !learnReady.value) return;
+    const taken = takePlacementRequest();
+    if (taken !== null) void startTest(taken.track, taken.from);
+  });
+
   const toHome = useCallback((): void => {
     session?.leave();
     endSummary();
@@ -106,13 +145,36 @@ export function LearnPage(): JSX.Element {
         <runtime.SessionScreen
           session={session}
           inputRef={inputRef}
-          onLeave={toHome}
+          onLeave={() => {
+            session.leave();
+            // A test with a recorded row shows its result (D6): the phase is no longer idle.
+            if (session.phase.peek() === 'idle') toHome();
+          }}
           onEnd={() => {
+            if (session.phase.peek() === 'result') {
+              setView('result');
+              return;
+            }
             const model = runtime.openSummaryModel(session);
             summaryRef.current = model;
             setSummaryModel(model);
             setView('summary');
           }}
+        />
+      </>
+    );
+  }
+
+  const result = session?.result.value ?? null;
+  if (view === 'result' && result !== null && runtime !== null) {
+    return (
+      <>
+        {hiddenInput}
+        <runtime.TestResultScreen
+          result={result}
+          view={learnView.value}
+          onHome={toHome}
+          inputRef={inputRef}
         />
       </>
     );

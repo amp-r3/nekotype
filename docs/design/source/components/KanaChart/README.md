@@ -16,6 +16,8 @@ The kana table of a track on `/progress`: where each kana stands; a kana opens i
 
 Basic and voiced rows are aligned to the a·i·u·e·o columns (`y` has gaps). The vowel row has no consonant head: its head column stays empty at the same width, so あ い う え お line up with the columns below, and its row header is named `vowels` / `гласные` for screen readers (`aria-label` on the `rowheader` cell — the name a screen reader announces for the row). `a` is never used as the head: it would read as the a column. `w_n`, combinations and extended rows run consecutively. Two-character kana is set in `jp-cell-sm` to fit a 44px cell. Take the composition from `kanaRows(script)` and `kanaOf(script)`. At 360px everything is one column (the widest row, `ext_ti`, is 6 cells, 320px). Introduced cells of a row need not be consecutive: in `ext_va`, ヴ is introduced before ヴァ and ヴィ.
 
+**The row learning starts from** (`startRow`, the test's result, decision 184): its head `eye` and the system's caret (`eye`, `stroke-mark`, `caret-h`) before its first kana not introduced, as the path on `/` marks where the learner is.
+
 ## States
 
 Data per introduced kana: `{ state, due, next, median, acc, answers, mixups, recog }`. A kana without data is locked: the knowledge model has not introduced it. `opensNext` names the locked kana that opens next. Four states, each with a marker that does not depend on colour (checked in grayscale on the preview), plus one mark:

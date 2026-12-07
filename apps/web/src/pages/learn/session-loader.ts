@@ -2,17 +2,21 @@ import { loadDictionaryPart } from '@/shared/i18n';
 import type {
   openSession,
   openSummaryModel,
+  openTest,
   prefetchWords,
   SessionScreen,
   SummaryScreen,
+  TestResultScreen,
 } from './ui/session-runtime';
 
 type SessionRuntime = {
   readonly openSession: typeof openSession;
+  readonly openTest: typeof openTest;
   readonly openSummaryModel: typeof openSummaryModel;
   readonly prefetchWords: typeof prefetchWords;
   readonly SessionScreen: typeof SessionScreen;
   readonly SummaryScreen: typeof SummaryScreen;
+  readonly TestResultScreen: typeof TestResultScreen;
 };
 
 let loaded: SessionRuntime | undefined;
@@ -46,6 +50,21 @@ export type { SessionRuntime };
  */
 export function loadSessionRuntime(): Promise<SessionRuntime | null> {
   return fetchRuntime();
+}
+
+/**
+ * The session runtime for a placement test: its result draws the kana table, whose strings are the
+ * `progress` part of the dictionary. Null if one of them could not be loaded; a later call retries.
+ */
+export async function loadTestRuntime(): Promise<SessionRuntime | null> {
+  const [runtime, table] = await Promise.all([
+    fetchRuntime(),
+    loadDictionaryPart('progress').then(
+      () => true,
+      () => false,
+    ),
+  ]);
+  return table ? runtime : null;
 }
 
 /**

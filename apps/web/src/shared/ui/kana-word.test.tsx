@@ -113,6 +113,18 @@ describe('KanaWord sizes (design decisions 163, 173)', () => {
     expect(one('.nk-word__kana').classList.contains('max-sm:tracking-normal')).toBe(true);
     expect(tokens()).toHaveLength(12);
   });
+
+  it('draws a test row large from 640px, smaller from 7 and 9 characters, jp-cell below (decision 183)', () => {
+    word({ tokens: ['か', 'き', 'く', 'け', 'こ'], place: true });
+    expect(one('.nk-word__kana').classList.contains('is-place')).toBe(true);
+    expect(one('.nk-word__kana').classList.contains('is-run')).toBe(true);
+    expect(one('.nk-word__kana').getAttribute('aria-label')).toBe('か き く け こ');
+    expect(size()).toEqual(['text-jp-solo', 'max-sm:text-jp-cell']);
+    word({ tokens: ['きゃ', 'きゅ', 'きょ', 'ぎ'], place: true });
+    expect(size()).toEqual(['text-jp-solo-sm', 'max-sm:text-jp-cell']);
+    word({ tokens: ['ティ', 'ディ', 'トゥ', 'ドゥ', 'テュ'], place: true });
+    expect(size()).toEqual(['text-jp-test-sm', 'max-sm:text-jp-cell']);
+  });
 });
 
 describe('KanaWord states', () => {

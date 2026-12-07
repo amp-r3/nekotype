@@ -451,6 +451,14 @@
   color: var(--fur-dim);
 }
 
+/* The test's opening screen (decision 181): three lines under the title. */
+.nk-break__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 46ch;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nk-task__card {
     animation: none;
@@ -574,6 +582,16 @@
 }
 .nk-word__t.is-typed {
   color: var(--fur-dim);
+}
+/* A row of the placement test (decision 183): its typed kana keep their colour, so the whole row
+   stays readable while it is typed and during the pause. */
+.nk-word__kana.is-place .nk-word__t.is-typed {
+  color: var(--fur);
+}
+@media (min-width: 640px) {
+  .nk-word__kana.is-place {
+    gap: var(--space-6) var(--space-8);
+  }
 }
 .nk-word__t.is-wrong,
 .nk-word__rule {

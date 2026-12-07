@@ -1,6 +1,7 @@
 import { batch, signal } from '@preact/signals';
 import type { ReadonlySignal } from '@preact/signals';
-import { createSessionPlan } from '@nekotype/model/session';
+import { trackRows } from '@nekotype/model';
+import { createPlacementPlan, createSessionPlan } from '@nekotype/model/session';
 import type { PlanFeature, SessionPlan, SessionTask, WordEntry } from '@nekotype/model/session';
 import type { LearnView, LogStats, ModelState, Verdict } from '@nekotype/model';
 import type {
@@ -24,13 +25,16 @@ import { ANSWER_PAUSE_MS, SESSION_TASKS } from '../lib/constants';
 import { promised } from '../lib/feedback';
 import type { Feedback, TaskError } from '../lib/feedback';
 import { summarize } from '../lib/summary';
+import { testResultOf } from '../lib/test-result';
+import type { TestResult } from '../lib/test-result';
 import type { Mixup, SessionSummary } from '../lib/summary';
 import { choiceTask } from './choice';
 import { streamTask } from './stream';
 import { typedTask } from './typed';
 
 // The core of a learning session (P9 plan, D21): the plan, the phases, the held answer, the
-// deferred recording, the ticks, the screens of the round and of the closing word, the summary. How a
+// deferred recording, the ticks, the screens of the round and of the closing word, the summary; and
+// the placement test on the same core (P11 plan, D6), with its opening screen and its result. How a
 // task takes its answer is its mechanic's: `typed.ts` (one kana typed), `stream.ts` (a word typed
 // token by token) and `choice.ts` (an option picked). The types between the two are below and in
 // docs/architecture/pages.md; a mechanic imports only types from this file.
@@ -197,13 +201,26 @@ export type TaskView =
     }
   | {
       /**
-       * A screen of its own before the round (decision 162) or before the closing word (165): it
-       * waits for Enter or `start`.
+       * A row of the placement test (decision 183): its new kana, shuffled, typed as one stream.
+       * `n` is the row's number in the track, from 1: the session line reads `row 3 of 26`.
+       */
+      readonly kind: 'place';
+      readonly n: number;
+      readonly round: RoundPlace | null;
+      readonly row: RowId;
+      /** The row's kana, one token each, in the order typed. */
+      readonly tokens: readonly string[];
+      readonly keys: readonly LearnKanaKey[];
+    }
+  | {
+      /**
+       * A screen of its own before the round (decision 162), before the closing word (165) or before
+       * the first row of a test (181): it waits for Enter or `start`.
        */
       readonly kind: 'break';
       readonly n: number;
       readonly round: RoundPlace | null;
-      readonly of: 'round' | 'closing';
+      readonly of: 'round' | 'closing' | 'test';
       /** The round's kana in their order (`plan.roundKana`); the session's so far (`plan.seen`). */
       readonly keys: readonly LearnKanaKey[];
     };
@@ -234,9 +251,10 @@ export type Notice =
 
 /**
  * `task`: waiting for the answer; `answered`: the answer is in, its record and the pause run;
- * `waiting`: a held answer or the round's screen, until Enter, Space or a click.
+ * `waiting`: a held answer or the round's screen, until Enter, Space or a click; `summary` and
+ * `result`: the end of a session and of a test.
  */
-export type Phase = 'idle' | 'task' | 'answered' | 'waiting' | 'summary';
+export type Phase = 'idle' | 'task' | 'answered' | 'waiting' | 'summary' | 'result';
 
 /** What the session needs of the learn store (`entities/learn`). */
 export type SessionStore = {
@@ -374,6 +392,8 @@ export interface LearnSession {
   readonly notice: ReadonlySignal<Notice>;
   readonly phase: ReadonlySignal<Phase>;
   readonly summary: ReadonlySignal<SessionSummary | null>;
+  /** The result of a test, once it has ended; null otherwise. */
+  readonly result: ReadonlySignal<TestResult | null>;
   /**
    * The 0-based numbers of the session's tasks with a `wrong` verdict: their ticks are `miss`
    * (design 149). It grows when the answer is recorded, never in a key handler.
@@ -385,9 +405,16 @@ export interface LearnSession {
   readonly track: Track;
   /** The forecast of the session's track when it started; null when none was ready. */
   readonly forecastBefore: ShownForecast | null;
+  /** The ticks: the session's tasks, or the rows of the track in a test. */
   readonly total: number;
   /** Shows the first task. */
   start: () => void;
+  /**
+   * Starts a placement test of `track` (P11 plan, D6), from the row `from` when it is given: its
+   * opening screen first. No `start` event, forecast, round or summary; the test writes its `test`
+   * event with its first recorded row.
+   */
+  startTest: (track: Track, from?: RowId) => void;
   /** The task is on screen: its answer time runs from now, and keys are taken. */
   attach: (port: TaskPort) => void;
   handleIntent: (intent: KeyIntent) => void;
@@ -399,7 +426,10 @@ export interface LearnSession {
   advance: () => void;
   /** The tab was hidden during a task: it starts over. */
   restart: () => void;
-  /** Stops without a summary or an end; every answer is already recorded or will be. */
+  /**
+   * Stops without a summary or an end; every answer is already recorded or will be. A test with a
+   * recorded row shows its result instead (phase `result`).
+   */
   leave: () => void;
 }
 
@@ -422,6 +452,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const notice = signal<Notice>({ kind: 'none' });
   const phase = signal<Phase>('idle');
   const summary = signal<SessionSummary | null>(null);
+  const result = signal<TestResult | null>(null);
   const misses = signal<readonly number[]>([]);
   const roundMisses = signal<readonly number[]>([]);
   let forecastBefore: ShownForecast | null = null;
@@ -438,13 +469,49 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const mixups: Mixup[] = [];
   /** The kana with a `wrong` verdict, in the order of their first error: the plan's wrong list. */
   const errors: LearnKanaKey[] = [];
+  /** The track of a running test; null in a learning session. */
+  let testTrack: Track | null = null;
+  /** A row of the test is recorded: its `test` event is written, and Leave shows the result. */
+  let tested = false;
+  /** An answer's deferred record has not run yet. */
+  let recording = false;
+  /** Leave came while a row was being recorded: the result follows its record. */
+  let leaving = false;
+
+  // A test writes its `test` event with its first recorded row (D5), so a test left before that row
+  // leaves nothing in the log.
+  const testStore: SessionStore = {
+    ...store,
+    recordTokens: (input) => {
+      const verdicts = store.recordTokens(
+        tested || testTrack === null ? input : { ...input, test: testTrack },
+      );
+      if (verdicts !== null) tested = true;
+      return verdicts;
+    },
+  };
 
   const clearTimer = (): void => {
     if (timer !== null) scheduler.clearTimeout(timer);
     timer = null;
   };
 
+  const finishTest = (of: Track): void => {
+    clearTimer();
+    run = null;
+    attached = false;
+    pending = null;
+    leaving = false;
+    requestSync();
+    result.value = testResultOf(of, before, store.view.value);
+    phase.value = 'result';
+  };
+
   const finish = (): void => {
+    if (testTrack !== null) {
+      finishTest(testTrack);
+      return;
+    }
     clearTimer();
     run = null;
     // After the round (D21): a session left before it has no end.
@@ -493,7 +560,12 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
 
   // The mechanic's deferred part, then what the screen shows of it, in one batch: one render.
   const settle = (answered: Answered, from: TaskRun, view: TaskView): void => {
-    const judged = answered.record(store);
+    const judged = answered.record(testTrack === null ? store : testStore);
+    recording = false;
+    if (leaving && testTrack !== null) {
+      finishTest(testTrack);
+      return;
+    }
     // The learner left, or the session went on: the answer is recorded, nothing is shown.
     if (run !== from || phase.value !== 'answered' || plan === null) return;
     plan.record(judged.wrong);
@@ -544,6 +616,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       if (answered.key !== null) audio.play(answered.key);
       // The record is deferred: a key handler does no fold, grade or IndexedDB call (D21). The
       // pause starts once the verdict is known.
+      recording = true;
       scheduler.setTimeout(() => {
         settle(answered, from, view);
       }, 0);
@@ -556,7 +629,12 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       next.kind === 'recall' && next.round
         ? { n: plan.roundCount, size: plan.roundSize ?? 0 }
         : null;
-    const ctx = context(plan.count, round);
+    // A test row's number is its place in the track (decision 182), not the count of rows given.
+    const n =
+      next.kind === 'place'
+        ? trackRows(testTrack ?? track).findIndex((row) => row.id === next.row) + 1
+        : plan.count;
+    const ctx = context(n, round);
     const built = typedTask(next, ctx) ?? streamTask(next, ctx) ?? choiceTask(next, ctx);
     // A kind this screen does not draw is never planned (`SESSION_FEATURES`); were it given, the
     // session goes on to the next task.
@@ -617,15 +695,21 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     notice,
     phase,
     summary,
+    result,
     misses,
     roundMisses,
-    track,
+    get track() {
+      return testTrack ?? track;
+    },
     get forecastBefore() {
       return forecastBefore;
     },
-    total,
+    get total() {
+      return testTrack === null ? total : trackRows(testTrack).length;
+    },
 
     start() {
+      testTrack = null;
       before = store.view.value;
       // Read before `startSession`, which drops the insights request (D8).
       forecastBefore = deps.forecastBefore?.() ?? null;
@@ -643,6 +727,25 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       roundMisses.value = [];
       store.startSession();
       showNext();
+    },
+
+    startTest(of, from) {
+      testTrack = of;
+      tested = false;
+      recording = false;
+      leaving = false;
+      before = store.view.value;
+      forecastBefore = null;
+      result.value = null;
+      plan = createPlacementPlan({ track: of, rng, ...(from === undefined ? {} : { from }) });
+      pending = null;
+      errors.length = 0;
+      mixups.length = 0;
+      misses.value = [];
+      roundMisses.value = [];
+      // Every test opens with its own screen (decision 181): it logs nothing, and `start` shows the
+      // first row, whose time runs from its display. Its click gives a phone its keyboard.
+      show({ kind: 'break', n: 0, round: null, of: 'test', keys: [] }, null, true);
     },
 
     attach(port) {
@@ -686,8 +789,19 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     },
 
     leave() {
-      // The summary is kept: leaving after the end must not wipe it.
-      if (phase.value === 'summary') return;
+      // The summary and the result are kept: leaving after the end must not wipe them.
+      if (phase.value === 'summary' || phase.value === 'result') return;
+      if (testTrack !== null) {
+        // Leave once a row is recorded shows the result (D6); a row being recorded settles first.
+        if (recording) {
+          leaving = true;
+          return;
+        }
+        if (tested) {
+          finishTest(testTrack);
+          return;
+        }
+      }
       clearTimer();
       run = null;
       attached = false;

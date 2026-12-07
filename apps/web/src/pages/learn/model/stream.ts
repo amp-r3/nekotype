@@ -24,7 +24,8 @@ import type {
 } from './session';
 
 // The stream mechanic of a session (P9 plan, D21, D22): a word typed as one stream, token by token,
-// the introduction of a rule on an example word, and the fluency run. A key handler pushes the
+// the introduction of a rule on an example word, the fluency run, and a row of the placement test
+// (P11 plan, D6), which is typed as a run and shows nothing after it. A key handler pushes the
 // key and writes the DOM through the port; the answers of the tokens, their verdicts and the screens
 // of the error come in `record`, which the core defers.
 
@@ -239,6 +240,32 @@ function recordRun(
   };
 }
 
+/**
+ * A recorded row of the placement test (P11 plan, D6): one `place` answer per kana, and nothing
+ * shown, held or marked; the kana with a `wrong` verdict go to the plan, which judges the row.
+ */
+function recordPlace(
+  keys: readonly LearnKanaKey[],
+): (answers: readonly TokenAnswer[], store: SessionStore) => Judged {
+  return (answers, store) => {
+    const verdicts = store.recordTokens({ task: 'place', w: null, answers }) ?? [];
+    const wrong: LearnKanaKey[] = [];
+    answers.forEach((_, i) => {
+      const key = keys[i];
+      if (key !== undefined && verdicts[i] === 'wrong' && !wrong.includes(key)) wrong.push(key);
+    });
+    return { wrong, miss: false, held: false, error: null, choice: null, mixup: null };
+  };
+}
+
+/** Kana typed in a row, one prompt each: the stream knows no word, so a ん before a vowel stays `n`. */
+function lineOf(keys: readonly LearnKanaKey[], strictness: TaskContext['strictness']): Matcher {
+  return compile(
+    keys.map((key) => ({ key, text: key.slice(key.indexOf(':') + 1) })),
+    strictness,
+  );
+}
+
 /** The tokens of an example that hold its rule, and the letters of its romaji that the rule gives. */
 function marksOfRule(
   matcher: Matcher,
@@ -268,13 +295,8 @@ function marksOfRule(
 export function streamTask(task: SessionTask, ctx: TaskContext): BuiltTask | null {
   if (task.kind === 'fluency') {
     const { keys } = task;
-    const [first] = keys;
-    if (first === undefined) return null;
-    // One prompt a kana: the stream knows no word, so a ん before a vowel kana stays `n`.
-    const matcher = compile(
-      keys.map((key) => ({ key, text: key.slice(key.indexOf(':') + 1) })),
-      ctx.strictness,
-    );
+    if (keys.length === 0) return null;
+    const matcher = lineOf(keys, ctx.strictness);
     return {
       view: {
         kind: 'run',
@@ -284,6 +306,22 @@ export function streamTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
         keys,
       },
       run: streamRun({ matcher, record: recordRun(keys) }, ctx),
+    };
+  }
+  if (task.kind === 'place') {
+    const { keys, row } = task;
+    if (keys.length === 0) return null;
+    const matcher = lineOf(keys, ctx.strictness);
+    return {
+      view: {
+        kind: 'place',
+        n: ctx.n,
+        round: null,
+        row,
+        tokens: matcher.tokens.map((token) => token.glyph),
+        keys,
+      },
+      run: streamRun({ matcher, record: recordPlace(keys) }, ctx),
     };
   }
   if (task.kind !== 'word' && task.kind !== 'rule') return null;

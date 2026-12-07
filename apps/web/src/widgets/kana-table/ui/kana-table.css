@@ -1,5 +1,6 @@
-/* The kana chart of /progress (design KanaChart). Lives here, not in the initial stylesheet, so it
-   ships with the lazy chunk; the cell and its states stay in index.css, the home draws them too. */
+/* The kana table of /progress and of the test's result (design KanaChart). Lives here, not in the
+   initial stylesheet, so it ships with the lazy chunks; the cell and its states stay in index.css,
+   the home draws them too. */
 /* ---- The kana chart ----------------------------------------------------------------------- */
 
 .nk-chart {
@@ -46,6 +47,22 @@
 
 .nk-chart__slot {
   position: relative;
+}
+
+/* The row learning starts from, on the test's result (decision 184): its head in eye, and the
+   caret before its first kana not introduced. */
+.nk-chart__head.is-start {
+  color: var(--eye);
+}
+.nk-chart__caret {
+  position: absolute;
+  left: calc(-1 * var(--space-1));
+  top: 50%;
+  width: var(--stroke-mark);
+  height: var(--caret-h);
+  margin-top: -0.55em;
+  border-radius: var(--radius-xs);
+  background: var(--eye);
 }
 
 @media (max-width: 639px) {

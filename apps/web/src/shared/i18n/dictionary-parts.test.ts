@@ -14,7 +14,9 @@ import { mnemonicsEn } from './parts/mnemonics/en';
 const SRC = join(import.meta.dirname, '..', '..');
 
 const PARTS: readonly (readonly [string, Record<string, string>, RegExp])[] = [
-  ['progress', progressEn, /^pages\/progress\//],
+  // The kana table is a widget of "Progress" and of the test's result, whose runtime loads the part
+  // before the test starts (`loadTestRuntime`).
+  ['progress', progressEn, /^(pages\/progress|widgets\/kana-table)\//],
   // The summary panel loads this part with its chunk (`summary-loader.ts`) and shares the kana
   // buttons with the home's panels. The outline's line (`home-copy.ts`) is drawn before the part may
   // be in: it asks `hasString` and leaves the words out until then (P9 plan, D18).

@@ -33,8 +33,10 @@ import type { StrokeChunk } from '@/shared/ui/strokes';
 import sessionStyles from './session.css?url';
 
 export { SessionScreen } from './session-screen';
-// The end of a session is reached only through a session, so its screen travels with this chunk.
+// The end of a session is reached only through a session, so its screen travels with this chunk;
+// so does the result of a test.
 export { SummaryScreen } from './summary-screen';
+export { TestResultScreen } from './session-test-result';
 
 /**
  * The styles of the session's tasks and of the strokes a transfer draws; the loader waits for them
@@ -92,6 +94,14 @@ function loadOrigins(track: Track): Promise<StrokeChunk> {
   return import('@/entities/prompt')
     .then((prompt) => prompt.loadOrigins())
     .catch((): StrokeChunk => ({}));
+}
+
+/**
+ * The session core for a placement test of `track` (P11 plan, D6): no words and no origins, which a
+ * test does not ask for. The page calls `startTest` on it.
+ */
+export function openTest(track: Track): LearnSession {
+  return sessionOf(track, []);
 }
 
 /** A learning session of `track` with the items of its word chunk and its origin kanji. */

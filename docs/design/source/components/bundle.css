@@ -448,3 +448,28 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
 }
 .nk-task.is-coarse .nk-task__bar { min-height: var(--touch-min); }
 .nk-task.is-coarse .nk-btn { min-height: var(--touch-min); }   /* touch targets ≥ touch-min, also when the coarse layout is forced */
+
+/* ---------- P11 (decisions 179–187) ---------- */
+/* the row of the placement test (KanaWord place, decision 183): typed kana keep fur; space-8 between kana from 640px */
+.nk-word__kana.is-place .nk-word__t.is-typed { color: var(--fur); }
+@media (min-width: 640px) { .nk-word__kana.is-place { gap: var(--space-6) var(--space-8); } }
+/* the row learning starts from (KanaChart startRow, decision 184): its head in eye and the caret before its first new kana */
+.nk-kc__head.is-start { color: var(--eye); }
+.nk-kc__caret { position: absolute; left: calc(-1 * var(--space-1)); top: 50%; width: var(--stroke-mark); height: var(--caret-h); margin-top: -0.55em; border-radius: var(--radius-xs); background: var(--eye); }
+/* the mnemonic (Mnemonic, decisions 185, 186) */
+.nk-mnemo { margin: 0; color: var(--fur-dim); text-align: center; max-width: 52ch; text-wrap: balance; }
+.nk-mnemo__k { color: var(--fur); }
+.nk-task.is-notice-2 .nk-task__notice { min-height: 48px; align-items: flex-start; }
+.nk-task__feedback .nk-mnemo { margin-top: var(--space-1); }
+.nk-task__caprow { display: inline-flex; gap: var(--space-2); font-family: var(--font-jp); font-size: 16px; line-height: 16px; vertical-align: -2px; }
+/* StrokeOrder aside (decision 186): the mnemonic right of the box, replay under it, the column as high as the box */
+.nk-stroke-order.is-aside { flex-direction: row; align-items: stretch; gap: var(--space-6); }
+.nk-stroke-order__aside { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+.nk-stroke-order__text { display: flex; flex-direction: column; gap: var(--space-1); }
+.nk-stroke-order__text .nk-mnemo { text-align: left; max-width: none; text-wrap: wrap; }
+@media (max-width: 639px) {
+  .nk-mnemo { font-size: 14px; line-height: 20px; }
+  .nk-task.is-notice-2 .nk-task__notice { min-height: 40px; }
+  .nk-task__feedback .nk-mnemo { font-size: 12px; line-height: 16px; margin-top: 0; }
+  .nk-stroke-order.is-aside { gap: var(--space-4); }
+}
