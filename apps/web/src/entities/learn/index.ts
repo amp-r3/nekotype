@@ -74,3 +74,4 @@ export { bestStreakOfDays, dueCount, streakOfDays, streaks } from './lib/progres
 
 export { canonicalFor } from './lib/canonical';
 export { displayRomaji } from './lib/romaji';
+export { mnemonicOf } from './lib/mnemonic';

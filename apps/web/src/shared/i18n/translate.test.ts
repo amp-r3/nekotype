@@ -13,6 +13,8 @@ import { settingsEn } from './parts/settings/en';
 import { settingsRu } from './parts/settings/ru';
 import { aboutEn } from './parts/about/en';
 import { aboutRu } from './parts/about/ru';
+import { mnemonicsEn } from './parts/mnemonics/en';
+import { mnemonicsRu } from './parts/mnemonics/ru';
 import { MemoryKeyValueStore, STORAGE_KEYS } from '@/shared/lib';
 
 // Compile-time verification: ru satisfies Record<keyof typeof en, string>
@@ -28,6 +30,7 @@ const PIECES: readonly (readonly [string, Record<string, string>, Record<string,
   ['details', detailsEn, detailsRu],
   ['settings', settingsEn, settingsRu],
   ['about', aboutEn, aboutRu],
+  ['mnemonics', mnemonicsEn, mnemonicsRu],
 ];
 
 describe('i18n: translations and locale handling', () => {
