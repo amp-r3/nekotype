@@ -159,5 +159,9 @@ export const sessionEn = {
   'test.result.all.katakana': 'Every katakana kana is marked as learned.',
   'test.result.none': 'The test found no kana you already know.',
   'test.result.reviews': 'The next days start with reviews of these kana.',
+  'test.result.stopped':
+    'The test stopped after two rows you did not know. The rows from {head} on were not checked.',
+  'test.result.left': 'You left the test. The rows from {head} on were not checked.',
+  'test.result.continue': 'continue the test from the {head} row',
   'test.result.home': 'go home',
 } as const satisfies Record<string, string>;

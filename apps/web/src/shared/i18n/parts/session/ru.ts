@@ -147,5 +147,9 @@ export const sessionRu = {
   'test.result.all.katakana': 'Вся катакана отмечена как выученная.',
   'test.result.none': 'Знакомых кан тест не нашёл.',
   'test.result.reviews': 'Ближайшие дни начнутся с повторения этих кан.',
+  'test.result.stopped':
+    'Тест остановился после двух незнакомых рядов. Ряды начиная с {head} не проверены.',
+  'test.result.left': 'Вы вышли из теста. Ряды начиная с {head} не проверены.',
+  'test.result.continue': 'продолжить тест с ряда {head}',
   'test.result.home': 'на главную',
 } as const satisfies Record<keyof typeof sessionEn, string>;

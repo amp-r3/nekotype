@@ -9,6 +9,10 @@ export type TestResult = {
   readonly placed: readonly LearnKanaKey[];
   /** The row learning starts from: the first of the track with a kana not introduced; else null. */
   readonly next: RowId | null;
+  /** The row a new test can continue from (the view's, so "Progress" offers the same); else null. */
+  readonly continueFrom: RowId | null;
+  /** The learner left; otherwise the test ended by its own rules. */
+  readonly left: boolean;
 };
 
 /** A kana is introduced once its state is not `locked`; a view not loaded introduces none. */
@@ -26,11 +30,13 @@ export function testResultOf(
   track: Track,
   asked: ReadonlySet<string>,
   after: LearnView | null,
+  left: boolean,
 ): TestResult {
   const rows = trackRows(track);
   const placed = rows
     .flatMap((row) => row.keys)
     .filter((key) => asked.has(key) && introduced(after, key));
   const next = rows.find((row) => row.keys.some((key) => !introduced(after, key)));
-  return { track, placed, next: next?.id ?? null };
+  const continueFrom = after?.continueFrom[track] ?? null;
+  return { track, placed, next: next?.id ?? null, continueFrom, left };
 }

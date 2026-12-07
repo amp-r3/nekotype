@@ -504,14 +504,14 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     timer = null;
   };
 
-  const finishTest = (of: Track): void => {
+  const finishTest = (of: Track, left: boolean): void => {
     clearTimer();
     run = null;
     attached = false;
     pending = null;
     leaving = false;
     requestSync();
-    result.value = testResultOf(of, asked, store.view.value);
+    result.value = testResultOf(of, asked, store.view.value, left);
     phase.value = 'result';
   };
 
@@ -526,13 +526,13 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
 
   // A test ends with its result once a row is recorded; before that it leaves nothing (D6).
   const endTest = (of: Track): void => {
-    if (tested) finishTest(of);
+    if (tested) finishTest(of, true);
     else toIdle();
   };
 
   const finish = (): void => {
     if (testTrack !== null) {
-      finishTest(testTrack);
+      finishTest(testTrack, false);
       return;
     }
     clearTimer();

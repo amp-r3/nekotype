@@ -7,6 +7,7 @@ export const homeEn = {
   'home.outline.words.other': '{count} words',
   'home.path.blocks': 'blocks of the path',
   'home.path.block': '{name}: {n} of {total} kana open',
+  'home.path.blockSize': '{name}: {total} kana',
   'home.path.here': '{row}: {n} of {total} open, you are here',
   'home.forecast.range.one': 'the whole {head} row opens in {low}–{high} sessions',
   'home.forecast.range.few': 'the whole {head} row opens in {low}–{high} sessions',

@@ -33,8 +33,16 @@ function blockKanaClass(block: PathBlock, open: boolean): string {
   return open ? 'text-fur' : block.state === 'locked' ? 'text-fur-faint' : 'text-fur-dim';
 }
 
-function Column({ row, view }: { readonly row: PathRow; readonly view: LearnView }): JSX.Element {
-  const current = row.state === 'current';
+function Column({
+  row,
+  view,
+  map,
+}: {
+  readonly row: PathRow;
+  readonly view: LearnView;
+  readonly map: boolean;
+}): JSX.Element {
+  const current = !map && row.state === 'current';
   // The caret stands before the kana that opens next: the first locked one of the current row.
   const next = current ? row.keys.find((key) => view.kana.get(key)?.state === 'locked') : undefined;
   return (
@@ -53,7 +61,10 @@ function Column({ row, view }: { readonly row: PathRow; readonly view: LearnView
       data-row={row.id}
       data-state={row.state}
     >
-      <span aria-hidden="true" className={`text-mono-small font-mono ${HEAD[row.state]}`}>
+      <span
+        aria-hidden="true"
+        className={`text-mono-small font-mono ${map ? 'text-fur-dim' : HEAD[row.state]}`}
+      >
         {/* The vowels have no head: an empty line of the same height. */}
         {row.head === '' ? '\u00a0' : row.head}
       </span>
@@ -64,7 +75,7 @@ function Column({ row, view }: { readonly row: PathRow; readonly view: LearnView
             key={key}
             aria-hidden={current ? 'true' : undefined}
             lang="ja"
-            className={`font-jp text-jp-body sm:text-jp-cell relative ${open ? (current ? 'text-fur' : 'text-fur-dim') : 'text-fur-faint'}`}
+            className={`font-jp text-jp-body sm:text-jp-cell relative ${open || map ? (current ? 'text-fur' : 'text-fur-dim') : 'text-fur-faint'}`}
           >
             {key === next && <span aria-hidden="true" className="nk-caret nk-home__caret" />}
             {kanaOfKey(key)}
@@ -82,13 +93,17 @@ function Column({ row, view }: { readonly row: PathRow; readonly view: LearnView
 
 // The path of a track (design decision 155): the blocks as a chain of the kinds of kana, a
 // `Segmented` in the order they open; the open block lists its rows as columns with a caret before
-// the kana that opens next. The current block is open until the learner chooses another.
+// the kana that opens next. The current block is open until the learner chooses another. On the
+// first visit of a track the path is a map (decision 179): no caret and no counters, each block
+// gives its size.
 export function HomePath({
   view,
   track,
+  map = false,
 }: {
   readonly view: LearnView;
   readonly track: Track;
+  readonly map?: boolean;
 }): JSX.Element {
   const path = useMemo(() => pathOf(view, track), [view, track]);
   const [choice, setChoice] = useState<{
@@ -117,11 +132,9 @@ export function HomePath({
             return {
               value: block.category,
               testId: `home-block-${block.category}`,
-              label: t('home.path.block', {
-                name,
-                n: block.introduced,
-                total: block.total,
-              }),
+              label: map
+                ? t('home.path.blockSize', { name, total: block.total })
+                : t('home.path.block', { name, n: block.introduced, total: block.total }),
               content: (
                 <>
                   {first !== undefined && (
@@ -137,7 +150,7 @@ export function HomePath({
                   <span
                     className={`text-mono-small font-mono ${selected ? 'text-fur-dim' : 'text-fur-faint'}`}
                   >
-                    {block.introduced}/{block.total}
+                    {map ? block.total : `${String(block.introduced)}/${String(block.total)}`}
                   </span>
                 </>
               ),
@@ -153,7 +166,7 @@ export function HomePath({
           className="nk-rows flex flex-wrap gap-x-3 gap-y-4 sm:flex-nowrap sm:gap-x-6"
         >
           {shown.rows.map((row) => (
-            <Column key={row.id} row={row} view={view} />
+            <Column key={row.id} row={row} view={view} map={map} />
           ))}
         </ol>
       )}

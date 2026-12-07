@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { seedLog } from './lib/app';
 import { learnedLog } from './lib/kana';
-import { FIELD, answer, openRecall } from './lib/learn';
+import { FIELD, answer, homeReady, openRecall, startFromHome } from './lib/learn';
 
 test.describe('learning session on /', () => {
   test('a full session of 30 tasks ends on the summary, `home` shows what got stronger @mobile', async ({
@@ -9,10 +9,11 @@ test.describe('learning session on /', () => {
     isMobile,
   }) => {
     await page.goto('/');
-    await expect(page.getByTestId('home-reason')).toBeVisible();
-    // The forecast is the summary's "before": it is kept only when it was ready at the click.
-    await expect(page.getByTestId('home-forecast')).toBeVisible();
-    await page.getByRole('button', { name: 'continue' }).click();
+    await expect(homeReady(page)).toBeVisible();
+    // The forecast is the summary's "before": it is kept only when it was ready at the click. A
+    // first visit draws none, so the test waits for the path, which comes with the same parts.
+    await expect(page.getByTestId('home-block-basic')).toBeVisible();
+    await startFromHome(page);
 
     // The navigation is not drawn during a session.
     await expect(page.getByRole('navigation')).toHaveCount(0);
@@ -56,7 +57,7 @@ test.describe('learning session on /', () => {
 
   test('leaving a session returns home and keeps the introduced kana', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'continue' }).click();
+    await startFromHome(page);
     await expect(page.getByTestId('kana-task')).toHaveAttribute('data-kind', 'introduction');
     await answer(page, false);
     await expect(page.getByTestId('task-session')).toHaveText('learning · 2 of 30');
@@ -135,7 +136,7 @@ test.describe('the frame of a task', () => {
     // What is left of 360 × 640 above the on-screen keyboard (design decision 161).
     await page.setViewportSize({ width: 360, height: 280 });
     await page.goto('/');
-    await page.getByRole('button', { name: 'continue' }).click();
+    await startFromHome(page);
     const task = page.getByTestId('kana-task');
     const missing = new Set(['introduction', 'recall', 'recognition']);
     for (let n = 1; n <= 30 && missing.size > 0; n++) {
@@ -157,7 +158,7 @@ test.describe('the frame of a task', () => {
 
   test('a task lies on a card that slides in, and not under reduced motion', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'continue' }).click();
+    await startFromHome(page);
     await expect(page.locator('.nk-task__caption')).toHaveText('new kana · the vowels');
     await expect(page.locator('.nk-task__row-k.is-new')).toHaveText('あ');
     const card = page.locator('.nk-task__card');
@@ -180,11 +181,11 @@ test.describe('the stylesheet of the session', () => {
       /assets\/session-.*\.css$/.test(request.url()),
     );
     await page.goto('/');
-    await expect(page.getByTestId('home-reason')).toBeVisible();
+    await expect(homeReady(page)).toBeVisible();
     await failed;
 
     offline = false;
-    await page.getByRole('button', { name: 'continue' }).click();
+    await startFromHome(page);
     await expect(page.getByTestId('kana-task')).toHaveCSS('display', 'flex');
   });
 });

@@ -38,6 +38,8 @@ export type HomeModel = {
   readonly streak: ReadonlySignal<number | null>;
   /** The first visit: no answer yet. */
   readonly first: ReadonlySignal<boolean>;
+  /** The first visit of the selected track: the home asks before it starts (P11 plan, D7). */
+  readonly asks: ReadonlySignal<boolean>;
   /** The katakana suggestion of D5. */
   readonly suggestKatakana: ReadonlySignal<boolean>;
   readonly dispose: () => void;
@@ -108,6 +110,17 @@ export function createHomeModel(deps: HomeDeps): HomeModel {
     const view = deps.view.value;
     return view !== null && view.stats.days.size === 0;
   });
+  // No kana of the track introduced and no test of it, whatever the reason.
+  const asks = computed(() => {
+    const view = deps.view.value;
+    const track = deps.track.value;
+    return (
+      deps.ready.value &&
+      view !== null &&
+      view.introduced[track] === 0 &&
+      view.stats.tested[track] === 0
+    );
+  });
   const suggestKatakana = computed(() => {
     const view = deps.view.value;
     return (
@@ -123,6 +136,7 @@ export function createHomeModel(deps: HomeDeps): HomeModel {
     canStart,
     streak,
     first,
+    asks,
     suggestKatakana,
     dispose() {
       stopEffect();

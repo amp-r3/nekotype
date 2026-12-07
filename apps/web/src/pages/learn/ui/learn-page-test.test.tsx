@@ -40,7 +40,7 @@ describe('learn page: the placement test', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     render(<LearnPage />, container);
-    await until(container, '[data-testid="home-reason"]');
+    await until(container, '[data-testid="home-first"]');
 
     requestPlacement('hiragana');
     await until(container, '.nk-task--break');
@@ -73,10 +73,29 @@ describe('learn page: the placement test', () => {
       t('test.result.fromRow', { head: 'k' }),
     );
 
+    // The test was left after the vowels: it continues from the k row.
+    const more = [...container.querySelectorAll('button')].find(
+      (button) => button.textContent === t('test.result.continue', { head: 'k' }),
+    );
+    await act(() => {
+      more?.click();
+    });
+    await until(container, '.nk-task--break');
     await act(() => {
       press('Enter');
     });
+    await until(container, '.nk-word__kana.is-place');
+    expect(
+      [...container.querySelectorAll('.nk-word__t')]
+        .map((token) => token.textContent.trim())
+        .sort(),
+    ).toEqual(['か', 'き', 'く', 'け', 'こ'].sort());
+    // Left before a recorded row: home again, which no longer asks.
+    await act(() => {
+      container.querySelector<HTMLButtonElement>('.nk-task__leave')?.click();
+    });
     await until(container, '[data-testid="home-reason"]');
+    expect(container.querySelector('[data-testid="home-first"]')).toBeNull();
   });
 
   it('keeps a request made during a session until the session is left', async () => {

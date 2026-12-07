@@ -73,6 +73,18 @@ export const en = {
   'learn.outline.new.other': '{count} new kana',
   'learn.suggest.text': 'The basic hiragana are learned. You can start katakana.',
   'learn.suggest.start': 'start katakana',
+  'learn.first.question.hiragana': 'Do you already know hiragana?',
+  'learn.first.question.katakana': 'Do you already know katakana?',
+  'learn.first.zero': 'start from zero',
+  'learn.first.test': 'take the test',
+  'learn.first.about':
+    'The test goes row by row and stops after two rows in a row you do not know. The kana you know count as learned.',
+  'learn.first.reviews.one': '{count} kana is due for review; a session starts with it',
+  'learn.first.reviews.few': '{count} kana are due for review; a session starts with them',
+  'learn.first.reviews.many': '{count} kana are due for review; a session starts with them',
+  'learn.first.reviews.other': '{count} kana are due for review; a session starts with them',
+  'learn.first.signIn': 'Learned on another device? {link} and your progress comes here.',
+  'learn.first.signInLink': 'Sign in',
   'learn.path.title': 'path · {track}',
 
   'learn.chart.block.basic': 'basic',

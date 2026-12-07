@@ -7,6 +7,7 @@ export const homeRu = {
   'home.outline.words.other': '{count} слова',
   'home.path.blocks': 'блоки пути',
   'home.path.block': '{name}: открыто {n} из {total}',
+  'home.path.blockSize': '{name}: кан в блоке — {total}',
   'home.path.here': '{row}: открыто {n} из {total}, вы здесь',
   'home.forecast.range.one': 'весь ряд {head} откроется через {low}–{high} сессию',
   'home.forecast.range.few': 'весь ряд {head} откроется через {low}–{high} сессии',

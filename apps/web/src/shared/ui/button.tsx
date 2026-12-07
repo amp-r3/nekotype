@@ -21,6 +21,8 @@ export type ButtonProps = {
   readonly ariaLabel?: string;
   // For a button that opens something under it.
   readonly ariaExpanded?: boolean;
+  // The id of the text that describes what the button does.
+  readonly ariaDescribedBy?: string;
   readonly buttonRef?: Ref<HTMLButtonElement>;
 };
 
@@ -37,6 +39,7 @@ export function Button({
   autoFocus = false,
   ariaLabel,
   ariaExpanded,
+  ariaDescribedBy,
   buttonRef,
 }: ButtonProps): JSX.Element {
   const base =
@@ -68,6 +71,7 @@ export function Button({
       autoFocus={autoFocus}
       aria-label={ariaLabel}
       aria-expanded={ariaExpanded}
+      aria-describedby={ariaDescribedBy}
       className={cx(base, sizeClasses, variantClasses, className)}
     >
       {children}

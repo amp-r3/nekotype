@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { homeReady, startFromHome } from './lib/learn';
 
 test.describe('routes: direct visits, navigation without a reload, settings', () => {
   // The other screens and the unknown path are covered without a browser (app/App.test.tsx,
@@ -58,7 +59,7 @@ test.describe('routes: direct visits, navigation without a reload, settings', ()
     page,
   }) => {
     await page.goto('/');
-    await expect(page.getByTestId('home-reason')).toBeVisible();
+    await expect(homeReady(page)).toBeVisible();
     await page.evaluate(() => {
       Object.assign(window, { navigationMarker: 'kept' });
     });
@@ -78,13 +79,13 @@ test.describe('routes: direct visits, navigation without a reload, settings', ()
     await expect(page.getByRole('heading', { level: 1, name: 'Progress' })).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByTestId('home-reason')).toBeVisible();
+    await expect(homeReady(page)).toBeVisible();
 
     // No document load happened on the way.
     expect(await page.evaluate(() => Reflect.get(window, 'navigationMarker'))).toBe('kept');
 
     // The learning screen works after coming back: a session starts and takes the keyboard.
-    await page.getByRole('button', { name: 'continue' }).click();
+    await startFromHome(page);
     await expect(page.getByTestId('kana-task')).toBeVisible();
     await expect(page.locator('input[aria-label="Kana answer input"]')).toBeFocused();
   });

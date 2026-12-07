@@ -54,4 +54,10 @@ export const progressRu = {
   'stats.learn.noTrackAnswers.hiragana': 'ответов по хирагане пока нет',
   'stats.learn.noTrackAnswers.katakana': 'ответов по катакане пока нет',
   'stats.empty.action': 'к обучению',
+  'stats.test.about': 'Знаете больше, чем показывает таблица? Тест по рядам отметит знакомые каны.',
+  'stats.test.take': 'пройти тест',
+  'stats.test.stopped': 'Прошлый тест остановился на {at}. Ряды начиная с {head} не проверены.',
+  'stats.test.atRow': 'ряду {head}',
+  'stats.test.atVowels': 'гласных',
+  'stats.test.continue': 'продолжить тест с ряда {head}',
 } as const satisfies Record<keyof typeof progressEn, string>;

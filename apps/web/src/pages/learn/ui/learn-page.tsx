@@ -189,6 +189,9 @@ export function LearnPage(): JSX.Element {
           result={result}
           view={learnView.value}
           onHome={toHome}
+          onContinue={(from) => {
+            void startTest(result.track, from);
+          }}
           inputRef={inputRef}
         />
       </>
@@ -230,6 +233,9 @@ export function LearnPage(): JSX.Element {
           // After a test that failed to load, the next try is that test.
           if (failedTest === null) void startSession();
           else void startTest(failedTest.track, failedTest.from);
+        }}
+        onStartSession={() => {
+          void startSession();
         }}
       />
     </>

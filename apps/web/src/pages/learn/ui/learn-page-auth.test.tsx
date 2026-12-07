@@ -59,11 +59,13 @@ describe('learn page after a sign-in', () => {
     await act(settle);
     expect(notice()).toContain(t('learn.loading'));
     expect(container.querySelector('[data-testid="home-reason"]')).toBeNull();
+    expect(container.querySelector('[data-testid="home-first"]')).toBeNull();
 
     await act(async () => {
       setSignInCheck('idle');
       await settle();
     });
-    expect(container.querySelector('[data-testid="home-reason"]')).not.toBeNull();
+    // Nothing is learned here, so the home asks (design decision 179).
+    expect(container.querySelector('[data-testid="home-first"]')).not.toBeNull();
   });
 });

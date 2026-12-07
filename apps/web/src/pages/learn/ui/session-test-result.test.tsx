@@ -13,6 +13,8 @@ await loadDictionaryPart('session');
 await loadDictionaryPart('progress');
 
 const VOWELS = ['あ', 'い', 'う', 'え', 'お'];
+/** A test that checked every row it had to: nothing to continue. */
+const ENDED = { continueFrom: null, left: false } as const;
 const START = new Date(2026, 4, 1, 12).getTime();
 
 const vowelsLearned = (): LearnView =>
@@ -27,6 +29,7 @@ describe('the test result screen (decision 184)', () => {
   });
 
   async function mount(result: TestResult, view: LearnView | null, onHome = vi.fn()) {
+    const onContinue = vi.fn();
     container = document.createElement('div');
     document.body.appendChild(container);
     const ref = createRef<HTMLInputElement>();
@@ -34,17 +37,23 @@ describe('the test result screen (decision 184)', () => {
       render(
         <>
           <input ref={ref} />
-          <TestResultScreen result={result} view={view} onHome={onHome} inputRef={ref} />
+          <TestResultScreen
+            result={result}
+            view={view}
+            onHome={onHome}
+            onContinue={onContinue}
+            inputRef={ref}
+          />
         </>,
         container,
       );
     });
-    return { onHome, input: ref.current };
+    return { onHome, onContinue, input: ref.current };
   }
 
   it('gives the placed kana, the row learning starts from, the reviews and the table', async () => {
     await mount(
-      { track: 'hiragana', placed: VOWELS.map(key), next: 'hiragana:k' },
+      { track: 'hiragana', placed: VOWELS.map(key), next: 'hiragana:k', ...ENDED },
       vowelsLearned(),
     );
     expect(container.querySelector('h1')?.textContent).toBe(
@@ -67,7 +76,7 @@ describe('the test result screen (decision 184)', () => {
   });
 
   it('says so when nothing was placed, with no table and no line on reviews', async () => {
-    await mount({ track: 'hiragana', placed: [], next: 'hiragana:vowels' }, null);
+    await mount({ track: 'hiragana', placed: [], next: 'hiragana:vowels', ...ENDED }, null);
     expect(container.querySelector('[data-testid="test-result-none"]')?.textContent).toBe(
       `${t('test.result.none')} ${t('test.result.startsFrom', { from: t('test.result.fromVowels') })}`,
     );
@@ -76,15 +85,39 @@ describe('the test result screen (decision 184)', () => {
   });
 
   it('says every kana is learned when the track has none left', async () => {
-    await mount({ track: 'katakana', placed: [key('あ')], next: null }, null);
+    await mount({ track: 'katakana', placed: [key('あ')], next: null, ...ENDED }, null);
     expect(container.querySelector('[data-testid="test-result-start"]')?.textContent).toBe(
       t('test.result.all.katakana'),
     );
   });
 
+  it.each([
+    [false, 'test.result.stopped'],
+    [true, 'test.result.left'],
+  ] as const)('names the rows not checked and offers them (left: %s)', async (left, line) => {
+    const { onContinue } = await mount(
+      { track: 'hiragana', placed: [], next: 'hiragana:s', continueFrom: 'hiragana:m', left },
+      null,
+    );
+    expect(container.querySelector('[data-testid="test-result-unchecked"]')?.textContent).toBe(
+      t(line, { head: 'm' }),
+    );
+    const more = [...container.querySelectorAll('button')].find(
+      (button) => button.textContent === t('test.result.continue', { head: 'm' }),
+    );
+    more?.click();
+    expect(onContinue).toHaveBeenCalledWith('hiragana:m');
+  });
+
+  it('offers nothing to continue once the rows are checked', async () => {
+    await mount({ track: 'hiragana', placed: [], next: 'hiragana:vowels', ...ENDED }, null);
+    expect(container.querySelector('[data-testid="test-result-unchecked"]')).toBeNull();
+    expect(container.querySelectorAll('button')).toHaveLength(1);
+  });
+
   it('goes home on Enter and on its button', async () => {
     const { onHome, input } = await mount(
-      { track: 'hiragana', placed: [], next: 'hiragana:vowels' },
+      { track: 'hiragana', placed: [], next: 'hiragana:vowels', ...ENDED },
       null,
     );
     input?.focus();

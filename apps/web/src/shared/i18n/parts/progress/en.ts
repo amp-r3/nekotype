@@ -54,4 +54,10 @@ export const progressEn = {
   'stats.learn.noTrackAnswers.hiragana': 'no hiragana answers yet',
   'stats.learn.noTrackAnswers.katakana': 'no katakana answers yet',
   'stats.empty.action': 'to learning',
+  'stats.test.about': 'Know more than the chart shows? A row-by-row test marks the kana you know.',
+  'stats.test.take': 'take the test',
+  'stats.test.stopped': 'The last test stopped at {at}. The rows from {head} on were not checked.',
+  'stats.test.atRow': 'the {head} row',
+  'stats.test.atVowels': 'the vowels',
+  'stats.test.continue': 'continue the test from the {head} row',
 } as const satisfies Record<string, string>;
