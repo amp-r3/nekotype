@@ -55,6 +55,8 @@ export type ForecastRecord = {
   readonly raw: number;
   /** `LogStats.started` when it was shown: the sessions before it. */
   readonly started: number;
+  /** `LogStats.tested` of its row's track when it was shown: the placement tests before it. */
+  readonly tested: number;
   /** Sessions it took; null while its row has a locked kana. */
   readonly actual: number | null;
 };

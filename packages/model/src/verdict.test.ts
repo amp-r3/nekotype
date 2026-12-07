@@ -28,6 +28,17 @@ describe('verdictOf (P9 plan, D7)', () => {
     }
   });
 
+  it('is a slip on a test’s kana with up to two rejected keys (P11 plan, D2)', () => {
+    const place = { ...slip, task: 'place' } as const;
+    expect(verdictOf(answer(KA, { task: 'place' }))).toBe('right');
+    expect(verdictOf(place)).toBe('slip');
+    expect(verdictOf({ ...place, misses: 2, ms: 10_000 })).toBe('slip');
+    expect(verdictOf({ ...place, misses: 3 })).toBe('wrong');
+    expect(verdictOf({ ...place, wrong: SA })).toBe('wrong');
+    expect(verdictOf({ ...place, misses: 0, hint: true })).toBe('wrong');
+    expect(verdictOf({ ...place, misses: 0 })).toBe('wrong');
+  });
+
   it('is wrong on a choice, a build and a transfer, slip or not', () => {
     for (const task of ['recognition', 'contrast', 'transfer', 'build', 'mismatch'] as const)
       expect(verdictOf({ ...slip, task })).toBe('wrong');

@@ -1,4 +1,4 @@
-import type { LearnKanaKey, LogEvent, RuleKey, TaskKind } from '@nekotype/shared/types';
+import type { LearnKanaKey, LogEvent, RuleKey, TaskKind, Track } from '@nekotype/shared/types';
 import { intIn, seededRng } from '@nekotype/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { compareEvents } from './order';
@@ -7,7 +7,7 @@ import { reasonOf } from './home';
 import { nextTask } from './planner';
 import { describe as describeState } from './view';
 import type { Fold } from './fold';
-import { answer, end, intro, start } from './testing';
+import { answer, end, intro, start, testEvent } from './testing';
 
 const OPTIONS = { stats: true };
 const KEYS: readonly LearnKanaKey[] = [
@@ -30,6 +30,7 @@ const TASKS: readonly TaskKind[] = [
   'script',
 ];
 const RULES: readonly RuleKey[] = ['rule:sokuon', 'rule:choon'];
+const TRACKS: readonly Track[] = ['hiragana', 'katakana'];
 const HOUR = 3_600_000;
 
 type Rng = ReturnType<typeof seededRng>;
@@ -43,7 +44,8 @@ function pick<T>(rng: Rng, list: readonly T[]): T {
 /**
  * The events of one task at `id.at`, numbered from `id.n`: an introduction (of a kana or a rule),
  * a session start or end, an answer (a slip at times), or, as P9 logs them, a word of 2–4 kana with
- * a rule token at times, or a run of 3–5 kana, every event of it at the same `at` (P9 plan, D9).
+ * a rule token at times, or a run of 3–5 kana, every event of it at the same `at` (P9 plan, D9);
+ * or, as P11 logs them, a row of a placement test of 1–5 kana, its `test` event first at times.
  */
 function taskEvents(rng: Rng, dev: string, at: number, n0: number): LogEvent[] {
   let n = n0 - 1;
@@ -88,6 +90,24 @@ function taskEvents(rng: Rng, dev: string, at: number, n0: number): LogEvent[] {
   }
   if (roll < 0.4) {
     return Array.from({ length: intIn(rng, 3, 5) }, () => typed(pick(rng, KEYS), 'fluency', null));
+  }
+  if (roll < 0.46) {
+    const tz = pick(rng, [-300, 0, 540]);
+    const test = rng.next() < 0.3 ? [testEvent(pick(rng, TRACKS), tz, id())] : [];
+    // Right, a typo of 1–2 keys, 3–9 keys, a reveal or a named kana (P11 plan, D2).
+    const placed = Array.from({ length: intIn(rng, 1, 5) }, () => {
+      const r = rng.next();
+      return answer(pick(rng, KEYS), {
+        ...id(),
+        task: 'place',
+        ok: r < 0.6,
+        ms: intIn(rng, 300, 4000),
+        misses: r < 0.6 ? 0 : r < 0.75 ? intIn(rng, 1, 2) : r < 0.85 ? intIn(rng, 3, 9) : 0,
+        hint: r >= 0.85 && r < 0.93,
+        wrong: r >= 0.93 ? pick(rng, KEYS) : null,
+      });
+    });
+    return [...test, ...placed];
   }
   const task = pick(rng, TASKS);
   if (task === 'recall') return [typed(pick(rng, KEYS), 'recall', null)];
@@ -161,6 +181,8 @@ describe('the fold is a function of the set of events (ADR 100, point 1)', () =>
       const fold = createFold(OPTIONS);
       for (const e of sorted(events)) expect(fold.apply(e)).toBe('applied');
       expect(fold.snapshot(), `seed ${seed}`).toEqual(foldLog(events, OPTIONS).snapshot());
+      // The live statistics, the placement test's included, are those of the snapshot.
+      expect(fold.stats, `seed ${seed}`).toEqual(fold.snapshot().stats);
     }
   });
 

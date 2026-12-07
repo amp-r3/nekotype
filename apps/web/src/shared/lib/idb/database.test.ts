@@ -186,19 +186,21 @@ describe('openDatabase', () => {
     expect(info).toHaveBeenCalledTimes(1);
   });
 
-  it('resets a database of schema 7: its log and outbox are of format 3 (schema 8, P9)', async () => {
+  it('resets a database of schema 8: its log and outbox are of format 4 (schema 9, P11)', async () => {
     const old = await openRaw(factory, DATABASE_NAME, STORES);
-    await old.db.put('meta', 'schemaVersion', 7);
+    await old.db.put('meta', 'schemaVersion', 8);
     await old.db.put('log', 'own:open', { kept: false });
     await old.db.put('outbox', 'current', { seq: 1 });
+    await old.db.put('forecasts', 'hiragana:k@1', { kept: false });
     old.db.close();
 
     const db = await openDatabase(factory);
 
-    expect(SCHEMA_VERSION).toBe(8);
+    expect(SCHEMA_VERSION).toBe(9);
     expect(await db.getAll('log')).toEqual([]);
     expect(await db.get('outbox', 'current')).toBeUndefined();
-    expect(await db.get('meta', 'schemaVersion')).toBe(8);
+    expect(await db.getAll('forecasts')).toEqual([]);
+    expect(await db.get('meta', 'schemaVersion')).toBe(9);
     expect(info).toHaveBeenCalledTimes(1);
   });
 

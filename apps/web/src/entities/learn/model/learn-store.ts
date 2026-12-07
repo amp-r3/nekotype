@@ -10,6 +10,7 @@ import type {
   Scheduler,
   TaskKind,
   TimeoutHandle,
+  Track,
 } from '@nekotype/shared/types';
 import type * as ModelModule from '@nekotype/model';
 import type * as InsightsModule from './insights';
@@ -77,10 +78,15 @@ export type TokenAnswer = {
 };
 
 export type TokensInput = {
-  readonly task: 'word' | 'fluency';
-  /** The word's reading; null for a run. */
+  readonly task: 'word' | 'fluency' | 'place';
+  /** The word's reading; null for a run and a row of the placement test. */
   readonly w: string | null;
   readonly answers: readonly TokenAnswer[];
+  /**
+   * The first recorded row of a placement test (P11 plan, D5): its `test` event, of this track, is
+   * written before the answers, at their `at`. The keystrokes of a test row never go into K.
+   */
+  readonly test?: Track;
 };
 
 export type LearnStoreDeps = {
@@ -97,7 +103,7 @@ export type LearnStoreDeps = {
   readonly loadInsights?: () => Promise<typeof InsightsModule>;
   /** A new UUID for the log device id. */
   readonly newId: () => string;
-  /** The device's UTC offset in minutes east of UTC, for the `start` event. */
+  /** The device's UTC offset in minutes east of UTC, for the `start` and `test` events. */
   readonly tz: () => number;
   /** The other tabs of the device. */
   readonly channel?: TypedChannel<LearnMessage>;
@@ -145,8 +151,8 @@ export interface LearnStore {
   /** The verdict the answer gets, computed before it is applied (P9 plan, D7); null until ready. */
   recordAnswer: (input: AnswerInput) => Verdict | null;
   /**
-   * The events of one word or run at one `at`, in reading order; the verdicts of its kana in that
-   * order, a rule's left out (P9 plan, D21). Null until ready.
+   * The events of one word, run or test row at one `at`, in reading order; the verdicts of its kana
+   * in that order, a rule's left out (P9 plan, D21). Null until ready.
    */
   recordTokens: (input: TokensInput) => readonly Verdict[] | null;
   /** "Reset progress" (guests): clears the log. */
@@ -540,6 +546,8 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
       const at = deps.clock.now();
       const k = answerK(intervals);
       const verdicts: Verdict[] = [];
+      // A test is written with its first recorded row, so a test left before it logs nothing.
+      if (input.test !== undefined) add({ t: 'test', at, tz: deps.tz(), track: input.test });
       for (const token of input.answers) {
         const rule = loaded.isRuleKey(token.key);
         const verdict = add({
@@ -557,7 +565,11 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
         });
         if (!rule && verdict !== 'none') verdicts.push(verdict);
       }
-      noteIntervals(tokenIntervals(input.answers.map((token) => token.keystrokes)));
+      // A test row's keystrokes are the first contact with the line, not the learner's typing: they
+      // stay out of K, so the time of a `place` answer moves nothing (P11 plan, D5).
+      if (input.task !== 'place') {
+        noteIntervals(tokenIntervals(input.answers.map((token) => token.keystrokes)));
+      }
       publish();
       schedule();
       return verdicts;

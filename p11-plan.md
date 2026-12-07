@@ -49,13 +49,15 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 ### D2. The fold of `place` and `test` (ADR 137)
 
 - `place` is not timed: it is not a `TimedTask`, has no pace and no line, and its `ms` grades nothing. Its grades follow the `fluency` branch of `grade.ts` (no `hard` by time, a slip is not a fault, no credit), with `good` for every right answer.
-- A `place` answer is right when it is `ok`, or when it has at most `PLACE_SLIP_MISSES` = 2 rejected keys, `wrong` null and no `hint`. `isSlip` and `isAgain` gain this `place` branch, so `verdictOf` and the fold agree: the verdict of a right answer is not `wrong`.
+- A `place` answer is right when it is `ok`, or when it has 1 to `PLACE_SLIP_MISSES` = 2 rejected keys, `wrong` null and no `hint`: an answer that is not `ok`, with no rejected key and no reveal, is no typo. `isSlip` and `isAgain` gain this `place` branch, so `verdictOf` and the fold agree: the verdict of a right answer is not `wrong`.
 - On a kana not introduced:
   - right: the kana is introduced as `learned`, with `memory` = `firstMemory(3)`, `lastAt` = `stepAt` = `at`, `lastDay` its day, `streak` = `GRADUATE` and `lastTask` the task's number. `introducedIn` is noted as an introduction notes it. Its parts get no credit, and they need not be learned (D3);
   - otherwise the kana stays new; a kana the answer named adds a confusion.
 - On an introduced kana (another device introduced it meanwhile): right is `good` (3) and otherwise `again` (1), by the step rule of ADR 131, with no credit.
 - A `place` answer never moves an outcome list or `observed`, and is not in the kana's recall statistics (`noteAnswer` keeps `recall` and `recognition` only). It counts in its day's answers, so a test day counts for the streak.
-- `test` sets `learner.tz[dev]` as `start` does and adds 1 to `LogStats.tested[track]`. It is not a session: `started` and `finished` do not move. A placed kana's `introducedIn` is therefore the number of sessions before the test, and a forecast record whose row the test placed settles at 0 sessions and is dropped.
+- `test` sets `learner.tz[dev]` as `start` does and adds 1 to `LogStats.tested[track]`. It is not a session: `started` and `finished` do not move. A placed kana's `introducedIn` is therefore the number of sessions before the test.
+- `LogStats.placedIn` keeps, for each kana a `place` answer introduced, `tested` of its track at that answer: the number of the test that placed it; `KanaView.placedIn` gives it. A `ForecastRecord` gains `tested`, the tests of its row's track when it was shown. A record whose row has a kana placed by a later test (`placedIn > tested`) settles at 0 sessions and is dropped at the next settling, whatever the sessions between and though a kana of the row is still locked; a record shown after the test settles from its sessions as before. Counts, not times, as `started` and `introducedIn`: the test may come from a device of another clock. Like those, the tests are numbered in the fold's order, so a test pulled late with an earlier `at` renumbers the later ones and can keep or drop a record wrongly; the history is a correction only.
+- A row of the test is a task of `learner.tasks`, so its kana get the row's number as `lastTask`, but it moves none of the learner's habits: the clock (`lastTaskAt`, the sitting, `gaps`, `sittings` and `taskMs`) stands from the first row of a test to its last, so the time between them is in no interval, gap or sitting. The time before the first row is the learner's, and a `test` event starts a new stop, so the time between two tests runs; the pauses before a test and after it make one, as if the test took no time. An introduction or an answer at the moment of a test row runs the clock from there. The forecast reads the learner's sessions only.
 - `LogStats` gains `tested: Readonly<Record<Track, number>>` and `testedTo: Readonly<Record<Track, RowId | null>>`: the row of the last `place` answer of the track in the fold's order, null before any.
 - `LearnView` gains `continueFrom: Readonly<Record<Track, RowId | null>>`: the first row of `trackRows(track)` after `testedTo[track]` that has a kana not introduced; null when `testedTo[track]` is null, when no later row has one, or when the track has no kana introduced, so a beginner is never offered to continue (D6, D7).
 - `PLACE_SLIP_MISSES` goes into `packages/model/src/constants.ts`. phases.md calls a `place` answer "timed"; PR 1 changes that word (card 1).
@@ -99,6 +101,7 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 
 - `TokensInput.task` gains `'place'`, and `TokensInput` gains `test?: Track`. With it, the store writes `{ t: 'test', at, tz, track }` before the answers, at the same `at` and with the zone `start` takes. The test passes it with its first recorded row only, so a test left before that row leaves nothing in the log.
 - The test never calls `startSession` or `endSession`.
+- The keystroke intervals of a `place` row do not go into K, so the time of a `place` answer moves nothing: not the fold, and not the time of a later answer.
 
 ### D6. The test in the session core
 
@@ -219,11 +222,12 @@ PRs 1, 3 and M1 can start at once; PR 2 follows PR 1.
 - **Done when:**
   - the codec round-trips both, and a page of format 4 decodes and encodes back to the same bytes;
   - `POST /api/sync` answers `400` to `v` 4, and a database of schema 8 is reset;
-  - a fold test covers each rule of D2: a right answer and one with 2 rejected keys introduce a new kana as learned with `firstMemory(3)` and no credit to its parts; 3 rejected keys, a reveal or a named kana leave it new; `ms` changes no grade; an answer on an introduced kana is `good` or `again` by the step rule and moves no outcome; `tested`, `testedTo` and `continueFrom` follow the answers, and `continueFrom` stays null on a track with no kana introduced;
+  - a fold test covers each rule of D2: a right answer and one with 2 rejected keys introduce a new kana as learned with `firstMemory(3)` and no credit to its parts; an answer that is not `ok` with no rejected key, 3 rejected keys, a reveal or a named kana leave it new; `ms` changes nothing the fold keeps; the clock of the habits stands from the first row of a test to its last; an answer on an introduced kana is `good` or `again` by the step rule and moves no outcome; `tested`, `testedTo` and `continueFrom` follow the answers, and `continueFrom` stays null on a track with no kana introduced;
   - a property test shows two devices converge with `place` and `test` events, and the digests of `fold.digest.test.ts` do not change;
-  - the store writes `test` with the first row only;
+  - the forecast history drops a record shown before a test that placed a kana of its row, whatever the sessions between and the devices' clocks, and settles one shown after it from its sessions;
+  - the store writes `test` with the first row only and keeps the keystrokes of a test row out of K;
   - preview: the app starts empty and behaves as before.
-- **Spec:** metrics.md (the task type, the event, `LogStats`), learning.md ("Memory and phases": the grade of `place`, whose time is logged and grades nothing), storage-sync.md and backend.md (format 5, schema 9), phases.md (item 12: "an answer of the task type `place`, its time logged" instead of "a timed answer", and an answer on an introduced kana graded `good` or `again` instead of "as a recall"). Writes ADR 137, the log format 5 and the placement answer as evidence (the next free number if 137 is taken).
+- **Spec:** metrics.md (the task type, the event, `LogStats`, K), learning.md ("Memory and phases": the grade of `place`, whose time is logged and grades nothing, and the test off the learner's clock; the forecast history), storage-sync.md and backend.md (format 5, schema 9), phases.md (item 12: "an answer of the task type `place`, its time logged" instead of "a timed answer", and an answer on an introduced kana graded `good` or `again` instead of "as a recall"). Writes ADR 137, the log format 5 and the placement answer as evidence (the next free number if 137 is taken).
 - **Size:** about 650 lines.
 
 ### PR 2 — The placement plan and its simulation

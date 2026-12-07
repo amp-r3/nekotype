@@ -123,6 +123,15 @@ describe('log codec', () => {
       ['rule as wrong', { ...ok, e: [[0, 'a', 'word', 'hiragana:あ', 0, 5, 0, 'rule:choon', '']] }],
       ['mismatch of a word', { ...ok, e: [[0, 'a', 'mismatch', 'word:ねこ', 1, 5, 0, '', '']] }],
       ['script of a rule', { ...ok, e: [[0, 'a', 'script', 'rule:choon', 1, 5, 0, '', '']] }],
+      ['place of a word', { ...ok, e: [[0, 'a', 'place', 'word:ねこ', 1, 5, 0, '', '']] }],
+      ['place of a rule', { ...ok, e: [[0, 'a', 'place', 'rule:sokuon', 1, 0, 0, '', '']] }],
+      ['test without a track', { ...ok, e: [[0, 't', 0]] }],
+      ['test with a field more', { ...ok, e: [[0, 't', 0, 'hiragana', 1]] }],
+      ['test of an unknown track', { ...ok, e: [[0, 't', 0, 'kanji']] }],
+      ['test with the track first', { ...ok, e: [[0, 't', 'katakana', 0]] }],
+      ['test tz too low', { ...ok, e: [[0, 't', -721, 'hiragana']] }],
+      ['test tz too high', { ...ok, e: [[0, 't', 841, 'hiragana']] }],
+      ['test tz fraction', { ...ok, e: [[0, 't', 0.5, 'hiragana']] }],
       ['at overflows', { ...ok, at0: Number.MAX_SAFE_INTEGER, e: [[1, 'e']] }],
     ];
     for (const [name, value] of bad) expect([name, isLogPage(value)]).toEqual([name, false]);
@@ -144,6 +153,73 @@ describe('log codec', () => {
     expect(encoded.e.map((event) => event.length)).toEqual([9, 10, 11, 11, 9, 9]);
     expect(encoded.e[2]?.slice(9)).toEqual([0, 'あ'.repeat(32)]);
     expect(decodePage(JSON.parse(JSON.stringify(encoded)))).toEqual(forms);
+  });
+
+  it('round-trips the test event and the answers of a test row (format 5)', () => {
+    const row: readonly LogEvent[] = [
+      { at: 2_000, dev: DEV, n: 1, t: 'test', tz: -720, track: 'katakana' },
+      {
+        at: 2_000,
+        dev: DEV,
+        n: 2,
+        t: 'answer',
+        task: 'place',
+        k: 'katakana:カ',
+        ok: true,
+        ms: 640,
+        hint: false,
+        wrong: null,
+        alt: null,
+        misses: 0,
+        w: null,
+      },
+      {
+        at: 2_000,
+        dev: DEV,
+        n: 3,
+        t: 'answer',
+        task: 'place',
+        k: 'katakana:キ',
+        ok: false,
+        ms: 1_900,
+        hint: false,
+        wrong: 'katakana:ケ',
+        alt: null,
+        misses: 2,
+        w: null,
+      },
+      { at: 2_000, dev: DEV, n: 4, t: 'test', tz: 840, track: 'hiragana' },
+    ];
+    const encoded = encodePage(row);
+    expect(encoded.e).toEqual([
+      [0, 't', -720, 'katakana'],
+      [0, 'a', 'place', 'katakana:カ', 1, 640, 0, '', ''],
+      [0, 'a', 'place', 'katakana:キ', 0, 1_900, 0, 'katakana:ケ', '', 2],
+      [0, 't', 840, 'hiragana'],
+    ]);
+    expect(isLogPage(encoded)).toBe(true);
+    expect(decodePage(JSON.parse(JSON.stringify(encoded)))).toEqual(row);
+  });
+
+  it('reads a page of format 4 and writes its bytes again', () => {
+    const stored = JSON.stringify({
+      dev: DEV,
+      n0: 1,
+      at0: 1_000,
+      e: [
+        [0, 's', 300],
+        [0, 'i', 'rule:sokuon'],
+        [5, 'a', 'word', 'hiragana:き', 0, 700, 0, '', '', 1, 'きって'],
+        [0, 'a', 'word', 'rule:sokuon', 1, 0, 0, '', '', 0, 'きって'],
+        [9, 'a', 'mismatch', 'hiragana:し', 0, 2_100, 0, 'hiragana:ち', 'hiragana:ち'],
+        [3, 'a', 'fluency', 'hiragana:ぬ', 0, 900, 1, '', '', 3],
+        [4, 'a', 'script', 'katakana:リ', 1, 800, 0, '', ''],
+        [2, 'e'],
+      ],
+    });
+    const events = decodePage(JSON.parse(stored));
+    expect(events).toHaveLength(8);
+    expect(JSON.stringify(encodePage(events ?? []))).toBe(stored);
   });
 
   it('takes an introduction of a rule', () => {

@@ -64,6 +64,11 @@ export const FLUENCY_AT = 15;
 export const FLUENCY_MIN = 8;
 /** Kana of a fluency run at most: about 20 s at 1.5 s a kana. */
 export const FLUENCY_MAX = 12;
+/**
+ * Rejected keys a `place` answer may have and still be right, from 1, with no reveal and no kana
+ * named (P11 plan, D2): a typo in the placement test is no evidence of not knowing the kana.
+ */
+export const PLACE_SLIP_MISSES = 2;
 /** Options of a contrast at most (ADR 117, point 5). */
 export const CONTRAST_OPTIONS = 4;
 /** Kana of the word of "find the error" at most: the pick stays on the keys 1–9. */

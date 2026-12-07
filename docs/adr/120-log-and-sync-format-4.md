@@ -1,6 +1,6 @@
 # ADR 120: Log and Sync Format 4: Rejected Keys, the Word of an Event, Rules, the Shortest Encoding and Schema 8
 
-- **Status:** In force.
+- **Status:** Amended by [ADR 137](137-log-and-sync-format-5-and-the-placement-answer.md): the sync format is 5, with a task type and an event more, and the IndexedDB schema 9.
 - **Context:** The tasks of P9 need an answer log that says more than the one of [ADR 100](100-knowledge-model-fsrs-planner-and-answer-log.md), point 7. The grades of [ADR 117](117-grades-of-the-p9-task-types.md) tell a slip from an error by the number of rejected keys, a word is logged as one answer per kana, the rules of っ and ー have no memory but are logged, and two new task types exist. ADR 100 also reserved `hint` for a help that does not give the whole answer, which never existed, so Esc was logged as a rejected key only. [ADR 117](117-grades-of-the-p9-task-types.md), point 6, lists what the format adds; this decision fixes how it is written, read and moved to.
 - **Decision:**
   1. **Two fields.** An answer holds `misses`, the keys rejected on it, 0–9 (more count as 9; 0 for a choice; a rule's rule errors), and `w`, the reading of the word it belongs to, at most 32 characters, or null outside a word task.

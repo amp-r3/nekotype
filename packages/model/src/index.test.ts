@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as model from './index';
-import { answer, end, intro, start } from './testing';
+import { answer, end, intro, start, testEvent } from './testing';
 
 describe('@nekotype/model', () => {
   it('exports the constants of D9 as simulated (candidate A4)', () => {
@@ -50,7 +50,7 @@ describe('@nekotype/model', () => {
 });
 
 describe('event builders', () => {
-  it('build events of the four types with overrides', () => {
+  it('build events of the five types with overrides', () => {
     expect(intro('hiragana:あ', { at: 5 })).toEqual({
       t: 'intro',
       k: 'hiragana:あ',
@@ -71,5 +71,13 @@ describe('event builders', () => {
     });
     expect(start(540, { dev: 'd2' })).toEqual({ t: 'start', tz: 540, at: 0, dev: 'd2', n: 1 });
     expect(end({ at: 9 })).toEqual({ t: 'end', at: 9, dev: 'd1', n: 1 });
+    expect(testEvent('katakana', 300, { n: 4 })).toEqual({
+      t: 'test',
+      tz: 300,
+      track: 'katakana',
+      at: 0,
+      dev: 'd1',
+      n: 4,
+    });
   });
 });

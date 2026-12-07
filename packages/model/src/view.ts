@@ -1,7 +1,8 @@
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import { DAY_MS, MASTERED_STABILITY_DAYS } from './constants';
 import type { ModelState } from './fold';
-import { ITEMS, trackItems } from './items';
+import { ITEMS, trackItems, trackRows } from './items';
+import type { RowId } from './items';
 import { dueFrom } from './learner';
 import type { LogStats, RecallStat } from './stats';
 
@@ -17,6 +18,8 @@ export type KanaView = {
   readonly stability: number | null;
   /** The session that introduced it (`LogStats.introducedIn`); null while locked. */
   readonly introducedIn: number | null;
+  /** The number of the test whose `place` answer introduced it (`LogStats.placedIn`); else null. */
+  readonly placedIn: number | null;
   readonly recall: readonly RecallStat[];
   /** Of `recall`; 0 when empty. The median of an even count is the mean of the two middle values. */
   readonly medianMs: number;
@@ -36,6 +39,12 @@ export type LearnView = {
   readonly introduced: Readonly<Record<Track, number>>;
   /** The 46 basic hiragana are learned (ADR 100, point 5); P8 shows it. */
   readonly suggestKatakana: boolean;
+  /**
+   * The row a placement test of the track continues from (P11 plan, D2): the first row after
+   * `stats.testedTo` with a kana not introduced; null before a test, when no later row has one and
+   * while the track has no kana introduced.
+   */
+  readonly continueFrom: Readonly<Record<Track, RowId | null>>;
   readonly stats: LogStats;
 };
 
@@ -90,6 +99,7 @@ function viewOf(state: ModelState, stats: LogStats, key: LearnKanaKey): KanaView
     nextReviewAt: known ? item.lastAt + item.memory.stability * DAY_MS : null,
     stability: item === undefined ? null : item.memory.stability,
     introducedIn: stats.introducedIn.get(key) ?? null,
+    placedIn: stats.placedIn.get(key) ?? null,
     recall,
     medianMs: median(recall.map((r) => r.ms)),
     accuracy: recall.length === 0 ? 0 : recall.filter((r) => r.ok).length / recall.length,
@@ -97,6 +107,24 @@ function viewOf(state: ModelState, stats: LogStats, key: LearnKanaKey): KanaView
     recognitionErrors: log?.recognitionErrors ?? 0,
     confusions: confusionsOf(state, key),
   };
+}
+
+/** The `continueFrom` of `track`; `introduced`: its kana introduced. */
+function continueFromOf(
+  state: ModelState,
+  stats: LogStats,
+  track: Track,
+  introduced: number,
+): RowId | null {
+  const to = stats.testedTo[track];
+  if (to === null || introduced === 0) return null;
+  const rows = trackRows(track);
+  const at = rows.findIndex((row) => row.id === to);
+  if (at < 0) return null;
+  for (const row of rows.slice(at + 1)) {
+    if (row.keys.some((key) => !state.items.has(key))) return row.id;
+  }
+  return null;
 }
 
 /** What the screens read: plain data of a state and its statistics; the model is not loaded. */
@@ -127,6 +155,10 @@ export function describe(state: ModelState, stats: LogStats): LearnView {
     mastered,
     introduced,
     suggestKatakana: basicLearned >= BASIC_COUNT,
+    continueFrom: {
+      hiragana: continueFromOf(state, stats, 'hiragana', introduced.hiragana),
+      katakana: continueFromOf(state, stats, 'katakana', introduced.katakana),
+    },
     stats,
   };
 }

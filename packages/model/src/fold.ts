@@ -11,6 +11,7 @@ import {
   ADAPT_RATE,
   GAP_MIN_MS,
   GAPS_KEPT,
+  GRADUATE,
   OUTCOMES_KEPT,
   SITTINGS_KEPT,
   TASK_MS_KEPT,
@@ -33,7 +34,9 @@ import {
   liveStats,
   noteAnswer,
   noteIntro,
+  notePlace,
   noteSession,
+  noteTest,
   snapshotStats,
 } from './stats';
 import type { LogStats, MutableKana, StatsData } from './stats';
@@ -108,8 +111,16 @@ function copyItems(from: ReadonlyMap<LearnKanaKey, ItemState>): Map<LearnKanaKey
 }
 
 export type LearnerState = {
-  /** Tasks folded: the introductions and answers of one `(dev, at)` are one task (P9 plan, D9). */
+  /**
+   * Tasks folded: the introductions and answers of one `(dev, at)` are one task (P9 plan, D9). A row
+   * of a placement test is a task of this count, but it moves none of the clock below.
+   */
   readonly tasks: number;
+  /**
+   * The clock of the learner's habits, `lastTaskAt` to `taskMs`: it moves on every task but a row of
+   * a placement test, and stops from the first row of a test to its last, so the time a test takes
+   * is in no interval, gap or sitting (P11 plan, D2).
+   */
   readonly lastTaskAt: number | null;
   /** `at` of the first task of the current sitting (a sitting ends at a gap over an hour). */
   readonly sittingStart: number | null;
@@ -241,13 +252,22 @@ type MutableLearner = {
 };
 
 /**
- * The task being folded (P9 plan, D9): the `(dev, at)` of its first event, its number, and whether
- * it has given `learner.words` its word.
+ * The task being folded (P9 plan, D9): the `(dev, at)` of its first event, its number, whether it
+ * has given `learner.words` its word, and whether it moves the learner's clock (a row of a
+ * placement test does not). `testRow`: the `at` of the last row of the running test while the clock
+ * is stopped, null while it runs (P11 plan, D2).
  */
-type CurrentTask = { dev: string | null; at: number; no: number; word: boolean };
+type CurrentTask = {
+  dev: string | null;
+  at: number;
+  no: number;
+  word: boolean;
+  clock: boolean;
+  testRow: number | null;
+};
 
 function noTask(): CurrentTask {
-  return { dev: null, at: 0, no: 0, word: false };
+  return { dev: null, at: 0, no: 0, word: false, clock: true, testRow: null };
 }
 
 /**
@@ -564,6 +584,13 @@ class LiveFold implements Fold, EffectSink {
       if (data.stats !== null) noteSession(data.stats, 'start');
     } else if (event.t === 'end') {
       if (data.stats !== null) noteSession(data.stats, 'end');
+    } else if (event.t === 'test') {
+      // A placement test sets the zone as a session start does, and is no session (P11 plan, D2).
+      learner.tz[dev] = event.tz;
+      this.zoneDev = null;
+      // Its rows stop the clock from the first: the time since an earlier test's rows runs.
+      data.task.testRow = null;
+      if (data.stats !== null) noteTest(data.stats, event.track);
     } else {
       // The key is told apart once: a kana of the table, a rule, a word item or unknown.
       const kana = itemOf(event.k);
@@ -579,7 +606,7 @@ class LiveFold implements Fold, EffectSink {
           data.ignored += 1;
         }
       } else if (kana !== undefined) {
-        this.beginTask(dev, event.at);
+        this.beginTask(dev, event.at, event.task !== 'place');
         this.noteWord(event);
         this.applyAnswer(event, kana, dev);
       } else if (isRuleKey(event.k)) {
@@ -717,18 +744,43 @@ class LiveFold implements Fold, EffectSink {
   /**
    * Starts the task of an introduction or an answer, or continues it: an event with the `dev` and
    * the `at` of the last task event continues that task (P9 plan, D9), so a word's events are one
-   * task of the learner's clock.
+   * task of the learner's clock. `clock` false: a row of a placement test, which takes a number and
+   * stops the clock (P11 plan, D2).
    */
-  private beginTask(dev: string, at: number): void {
+  private beginTask(dev: string, at: number, clock = true): void {
     const { learner, task } = this.data;
-    if (task.dev === dev && task.at === at) return;
-    this.noteTask(at);
+    if (task.dev === dev && task.at === at) {
+      // An event of the clock at the moment of a test row: the clock runs again from there.
+      if (clock && !task.clock) this.runClock(at);
+      return;
+    }
     task.dev = dev;
     task.at = at;
     task.no = learner.tasks;
     task.word = false;
     learner.tasks += 1;
+    if (clock) {
+      this.runClock(at);
+      return;
+    }
+    task.clock = false;
+    // From the first row of a test to its last the clock stands: the clock's moments move on by
+    // the time between two rows, so that time is in no interval, gap or sitting.
+    if (task.testRow !== null) {
+      const stopped = Math.max(0, at - task.testRow);
+      if (learner.lastTaskAt !== null) learner.lastTaskAt += stopped;
+      if (learner.sittingStart !== null) learner.sittingStart += stopped;
+    }
+    task.testRow = at;
+  }
+
+  /** A task that moves the learner's clock, at `at`. */
+  private runClock(at: number): void {
+    const { learner, task } = this.data;
+    this.noteTask(at);
     learner.lastTaskAt = at;
+    task.clock = true;
+    task.testRow = null;
   }
 
   /** The first `w` of a task goes to the recent words (D9). */
@@ -739,7 +791,7 @@ class LiveFold implements Fold, EffectSink {
     pushKept(this.data.learner.words, a.w, WORDS_RECENT);
   }
 
-  /** Rule 3: the learner's clock moves on every task. */
+  /** Rule 3: the learner's clock moves on every task but a row of a placement test (P11 plan, D2). */
   private noteTask(at: number): void {
     const { learner } = this.data;
     const { lastTaskAt } = learner;
@@ -759,14 +811,17 @@ class LiveFold implements Fold, EffectSink {
     }
   }
 
-  /** Rule 4 for a kana that is new: never called for one in the map. */
-  private introduce(kana: KanaItem, dev: string, at: number): KeptSlot {
+  /**
+   * Rule 4 for a kana that is new: never called for one in the map. `placed`: a right answer of the
+   * placement test introduces it as learned, with the first memory of a good answer (P11 plan, D2).
+   */
+  private introduce(kana: KanaItem, dev: string, at: number, placed = false): KeptSlot {
     const item: LiveItem = {
-      phase: 'learning',
-      memory: firstMemory(1),
+      phase: placed ? 'learned' : 'learning',
+      memory: firstMemory(placed ? 3 : 1),
       lastAt: at,
       lastDay: this.dayOf(dev, at),
-      streak: 0,
+      streak: placed ? GRADUATE : 0,
       lastTask: this.data.task.no,
       stepAt: at,
     };
@@ -776,7 +831,8 @@ class LiveFold implements Fold, EffectSink {
     this.slotByKey.set(key, slot);
     this.slotAt[kana.slot] = slot;
     this.data.items.set(key, item);
-    if (this.data.stats !== null) noteIntro(this.data.stats, key);
+    const { stats } = this.data;
+    if (stats !== null) noteIntro(stats, key, placed ? stats.tested[kana.track] : null);
     return slot;
   }
 
@@ -785,6 +841,10 @@ class LiveFold implements Fold, EffectSink {
     const { data } = this;
     const { learner, lists } = data;
     const { task } = a;
+    if (task === 'place') {
+      this.applyPlace(a, kana, dev);
+      return;
+    }
     // ADR 115: the line is the pace before the answer; a correct answer without a hint moves it.
     let line = Number.POSITIVE_INFINITY;
     const timed = isTimed(task);
@@ -823,6 +883,33 @@ class LiveFold implements Fold, EffectSink {
       notePace((paces.own ??= this.newPace(oneDevice(task, dev))), x);
       notePace((paces.all ??= this.newPace(allDevices(task))), x);
     }
+  }
+
+  /**
+   * A `place` answer (P11 plan, D2): never timed, no outcome, no credit, and not in the kana's
+   * recall statistics. A right one introduces a new kana as learned; a wrong one leaves it new. On
+   * an introduced kana (another device introduced it meanwhile) it is good or again, and a right
+   * one counts as a recall by the step rule (ADR 131).
+   */
+  private applyPlace(a: AnswerEvent, kana: KanaItem, dev: string): void {
+    const { stats } = this.data;
+    const right = a.ok || !isAgain(a);
+    const day = this.dayOf(dev, a.at);
+    const slot = this.slotAt[kana.slot];
+    if (stats !== null) {
+      notePlace(stats, kana.track, kana.row);
+      noteAnswer(stats, a, slot ?? null, kana.track, day, right);
+    }
+    if (slot === undefined) {
+      if (right) this.introduce(kana, dev, a.at, true);
+      else if (a.wrong !== null) this.confusion(kana.key, a.wrong, 1);
+      return;
+    }
+    this.answerAt = a.at;
+    this.answerDay = day;
+    this.correctRecall = right;
+    this.answerSlot = slot;
+    eachKanaEffect(a, kana.key, Number.POSITIVE_INFINITY, this, kana);
   }
 
   /** An answer on a word item, `key` its `k`: it is never timed and has no outcome of its own. */

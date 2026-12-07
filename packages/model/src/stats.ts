@@ -1,5 +1,6 @@
 import type { AnswerEvent, LearnKanaKey, Track } from '@nekotype/shared/types';
 import { RECENT_RECALLS } from './constants';
+import type { RowId } from './items';
 
 /** `ok`: the verdict was not `wrong` (P9 plan, D7): a forgiven slip counts as right. */
 export type RecallStat = { readonly ms: number; readonly ok: boolean };
@@ -25,6 +26,15 @@ export type LogStats = {
   readonly finished: number;
   /** Kana → `started` when the fold introduced it: the number of the session that introduced it. */
   readonly introducedIn: ReadonlyMap<LearnKanaKey, number>;
+  /**
+   * Kana → `tested` of its track when a `place` answer introduced it: the number of the test that
+   * placed it (P11 plan, D2). A forecast shown with fewer tests is dropped from the history.
+   */
+  readonly placedIn: ReadonlyMap<LearnKanaKey, number>;
+  /** The `test` events of each track: placement tests taken (P11 plan, D2). They are no session. */
+  readonly tested: Readonly<Record<Track, number>>;
+  /** The row of the last `place` answer of each track, in the fold's order; null before any. */
+  readonly testedTo: Readonly<Record<Track, RowId | null>>;
 };
 
 /** A `KanaLog` as the fold changes it. */
@@ -52,6 +62,9 @@ export type StatsData = {
   started: number;
   finished: number;
   readonly introducedIn: Map<LearnKanaKey, number>;
+  readonly placedIn: Map<LearnKanaKey, number>;
+  readonly tested: Record<Track, number>;
+  readonly testedTo: Record<Track, RowId | null>;
 };
 
 export function emptyStats(): StatsData {
@@ -63,6 +76,9 @@ export function emptyStats(): StatsData {
     started: 0,
     finished: 0,
     introducedIn: new Map(),
+    placedIn: new Map(),
+    tested: { hiragana: 0, katakana: 0 },
+    testedTo: { hiragana: null, katakana: null },
   };
 }
 
@@ -95,6 +111,9 @@ export function copyStats(s: StatsData): StatsData {
     started: s.started,
     finished: s.finished,
     introducedIn: new Map(s.introducedIn),
+    placedIn: new Map(s.placedIn),
+    tested: { ...s.tested },
+    testedTo: { ...s.testedTo },
   };
 }
 
@@ -158,14 +177,29 @@ function kanaLog(s: StatsData, kana: KanaLogSlot): MutableKana {
   return log;
 }
 
-/** The fold introduces `key` (an `intro` event or an answer on a new kana): once per kana. */
-export function noteIntro(s: StatsData, key: LearnKanaKey): void {
-  if (!s.introducedIn.has(key)) s.introducedIn.set(key, s.started);
+/**
+ * The fold introduces `key` (an `intro` event or an answer on a new kana): once per kana. `placedIn`:
+ * the number of the test whose `place` answer introduced it, if one did.
+ */
+export function noteIntro(s: StatsData, key: LearnKanaKey, placedIn: number | null = null): void {
+  if (s.introducedIn.has(key)) return;
+  s.introducedIn.set(key, s.started);
+  if (placedIn !== null) s.placedIn.set(key, placedIn);
 }
 
 export function noteSession(s: StatsData, kind: 'start' | 'end'): void {
   if (kind === 'start') s.started += 1;
   else s.finished += 1;
+}
+
+/** A `test` event of `track` (P11 plan, D2). */
+export function noteTest(s: StatsData, track: Track): void {
+  s.tested[track] += 1;
+}
+
+/** A `place` answer on a kana of `track` in `row`: the row the test of the track reached. */
+export function notePlace(s: StatsData, track: Track, row: RowId): void {
+  s.testedTo[track] = row;
 }
 
 /** The live statistics: valid until the next change (a `KanaLog` changes in place). */
@@ -180,6 +214,9 @@ export function liveStats(s: StatsData): LogStats {
       return s.finished;
     },
     introducedIn: s.introducedIn,
+    placedIn: s.placedIn,
+    tested: s.tested,
+    testedTo: s.testedTo,
   };
 }
 
@@ -192,5 +229,8 @@ export function snapshotStats(s: StatsData): LogStats {
     started: s.started,
     finished: s.finished,
     introducedIn: new Map(s.introducedIn),
+    placedIn: new Map(s.placedIn),
+    tested: { ...s.tested },
+    testedTo: { ...s.testedTo },
   };
 }
