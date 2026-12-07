@@ -3,6 +3,8 @@ import type { Item } from './items';
 import { createLearner, DAY_MS, REFERENCE } from './learner';
 import type { Learner, Profile, ReferenceParams } from './learner';
 import type { Answer, KanaRead, Policy, Task } from './policy';
+import { takePlacement } from './placement';
+import type { PlacementOptions } from './placement';
 import type { Timing } from './timing';
 import { createRng } from './rng';
 import type { Rng } from './rng';
@@ -48,10 +50,33 @@ export interface SimOptions {
   /** The learner's answer-time model (adaptive answer-time research); P7's without it. */
   readonly timing?: Timing;
   /**
-   * A placement test (P11) before the first day: this many timed recalls of the basic kana in
-   * track order, given to `Policy.calibrate` only. The learner's memory takes them as recalls.
+   * The placement test (P11 plan, D4) before day 1, on the production placement plan; the policy
+   * must have `placement`.
    */
-  readonly placement?: number;
+  readonly placement?: PlacementOptions;
+}
+
+/** What the placement test did in a run (P11 plan, D4). */
+export interface PlacementRun {
+  /** The time of the test, continued ones included, ms. */
+  readonly ms: number;
+  readonly rows: number;
+  readonly placed: number;
+  /** Kana known just before the test (recall probability ≥ 0.9). */
+  readonly known: number;
+  /** Kana placed while their recall probability was below 0.5. */
+  readonly falsePlacements: number;
+  /** Known kana introduced after the test: met as new. */
+  readonly knownAsNew: number;
+  /** The model's difficulty of each placed kana at the end of the run. */
+  readonly difficulties: readonly number[];
+}
+
+/** One day of a run: the reviews waiting in the morning, the reviews done and the minutes. */
+export interface DayLoad {
+  readonly waiting: number;
+  readonly reviews: number;
+  readonly minutes: number;
 }
 
 /** The forecasts of one estimator over a run. */
@@ -109,6 +134,10 @@ export interface RunResult {
   /** Part 3: words given again on a day they were already read, and the session of the first word. */
   readonly wordRepeats: number;
   readonly firstWordSession: number | undefined;
+  /** The placement test, with `SimOptions.placement`. */
+  readonly placement: PlacementRun | undefined;
+  /** Each day's load (index = day − 1); `waiting` with `Policy.due` only, else 0. */
+  readonly load: readonly DayLoad[];
 }
 
 export interface Milestone {
@@ -191,6 +220,8 @@ export function perform(learner: Learner, items: readonly Item[], task: Task, no
       return { task, ok: true, ms: 900, at: now, wrong: undefined };
     case 'rule':
       return { task, ok: true, ms: 0, at: now, wrong: undefined };
+    case 'place':
+      throw new Error('a row of the placement test is taken by `takePlacement`');
   }
 }
 
@@ -224,18 +255,21 @@ export function simulate(
   const policy = factory(items, createRng(seed ^ 0x27d4eb2f));
   const lastSeen = new Map<number, number>();
   const known: number[] = [];
-  const placement = Math.min(options.placement ?? 0, basic.length);
-  if (placement > 0 && policy.calibrate !== undefined) {
-    let now = start + (SITTING_HOURS[0] - 1) * 3_600_000;
-    const answers: Answer[] = [];
-    for (const id of basic.slice(0, placement)) {
-      const task: Task = { item: id, kind: 'recall', options: [], review: true };
-      const answer = perform(learner, items, task, now);
-      answers.push(answer);
-      now += durationOf(answer);
-    }
-    policy.calibrate(answers);
-  }
+  // The test ends before the first morning's figures are taken: it starts two hours before the
+  // first sitting, an hour before that morning. Its typos draw from a stream of their own.
+  const test =
+    options.placement === undefined
+      ? undefined
+      : takePlacement(
+          policy,
+          learner,
+          items,
+          options.placement,
+          start + (SITTING_HOURS[0] - 2) * 3_600_000,
+          createRng(seed ^ 0x1b873593),
+        );
+  let knownAsNew = 0;
+  const load: DayLoad[] = [];
 
   let readsBasicDay: number | undefined;
   let readsTrackDay: number | undefined;
@@ -257,7 +291,8 @@ export function simulate(
   let wordRepeats = 0;
   let firstWordSession: number | undefined;
   const wordDay = new Map<string, number>();
-  const introduced = new Set<number>();
+  const introduced = new Set<number>(test?.placed);
+  for (const [id, at] of test?.asked ?? []) lastSeen.set(id, at);
   const milestones = new Map<number, Milestone>();
   const intros: number[] = [];
   const sessionDays: number[] = [];
@@ -368,6 +403,8 @@ export function simulate(
     }
 
     let dayMs = 0;
+    let dayReviews = 0;
+    const waiting = policy.due?.(morning) ?? 0;
     for (const hour of SITTING_HOURS) {
       if (routine.next() < SKIP_CHANCE) continue;
       let now = start + day * DAY_MS + hour * 3_600_000;
@@ -383,6 +420,7 @@ export function simulate(
           if (count === 0 && (options.daily !== true || firstOfDay)) forecast(day, now);
           firstOfDay = false;
           if (task.kind === 'introduction') {
+            if (test?.known.has(task.item) === true) knownAsNew += 1;
             introduced.add(task.item);
             sessionIntros += 1;
             if (!milestones.has(task.item))
@@ -431,6 +469,7 @@ export function simulate(
           }
           if (task.review) {
             reviews += 1;
+            dayReviews += 1;
             if (answer.ok) reviewsOk += 1;
           }
           const introDay = introducedDay.get(task.item);
@@ -462,6 +501,7 @@ export function simulate(
         } else if (session.kind === 'learning') break;
       }
     }
+    load.push({ waiting, reviews: dayReviews, minutes: dayMs / 60_000 });
     if (dayMs > 0 && day < 14) {
       practisedMs += dayMs;
       practisedDays += 1;
@@ -509,5 +549,21 @@ export function simulate(
     wordsOk,
     wordRepeats,
     firstWordSession,
+    placement:
+      test === undefined
+        ? undefined
+        : {
+            ms: test.ms,
+            rows: test.rows,
+            placed: test.placed.length,
+            known: test.known.size,
+            falsePlacements: test.falsePlacements,
+            knownAsNew,
+            difficulties: test.placed.flatMap((id) => {
+              const d = policy.difficulty?.(id);
+              return d === undefined ? [] : [d];
+            }),
+          },
+    load,
   };
 }

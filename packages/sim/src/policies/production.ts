@@ -1,17 +1,21 @@
 import {
   createFold,
+  describe,
+  dueFrom,
   forecastRow,
   habitsOf,
   ITEMS,
   nextRow,
   nextTask,
   SESSION_TASKS,
+  trackRows,
 } from '@nekotype/model';
-import type { Fold, ModelState } from '@nekotype/model';
+import type { Fold, ModelState, RowId } from '@nekotype/model';
 import type { AnswerEvent, LearnKanaKey, LogEvent, Track } from '@nekotype/shared/types';
 import type { Item } from '../items';
 import { planWords } from '../words';
-import { planSession } from './production-plan';
+import { placementSession, planSession } from './production-plan';
+import type { PlanHost } from './production-plan';
 import { recognitionOptions } from '../options';
 import { createRng } from '../rng';
 import type { Answer, Policy, Session, Task } from '../policy';
@@ -228,25 +232,48 @@ export function createProductionPolicy(
         recall(answer.at, miss.item, false, miss.ms, miss.confusedWith);
     }
 
+    const host = (): PlanHost => ({
+      items,
+      fold,
+      rng,
+      words: planWords(),
+      track: () => trackOf(fold.state),
+      idOf,
+      keyOfId,
+      introduced,
+      emit,
+      deviceOf,
+      number: () => (n += 1),
+    });
+    const rowOf = (track: Track, from: string): RowId => {
+      const row = trackRows(track).find((r) => r.id === from);
+      if (row === undefined) throw new Error(`no row ${from} in ${track}`);
+      return row.id;
+    };
+
     const policy: Policy = {
       name: 'production model',
       learned: (id) => fold.state.items.get(keyOfId(id))?.phase === 'learned',
-      session(): Session {
-        if (options.plan === true) {
-          return planSession({
-            items,
-            fold,
-            rng,
-            words: planWords(),
-            track: () => trackOf(fold.state),
-            idOf,
-            keyOfId,
-            introduced,
-            emit,
-            deviceOf,
-            number: () => (n += 1),
-          });
+      placement(track, from) {
+        if (options.plan !== true) throw new Error('the placement test needs `plan`');
+        return placementSession(host(), track, from === undefined ? undefined : rowOf(track, from));
+      },
+      continueFrom(track) {
+        const { stats } = fold;
+        if (stats === null) return undefined;
+        return describe(fold.state, stats).continueFrom[track] ?? undefined;
+      },
+      difficulty: (id) => fold.state.items.get(keyOfId(id))?.memory.difficulty,
+      due(now) {
+        let due = 0;
+        for (const key of fold.state.items.keys()) {
+          const from = dueFrom(fold.state, key);
+          if (from !== null && from <= now) due += 1;
         }
+        return due;
+      },
+      session(): Session {
+        if (options.plan === true) return planSession(host());
         let count = 0;
         let sinceWord = 0;
         let previous: LearnKanaKey | null = null;

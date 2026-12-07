@@ -1,12 +1,15 @@
+import type { Track } from './items';
+
 /** What a candidate model shows and asks; the harness plays the learner's side. */
 
 /**
  * `rule`, `script` and `run` are the production plan's (P9 plan, D19): a rule introduction and
  * "hiragana or katakana?", which the harness answers and the memory does not hear, and a fluency
- * run, whose kana (`word`) are recalled one by one.
+ * run, whose kana (`word`) are recalled one by one. `place` is a row of the placement test (P11
+ * plan, D4), its kana (`word`) recalled one by one too.
  */
 export type TaskKind =
-  'introduction' | 'recall' | 'recognition' | 'word' | 'rule' | 'script' | 'run';
+  'introduction' | 'recall' | 'recognition' | 'word' | 'rule' | 'script' | 'run' | 'place';
 
 export interface Task {
   readonly item: number;
@@ -28,6 +31,8 @@ export interface KanaRead {
   readonly confusedWith: number | undefined;
   /** Read right with one slip on the way (part 3). */
   readonly slip?: boolean;
+  /** A right answer of the placement test typed with 2 rejected keys that name no kana (P11). */
+  readonly typo?: boolean;
 }
 
 export interface Answer {
@@ -87,10 +92,16 @@ export interface Policy {
   /** The memory model chosen at each fit, when the policy fits one (part 3). */
   readonly fits?: readonly string[];
   /**
-   * Answers of a placement test before the first session (adaptive answer-time research): a
-   * policy that has it uses them for the answer-time threshold only.
+   * A placement test of `track` from the row `from` (its first without), on the production
+   * placement plan (P11 plan, D4); only the production policy has it.
    */
-  calibrate?(answers: readonly Answer[]): void;
+  placement?(track: Track, from: string | undefined): Session;
+  /** The row a new test of `track` continues from (`LearnView.continueFrom`), if any. */
+  continueFrom?(track: Track): string | undefined;
+  /** The model's difficulty of the kana, when it is introduced. */
+  difficulty?(id: number): number | undefined;
+  /** Learned kana due at `now`. */
+  due?(now: number): number;
   /** Whether the policy holds the kana as learned now; only the production policy has it (P9 research). */
   learned?(id: number): boolean;
 }

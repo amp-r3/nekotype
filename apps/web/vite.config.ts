@@ -64,7 +64,7 @@ export default defineConfig({
             // modules only: the planner, the fold's types and the tables it reads stay in `model`.
             {
               name: 'session-plan',
-              test: /packages[\\/]model[\\/]src[\\/](session|words)\.ts$/,
+              test: /packages[\\/]model[\\/]src[\\/](session|words|placement)\.ts$/,
               includeDependenciesRecursively: false,
             },
             { name: 'model', test: /packages[\\/]model[\\/]src[\\/]/ },

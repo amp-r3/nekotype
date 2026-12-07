@@ -69,6 +69,11 @@ export const FLUENCY_MAX = 12;
  * named (P11 plan, D2): a typo in the placement test is no evidence of not knowing the kana.
  */
 export const PLACE_SLIP_MISSES = 2;
+/**
+ * Rows not known in a row that end the placement test (P11 plan, D3): the track is learned in
+ * order, so two rows missed in a row mark where the learner's knowledge ends.
+ */
+export const PLACE_STOP_ROWS = 2;
 /** Options of a contrast at most (ADR 117, point 5). */
 export const CONTRAST_OPTIONS = 4;
 /** Kana of the word of "find the error" at most: the pick stays on the keys 1–9. */

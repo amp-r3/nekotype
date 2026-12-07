@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "p9": "tsx src/p9.ts"
+    "p9": "tsx src/p9.ts",
+    "p11": "tsx src/p11.ts"
   },
   "dependencies": {
     "@nekotype/engine": "workspace:*",

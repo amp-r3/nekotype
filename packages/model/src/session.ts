@@ -19,7 +19,7 @@ import {
 } from './constants';
 import type { ModelState } from './fold';
 import { ITEMS, trackItems } from './items';
-import type { KanaItem } from './items';
+import type { KanaItem, RowId } from './items';
 import { nextTask } from './planner';
 import type { PlannedTask } from './planner';
 import type { LogStats } from './stats';
@@ -31,6 +31,8 @@ import type { WordEntry } from './words';
 // index for the home, and a re-export there would load the plan with it (P9 plan, D29).
 export { isReadable, wordEntry } from './words';
 export type { WordEntry } from './words';
+export { createPlacementPlan } from './placement';
+export type { PlacementPlanDeps } from './placement';
 
 /** What the screen can show (P9 plan, D12): each pull request turns on the kinds it draws. */
 export type PlanFeature =
@@ -98,7 +100,9 @@ export type SessionTask =
       /** The rule was introduced before: shown again after its errors. */
       readonly again: boolean;
     }
-  | { readonly kind: 'fluency'; readonly keys: readonly LearnKanaKey[] };
+  | { readonly kind: 'fluency'; readonly keys: readonly LearnKanaKey[] }
+  /** A row of the placement test (P11 plan, D3): its kana not introduced, shuffled. */
+  | { readonly kind: 'place'; readonly row: RowId; readonly keys: readonly LearnKanaKey[] };
 
 export type SessionPlanDeps = {
   /** `settings.learn.track` when the session starts. */
