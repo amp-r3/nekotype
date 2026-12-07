@@ -14,6 +14,8 @@ import type { Timing } from './timing';
  */
 
 export const DAY_MS = 86_400_000;
+/** A rejected key and its retyping: a slip costs one, a typo of the placement test two. */
+export const SLIP_MS = 400;
 
 /** The parameters of the reference learner; each one is an assumption listed in the research note. */
 export interface ReferenceParams {
@@ -180,7 +182,6 @@ export function createLearner(
 
   /** One draw only when slips are on; a slip costs a rejected key and its retyping. */
   const slipped = (): boolean => params.slip > 0 && rng.next() < params.slip;
-  const SLIP_MS = 400;
 
   function answerMs(id: number, p: number, now: number, motor = 1): number {
     const keys = items[id]?.keys ?? 2;

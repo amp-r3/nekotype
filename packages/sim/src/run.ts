@@ -255,7 +255,8 @@ export function simulate(
   const policy = factory(items, createRng(seed ^ 0x27d4eb2f));
   const lastSeen = new Map<number, number>();
   const known: number[] = [];
-  // The test is an hour before the first sitting; its typos draw from a stream of their own.
+  // The test ends before the first morning's figures are taken: it starts two hours before the
+  // first sitting, an hour before that morning. Its typos draw from a stream of their own.
   const test =
     options.placement === undefined
       ? undefined
@@ -264,7 +265,7 @@ export function simulate(
           learner,
           items,
           options.placement,
-          start + (SITTING_HOURS[0] - 1) * 3_600_000,
+          start + (SITTING_HOURS[0] - 2) * 3_600_000,
           createRng(seed ^ 0x1b873593),
         );
   let knownAsNew = 0;

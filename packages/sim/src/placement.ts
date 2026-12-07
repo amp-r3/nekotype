@@ -1,4 +1,5 @@
 import type { Item, Track } from './items';
+import { SLIP_MS } from './learner';
 import type { Learner } from './learner';
 import type { Answer, KanaRead, Policy } from './policy';
 import type { Rng } from './rng';
@@ -67,17 +68,22 @@ export function takePlacement(
     const from = round === 0 ? undefined : policy.continueFrom?.(options.track);
     if (round > 0 && from === undefined) break;
     const session = policy.placement(options.track, from);
-    tests += 1;
+    let first = true;
     for (let task = session.next(now); task !== undefined; task = session.next(now)) {
+      // A test is logged with its first row: one that gives none leaves nothing.
+      if (first) tests += 1;
+      first = false;
       rows += 1;
       now += ROW_READ_MS;
       const reads = (task.word ?? []).map((id): KanaRead => {
         const r = learner.recall(id, now, options.motor);
         asked.set(id, now);
-        now += r.ms + (r.ok ? 0 : ERROR_MS);
-        const read = { item: id, ok: r.ok, ms: r.ms, confusedWith: r.confusedWith };
-        if (r.ok && known.has(id) && options.typos > 0 && typoRng.next() < options.typos)
-          return { ...read, typo: true };
+        const typo = r.ok && known.has(id) && options.typos > 0 && typoRng.next() < options.typos;
+        // A typo's 2 rejected keys and their retyping; it replaces a slip's one.
+        const ms = typo ? r.ms - (r.slip === true ? SLIP_MS : 0) + 2 * SLIP_MS : r.ms;
+        now += ms + (r.ok ? 0 : ERROR_MS);
+        const read = { item: id, ok: r.ok, ms, confusedWith: r.confusedWith };
+        if (typo) return { ...read, typo: true };
         return r.slip === true ? { ...read, slip: true } : read;
       });
       const miss = reads.find((r) => !r.ok);
