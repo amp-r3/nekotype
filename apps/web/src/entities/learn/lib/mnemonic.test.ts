@@ -45,7 +45,7 @@ describe('mnemonicOf', () => {
     await loadDictionaryPart('mnemonics');
     expect(mnemonicOf(keyOf('hiragana', 'し'))).toBe('a fishhook on a line: shi, as in "she"');
     expect(mnemonicOf(keyOf('katakana', 'ン'))).toContain(': n,');
-    expect(mnemonicOf(keyOf('hiragana', 'を'))).toMatch(/: wo$/);
+    expect(mnemonicOf(keyOf('hiragana', 'を'))).toContain(': wo,');
   });
 
   it('builds the hint of a kana with ゛ or ゜ from its base by decomposition', async () => {
