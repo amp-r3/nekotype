@@ -942,7 +942,12 @@ describe('a property over 200 seeded sessions', () => {
         if (round) {
           rounds += 1;
           previous = task.key;
-        } else if (task.kind !== 'word' && task.kind !== 'rule' && task.kind !== 'fluency') {
+        } else if (
+          task.kind !== 'word' &&
+          task.kind !== 'rule' &&
+          task.kind !== 'fluency' &&
+          task.kind !== 'place'
+        ) {
           // The planner's draws of this call, given again to `nextTask` on the same state.
           const replay = [...rng.draws];
           const planned = nextTask(state, {
@@ -1027,6 +1032,8 @@ describe('a property over 200 seeded sessions', () => {
             n += 1;
             apply(intro(task.key, { at, n }));
             break;
+          case 'place':
+            throw new Error('a learning session gives no placement row');
         }
         p.record(wrong);
       }

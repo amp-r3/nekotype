@@ -1,13 +1,14 @@
 import { readingTokens } from '@nekotype/engine';
 import { isRuleKey, isWordKey, verdictOf } from '@nekotype/model';
 import type { Fold } from '@nekotype/model';
-import { createSessionPlan } from '@nekotype/model/session';
-import type { SessionTask, WordEntry } from '@nekotype/model/session';
+import type { RowId } from '@nekotype/model';
+import { createPlacementPlan, createSessionPlan } from '@nekotype/model/session';
+import type { SessionPlan, SessionTask, WordEntry } from '@nekotype/model/session';
 import type { AnswerEvent, LearnKanaKey, LogEvent, Track } from '@nekotype/shared/types';
 import { recognitionOptions } from '../options';
 import type { Item } from '../items';
 import type { Rng } from '../rng';
-import type { Answer, Session, Task } from '../policy';
+import type { Answer, KanaRead, Session, Task } from '../policy';
 
 /** The longest answer time an event holds. */
 const MS_CAP = 10_000;
@@ -33,18 +34,12 @@ export interface PlanHost {
 
 type AnswerBase = Pick<AnswerEvent, 't' | 'at' | 'dev' | 'n'>;
 
-/**
- * One session on the production plan (P9 plan, D19): `createSessionPlan` gives the tasks, the
- * adapter turns each into the harness's task and its answer into the events of D4, and tells the
- * plan the kana whose verdict was `wrong`.
- */
-export function planSession(host: PlanHost): Session {
-  const { fold } = host;
-  const plan = createSessionPlan({ track: host.track(), words: host.words, rng: host.rng });
-  const shapes = new WeakMap<Task, SessionTask>();
-  let started = false;
-  let ended = false;
-
+/** The conversions between the plan's tasks, the harness's tasks and their answers' events. */
+function adapter(host: PlanHost): {
+  readonly convert: (task: SessionTask) => Task;
+  readonly apply: (events: readonly LogEvent[]) => LearnKanaKey[];
+  readonly eventsOf: (shape: SessionTask, answer: Answer) => LogEvent[];
+} {
   const ms = (value: number): number => Math.min(MS_CAP, Math.max(0, Math.round(value)));
   const base = (at: number): AnswerBase => ({
     t: 'answer',
@@ -97,6 +92,10 @@ export function planSession(host: PlanHost): Session {
         const ids = task.keys.map(id);
         return { item: ids[0] ?? 0, kind: 'run', options: [], review: false, word: ids };
       }
+      case 'place': {
+        const ids = task.keys.map(id);
+        return { item: ids[0] ?? 0, kind: 'place', options: [], review: false, word: ids };
+      }
     }
   };
 
@@ -108,7 +107,10 @@ export function planSession(host: PlanHost): Session {
     ok: boolean,
     slip: boolean | undefined,
     wrong: LearnKanaKey | null,
+    typo?: boolean,
   ): Pick<AnswerEvent, 'ok' | 'hint' | 'misses'> => {
+    // A typo of the placement test (P11 plan, D4): 2 rejected keys that name no kana.
+    if (typo === true) return { ok: false, hint: false, misses: 2 };
     if (slip === true) return { ok: false, hint: false, misses: 1 };
     if (ok) return { ok: true, hint: false, misses: 0 };
     return wrong === null
@@ -137,6 +139,7 @@ export function planSession(host: PlanHost): Session {
       readonly ms: number;
       readonly confusedWith: number | undefined;
       readonly slip?: boolean | undefined;
+      readonly typo?: boolean | undefined;
     },
     w: string | null,
   ): AnswerEvent => {
@@ -145,7 +148,7 @@ export function planSession(host: PlanHost): Session {
       ...base(at),
       task,
       k: key,
-      ...typed(read.ok, read.slip, wrong),
+      ...typed(read.ok, read.slip, wrong, read.typo),
       ms: ms(read.ms),
       wrong,
       alt: null,
@@ -239,11 +242,28 @@ export function planSession(host: PlanHost): Session {
         return events;
       }
       case 'fluency':
-        return (answer.reads ?? []).map((read) =>
-          kanaEvent(at, 'fluency', host.keyOfId(read.item), read, null),
+      case 'place':
+        return (answer.reads ?? []).map((read: KanaRead) =>
+          kanaEvent(at, shape.kind, host.keyOfId(read.item), read, null),
         );
     }
   };
+
+  return { convert, apply, eventsOf };
+}
+
+/**
+ * One session on the production plan (P9 plan, D19): `createSessionPlan` gives the tasks, the
+ * adapter turns each into the harness's task and its answer into the events of D4, and tells the
+ * plan the kana whose verdict was `wrong`.
+ */
+export function planSession(host: PlanHost): Session {
+  const { fold } = host;
+  const plan = createSessionPlan({ track: host.track(), words: host.words, rng: host.rng });
+  const { convert, apply, eventsOf } = adapter(host);
+  const shapes = new WeakMap<Task, SessionTask>();
+  let started = false;
+  let ended = false;
 
   return {
     kind: 'learning',
@@ -266,6 +286,40 @@ export function planSession(host: PlanHost): Session {
     record(answer) {
       const shape = shapes.get(answer.task);
       if (shape === undefined) throw new Error('an answer to a task the plan did not give');
+      plan.record(apply(eventsOf(shape, answer)));
+    },
+  };
+}
+
+/**
+ * A placement test on the production placement plan (P11 plan, D4): each row a `place` task whose
+ * answers are `place` events, the `test` event written with the first row, at its `at`.
+ */
+export function placementSession(host: PlanHost, track: Track, from: RowId | undefined): Session {
+  const { fold } = host;
+  const plan: SessionPlan = createPlacementPlan(
+    from === undefined ? { track, rng: host.rng } : { track, rng: host.rng, from },
+  );
+  const { convert, apply, eventsOf } = adapter(host);
+  const shapes = new WeakMap<Task, SessionTask>();
+  let recorded = false;
+  return {
+    kind: 'learning',
+    next(now) {
+      const planned = plan.next({ state: fold.state, stats: fold.stats }, now);
+      if (planned === null) return undefined;
+      const task = convert(planned);
+      shapes.set(task, planned);
+      return task;
+    },
+    record(answer) {
+      const shape = shapes.get(answer.task);
+      if (shape === undefined) throw new Error('an answer to a row the test did not give');
+      if (!recorded) {
+        const { at } = answer;
+        host.emit({ t: 'test', at, dev: host.deviceOf(at), n: host.number(), tz: 0, track });
+        recorded = true;
+      }
       plan.record(apply(eventsOf(shape, answer)));
     },
   };

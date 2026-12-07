@@ -71,7 +71,12 @@ interface Trace {
   savings: number;
 }
 
-export type Profile = 'beginner' | 'knower' | 'forgot';
+/**
+ * Who the learner is before day 1. `basic`, `fading`, `rusty`, `patchy` and `holes` are the prior
+ * memories of P11 (P11 plan, D4): learners the placement test is for.
+ */
+export type Profile =
+  'beginner' | 'knower' | 'forgot' | 'basic' | 'fading' | 'rusty' | 'patchy' | 'holes';
 
 export interface RecallResult {
   readonly ok: boolean;
@@ -94,7 +99,8 @@ export interface Learner {
   /** Probability of recalling the kana at `now`; 0 for a kana never seen. */
   recallProbability(id: number, now: number): number;
   study(id: number, now: number): void;
-  recall(id: number, now: number): RecallResult;
+  /** `motor` multiplies the motor part of the answer's time, as `Timing.motor` does (P11). */
+  recall(id: number, now: number, motor?: number): RecallResult;
   recognize(id: number, options: readonly number[], now: number): RecognitionResult;
   /**
    * Reads a word kana by kana (P9 research, part 2): each kana is a recall at `wordShare` of its
@@ -122,7 +128,10 @@ export function createLearner(
   timing?: Timing,
 ): Learner {
   const difficulty = items.map((item) => difficultyOf(item, rng));
-  const traces: Trace[] = items.map((item) => initialTrace(item, profile, start, params.savings));
+  const weak = weakOf(items, profile, rng);
+  const traces: Trace[] = items.map((item) =>
+    initialTrace(item, profile, start, params.savings, weak.has(item.id)),
+  );
   const kanaMotor = timing === undefined ? [] : items.map(() => logNormal(rng, timing.kanaSpread));
   let practice = 0;
 
@@ -173,10 +182,12 @@ export function createLearner(
   const slipped = (): boolean => params.slip > 0 && rng.next() < params.slip;
   const SLIP_MS = 400;
 
-  function answerMs(id: number, p: number, now: number): number {
+  function answerMs(id: number, p: number, now: number, motor = 1): number {
     const keys = items[id]?.keys ?? 2;
-    if (timing === undefined) return (500 + 1800 * (1 - p) + 120 * keys) * logNormal(rng, 0.2);
-    const ms = answerTime(timing, { p, keys, at: now, practice, kana: kanaMotor[id] ?? 1 }, rng);
+    if (timing === undefined)
+      return (500 * motor + 1800 * (1 - p) + 120 * keys * motor) * logNormal(rng, 0.2);
+    const scaled = motor === 1 ? timing : { ...timing, motor: timing.motor * motor };
+    const ms = answerTime(scaled, { p, keys, at: now, practice, kana: kanaMotor[id] ?? 1 }, rng);
     practice += 1;
     return ms;
   }
@@ -184,10 +195,10 @@ export function createLearner(
   return {
     recallProbability: probability,
     study,
-    recall(id, now) {
+    recall(id, now, motor = 1) {
       const p = probability(id, now);
       if (rng.next() < p) {
-        const ms = answerMs(id, p, now);
+        const ms = answerMs(id, p, now, motor);
         strengthen(id, p, 1, now);
         if (params.partsShare > 0) {
           for (const part of items[id]?.parts ?? []) {
@@ -206,7 +217,7 @@ export function createLearner(
           : undefined;
       // The right answer is shown after an error: a lapse, then a new study of the kana.
       lapse(id, now);
-      return { ok: false, ms: answerMs(id, 0, now), confusedWith, p };
+      return { ok: false, ms: answerMs(id, 0, now, motor), confusedWith, p };
     },
     recognize(id, options, now) {
       const p = probability(id, now);
@@ -249,20 +260,79 @@ export function createLearner(
   };
 }
 
-function initialTrace(item: Item, profile: Profile, start: number, savings: number): Trace {
+/** The kana of row n and h (`patchy`). */
+const PATCHY_ROWS: ReadonlySet<string> = new Set(['n', 'h']);
+
+/**
+ * The kana `patchy` and `holes` hold weakly: for `patchy` rows n and h, for `holes` a quarter of the
+ * basic kana drawn with the learner's `Rng`; with every kana built on one of them, through its
+ * parts and theirs. Empty for the other profiles, which draw nothing.
+ */
+function weakOf(items: readonly Item[], profile: Profile, rng: Rng): ReadonlySet<number> {
+  const seeds: number[] = [];
+  if (profile === 'patchy') {
+    for (const item of items) {
+      if (PATCHY_ROWS.has(item.row.slice(item.row.indexOf(':') + 1))) seeds.push(item.id);
+    }
+  } else if (profile === 'holes') {
+    const basic = items.filter((item) => item.category === 'basic').map((item) => item.id);
+    const count = Math.round(basic.length / 4);
+    for (let i = 0; i < count; i += 1) {
+      const j = i + Math.floor(rng.next() * (basic.length - i));
+      const a = basic[i];
+      const b = basic[j];
+      if (a === undefined || b === undefined) continue;
+      basic[i] = b;
+      basic[j] = a;
+      seeds.push(b);
+    }
+  }
+  const weak = new Set(seeds);
+  // Items come in track order, a kana after its parts: one pass reaches every kana built on one.
+  for (const item of items) {
+    if (item.parts.some((part) => weak.has(part))) weak.add(item.id);
+  }
+  return weak;
+}
+
+function initialTrace(
+  item: Item,
+  profile: Profile,
+  start: number,
+  savings: number,
+  weak: boolean,
+): Trace {
+  const never: Trace = { stability: 0, last: start, seen: false, savings: 1 };
+  const knower: Trace = {
+    stability: item.category === 'yoon' ? 20 : 120,
+    last: start - 2 * DAY_MS,
+    seen: true,
+    savings,
+  };
+  const basic = item.category === 'basic';
   switch (profile) {
     case 'beginner':
       return { stability: 0, last: start, seen: false, savings: 1 };
     case 'knower':
       // Reads the basic and dakuten kana well; yōon less so.
-      return {
-        stability: item.category === 'yoon' ? 20 : 120,
-        last: start - 2 * DAY_MS,
-        seen: true,
-        savings,
-      };
+      return knower;
     case 'forgot':
       // Learned the whole track once and has not used it for about a year.
       return { stability: 20, last: start - 300 * DAY_MS, seen: true, savings };
+    case 'basic':
+      // Reads the 46 basic kana well and has never met the others.
+      return basic ? { stability: 120, last: start - 2 * DAY_MS, seen: true, savings } : never;
+    case 'fading':
+      // Learned the track and has not used it for three weeks.
+      return { stability: basic ? 60 : 20, last: start - 20 * DAY_MS, seen: true, savings };
+    case 'rusty':
+      // Learned the track a month ago and practised little: about half recalled.
+      return { stability: basic ? 40 : 15, last: start - 30 * DAY_MS, seen: true, savings };
+    case 'patchy':
+      // A knower whose rows n and h, and the kana built on them, are weak.
+      return weak ? { stability: 3, last: start - 10 * DAY_MS, seen: true, savings } : knower;
+    case 'holes':
+      // A knower with a quarter of the basic kana, and the kana built on them, weak.
+      return weak ? { stability: 2, last: start - 10 * DAY_MS, seen: true, savings } : knower;
   }
 }

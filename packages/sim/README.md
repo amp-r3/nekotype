@@ -6,10 +6,12 @@ The learner simulation that checks the knowledge model. It is a tool run by hand
 - `src/run.ts` — the harness: two sittings a day of about 5 minutes, sometimes one skipped, and the metrics. `src/items.ts` holds both tracks, `src/words.ts` loads the committed word chunks.
 - `src/policies/production.ts` — `createProductionPolicy`, the model as it runs in the app: a `Fold` and `nextTask` of `@nekotype/model`, with the simulator's tasks and answers converted to keys and log events and no rule of its own. With `{ plan: true }` each session is the production session plan (`createSessionPlan`), turned into the harness's tasks by `src/policies/production-plan.ts`.
 - `src/p9.ts` — the acceptance run with the lines of P7 and P9 (`pnpm --filter @nekotype/sim run p9`, about 1.5 minutes; `PART=main|forecast|slow` for one table; `SEEDS`, `DAYS`, `SLOW_SEEDS`).
+- `src/placement.ts` — the placement test of P11 before day 1 (`SimOptions.placement`): the learner answers each row of `createPlacementPlan` as recalls, with its typos, typing speed and continuations; `src/p11.ts` is its acceptance run with the lines of the P11 plan, D4 (`pnpm --filter @nekotype/sim run p11`; `SEEDS`, `DAYS`).
 
 ```bash
 pnpm --filter @nekotype/sim run p9
 SEEDS=200 pnpm --filter @nekotype/sim run p9
+pnpm --filter @nekotype/sim run p11
 ```
 
 The same seed gives the same run. The kana come from `@nekotype/engine` (the tracks, their dependencies and the visually-similar table).

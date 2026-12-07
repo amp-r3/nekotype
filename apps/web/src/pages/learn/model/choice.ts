@@ -238,6 +238,7 @@ export function choiceTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
     case 'word':
     case 'rule':
     case 'fluency':
+    case 'place':
       return null;
   }
 }
