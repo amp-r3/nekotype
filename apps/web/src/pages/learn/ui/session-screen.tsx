@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import { useComputed, useSignal, useSignalEffect } from '@preact/signals';
 import { pluralForm, t, tPluralParts } from '@/shared/i18n';
-import { cx, setImmersive } from '@/shared/lib';
+import { cx, setImmersive, useMediaQuery } from '@/shared/lib';
 import { Button, Notice } from '@/shared/ui';
 import { Cat } from '@/shared/ui/cat';
 import { KanaTask } from '@/shared/ui/kana-task';
@@ -19,6 +19,7 @@ import { ReportAction, SessionReport } from './session-report';
 import type { ReportRequested } from './session-report';
 import { jp, kanaOfKey, mono, rich, withKana } from './session-text';
 import { buildStage, introductionStage } from './session-parts';
+import { placeProps, testLine, testOpenStage } from './session-test';
 import {
   compareProps,
   ruleErrorLines,
@@ -48,7 +49,7 @@ function noticeText(notice: SessionNotice): string {
 }
 
 // What a screen reader hears when a new task appears.
-function announce(task: TaskView): string {
+function announce(task: TaskView, session: LearnSession): string {
   switch (task.kind) {
     case 'introduction':
       return t('learn.session.ask.introduction', { kana: task.kana, romaji: task.romaji });
@@ -72,10 +73,14 @@ function announce(task: TaskView): string {
     case 'word':
       return t('learn.session.ask.recall', { kana: task.text });
     case 'run':
+    case 'place':
       return t('session.ask.run', { count: task.tokens.length });
     case 'rule':
       return ruleSentence(task);
     case 'break':
+      if (task.of === 'test') {
+        return t('test.open.title', { track: t(`learn.track.${session.track}`) });
+      }
       return t(task.of === 'round' ? 'session.round.title' : 'session.closing.title');
   }
 }
@@ -101,6 +106,7 @@ function taskKind(task: TaskView): KanaTaskProps['kind'] {
     // A build is typed like a word: a stage of its own, the caret in it.
     case 'build':
     case 'run':
+    case 'place':
       return 'word';
     case 'introduction':
     case 'recall':
@@ -127,22 +133,25 @@ function mismatchSub(
   );
 }
 
-function labels(): TaskLabels {
+// A test names its own way to leave and to skip a kana (decision 182).
+function labels(test: boolean): TaskLabels {
+  const own = test
+    ? { leave: t('test.leave'), show: t('test.show'), showTouch: t('test.showTouch') }
+    : { leave: t('learn.session.leave'), show: t('learn.session.show') };
   return {
     learning: t('learn.session.learning'),
     of: t('learn.session.of'),
     round: t('session.round'),
     newKana: t('learn.session.newKana'),
     which: t('session.caption.which'),
-    show: t('learn.session.show'),
     blur: t('learn.session.blur'),
     focus: t('learn.session.focus'),
-    leave: t('learn.session.leave'),
     next: t('learn.session.next'),
     typed: t('session.youTyped'),
     esc: t('key.esc'),
     enter: t('key.enter'),
     options: t('learn.session.options'),
+    ...own,
   };
 }
 
@@ -307,6 +316,7 @@ export function SessionScreen({
   onEnd,
 }: SessionScreenProps): JSX.Element | null {
   const { source, onReady } = useSessionInput(session, inputRef);
+  const coarse = useMediaQuery('(pointer: coarse)');
   // A wrong layout or an IME beats the notice of the session.
   const notice = useComputed(() =>
     source.layoutNotice.value
@@ -328,9 +338,14 @@ export function SessionScreen({
   const reportAsked = useSignal<ReportRequested | null>(null);
   const reportFailed = useSignal(false);
 
-  // The page changes view for the end of the session only, not for each of its phases.
+  // The page changes view for the end of the session or the test only, not for each of its phases:
+  // the summary, the result, or the core going back to idle (Leave, or a test that cannot go on).
+  const lastPhase = useRef(session.phase.peek());
   useSignalEffect(() => {
-    if (session.phase.value === 'summary') onEnd();
+    const phase = session.phase.value;
+    const was = lastPhase.current;
+    lastPhase.current = phase;
+    if (phase === 'summary' || phase === 'result' || (phase === 'idle' && was !== 'idle')) onEnd();
   });
 
   useEffect(() => {
@@ -352,8 +367,8 @@ export function SessionScreen({
   const roundMisses = session.roundMisses.value;
 
   useEffect(() => {
-    if (live.current !== null && task !== null) live.current.textContent = announce(task);
-  }, [task]);
+    if (live.current !== null && task !== null) live.current.textContent = announce(task, session);
+  }, [task, session]);
 
   // The last screen of a word: a screen reader hears its reading and its meaning. A report asked for
   // before it and still loading is dropped when the session goes on.
@@ -368,6 +383,7 @@ export function SessionScreen({
   }, [task, word, reportAsked, reportFailed]);
 
   if (task === null) return null;
+  const test = task.kind === 'place' || (task.kind === 'break' && task.of === 'test');
 
   const line: TaskSession = {
     kind: 'learning',
@@ -457,7 +473,15 @@ export function SessionScreen({
         return ruleProps(task);
       case 'run':
         return runProps(task, word);
+      case 'place':
+        return placeProps(task, session.track, session.total);
       case 'break':
+        if (task.of === 'test') {
+          return {
+            progress: testLine(session.track, 0, session.total),
+            stage: testOpenStage(session.track, coarse, session.advance),
+          };
+        }
         return {
           // `round · 3 kana`; before the closing word the line is the session's own.
           ...(task.of === 'round' ? { progress: roundProgress(task.keys.length) } : {}),
@@ -496,8 +520,10 @@ export function SessionScreen({
           inputRef.current?.focus({ preventScroll: true });
           return;
         }
+        // A tap gives a phone its keyboard, on a screen that waits too: the test's opening screen
+        // comes without a gesture (decision 181).
+        inputRef.current?.focus();
         if (session.phase.value === 'waiting') session.advance();
-        else inputRef.current?.focus();
       }}
     >
       <p ref={live} className="sr-only" aria-live="polite" />
@@ -505,7 +531,7 @@ export function SessionScreen({
         kind={taskKind(task)}
         {...shown()}
         session={line}
-        labels={labels()}
+        labels={labels(test)}
         answered={wrong ? 'wrong' : null}
         held={held}
         {...(feedback === null

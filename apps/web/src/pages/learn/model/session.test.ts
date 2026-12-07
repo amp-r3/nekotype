@@ -83,7 +83,8 @@ function keyOf(task: TaskView | null): LearnKanaKey | null {
     task.kind === 'break' ||
     task.kind === 'word' ||
     task.kind === 'rule' ||
-    task.kind === 'run'
+    task.kind === 'run' ||
+    task.kind === 'place'
     ? null
     : task.key;
 }
@@ -104,8 +105,9 @@ function answerRight({ session, scheduler, clock }: Env, ms = 600): void {
   if (task.kind === 'recognition') session.choose(task.options.indexOf(task.key));
   else if (task.kind === 'word') typeRomaji(session, task.reading);
   else if (task.kind === 'rule') typeRomaji(session, task.romaji);
-  else if (task.kind === 'run') typeRomaji(session, task.keys.map(canonicalFor).join(''));
-  else typeRomaji(session, canonicalFor(task.key));
+  else if (task.kind === 'run' || task.kind === 'place') {
+    typeRomaji(session, task.keys.map(canonicalFor).join(''));
+  } else typeRomaji(session, canonicalFor(task.key));
   scheduler.drain();
   // A word and a run wait for Enter.
   if (task.kind === 'word' || task.kind === 'run') session.advance();

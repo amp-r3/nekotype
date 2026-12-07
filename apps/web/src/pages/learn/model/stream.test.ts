@@ -87,6 +87,7 @@ function until<K extends TaskView['kind']>(env: Env, kind: K): Extract<TaskView,
     else if (task.kind === 'word') type(session, task.reading);
     else if (task.kind === 'run') type(session, task.keys.map(canonicalFor).join(''));
     else if (task.kind === 'break') session.advance();
+    else if (task.kind === 'place') throw new Error('a learning session gives no test row');
     else type(session, canonicalFor(task.key));
     scheduler.drain();
     if (task.kind === 'word' || task.kind === 'run') session.advance();
@@ -410,7 +411,8 @@ describe('the closing word (decision 165)', () => {
         task.kind === 'break' ||
         task.kind === 'word' ||
         task.kind === 'rule' ||
-        task.kind === 'run'
+        task.kind === 'run' ||
+        task.kind === 'place'
       )
         throw new Error('no kana task');
       if (!seen.includes(task.key)) seen.push(task.key);

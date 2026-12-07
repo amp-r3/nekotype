@@ -47,6 +47,9 @@ export type KanaChartProps = {
   // An activated introduced cell (click, `Enter`, `Space`) asks the caller to show its details; the
   // chart draws none. Without it cells do not open.
   readonly onOpen?: (kana: string) => void;
+  // The row learning starts from (decision 184): its head in `eye`, the caret before its first
+  // locked kana.
+  readonly startRow?: string | null;
 };
 
 const ARROWS: Readonly<Record<string, GridKey>> = {
@@ -91,6 +94,7 @@ export function KanaChart({
   blockLabels,
   legend,
   onOpen,
+  startRow = null,
 }: KanaChartProps): JSX.Element {
   const first = rows.flatMap((row) => row.cells).find((cell) => cell !== null);
   const [stop, setStop] = useState<string | undefined>(first?.id);
@@ -128,10 +132,17 @@ export function KanaChart({
 
   function renderRow(row: ChartRow, rowAt: number): JSX.Element {
     const filled = row.cells.length;
+    const start = row.id === startRow;
+    const caretAt = start ? row.cells.find((cell) => cell?.state === 'locked')?.id : undefined;
     return (
       <div key={row.id} className="nk-chart__group">
         <div role="row" className="nk-chart__row">
-          <div role="rowheader" aria-label={row.label} className="nk-chart__head">
+          <div
+            role="rowheader"
+            aria-label={row.label}
+            className={cx('nk-chart__head', start && 'is-start')}
+            data-start={start ? 'true' : undefined}
+          >
             <span aria-hidden="true">{row.head}</span>
           </div>
           {row.cells.map((cell, slot) =>
@@ -184,6 +195,13 @@ export function KanaChart({
                     setHover((current) => (current === cell.id ? null : current));
                   }}
                 >
+                  {cell.id === caretAt && (
+                    <span
+                      className="nk-chart__caret"
+                      aria-hidden="true"
+                      data-testid="start-caret"
+                    />
+                  )}
                   {cell.kana}
                 </button>
                 {/* Above the cell, so it never covers the row below. */}

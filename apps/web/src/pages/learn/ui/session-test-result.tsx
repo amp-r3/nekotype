@@ -1,0 +1,131 @@
+import type { JSX, RefObject } from 'preact';
+import { useEffect } from 'preact/hooks';
+import type { LearnView, RowId } from '@nekotype/model';
+import { t, tPluralParts } from '@/shared/i18n';
+import { defaultClock } from '@/shared/lib';
+import { Button } from '@/shared/ui';
+import { headOfRow } from '@/entities/learn';
+import { KanaTable } from '@/widgets/kana-table';
+import type { TestResult } from '../lib/test-result';
+
+export type TestResultScreenProps = {
+  readonly result: TestResult;
+  /** The learn view after the test: the table's states. */
+  readonly view: LearnView | null;
+  /** Back to `/`, the home. */
+  readonly onHome: () => void;
+  /** The hidden field of the page: it holds the focus, so Enter on it still means "go home". */
+  readonly inputRef: RefObject<HTMLInputElement | null>;
+};
+
+/** `from the n row`, `from the vowels`: where learning starts (decision 184). */
+function fromRow(row: RowId): string {
+  const head = headOfRow(row);
+  return head === '' ? t('test.result.fromVowels') : t('test.result.fromRow', { head });
+}
+
+/**
+ * The result of a placement test (P11 plan, D6; design decision 184), a page as the session summary:
+ * the kana it placed, the row learning starts from, the line on reviews, the track's table with the
+ * placed kana and that row marked, and `go home` (Enter). Below 640px the action stands over the
+ * table, so a phone reaches it.
+ */
+export function TestResultScreen({
+  result,
+  view,
+  onHome,
+  inputRef,
+}: TestResultScreenProps): JSX.Element {
+  const { track, placed, next } = result;
+  const count = placed.length;
+  const all = t(`test.result.all.${track}`);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Enter' || event.repeat) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target !== inputRef.current &&
+        target.closest('a, button, select, textarea, input, [role="radio"], dialog[open]') !== null
+      ) {
+        return;
+      }
+      if (document.querySelector('dialog[open]') !== null) return;
+      event.preventDefault();
+      onHome();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [onHome, inputRef]);
+
+  return (
+    <section
+      className="flex w-full max-w-[880px] flex-col items-start gap-8 pb-12"
+      data-testid="test-result"
+    >
+      <h1 className="text-ui-heading text-fur">
+        {t('test.result.title', { track: t(`learn.track.${track}`) })}
+      </h1>
+      {count === 0 ? (
+        <p className="text-ui-body text-fur" data-testid="test-result-none">
+          {`${t('test.result.none')} ${
+            next === null ? all : t('test.result.startsFrom', { from: fromRow(next) })
+          }`}
+        </p>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
+            <div className="flex flex-col gap-1">
+              <p className="text-ui-caption text-fur-dim">{t('test.result.placed')}</p>
+              <p className="text-fur flex items-baseline" data-testid="test-result-count">
+                {tPluralParts('test.result.kana', count).map((part, i) =>
+                  part.param ? (
+                    <span key={i} className="text-mono-stat font-mono">
+                      {part.text}
+                    </span>
+                  ) : (
+                    <span
+                      key={i}
+                      className="text-mono-romaji text-fur-dim font-mono whitespace-pre"
+                    >
+                      {part.text}
+                    </span>
+                  ),
+                )}
+              </p>
+            </div>
+            <div className="flex flex-col gap-1">
+              <p className="text-ui-caption text-fur-dim" aria-hidden={next === null}>
+                {next === null ? ' ' : t('test.result.starts')}
+              </p>
+              <p className="text-ui-body text-fur leading-10" data-testid="test-result-start">
+                {next === null ? all : fromRow(next)}
+              </p>
+            </div>
+          </div>
+          <p className="text-ui-body text-fur-dim max-w-[60ch]">{t('test.result.reviews')}</p>
+        </div>
+      )}
+      {count > 0 && view !== null && (
+        <div className="w-full max-sm:order-3">
+          <KanaTable view={view} track={track} now={defaultClock.now()} startRow={next} />
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2 max-sm:order-2">
+        <Button
+          variant="primary"
+          size="lg"
+          onClick={onHome}
+          hint={t('key.enter')}
+          hintClassName="pointer-coarse:hidden"
+        >
+          {t('test.result.home')}
+        </Button>
+      </div>
+    </section>
+  );
+}

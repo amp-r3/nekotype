@@ -160,6 +160,8 @@ export interface KanaChartProps {
   onOpen?: (kana: string) => void;
   /** The locked kana that opens next — its tooltip adds `opens next`. */
   opensNext?: string | null;
+  /** The test's result: the row learning starts from — its head eye, the caret before its first kana not introduced (decision 184). */
+  startRow?: string | null;
   label: string;
   /** Tooltip language (lang attribute). */
   lang?: string;
@@ -229,6 +231,8 @@ export interface KanaTaskProps {
   /** Previews: the place of a later phase's task type (decision 152). */
   later?: React.ReactNode;
   onLeave?: () => void;
+  /** 2: an introduction with a mnemonic — the notice line reserves two lines of ui-body, and below 640px the row moves into the caption line (decision 185). */
+  noticeLines?: 1 | 2;
   /** pointer: coarse: the `show the romaji` button. */
   onShow?: () => void;
   /** pointer: coarse: the `next` button of a held answer. */
@@ -281,6 +285,8 @@ export interface KanaWordProps {
   meaning?: string | null;
   /** A fluency run: one wrapping line, jp-test-sm (22px below 640px). */
   run?: boolean;
+  /** A row of the placement test: jp-solo (jp-solo-sm from 7 characters, jp-test-sm from 9), jp-cell below 640px; typed kana keep fur (decision 183). */
+  place?: boolean;
   /** A rule's example: the ghost hint and the letters the mark gives. */
   ghost?: { text: string; marks?: number[] };
   /** A rule's line under the example. */
@@ -296,12 +302,17 @@ export interface KanaPartsProps {
   reading?: string;
 }
 export declare function KanaParts(props: KanaPartsProps): React.ReactElement;
+/** The mnemonic of a kana (decisions 185, 186): ui-body, fur-dim; a kana inside the text in its own font and fur. */
+export interface MnemonicProps { text: string; className?: string }
+export declare function Mnemonic(props: MnemonicProps): React.ReactElement;
 /** KanjiVG centre lines in a 109 × 109 box. */
 export interface StrokeGlyph { s: string[]; n?: [number, number][]; small?: boolean; kept?: number[] }
 export interface StrokesProps { glyphs: StrokeGlyph[]; numbers?: boolean; boxed?: boolean; size?: 'md' | 'sm' | 'origin'; still?: boolean; run?: number; label?: string }
 export declare function Strokes(props: StrokesProps): React.ReactElement;
 /** The stroke order of a kana in its details; `glyphs` null while the data loads or after a failure (the place keeps its size). */
-export interface StrokeOrderProps { glyphs: StrokeGlyph[] | null; label?: string; replayLabel?: string; still?: boolean }
+export interface StrokeOrderProps { glyphs: StrokeGlyph[] | null; label?: string; replayLabel?: string; still?: boolean;
+  /** Right of the boxes, `replay` under it (the kana details: `how to remember` and the Mnemonic, decision 186). */
+  aside?: React.ReactNode }
 export declare function StrokeOrder(props: StrokeOrderProps): React.ReactElement;
 /** The pen of the strokes: units of the 109 box per ms, the shortest stroke and the lift between strokes, in ms. */
 export declare const PEN: { speed: 0.16; min: 260; lift: 140 };
@@ -359,7 +370,7 @@ declare global {
       KanaChart: typeof KanaChart; OptionCard: typeof OptionCard;
       Nav: typeof Nav; Footer: typeof Footer; Cat: typeof Cat; EmptyState: typeof EmptyState;
       useNarrow: typeof useNarrow; kanaRows: typeof kanaRows; kanaOf: typeof kanaOf;
-      kanaStateLines: typeof kanaStateLines; isDue: typeof isDue; Icon: typeof Icon; KanaTask: typeof KanaTask; createTaskController: typeof createTaskController; useCoarse: typeof useCoarse;
+      kanaStateLines: typeof kanaStateLines; isDue: typeof isDue; Icon: typeof Icon; Mnemonic: typeof Mnemonic; KanaTask: typeof KanaTask; createTaskController: typeof createTaskController; useCoarse: typeof useCoarse;
     };
   }
 }

@@ -28,7 +28,7 @@ One task of a learning session on `/` (decision 41; the frame of P9, decisions 1
 - 400ms is a hold, not an animation; it is the engine's constant, not a token. **Keys pressed before the next task appears are ignored.**
 - No green, no praise. A new kana is not celebrated: the signal is the next task.
 
-**Notice line** (one at a time, reserved, `control-h-sm` high): `revealed: nu` / `ответ: nu` (`Notice reveal`, counts as an error); the layout and IME notices; `the task started over: the tab was hidden` / `задание заново: вкладка была скрыта`. While an answer is held the line is not shown: the feedback takes its place.
+**Notice line** (one at a time, reserved, `control-h-sm` high; two lines of `ui-body` with `noticeLines={2}`, an introduction with a mnemonic — decision 185): `revealed: nu` / `ответ: nu` (`Notice reveal`, counts as an error); the layout and IME notices; `the task started over: the tab was hidden` / `задание заново: вкладка была скрыта`. While an answer is held the line is not shown: the feedback takes its place.
 
 **Key line:** recall, a word, a build, a run — `Kbd esc` + `show the romaji` / `показать ромадзи` (a text button under `pointer: coarse`, same effect, counts as an error). A held answer — `Kbd enter` + `next` / `дальше` (a `next` button under `pointer: coarse`). At its end `footEnd` (`report a problem`) or the reserved `click to focus` / `нажмите для ввода`.
 
@@ -50,5 +50,11 @@ One task of a learning session on `/` (decision 41; the frame of P9, decisions 1
 A word and a run move the caret from token to token and write the typed tokens' class the same way; the code's controller gains that for `KanaWord` (PR 7).
 
 The sound of the kana after each task (from P10) has no UI here. A task never waits for the sound.
+
+**The placement test and the mnemonic** (decisions 181–185):
+
+- **The placement test** runs in this frame: `progress` gives `test · hiragana · row 3 of 26` (below 640px without the track), `session` one tick per row of the track and no `misses`; `kind="word"` with `stage` a `KanaWord place` and the caption `type them in a row`; `labels.show` `I don't know this kana` (`I don't know` under `pointer: coarse`), `labels.leave` `leave the test`. The opening screen is `kind="break"`, as the round's.
+- **`noticeLines={2}`** — the introduction of a kana with a mnemonic: the notice line is reserved two lines of `ui-body` (40px below 640px), and below 640px the row moves into the caption line (`new kana · ま み む め も`, 16px, the new kana underlined `eye`, the known `fur-dim`), so a mnemonic of 80 characters, two lines at 14px, stays above the keyboard. The consumer puts a `Mnemonic` in `notice`, or the layout or IME notice instead.
+- The held error of a typed kana whose keys named no kana, or that was revealed, carries a `Mnemonic` in `feedback`, under the compare.
 
 **Later task types** (decision 152): `later` replaces the prompt and the options with the place of a task type of P10 in the previews; the session line, its ticks and the notice line stay.

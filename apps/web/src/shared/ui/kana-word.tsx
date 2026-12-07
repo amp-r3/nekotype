@@ -16,6 +16,9 @@ export type KanaWordProps = {
   readonly meaning?: string | null;
   // A fluency run: one wrapping line.
   readonly run?: boolean;
+  // A row of the placement test (decision 183): a run whose kana are large from 640px and keep
+  // their colour once typed.
+  readonly place?: boolean;
   // A rule's example: the hint under the word, with the letters the mark gives.
   readonly ghost?: { readonly text: string; readonly marks?: readonly number[] };
   // A rule's line under the example.
@@ -25,9 +28,16 @@ export type KanaWordProps = {
 };
 
 // The size follows the number of characters, and the width through CSS: a resize renders nothing.
-function sizeOf(characters: number, run: boolean): string {
-  // `jp-cell` sets no tracking: that of `jp-test-sm` goes too.
-  if (run) return 'text-jp-test-sm max-sm:text-jp-cell max-sm:tracking-normal';
+function sizeOf(characters: number, run: boolean, place: boolean): string {
+  // `jp-cell` sets no tracking: that of the larger sizes goes too.
+  const cell = 'max-sm:text-jp-cell max-sm:tracking-normal';
+  // A test row: smaller from 7 characters and from 9, so the longest row (ext_ti) stays one line.
+  if (place) {
+    if (characters <= 6) return `text-jp-solo ${cell}`;
+    if (characters <= 8) return `text-jp-solo-sm ${cell}`;
+    return `text-jp-test-sm ${cell}`;
+  }
+  if (run) return `text-jp-test-sm ${cell}`;
   if (characters <= 4) return 'text-jp-solo max-sm:text-jp-solo-sm';
   if (characters === 5) return 'text-jp-solo-sm';
   if (characters <= 7) return 'text-jp-solo-sm max-sm:text-jp-test-sm';
@@ -47,6 +57,7 @@ export function KanaWord({
   reading,
   meaning,
   run = false,
+  place = false,
   ghost,
   note,
   label,
@@ -65,9 +76,14 @@ export function KanaWord({
       {/* New elements once answered: the classes the controller wrote do not carry over. */}
       <span
         key={done ? 'done' : 'open'}
-        className={cx('nk-word__kana font-jp', sizeOf(characters, run), run && 'is-run')}
+        className={cx(
+          'nk-word__kana font-jp',
+          sizeOf(characters, run, place),
+          (run || place) && 'is-run',
+          place && 'is-place',
+        )}
         lang="ja"
-        aria-label={label ?? text}
+        aria-label={label ?? (place ? tokens.join(' ') : text)}
       >
         {tokens.map((token, i) => {
           const mark = marks?.[i];

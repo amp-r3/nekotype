@@ -157,6 +157,22 @@ describe('KanaChart', () => {
     expect(root.querySelector('.nk-chart__grid')?.children).toHaveLength(2);
   });
 
+  it('marks the row learning starts from: its head, and the caret before its first locked kana', () => {
+    const root = mount(<KanaChart rows={rows} ariaLabel="kana" startRow="y" />);
+    const heads = Array.from(root.querySelectorAll('[role="rowheader"]'));
+    expect(heads.map((head) => head.classList.contains('is-start'))).toEqual([false, true, false]);
+    const carets = root.querySelectorAll('[data-testid="start-caret"]');
+    expect(carets).toHaveLength(1);
+    expect(carets[0]?.closest('button')?.dataset['kana']).toBe('よ');
+    expect(byKana(root, 'よ').getAttribute('aria-label')).toBe('よ, locked');
+  });
+
+  it('marks no row without startRow', () => {
+    const root = mount(<KanaChart rows={rows} ariaLabel="kana" />);
+    expect(root.querySelector('.is-start[role="rowheader"]')).toBeNull();
+    expect(root.querySelector('[data-testid="start-caret"]')).toBeNull();
+  });
+
   it('draws the legend: the four states, then the due mark', () => {
     const labels = {
       locked: 'locked',

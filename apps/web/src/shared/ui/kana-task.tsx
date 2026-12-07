@@ -46,6 +46,8 @@ export type TaskLabels = {
   readonly newKana: string;
   readonly which: string;
   readonly show: string;
+  // The button of `show` on a touch screen, when it words it otherwise (the test's `I don't know`).
+  readonly showTouch?: string;
   readonly blur: string;
   readonly focus: string;
   readonly leave: string;
@@ -334,7 +336,7 @@ export function KanaTask({
           onShow?.();
         }}
       >
-        {labels.show}
+        {labels.showTouch ?? labels.show}
       </Button>
     ) : (
       <span className="nk-task__hint">

@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Nekotype","components":[{"name":"Notice"},{"name":"Kbd"},{"name":"Dialog"},{"name":"Button"},{"name":"Segmented"},{"name":"Switch"},{"name":"Input"},{"name":"Tooltip"},{"name":"Stat"},{"name":"ResultChart"},{"name":"ActivityMap"},{"name":"KanaChart"},{"name":"OptionCard"},{"name":"Nav"},{"name":"Footer"},{"name":"Cat"},{"name":"EmptyState"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Nekotype","components":[{"name":"Notice"},{"name":"Kbd"},{"name":"Dialog"},{"name":"Button"},{"name":"Segmented"},{"name":"Switch"},{"name":"Input"},{"name":"Tooltip"},{"name":"Stat"},{"name":"ResultChart"},{"name":"ActivityMap"},{"name":"KanaChart"},{"name":"OptionCard"},{"name":"Nav"},{"name":"Footer"},{"name":"Cat"},{"name":"EmptyState"},{"name":"Mnemonic"}]} */
 (function () {
   'use strict';
   var React = window.React;
@@ -148,6 +148,12 @@
     useImperativeHandle(ref, function () { return { get current() { return ctl.current; } }; }, []);
     var caretEl = h('span', { className: 'nk-caret', 'aria-hidden': true }, h('span', { className: 'nk-caret__reject' }));
     var caption = p.caption !== undefined ? p.caption : kind === 'introduction' ? L.newKana : kind === 'recognition' ? L.which : null;
+    /* P11 (decision 185): an introduction with a mnemonic reserves two lines for its notice line; below 640px its row stands in
+       the caption line (`new kana · ま み む め も`), so the mnemonic stays above a phone's keyboard */
+    var tall = p.noticeLines === 2, rowUp = tall && narrow && kind === 'introduction' && !p.stage && p.row;
+    function rowKana(row) { return row.kana.map(function (k) {
+      return h('span', { key: k, lang: 'ja', className: cx('nk-task__row-k', k === p.kana && 'is-new', (row.known || []).indexOf(k) >= 0 && 'is-known') }, k); }); }
+    if (rowUp) caption = [L.newKana + ' · ', h('span', { key: 'r', className: 'nk-task__caprow', 'aria-hidden': true }, rowKana(p.row))];
     var stage;
     if (p.stage) stage = p.stage;
     else if (kind === 'introduction') {
@@ -155,9 +161,7 @@
       stage = [h('span', { key: 'k', className: cx('nk-task__kana', solo), lang: 'ja' }, p.kana),
         h('span', { key: 'g', className: 'nk-task__ghost mono-counter', 'aria-label': p.romaji },
           Array.from(p.romaji || '').map(function (c, i) { return h('span', { key: i, className: 'nk-task__letter', 'aria-hidden': true }, c); }), caretEl),
-        row && h('span', { key: 'r', className: 'nk-task__row jp-cell', 'aria-hidden': true }, row.kana.map(function (k) {
-          return h('span', { key: k, lang: 'ja', className: cx('nk-task__row-k', k === p.kana && 'is-new', (row.known || []).indexOf(k) >= 0 && 'is-known') }, k);
-        }))];
+        row && !rowUp && h('span', { key: 'r', className: 'nk-task__row jp-cell', 'aria-hidden': true }, rowKana(row))];
     } else if (kind === 'recall') {
       var line = h('span', { key: 'l', className: cx('nk-task__line', solo) },
         h('span', { className: 'nk-task__kana', lang: 'ja' }, p.kana), caretEl,
@@ -183,7 +187,7 @@
       ? [h('span', { key: 'k', className: 'nk-task__kind' }, L.round, ' · '), h('span', { key: 'n', className: 'nk-task__n', 'data-slot': 'n' }, rd.n), ' ' + L.of + ' ', h('span', { key: 't', className: 'nk-task__n' }, rd.size)]
       : [s.kind && h('span', { key: 'k', className: 'nk-task__kind' }, L[s.kind], ' · '), h('span', { key: 'n', className: 'nk-task__n', 'data-slot': 'n' }, s.n), ' ' + L.of + ' ', h('span', { key: 't', className: 'nk-task__n' }, s.total)]);
     var opts = p.options || {};
-    return h('section', { className: cx('nk-task', 'nk-task--' + kind, coarse && 'is-coarse', wrong && 'is-wrong', held && 'is-held', p.className), ref: root, 'data-kind': kind, 'aria-label': p.label },
+    return h('section', { className: cx('nk-task', 'nk-task--' + kind, tall && 'is-notice-2', coarse && 'is-coarse', wrong && 'is-wrong', held && 'is-held', p.className), ref: root, 'data-kind': kind, 'aria-label': p.label },
       h('div', { className: 'nk-task__bar mono-small' },
         h('span', { className: 'nk-task__progress' }, progress),
         p.onLeave && h(Button, { variant: 'text', size: 'sm', className: 'nk-task__leave', onClick: p.onLeave }, L.leave)),
@@ -217,11 +221,13 @@
      tokens fur-dim; once answered the reading in the reserved line and the meaning. A run wraps and has no reading. */
   function KanaWord(p) {
     var narrow = useNarrow(), tokens = p.tokens, o = p, marks = p.marks || {}, n = tokens.join('').length;
-    var size = p.run ? (narrow ? 'jp-cell' : 'jp-test-sm') : narrow ? (n <= 5 ? 'jp-solo-sm' : 'jp-test-sm') : (n <= 4 ? 'jp-solo' : n <= 7 ? 'jp-solo-sm' : 'jp-test-sm');
+    /* a row of the placement test (decision 183): large from 640px (smaller from 7 and from 9 characters, so ext_ti stays one line),
+       at the run's size below it; typed kana keep their colour */
+    var size = p.place ? (narrow ? 'jp-cell' : n <= 6 ? 'jp-solo' : n <= 8 ? 'jp-solo-sm' : 'jp-test-sm') : p.run ? (narrow ? 'jp-cell' : 'jp-test-sm') : narrow ? (n <= 5 ? 'jp-solo-sm' : 'jp-test-sm') : (n <= 4 ? 'jp-solo' : n <= 7 ? 'jp-solo-sm' : 'jp-test-sm');
     var caret = h('span', { className: 'nk-caret nk-word__caret', 'aria-hidden': true }, h('span', { className: 'nk-caret__reject' }));
     var ghost = p.ghost;
     return h('span', { className: 'nk-word' },
-      h('span', { className: cx('nk-word__kana', size, p.run && 'is-run', o.done && 'is-done'), lang: 'ja', 'aria-label': p.label || tokens.join('') },
+      h('span', { className: cx('nk-word__kana', size, (p.run || p.place) && 'is-run', p.place && 'is-place', o.done && 'is-done'), lang: 'ja', 'aria-label': p.label || tokens.join(p.place ? ' ' : '') },
         tokens.map(function (tk, i) {
           var m = marks[i];
           var text = m === 'rule' || m === 'eye' ? [h('span', { key: 'a', className: m === 'rule' ? 'nk-word__rule' : 'nk-word__mark' }, tk.charAt(0)), tk.slice(1)] : tk;
@@ -289,10 +295,12 @@
   function StrokeOrder(p) {
     var run = useState(0), narrow = useNarrow();
     var empty = !p.glyphs;
-    return h('div', { className: 'nk-stroke-order' },
+    /* P11: `aside` (the kana's mnemonic) stands right of the box, `replay` under it, so the column takes the box's height */
+    var replay = h(Button, { variant: 'secondary', size: 'sm', icon: 'reset', disabled: empty, onClick: function () { run[1](run[0] + 1); } }, p.replayLabel || 'replay');
+    return h('div', { className: cx('nk-stroke-order', p.aside && 'is-aside') },
       empty ? h('span', { className: cx('nk-strokes is-boxed is-empty', narrow ? 'is-sm' : 'is-md'), 'aria-hidden': true }, h('svg', { viewBox: '0 0 109 109' }))
         : h(Strokes, { glyphs: p.glyphs, numbers: true, boxed: true, size: narrow ? 'sm' : 'md', run: run[0], still: p.still, label: p.label }),
-      h(Button, { variant: 'secondary', size: 'sm', icon: 'reset', disabled: empty, onClick: function () { run[1](run[0] + 1); } }, p.replayLabel || 'replay'));
+      p.aside ? h('div', { className: 'nk-stroke-order__aside' }, h('div', { className: 'nk-stroke-order__text' }, p.aside), replay) : replay);
   }
 
   /* ================= Radio group, Textarea (decision 167) ================= */
@@ -650,10 +658,12 @@
         h('div', { className: 'nk-kc__caption ui-caption' }, L[g]),
         gr.map(function (r) {
           var rIndex = ri++, cells = cellsOf(r, script), n = cells.length;
+          /* the row learning starts from (P11, the test's result): the caret before its first kana not introduced */
+          var startK = p.startRow === r.id ? cells.filter(function (c) { return c && isLocked(c); })[0] : null;
           var row = h('div', { className: 'nk-kc__row', role: 'row', key: r.id },
             /* The vowel row has no consonant: the head column keeps its width so a i u e o line up, and the row is named
                `vowels` for screen readers. "a" is never used as a head — it would read as the a column. */
-            h('span', { className: 'nk-kc__head mono-small', role: 'rowheader', 'aria-label': r.id === 'vowels' ? L.vowels : undefined }, r.head),
+            h('span', { className: cx('nk-kc__head mono-small', p.startRow === r.id && 'is-start'), role: 'rowheader', 'aria-label': r.id === 'vowels' ? L.vowels : undefined }, r.head),
             cells.map(function (k, ci) {
               if (!k) return h('span', { key: ci, className: 'nk-kc__gap', role: 'gridcell' });
               var lines = stateLines(k);
@@ -662,7 +672,7 @@
                 tabIndex: active === k || (!active && k === first) ? 0 : -1,
                 className: cx('nk-kc__cell', k.length > 1 ? 'jp-cell-sm' : 'jp-cell', cellCls(k), active === k && 'is-active'),
                 onFocus: function () { act[1](k); }, onMouseEnter: function () { act[1](k); }, onClick: function () { activate(k); } },
-                k, active === k && h('span', { className: cx('nk-kc__tip ui-caption', ci === 0 && 'is-start', ci >= n - 1 && n > 2 && 'is-end'), role: 'tooltip', lang: p.lang },
+                k === startK && h('span', { className: 'nk-kc__caret', 'aria-hidden': true }), k, active === k && h('span', { className: cx('nk-kc__tip ui-caption', ci === 0 && 'is-start', ci >= n - 1 && n > 2 && 'is-end'), role: 'tooltip', lang: p.lang },
                   lines.map(function (t, i) { return h('span', { key: i, className: 'nk-kc__tip-line' }, t); })));
             }));
           return row;
@@ -720,6 +730,16 @@
       p.action);
   }
 
+  /* The mnemonic of a kana (decisions 185, 186): one or two lines of ui-body, fur-dim; a kana inside the text in its own font and
+     fur. The text comes from the `mnemonics` part of the dictionary; the component only sets it. */
+  var KANA_RUN = /([\u3040-\u30ff]+)/;
+  function Mnemonic(p) {
+    var parts = String(p.text || '').split(KANA_RUN);
+    return h('p', { className: cx('ui-body nk-mnemo', p.className) }, parts.map(function (x, i) {
+      return i % 2 ? h('span', { key: i, lang: 'ja', className: 'jp-inline nk-mnemo__k' }, x) : x;
+    }));
+  }
+
   var C = window;
   C.Nekotype = Object.assign(C.Nekotype || {}, {
     Notice: Notice, Kbd: Kbd, Dialog: Dialog,
@@ -727,7 +747,7 @@
     Stat: Stat, ResultChart: ResultChart, ActivityMap: ActivityMap, KanaChart: KanaChart,
     OptionCard: OptionCard, Nav: Nav, Footer: Footer,
     Cat: Cat, EmptyState: EmptyState, Icon: Icon, KanaTask: KanaTask, KanaWord: KanaWord, KanaParts: KanaParts, Strokes: Strokes, StrokeOrder: StrokeOrder,
-    RadioGroup: RadioGroup, Textarea: Textarea, kanaStateLines: kanaStateLines, isDue: isDue, KC_LABELS: KC_LABELS,
+    RadioGroup: RadioGroup, Textarea: Textarea, Mnemonic: Mnemonic, kanaStateLines: kanaStateLines, isDue: isDue, KC_LABELS: KC_LABELS,
     /* not components: */ PEN: { speed: PEN_SPEED, min: PEN_MIN, lift: PEN_LIFT }, createTaskController: createTaskController, useNarrow: useNarrow, useCoarse: useCoarse, TASK_LABELS: TASK_LABELS, KANA_ROWS: ROWS, kanaRows: rowsFor, kanaOf: kanaOf
   });
 })();

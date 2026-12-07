@@ -132,7 +132,12 @@ describe('learning session screen', () => {
     while (env.session.task.value?.kind !== kind) {
       const task = env.session.task.value;
       if (task === null || task.kind === 'break') throw new Error('no task');
-      if (task.kind === 'word' || task.kind === 'rule' || task.kind === 'run') {
+      if (
+        task.kind === 'word' ||
+        task.kind === 'rule' ||
+        task.kind === 'run' ||
+        task.kind === 'place'
+      ) {
         throw new Error('a word');
       }
       if (task.kind === 'recognition' || task.kind === 'contrast' || task.kind === 'transfer') {
@@ -968,6 +973,7 @@ describe('learning session screen', () => {
           task.kind === 'word' ||
           task.kind === 'rule' ||
           task.kind === 'run' ||
+          task.kind === 'place' ||
           task.kind === 'mismatch'
         ) {
           throw new Error(`a ${task.kind}`);
@@ -1089,7 +1095,14 @@ describe('learning session screen', () => {
       await mount(env.session);
       for (let guard = 0; guard < 40 && env.session.task.value?.kind !== 'run'; guard++) {
         const task = env.session.task.value;
-        if (task === null || task.kind === 'break' || task.kind === 'word') throw new Error('task');
+        if (
+          task === null ||
+          task.kind === 'break' ||
+          task.kind === 'word' ||
+          task.kind === 'place'
+        ) {
+          throw new Error('task');
+        }
         if (task.kind === 'recognition' || task.kind === 'contrast' || task.kind === 'transfer') {
           press(String(task.options.indexOf(task.key) + 1), 'Digit1');
         } else if (task.kind === 'script') {
@@ -1200,5 +1213,112 @@ describe('learning session screen', () => {
     env.timers.flush();
     await tick();
     expect(env.writes.length).toBeGreaterThan(before);
+  });
+
+  describe('the placement test (P11 plan, D6; decisions 181–183)', () => {
+    async function mountTest(env: Awaited<ReturnType<typeof setup>>): Promise<void> {
+      const ref = createRef<HTMLInputElement>();
+      await act(() => {
+        render(
+          <>
+            <input ref={ref} />
+            <SessionScreen
+              session={env.session}
+              inputRef={ref}
+              onLeave={() => undefined}
+              onEnd={() => undefined}
+            />
+          </>,
+          container,
+        );
+      });
+      env.session.startTest('hiragana');
+      await act(tick);
+      if (ref.current === null) throw new Error('no input');
+      input = ref.current;
+    }
+
+    const lineText = (): string =>
+      container.querySelector('[data-testid="task-session"]')?.textContent ?? '';
+
+    it('opens with its screen: the track, how it goes, not to guess, and start', async () => {
+      const env = await setup(11);
+      await mountTest(env);
+      expect(container.querySelector('h2')?.textContent).toBe(
+        t('test.open.title', { track: t('learn.track.hiragana') }),
+      );
+      expect(
+        [...container.querySelectorAll('.nk-break__d')].map((line) => line.textContent),
+      ).toEqual([t('test.open.order'), t('test.open.skip'), t('test.open.stop')]);
+      expect(lineText()).toBe(`${t('test.name')} · ${t('learn.track.hiragana')}`);
+      expect(container.querySelector('.nk-task__leave')?.textContent).toBe(t('test.leave'));
+      expect(container.querySelectorAll('.nk-task__tick')).toHaveLength(env.session.total);
+      expect(container.querySelectorAll('.nk-task__tick.is-done')).toHaveLength(0);
+      const start = [...container.querySelectorAll('button')].find((button) =>
+        button.textContent.includes(t('session.start')),
+      );
+      expect(start).toBeDefined();
+      press('Enter');
+      await act(tick);
+      expect(env.session.task.value?.kind).toBe('place');
+    });
+
+    it('a tap on the opening screen starts the first row and focuses the field, for a phone', async () => {
+      const env = await setup(11);
+      await mountTest(env);
+      input.blur();
+      const cat = container.querySelector('.nk-break__t');
+      await act(() => {
+        cat?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      });
+      expect(env.session.task.value?.kind).toBe('place');
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('shows a row as one line, names neither the row nor its consonant, and skips with Esc', async () => {
+      const env = await setup(11);
+      await mountTest(env);
+      press('Enter');
+      await act(tick);
+      const task = env.session.task.value;
+      if (task?.kind !== 'place') throw new Error('no row');
+      expect(lineText()).toBe(
+        `${t('test.name')} · ${t('learn.track.hiragana')} · ${t('test.row')} 1 ${t('learn.session.of')} ${String(env.session.total)}`,
+      );
+      expect(container.querySelector('.nk-task__caption')?.textContent).toBe(t('test.caption'));
+      expect(container.querySelector('.nk-word__kana.is-place')).not.toBeNull();
+      expect(
+        [...container.querySelectorAll('.nk-word__t')].map((token) => token.textContent.trim()),
+      ).toEqual(task.tokens);
+      expect(container.querySelector('.nk-task__hint')?.textContent).toContain(t('test.show'));
+      expect(container.querySelector('.nk-task__leave')?.textContent).toBe(t('test.leave'));
+    });
+
+    it('renders nothing for the keys of a row, Esc among them, and once for the next row', async () => {
+      const env = await setup(11);
+      await mountTest(env);
+      press('Enter');
+      await act(tick);
+      const task = env.session.task.value;
+      if (task?.kind !== 'place') throw new Error('no row');
+      const before = env.writes.length;
+      const [first = '', ...rest] = task.keys.map(canonicalFor);
+      for (const key of ['Escape', ...Array.from(first + rest.join(''))]) {
+        expect(
+          await rendered(() => {
+            press(key);
+          }),
+        ).toEqual([]);
+      }
+      expect(env.session.phase.value).toBe('answered');
+      expect(env.writes.length).toBe(before);
+      const next = await rendered(() => {
+        env.timers.drain();
+      });
+      expect(renders(next, 'SessionScreen')).toBe(1);
+      expect(renders(next, 'KanaTask')).toBe(1);
+      expect(env.session.task.value).toMatchObject({ kind: 'place', n: 2 });
+      expect(container.querySelector('.nk-task')?.className).not.toContain('is-held');
+    });
   });
 });

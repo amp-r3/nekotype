@@ -43,7 +43,7 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 - A new event `test`: `EventId & { t: 'test'; tz: number; track: Track }`, encoded `[dt, 't', tz, track]`. Its `track` is the string `'hiragana'` or `'katakana'`, and its `tz` is bounded as `start`'s. `LogEvent`, `EventDraft` and the codec's guard gain it.
 - `SYNC_FORMAT_VERSION` = 5. The server refuses any other `v` with `400 invalid_body`; a page of format 4 is a page of format 5, so stored rows are pulled as they are.
 - IndexedDB `SCHEMA_VERSION` = 9, with the reset of [ADR 061](docs/adr/061-schema-reset-before-release.md): a tab of format 4 must not read events it does not know.
-- Format 5 fixes the shape of these events, and that shape holds what every rule of D2 and D3 reads: the grades, the rows of a test and the row it stopped at are computed by the fold from the answers. A rule of D2 or D3 can change later without a new format; only a new field or event needs one. PR 1 goes through the advisor's review (§5).
+- Format 5 fixes the shape of these events, and that shape holds what every rule of D2 and D3 reads: the grades, the rows of a test and the row it stopped at are computed by the fold from the answers. A rule of D2 or D3 can change later without a new format; only a new field or event needs one. PR 1 goes through the advisor's review (§4).
 - Reason: a test answer is graded and introduces kana unlike a recall, and the fold needs the test's track and zone.
 
 ### D2. The fold of `place` and `test` (ADR 137)
@@ -130,6 +130,7 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
   - while `view.continueFrom[track]` is set: `continue the test from row X`, which asks for a test from that row.
   - Both buttons then call `navigate('/')`.
 - `entities/learn` holds the request: `requestPlacement(track: Track, from?: RowId): void` and `placementRequest: ReadonlySignal<{ readonly track: Track; readonly from: RowId | null } | null>`. Every button calls `requestPlacement`. The learn page starts the test whenever a request waits and the store is ready: it loads the session runtime as `startSession` does, opens it on the request's track, sets the signal back to null and calls `startTest(track, from)`. A request does not survive a reload.
+- `requestPlacement`, `placementRequest` and the learn page's start of a waiting request come with PR 4, so the test runs to its result before any entry asks for it; PR 5 adds the entries. The request is taken by `takePlacementRequest`, the slice's action that sets it back to null (ADR 020). The test's runtime also loads the dictionary part `progress`, whose strings the result's kana table uses (`widgets/kana-table`, shared with "Progress").
 - Reason: the test runs where sessions run, so it needs no route and no chunk of its own; the question follows phases.md, so switching tracks with reviews due never loses it.
 
 ### D8. The mnemonics
@@ -160,30 +161,13 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 - The view takes the text when the task is shown and the error in the deferred record, never in a key handler.
 - Reason: an introduction is not held, so its mnemonic is shown while the learner types; the held error waits for Enter right after recall failed, and it reaches the kana the test placed, which skip their introduction.
 
-## 4. Design brief
-
-For M1, in a workbench "Nekotype · P11 design" by the [design workflow](docs/design/workflow.md); decisions from 179, strings in `en` and `ru`.
-
-1. **The first visit on `/`**, for hiragana and for katakana (after `start katakana`): the question, its two actions and its caption in the action's place, with the path under it as on a first visit; also the question while reviews are due, its caption giving their number (D7). "Later phases" sketch it.
-2. **The test:**
-   - its opening screen, as the round's: the track, a line on how the test goes, how to skip a kana and "do not guess: press Esc, and the kana will be taught", and `start` (Enter);
-   - the session line: the test, its track and its progress through the track's rows (as "line 3 of 26" or as the track's cells filling), without the row's name, which would give the consonant away;
-   - a row as one line of 1–5 kana, with the caret and the buffer of a run;
-   - a caption that tells the learner to skip a kana they do not know with Esc, or with the button on a touch screen;
-   - no feedback after a row, the next one after 400 ms, and Leave, which leads to the result once a row is recorded.
-3. **The result:** the kana placed as cells of the track's table, the row learning starts from, and the action back to `/` (Enter). When kana were placed: the line that the next days start with reviews of them. When the test stopped before the last row of a track with a kana learned: the rows not checked and `continue the test from row X` (D6). Also the result with nothing placed, and the result of a test left early.
-4. **`/progress`:** the line and `take the test` under the table, as sketched; `continue the test from row X` beside it when the last test stopped early (D7); nothing once every kana of the track is introduced.
-5. **The mnemonic:** one or two lines of `ui-body` in an introduction's notice line, right of the strokes in the details, and on the held error of a typed kana whose keys named no kana, where a similar pair's line would be (D9); how a kana inside the text is set; nothing while the part loads, with the line keeping its height.
-
-PR 4 removes this section and writes the decision numbers into cards 4–6.
-
-## 5. Rules of the phase
+## 4. Rules of the phase
 
 - PR 1, PR 2 and PR 6 make risky changes (`AGENTS.md`, "Advisor"): PR 1 the log, the sync, the IndexedDB schema and `packages/model`, PR 2 `packages/model`, PR 6 the budget script. Before the push the executor commits, prints `git diff origin/main...HEAD` and has the advisor review it.
 - PR 1 is opened as a draft (`gh pr create --draft`) whose description begins with M2's checklist, one line per device; the executor never marks it ready.
-- No code of a P11 screen comes before M1 is done. PR 4 copies the export into `docs/design/source/`; if ADR 136 is not merged by then, the export goes in its own pull request first, by the design workflow.
+- No code of a P11 screen comes before M1 is done. PR 4 copies the export into `docs/design/source/` (decisions 179–187; 187 lists the components each pull request takes).
 
-## 6. Maintainer's manual steps
+## 5. Maintainer's manual steps
 
 ### M1. The design session
 
@@ -201,7 +185,7 @@ Open production on each device: the local data is reset (schema 9) and pulled ba
 
 Read the table in PR 3's description, then approve it or list what to change. Blocks the merge of PR 3.
 
-## 7. Pull requests
+## 6. Pull requests
 
 | PR  | Branch                   | Depends on          |
 | --- | ------------------------ | ------------------- |
@@ -251,7 +235,7 @@ PRs 1, 3 and M1 can start at once; PR 2 follows PR 1.
 ### PR 4 — The test and its result
 
 - **Branch:** `p11-04-test-screen`. **Depends on:** PR 1, PR 2, M1.
-- **Goal:** D6 without the result's `continueFrom`, with the test and its result as the export draws them; `startTest` takes `from` already, and PR 5 adds the rows not checked and `continue the test from row X`. It copies the export in and edits this plan: the design brief out, the decision numbers into cards 4–6.
+- **Goal:** D6 without the result's `continueFrom`, with the test and its result as the export draws them: the opening screen (decision 181), the session line and the keys (182), the row (183) and the result (184) without its rows not checked; `startTest` takes `from` already, and PR 5 adds the rows not checked and `continue the test from row X`. The request of D7 and the page's start of it come here too, without an entry (D7). It copies the export in (decisions 179–187) and edits this plan: the design brief out, the decision numbers into cards 4–6.
 - **Done when:**
   - unit tests of the core: the opening screen logs nothing, the rows follow without a held screen, only the first row writes `test`, a test from `from` starts at that row, Leave after a recorded row shows the result and Leave before it returns to `/`, and the result lists the placed kana and the next row, with the line on reviews when a kana was placed;
   - a keystroke of a row renders nothing (`session-screen.test.tsx`), and the latency job holds;
@@ -263,7 +247,7 @@ PRs 1, 3 and M1 can start at once; PR 2 follows PR 1.
 ### PR 5 — The first visit and "Progress"
 
 - **Branch:** `p11-05-first-visit`. **Depends on:** PR 4.
-- **Goal:** D7, the very first visit's cat and sign-in line included, and the continuation of D6: the result's `continueFrom`, its rows not checked and `continue the test from row X`.
+- **Goal:** D7, the very first visit's cat and sign-in line included (decision 179), the entry on "Progress" (180), and the continuation of D6: the result's `continueFrom`, its rows not checked and `continue the test from row X` (184). `requestPlacement` and the page's start of a request are in PR 4: this pull request adds the buttons that call it.
 - **Done when:**
   - unit tests of the question's rule: each track, the reasons `new` and `review` (the question shows with reviews due), a kana introduced, a test already taken; of the very first visit: the cat only with no answer on any track, the sign-in line only then and while signed out, its link to `/settings`; of "Progress": `take the test` while a kana is not introduced, `continue the test from row X` while `continueFrom` is set; and of the result: the rows not checked and `continue the test from row X` while `continueFrom` is set, which starts a test from that row;
   - an e2e takes the test from a first visit: the vowels and the k row right, the s and t rows wrong; it sees the result and finds the vowels and the k row learned on `/progress`;
@@ -275,10 +259,10 @@ PRs 1, 3 and M1 can start at once; PR 2 follows PR 1.
 ### PR 6 — Mnemonics on screen
 
 - **Branch:** `p11-06-mnemonics-shown`. **Depends on:** PR 3, PR 4.
-- **Goal:** D9.
+- **Goal:** D9, as decisions 185 (`Mnemonic` in a session, `KanaTask noticeLines`, the row in the caption below 640px) and 186 (`StrokeOrder aside` in the details) draw it.
 - **Done when:**
   - unit tests: an introduction shows the mnemonic, a layout notice replaces it, and a part not loaded shows none and delays nothing; the details show it; a typed error whose keys named no kana or that was revealed carries the right kana's mnemonic, and one that named another kana carries none and shows its pair's line; a keystroke still renders nothing;
-  - `check-budget.mjs` counts the `mnemonics` parts among the chunks kept out of the first load, the budgets before and after are in the description, and the advisor has reviewed the change (§5);
+  - `check-budget.mjs` counts the `mnemonics` parts among the chunks kept out of the first load, the budgets before and after are in the description, and the advisor has reviewed the change (§4);
   - preview: the first introduction shows あ's mnemonic, a recall skipped with Esc shows its kana's mnemonic on the error, and a kana's details show its own.
 - **Spec:** learning.md ("Introduction" and the error of a typed task), frontend.md ("Loading").
 - **Size:** about 550 lines.
@@ -291,7 +275,7 @@ PRs 1, 3 and M1 can start at once; PR 2 follows PR 1.
 - **Spec:** phases.md (P11 closed).
 - **Size:** about 200 lines.
 
-## 8. Risks
+## 7. Risks
 
 - **A tab left open on format 4** gets `400` after the deploy and stops syncing until it is reloaded (A28); M2 and M3 keep the maintainer's devices safe.
 - **A beginner who takes the test** meets 2 rows they do not know. Esc and the end after 2 rows keep it under a minute (38 s in the prototype), nothing is introduced, and nothing is offered to continue.

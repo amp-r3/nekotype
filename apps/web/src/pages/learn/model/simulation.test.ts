@@ -89,6 +89,7 @@ async function simulate() {
       // The session has no words.
       if (task.kind === 'word' || task.kind === 'rule') throw new Error('a word');
       session.attach(noPort);
+      if (task.kind === 'place') throw new Error('a learning session gives no test row');
       if (task.kind === 'run') {
         // A fluency run, typed right; its kana are in the plan once each.
         type(session, task.keys.map(canonicalFor).join(''));
