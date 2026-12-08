@@ -1,6 +1,8 @@
+> **Archived.** The working plan of phase P11 (start: the placement test and the mnemonics), moved here by its last pull request, PR 7, when the phase was closed. It is no longer maintained. What it decided now lives in the [specification](../spec/README.md), [ADR 137](../adr/137-log-and-sync-format-5-and-the-placement-answer.md), the [design export](../design/source/README.md) and the [architecture description](../architecture/README.md); the closing line of P11 is in [phases.md](../spec/phases.md). Paths in the text are relative to the repository root, where the file lived.
+
 # P11 plan: start
 
-Working file of phase P11 ([phases.md](docs/spec/phases.md), item 12), written by the [phase plans guide](docs/guides/phase-plans.md). Where it and the spec disagree, the spec wins until the pull request named here changes the spec. The last pull request of the phase moves it to `docs/archive/`.
+Working file of phase P11 ([phases.md](../spec/phases.md), item 12), written by the [phase plans guide](../guides/phase-plans.md). Where it and the spec disagree, the spec wins until the pull request named here changes the spec. The last pull request of the phase moves it to `docs/archive/`.
 
 ## 1. Goal and scope
 
@@ -10,16 +12,16 @@ P11 starts learning where the learner is: a learner who knows kana is placed by 
 - **The placement test** goes through the rows of the track in order. A row's new kana are typed as one line; a right answer introduces its kana as learned, with the first memory of a good answer. The test stops after 2 rows in a row the learner does not know and shows what it placed, where learning starts and the row a new test can continue from. "Progress" offers the test again for the track it shows, and to continue from where the last one stopped.
 - **Mnemonics** for the shapes of the 46 basic kana of each script, in English and Russian, and two shared hints: one for the kana with ゛ or ゜, one for the kana of two characters. An introduction shows the kana's mnemonic, and so do its details and the error of a typed kana whose keys named no kana.
 
-It leaves out the sound (P10), the words the learner can read (P12), the rules of っ and ー in the test (sessions still introduce them), a test by recognition, and any change to the planner or to the session plan of a learning session. The questions the plan's review left for later phases are open items O10–O16 of [decisions.md](docs/spec/decisions.md#open-items).
+It leaves out the sound (P10), the words the learner can read (P12), the rules of っ and ー in the test (sessions still introduce them), a test by recognition, and any change to the planner or to the session plan of a learning session. The questions the plan's review left for later phases are open items O10–O16 of [decisions.md](../spec/decisions.md#open-items).
 
 ## 2. What was checked
 
 Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218a420 after a review of the plan for learning; the code it cites is the same at both. It assumes ADR 136 (pull request #288): the advisor reviews only risky changes, and a design export goes in with the next code pull request.
 
 - `packages/model/src/fold.ts` (`applyAnswer`) introduces a kana that an answer finds new, as `learning` with `firstMemory(1)`; `fsrs.ts` `firstMemory(g)` gives the first stability of each grade (hard 1.29 days, good 2.31).
-- A grade is computed when the log is folded and never stored (`grade.ts`), and IndexedDB keeps the log, not the fold's state (`apps/web/src/shared/lib/idb/schema.ts`): a rule of the fold changes without a new log format, as [ADR 127](docs/adr/127-the-model-on-the-production-plan.md) and [ADR 131](docs/adr/131-a-recall-counts-once-its-step-has-passed.md) changed it.
+- A grade is computed when the log is folded and never stored (`grade.ts`), and IndexedDB keeps the log, not the fold's state (`apps/web/src/shared/lib/idb/schema.ts`): a rule of the fold changes without a new log format, as [ADR 127](../adr/127-the-model-on-the-production-plan.md) and [ADR 131](../adr/131-a-recall-counts-once-its-step-has-passed.md) changed it.
 - Only a `recall` on a learned kana moves `observed` and the review outcomes (A55). Confusions are kept apart from the items (`fold.ts`, `confusion`), so an answer on a kana that stays new can still count one.
-- `grade.ts` grades a recall against the line of its task's pace and a single slip as `hard` ([ADR 115](docs/adr/115-answer-time-graded-against-the-learners-pace.md), ADR 127), and a credit is a `hard` review of each learned part ([ADR 117](docs/adr/117-grades-of-the-p9-task-types.md)). Its `fluency` branch grades a right kana in time `good`, a slow one or a slip not at all, and gives no credit.
+- `grade.ts` grades a recall against the line of its task's pace and a single slip as `hard` ([ADR 115](../adr/115-answer-time-graded-against-the-learners-pace.md), ADR 127), and a credit is a `hard` review of each learned part ([ADR 117](../adr/117-grades-of-the-p9-task-types.md)). Its `fluency` branch grades a right kana in time `good`, a slow one or a slip not at all, and gives no credit.
 - `pace.ts` keeps a pace per task type and device, with no line before `PACE_MIN` = 20 answers, and the first token of a line is timed from the line's display (`apps/web/src/pages/learn/lib/typed-answer.ts`): a grade by time would grade the first contact with the screen and the reading of the line.
 - `planner.ts` gives a due review of any track before an introduction and introduces a kana only once its parts are learned (`partsLearned`); `reasonOf` (`home.ts`) is `new` only when the planner's first task is an introduction.
 - The session core (`apps/web/src/pages/learn/model/session.ts`) runs any `SessionPlan`: `next` when a task is shown, `record` with the verdicts of the deferred record. The stream mechanic (`stream.ts`) types a line of kana as one stream and records it through `recordTokens` at one `at`; `TokensInput.task` is `'word' | 'fluency'`.
@@ -28,7 +30,7 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 - The home's first visit is "no answer on any track" (`pages/learn/model/home.ts`); `/progress` has a track switch of its own. The input strictness is `learner` by default (`entities/settings/model/store.ts`).
 - Dictionary parts are `shared/i18n/parts/<part>/{en,ru}.ts` with `{name}` placeholders. `kana-details-dialog.tsx` leaves the mnemonic's place right of the strokes (decision 174), and the export's "Later phases" sketch the question on `/`, the line on "Progress" and the mnemonic's places.
 - `packages/sim` has `SimOptions.placement`, a count of recalls for `Policy.calibrate` left by the answer-time research: no run passes it and no policy implements `calibrate`. `Timing.motor` scales the motor part of an answer's time.
-- Two prototypes of D2–D4 in `packages/sim`, not committed: the plan's, and the review's (pull request #290; its note is [archived](docs/archive/2026-12-05-p11-review.md) with its tables). On 30 seeds and 30 days on hiragana:
+- Two prototypes of D2–D4 in `packages/sim`, not committed: the plan's, and the review's (pull request #290; its note is [archived](../archive/2026-12-05-p11-review.md) with its tables). On 30 seeds and 30 days on hiragana:
   - a learner who knows every kana places 99 of 104 in 142 s at the reference typing speed, and in 191 s with 1.6 times its motor time;
   - with every right answer `good` and no credit, that learner keeps a review retention of 98.8% (99.2% graded by time, with credits) with 169 reviews in 30 days instead of 186; the credits of a full test gave や, ゆ and よ a difficulty of 9.87 against 2.12;
   - when 5% of its known kana get 2 rejected keys, it meets 7 known kana as new instead of 5, and 5 when those keys are a slip;
@@ -39,10 +41,10 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 
 ### D1. Log and sync format 5
 
-- `TaskKind` gains `'place'`: one kana of a test row. Its answer has the fields of a fluency run's kana: `ok`, `ms` (the token's time, as `recordTokens` computes it; logged, and no grade reads it), `hint` (a reveal), `wrong` (the kana its typed romaji named, [ADR 132](docs/adr/132-a-typed-error-names-a-similar-kana.md)), `alt: null`, `misses` (rejected keys, at most 9) and `w: null`.
+- `TaskKind` gains `'place'`: one kana of a test row. Its answer has the fields of a fluency run's kana: `ok`, `ms` (the token's time, as `recordTokens` computes it; logged, and no grade reads it), `hint` (a reveal), `wrong` (the kana its typed romaji named, [ADR 132](../adr/132-a-typed-error-names-a-similar-kana.md)), `alt: null`, `misses` (rejected keys, at most 9) and `w: null`.
 - A new event `test`: `EventId & { t: 'test'; tz: number; track: Track }`, encoded `[dt, 't', tz, track]`. Its `track` is the string `'hiragana'` or `'katakana'`, and its `tz` is bounded as `start`'s. `LogEvent`, `EventDraft` and the codec's guard gain it.
 - `SYNC_FORMAT_VERSION` = 5. The server refuses any other `v` with `400 invalid_body`; a page of format 4 is a page of format 5, so stored rows are pulled as they are.
-- IndexedDB `SCHEMA_VERSION` = 9, with the reset of [ADR 061](docs/adr/061-schema-reset-before-release.md): a tab of format 4 must not read events it does not know.
+- IndexedDB `SCHEMA_VERSION` = 9, with the reset of [ADR 061](../adr/061-schema-reset-before-release.md): a tab of format 4 must not read events it does not know.
 - Format 5 fixes the shape of these events, and that shape holds what every rule of D2 and D3 reads: the grades, the rows of a test and the row it stopped at are computed by the fold from the answers. A rule of D2 or D3 can change later without a new format; only a new field or event needs one. PR 1 goes through the advisor's review (§4).
 - Reason: a test answer is graded and introduces kana unlike a recall, and the fold needs the test's track and zone.
 
@@ -72,7 +74,7 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 - `record(wrong)`: the last row is known when more than half of its kana were right, `(keys.length − wrong.length) × 2 > keys.length` (a right answer by D2 counts as right). The test ends after `PLACE_STOP_ROWS` = 2 rows in a row not known, or after the last row.
 - `count` is the number of rows given; `roundSize` and `roundKana` are null, `roundCount` is 0 and `seen` is empty.
 - `PLACE_STOP_ROWS` goes into `packages/model/src/constants.ts`.
-- Reason: the app and the simulator run one plan ([ADR 126](docs/adr/126-the-session-plan-in-the-model.md)). The track is learned in order, so two rows missed in a row mark where the learner's knowledge ends; a learner whose knowledge goes on after a gap continues from the next row (D6).
+- Reason: the app and the simulator run one plan ([ADR 126](../adr/126-the-session-plan-in-the-model.md)). The track is learned in order, so two rows missed in a row mark where the learner's knowledge ends; a learner whose knowledge goes on after a gap continues from the next row (D6).
 
 ### D4. The simulator
 
@@ -156,9 +158,9 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 ### D9. Where the mnemonics show
 
 - An introduction of a kana (plain, transfer or build) shows `mnemonicOf(key)` in its notice line from the moment it is shown; a layout, IME or started-over notice takes the line instead (it holds one at a time). A rule introduction and a test row show none.
-- The held error of a typed kana whose keys named no kana or that was revealed shows the right kana's mnemonic. `TaskError` gains `mnemonic: string | null`: `mnemonicOf(right)` from `typedError` with `yours` null and from `runError` with `named` null, null for every other error. An error that named another kana shows its pair's line ([ADR 132](docs/adr/132-a-typed-error-names-a-similar-kana.md)) and no mnemonic, so the two never show together. It covers a recall, a build, the first wrong kana of a word or a run, and the failed review of a placed kana.
+- The held error of a typed kana whose keys named no kana or that was revealed shows the right kana's mnemonic. `TaskError` gains `mnemonic: string | null`: `mnemonicOf(right)` from `typedError` with `yours` null and from `runError` with `named` null, null for every other error. An error that named another kana shows its pair's line ([ADR 132](../adr/132-a-typed-error-names-a-similar-kana.md)) and no mnemonic, so the two never show together. It covers a recall, a build, the first wrong kana of a word or a run, and the failed review of a placed kana.
 - The kana details show it right of the strokes, at the place of decision 174.
-- The part loads with the session runtime and with the kana details, and is prefetched on idle with the other parts of the current language. It is optional: until it has loaded, or after it failed, no mnemonic shows, and it never delays a task, an error or the dialog, unlike the parts of [ADR 121](docs/adr/121-the-sessions-lazy-parts.md), which fail their screen.
+- The part loads with the session runtime and with the kana details, and is prefetched on idle with the other parts of the current language. It is optional: until it has loaded, or after it failed, no mnemonic shows, and it never delays a task, an error or the dialog, unlike the parts of [ADR 121](../adr/121-the-sessions-lazy-parts.md), which fail their screen.
 - The view takes the text when the task is shown and the error in the deferred record, never in a key handler.
 - Reason: an introduction is not held, so its mnemonic is shown while the learner types; the held error waits for Enter right after recall failed, and it reaches the kana the test placed, which skip their introduction.
 
@@ -172,17 +174,25 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 
 ### M1. The design session
 
+Done on 2026-12-06.
+
 Approve the workbench's rounds in the chat, then its transfer into the design system. Blocks PRs 4, 5 and 6.
 
 ### M2. Every device synced before format 5
+
+Done on 2026-12-07.
 
 On every device where you are signed in, open production, wait for `synced` and tick the device in PR 1's checklist. A device used as a guest loses its data in the reset. Then mark PR 1 ready and merge it. Blocks the merge of PR 1.
 
 ### M3. After format 5 is deployed
 
+Done on 2026-12-08.
+
 Open production on each device: the local data is reset (schema 9) and pulled back. Check that `/progress` shows your kana, and report a loss in PR 1. Blocks PR 7.
 
 ### M4. The mnemonics
+
+Done on 2026-12-07.
 
 Read the table in PR 3's description, then approve it or list what to change. Blocks the merge of PR 3.
 
@@ -271,7 +281,7 @@ PRs 1, 3 and M1 can start at once; PR 2 follows PR 1.
 ### PR 7 — Close P11
 
 - **Branch:** `p11-07-close`. **Depends on:** PR 5, PR 6, M3.
-- **Goal:** checks every acceptance item of P11 in [phases.md](docs/spec/phases.md) with its test, writes its "Closed" line, and moves this plan to `docs/archive/` with its row in `docs/README.md`.
+- **Goal:** checks every acceptance item of P11 in [phases.md](../spec/phases.md) with its test, writes its "Closed" line, and moves this plan to `docs/archive/` with its row in `docs/README.md`.
 - **Done when:** the description names the test or check of each item, with the output of `p11.ts` and the budgets, and `docs/architecture/` describes P11.
 - **Spec:** phases.md (P11 closed).
 - **Size:** about 200 lines.
