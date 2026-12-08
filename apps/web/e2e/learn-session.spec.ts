@@ -8,6 +8,8 @@ test.describe('learning session on /', () => {
     page,
     isMobile,
   }) => {
+    // Thirty tasks with their pauses take 25–27 s in CI, too close to the 30 s of the config.
+    test.setTimeout(60_000);
     await page.goto('/');
     await expect(homeReady(page)).toBeVisible();
     // The forecast is the summary's "before": it is kept only when it was ready at the click. A
