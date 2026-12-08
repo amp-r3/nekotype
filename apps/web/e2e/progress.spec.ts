@@ -130,7 +130,7 @@ test.describe('the kana table on /progress', () => {
     await expect(cell).toBeFocused();
   });
 
-  test('the details draw the stroke order, long strokes taking longer, and replay draws it again', async ({
+  test('the details draw the stroke order, long strokes taking longer, and draw draws it again', async ({
     page,
   }) => {
     await seedLog(page, '/progress', learnedLog(['あ'], 20 * 60_000));
@@ -157,7 +157,7 @@ test.describe('the kana table on /progress', () => {
             .filter((animation) => animation.playState === 'running').length,
       );
     await expect.poll(running).toBe(0);
-    await dialog.getByRole('button', { name: 'replay' }).click();
+    await dialog.getByRole('button', { name: 'draw' }).click();
     expect(await running()).toBeGreaterThan(0);
 
     // Opening the dialog again draws them again.
@@ -168,7 +168,7 @@ test.describe('the kana table on /progress', () => {
     expect(await running()).toBeGreaterThan(0);
   });
 
-  test('under reduced motion every stroke is there at once, in a smaller box on a phone', async ({
+  test('under reduced motion every stroke is there at once, in a smaller box on a phone, and draw still draws them', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -183,6 +183,17 @@ test.describe('the kana table on /progress', () => {
       await expect(stroke).toHaveCSS('opacity', '1');
       await expect(stroke).toHaveCSS('stroke-dashoffset', '0px');
     }
+
+    // The learner asked for the motion: the drawing is what the button teaches (decision 188).
+    await page.getByRole('dialog').getByRole('button', { name: 'draw' }).click();
+    await expect(image.locator('.nk-strokes__s').first()).toHaveCSS('animation-name', 'nk-stroke');
+    const running = await image.evaluate(
+      (element) =>
+        element
+          .getAnimations({ subtree: true })
+          .filter((animation) => animation.playState === 'running').length,
+    );
+    expect(running).toBeGreaterThan(0);
   });
 
   test('the tooltip does not stay after the details are closed with the mouse', async ({

@@ -51,7 +51,7 @@ export function KanaStrokes({ kanaKey, open, aside }: KanaStrokesProps): JSX.Ele
     <StrokeOrder
       glyphs={glyphs}
       label={t('details.strokes.label', { kana })}
-      replayLabel={t('details.strokes.replay')}
+      drawLabel={t('details.strokes.draw')}
       aside={aside}
     />
   );

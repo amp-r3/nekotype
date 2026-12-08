@@ -46,8 +46,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   variant?: 'primary' | 'secondary' | 'text' | 'danger';
   /** lg = control-h with space-6 padding (continue, home). */
   size?: 'sm' | 'md' | 'lg';
-  /** The system's only icon (linear, 24 grid, stroke 2), always next to a label. */
-  icon?: 'reset';
+  /** Linear, 24 grid, stroke 2, always next to a label. */
+  icon?: 'reset' | 'play';
   /** Key hint after the label: 'enter'. */
   hint?: string;
 }
@@ -250,7 +250,7 @@ export declare function createTaskController(root: HTMLElement): TaskController;
 /** true under (pointer: coarse). */
 export declare function useCoarse(): boolean;
 
-export declare function Icon(props: { name: 'reset'; className?: string }): React.ReactElement;
+export declare function Icon(props: { name: 'reset' | 'play'; className?: string }): React.ReactElement;
 
 /* ================= Learning ================= */
 export interface OptionCardProps {
@@ -307,11 +307,15 @@ export interface MnemonicProps { text: string; className?: string }
 export declare function Mnemonic(props: MnemonicProps): React.ReactElement;
 /** KanjiVG centre lines in a 109 × 109 box. */
 export interface StrokeGlyph { s: string[]; n?: [number, number][]; small?: boolean; kept?: number[] }
-export interface StrokesProps { glyphs: StrokeGlyph[]; numbers?: boolean; boxed?: boolean; size?: 'md' | 'sm' | 'origin'; still?: boolean; run?: number; label?: string }
+export interface StrokesProps { glyphs: StrokeGlyph[]; numbers?: boolean; boxed?: boolean; size?: 'md' | 'sm' | 'origin'; still?: boolean;
+  /** A new value draws again; above 0 the learner asked for it, so it draws under reduced motion too (decision 188). */
+  run?: number; label?: string }
 export declare function Strokes(props: StrokesProps): React.ReactElement;
 /** The stroke order of a kana in its details; `glyphs` null while the data loads or after a failure (the place keeps its size). */
-export interface StrokeOrderProps { glyphs: StrokeGlyph[] | null; label?: string; replayLabel?: string; still?: boolean;
-  /** Right of the boxes, `replay` under it (the kana details: `how to remember` and the Mnemonic, decision 186). */
+export interface StrokeOrderProps { glyphs: StrokeGlyph[] | null; label?: string;
+  /** `draw` / `как писать`: draws the strokes, under reduced motion too (decision 188). */
+  drawLabel?: string; still?: boolean;
+  /** Right of the boxes, `draw` under it (the kana details: `how to remember` and the Mnemonic, decision 186). */
   aside?: React.ReactNode }
 export declare function StrokeOrder(props: StrokeOrderProps): React.ReactElement;
 /** The pen of the strokes: units of the 109 box per ms, the shortest stroke and the lift between strokes, in ms. */

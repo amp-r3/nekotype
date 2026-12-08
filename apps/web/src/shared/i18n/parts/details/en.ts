@@ -2,7 +2,7 @@
 export const detailsEn = {
   'details.close': 'close',
   'details.strokes.label': 'stroke order: {kana}',
-  'details.strokes.replay': 'replay',
+  'details.strokes.draw': 'draw',
   'details.mnemonic': 'how to remember',
   'details.row.state': 'state',
   'details.row.memory': 'memory',

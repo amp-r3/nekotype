@@ -264,7 +264,8 @@
 
   /* ================= Strokes (decisions 169, 174) =================
    * KanjiVG centre lines in a 109 × 109 box. The pen moves at one speed: a stroke takes its length / PEN_SPEED ms, at least PEN_MIN,
-   * PEN_LIFT between strokes; the stroke being drawn is eye, then fur. Under prefers-reduced-motion everything is there at once.
+   * PEN_LIFT between strokes; the stroke being drawn is eye, then fur. Under prefers-reduced-motion everything is there at once,
+   * until a `run` the learner asked for (`draw`, decision 188).
    * A small kana (ゃ ゅ ょ っ) is drawn at 70% from the bottom left, as it sits in writing. */
   var PEN_SPEED = 0.16, PEN_MIN = 260, PEN_LIFT = 140, SMALL_KANA = 'translate(10 30) scale(0.7)';
   function Strokes(p) {
@@ -282,7 +283,7 @@
         });
       });
     }, [p.run, p.still]);
-    return h('span', { ref: box, className: cx('nk-strokes', p.boxed && 'is-boxed', p.size && 'is-' + p.size, p.still && 'is-still'), role: 'img', 'aria-label': p.label },
+    return h('span', { ref: box, className: cx('nk-strokes', p.boxed && 'is-boxed', p.size && 'is-' + p.size, p.still && 'is-still', p.run > 0 && 'is-asked'), role: 'img', 'aria-label': p.label },
       (p.glyphs || []).map(function (gl, gi) {
         return h('svg', { key: gi + '-' + (p.run || 0), viewBox: '0 0 109 109', 'aria-hidden': true },
           h('g', { transform: gl.small ? SMALL_KANA : undefined },
@@ -291,16 +292,17 @@
       }));
   }
   /* The stroke order of a kana in its details: each glyph boxed, the strokes numbered; it draws itself when the dialog opens,
-     `replay` draws it again. While the data loads or after a failure the place keeps its size and holds nothing. */
+     `draw` draws it again, and under reduced motion draws it at all (decision 188). While the data loads or after a failure the place
+     keeps its size and holds nothing. */
   function StrokeOrder(p) {
     var run = useState(0), narrow = useNarrow();
     var empty = !p.glyphs;
-    /* P11: `aside` (the kana's mnemonic) stands right of the box, `replay` under it, so the column takes the box's height */
-    var replay = h(Button, { variant: 'secondary', size: 'sm', icon: 'reset', disabled: empty, onClick: function () { run[1](run[0] + 1); } }, p.replayLabel || 'replay');
+    /* P11: `aside` (the kana's mnemonic) stands right of the box, `draw` under it, so the column takes the box's height */
+    var draw = h(Button, { variant: 'secondary', size: 'sm', icon: 'play', disabled: empty, onClick: function () { run[1](run[0] + 1); } }, p.drawLabel || 'draw');
     return h('div', { className: cx('nk-stroke-order', p.aside && 'is-aside') },
       empty ? h('span', { className: cx('nk-strokes is-boxed is-empty', narrow ? 'is-sm' : 'is-md'), 'aria-hidden': true }, h('svg', { viewBox: '0 0 109 109' }))
         : h(Strokes, { glyphs: p.glyphs, numbers: true, boxed: true, size: narrow ? 'sm' : 'md', run: run[0], still: p.still, label: p.label }),
-      p.aside ? h('div', { className: 'nk-stroke-order__aside' }, h('div', { className: 'nk-stroke-order__text' }, p.aside), replay) : replay);
+      p.aside ? h('div', { className: 'nk-stroke-order__aside' }, h('div', { className: 'nk-stroke-order__text' }, p.aside), draw) : draw);
   }
 
   /* ================= Radio group, Textarea (decision 167) ================= */
@@ -335,9 +337,10 @@
   function Kbd(p) { return h('kbd', { className: cx('nk-kbd', 'mono-small', p.bare && 'is-bare', p.className) }, p.children); }
 
   /* ================= Icons =================
-   * The system's only icon (ADR 055): linear, 24-unit grid, stroke 2, colour from the text. Always next to a label. */
+   * Linear, 24-unit grid, stroke 2, colour from the text (ADR 055). Always next to a label. `play`: decision 188. */
   var ICONS = {
-    reset: 'M4 12a8 8 0 1 0 2.34-5.66M4 4v5h5'
+    reset: 'M4 12a8 8 0 1 0 2.34-5.66M4 4v5h5',
+    play: 'M7 4.5v15l12-7.5z'
   };
   function Icon(p) {
     return h('svg', { className: cx('nk-icon', p.className), viewBox: '0 0 24 24', 'aria-hidden': true, focusable: 'false' },

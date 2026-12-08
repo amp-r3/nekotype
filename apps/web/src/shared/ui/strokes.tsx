@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { isObject } from '@nekotype/shared/runtime';
 import { cx, useMediaQuery } from '../lib';
 import { Button } from './button';
-import { ResetIcon } from './icons';
+import { PlayIcon } from './icons';
 
 /**
  * KanjiVG centre lines in a 109 × 109 box (CC BY-SA 3.0, Ulrich Apel): `StrokeGlyph` of the design
@@ -63,7 +63,8 @@ export type StrokesProps = {
   readonly size?: 'md' | 'sm' | 'origin';
   // Every stroke at once, nothing moves.
   readonly still?: boolean;
-  // A new value draws the strokes again.
+  // A new value draws the strokes again; above 0 the learner asked for it, so it draws under reduced
+  // motion too (design decision 188).
   readonly run?: number;
   // The image's name; without one it is hidden from a screen reader.
   readonly label?: string;
@@ -72,7 +73,8 @@ export type StrokesProps = {
 /**
  * Kana or an origin kanji drawn stroke after stroke (design decisions 169, 174). The animation is
  * the stylesheet's (`strokes.css`, which the user of the component links); this sets when each
- * stroke starts and how long it takes. Under reduced motion the stylesheet shows everything at once.
+ * stroke starts and how long it takes. Under reduced motion the stylesheet shows everything at once,
+ * unless the learner asked for the drawing: a `run` above 0 (design decision 188).
  */
 export function Strokes({
   glyphs,
@@ -110,6 +112,7 @@ export function Strokes({
         boxed && 'is-boxed',
         size !== undefined && `is-${size}`,
         still && 'is-still',
+        run > 0 && 'is-asked',
       )}
       {...(label !== undefined
         ? { role: 'img', 'aria-label': label }
@@ -144,17 +147,20 @@ export type StrokeOrderProps = {
   // Null while the data loads and after a failure: the place keeps its size and holds nothing.
   readonly glyphs: readonly StrokeGlyph[] | null;
   readonly label?: string;
-  readonly replayLabel: string;
+  readonly drawLabel: string;
   readonly still?: boolean;
-  // What stands right of the boxes; `replay` then stands under it (design decision 186).
+  // What stands right of the boxes; `draw` then stands under it (design decision 186).
   readonly aside?: ComponentChildren;
 };
 
-/** The stroke order of a kana in its details (design decision 174): each glyph boxed and numbered, drawn on appearing and again by `replay`. */
+/**
+ * The stroke order of a kana in its details (design decisions 174, 188): each glyph boxed and numbered,
+ * drawn on appearing and again by `draw`; under reduced motion it appears still and only `draw` draws it.
+ */
 export function StrokeOrder({
   glyphs,
   label,
-  replayLabel,
+  drawLabel,
   still = false,
   aside,
 }: StrokeOrderProps): JSX.Element {
@@ -162,7 +168,7 @@ export function StrokeOrder({
   const narrow = useMediaQuery(NARROW);
   const size = narrow ? 'sm' : 'md';
   const beside = aside !== undefined && aside !== null;
-  const replay = (
+  const draw = (
     <Button
       size="sm"
       disabled={glyphs === null}
@@ -170,8 +176,8 @@ export function StrokeOrder({
         setRun((value) => value + 1);
       }}
     >
-      <ResetIcon />
-      {replayLabel}
+      <PlayIcon />
+      {drawLabel}
     </Button>
   );
 
@@ -195,10 +201,10 @@ export function StrokeOrder({
       {beside ? (
         <div className="nk-stroke-order__aside">
           <div className="nk-stroke-order__text">{aside}</div>
-          {replay}
+          {draw}
         </div>
       ) : (
-        replay
+        draw
       )}
     </div>
   );
