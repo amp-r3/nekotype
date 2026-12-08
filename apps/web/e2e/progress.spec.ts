@@ -186,14 +186,17 @@ test.describe('the kana table on /progress', () => {
 
     // The learner asked for the motion: the drawing is what the button teaches (decision 188).
     await page.getByRole('dialog').getByRole('button', { name: 'draw' }).click();
-    await expect(image.locator('.nk-strokes__s').first()).toHaveCSS('animation-name', 'nk-stroke');
-    const running = await image.evaluate(
-      (element) =>
-        element
-          .getAnimations({ subtree: true })
-          .filter((animation) => animation.playState === 'running').length,
+    const last = image.locator('.nk-strokes__s').last();
+    await expect(last).toHaveCSS('animation-name', 'nk-stroke');
+    // At the pen's speed, not cut to nothing by the global reduced-motion rule: the loop of あ
+    // takes over a second, and a moment after the press it is not drawn yet.
+    const duration = await last.evaluate((path) =>
+      Number.parseFloat(getComputedStyle(path).animationDuration),
     );
-    expect(running).toBeGreaterThan(0);
+    expect(duration).toBeGreaterThan(1);
+    await page.waitForTimeout(300);
+    await expect(last).not.toHaveCSS('stroke-dashoffset', '0px');
+    await expect(last).toHaveCSS('stroke-dashoffset', '0px', { timeout: 5000 });
   });
 
   test('the tooltip does not stay after the details are closed with the mouse', async ({
