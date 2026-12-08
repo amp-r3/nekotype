@@ -10,14 +10,14 @@ import { LangSwitch } from './lang-switch';
 import { RouteView } from './route-view';
 
 // `sign in` for a guest, `sign in again` while the session is expired, nothing after sign-in or on a
-// preview (design decisions 65, 120). Both lead to `/settings`.
+// preview (design decisions 65, 120). Both lead to `/profile`.
 function SignInLink(): JSX.Element | null {
   if (!authAvailable.value) return null;
   const expired = sessionExpired.value;
   if (userId.value !== null && !expired) return null;
   return (
     <Link
-      href="/settings"
+      href="/profile"
       onNavigate={navigate}
       className="text-ui-label pointer-coarse:min-h-touch-min text-fur-dim hover:text-fur inline-flex items-center rounded-xs whitespace-nowrap transition-colors"
     >
@@ -33,8 +33,8 @@ function AnotherAccount(): JSX.Element | null {
   const [View, setView] = useState<ComponentType | null>(null);
   useEffect(() => {
     if (!open || View !== null) return;
-    // Its strings are in the settings part of the dictionary.
-    void Promise.all([import('@/features/sync'), loadDictionaryPart('settings')]).then(([m]) => {
+    // Its strings are in the profile part of the dictionary.
+    void Promise.all([import('@/features/sync'), loadDictionaryPart('profile')]).then(([m]) => {
       setView(() => m.AnotherAccountDialog);
     });
   }, [open, View]);
@@ -57,7 +57,7 @@ export function App(): JSX.Element {
             items={[
               { href: '/', label: t('nav.learn') },
               { href: '/progress', label: t('nav.progress') },
-              { href: '/settings', label: t('nav.settings') },
+              { href: '/profile', label: t('nav.profile') },
             ]}
             currentPath={path}
             onNavigate={navigate}

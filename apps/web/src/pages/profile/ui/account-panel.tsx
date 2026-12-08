@@ -1,8 +1,7 @@
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { t } from '@/shared/i18n';
 import { Button, Dialog, Notice } from '@/shared/ui';
-import { CatMark } from '@/shared/ui/cat-mark';
 import { beginSignIn, sessionExpired, storedProfile } from '@/entities/user';
 import {
   deleteAccount,
@@ -13,27 +12,29 @@ import {
   syncStatus,
 } from '@/features/sync';
 import type { Profile, SyncStatus } from '@/features/sync';
+import { Section, SettingRow, YouBlock } from './parts';
 
 const STATUS_KEYS = {
-  synced: 'settings.sync.synced',
-  pending: 'settings.sync.pending',
-  offline: 'settings.sync.offline',
-  expired: 'settings.sync.expired',
-  blocked: 'settings.sync.blocked',
+  synced: 'profile.sync.synced',
+  pending: 'profile.sync.pending',
+  offline: 'profile.sync.offline',
+  expired: 'profile.sync.expired',
+  blocked: 'profile.sync.blocked',
 } as const satisfies Record<SyncStatus, string>;
 
 // The name line: the display name, else the email, else "account" (design decision 123).
 function nameOf(user: Profile | null): string {
-  return user?.displayName ?? user?.email ?? t('settings.account.noName');
+  return user?.displayName ?? user?.email ?? t('profile.account.noName');
 }
 
 /**
- * The account section of `/settings` for a signed-in user: a lazy chunk with the sync engine. The
- * profile, the sync status (with `sign in again` while the session is expired), sign-out, which
- * needs a connection unless the session has expired, and account deletion, which needs a valid
- * session (design decisions 121–123).
+ * The profile of a signed-in user, around the learning section (`children`): a lazy chunk with the
+ * sync engine. On top the "you" block — the name, the provider and the sync status (with `sign in
+ * again` while the session is expired), and sign-out, which needs a connection unless the session
+ * has expired; at the bottom account deletion, which needs a valid session (design decisions
+ * 121–123, 190).
  */
-export function AccountPanel(): JSX.Element {
+export function AccountPanel({ children }: { readonly children: ComponentChildren }): JSX.Element {
   const status = syncStatus.value;
   const user = readProfile(storedProfile.value);
   const expired = sessionExpired.value;
@@ -51,7 +52,7 @@ export function AccountPanel(): JSX.Element {
   const finish = async (): Promise<void> => {
     setBusy(true);
     const done = await signOut();
-    // On success the section is replaced by the guest form; otherwise the status says why.
+    // On success the page turns to the guest's; otherwise the status says why.
     if (!done) setBusy(false);
     setLoss(false);
   };
@@ -76,7 +77,7 @@ export function AccountPanel(): JSX.Element {
     setDeleteBusy(true);
     setDeleteFailed(false);
     const done = await deleteAccount();
-    // On success the section is replaced by the guest form; a failure keeps the typed word.
+    // On success the page turns to the guest's; a failure keeps the typed word.
     if (!done) {
       setDeleteBusy(false);
       setDeleteFailed(true);
@@ -85,78 +86,75 @@ export function AccountPanel(): JSX.Element {
     setDeleting(false);
   };
 
+  // The reason delete is disabled, in its reserved line; sign out has none: offline the status
+  // beside it already says so (design decisions 121, 190).
   const caption = expired
-    ? t('settings.account.signInToDelete')
+    ? t('profile.account.signInToDelete')
     : needsConnection
-      ? t('settings.account.needsConnection')
+      ? t('profile.account.needsConnection')
       : '';
 
   return (
-    <section className="flex flex-col gap-6">
-      <h2 className="text-ui-heading text-fur">{t('settings.account.title')}</h2>
-
-      <div className="flex items-center gap-4">
-        <CatMark size={40} className="flex-none" />
-        <div className="flex min-w-0 flex-col">
-          <span className="text-ui-label text-fur break-all" data-testid="account-name">
-            {nameOf(user)}
-          </span>
-          {user !== null && (
-            <span className="text-ui-caption text-fur-dim">
-              {t(
-                user.provider === 'google'
-                  ? 'settings.account.viaGoogle'
-                  : 'settings.account.viaGithub',
-              )}
-            </span>
-          )}
-        </div>
-      </div>
-
-      <div className="flex w-full items-center justify-between gap-6 max-sm:flex-col max-sm:items-start max-sm:gap-3">
-        <span className="text-ui-label text-fur">{t('settings.account.sync')}</span>
-        <Notice
-          tone={status === 'blocked' ? 'miss' : undefined}
-          action={
-            status === 'expired' && user !== null ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  void beginSignIn(user.provider);
-                }}
-              >
-                {t('settings.account.signInAgain')}
-              </Button>
-            ) : undefined
-          }
-        >
-          {t(STATUS_KEYS[status])}
-        </Notice>
-      </div>
-
-      <div className="flex flex-col items-start gap-2">
-        <div className="flex flex-wrap items-center gap-3">
+    <>
+      <YouBlock
+        name={nameOf(user)}
+        aside={
           <Button
             variant="secondary"
+            className="flex-none"
             disabled={busy || needsConnection}
             onClick={() => {
               void start();
             }}
           >
-            {t('settings.account.signOut')}
+            {t('profile.account.signOut')}
           </Button>
+        }
+      >
+        {/* The provider and the sync status: one line that wraps by words; the button of an
+            expired session follows it, under it on a phone. */}
+        <div className="text-ui-label text-fur-dim" data-testid="sync-line">
+          {user !== null && (
+            <span>
+              {t(
+                user.provider === 'google'
+                  ? 'profile.account.viaGoogle'
+                  : 'profile.account.viaGithub',
+              )}
+              {' · '}
+            </span>
+          )}
+          <Notice inline tone={status === 'blocked' ? 'miss' : undefined}>
+            {t(STATUS_KEYS[status])}
+          </Notice>
+          {status === 'expired' && user !== null && (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="ml-2 align-middle max-sm:mt-2 max-sm:ml-0 max-sm:flex"
+              onClick={() => {
+                void beginSignIn(user.provider);
+              }}
+            >
+              {t('profile.account.signInAgain')}
+            </Button>
+          )}
+        </div>
+      </YouBlock>
+
+      {children}
+
+      <Section title={t('profile.account.title')}>
+        <SettingRow label={t('profile.account.delete')} hint={t('delete.text')} note={caption}>
           <Button
             variant="danger"
             disabled={busy || needsConnection || expired}
             onClick={openDelete}
           >
-            {t('settings.account.delete')}
+            {t('profile.account.deleteAction')}
           </Button>
-        </div>
-        {/* The line's place is reserved (design decision 121). */}
-        <p className="text-ui-caption text-fur-dim min-h-4">{caption}</p>
-      </div>
+        </SettingRow>
+      </Section>
 
       <Dialog
         open={loss}
@@ -252,6 +250,6 @@ export function AccountPanel(): JSX.Element {
           />
         </label>
       </Dialog>
-    </section>
+    </>
   );
 }

@@ -716,7 +716,7 @@
           return h('button', { key: l, type: 'button', lang: l, className: cx('nk-lang__btn mono-small', p.lang === l && 'is-on'), 'aria-pressed': p.lang === l, onClick: function () { p.onLang && p.onLang(l); } }, l);
         })),
         p.loginLabel && h('a', { href: p.loginHref || '#', className: cx('nk-nav__link ui-label', p.active === 'login' && 'is-active'),
-          onClick: p.onNavigate ? function (e) { e.preventDefault(); p.onNavigate('settings'); } : undefined }, p.loginLabel)));
+          onClick: p.onNavigate ? function (e) { e.preventDefault(); p.onNavigate('profile'); } : undefined }, p.loginLabel)));
   }
 
   function Footer(p) {

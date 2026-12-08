@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { homeReady, startFromHome } from './lib/learn';
 
-test.describe('routes: direct visits, navigation without a reload, settings', () => {
+test.describe('routes: direct visits, navigation without a reload, profile', () => {
   // The other screens and the unknown path are covered without a browser (app/App.test.tsx,
   // app/init.test.ts); one direct visit is left to show that the production bundle and the server's
   // fallback to the entry page work together.
-  test('/settings opens from its address', async ({ page }) => {
-    await page.goto('/settings');
-    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
-    await expect(page).toHaveTitle('Settings — Nekotype');
+  test('/profile opens from its address', async ({ page }) => {
+    await page.goto('/profile');
+    await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible();
+    await expect(page).toHaveTitle('Profile — Nekotype');
   });
 
   // The preview server ignores `_redirects`; the router follows `ROUTE_REDIRECTS` on its own, which
@@ -18,6 +18,14 @@ test.describe('routes: direct visits, navigation without a reload, settings', ()
       await page.goto(path);
       await expect(page).toHaveURL(/\/progress$/);
       await expect(page.getByRole('heading', { level: 1, name: 'Progress' })).toBeVisible();
+    }
+  });
+
+  test('/settings leads to /profile, with and without the trailing slash', async ({ page }) => {
+    for (const path of ['/settings', '/settings/']) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/profile$/);
+      await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible();
     }
   });
 
@@ -90,8 +98,8 @@ test.describe('routes: direct visits, navigation without a reload, settings', ()
     await expect(page.locator('input[aria-label="Kana answer input"]')).toBeFocused();
   });
 
-  test('settings: Reset progress asks for confirmation and can be cancelled', async ({ page }) => {
-    await page.goto('/settings');
+  test('profile: Reset progress asks for confirmation and can be cancelled', async ({ page }) => {
+    await page.goto('/profile');
     await page.getByRole('button', { name: 'reset', exact: true }).click();
 
     const dialog = page.locator('dialog[open]');

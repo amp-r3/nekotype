@@ -9,14 +9,17 @@
 # 404.html and a real 404 status. A test keeps this list equal to ROUTE_PATHS and ROUTE_REDIRECTS in
 # src/app/route-paths.ts.
 #
-# /stats was the statistics screen until P8; it leads to /progress (301). Rules apply in order and
+# /stats was the statistics screen until P8; it leads to /progress (301). /settings was the settings
+# screen until it became the profile (design decision 189); it leads to /profile (301). Rules apply in order and
 # none overlaps another.
 
 /progress / 200
 /progress/ / 200
-/settings / 200
-/settings/ / 200
+/profile / 200
+/profile/ / 200
 /about / 200
 /about/ / 200
 /stats /progress 301
 /stats/ /progress 301
+/settings /profile 301
+/settings/ /profile 301

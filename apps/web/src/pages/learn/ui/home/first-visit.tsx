@@ -75,7 +75,7 @@ export function FirstVisit({
             part.param ? (
               <Link
                 key={at}
-                href="/settings"
+                href="/profile"
                 onNavigate={navigate}
                 className="decoration-line-strong hover:text-fur hover:decoration-fur-dim pointer-coarse:min-h-touch-min rounded-xs underline underline-offset-[3px] transition-colors pointer-coarse:inline-flex pointer-coarse:items-center"
               >

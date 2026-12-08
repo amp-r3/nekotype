@@ -43,7 +43,7 @@ test.describe('the sync engine is for signed-in users', () => {
     page.on('request', (request) => {
       paths.push(new URL(request.url()).pathname);
     });
-    await page.goto('/settings');
+    await page.goto('/profile');
     await playLearningSession(page);
     // Past the idle prefetch (a 1.5 s timer where there is no requestIdleCallback) and the 10 s
     // wait of a sync after a session would be much longer: the engine must not even be loaded.

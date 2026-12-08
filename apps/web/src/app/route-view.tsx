@@ -38,7 +38,7 @@ function NotFound({ onHome }: { readonly onHome: () => void }): JSX.Element {
 // `/` is in the first chunk and has no visible title.
 const TITLES: Readonly<Partial<Record<RoutePath, TranslationKey>>> = {
   '/progress': 'page.progress',
-  '/settings': 'page.settings',
+  '/profile': 'page.profile',
   '/about': 'page.about',
 };
 

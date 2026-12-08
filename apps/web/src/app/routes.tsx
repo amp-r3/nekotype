@@ -25,10 +25,10 @@ export const routes: Readonly<Record<RoutePath, Route>> = {
         ([m]) => m.ProgressPage,
       ),
   },
-  '/settings': {
+  '/profile': {
     load: () =>
-      Promise.all([import('@/pages/settings'), loadDictionaryPart('settings')]).then(
-        ([m]) => m.SettingsPage,
+      Promise.all([import('@/pages/profile'), loadDictionaryPart('profile')]).then(
+        ([m]) => m.ProfilePage,
       ),
   },
   '/about': {

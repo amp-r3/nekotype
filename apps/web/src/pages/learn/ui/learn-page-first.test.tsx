@@ -65,16 +65,16 @@ describe('learn page: the first visit of a track', () => {
     expect(find('.nk-home--first')).not.toBeNull();
   });
 
-  it('offers to sign in only while signed out, its link leading to /settings', async () => {
+  it('offers to sign in only while signed out, its link leading to /profile', async () => {
     expect(userId.value).toBeNull();
     await mount();
     const link = find('[data-testid="home-first-signin"] a');
     expect(link?.textContent).toBe(t('learn.first.signInLink'));
-    expect(link?.getAttribute('href')).toBe('/settings');
+    expect(link?.getAttribute('href')).toBe('/profile');
     await act(() => {
       link?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     });
-    expect(currentPath.value).toBe('/settings');
+    expect(currentPath.value).toBe('/profile');
 
     await act(() => {
       if (user.signedIn !== null) user.signedIn.value = 'u1';

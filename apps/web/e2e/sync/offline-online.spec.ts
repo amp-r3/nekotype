@@ -24,7 +24,7 @@ test.describe('a session answered offline (storage-sync.md, "Sync triggers")', (
     // its summary, which the second one needs offline.
     await playLearningSession(page);
     await page.clock.fastForward(10_000);
-    await page.getByRole('link', { name: 'settings', exact: true }).click();
+    await page.getByRole('link', { name: 'profile', exact: true }).click();
     await expectSyncStatus(page, 'synced');
     await page.getByRole('link', { name: 'learn', exact: true }).click();
     await expect(page.getByTestId('home-reason')).toBeVisible();
@@ -32,7 +32,7 @@ test.describe('a session answered offline (storage-sync.md, "Sync triggers")', (
     await context.setOffline(true);
     await page.getByRole('button', { name: 'continue' }).click();
     await answerSession(page);
-    await page.getByRole('link', { name: 'settings', exact: true }).click();
+    await page.getByRole('link', { name: 'profile', exact: true }).click();
     await expectSyncStatus(page, 'offline');
 
     await context.setOffline(false);

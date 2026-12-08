@@ -49,7 +49,7 @@ describe('latency gate on pull requests (ADR 074)', () => {
         'packages/model/README.md',
         'apps/web/src/pages/progress/ui/progress-page.tsx',
         'apps/web/src/pages/about/ui/about-page.tsx',
-        'apps/web/src/pages/settings/ui/settings-page.tsx',
+        'apps/web/src/pages/profile/ui/profile-page.tsx',
         'apps/web/src/features/sync/model/engine.ts',
         'packages/content/src/words.ts',
         'packages/shared/src/sync-runtime.ts',

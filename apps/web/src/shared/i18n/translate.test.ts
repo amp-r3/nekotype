@@ -9,8 +9,8 @@ import { sessionEn } from './parts/session/en';
 import { sessionRu } from './parts/session/ru';
 import { detailsEn } from './parts/details/en';
 import { detailsRu } from './parts/details/ru';
-import { settingsEn } from './parts/settings/en';
-import { settingsRu } from './parts/settings/ru';
+import { profileEn } from './parts/profile/en';
+import { profileRu } from './parts/profile/ru';
 import { aboutEn } from './parts/about/en';
 import { aboutRu } from './parts/about/ru';
 import { mnemonicsEn } from './parts/mnemonics/en';
@@ -28,7 +28,7 @@ const PIECES: readonly (readonly [string, Record<string, string>, Record<string,
   ['home', homeEn, homeRu],
   ['session', sessionEn, sessionRu],
   ['details', detailsEn, detailsRu],
-  ['settings', settingsEn, settingsRu],
+  ['profile', profileEn, profileRu],
   ['about', aboutEn, aboutRu],
   ['mnemonics', mnemonicsEn, mnemonicsRu],
 ];

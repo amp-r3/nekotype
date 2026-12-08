@@ -72,7 +72,8 @@ export async function checkDeployment(
     await expectApp(`${path}/`, 'route  ');
   }
 
-  // A retired path leads to its screen with a 301 (P8: /stats to /progress), with and without the slash.
+  // A retired path leads to its screen with a 301 (P8: /stats to /progress; /settings to /profile), with
+  // and without the slash.
   const expectRedirect = async (path, target) => {
     const { response } = await get(fetchFn, baseUrl, path);
     // Pages may answer with an absolute `location`: compare the path.

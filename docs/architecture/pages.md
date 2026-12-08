@@ -60,9 +60,11 @@ The kana table and the binding of `packages/engine` to it live in `pages/learn/l
 - `pages/about` (a lazy route; ADR 066) shows the sources of the shipped data (`ui/sources-section.tsx`: JMdict and KanjiVG) and the terms of Nekotype (`ui/terms-section.tsx`: code, name and cat, fonts): no phrase authors, no lazy chunk beyond the route, because no phrase is shipped.
   - The kana audio (P10) and stored data (P14) sections are not rendered yet.
 
-## The settings screen (`pages/settings`)
+## The profile screen (`pages/profile`)
 
-- `pages/settings` (a lazy route) is in sections: `Learning` (the learning strictness as a `Segmented`) and `Data` (reset progress, with a confirmation `Dialog`); each row has the setting's name and what it does on the left and the control on the right, under the text below 640 px. `Select` is in `shared/ui` and out of its barrel; no screen uses it now.
+- `pages/profile` (a lazy route, `ui/profile-page.tsx`) is the person first (design decisions 189–191): the "you" block (`ui/parts.tsx` `YouBlock`: the cat mark, the name, what is under it, sign-out on the right), then the `Learning` section (the learning strictness as a `Segmented`), then the account. Each row (`SettingRow`) has the name and what it does on the left and the control on the right, under the text below 640 px; its optional reserved line says why a control is disabled.
+- A guest's page is in the route chunk and imports `entities/user` only: the block named `guest` with the sign-in buttons (none on a preview), then `Data` (reset progress, with a confirmation `Dialog`).
+- A signed-in user's page loads `ui/account-panel.tsx`, a chunk with the sync engine ([sync.md](sync.md)); it frames the learning section, so until it has loaded only the title shows and nothing moves when it arrives. `Select` is in `shared/ui` and out of its barrel; no screen uses it now.
 
 ## SVG in components
 

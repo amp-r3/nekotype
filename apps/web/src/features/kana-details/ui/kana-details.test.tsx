@@ -117,7 +117,7 @@ describe('the kana details dialog', () => {
   it('closes when the screen changes', async () => {
     await open(KEY_A);
     await act(() => {
-      navigate('/settings');
+      navigate('/profile');
     });
     expect(openKanaKey.value).toBeNull();
     expect(dialog()?.open).toBe(false);

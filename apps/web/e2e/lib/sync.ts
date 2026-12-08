@@ -13,20 +13,20 @@ export async function chooseAccount(context: BrowserContext, user: string): Prom
 }
 
 /**
- * Presses the real sign-in button on `/settings`, comes back from the fake provider to `/` and
- * opens the account section.
+ * Presses the real sign-in button on `/profile`, comes back from the fake provider to `/` and
+ * opens the profile.
  */
 export async function signIn(page: Page, user: string): Promise<void> {
   await chooseAccount(page.context(), user);
-  await page.goto('/settings');
+  await page.goto('/profile');
   await page.getByRole('button', { name: 'sign in with Google' }).click();
   await page.waitForURL('/');
   await expect(homeReady(page)).toBeVisible();
-  await page.getByRole('link', { name: 'settings', exact: true }).click();
+  await page.getByRole('link', { name: 'profile', exact: true }).click();
   await expect(page.getByTestId('account-name')).toHaveText(user);
 }
 
-/** The sync status line of the account section on `/settings`. */
+/** The sync status in the profile's line under the name (design decision 190). */
 export async function expectSyncStatus(page: Page, status: string): Promise<void> {
   await expect(
     page.getByRole('status').filter({ hasText: /^(synced|pending|offline)/ }),
