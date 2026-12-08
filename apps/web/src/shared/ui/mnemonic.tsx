@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 
 // A run of kana and the marks ゛ ゜: the split keeps the runs at the odd places.
-const KANA_RUN = /([぀-ヿ]+)/;
+const KANA_RUN = /([\u3040-\u30ff]+)/;
 
 export type MnemonicProps = { readonly text: string };
 

@@ -135,7 +135,9 @@ test.describe('the mnemonic of a revealed kana', () => {
   }) => {
     await page.setViewportSize({ width: 360, height: 280 });
     await openRecall(page, 'は');
-    await page.keyboard.press('Escape');
+    // A phone has no Esc: it reveals with the button.
+    if (isMobile) await page.locator('.nk-task__show').tap();
+    else await page.keyboard.press('Escape');
     if (isMobile) for (const char of 'ha') await page.keyboard.insertText(char);
     else await page.keyboard.type('ha');
     await expect(page.locator('.nk-task__feedback .nk-mnemo')).toBeVisible();
