@@ -328,6 +328,7 @@ describe('an error in a word (decision 164, D23, Q5)', () => {
       compare: null,
       pair: null,
       difference: null,
+      mnemonic: null,
       promise: ['い', 'る'],
     });
     env.session.advance();
@@ -588,6 +589,7 @@ describe('the fluency run (D16, D25, decision 173)', () => {
       compare: null,
       pair: null,
       difference: null,
+      mnemonic: null,
       line: { kind: 'run', miss: null },
       promise: [],
     });

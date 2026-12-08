@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { hasString, loadDictionaryPart } from '@/shared/i18n';
-import { keyOf, keysOfTrack } from '@/entities/learn';
+import { keyOf, keysOfTrack, mnemonicOf } from '@/entities/learn';
 import {
   choiceError,
   differenceOf,
   mismatchError,
   promised,
+  runError,
   scriptError,
   transferError,
   twinOf,
@@ -47,6 +48,7 @@ describe('what an error shows (D23)', () => {
         right: { kana: 'は', romaji: 'ha' },
       },
       difference: 'session.pair.h.ha.ho',
+      mnemonic: null,
     });
   });
 
@@ -55,6 +57,7 @@ describe('what an error shows (D23)', () => {
       compare: { yours: null, right: { kana: 'ん', romaji: 'n' } },
       pair: { kind: 'revealed', right: { kana: 'ん', romaji: 'n' } },
       difference: null,
+      mnemonic: null,
     });
   });
 
@@ -68,6 +71,7 @@ describe('what an error shows (D23)', () => {
         right: { kana: 'ぬ', romaji: 'nu' },
       },
       difference: 'session.pair.h.nu.me',
+      mnemonic: null,
     });
   });
 });
@@ -106,6 +110,7 @@ describe('the lines of hiragana or katakana? and find the error (decisions 171, 
       compare: null,
       pair: null,
       difference: null,
+      mnemonic: null,
       line: { kind: 'script', script: 'katakana', kana: 'リ', twin: 'り' },
     });
   });
@@ -127,6 +132,7 @@ describe('transferError (decision 169)', () => {
       compare: null,
       pair: null,
       difference: null,
+      mnemonic: null,
       line: {
         kind: 'transfer',
         yours: { kana: 'タ', romaji: 'ta' },
@@ -134,5 +140,23 @@ describe('transferError (decision 169)', () => {
         right: 'カ',
       },
     });
+  });
+});
+
+describe('the mnemonic of an error (P11 plan, D9)', () => {
+  it('comes with a typed kana whose keys named no kana, and with such a run', async () => {
+    await loadDictionaryPart('mnemonics');
+    const own = mnemonicOf(hira('ぬ'));
+    expect(own).not.toBeNull();
+    expect(typedError(hira('ぬ'), null).mnemonic).toBe(own);
+    expect(runError({ key: hira('ぬ'), named: null }).mnemonic).toBe(own);
+  });
+
+  it('comes with no error that named a kana, and with no right run', async () => {
+    await loadDictionaryPart('mnemonics');
+    expect(typedError(hira('ぬ'), hira('め')).mnemonic).toBeNull();
+    expect(runError({ key: hira('ぬ'), named: hira('め') }).mnemonic).toBeNull();
+    expect(runError(null).mnemonic).toBeNull();
+    expect(choiceError(hira('ぬ'), hira('め')).mnemonic).toBeNull();
   });
 });

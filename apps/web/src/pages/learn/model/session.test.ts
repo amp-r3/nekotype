@@ -854,6 +854,7 @@ describe('learning session: the held answer and its feedback (D21, D23)', () => 
         right: { kana: 'は', romaji: 'ha' },
       },
       difference: 'session.pair.h.ha.ho',
+      mnemonic: null,
       promise: ['は'],
     });
     expect(env.session.misses.value).toEqual([0]);
@@ -878,6 +879,7 @@ describe('learning session: the held answer and its feedback (D21, D23)', () => 
     expect(env.session.feedback.value).toMatchObject({
       compare: { yours: { kana: 'す', romaji: 'su' } },
       difference: null,
+      mnemonic: null,
       promise: ['し'],
     });
   });
@@ -892,6 +894,7 @@ describe('learning session: the held answer and its feedback (D21, D23)', () => 
       compare: { yours: null, right: { kana: 'は', romaji: 'ha' } },
       pair: { kind: 'revealed', right: { kana: 'は', romaji: 'ha' } },
       difference: null,
+      mnemonic: null,
       promise: ['は'],
     });
   });

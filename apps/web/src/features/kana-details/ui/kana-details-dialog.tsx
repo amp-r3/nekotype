@@ -4,7 +4,8 @@ import { useRef } from 'preact/hooks';
 import { t } from '@/shared/i18n';
 import { defaultClock } from '@/shared/lib';
 import { Dialog } from '@/shared/ui';
-import { displayRomaji, learnView } from '@/entities/learn';
+import { displayRomaji, learnView, mnemonicOf } from '@/entities/learn';
+import { Mnemonic } from '@/shared/ui/mnemonic';
 import { loadStylesheet } from '@/shared/ui/stylesheet';
 import strokeStyles from '@/shared/ui/strokes.css?url';
 import { detailsRows } from '../lib/lines';
@@ -52,6 +53,7 @@ export function KanaDetailsDialog({ kanaKey, onClose }: KanaDetailsDialogProps):
   const key = shown.current;
   const view = key === null ? undefined : learnView.value?.kana.get(key);
   const kana = key === null ? '' : key.slice(key.indexOf(':') + 1);
+  const mnemonic = key === null ? null : mnemonicOf(key);
 
   return (
     <Dialog
@@ -72,11 +74,25 @@ export function KanaDetailsDialog({ kanaKey, onClose }: KanaDetailsDialogProps):
       }
     >
       {key !== null && view !== undefined && view.state !== 'locked' && (
-        // What is about the kana itself, over the rows about the learner (decision 174); the
-        // mnemonic (P11) and `listen` (P10) will stand on the right of the strokes.
+        // What is about the kana itself, over the rows about the learner (decisions 174, 186):
+        // the strokes and, right of them, the mnemonic; `listen` (P10) will stand by `replay`.
         <div className="mb-2 flex items-start gap-6">
           {/* A kana of its own state: one kana's strokes and `replay` never carry to the next. */}
-          <KanaStrokes key={key} kanaKey={key} open={kanaKey !== null} />
+          <KanaStrokes
+            key={key}
+            kanaKey={key}
+            open={kanaKey !== null}
+            {...(mnemonic === null
+              ? {}
+              : {
+                  aside: (
+                    <>
+                      <span className="text-ui-caption text-fur-dim">{t('details.mnemonic')}</span>
+                      <Mnemonic text={mnemonic} />
+                    </>
+                  ),
+                })}
+          />
         </div>
       )}
       {view !== undefined && view.state !== 'locked' && (

@@ -155,7 +155,7 @@ Written on 2026-12-05 against `main` at e5da550 and revised on 2026-12-06 at 218
 
 ### D9. Where the mnemonics show
 
-- An introduction of a kana (plain, transfer or build) shows `mnemonicOf(key)` in its notice line from the moment it is shown; a layout or IME notice takes the line instead. A rule introduction and a test row show none.
+- An introduction of a kana (plain, transfer or build) shows `mnemonicOf(key)` in its notice line from the moment it is shown; a layout, IME or started-over notice takes the line instead (it holds one at a time). A rule introduction and a test row show none.
 - The held error of a typed kana whose keys named no kana or that was revealed shows the right kana's mnemonic. `TaskError` gains `mnemonic: string | null`: `mnemonicOf(right)` from `typedError` with `yours` null and from `runError` with `named` null, null for every other error. An error that named another kana shows its pair's line ([ADR 132](docs/adr/132-a-typed-error-names-a-similar-kana.md)) and no mnemonic, so the two never show together. It covers a recall, a build, the first wrong kana of a word or a run, and the failed review of a placed kana.
 - The kana details show it right of the strokes, at the place of decision 174.
 - The part loads with the session runtime and with the kana details, and is prefetched on idle with the other parts of the current language. It is optional: until it has loaded, or after it failed, no mnemonic shows, and it never delays a task, an error or the dialog, unlike the parts of [ADR 121](docs/adr/121-the-sessions-lazy-parts.md), which fail their screen.

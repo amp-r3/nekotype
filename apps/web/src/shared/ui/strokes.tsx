@@ -1,4 +1,4 @@
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { isObject } from '@nekotype/shared/runtime';
 import { cx, useMediaQuery } from '../lib';
@@ -146,6 +146,8 @@ export type StrokeOrderProps = {
   readonly label?: string;
   readonly replayLabel: string;
   readonly still?: boolean;
+  // What stands right of the boxes; `replay` then stands under it (design decision 186).
+  readonly aside?: ComponentChildren;
 };
 
 /** The stroke order of a kana in its details (design decision 174): each glyph boxed and numbered, drawn on appearing and again by `replay`. */
@@ -154,13 +156,27 @@ export function StrokeOrder({
   label,
   replayLabel,
   still = false,
+  aside,
 }: StrokeOrderProps): JSX.Element {
   const [run, setRun] = useState(0);
   const narrow = useMediaQuery(NARROW);
   const size = narrow ? 'sm' : 'md';
+  const beside = aside !== undefined && aside !== null;
+  const replay = (
+    <Button
+      size="sm"
+      disabled={glyphs === null}
+      onClick={() => {
+        setRun((value) => value + 1);
+      }}
+    >
+      <ResetIcon />
+      {replayLabel}
+    </Button>
+  );
 
   return (
-    <div className="nk-stroke-order">
+    <div className={beside ? 'nk-stroke-order is-aside' : 'nk-stroke-order'}>
       {glyphs === null ? (
         <span className={`nk-strokes is-boxed is-empty is-${size}`} aria-hidden="true">
           <svg viewBox="0 0 109 109" />
@@ -176,16 +192,14 @@ export function StrokeOrder({
           {...(label !== undefined ? { label } : {})}
         />
       )}
-      <Button
-        size="sm"
-        disabled={glyphs === null}
-        onClick={() => {
-          setRun((value) => value + 1);
-        }}
-      >
-        <ResetIcon />
-        {replayLabel}
-      </Button>
+      {beside ? (
+        <div className="nk-stroke-order__aside">
+          <div className="nk-stroke-order__text">{aside}</div>
+          {replay}
+        </div>
+      ) : (
+        replay
+      )}
     </div>
   );
 }

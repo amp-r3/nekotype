@@ -7,6 +7,7 @@ import { cx, setImmersive, useMediaQuery } from '@/shared/lib';
 import { Button, Notice } from '@/shared/ui';
 import { Cat } from '@/shared/ui/cat';
 import { KanaTask } from '@/shared/ui/kana-task';
+import { Mnemonic } from '@/shared/ui/mnemonic';
 import type { KanaTaskProps, TaskLabels, TaskSession } from '@/shared/ui/kana-task';
 import { OptionCard } from '@/shared/ui/option-card';
 import type { OptionState } from '@/shared/ui/option-card';
@@ -182,7 +183,15 @@ function pairSentence(pair: FeedbackPair): ComponentChildren[] {
 // difference in `ui-label`.
 function feedbackLines(feedback: Feedback): JSX.Element | null {
   const { line } = feedback;
-  if (feedback.pair === null && feedback.difference === null && line === undefined) return null;
+  const { mnemonic } = feedback;
+  if (
+    feedback.pair === null &&
+    feedback.difference === null &&
+    mnemonic === null &&
+    line === undefined
+  ) {
+    return null;
+  }
   const run = line?.kind === 'run';
   const small = run && line.miss !== null;
   return (
@@ -205,6 +214,8 @@ function feedbackLines(feedback: Feedback): JSX.Element | null {
           {withKana(t(feedback.difference))}
         </p>
       )}
+      {/* In place of a pair's line, which never comes with it (decision 185). */}
+      {mnemonic !== null && <Mnemonic text={mnemonic} />}
     </>
   );
 }
@@ -325,6 +336,9 @@ export function SessionScreen({
         ? t('stage.turnImeOff')
         : noticeText(session.notice.value),
   );
+  // A notice takes the mnemonic's place (decision 185). A signal bound to the DOM: a wrong layout
+  // shows on a keystroke, which renders nothing.
+  const noticed = useComputed(() => notice.value !== '');
   // The lead and the answer are two signals: the line is text nodes.
   const revealed = useComputed(() => {
     const current = session.notice.value;
@@ -497,6 +511,9 @@ export function SessionScreen({
         ? ruleErrorLines(task, word.rules)
         : feedbackLines(feedback);
   const reported = word?.kind === 'word' ? word.item : null;
+  // A kana's introduction keeps two lines for its mnemonic, shown or not, and reveals nothing.
+  const intro = task.kind === 'introduction' ? task : null;
+  const mnemonic = intro?.mnemonic ?? null;
 
   const screen = (
     <div
@@ -552,10 +569,16 @@ export function SessionScreen({
                 />
               ),
             })}
+        noticeLines={intro === null ? 1 : 2}
         notice={
-          <div className="flex items-baseline gap-3">
-            <Notice reserve>{notice}</Notice>
-            <Notice lead={revealLead}>{revealAnswer}</Notice>
+          <div className={intro === null ? 'flex items-baseline gap-3' : 'min-w-0'}>
+            {mnemonic !== null && (
+              <div hidden={noticed}>
+                <Mnemonic text={mnemonic} />
+              </div>
+            )}
+            <Notice reserve={intro === null}>{notice}</Notice>
+            {intro === null && <Notice lead={revealLead}>{revealAnswer}</Notice>}
           </div>
         }
         onLeave={onLeave}

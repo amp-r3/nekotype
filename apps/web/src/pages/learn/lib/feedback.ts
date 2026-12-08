@@ -4,7 +4,7 @@ import { ROUND_MAX } from '@nekotype/model';
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import { hasString } from '@/shared/i18n';
 import type { TranslationKey } from '@/shared/i18n';
-import { displayRomaji, keysOfTrack, trackOfKey } from '@/entities/learn';
+import { displayRomaji, keysOfTrack, mnemonicOf, trackOfKey } from '@/entities/learn';
 
 // What a task answered wrong shows (P9 plan, D23; design decision 160): the learner's answer next
 // to the right one, the difference of a similar pair and the promise that the kana comes back. Pure
@@ -64,6 +64,11 @@ export type TaskError = {
   readonly pair: FeedbackPair | null;
   /** The line on how the two kana differ, when they are a similar pair with a line. */
   readonly difference: TranslationKey | null;
+  /**
+   * The right kana's mnemonic, for a typed kana whose keys named no kana or that was revealed
+   * (P11 plan, D9); null for every other error, and while its part is not loaded.
+   */
+  readonly mnemonic: string | null;
   /** A line of the task's own (a script, find the error), shown in place of the difference. */
   readonly line?: TaskLine;
 };
@@ -117,6 +122,7 @@ export function typedError(
       compare: { yours: null, right: shownRight },
       pair: { kind: 'revealed', right: shownRight },
       difference: null,
+      mnemonic: mnemonicOf(right),
     };
   }
   const shownYours = shownKana(yours);
@@ -124,11 +130,17 @@ export function typedError(
     compare: { yours: shownYours, right: shownRight },
     pair: { kind: 'typed', yours: shownYours, right: shownRight },
     difference: differenceOf(right, yours),
+    mnemonic: null,
   };
 }
 
 /** An error whose screen marks the word itself (decision 164): no comparison and no pair. */
-export const MARKED_ERROR: TaskError = { compare: null, pair: null, difference: null };
+export const MARKED_ERROR: TaskError = {
+  compare: null,
+  pair: null,
+  difference: null,
+  mnemonic: null,
+};
 
 /** A choice answered wrong: the options keep their marks, so the stage compares nothing. */
 export function choiceError(right: LearnKanaKey, chosen: LearnKanaKey): TaskError {
@@ -136,6 +148,7 @@ export function choiceError(right: LearnKanaKey, chosen: LearnKanaKey): TaskErro
     compare: null,
     pair: { kind: 'chosen', yours: shownKana(chosen), right: shownKana(right) },
     difference: differenceOf(right, chosen),
+    mnemonic: null,
   };
 }
 
@@ -160,6 +173,7 @@ export function scriptError(key: LearnKanaKey): TaskError {
     compare: null,
     pair: null,
     difference: null,
+    mnemonic: null,
     line: {
       kind: 'script',
       script: trackOfKey(key),
@@ -179,6 +193,7 @@ export function transferError(
     compare: null,
     pair: null,
     difference: null,
+    mnemonic: null,
     line: {
       kind: 'transfer',
       yours: shownKana(chosen),
@@ -194,6 +209,7 @@ export function mismatchError(odd: LearnKanaKey, wore: LearnKanaKey): TaskError 
     compare: null,
     pair: null,
     difference: null,
+    mnemonic: null,
     line: {
       kind: 'mismatch',
       kana: kanaOf(odd),
@@ -219,6 +235,7 @@ export function runError(
     pair: null,
     difference:
       first === null || first.named === null ? null : differenceOf(first.key, first.named),
+    mnemonic: first !== null && first.named === null ? mnemonicOf(first.key) : null,
     line: { kind: 'run', miss },
   };
 }

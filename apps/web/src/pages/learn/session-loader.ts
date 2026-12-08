@@ -1,4 +1,5 @@
 import { loadDictionaryPart } from '@/shared/i18n';
+import { requestMnemonics } from '@/entities/learn';
 import type {
   openSession,
   openSummaryModel,
@@ -23,6 +24,9 @@ let loaded: SessionRuntime | undefined;
 let inflight: Promise<SessionRuntime | null> | undefined;
 
 function fetchRuntime(): Promise<SessionRuntime | null> {
+  // Beside the runtime, never part of it: no task waits for a mnemonic. Before the early returns,
+  // so a part that failed is asked for again.
+  requestMnemonics();
   if (loaded !== undefined) return Promise.resolve(loaded);
   if (inflight !== undefined) return inflight;
   const runtime = import('./ui/session-runtime').then(async (module) => {

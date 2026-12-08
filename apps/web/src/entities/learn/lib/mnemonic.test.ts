@@ -1,8 +1,9 @@
-import { describe, it, expect, afterAll } from 'vitest';
+import { describe, it, expect, afterAll, vi } from 'vitest';
 import { engineTable } from '@nekotype/engine';
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import { loadDictionaryPart, setLocale } from '@/shared/i18n';
 import { mnemonicOf } from './mnemonic';
+import { requestMnemonics } from './mnemonic-part';
 import { keyOf, keysOfTrack } from './tracks';
 
 const TRACKS: readonly Track[] = ['hiragana', 'katakana'];
@@ -39,6 +40,15 @@ describe('mnemonicOf', () => {
     expect(mnemonicOf(keyOf('hiragana', 'あ'))).toBeNull();
     expect(mnemonicOf(keyOf('hiragana', 'が'))).toBeNull();
     expect(mnemonicOf(keyOf('katakana', 'キャ'))).toBeNull();
+  });
+
+  it('has its part asked for without a wait, and gives the text once it is in', async () => {
+    requestMnemonics();
+    // The call returned at once.
+    expect(mnemonicOf(keyOf('hiragana', 'あ'))).toBeNull();
+    await vi.waitFor(() => {
+      expect(mnemonicOf(keyOf('hiragana', 'あ'))).not.toBeNull();
+    });
   });
 
   it('gives a basic kana its own text, by its romaji as learning shows it', async () => {

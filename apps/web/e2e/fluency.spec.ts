@@ -75,5 +75,16 @@ test.describe('the fluency run', () => {
     expect(box?.width ?? 0).toBeLessThanOrEqual(360);
     const foot = await page.locator('.nk-task__foot').boundingBox();
     expect((foot?.y ?? 0) + (foot?.height ?? 0)).toBeLessThanOrEqual(280);
+
+    // Its end after a revealed kana is the tallest: the pair, the mnemonic and the key line.
+    await page.keyboard.press('Escape');
+    await page.keyboard.type(await runRomaji(page));
+    await expect(page.locator('.nk-task__feedback .nk-mnemo')).toBeVisible();
+    await expect
+      .poll(async () => {
+        const held = await page.locator('.nk-task__foot').boundingBox();
+        return held === null ? null : held.y + held.height;
+      })
+      .toBeLessThanOrEqual(280);
   });
 });

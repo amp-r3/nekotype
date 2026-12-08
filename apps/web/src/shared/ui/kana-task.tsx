@@ -94,6 +94,9 @@ export type KanaTaskProps = {
   readonly footEnd?: ComponentChildren;
   // The content of the reserved notice line.
   readonly notice?: ComponentChildren;
+  // 2: the introduction of a kana with a mnemonic (decision 185). The notice line is two lines
+  // high, and below 640px the row stands in the caption line.
+  readonly noticeLines?: 1 | 2;
   // Recognition: the options, as many columns as `count` (2 or 3; four by default), `large` kana
   // (contrast), `find` the error (a card per kana of a word).
   readonly options?: {
@@ -153,6 +156,7 @@ export function KanaTask({
   held = false,
   footEnd,
   notice,
+  noticeLines = 1,
   options,
   children,
   labels,
@@ -197,6 +201,23 @@ export function KanaTask({
           : null;
   const captioned = heading !== null && heading !== false && heading !== '';
   const hasPromise = promise !== undefined && promise !== null && promise !== false;
+  const rowUp =
+    noticeLines === 2 && kind === 'introduction' && stage === undefined && row !== undefined;
+
+  const rowKana = (shownRow: TaskRow): JSX.Element[] =>
+    shownRow.kana.map((each) => (
+      <span
+        key={each}
+        className={cx(
+          'nk-task__row-k',
+          each === kana && 'is-new',
+          shownRow.known?.includes(each) === true && 'is-known',
+        )}
+        lang="ja"
+      >
+        {each}
+      </span>
+    ));
 
   const built = (): ComponentChildren => {
     if (kind === 'introduction') {
@@ -214,20 +235,11 @@ export function KanaTask({
             {caret}
           </span>
           {row !== undefined && (
-            <span className="nk-task__row text-jp-cell font-jp" aria-hidden="true">
-              {row.kana.map((each) => (
-                <span
-                  key={each}
-                  className={cx(
-                    'nk-task__row-k',
-                    each === kana && 'is-new',
-                    row.known?.includes(each) === true && 'is-known',
-                  )}
-                  lang="ja"
-                >
-                  {each}
-                </span>
-              ))}
+            <span
+              className={cx('nk-task__row text-jp-cell font-jp', rowUp && 'is-up')}
+              aria-hidden="true"
+            >
+              {rowKana(row)}
             </span>
           )}
         </>
@@ -353,6 +365,7 @@ export function KanaTask({
       className={cx(
         'nk-task',
         `nk-task--${kind}`,
+        noticeLines === 2 && 'is-notice-2',
         isCoarse && 'is-coarse',
         isWrong && 'is-wrong',
         held && 'is-held',
@@ -399,7 +412,23 @@ export function KanaTask({
               className={cx('nk-task__caption text-ui-caption', !captioned && 'is-empty')}
               aria-hidden={captioned ? undefined : 'true'}
             >
-              {captioned ? heading : '\u00a0'}
+              {rowUp ? (
+                // Both captions are in the markup: the width picks one through CSS, so a resize
+                // never rebuilds the task.
+                <>
+                  <span className="nk-task__cap-wide">{heading}</span>
+                  <span className="nk-task__cap-narrow">
+                    {`${labels.newKana} · `}
+                    <span className="nk-task__caprow font-jp" aria-hidden="true">
+                      {rowKana(row)}
+                    </span>
+                  </span>
+                </>
+              ) : captioned ? (
+                heading
+              ) : (
+                '\u00a0'
+              )}
             </span>
           )}
           {stage ?? built()}

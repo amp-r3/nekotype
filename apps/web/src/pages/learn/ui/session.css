@@ -168,6 +168,28 @@
   min-height: var(--control-h-sm);
 }
 
+/* An introduction with a mnemonic reserves two lines for the notice line (decision 185). */
+.nk-task.is-notice-2 .nk-task__notice {
+  min-height: 48px;
+  align-items: flex-start;
+}
+
+.nk-task__cap-narrow {
+  display: none;
+}
+
+.nk-task__caprow {
+  display: inline-flex;
+  gap: var(--space-2);
+  font-size: 16px;
+  line-height: 16px;
+  vertical-align: -2px;
+}
+
+.nk-task__feedback .nk-mnemo {
+  margin-top: var(--space-1);
+}
+
 .nk-task__foot {
   display: flex;
   flex-wrap: wrap;
@@ -487,6 +509,21 @@
     margin-top: 0;
     font-size: 18px;
     line-height: 24px;
+  }
+  .nk-task__row.is-up,
+  .nk-task__cap-wide {
+    display: none;
+  }
+  .nk-task__cap-narrow {
+    display: inline;
+  }
+  .nk-task.is-notice-2 .nk-task__notice {
+    min-height: 40px;
+  }
+  .nk-task__feedback .nk-mnemo {
+    margin-top: 0;
+    font-size: 12px;
+    line-height: 16px;
   }
   .nk-task__compare {
     gap: var(--space-8);

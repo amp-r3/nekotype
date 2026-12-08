@@ -1,5 +1,5 @@
 import type { LearnKanaKey } from '@nekotype/shared/types';
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@/shared/i18n';
 import { StrokeOrder, type StrokeChunk, type StrokeGlyph } from '@/shared/ui/strokes';
@@ -9,6 +9,8 @@ import { loadStrokes } from '@/entities/prompt';
 export type KanaStrokesProps = {
   readonly kanaKey: LearnKanaKey;
   readonly open: boolean;
+  /** What stands right of the boxes (decision 186). */
+  readonly aside?: ComponentChildren;
 };
 
 /** A glyph for each character of a kana (a yōon gives two), or null if the chunk lacks one. */
@@ -26,7 +28,7 @@ function glyphsOf(chunk: StrokeChunk, kana: string): readonly StrokeGlyph[] | nu
  * The stroke order of the kana of the details: the chunk of its track loads when the dialog opens.
  * Until then, and after a failure, the place is empty; the next opening asks again.
  */
-export function KanaStrokes({ kanaKey, open }: KanaStrokesProps): JSX.Element {
+export function KanaStrokes({ kanaKey, open, aside }: KanaStrokesProps): JSX.Element {
   const [glyphs, setGlyphs] = useState<readonly StrokeGlyph[] | null>(null);
   const kana = kanaKey.slice(kanaKey.indexOf(':') + 1);
   const loaded = glyphs !== null;
@@ -50,6 +52,7 @@ export function KanaStrokes({ kanaKey, open }: KanaStrokesProps): JSX.Element {
       glyphs={glyphs}
       label={t('details.strokes.label', { kana })}
       replayLabel={t('details.strokes.replay')}
+      aside={aside}
     />
   );
 }

@@ -894,6 +894,7 @@ describe('learning session screen', () => {
           compare: null,
           pair: null,
           difference: null,
+          mnemonic: null,
           line: { kind: 'mismatch', kana: 'し', wrong: 'chi', right: 'shi' },
           promise: ['し'],
         };

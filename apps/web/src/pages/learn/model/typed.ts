@@ -3,7 +3,7 @@ import { MISSES_MAX } from '@nekotype/shared/runtime';
 import type { SessionTask } from '@nekotype/model/session';
 import type { LearnView } from '@nekotype/model';
 import type { LearnKanaKey } from '@nekotype/shared/types';
-import { chartRows, displayRomaji, keyOf, trackOfKey } from '@/entities/learn';
+import { chartRows, displayRomaji, keyOf, mnemonicOf, trackOfKey } from '@/entities/learn';
 import type { Keystroke } from '@/entities/learn';
 import { compile, isComplete, start, step } from '../lib/prompt';
 import type { MatchState, Matcher } from '../lib/prompt';
@@ -222,6 +222,7 @@ export function typedTask(task: SessionTask, ctx: TaskContext): BuiltTask | null
       romaji,
       row: rowOf(ctx.view, key),
       via: introductionVia(key, task.via, ctx),
+      mnemonic: mnemonicOf(key),
     };
     return { view, run: introductionRun({ key, romaji, sound: key }, ctx) };
   }
