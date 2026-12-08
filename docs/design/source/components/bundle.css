@@ -285,8 +285,10 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
   .nk-switch__track { outline-offset: 12px; }
 }
 
+/* strokes the learner asked to see drawn keep their pen's durations (`draw`, decision 188) */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  *, *::before, *::after { transition-duration: 0ms !important; }
+  *:not(.nk-strokes.is-asked *), *::before, *::after { animation-duration: 0ms !important; }
 }
 
 /* ---------- Learning task of P9 (decisions 159–172) ---------- */

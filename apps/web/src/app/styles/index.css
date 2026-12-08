@@ -34,8 +34,9 @@ html {
   outline-offset: 2px;
 }
 
+/* Strokes the learner asked to see drawn keep their pen's durations (`draw`, design decision 188). */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.nk-strokes.is-asked *),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
