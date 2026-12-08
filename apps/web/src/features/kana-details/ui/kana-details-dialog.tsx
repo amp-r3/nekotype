@@ -75,9 +75,9 @@ export function KanaDetailsDialog({ kanaKey, onClose }: KanaDetailsDialogProps):
     >
       {key !== null && view !== undefined && view.state !== 'locked' && (
         // What is about the kana itself, over the rows about the learner (decisions 174, 186):
-        // the strokes and, right of them, the mnemonic; `listen` (P10) will stand by `replay`.
+        // the strokes and, right of them, the mnemonic; `listen` (P10) will stand by `draw`.
         <div className="mb-2 flex items-start gap-6">
-          {/* A kana of its own state: one kana's strokes and `replay` never carry to the next. */}
+          {/* A kana of its own state: one kana's strokes and `draw` never carry to the next. */}
           <KanaStrokes
             key={key}
             kanaKey={key}

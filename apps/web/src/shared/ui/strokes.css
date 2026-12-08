@@ -103,7 +103,7 @@
   align-items: flex-start;
   gap: var(--space-2);
 }
-/* The mnemonic right of the box, replay under it, the column as high as the box (decision 186). */
+/* The mnemonic right of the box, draw under it, the column as high as the box (decision 186). */
 .nk-stroke-order.is-aside {
   flex-direction: row;
   align-items: stretch;
@@ -136,13 +136,14 @@
   text-align: left;
   text-wrap: wrap;
 }
+/* Everything at once, unless the learner asked to see it drawn (`draw`, design decision 188). */
 @media (prefers-reduced-motion: reduce) {
-  .nk-strokes__s {
+  .nk-strokes:not(.is-asked) .nk-strokes__s {
     animation: none;
     stroke-dashoffset: 0;
     opacity: 1;
   }
-  .nk-strokes__n {
+  .nk-strokes:not(.is-asked) .nk-strokes__n {
     animation: none;
     opacity: 1;
   }

@@ -402,8 +402,9 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
 @media (pointer: coarse) { .nk-radio { min-height: var(--touch-min); } }
 @media (prefers-reduced-motion: reduce) {
   .nk-task__card { animation: none; }
-  .nk-strokes__s { animation: none; stroke-dashoffset: 0; opacity: 1; }
-  .nk-strokes__n { animation: none; opacity: 1; }
+  /* everything at once, unless the learner asked to see it drawn (`draw`, decision 188) */
+  .nk-strokes:not(.is-asked) .nk-strokes__s { animation: none; stroke-dashoffset: 0; opacity: 1; }
+  .nk-strokes:not(.is-asked) .nk-strokes__n { animation: none; opacity: 1; }
 }
 /* a phone with the on-screen keyboard open has 280px (161): recall drops the empty caption line, the promise moves into the key line
    next to next, a choice leaves the pair sentence to the marked options, the card loses its frame; a kana prompt of a choice is
@@ -462,7 +463,7 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
 .nk-task.is-notice-2 .nk-task__notice { min-height: 48px; align-items: flex-start; }
 .nk-task__feedback .nk-mnemo { margin-top: var(--space-1); }
 .nk-task__caprow { display: inline-flex; gap: var(--space-2); font-family: var(--font-jp); font-size: 16px; line-height: 16px; vertical-align: -2px; }
-/* StrokeOrder aside (decision 186): the mnemonic right of the box, replay under it, the column as high as the box */
+/* StrokeOrder aside (decision 186): the mnemonic right of the box, draw under it, the column as high as the box */
 .nk-stroke-order.is-aside { flex-direction: row; align-items: stretch; gap: var(--space-6); }
 .nk-stroke-order__aside { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-width: 0; }
 .nk-stroke-order__text { display: flex; flex-direction: column; gap: var(--space-1); }

@@ -162,33 +162,33 @@ describe('the kana details dialog', () => {
       mnemonic.text = null;
     });
 
-    const replayButton = (): HTMLButtonElement | undefined =>
+    const drawButton = (): HTMLButtonElement | undefined =>
       [...(dialog()?.querySelectorAll('button') ?? [])].find(
-        (button) => button.textContent === t('details.strokes.replay'),
+        (button) => button.textContent === t('details.strokes.draw'),
       );
 
-    it('stands right of the strokes under its caption, with `replay` under it', async () => {
+    it('stands right of the strokes under its caption, with `draw` under it', async () => {
       mnemonic.text = 'あ looks like an antenna: a';
       await open(KEY_A);
       const aside = dialog()?.querySelector('.nk-stroke-order__aside');
       expect(aside?.textContent).toContain(t('details.mnemonic'));
       expect(aside?.querySelector('[data-testid="mnemonic"]')?.textContent).toBe(mnemonic.text);
       expect(aside?.querySelector('[data-testid="mnemonic"] [lang="ja"]')?.textContent).toBe('あ');
-      expect(aside?.contains(replayButton() ?? null)).toBe(true);
+      expect(aside?.contains(drawButton() ?? null)).toBe(true);
     });
 
     it('has no column while the part is not loaded', async () => {
       await open(KEY_A);
       expect(dialog()?.querySelector('.nk-stroke-order__aside')).toBeNull();
-      expect(replayButton()).toBeDefined();
+      expect(drawButton()).toBeDefined();
     });
   });
 
   describe('the stroke order', () => {
     const glyph = (d: string): { s: string[] } => ({ s: [d] });
-    const replay = (): HTMLButtonElement | undefined =>
+    const draw = (): HTMLButtonElement | undefined =>
       [...(dialog()?.querySelectorAll('button') ?? [])].find(
-        (button) => button.textContent === t('details.strokes.replay'),
+        (button) => button.textContent === t('details.strokes.draw'),
       );
     const drawn = (): (string | null)[] =>
       [...(dialog()?.querySelectorAll('.nk-strokes__s') ?? [])].map((path) =>
@@ -214,7 +214,7 @@ describe('the kana details dialog', () => {
       expect(dialog()?.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
         t('details.strokes.label', { kana: 'あ' }),
       );
-      expect(replay()?.disabled).toBe(false);
+      expect(draw()?.disabled).toBe(false);
     });
 
     it('shows each kana its own strokes', async () => {
@@ -237,7 +237,7 @@ describe('the kana details dialog', () => {
       strokes.load = () => new Promise(() => undefined);
       await open(KEY_A);
       expect(dialog()?.querySelector('.nk-strokes.is-empty')).not.toBeNull();
-      expect(replay()?.disabled).toBe(true);
+      expect(draw()?.disabled).toBe(true);
     });
 
     it('keeps the place after a failure, and the next opening asks again', async () => {
@@ -245,7 +245,7 @@ describe('the kana details dialog', () => {
       strokes.load = () => Promise.reject(new Error('offline'));
       await open(KEY_A);
       expect(dialog()?.querySelector('.nk-strokes.is-empty')).not.toBeNull();
-      expect(replay()?.disabled).toBe(true);
+      expect(draw()?.disabled).toBe(true);
       expect(dialog()?.querySelector('[data-testid="kana-details"]')).not.toBeNull();
 
       strokes.load = good;

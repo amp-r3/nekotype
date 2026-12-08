@@ -104,7 +104,7 @@ Micro-animations only, no springs or bounces. Only `transform` and `opacity` ani
 | the next task's card slides in (decision 159) | `dur-reveal` 240ms | `ease-out`, from 24px right |
 | strokes draw (decisions 169, 174) | the stroke's length / 0.16 units per ms, at least 260ms; 140ms between strokes | linear |
 
-The 400ms hold after an answer in a learning task is not motion: colours switch instantly and stay. Loading text does not pulse. Under `prefers-reduced-motion: reduce` there is no animation: durations are 0, the reject flash holds for 120ms without a transition. The caret does not blink. `/` has no animations, charts or new illustrations: it is in the initial JS chunk.
+The 400ms hold after an answer in a learning task is not motion: colours switch instantly and stay. Loading text does not pulse. Under `prefers-reduced-motion: reduce` there is no animation: durations are 0, the reject flash holds for 120ms without a transition. One exception: `draw` in the kana details draws the strokes when pressed, since the learner asked for it and the drawing is what it teaches; the dialog still opens with every stroke in place (decision 188). The caret does not blink. `/` has no animations, charts or new illustrations: it is in the initial JS chunk.
 
 ## Progress (`/progress`, lazy route)
 
@@ -135,7 +135,7 @@ A `Dialog` (decision 147), a lazy chunk, opened from a table cell on `/progress`
 | `mixed up with` / `путали с` | `め ×4, ね ×2`, most first; or `none yet` / `пока нет` |
 | `recognition` / `узнавание` | `78% (14 of 18)`; or `no answers yet` / `ответов пока нет` |
 
-Over the rows, what is about the kana itself: on the left the stroke order (`StrokeOrder`, decision 174) — each glyph in a 112px box (88px below 640px), the strokes numbered at their start, drawn one after another when the dialog opens at one pen speed, the current stroke `eye`; `replay` / `ещё раз` (`secondary`, `sm`, the `reset` icon) draws them again; while the stroke chunk loads or after a failure the place keeps its size. Right of it the mnemonic (decision 186): `how to remember` / `как запомнить` (`ui-caption`), the text (`Mnemonic`), and `replay` under them, so the column is as high as the box; while the `mnemonics` part has not loaded, no column. `listen` / `послушать` (P10) will stand beside `replay` — see "Later phases".
+Over the rows, what is about the kana itself: on the left the stroke order (`StrokeOrder`, decision 174) — each glyph in a 112px box (88px below 640px), the strokes numbered at their start, drawn one after another when the dialog opens at one pen speed, the current stroke `eye`; `draw` / `как писать` (`secondary`, `sm`, the `play` icon) draws them again, under reduced motion too (decision 188); while the stroke chunk loads or after a failure the place keeps its size. Right of it the mnemonic (decision 186): `how to remember` / `как запомнить` (`ui-caption`), the text (`Mnemonic`), and `draw` under them, so the column is as high as the box; while the `mnemonics` part has not loaded, no column. `listen` / `послушать` (P10) will stand beside `draw` — see "Later phases".
 
 ## Settings (`/settings`)
 
@@ -287,4 +287,4 @@ One style — `geometry`. She appears in eight places: the logo and favicon; emp
 
 ## Iconography
 
-One icon, from the code (ADR 055): `reset` — reset progress, and `replay` of the stroke order (decision 174). Linear SVG on a 24 grid, stroke 2, round caps, colour inherited from the text, drawn at `space-4` next to a label — never alone. Everything else is text: navigation and actions are words, keys are `Kbd`, pagination arrows are the characters `←` `→`. A new icon follows the same rules and is recorded in decisions.md.
+Two icons, from the code (ADR 055): `reset` — reset progress; `play` — `draw` of the stroke order (decision 188). Linear SVG on a 24 grid, stroke 2, round caps, colour inherited from the text, drawn at `space-4` next to a label — never alone. Everything else is text: navigation and actions are words, keys are `Kbd`, pagination arrows are the characters `←` `→`. A new icon follows the same rules and is recorded in decisions.md.

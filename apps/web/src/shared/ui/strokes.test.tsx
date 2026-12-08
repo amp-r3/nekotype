@@ -61,7 +61,7 @@ describe('strokes', () => {
   };
 
   it('draws the strokes in order at one pen speed, each number with its stroke', async () => {
-    await mount(<StrokeOrder glyphs={[NU]} label="stroke order: ぬ" replayLabel="replay" />);
+    await mount(<StrokeOrder glyphs={[NU]} label="stroke order: ぬ" drawLabel="draw" />);
     const image = container.querySelector('[role="img"]');
     expect(image?.getAttribute('aria-label')).toBe('stroke order: ぬ');
     expect(paths().map((path) => path.getAttribute('d'))).toEqual(NU.s);
@@ -80,7 +80,7 @@ describe('strokes', () => {
   });
 
   it('boxes the glyphs of a yōon, draws them in turn and scales the small kana', async () => {
-    await mount(<StrokeOrder glyphs={YOON} replayLabel="replay" />);
+    await mount(<StrokeOrder glyphs={YOON} drawLabel="draw" />);
     expect(container.querySelectorAll('.nk-strokes.is-boxed.is-md svg')).toHaveLength(2);
     const groups = [...container.querySelectorAll('g')];
     expect(groups.map((g) => g.getAttribute('transform'))).toEqual([
@@ -91,27 +91,30 @@ describe('strokes', () => {
     expect(timing()).toEqual(['0ms 400ms', '540ms 700ms']);
   });
 
-  it('replay draws again', async () => {
-    await mount(<StrokeOrder glyphs={[NU]} replayLabel="replay" />);
+  it('draw draws again, and says it was asked for', async () => {
+    await mount(<StrokeOrder glyphs={[NU]} drawLabel="draw" />);
     const before = paths()[0];
-    expect(button().textContent).toBe('replay');
+    expect(button().textContent).toBe('draw');
+    // Opening draws by itself, so under reduced motion the stylesheet keeps it still.
+    expect(container.querySelector('.nk-strokes.is-asked')).toBeNull();
     await act(() => {
       button().click();
     });
-    // New elements, so the stylesheet's animations start over.
+    // New elements, so the stylesheet's animations start over, under reduced motion too (decision 188).
     expect(paths()[0]).not.toBe(before);
+    expect(container.querySelector('.nk-strokes.is-asked')).not.toBeNull();
     expect(timing()).toEqual(['0ms 400ms', '540ms 1800ms']);
   });
 
-  it('keeps the place and disables replay without data', async () => {
-    await mount(<StrokeOrder glyphs={null} replayLabel="replay" />);
+  it('keeps the place and disables draw without data', async () => {
+    await mount(<StrokeOrder glyphs={null} drawLabel="draw" />);
     expect(container.querySelectorAll('.nk-strokes.is-boxed.is-empty.is-md svg')).toHaveLength(1);
     expect(paths()).toHaveLength(0);
     expect(button().disabled).toBe(true);
   });
 
   it('sets no timing when still', async () => {
-    await mount(<StrokeOrder glyphs={[NU]} still replayLabel="replay" />);
+    await mount(<StrokeOrder glyphs={[NU]} still drawLabel="draw" />);
     expect(container.querySelector('.nk-strokes.is-still')).not.toBeNull();
     expect(timing()).toEqual([' ', ' ']);
   });
@@ -138,12 +141,16 @@ describe('strokes', () => {
     );
   });
 
-  it('shows every stroke at once under reduced motion', () => {
+  it('shows every stroke at once under reduced motion, unless draw asked for the drawing', () => {
     const css = readFileSync(join(process.cwd(), 'src/shared/ui/strokes.css'), 'utf-8');
     const from = css.indexOf('@media (prefers-reduced-motion: reduce)');
     expect(from).toBeGreaterThan(-1);
     const reduced = css.slice(from, css.indexOf('@media (max-width', from));
-    expect(reduced).toMatch(/\.nk-strokes__s\s*\{\s*animation: none;\s*stroke-dashoffset: 0;/);
-    expect(reduced).toMatch(/\.nk-strokes__n\s*\{\s*animation: none;\s*opacity: 1;/);
+    expect(reduced).toMatch(
+      /\.nk-strokes:not\(\.is-asked\) \.nk-strokes__s\s*\{\s*animation: none;\s*stroke-dashoffset: 0;/,
+    );
+    expect(reduced).toMatch(
+      /\.nk-strokes:not\(\.is-asked\) \.nk-strokes__n\s*\{\s*animation: none;\s*opacity: 1;/,
+    );
   });
 });

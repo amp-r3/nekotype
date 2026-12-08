@@ -3,7 +3,7 @@ import type { detailsEn } from './en';
 export const detailsRu = {
   'details.close': 'закрыть',
   'details.strokes.label': 'порядок черт: {kana}',
-  'details.strokes.replay': 'ещё раз',
+  'details.strokes.draw': 'как писать',
   'details.mnemonic': 'как запомнить',
   'details.row.state': 'состояние',
   'details.row.memory': 'память',
