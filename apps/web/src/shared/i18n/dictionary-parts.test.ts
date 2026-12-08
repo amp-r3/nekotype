@@ -33,7 +33,7 @@ const PARTS: readonly (readonly [string, Record<string, string>, RegExp])[] = [
   ['settings', settingsEn, /^(pages\/settings|features\/sync\/ui)\//],
   ['about', aboutEn, /^pages\/about\//],
   // Optional: `mnemonicOf` reads it and gives null until it is in (P11 plan, D8).
-  ['mnemonics', mnemonicsEn, /^entities\/learn\/lib\/mnemonic\.ts$/],
+  ['mnemonics', mnemonicsEn, /^entities\/learn\/lib\/mnemonic(-part)?\.ts$/],
 ];
 
 function sources(dir: string): string[] {

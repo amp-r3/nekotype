@@ -103,6 +103,39 @@
   align-items: flex-start;
   gap: var(--space-2);
 }
+/* The mnemonic right of the box, replay under it, the column as high as the box (decision 186). */
+.nk-stroke-order.is-aside {
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.nk-stroke-order__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.nk-stroke-order__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+/* The mnemonic of a kana (Mnemonic, decisions 185, 186): this sheet is the one both a session and
+   the details link. */
+.nk-mnemo {
+  margin: 0;
+  max-width: 52ch;
+  text-align: center;
+  text-wrap: balance;
+}
+.nk-stroke-order__text .nk-mnemo {
+  max-width: none;
+  text-align: left;
+  text-wrap: wrap;
+}
 @media (prefers-reduced-motion: reduce) {
   .nk-strokes__s {
     animation: none;
@@ -115,6 +148,13 @@
   }
 }
 @media (max-width: 639px) {
+  .nk-mnemo {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .nk-stroke-order.is-aside {
+    gap: var(--space-4);
+  }
   .nk-strokes.is-origin svg {
     width: 56px;
     height: 56px;

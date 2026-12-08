@@ -32,6 +32,12 @@ export const SYNC_ENTRY = 'src/features/sync/index.ts';
 // The kana details dialog opens from the table, the home and the summary, never during a session:
 // its chunk is loaded by a dynamic import of the host and is idle-prefetched (P8 plan, D12).
 export const DETAILS_ENTRY = 'src/features/kana-details/ui/kana-details-dialog.tsx';
+// The mnemonics are an optional part of the dictionary, asked for with the session runtime and the
+// kana details: never with the first load or with a screen (P11 plan, D9).
+export const MNEMONICS_ENTRIES = [
+  'src/shared/i18n/parts/mnemonics/en.ts',
+  'src/shared/i18n/parts/mnemonics/ru.ts',
+];
 // The knowledge model is a chunk of its own, named in `vite.config.ts` (codeSplitting): the learn
 // store loads it by a dynamic import and the session runtime shares it. Never with the first load,
 // never a static import of a route (P7 plan, D22). A shared chunk has no `src` in the manifest, so
@@ -182,11 +188,12 @@ export function checkBudget(distDir) {
     }
   }
 
-  // The sync engine and the kana details stay chunks of their own that no first load and no screen
-  // pulls in.
+  // The sync engine, the kana details and the mnemonics stay chunks of their own that no first load
+  // and no screen pulls in.
   for (const [entry, what] of [
     [SYNC_ENTRY, 'The sync engine'],
     [DETAILS_ENTRY, 'The kana details dialog'],
+    ...MNEMONICS_ENTRIES.map((entry) => [entry, 'A mnemonics part']),
   ]) {
     const lazyChunk = manifest[entry];
     if (lazyChunk === undefined) {

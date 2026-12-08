@@ -5,12 +5,10 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { loadDictionaryPart, t } from '@/shared/i18n';
 import { navigate, setImmersive } from '@/shared/lib';
-import { KEY_A, KEY_I, KEY_U, sampleView } from '../test-view';
+import { KEY_A, KEY_I, KEY_U } from '../test-view';
 import { prefetchKanaDetails } from '../lib/loader';
 import { closeKanaDetails, openKanaDetails, openKanaKey } from '../model/open';
 import { KanaDetailsHost } from './kana-details-host';
-
-const view = sampleView();
 
 // happy-dom would load the file itself.
 vi.mock('@/shared/ui/stylesheet', () => ({ loadStylesheet: () => Promise.resolve() }));
@@ -29,9 +27,19 @@ vi.mock('@/entities/prompt', () => ({
   },
 }));
 
+// The part is optional: `text` null is a part that has not loaded.
+const mnemonic = vi.hoisted((): { text: string | null } => ({ text: null }));
+
 vi.mock('@/entities/learn', async (original) => {
   const actual: Record<string, unknown> = await original();
-  return { ...actual, learnView: signal(view) };
+  // The loader imports the entity at once, before this file's own lines have run.
+  const { sampleView } = await import('../test-view');
+  return {
+    ...actual,
+    learnView: signal(sampleView()),
+    mnemonicOf: () => mnemonic.text,
+    requestMnemonics: () => undefined,
+  };
 });
 
 await loadDictionaryPart('details');
@@ -147,6 +155,33 @@ describe('the kana details dialog', () => {
       openKanaDetails(KEY_A);
     });
     expect(dialog()?.open).toBe(false);
+  });
+
+  describe('the mnemonic', () => {
+    afterEach(() => {
+      mnemonic.text = null;
+    });
+
+    const replayButton = (): HTMLButtonElement | undefined =>
+      [...(dialog()?.querySelectorAll('button') ?? [])].find(
+        (button) => button.textContent === t('details.strokes.replay'),
+      );
+
+    it('stands right of the strokes under its caption, with `replay` under it', async () => {
+      mnemonic.text = 'あ looks like an antenna: a';
+      await open(KEY_A);
+      const aside = dialog()?.querySelector('.nk-stroke-order__aside');
+      expect(aside?.textContent).toContain(t('details.mnemonic'));
+      expect(aside?.querySelector('[data-testid="mnemonic"]')?.textContent).toBe(mnemonic.text);
+      expect(aside?.querySelector('[data-testid="mnemonic"] [lang="ja"]')?.textContent).toBe('あ');
+      expect(aside?.contains(replayButton() ?? null)).toBe(true);
+    });
+
+    it('has no column while the part is not loaded', async () => {
+      await open(KEY_A);
+      expect(dialog()?.querySelector('.nk-stroke-order__aside')).toBeNull();
+      expect(replayButton()).toBeDefined();
+    });
   });
 
   describe('the stroke order', () => {

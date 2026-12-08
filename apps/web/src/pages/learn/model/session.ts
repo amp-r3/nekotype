@@ -92,6 +92,8 @@ export type TaskView =
       readonly row: IntroductionRow;
       /** A build's or a transfer's introduction; null for a plain one. */
       readonly via: IntroductionVia | null;
+      /** The kana's mnemonic as it was when the task was shown (P11 plan, D9); null for none. */
+      readonly mnemonic: string | null;
     }
   | {
       readonly kind: 'recall';

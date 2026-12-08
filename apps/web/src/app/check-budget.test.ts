@@ -11,6 +11,7 @@ import {
   SESSION_PLAN_CHUNK,
   SYNC_ENTRY,
   DETAILS_ENTRY,
+  MNEMONICS_ENTRIES,
 } from '../../scripts/check-budget.mjs';
 
 // Random bytes do not compress, so a file of N KB is about N KB raw, gzip and brotli.
@@ -54,6 +55,8 @@ type Fixture = {
   // (default), folded into the initial chunk, a static import of a route chunk, or missing from the
   // manifest.
   details?: 'lazy' | 'initial' | 'route' | 'absent';
+  // The same for the two mnemonics parts.
+  mnemonics?: 'lazy' | 'initial' | 'route' | 'absent';
   // Where the model's chunk (named `model`) is: shared by lazy chunks (default), folded into the
   // initial chunk, a static import of a route chunk, or missing from the manifest.
   model?: 'lazy' | 'initial' | 'route' | 'absent';
@@ -171,6 +174,26 @@ function makeDist(f: Fixture): string {
         src: 'src/pages/progress/index.ts',
         isDynamicEntry: true,
         imports: [DETAILS_ENTRY],
+      };
+    }
+  }
+  const mnemonics = f.mnemonics ?? 'lazy';
+  if (mnemonics !== 'absent') {
+    for (const [i, entry] of MNEMONICS_ENTRIES.entries()) {
+      write(root, `assets/mnemonics${i}.js`, blob(1));
+      manifest[entry] = {
+        file: mnemonics === 'initial' ? 'assets/index.js' : `assets/mnemonics${i}.js`,
+        src: entry,
+        isDynamicEntry: mnemonics !== 'initial',
+      };
+    }
+    if (mnemonics === 'route') {
+      write(root, 'assets/about.js', blob(1));
+      manifest['src/pages/about/index.ts'] = {
+        file: 'assets/about.js',
+        src: 'src/pages/about/index.ts',
+        isDynamicEntry: true,
+        imports: [...MNEMONICS_ENTRIES],
       };
     }
   }
@@ -366,6 +389,31 @@ describe('check-budget', () => {
     expect(failuresFor({ details: 'absent' })).toEqual([
       `${DETAILS_ENTRY} is not in the manifest: its lazy loading cannot be checked`,
     ]);
+  });
+
+  it('fails when a mnemonics part is in the initial chunk', () => {
+    const failures = failuresFor({ mnemonics: 'initial' });
+    for (const entry of MNEMONICS_ENTRIES) {
+      expect(failures).toContain(
+        `A mnemonics part (${entry}) is in the initial chunk: a first visit would load it`,
+      );
+    }
+  });
+
+  it('fails when a route chunk imports a mnemonics part statically', () => {
+    expect(failuresFor({ mnemonics: 'route' })).toEqual(
+      MNEMONICS_ENTRIES.map(
+        () => 'A mnemonics part is a static import of the route chunk assets/about.js',
+      ),
+    );
+  });
+
+  it('fails when the mnemonics are missing from the manifest', () => {
+    expect(failuresFor({ mnemonics: 'absent' })).toEqual(
+      MNEMONICS_ENTRIES.map(
+        (entry) => `${entry} is not in the manifest: its lazy loading cannot be checked`,
+      ),
+    );
   });
 
   it('passes when the model is a chunk of its own', () => {

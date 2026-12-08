@@ -128,6 +128,26 @@ test.describe('an error in a session (P9 plan, D23; decisions 160, 162)', () => 
   });
 });
 
+test.describe('the mnemonic of a revealed kana', () => {
+  test('on a phone over its keyboard leaves the key line in view @mobile', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 280 });
+    await openRecall(page, 'は');
+    await page.keyboard.press('Escape');
+    if (isMobile) for (const char of 'ha') await page.keyboard.insertText(char);
+    else await page.keyboard.type('ha');
+    await expect(page.locator('.nk-task__feedback .nk-mnemo')).toBeVisible();
+    await expect
+      .poll(async () => {
+        const box = await page.locator('.nk-task__foot').boundingBox();
+        return box === null ? null : box.y + box.height;
+      })
+      .toBeLessThanOrEqual(280);
+  });
+});
+
 test.describe('the frame of a task', () => {
   test('on a phone over its keyboard each kind keeps its key line in view @mobile', async ({
     page,
@@ -159,8 +179,15 @@ test.describe('the frame of a task', () => {
   test('a task lies on a card that slides in, and not under reduced motion', async ({ page }) => {
     await page.goto('/');
     await startFromHome(page);
-    await expect(page.locator('.nk-task__caption')).toHaveText('new kana · the vowels');
-    await expect(page.locator('.nk-task__row-k.is-new')).toHaveText('あ');
+    // The caption and the row stand in the markup twice: the width shows one of each (decision 185).
+    const caption = page.locator('.nk-task__caption');
+    const row = page.locator('.nk-task__row .nk-task__row-k.is-new');
+    await expect(caption).toHaveText('new kana · the vowels', { useInnerText: true });
+    await expect(row).toHaveText('あ');
+    await expect(row).toBeVisible();
+    await page.setViewportSize({ width: 360, height: 640 });
+    await expect(row).toBeHidden();
+    await expect(page.locator('.nk-task__caprow .is-new')).toBeVisible();
     const card = page.locator('.nk-task__card');
     await expect(card).toHaveCSS('animation-name', 'nk-task-in');
     await page.emulateMedia({ reducedMotion: 'reduce' });
