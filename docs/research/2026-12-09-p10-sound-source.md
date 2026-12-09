@@ -2,7 +2,7 @@
 
 Written on 2026-12-09, before P10 is specified. O6 asks for the source of the kana sounds ([Decisions](../spec/decisions.md)): a licence that allows redistribution, one voice and one level for every learnable kana of both scripts, and an attribution that fits `/about`. On 2026-12-09 the maintainer allowed speech synthesis rendered once into files, the third candidate of O6. Choosing it amends A44 and the "speech synthesis" item of the out-of-scope list ([Product scope](../spec/README.md#product-scope)).
 
-This note decides nothing and changes no code. It compares the candidates, renders every sound with three synthesis engines and measures the files. The maintainer chooses a voice by listening, and an ADR records the choice.
+This note changes no code. Its [outcome](#outcome) is that synthesis was rejected by ear and P10 deferred. It compares the candidates, renders every sound with three synthesis engines and measures the files. The maintainer chooses a voice by listening, and an ADR records the choice.
 
 ## In short
 
@@ -147,17 +147,16 @@ All three engines are trained on sentences, and a single mora is not a sentence.
 - **O6** is resolved by the ADR. O15 (mnemonics checked against the sound) can then be done with the chosen voice.
 - **content.md or architecture.md** describe the renderer: its input (the kana table), its output (`sound` per entry, the files) and the credit. phases.md P10 names the source.
 
-## For the maintainer
+## Outcome
 
-1. **Which voice?** Listen on the bench. The trial gives no winner on paper:
-   - Kokoro sounds the most natural, and its licence leaves the files free.
-   - Open JTalk has the clearest licence trail but a robotic timbre.
-   - MeloTTS is uneven and of unknown provenance.
+On 2026-12-09 the maintainer rejected the three voices by ear and deferred P10; P12 comes next. O6 stays open. The path left is recordings by a native speaker, released under CC0. Everything else in this note applies to them unchanged:
 
-   If none is good enough, recordings come back as the only path.
+- the 122 sounds and the files shared by ぢ, づ and を;
+- katakana as the reading of は and へ, and the [v] question of the ヴ row;
+- MP3 at 48 kbit/s;
+- the rejection of near-silent files before any levelling.
 
-2. **The ヴ row:** [v] as rendered, or [b] as many speakers say it?
-3. **A native check:** should a native speaker listen to the chosen 122 files before they ship (the content review, like the mnemonics of O9)?
+If synthesis is tried again, it needs a method that gives an isolated mora: for example the mora cut out of a carrier word, or a voice cloned from a reference recording with a clear licence. It must not level a silent file.
 
 ## Sources
 
