@@ -36,5 +36,24 @@ describe('profile page: the account chunk fails', () => {
       el.textContent.includes(t('route.retry')),
     );
     expect(retry).toBe(true);
+    // Learning does not depend on the account chunk: it stays, with its strictness switch.
+    const headings = Array.from(container.querySelectorAll('h2')).map((el) => el.textContent);
+    expect(headings).toEqual([t('profile.learn.title')]);
+    expect(
+      container.querySelector(`[aria-label="${t('profile.learn.strictness')}"]`),
+    ).not.toBeNull();
+  });
+
+  it('shows learning before the account chunk has loaded', async () => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    const db = createMemoryDb();
+    await db.put('meta', 'userId', 'user-1');
+    await initUser(db);
+    render(<ProfilePage />, container);
+    expect(container.textContent).toContain(t('profile.learn.title'));
+    expect(
+      container.querySelector(`[aria-label="${t('profile.learn.strictness')}"]`),
+    ).not.toBeNull();
   });
 });

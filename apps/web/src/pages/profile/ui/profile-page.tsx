@@ -1,4 +1,4 @@
-import type { ComponentChildren, ComponentType, JSX } from 'preact';
+import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@/shared/i18n';
 import type { Strictness } from '@nekotype/engine';
@@ -7,6 +7,7 @@ import { resetLearning } from '@/entities/learn';
 import { authAvailable, beginSignIn, userId } from '@/entities/user';
 import { learnStrictness, setLearnStrictness } from '@/entities/settings';
 import { Section, SettingRow, YouBlock } from './parts';
+import type * as AccountModule from './account-panel';
 
 function Learning(): JSX.Element {
   return (
@@ -113,44 +114,57 @@ function GuestData(): JSX.Element {
   );
 }
 
-// A signed-in user's profile is a chunk of its own, with the sync engine (D17). It frames the
-// learning section: the "you" block above it, the account below. Until it has loaded only the title
-// shows, so nothing moves when it arrives; if it fails, the route's notice of a failed load, with retry.
-function SignedIn({ children }: { readonly children: ComponentChildren }): JSX.Element | null {
-  const [Panel, setPanel] = useState<ComponentType<{ children: ComponentChildren }> | null>(null);
+// A signed-in user's account is a chunk of its own, with the sync engine (D17): the "you" block
+// above the learning section and the account below it. Learning does not wait for it. Until the
+// chunk has loaded the block's place keeps the cat mark's height, so learning barely moves when it
+// arrives; if it fails, that place shows the route's notice of a failed load, with retry. Sign-out's
+// busy state lives here, so it disables delete in the other part as well.
+function SignedIn(): JSX.Element {
+  const [account, setAccount] = useState<typeof AccountModule | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
     import('./account-panel').then(
       (m) => {
-        setPanel(() => m.AccountPanel);
+        setAccount(m);
       },
       () => {
         setFailed(true);
       },
     );
   }, [attempt]);
-  if (Panel !== null) return <Panel>{children}</Panel>;
-  if (!failed) return null;
   return (
-    <Notice
-      reserve
-      tone="miss"
-      action={
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => {
-            setFailed(false);
-            setAttempt((n) => n + 1);
-          }}
-        >
-          {t('route.retry')}
-        </Button>
-      }
-    >
-      {t('route.loadError')}
-    </Notice>
+    <>
+      <div className="min-h-12">
+        {account !== null ? (
+          <account.AccountYou busy={busy} setBusy={setBusy} />
+        ) : (
+          failed && (
+            <Notice
+              reserve
+              tone="miss"
+              action={
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setFailed(false);
+                    setAttempt((n) => n + 1);
+                  }}
+                >
+                  {t('route.retry')}
+                </Button>
+              }
+            >
+              {t('route.loadError')}
+            </Notice>
+          )
+        )}
+      </div>
+      <Learning />
+      {account !== null && <account.AccountDanger busy={busy} />}
+    </>
   );
 }
 
@@ -163,9 +177,7 @@ export function ProfilePage(): JSX.Element {
     <section className="flex w-full max-w-[640px] flex-col gap-8 sm:gap-12">
       <h1 className="text-ui-title text-fur">{t('page.profile')}</h1>
       {userId.value !== null ? (
-        <SignedIn>
-          <Learning />
-        </SignedIn>
+        <SignedIn />
       ) : (
         <>
           <GuestYou />
