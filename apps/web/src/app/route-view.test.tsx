@@ -7,7 +7,7 @@ import type { ComponentType } from 'preact';
 import { t } from '@/shared/i18n';
 import type { RoutePath } from './route-paths';
 
-// No chunk is loaded; `/settings` has failed, the others are still loading.
+// No chunk is loaded; `/profile` has failed, the others are still loading.
 vi.mock('./route-state', () => ({
   loadedRoutes: signal<ReadonlyMap<RoutePath, ComponentType>>(new Map()),
   failedRoutes: signal<ReadonlySet<RoutePath>>(new Set(['/profile'])),

@@ -2,7 +2,7 @@ import type { ComponentChildren, ComponentType, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@/shared/i18n';
 import type { Strictness } from '@nekotype/engine';
-import { Button, Dialog, ResetIcon, Segmented } from '@/shared/ui';
+import { Button, Dialog, Notice, ResetIcon, Segmented } from '@/shared/ui';
 import { resetLearning } from '@/entities/learn';
 import { authAvailable, beginSignIn, userId } from '@/entities/user';
 import { learnStrictness, setLearnStrictness } from '@/entities/settings';
@@ -115,15 +115,43 @@ function GuestData(): JSX.Element {
 
 // A signed-in user's profile is a chunk of its own, with the sync engine (D17). It frames the
 // learning section: the "you" block above it, the account below. Until it has loaded only the title
-// shows, so nothing moves when it arrives.
+// shows, so nothing moves when it arrives; if it fails, the route's notice of a failed load, with retry.
 function SignedIn({ children }: { readonly children: ComponentChildren }): JSX.Element | null {
   const [Panel, setPanel] = useState<ComponentType<{ children: ComponentChildren }> | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    void import('./account-panel').then((m) => {
-      setPanel(() => m.AccountPanel);
-    });
-  }, []);
-  return Panel === null ? null : <Panel>{children}</Panel>;
+    import('./account-panel').then(
+      (m) => {
+        setPanel(() => m.AccountPanel);
+      },
+      () => {
+        setFailed(true);
+      },
+    );
+  }, [attempt]);
+  if (Panel !== null) return <Panel>{children}</Panel>;
+  if (!failed) return null;
+  return (
+    <Notice
+      reserve
+      tone="miss"
+      action={
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          {t('route.retry')}
+        </Button>
+      }
+    >
+      {t('route.loadError')}
+    </Notice>
+  );
 }
 
 /**

@@ -86,8 +86,8 @@ export function AccountPanel({ children }: { readonly children: ComponentChildre
     setDeleting(false);
   };
 
-  // The reason delete is disabled, in its reserved line; sign out has none: offline the status
-  // beside it already says so (design decisions 121, 190).
+  // The reason delete is disabled, in its reserved line; sign out's is the status beside it:
+  // "offline", or the needs-connection line when another status shows (design decisions 121, 190).
   const caption = expired
     ? t('profile.account.signInToDelete')
     : needsConnection
@@ -127,6 +127,13 @@ export function AccountPanel({ children }: { readonly children: ComponentChildre
           <Notice inline tone={status === 'blocked' ? 'miss' : undefined}>
             {t(STATUS_KEYS[status])}
           </Notice>
+          {/* Sign out is disabled offline; when another status hides "offline", say why. */}
+          {needsConnection && status !== 'offline' && (
+            <span data-testid="sign-out-reason">
+              {' · '}
+              {t('profile.account.needsConnection')}
+            </span>
+          )}
           {status === 'expired' && user !== null && (
             <Button
               variant="secondary"

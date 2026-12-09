@@ -167,6 +167,23 @@ describe('AccountPanel', () => {
     );
   });
 
+  it('says sign-out needs a connection when another status hides "offline"', async () => {
+    setOnline(false);
+    setStatus('blocked');
+    await show();
+    expect(button(container, t('profile.account.signOut')).disabled).toBe(true);
+    const line = container.querySelector('[data-testid="sync-line"]')?.textContent;
+    expect(line).toContain(t('profile.sync.blocked'));
+    expect(line).toContain(t('profile.account.needsConnection'));
+  });
+
+  it('adds no needs-connection line beside the "offline" status', async () => {
+    setOnline(false);
+    setStatus('offline');
+    await show();
+    expect(container.querySelector('[data-testid="sign-out-reason"]')).toBeNull();
+  });
+
   it('lets an expired session sign out offline: the server has no session left', async () => {
     await signIn({ expired: true });
     setOnline(false);
