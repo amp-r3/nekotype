@@ -36,12 +36,12 @@ test.describe('two devices of one account (storage-sync.md, "Batches")', () => {
     await playLearningSession(b);
     await b.clock.fastForward(10_000);
     // Both sessions reached the server before B goes offline.
-    await b.getByRole('link', { name: 'settings', exact: true }).click();
+    await b.getByRole('link', { name: 'profile', exact: true }).click();
     await expectSyncStatus(b, 'synced');
 
     // B goes offline and answers a second session; A answers one at the same time.
     await contextB.setOffline(true);
-    await b.getByRole('link', { name: 'settings', exact: true }).click();
+    await b.getByRole('link', { name: 'profile', exact: true }).click();
     await b.getByRole('link', { name: 'learn', exact: true }).click();
     await expect(homeReady(b)).toBeVisible();
     await startFromHome(b);
@@ -52,10 +52,10 @@ test.describe('two devices of one account (storage-sync.md, "Batches")', () => {
     // B comes back: it sends its session and reads A's.
     await contextB.setOffline(false);
     await b.clock.fastForward(10_000);
-    await b.getByRole('link', { name: 'settings', exact: true }).click();
+    await b.getByRole('link', { name: 'profile', exact: true }).click();
     await expectSyncStatus(b, 'synced');
     await a.clock.fastForward(10_000);
-    await a.getByRole('link', { name: 'settings', exact: true }).click();
+    await a.getByRole('link', { name: 'profile', exact: true }).click();
     await expectSyncStatus(a, 'synced');
 
     // A reads what B sent when it starts again; the pull and the new fold come after the first paint.

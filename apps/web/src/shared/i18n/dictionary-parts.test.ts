@@ -5,7 +5,7 @@ import { progressEn } from './parts/progress/en';
 import { homeEn } from './parts/home/en';
 import { sessionEn } from './parts/session/en';
 import { detailsEn } from './parts/details/en';
-import { settingsEn } from './parts/settings/en';
+import { profileEn } from './parts/profile/en';
 import { aboutEn } from './parts/about/en';
 import { mnemonicsEn } from './parts/mnemonics/en';
 
@@ -30,7 +30,7 @@ const PARTS: readonly (readonly [string, Record<string, string>, RegExp])[] = [
   ['session', sessionEn, /^pages\/learn\/ui\/(session-|report\/)/],
   ['details', detailsEn, /^features\/kana-details\//],
   // The "another account" dialog loads the settings part before it shows (design decision 118).
-  ['settings', settingsEn, /^(pages\/settings|features\/sync\/ui)\//],
+  ['profile', profileEn, /^(pages\/profile|features\/sync\/ui)\//],
   ['about', aboutEn, /^pages\/about\//],
   // Optional: `mnemonicOf` reads it and gives null until it is in (P11 plan, D8).
   ['mnemonics', mnemonicsEn, /^entities\/learn\/lib\/mnemonic(-part)?\.ts$/],

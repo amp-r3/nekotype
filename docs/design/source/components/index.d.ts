@@ -329,7 +329,7 @@ export interface NavProps {
   active?: string | null;
   lang?: 'en' | 'ru';
   onLang?: (lang: 'en' | 'ru') => void;
-  /** Sign-in link label (leads to /settings); null hides it (signed in, preview environments). */
+  /** Sign-in link label (leads to /profile); null hides it (signed in, preview environments). */
   loginLabel?: string | null;
   onNavigate?: (id: string) => void;
   label?: string;

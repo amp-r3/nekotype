@@ -25,7 +25,7 @@ test.describe('two tabs of one device (storage-sync.md, "Batches")', () => {
 
     // Both tabs wait 10 seconds after their session, then ask for the lock.
     await Promise.all([page.clock.fastForward(10_000), second.clock.fastForward(10_000)]);
-    await page.getByRole('link', { name: 'settings', exact: true }).click();
+    await page.getByRole('link', { name: 'profile', exact: true }).click();
     await expectSyncStatus(page, 'synced');
 
     // Two sessions started and finished, each counted once.

@@ -42,10 +42,10 @@ describe('the sign-in link of the navigation', () => {
     });
   }
 
-  it('offers sign in to a guest on the production host, leading to /settings', async () => {
+  it('offers sign in to a guest on the production host, leading to /profile', async () => {
     await show({}, 'nekotype.pages.dev');
     expect(signInLink()?.textContent).toBe(t('nav.signIn'));
-    expect(signInLink()?.getAttribute('href')).toBe('/settings');
+    expect(signInLink()?.getAttribute('href')).toBe('/profile');
   });
 
   it('is not rendered on a preview', async () => {
@@ -61,6 +61,6 @@ describe('the sign-in link of the navigation', () => {
   it('returns as sign in again while the session is expired', async () => {
     await show({ userId: 'user-1', sessionExpired: true }, 'nekotype.pages.dev');
     expect(signInLink()?.textContent).toBe(t('nav.signInAgain'));
-    expect(signInLink()?.getAttribute('href')).toBe('/settings');
+    expect(signInLink()?.getAttribute('href')).toBe('/profile');
   });
 });

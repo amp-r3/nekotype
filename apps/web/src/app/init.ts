@@ -10,8 +10,8 @@ function routeTitle(path: string): string {
   switch (path) {
     case '/progress':
       return `${t('page.progress')} — ${t('app.title')}`;
-    case '/settings':
-      return `${t('page.settings')} — ${t('app.title')}`;
+    case '/profile':
+      return `${t('page.profile')} — ${t('app.title')}`;
     case '/about':
       return `${t('page.about')} — ${t('app.title')}`;
     default:

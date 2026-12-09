@@ -12,6 +12,9 @@ export type NoticeProps = {
   readonly lead?: ComponentChildren;
   // One link or small button at the end of the line.
   readonly action?: ComponentChildren | undefined;
+  // Flows in a line of text that starts before it, wrapping by words with it: the sync status after
+  // the provider in the profile (design decision 190). Without an `action`.
+  readonly inline?: boolean;
   readonly children?: ComponentChildren;
 };
 
@@ -22,6 +25,7 @@ export function Notice({
   loading,
   lead,
   action,
+  inline,
   children,
 }: NoticeProps): JSX.Element {
   const reveal = lead !== undefined;
@@ -32,7 +36,7 @@ export function Notice({
       aria-busy={loading === true ? true : undefined}
       className={cx(
         reveal ? 'text-mono-romaji font-mono' : 'text-ui-label',
-        'flex items-baseline gap-3',
+        inline === true ? 'inline' : 'flex items-baseline gap-3',
         tone === 'miss' ? 'text-miss' : 'text-fur-dim',
         reserve === true && 'min-h-5',
       )}

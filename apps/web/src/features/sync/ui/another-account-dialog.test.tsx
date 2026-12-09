@@ -8,7 +8,7 @@ import { AnotherAccountDialog } from './another-account-dialog';
 
 vi.mock('../model/runtime', () => ({ resolveAnotherAccount: vi.fn(() => Promise.resolve()) }));
 
-await loadDictionaryPart('settings');
+await loadDictionaryPart('profile');
 
 function button(root: ParentNode, label: string): HTMLButtonElement {
   const found = Array.from(root.querySelectorAll('button')).find((b) => b.textContent === label);

@@ -32,7 +32,7 @@ describe('App shell: navigation, lazy screens and the unknown path', () => {
     const nav = container.querySelector('nav');
     expect(nav?.getAttribute('aria-label')).toBe(t('nav.label'));
     expect(Array.from(nav?.querySelectorAll('a') ?? []).map((a) => a.getAttribute('href'))).toEqual(
-      ['/', '/progress', '/settings'],
+      ['/', '/progress', '/profile'],
     );
     expect(nav?.querySelector('[aria-current="page"]')?.getAttribute('href')).toBe('/');
     expect(container.querySelector('footer a')?.getAttribute('href')).toBe('/about');
@@ -84,7 +84,7 @@ describe('App shell: navigation, lazy screens and the unknown path', () => {
   it('every other screen opens from its address', async () => {
     for (const [path, title] of [
       ['/progress', 'page.progress'],
-      ['/settings', 'page.settings'],
+      ['/profile', 'page.profile'],
       ['/about', 'page.about'],
     ] as const) {
       navigate(path);

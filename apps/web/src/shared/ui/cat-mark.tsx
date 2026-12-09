@@ -2,18 +2,18 @@
 // rights reserved, and not covered by the AGPL; the rest of this file is. See NOTICE.md and BRAND.md.
 import type { JSX } from 'preact';
 
-// A file of its own, not in `cat.tsx`: only the lazy account panel draws it, so it stays out of the
-// initial chunk.
+// A file of its own, not in `cat.tsx`: only the profile draws it, so it stays out of the initial
+// chunk.
 export type CatMarkProps = {
   readonly size?: number;
   readonly className?: string;
 };
 
 /**
- * The cat mark: the head of the logo (design `Cat` `mark`), beside the profile of the account
- * section (design decision 123). Decorative.
+ * The cat mark: the head of the logo (design `Cat` `mark`), beside the name in the profile
+ * (design decisions 123, 190). Decorative.
  */
-export function CatMark({ size = 40, className = '' }: CatMarkProps): JSX.Element {
+export function CatMark({ size = 48, className = '' }: CatMarkProps): JSX.Element {
   return (
     <svg
       viewBox="24 6 48 48"

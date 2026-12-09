@@ -31,7 +31,7 @@ vi.mock('@/entities/user', async (original) => ({
   beginSignIn,
 }));
 
-await loadDictionaryPart('settings');
+await loadDictionaryPart('profile');
 
 const setStatus = (status: SyncStatus): void => {
   Reflect.set(syncStatus, 'value', status);
@@ -68,7 +68,12 @@ describe('AccountPanel', () => {
   document.body.appendChild(container);
   const show = async (): Promise<void> => {
     await act(() => {
-      render(<AccountPanel />, container);
+      render(
+        <AccountPanel>
+          <p data-testid="learning">learning</p>
+        </AccountPanel>,
+        container,
+      );
     });
   };
   beforeEach(async () => {
@@ -86,16 +91,16 @@ describe('AccountPanel', () => {
   });
 
   it.each<[SyncStatus, TranslationKey]>([
-    ['synced', 'settings.sync.synced'],
-    ['pending', 'settings.sync.pending'],
-    ['offline', 'settings.sync.offline'],
-    ['expired', 'settings.sync.expired'],
-    ['blocked', 'settings.sync.blocked'],
+    ['synced', 'profile.sync.synced'],
+    ['pending', 'profile.sync.pending'],
+    ['offline', 'profile.sync.offline'],
+    ['expired', 'profile.sync.expired'],
+    ['blocked', 'profile.sync.blocked'],
   ])('shows the %s status', async (status, key) => {
     setStatus(status);
     await show();
     expect(container.textContent).toContain(t(key));
-    expect(container.textContent).toContain(t('settings.account.title'));
+    expect(container.textContent).toContain(t('profile.account.title'));
   });
 
   it('follows the status while it is shown', async () => {
@@ -104,13 +109,25 @@ describe('AccountPanel', () => {
     await act(() => {
       setStatus('synced');
     });
-    expect(container.textContent).toContain(t('settings.sync.synced'));
+    expect(container.textContent).toContain(t('profile.sync.synced'));
   });
 
-  it('shows the profile: the name and the provider', async () => {
+  it('frames the learning section: the "you" block above it, the account below (decision 190)', async () => {
+    await show();
+    const order = Array.from(
+      container.querySelectorAll('[data-testid="account-name"], [data-testid="learning"], h2'),
+    )
+      .filter((el) => el.closest('dialog') === null)
+      .map((el) => el.textContent);
+    expect(order).toEqual(['shiro', 'learning', t('profile.account.title')]);
+  });
+
+  it('shows the profile: the name, then the provider and the status on one line', async () => {
     await show();
     expect(container.querySelector('[data-testid="account-name"]')?.textContent).toBe('shiro');
-    expect(container.textContent).toContain(t('settings.account.viaGithub'));
+    expect(container.querySelector('[data-testid="sync-line"]')?.textContent).toBe(
+      `${t('profile.account.viaGithub')} · ${t('profile.sync.synced')}`,
+    );
     expect(container.querySelector('[data-testid="cat-mark"]')).not.toBeNull();
     expect(container.querySelector('img')).toBeNull();
   });
@@ -121,12 +138,12 @@ describe('AccountPanel', () => {
     expect(container.querySelector('[data-testid="account-name"]')?.textContent).toBe(
       'a@example.com',
     );
-    expect(container.textContent).toContain(t('settings.account.viaGoogle'));
+    expect(container.textContent).toContain(t('profile.account.viaGoogle'));
 
     await signIn({ profile: { displayName: null, email: null, provider: 'google' } });
     await show();
     expect(container.querySelector('[data-testid="account-name"]')?.textContent).toBe(
-      t('settings.account.noName'),
+      t('profile.account.noName'),
     );
   });
 
@@ -135,17 +152,36 @@ describe('AccountPanel', () => {
     setStatus('expired');
     await show();
     await act(() => {
-      button(container, t('settings.account.signInAgain')).click();
+      button(container, t('profile.account.signInAgain')).click();
     });
     expect(beginSignIn).toHaveBeenCalledWith('github');
   });
 
-  it('disables sign-out offline and says why', async () => {
+  it('disables sign-out offline: the status beside it says why', async () => {
     setOnline(false);
     setStatus('offline');
     await show();
-    expect(button(container, t('settings.account.signOut')).disabled).toBe(true);
-    expect(container.textContent).toContain(t('settings.account.needsConnection'));
+    expect(button(container, t('profile.account.signOut')).disabled).toBe(true);
+    expect(container.querySelector('[data-testid="sync-line"]')?.textContent).toContain(
+      t('profile.sync.offline'),
+    );
+  });
+
+  it('says sign-out needs a connection when another status hides "offline"', async () => {
+    setOnline(false);
+    setStatus('blocked');
+    await show();
+    expect(button(container, t('profile.account.signOut')).disabled).toBe(true);
+    const line = container.querySelector('[data-testid="sync-line"]')?.textContent;
+    expect(line).toContain(t('profile.sync.blocked'));
+    expect(line).toContain(t('profile.account.needsConnection'));
+  });
+
+  it('adds no needs-connection line beside the "offline" status', async () => {
+    setOnline(false);
+    setStatus('offline');
+    await show();
+    expect(container.querySelector('[data-testid="sign-out-reason"]')).toBeNull();
   });
 
   it('lets an expired session sign out offline: the server has no session left', async () => {
@@ -153,8 +189,8 @@ describe('AccountPanel', () => {
     setOnline(false);
     setStatus('expired');
     await show();
-    expect(button(container, t('settings.account.signOut')).disabled).toBe(false);
-    expect(container.textContent).not.toContain(t('settings.account.needsConnection'));
+    expect(button(container, t('profile.account.signOut')).disabled).toBe(false);
+    expect(container.textContent).not.toContain(t('profile.account.needsConnection'));
   });
 
   it('signs out without a dialog when nothing is unsent', async () => {
@@ -162,7 +198,7 @@ describe('AccountPanel', () => {
     vi.mocked(signOut).mockResolvedValue(true);
     await show();
     await act(async () => {
-      button(container, t('settings.account.signOut')).click();
+      button(container, t('profile.account.signOut')).click();
       await settle();
     });
     expect(signOut).toHaveBeenCalledTimes(1);
@@ -176,7 +212,7 @@ describe('AccountPanel', () => {
       vi.mocked(signOut).mockResolvedValue(true);
       await show();
       await act(async () => {
-        button(container, t('settings.account.signOut')).click();
+        button(container, t('profile.account.signOut')).click();
         await settle();
       });
       const dialog = container.querySelector('dialog');
@@ -187,7 +223,7 @@ describe('AccountPanel', () => {
 
       await act(async () => {
         await setLocale('ru');
-        await loadDictionaryPart('settings');
+        await loadDictionaryPart('profile');
       });
       expect(dialog.textContent).toContain(ru);
     },
@@ -199,7 +235,7 @@ describe('AccountPanel', () => {
     await show();
     const open = async (): Promise<HTMLDialogElement> => {
       await act(async () => {
-        button(container, t('settings.account.signOut')).click();
+        button(container, t('profile.account.signOut')).click();
         await settle();
       });
       const dialog = container.querySelector('dialog');
@@ -227,10 +263,10 @@ describe('AccountPanel', () => {
     vi.mocked(signOut).mockResolvedValue(false);
     await show();
     await act(async () => {
-      button(container, t('settings.account.signOut')).click();
+      button(container, t('profile.account.signOut')).click();
       await settle();
     });
-    expect(button(container, t('settings.account.signOut')).disabled).toBe(false);
+    expect(button(container, t('profile.account.signOut')).disabled).toBe(false);
   });
   describe('delete account', () => {
     const deleteDialog = (): HTMLDialogElement => {
@@ -251,25 +287,35 @@ describe('AccountPanel', () => {
     const openDialog = async (): Promise<HTMLDialogElement> => {
       await show();
       await act(() => {
-        button(container, t('settings.account.delete')).click();
+        button(container, t('profile.account.deleteAction')).click();
       });
       return deleteDialog();
     };
+
+    const note = (): string | undefined =>
+      container.querySelector('[data-testid="row-note"]')?.textContent;
+
+    it('is a row of its own, its reason line reserved while there is nothing to say', async () => {
+      await show();
+      expect(container.textContent).toContain(t('profile.account.delete'));
+      expect(container.textContent).toContain(t('delete.text'));
+      expect(button(container, t('profile.account.deleteAction')).disabled).toBe(false);
+      expect(note()).toBe('');
+    });
 
     it('disables the button offline and with an expired session, and says why', async () => {
       setOnline(false);
       setStatus('offline');
       await show();
-      expect(button(container, t('settings.account.delete')).disabled).toBe(true);
-      expect(container.textContent).toContain(t('settings.account.needsConnection'));
+      expect(button(container, t('profile.account.deleteAction')).disabled).toBe(true);
+      expect(note()).toBe(t('profile.account.needsConnection'));
 
       await signIn({ expired: true });
       setOnline(false);
       setStatus('expired');
       await show();
-      expect(button(container, t('settings.account.delete')).disabled).toBe(true);
-      expect(container.textContent).toContain(t('settings.account.signInToDelete'));
-      expect(container.textContent).not.toContain(t('settings.account.needsConnection'));
+      expect(button(container, t('profile.account.deleteAction')).disabled).toBe(true);
+      expect(note()).toBe(t('profile.account.signInToDelete'));
     });
 
     it('keeps the action disabled until the word is typed', async () => {
@@ -297,7 +343,7 @@ describe('AccountPanel', () => {
 
     it('asks for the word of the current language', async () => {
       await setLocale('ru');
-      await loadDictionaryPart('settings');
+      await loadDictionaryPart('profile');
       const dialog = await openDialog();
       await type(dialog, 'delete');
       expect(button(dialog, t('delete.action')).disabled).toBe(true);

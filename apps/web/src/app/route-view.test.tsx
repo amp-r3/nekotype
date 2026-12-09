@@ -7,10 +7,10 @@ import type { ComponentType } from 'preact';
 import { t } from '@/shared/i18n';
 import type { RoutePath } from './route-paths';
 
-// No chunk is loaded; `/settings` has failed, the others are still loading.
+// No chunk is loaded; `/profile` has failed, the others are still loading.
 vi.mock('./route-state', () => ({
   loadedRoutes: signal<ReadonlyMap<RoutePath, ComponentType>>(new Map()),
-  failedRoutes: signal<ReadonlySet<RoutePath>>(new Set(['/settings'])),
+  failedRoutes: signal<ReadonlySet<RoutePath>>(new Set(['/profile'])),
   ensureRoute: () => Promise.resolve(),
 }));
 
@@ -39,8 +39,8 @@ describe('route view: a lazy screen that is not there yet', () => {
   });
 
   it('keeps the title over the load error and its retry', async () => {
-    await mount('/settings');
-    expect(container.querySelector('h1')?.textContent).toBe(t('page.settings'));
+    await mount('/profile');
+    expect(container.querySelector('h1')?.textContent).toBe(t('page.profile'));
     expect(container.textContent).toContain(t('route.loadError'));
   });
 

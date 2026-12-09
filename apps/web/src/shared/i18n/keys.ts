@@ -1,6 +1,6 @@
 import type { en } from './en';
 import type { aboutEn } from './parts/about/en';
-import type { settingsEn } from './parts/settings/en';
+import type { profileEn } from './parts/profile/en';
 import type { detailsEn } from './parts/details/en';
 import type { progressEn } from './parts/progress/en';
 import type { homeEn } from './parts/home/en';
@@ -13,14 +13,14 @@ import type { mnemonicsEn } from './parts/mnemonics/en';
  * part no screen waits for (P11 plan, D9).
  */
 export type DictionaryPart =
-  'progress' | 'home' | 'session' | 'details' | 'settings' | 'about' | 'mnemonics';
+  'progress' | 'home' | 'session' | 'details' | 'profile' | 'about' | 'mnemonics';
 
 export const DICTIONARY_PARTS: readonly DictionaryPart[] = [
   'progress',
   'home',
   'session',
   'details',
-  'settings',
+  'profile',
   'about',
   'mnemonics',
 ];
@@ -32,6 +32,6 @@ export type TranslationKey =
   | keyof typeof homeEn
   | keyof typeof sessionEn
   | keyof typeof detailsEn
-  | keyof typeof settingsEn
+  | keyof typeof profileEn
   | keyof typeof aboutEn
   | keyof typeof mnemonicsEn;

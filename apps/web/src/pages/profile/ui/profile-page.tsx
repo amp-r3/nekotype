@@ -1,0 +1,178 @@
+import type { ComponentChildren, ComponentType, JSX } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { t } from '@/shared/i18n';
+import type { Strictness } from '@nekotype/engine';
+import { Button, Dialog, Notice, ResetIcon, Segmented } from '@/shared/ui';
+import { resetLearning } from '@/entities/learn';
+import { authAvailable, beginSignIn, userId } from '@/entities/user';
+import { learnStrictness, setLearnStrictness } from '@/entities/settings';
+import { Section, SettingRow, YouBlock } from './parts';
+
+function Learning(): JSX.Element {
+  return (
+    <Section title={t('profile.learn.title')}>
+      <SettingRow label={t('profile.learn.strictness')} hint={t('profile.learn.strictnessHint')}>
+        <Segmented<Strictness>
+          options={[
+            { value: 'learner', label: t('profile.learn.relaxed') },
+            { value: 'ime', label: t('profile.learn.strictIme') },
+          ]}
+          value={learnStrictness.value}
+          onChange={setLearnStrictness}
+          ariaLabel={t('profile.learn.strictness')}
+        />
+      </SettingRow>
+    </Section>
+  );
+}
+
+// A guest: the same block named "guest", where the progress lives and the two sign-in buttons, which
+// a preview does not offer (design decision 191, p5-plan.md D20). It imports `entities/user` only,
+// so the sync chunk stays unloaded.
+function GuestYou(): JSX.Element {
+  return (
+    <YouBlock name={t('profile.guest.name')}>
+      <span className="text-ui-label text-fur-dim">{t('profile.guest.where')}</span>
+      {authAvailable.value && (
+        <div className="mt-3 flex flex-col items-start gap-3">
+          <p className="text-fur-dim text-ui-body">{t('profile.guest.why')}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                void beginSignIn('google');
+              }}
+            >
+              {t('profile.account.google')}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                void beginSignIn('github');
+              }}
+            >
+              {t('profile.account.github')}
+            </Button>
+          </div>
+        </div>
+      )}
+    </YouBlock>
+  );
+}
+
+// A guest resets progress in this browser, an expired session included (A33); a signed-in user
+// cannot reset learning in the MVP (A45).
+function GuestData(): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
+  return (
+    <Section title={t('profile.data.title')}>
+      <SettingRow label={t('profile.data.reset')} hint={t('profile.reset.description')}>
+        <Button
+          variant="danger"
+          onClick={() => {
+            setOpen(true);
+          }}
+        >
+          <ResetIcon />
+          {t('profile.data.resetAction')}
+        </Button>
+      </SettingRow>
+      <Dialog
+        open={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+        title={t('reset.title')}
+        closeLabel={t('dialog.close')}
+        initialFocusRef={cancelRef}
+      >
+        <p className="text-fur-dim text-ui-body">{t('reset.confirm')}</p>
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <Button
+            variant="text"
+            buttonRef={cancelRef}
+            onClick={() => {
+              setOpen(false);
+            }}
+          >
+            {t('reset.cancel')}
+          </Button>
+          <Button
+            variant="danger"
+            onClick={() => {
+              void resetLearning();
+              setOpen(false);
+            }}
+          >
+            {t('reset.action')}
+          </Button>
+        </div>
+      </Dialog>
+    </Section>
+  );
+}
+
+// A signed-in user's profile is a chunk of its own, with the sync engine (D17). It frames the
+// learning section: the "you" block above it, the account below. Until it has loaded only the title
+// shows, so nothing moves when it arrives; if it fails, the route's notice of a failed load, with retry.
+function SignedIn({ children }: { readonly children: ComponentChildren }): JSX.Element | null {
+  const [Panel, setPanel] = useState<ComponentType<{ children: ComponentChildren }> | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    import('./account-panel').then(
+      (m) => {
+        setPanel(() => m.AccountPanel);
+      },
+      () => {
+        setFailed(true);
+      },
+    );
+  }, [attempt]);
+  if (Panel !== null) return <Panel>{children}</Panel>;
+  if (!failed) return null;
+  return (
+    <Notice
+      reserve
+      tone="miss"
+      action={
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          {t('route.retry')}
+        </Button>
+      }
+    >
+      {t('route.loadError')}
+    </Notice>
+  );
+}
+
+/**
+ * `/profile` (design decisions 189–191): the person first, then learning, the account at the
+ * bottom — delete account for a signed-in user, reset progress for a guest.
+ */
+export function ProfilePage(): JSX.Element {
+  return (
+    <section className="flex w-full max-w-[640px] flex-col gap-8 sm:gap-12">
+      <h1 className="text-ui-title text-fur">{t('page.profile')}</h1>
+      {userId.value !== null ? (
+        <SignedIn>
+          <Learning />
+        </SignedIn>
+      ) : (
+        <>
+          <GuestYou />
+          <Learning />
+          <GuestData />
+        </>
+      )}
+    </section>
+  );
+}

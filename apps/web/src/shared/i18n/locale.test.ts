@@ -3,7 +3,7 @@ import { locale, setLocale } from './index';
 import type * as I18n from './index';
 import { ru } from './ru';
 import { progressEn } from './parts/progress/en';
-import { settingsRu } from './parts/settings/ru';
+import { profileRu } from './parts/profile/ru';
 import { progressRu } from './parts/progress/ru';
 import { aboutEn } from './parts/about/en';
 import { aboutRu } from './parts/about/ru';
@@ -41,10 +41,10 @@ describe('locale: the parts of the dictionary that belong to one screen', () => 
 
   it('a language switch brings every part asked for so far', async () => {
     const i18n = await freshI18n();
-    await i18n.loadDictionaryPart('settings');
+    await i18n.loadDictionaryPart('profile');
 
     expect(await i18n.setLocale('ru', new MemoryKeyValueStore())).toBe(true);
-    expect(i18n.t('settings.learn.title')).toBe(settingsRu['settings.learn.title']);
+    expect(i18n.t('profile.learn.title')).toBe(profileRu['profile.learn.title']);
     expect(i18n.t('app.language')).toBe(ru['app.language']);
   });
 
