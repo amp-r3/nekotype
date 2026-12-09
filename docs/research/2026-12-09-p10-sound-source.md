@@ -18,6 +18,12 @@ This note decides nothing and changes no code. It compares the candidates, rende
 - **Durations differ by engine.** Medians after trimming: Open JTalk 200 ms, Kokoro 355 ms, MeloTTS 480 ms. MeloTTS is uneven, from 130 to 700 ms, and its し lasts 130 ms.
 - **Size is no issue.** The largest file of any engine is 4.8 KB as MP3 at 48 kbit/s, against a budget of 10 KB a file. The whole set is 220–380 KB. MP3 plays everywhere. Opus in Safari is reported consistent only from Safari 17.4, so it is not worth the saving of 1 KB.
 - **The listening bench** has the 366 files, three per sound. Faults can be marked there and copied for the chat. It is a private artifact of the maintainer.
+- **The maintainer heard all three as not good enough** (2026-12-09), and marked 121, 114 and 117 of the 122 sounds as bad:
+  - Open JTalk ends each sound like a squeaky toy;
+  - Kokoro sounds wrong, with a stray note at the end;
+  - MeloTTS is noisy.
+
+  For MeloTTS the trial was at fault, see [The listening](#the-listening).
 
 ## What the source must give
 
@@ -99,6 +105,24 @@ Open JTalk speaks each mora quickly. That suits feedback after a task, but an is
 Every format meets 10 KB by more than half. MP3 at 48 kbit/s plays in every browser the app supports. Opus would save 1–2 KB a file, but its playback in Safari was inconsistent before 17.4 (WebKit bugs 238546 and 245428). The set loads lazily with the session, as the spec has it: a track's unlocked kana are prefetched, about 40–100 files of 2–5 KB each.
 
 **Level.** All files are levelled to the same RMS. The pitch of an isolated mora still differs: a frontend gives each word an accent, and a one-mora word gets high or low by its dictionary entry. For Kokoro the accent marks were removed from the phonemes. Open JTalk and MeloTTS keep their own accents. Whether the set sounds even is for the ear.
+
+## The listening
+
+The maintainer listened to the bench on 2026-12-09 and marked the sounds that are not good enough:
+
+| Engine             | Marked bad | Not marked                                     | What was heard                                                                                  |
+| ------------------ | ---------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Open JTalk, Mei    | 121 of 122 | に                                             | "as if a squeaky toy is pressed at the end"                                                     |
+| Kokoro, `jf_alpha` | 114 of 122 | ね, ゆ, よ, フェ, フォ, ウォ, トゥ, ジェ, チェ | "the sounds are different", and at the end almost the same effect as Open JTalk on another note |
+| MeloTTS            | 117 of 122 | か, て, だ, で, みょ                           | "hard noise everywhere", and poor sound where there is none                                     |
+
+A check of the files afterwards found three causes:
+
+- **MeloTTS gave nearly silent output for 92 of the 122 sounds.** Their peaks are below −34 dBFS, and あ peaks at 0.0002. The levelling of the trial raised them by up to 74 dB, which turned silence into noise. MeloTTS does not synthesise a single mora, and the trial should have rejected those files instead of levelling them. Its 30 audible files are its real sound, and the maintainer heard them as poor too.
+- **Open JTalk ends while still loud.** The last 50 ms of a file are 10 dB under its mean (Kokoro: 19 dB, MeloTTS: 22 dB). The HTS voice stops on a fast fall of pitch, which is likely the "toy" heard. A longer fade could soften it, but the timbre stays.
+- **No file of any engine clipped** after MP3 encoding, so the encoding is not the cause.
+
+All three engines are trained on sentences, and a single mora is not a sentence. That fits what was heard: none of them gives an isolated kana that the maintainer accepts.
 
 ## Pronunciation choices, whatever the source
 
