@@ -1,4 +1,4 @@
-import type { ComponentChildren, JSX } from 'preact';
+import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { t } from '@/shared/i18n';
 import { Button, Dialog, Notice } from '@/shared/ui';
@@ -27,27 +27,33 @@ function nameOf(user: Profile | null): string {
   return user?.displayName ?? user?.email ?? t('profile.account.noName');
 }
 
+// Whether sign-out may run now: an expired session signs out offline, a valid one needs a connection.
+function accountState(): {
+  readonly expired: boolean;
+  readonly needsConnection: boolean;
+} {
+  const expired = sessionExpired.value;
+  return { expired, needsConnection: !expired && !syncOnline.value };
+}
+
+/** Sign-out in progress: owned by the page, so it disables delete in the other part as well. */
+export interface SignOutBusy {
+  readonly busy: boolean;
+  readonly setBusy: (busy: boolean) => void;
+}
+
 /**
- * The profile of a signed-in user, around the learning section (`children`): a lazy chunk with the
- * sync engine. On top the "you" block — the name, the provider and the sync status (with `sign in
- * again` while the session is expired), and sign-out, which needs a connection unless the session
- * has expired; at the bottom account deletion, which needs a valid session (design decisions
- * 121–123, 190).
+ * The top of a signed-in user's profile, in the lazy chunk with the sync engine: the "you" block —
+ * the name, the provider and the sync status (with `sign in again` while the session is expired),
+ * and sign-out, which needs a connection unless the session has expired (design decisions 121–123,
+ * 190). The learning section follows it outside the chunk, then `AccountDanger`.
  */
-export function AccountPanel({ children }: { readonly children: ComponentChildren }): JSX.Element {
+export function AccountYou({ busy, setBusy }: SignOutBusy): JSX.Element {
   const status = syncStatus.value;
   const user = readProfile(storedProfile.value);
-  const expired = sessionExpired.value;
-  const needsConnection = !expired && !syncOnline.value;
-  const [busy, setBusy] = useState(false);
+  const { needsConnection } = accountState();
   const [loss, setLoss] = useState(false);
   const cancelRef = useRef<HTMLButtonElement | null>(null);
-  const [deleting, setDeleting] = useState(false);
-  const [word, setWord] = useState('');
-  const [deleteBusy, setDeleteBusy] = useState(false);
-  const [deleteFailed, setDeleteFailed] = useState(false);
-  const deleteCancelRef = useRef<HTMLButtonElement | null>(null);
-  const wordMatches = word.trim().toLowerCase() === t('delete.word');
 
   const finish = async (): Promise<void> => {
     setBusy(true);
@@ -66,33 +72,6 @@ export function AccountPanel({ children }: { readonly children: ComponentChildre
     }
     await finish();
   };
-
-  const openDelete = (): void => {
-    setWord('');
-    setDeleteFailed(false);
-    setDeleting(true);
-  };
-
-  const confirmDelete = async (): Promise<void> => {
-    setDeleteBusy(true);
-    setDeleteFailed(false);
-    const done = await deleteAccount();
-    // On success the page turns to the guest's; a failure keeps the typed word.
-    if (!done) {
-      setDeleteBusy(false);
-      setDeleteFailed(true);
-      return;
-    }
-    setDeleting(false);
-  };
-
-  // The reason delete is disabled, in its reserved line; sign out's is the status beside it:
-  // "offline", or the needs-connection line when another status shows (design decisions 121, 190).
-  const caption = expired
-    ? t('profile.account.signInToDelete')
-    : needsConnection
-      ? t('profile.account.needsConnection')
-      : '';
 
   return (
     <>
@@ -149,20 +128,6 @@ export function AccountPanel({ children }: { readonly children: ComponentChildre
         </div>
       </YouBlock>
 
-      {children}
-
-      <Section title={t('profile.account.title')}>
-        <SettingRow label={t('profile.account.delete')} hint={t('delete.text')} note={caption}>
-          <Button
-            variant="danger"
-            disabled={busy || needsConnection || expired}
-            onClick={openDelete}
-          >
-            {t('profile.account.deleteAction')}
-          </Button>
-        </SettingRow>
-      </Section>
-
       <Dialog
         open={loss}
         onClose={() => {
@@ -195,6 +160,64 @@ export function AccountPanel({ children }: { readonly children: ComponentChildre
           </Button>
         </div>
       </Dialog>
+    </>
+  );
+}
+
+/**
+ * The bottom of a signed-in user's profile: `Account` with account deletion, which needs a valid
+ * session and a connection, and is disabled while sign-out runs (design decisions 121, 190).
+ */
+export function AccountDanger({ busy }: { readonly busy: boolean }): JSX.Element {
+  const { expired, needsConnection } = accountState();
+  const [deleting, setDeleting] = useState(false);
+  const [word, setWord] = useState('');
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const deleteCancelRef = useRef<HTMLButtonElement | null>(null);
+  const wordMatches = word.trim().toLowerCase() === t('delete.word');
+
+  const openDelete = (): void => {
+    setWord('');
+    setDeleteFailed(false);
+    setDeleting(true);
+  };
+
+  const confirmDelete = async (): Promise<void> => {
+    setDeleteBusy(true);
+    setDeleteFailed(false);
+    const done = await deleteAccount();
+    // On success the page turns to the guest's; a failure keeps the typed word.
+    if (!done) {
+      setDeleteBusy(false);
+      setDeleteFailed(true);
+      return;
+    }
+    setDeleting(false);
+  };
+
+  // The reason delete is disabled, in its reserved line; sign out's is the status beside it:
+  // "offline", or the needs-connection line when another status shows (design decisions 121, 190).
+  const caption = expired
+    ? t('profile.account.signInToDelete')
+    : needsConnection
+      ? t('profile.account.needsConnection')
+      : '';
+
+  return (
+    <>
+      <Section title={t('profile.account.title')}>
+        <SettingRow label={t('profile.account.delete')} hint={t('delete.text')} note={caption}>
+          <Button
+            variant="danger"
+            disabled={busy || needsConnection || expired}
+            onClick={openDelete}
+          >
+            {t('profile.account.deleteAction')}
+          </Button>
+        </SettingRow>
+      </Section>
+
       <Dialog
         open={deleting}
         onClose={

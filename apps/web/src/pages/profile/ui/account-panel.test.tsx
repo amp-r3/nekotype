@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
+import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
 import { act } from 'preact/test-utils';
 import { loadDictionaryPart, setLocale, t } from '@/shared/i18n';
 import type { TranslationKey } from '@/shared/i18n';
@@ -10,7 +12,7 @@ import type * as UserModule from '@/entities/user';
 import type * as SyncModule from '@/features/sync';
 import { deleteAccount, prepareSignOut, signOut, syncOnline, syncStatus } from '@/features/sync';
 import type { SyncStatus } from '@/features/sync';
-import { AccountPanel } from './account-panel';
+import { AccountDanger, AccountYou } from './account-panel';
 
 // The chunk of the engine is not needed to show the panel: writable signals and spies stand in.
 vi.mock('@/features/sync', async (original) => {
@@ -63,17 +65,24 @@ function button(root: HTMLElement, label: string): HTMLButtonElement {
   return found;
 }
 
-describe('AccountPanel', () => {
+// The two parts as the page puts them around the learning section, sharing sign-out's busy state.
+function Panel(): JSX.Element {
+  const [busy, setBusy] = useState(false);
+  return (
+    <>
+      <AccountYou busy={busy} setBusy={setBusy} />
+      <p data-testid="learning">learning</p>
+      <AccountDanger busy={busy} />
+    </>
+  );
+}
+
+describe('AccountYou and AccountDanger', () => {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const show = async (): Promise<void> => {
     await act(() => {
-      render(
-        <AccountPanel>
-          <p data-testid="learning">learning</p>
-        </AccountPanel>,
-        container,
-      );
+      render(<Panel />, container);
     });
   };
   beforeEach(async () => {
@@ -268,6 +277,29 @@ describe('AccountPanel', () => {
     });
     expect(button(container, t('profile.account.signOut')).disabled).toBe(false);
   });
+
+  it('disables delete in the other part while sign-out runs', async () => {
+    vi.mocked(prepareSignOut).mockResolvedValue(false);
+    let finish: (done: boolean) => void = () => undefined;
+    vi.mocked(signOut).mockReturnValue(
+      new Promise<boolean>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    await show();
+    expect(button(container, t('profile.account.deleteAction')).disabled).toBe(false);
+    await act(async () => {
+      button(container, t('profile.account.signOut')).click();
+      await settle();
+    });
+    expect(button(container, t('profile.account.deleteAction')).disabled).toBe(true);
+    await act(async () => {
+      finish(false);
+      await settle();
+    });
+    expect(button(container, t('profile.account.deleteAction')).disabled).toBe(false);
+  });
+
   describe('delete account', () => {
     const deleteDialog = (): HTMLDialogElement => {
       const found = Array.from(container.querySelectorAll('dialog')).find((el) =>
