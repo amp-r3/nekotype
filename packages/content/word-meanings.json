@@ -1,0 +1,2361 @@
+[
+  {
+    "id": "w:hiragana:あえて",
+    "short": "on purpose",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:あくる",
+    "short": "next",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:あざ",
+    "homophones": [1315120],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:あじ",
+    "short": "flavor",
+    "meaning": "flavor; horse mackerel",
+    "homophones": [1526960],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:あじさい",
+    "short": "hydrangea",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:あっての",
+    "short": "only possible thanks to",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:あてはまる",
+    "short": "to apply",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:あながち",
+    "short": "not necessarily",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:あまりに",
+    "short": "too much",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:あゆ",
+    "short": "sweetfish",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:あれ",
+    "homophones": [1857320],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:あん",
+    "homophones": [1154770],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:あんず",
+    "short": "apricot",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:いくつか",
+    "short": "a few",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:いちご",
+    "short": "strawberry",
+    "homophones": [1161690],
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:いったん",
+    "homophones": [1164660],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:いっぺん",
+    "homophones": [1166420],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:いっぺんに",
+    "short": "all at once",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:いとこ",
+    "short": "cousin",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:いまいち",
+    "short": "not quite",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:いや",
+    "homophones": [1587610],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:いる",
+    "short": "to be",
+    "meaning": "to be; to need",
+    "homophones": [1465580],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:いるか",
+    "short": "dolphin",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:いろは",
+    "short": "the basics",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:いわし",
+    "short": "sardine",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:うたう",
+    "short": "to sing",
+    "meaning": "to sing; to extol",
+    "homophones": [1588120],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:うち",
+    "homophones": [1457730],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:うちわ",
+    "homophones": [1459540],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:うっとうしい",
+    "short": "gloomy, annoying",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:うつ",
+    "short": "to hit",
+    "meaning": "to hit; depression",
+    "homophones": [1253570, 1408810, 1478010],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:うなぎ",
+    "short": "eel",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:うろこ",
+    "short": "scale",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:うん",
+    "homophones": [1172610],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:え",
+    "homophones": [1202270, 1279860, 1508290],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:おい",
+    "homophones": [1179140, 1643510],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:おいしい",
+    "short": "delicious",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:おおい",
+    "short": "many",
+    "meaning": "many; hey!",
+    "homophones": [1407460],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:おごる",
+    "short": "to treat someone",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:おしぼり",
+    "short": "wet hand towel",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:おす",
+    "short": "to push",
+    "meaning": "to push; male",
+    "homophones": [1180470, 1371070],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:おっと",
+    "homophones": [1496480],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:おふくろ",
+    "short": "mom",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:おまけ",
+    "short": "freebie, bonus",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:おや",
+    "homophones": [1365040],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:おる",
+    "short": "to be",
+    "homophones": [1357420, 1385910],
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:おんぶ",
+    "short": "piggyback",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:かえる",
+    "short": "to return",
+    "meaning": "to return; frog",
+    "homophones": [1221270, 1512150, 1589780],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:かかと",
+    "short": "heel",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:かかる",
+    "short": "to take time",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:かき",
+    "homophones": [1193780, 1204780, 1204810, 1589900, 2656720],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:かく",
+    "short": "to write",
+    "meaning": "to write; to scratch",
+    "homophones": [1197050, 1204860, 1205270, 1205510, 1206100, 1253900, 1343950],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:かけっこ",
+    "short": "footrace",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:かける",
+    "short": "to hang",
+    "homophones": [1244720, 1253920, 1444840, 1570710],
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:かご",
+    "short": "basket",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:かすみ",
+    "short": "haze",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:かっこ",
+    "homophones": [1205800],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:かつ",
+    "short": "to win",
+    "meaning": "to win; and",
+    "homophones": [1346150],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:かつら",
+    "homophones": [1250890],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:かばう",
+    "short": "to protect",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:かぶせる",
+    "short": "to cover",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:かぶる",
+    "short": "to put on a hat",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:かぼちゃ",
+    "short": "pumpkin",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:かまくら",
+    "short": "snow hut",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:かむ",
+    "short": "to bite",
+    "meaning": "to bite; to blow one's nose",
+    "homophones": [1209240],
+    "reason": "M2: the common meaning of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:からす",
+    "short": "crow",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:かり",
+    "homophones": [1187290, 1323540, 1328710],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:がぶがぶ",
+    "short": "gulping",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:がやがや",
+    "short": "noisy chatter",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:がん",
+    "homophones": [1577700, 1956020],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:きつね",
+    "short": "fox",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:きゅうり",
+    "short": "cucumber",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:きょろきょろ",
+    "short": "looking around",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:きり",
+    "homophones": [1240710, 1531110],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:きりん",
+    "short": "giraffe",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ぎっしり",
+    "short": "tightly packed",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ぎゅっと",
+    "short": "tightly",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:くじら",
+    "short": "whale",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:くず",
+    "homophones": [1208770],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:くっきり",
+    "short": "clearly",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:くどくど",
+    "short": "tediously",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:くも",
+    "short": "cloud",
+    "meaning": "cloud; spider",
+    "homophones": [1173100],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:くよくよ",
+    "short": "to fret",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:くり",
+    "short": "chestnut",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:くるみ",
+    "short": "walnut",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:くるむ",
+    "short": "to wrap up",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:くれる",
+    "homophones": [1514960],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:ぐっすり",
+    "short": "soundly",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ぐるぐる",
+    "short": "round and round",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:げんこつ",
+    "short": "fist",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:こう",
+    "homophones": [1280660, 1578730],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:ここ",
+    "homophones": [1593190],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:こしょう",
+    "homophones": [1266510, 1267180, 1267290],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:こだわる",
+    "short": "to be particular about",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:こと",
+    "homophones": [1241450, 1265960],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:ことがある",
+    "short": "to have ever done",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ことがない",
+    "short": "to have never done",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ことになる",
+    "short": "it has been decided that",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:こま",
+    "homophones": [1244930],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:こもる",
+    "short": "to shut oneself in",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ころ",
+    "short": "around the time",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ごちそうさま",
+    "short": "thanks for the meal",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ごらん",
+    "short": "please look",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ごろごろ",
+    "short": "rumbling",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:さあ",
+    "short": "come on",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:さす",
+    "short": "to point",
+    "meaning": "to point; to pour",
+    "homophones": [1291330, 1306470, 1309670, 1322170],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:させる",
+    "short": "to make someone do",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:さっき",
+    "homophones": [1299060],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:さっと",
+    "short": "quickly",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:さつまいも",
+    "short": "sweet potato",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:さば",
+    "short": "mackerel",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:される",
+    "short": "to be done",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ざらざら",
+    "short": "rough",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ざわざわ",
+    "short": "murmuring, rustling",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:しいたけ",
+    "short": "shiitake",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:したい",
+    "homophones": [1310920],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:しっかり",
+    "short": "firmly",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:しとしと",
+    "short": "drizzling",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:しぼむ",
+    "short": "to wither",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:しみる",
+    "short": "to soak in",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:しょうが",
+    "short": "ginger",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:しょうがない",
+    "short": "it can't be helped",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:しろくま",
+    "short": "polar bear",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:じっくり",
+    "short": "carefully",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:じっと",
+    "short": "still, fixedly",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:じゃがいも",
+    "short": "potato",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:じゃぶじゃぶ",
+    "short": "splashing",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:じゃんけん",
+    "short": "rock-paper-scissors",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:すいか",
+    "short": "watermelon",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:すいせん",
+    "short": "daffodil",
+    "homophones": [1371170, 1371760],
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:すくう",
+    "short": "to rescue",
+    "meaning": "to rescue; to scoop",
+    "homophones": [1229060],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:すげ",
+    "short": "sedge",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:すず",
+    "short": "bell",
+    "meaning": "bell; tin",
+    "homophones": [1557580],
+    "reason": "M2: the common meaning of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:すやすや",
+    "short": "sleeping peacefully",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:する",
+    "homophones": [1298670, 1595910],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:ずきずき",
+    "short": "throbbing",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ずるずる",
+    "short": "dragging along",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:せい",
+    "homophones": [1374620, 1375190, 1375260, 1376590, 1379850, 1380580, 1472650],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:せずに",
+    "short": "without doing",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:せんべい",
+    "short": "rice cracker",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:そう",
+    "homophones": [1176700, 1398030, 1398670, 1401470, 1440810],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:そこ",
+    "short": "there",
+    "homophones": [1436050],
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:その",
+    "homophones": [1176240],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:そば",
+    "short": "buckwheat, soba",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:そびえる",
+    "short": "to tower",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:そぼろ",
+    "short": "minced meat topping",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:そらす",
+    "short": "to turn away",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:それらしい",
+    "short": "plausible, like that",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ぞくぞく",
+    "homophones": [1596730],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:たい",
+    "short": "want to do",
+    "meaning": "want to do; sea bream",
+    "homophones": [1409800, 1410420],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:たいそう",
+    "short": "gymnastics",
+    "meaning": "gymnastics; very",
+    "homophones": [1409580],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:たか",
+    "homophones": [1633260],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:たがる",
+    "short": "to be eager to",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:たこ",
+    "homophones": [1581560],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:たたずむ",
+    "short": "to stand still",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:たたむ",
+    "short": "to fold",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ただす",
+    "short": "to correct",
+    "meaning": "to correct; to ascertain",
+    "homophones": [1376630],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:たとえ",
+    "homophones": [1597120],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:たどる",
+    "short": "to follow",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:たぬき",
+    "short": "raccoon dog",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:たんぽぽ",
+    "short": "dandelion",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:だいたい",
+    "homophones": [1414480, 1581470],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:だぶだぶ",
+    "short": "baggy, loose",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ちっとも",
+    "short": "not at all",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ちらちら",
+    "short": "fluttering, flickering",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:つい",
+    "short": "just, unintentionally",
+    "homophones": [1409810],
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ついで",
+    "homophones": [1316390],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:ついでに",
+    "short": "while you're at it",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:つぎはぎ",
+    "short": "patchwork",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:つく",
+    "short": "to arrive",
+    "meaning": "to arrive; to be lit",
+    "homophones": [1331530, 1422970, 1456890],
+    "reason": "M2: the common meaning of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:つぐ",
+    "short": "to pour",
+    "homophones": [1251750, 1316400],
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:つける",
+    "homophones": [1433680],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:つつく",
+    "short": "to poke",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:つばめ",
+    "short": "swallow",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:つぶる",
+    "short": "to close one's eyes",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:つまずく",
+    "short": "to trip",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:てくてく",
+    "short": "trudging along",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:でもある",
+    "short": "to also be",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:とうてい",
+    "short": "cannot possibly",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:とうとう",
+    "homophones": [1855690],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:とうもろこし",
+    "short": "corn",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:とかく",
+    "short": "tend to, anyway",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:とかす",
+    "short": "to melt",
+    "meaning": "to melt; to comb out",
+    "homophones": [1546040],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:とく",
+    "short": "to solve",
+    "meaning": "to solve; to do something in readiness for",
+    "homophones": [1198890, 1386420, 1454490, 1546050],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:とる",
+    "short": "to take",
+    "meaning": "to take; to have",
+    "homophones": [1298790, 1326980, 1514140, 1599160, 1599165],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:とろ",
+    "short": "fatty tuna",
+    "homophones": [1444190],
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:どう",
+    "homophones": [1451160, 1451730, 1453640, 1454010, 1582390],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:どうか",
+    "homophones": [1451960, 1454350],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:どく",
+    "short": "poison",
+    "meaning": "poison; to step aside",
+    "homophones": [1455500],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:どこにも",
+    "short": "nowhere",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:どたばた",
+    "short": "noisy commotion",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:どっと",
+    "short": "bursting out",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:どの",
+    "homophones": [1442500],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:どれ",
+    "short": "which",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:どんどん",
+    "short": "rapidly, steadily",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:なくす",
+    "short": "to lose",
+    "homophones": [2835808],
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:なくなる",
+    "short": "to be lost, to run out",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:なす",
+    "short": "eggplant",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:なまり",
+    "short": "accent",
+    "homophones": [1178500],
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ならう",
+    "short": "to learn",
+    "meaning": "to learn; to imitate",
+    "homophones": [1333070],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:なる",
+    "homophones": [1532910],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:なるべく",
+    "short": "as much as possible",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:なんか",
+    "homophones": [1460740],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:なんだか",
+    "short": "somehow, kind of",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:にじむ",
+    "short": "to run, to blur",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:にっこり",
+    "short": "smiling sweetly",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:にんじん",
+    "short": "carrot",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:にんにく",
+    "short": "garlic",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ねぎ",
+    "short": "green onion",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ねた",
+    "short": "material, topic",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:のぼせる",
+    "homophones": [1352420],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:のり",
+    "homophones": [1267400, 1354720],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:のれん",
+    "short": "shop curtain",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:のろい",
+    "homophones": [1330100],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:はい",
+    "homophones": [1201860, 1472870],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:はかどる",
+    "short": "to make progress",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:はぐれる",
+    "short": "to get separated",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:はす",
+    "short": "lotus",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:はたき",
+    "short": "feather duster",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:はねる",
+    "short": "to jump",
+    "meaning": "to jump; to hit with a car",
+    "homophones": [1429620],
+    "reason": "M2: the common meaning of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:はやぶさ",
+    "short": "falcon",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:はんこ",
+    "short": "personal seal",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ばね",
+    "short": "spring",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ばらす",
+    "short": "to expose a secret",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ばりばり",
+    "short": "vigorously",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:ばれる",
+    "short": "to be found out",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ぱらぱら",
+    "short": "sprinkling",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ひく",
+    "short": "to pull",
+    "meaning": "to pull; to run over",
+    "homophones": [1169250, 1419370],
+    "reason": "M2: the common meaning of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:ひざまずく",
+    "short": "to kneel",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ひしひし",
+    "short": "keenly",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ひっそり",
+    "short": "quietly",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ひととき",
+    "short": "a moment",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ひばり",
+    "short": "skylark",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ひび",
+    "homophones": [1602120],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:ひらめく",
+    "short": "to flash",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:びっしり",
+    "short": "closely packed",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:びりびり",
+    "short": "ripping to pieces",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ふくろう",
+    "short": "owl",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ふける",
+    "homophones": [1279290, 1561010],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:ふらふら",
+    "short": "unsteadily",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ふわふわ",
+    "short": "fluffy, floating",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ぶかぶか",
+    "short": "too big",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ぶつ",
+    "short": "to hit",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ぶつける",
+    "short": "to bump, to hit",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ぶどう",
+    "homophones": [1498880],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:ぶるぶる",
+    "short": "trembling",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ぺらぺら",
+    "short": "fluently",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ほうき",
+    "homophones": [1516580, 1517260],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:ほこり",
+    "homophones": [1267740],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:ほたる",
+    "short": "firefly",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ほぼ",
+    "homophones": [1603540],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:ほら",
+    "homophones": [1453850],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:まあ",
+    "short": "well, just",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:まかなう",
+    "short": "to provide, to cover",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:まく",
+    "homophones": [1211200, 1524750, 1524850],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:まず",
+    "short": "first of all",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:まずい",
+    "short": "bad-tasting",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:また",
+    "homophones": [1267460],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:またがる",
+    "short": "to straddle",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:まっすぐ",
+    "short": "straight",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:まったり",
+    "short": "mellow, relaxed",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:まま",
+    "short": "as it is",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:まめ",
+    "short": "bean",
+    "meaning": "bean; diligent",
+    "homophones": [1450030],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:まんざら",
+    "short": "not altogether",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:みかん",
+    "short": "mandarin orange",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:みなす",
+    "short": "to regard as",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:むく",
+    "short": "to face",
+    "meaning": "to face; to peel",
+    "homophones": [1277080],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:むら",
+    "short": "village",
+    "meaning": "village; unevenness",
+    "homophones": [1406820],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:めいめい",
+    "homophones": [1532150],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:めじろ",
+    "short": "Japanese white-eye",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:めす",
+    "short": "female",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:もぐ",
+    "short": "to pluck",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:もしもし",
+    "short": "hello on the phone",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:もたらす",
+    "short": "to bring about",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:もっと",
+    "short": "more",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:もてなす",
+    "short": "to host, to welcome",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:やかん",
+    "homophones": [1536530],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:やくざ",
+    "short": "yakuza",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:やさしい",
+    "short": "kind",
+    "meaning": "kind; easy",
+    "homophones": [1539040],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:やめる",
+    "short": "to stop, to quit",
+    "homophones": [1318950],
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:やりきれない",
+    "short": "unbearable",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ゆず",
+    "short": "yuzu",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:ゆり",
+    "short": "lily",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:よう",
+    "homophones": [1372650, 1546200, 1605845],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:ようやく",
+    "homophones": [1605860],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:よく",
+    "homophones": [1547320],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:よし",
+    "homophones": [1541760],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:よす",
+    "short": "to stop doing",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:よせ",
+    "homophones": [1219790],
+    "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:よる",
+    "short": "night",
+    "meaning": "night; to be due to",
+    "homophones": [1219680, 1536350, 1612210],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:りんご",
+    "short": "apple",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ろくに",
+    "short": "hardly, not properly",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:わかめ",
+    "short": "wakame seaweed",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:わきまえる",
+    "short": "to discern",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:わさび",
+    "short": "wasabi",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:わし",
+    "short": "eagle",
+    "homophones": [1562100],
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:わた",
+    "short": "cotton",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:アイドル",
+    "short": "idol",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:アイロン",
+    "short": "iron",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:アクセサリー",
+    "short": "accessory",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:アクセント",
+    "short": "accent",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:アピール",
+    "short": "appeal",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:アメリカ",
+    "short": "America",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:アルミニウム",
+    "short": "aluminium",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:イマイチ",
+    "short": "not quite",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:イメージ",
+    "short": "image",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:イルカ",
+    "short": "dolphin",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:インタビュー",
+    "short": "interview",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:インテリア",
+    "short": "interior",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:インプラント",
+    "short": "implant",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ウロコ",
+    "short": "scale",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:エキス",
+    "short": "extract",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:エクストラ",
+    "short": "extra",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:オルガン",
+    "short": "organ",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:オレンジ",
+    "short": "orange",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:オープン",
+    "short": "opening, open",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:カキコ",
+    "short": "forum post",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:カゴ",
+    "short": "basket",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:カセット",
+    "short": "cassette",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:カップ",
+    "short": "cup",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:カモメ",
+    "short": "seagull",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:カラス",
+    "short": "crow",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:カンニング",
+    "short": "cheating on a test",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:カード",
+    "short": "card",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:カーネーション",
+    "short": "carnation",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ガス",
+    "short": "gas",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:キャベツ",
+    "short": "cabbage",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:キャラ",
+    "short": "character",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:キョロキョロ",
+    "short": "looking around",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:キー",
+    "short": "key",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:グラウンド",
+    "short": "sports ground",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:グラス",
+    "short": "glass",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:グリーン",
+    "short": "green",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:グループ",
+    "short": "group",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:グー",
+    "short": "rock in rock-paper-scissors",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ケース",
+    "short": "case",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:コスプレ",
+    "short": "cosplay",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:コップ",
+    "short": "glass, cup",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:コマーシャル",
+    "short": "TV commercial",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:コロコロ",
+    "short": "rolling along",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:コンセント",
+    "short": "power outlet",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:コーラ",
+    "short": "cola",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ゴロゴロ",
+    "short": "rumbling",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:ゴール",
+    "short": "goal",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:サバ",
+    "short": "mackerel",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:サークル",
+    "short": "club, circle",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:ザラザラ",
+    "short": "rough",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ザリガニ",
+    "short": "crayfish",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:シャッター",
+    "short": "shutter",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:シャツ",
+    "short": "shirt",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ショウガ",
+    "short": "ginger",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ショック",
+    "short": "shock",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:シーズン",
+    "short": "season",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:ジャンケン",
+    "short": "rock-paper-scissors",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ジュゴン",
+    "short": "dugong",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ジワジワ",
+    "short": "slowly but steadily",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:スイカ",
+    "short": "watermelon",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:スケート",
+    "short": "skating",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:スゲ",
+    "short": "sedge",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:スタイル",
+    "short": "figure, style",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:スター",
+    "short": "star",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ステレオ",
+    "short": "stereo",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ステージ",
+    "short": "stage",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:スト",
+    "short": "strike",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ストライキ",
+    "short": "strike",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ストーブ",
+    "short": "heater",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:スパム",
+    "short": "Spam, canned meat",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:スポーティ",
+    "short": "sporty",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:スマート",
+    "short": "slim, stylish",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:スムーズ",
+    "short": "smooth",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:スライド",
+    "short": "slide",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:スーツ",
+    "short": "suit",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:スープ",
+    "short": "soup",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:セット",
+    "short": "set",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:センス",
+    "short": "taste, sense",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:タイ",
+    "short": "Thailand",
+    "meaning": "Thailand; sea bream",
+    "homophones": [2005380],
+    "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:katakana:タイム",
+    "short": "time",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:タトゥー",
+    "short": "tattoo",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:タヌキ",
+    "short": "raccoon dog",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:タブ",
+    "short": "tab",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:タレント",
+    "short": "TV personality",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:タンポポ",
+    "short": "dandelion",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:ダイヤル",
+    "short": "dial",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:ダンボール",
+    "short": "cardboard",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:チェーン",
+    "short": "chain",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:チョキ",
+    "short": "scissors in rock-paper-scissors",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:チラリ",
+    "short": "a glimpse",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ツバメ",
+    "short": "swallow",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:テイクアウト",
+    "short": "takeout",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:テスト",
+    "short": "test",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:デマ",
+    "short": "false rumor",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:デート",
+    "short": "date",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:トナカイ",
+    "short": "reindeer",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:トマト",
+    "short": "tomato",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:トラウマ",
+    "short": "trauma",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:トランプ",
+    "short": "playing cards",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:トレーニング",
+    "short": "training",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:トン",
+    "short": "ton",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ドラマ",
+    "short": "TV drama",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ニンニク",
+    "short": "garlic",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ニート",
+    "short": "NEET, jobless youth",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:ネオン",
+    "short": "neon",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ネタ",
+    "short": "material, topic",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ノルマ",
+    "short": "quota",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ハイ",
+    "short": "high",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ハム",
+    "short": "ham",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ハンバーガー",
+    "short": "hamburger",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:バット",
+    "short": "bat",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:バレル",
+    "short": "barrel",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:パイナップル",
+    "short": "pineapple",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:パパイヤ",
+    "short": "papaya",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:パリーグ",
+    "short": "Pacific League",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:パー",
+    "short": "paper in rock-paper-scissors",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:パーティー",
+    "short": "party",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ヒアリング",
+    "short": "listening comprehension",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:ヒーリング",
+    "short": "healing",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:ビデオ",
+    "short": "video",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ビリビリ",
+    "short": "ripping to pieces",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ピアノ",
+    "short": "piano",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ピリオド",
+    "short": "period",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ピン",
+    "short": "pin",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ピント",
+    "short": "focus",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ファンサイト",
+    "short": "fan site",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:フロント",
+    "short": "front, front desk",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:フワフワ",
+    "short": "fluffy, floating",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ブックマーク",
+    "short": "bookmark",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:プログラム",
+    "short": "program",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:プロポーズ",
+    "short": "marriage proposal",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:プンプン",
+    "short": "reeking, fuming",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:プール",
+    "short": "swimming pool",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ベテラン",
+    "short": "veteran",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ベルト",
+    "short": "belt",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ホワイトニング",
+    "short": "whitening",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ホール",
+    "short": "hall",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ボウリング",
+    "short": "bowling",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ボタン",
+    "short": "button",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ボリューム",
+    "short": "volume",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ポット",
+    "short": "pot, thermos",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:マスク",
+    "short": "face mask",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:マッチ",
+    "short": "match",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:マナーモード",
+    "short": "silent mode",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:マフラー",
+    "short": "scarf",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:マンション",
+    "short": "apartment, condo",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:メーカー",
+    "short": "manufacturer",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:メートル",
+    "short": "metre",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:モテ",
+    "short": "being popular",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:ヤクザ",
+    "short": "yakuza",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ユズ",
+    "short": "yuzu",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:ユーズド",
+    "short": "used",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ヨット",
+    "short": "sailboat, yacht",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:ライム",
+    "short": "lime",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ラッシュ",
+    "short": "rush",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:レコード",
+    "short": "record",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:レストラン",
+    "short": "restaurant",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ロイヤリティ",
+    "short": "royalty",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ワイシャツ",
+    "short": "dress shirt",
+    "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ワンセグ",
+    "short": "1seg mobile TV",
+    "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:ヴィンテージ",
+    "short": "vintage",
+    "reason": "M2: the gloss has a bracket"
+  }
+]

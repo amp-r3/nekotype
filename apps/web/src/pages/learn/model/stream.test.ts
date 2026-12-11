@@ -174,7 +174,12 @@ describe('a word in a session (P9 plan, D21, D22; decision 163)', () => {
     expect(env.session.word.value).toEqual({
       kind: 'word',
       marks: {},
-      item: { id: 'w:hiragana:おいしい', text: 'おいしい', meaning: 'meaning of おいしい' },
+      item: {
+        id: 'w:hiragana:おいしい',
+        text: 'おいしい',
+        meaning: 'meaning of おいしい',
+        short: 'meaning of おいしい',
+      },
     });
     expect(env.session.feedback.value).toBeNull();
     expect(env.session.misses.value).toEqual([]);

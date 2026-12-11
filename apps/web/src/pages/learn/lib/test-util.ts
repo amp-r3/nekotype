@@ -65,7 +65,12 @@ export function wordsOf(
   const items = new Map<string, WordItem>(
     [...texts, ...rest].map((text) => [
       text,
-      { id: `w:${read(text).track}:${text}`, text, meaning: `meaning of ${text}` },
+      {
+        id: `w:${read(text).track}:${text}`,
+        text,
+        meaning: `meaning of ${text}`,
+        short: `meaning of ${text}`,
+      },
     ]),
   );
   return {

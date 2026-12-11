@@ -90,6 +90,7 @@ Written on 2026-12-11 against `main` at 132efeb.
   - an id appears twice;
   - `short` or `reason` is empty.
 - **The audit list.** The build writes `packages/content/audit-meanings.md`. For each script it lists every short meaning with a bracket or over `SHORT_FLAG` = 40 characters, with the word, its full meaning and `override` where the file set it. The maintainer reads it (M2).
+- **Added during PR 2** (the maintainer, 2026-12-11): an override may also set `meaning` (with `short`) and list the reviewed `homophones`; the audit list reports the words read like a `news1` or `ichi1` entry the chunks do not hold. content.md, "Words", step 10, has the format.
 - Build checks: every word item's short meaning (`short.en`, else `meaning.en`) is not empty, and a written `short.en` differs from `meaning.en`. `contentVersion` changes with the chunks.
 - In the app, `WordItem` gains `short: string`, which `readWord` reads as `short?.en ?? meaning.en`.
 - Reason: a list shows one gloss and the card the full meaning (phases.md, P12). The override file keeps the chunks output of the pipeline (D19 of [the specification](docs/spec/README.md)).

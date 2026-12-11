@@ -8,6 +8,8 @@ export type WordItem = {
   readonly text: string;
   /** English, shown after the answer only. */
   readonly meaning: string;
+  /** English, one gloss for a list; the meaning itself when the chunk writes none. */
+  readonly short: string;
 };
 
 /** A chunk of the pipeline, by dynamic import: its JSON is the module's default export. */
@@ -20,7 +22,9 @@ function readWord(value: unknown): WordItem | null {
   if (typeof id !== 'string' || typeof text !== 'string' || typeof meaning !== 'string') {
     return null;
   }
-  return { id, text, meaning };
+  const written = value['short'];
+  const short = written === undefined ? meaning : isObject(written) ? written['en'] : null;
+  return typeof short === 'string' ? { id, text, meaning, short } : null;
 }
 
 /** The items of a word chunk; a chunk of another shape is an error of the build. */
