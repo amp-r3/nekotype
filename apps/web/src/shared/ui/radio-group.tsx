@@ -12,8 +12,8 @@ export type RadioGroupProps = {
 
 /**
  * One choice of a few, each too long for `Segmented` (design RadioGroup): native radios under a
- * legend, so `Tab` reaches the group and the arrows move in it. Its styles are in the session's
- * stylesheet. Not in the barrel: only the report dialog's chunk uses it.
+ * legend, so `Tab` reaches the group and the arrows move in it. Its styles are in the report dialog's
+ * stylesheet (`entities/prompt/ui/report-dialog.css`). Not in the barrel: only that dialog uses it.
  */
 export function RadioGroup({
   label,

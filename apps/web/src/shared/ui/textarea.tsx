@@ -13,7 +13,8 @@ export type TextareaProps = {
 /**
  * The multi-line form of the design's field (design Input, decision 167): three lines, at least
  * 88px, resizable vertically. Inside a `.nk-dialog` it is filled with `bg` (decision 127). Its
- * styles are in the session's stylesheet. Not in the barrel: only the report dialog's chunk uses it.
+ * styles are in `entities/prompt/ui/report-dialog.css`. Not in the barrel: only the report dialog
+ * uses it.
  */
 export function Textarea({
   label,

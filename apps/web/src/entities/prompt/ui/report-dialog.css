@@ -19,9 +19,8 @@
 }
 
 /* The padding keeps the focus ring (a 2px outline 2px off the control) inside the scrolled box: the
-   last field of a dialog would lose its lower edge. The rule is global once this sheet is loaded, so
-   it reaches every dialog body, the account deletion's input included. */
-.nk-dialog__body {
+   last field of a dialog would lose its lower edge. */
+.nk-dialog .nk-dialog__body {
   min-height: 0;
   overflow: auto;
   margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
