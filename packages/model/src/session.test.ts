@@ -765,6 +765,7 @@ describe('the fluency run', () => {
     placedIn: new Map(),
     tested: { hiragana: 0, katakana: 0 },
     testedTo: { hiragana: null, katakana: null },
+    introOrder: new Map(),
   });
   const state = mixState({ learning: hiras(...VOWELS), learned: K });
   /** The i-th kana of K takes 1000 + 100·i ms. */

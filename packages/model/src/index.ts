@@ -94,3 +94,5 @@ export type { Forecast, Habits, Outline, SettledForecast } from './forecast';
 export { isWeak, reasonOf } from './home';
 export type { Reason } from './home';
 export { seededRng } from './rng';
+export { openingKana, readableFrom, wordEntry } from './words';
+export type { WordEntry } from './words';

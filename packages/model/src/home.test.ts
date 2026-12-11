@@ -53,6 +53,7 @@ function statsOf(kana: ReadonlyMap<LearnKanaKey, KanaLog> = new Map()): LogStats
     placedIn: new Map(),
     tested: { hiragana: 0, katakana: 0 },
     testedTo: { hiragana: null, katakana: null },
+    introOrder: new Map(),
   };
 }
 

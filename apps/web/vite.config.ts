@@ -61,10 +61,11 @@ export default defineConfig({
             { name: 'kana-table', test: /packages[\\/]engine[\\/]src[\\/]data[\\/]tables\.ts$/ },
             // The session plan (`@nekotype/model/session`), which only a session runs: a chunk the
             // session runtime imports, out of the model the home loads (P9 plan, D29). Its own two
-            // modules only: the planner, the fold's types and the tables it reads stay in `model`.
+            // modules only: the planner, the fold's types and the tables it reads stay in `model`,
+            // and so does `words.ts`, which the home and the word index read (P12 plan, D1).
             {
               name: 'session-plan',
-              test: /packages[\\/]model[\\/]src[\\/](session|words|placement)\.ts$/,
+              test: /packages[\\/]model[\\/]src[\\/](session|placement)\.ts$/,
               includeDependenciesRecursively: false,
             },
             { name: 'model', test: /packages[\\/]model[\\/]src[\\/]/ },

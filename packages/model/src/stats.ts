@@ -1,4 +1,4 @@
-import type { AnswerEvent, LearnKanaKey, Track } from '@nekotype/shared/types';
+import type { AnswerEvent, LearnKanaKey, RuleKey, Track } from '@nekotype/shared/types';
 import { RECENT_RECALLS } from './constants';
 import type { RowId } from './items';
 
@@ -35,6 +35,11 @@ export type LogStats = {
   readonly tested: Readonly<Record<Track, number>>;
   /** The row of the last `place` answer of each track, in the fold's order; null before any. */
   readonly testedTo: Readonly<Record<Track, RowId | null>>;
+  /**
+   * Kana or rule → the number of the fold's task (`lastTask` of an item) at which it first entered
+   * the state (P12 plan, D1). Kana of one task share a number: the rows of a placement test.
+   */
+  readonly introOrder: ReadonlyMap<LearnKanaKey | RuleKey, number>;
 };
 
 /** A `KanaLog` as the fold changes it. */
@@ -65,6 +70,7 @@ export type StatsData = {
   readonly placedIn: Map<LearnKanaKey, number>;
   readonly tested: Record<Track, number>;
   readonly testedTo: Record<Track, RowId | null>;
+  readonly introOrder: Map<LearnKanaKey | RuleKey, number>;
 };
 
 export function emptyStats(): StatsData {
@@ -79,6 +85,7 @@ export function emptyStats(): StatsData {
     placedIn: new Map(),
     tested: { hiragana: 0, katakana: 0 },
     testedTo: { hiragana: null, katakana: null },
+    introOrder: new Map(),
   };
 }
 
@@ -114,6 +121,7 @@ export function copyStats(s: StatsData): StatsData {
     placedIn: new Map(s.placedIn),
     tested: { ...s.tested },
     testedTo: { ...s.testedTo },
+    introOrder: new Map(s.introOrder),
   };
 }
 
@@ -178,13 +186,25 @@ function kanaLog(s: StatsData, kana: KanaLogSlot): MutableKana {
 }
 
 /**
- * The fold introduces `key` (an `intro` event or an answer on a new kana): once per kana. `placedIn`:
- * the number of the test whose `place` answer introduced it, if one did.
+ * The fold introduces `key` (an `intro` event, an answer on a new kana or a right `place` answer) in
+ * its task `task`: once per kana. `placedIn`: the number of the test whose `place` answer introduced
+ * it, if one did.
  */
-export function noteIntro(s: StatsData, key: LearnKanaKey, placedIn: number | null = null): void {
+export function noteIntro(
+  s: StatsData,
+  key: LearnKanaKey,
+  task: number,
+  placedIn: number | null = null,
+): void {
   if (s.introducedIn.has(key)) return;
   s.introducedIn.set(key, s.started);
+  s.introOrder.set(key, task);
   if (placedIn !== null) s.placedIn.set(key, placedIn);
+}
+
+/** A rule enters the state (its `intro` or an answer, whichever comes first) in task `task`. */
+export function noteRule(s: StatsData, key: RuleKey, task: number): void {
+  if (!s.introOrder.has(key)) s.introOrder.set(key, task);
 }
 
 export function noteSession(s: StatsData, kind: 'start' | 'end'): void {
@@ -217,6 +237,7 @@ export function liveStats(s: StatsData): LogStats {
     placedIn: s.placedIn,
     tested: s.tested,
     testedTo: s.testedTo,
+    introOrder: s.introOrder,
   };
 }
 
@@ -232,5 +253,6 @@ export function snapshotStats(s: StatsData): LogStats {
     placedIn: new Map(s.placedIn),
     tested: { ...s.tested },
     testedTo: { ...s.testedTo },
+    introOrder: new Map(s.introOrder),
   };
 }
