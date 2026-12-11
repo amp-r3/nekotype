@@ -281,7 +281,19 @@ For M1, starting from the places of design decision 152 and the components of th
 
 ## 5. Rules of the phase
 
-- Two pull requests make risky changes (`AGENTS.md`, "Advisor"): PR 1 (`packages/model` and the chunk groups) and PR 4 (`check-budget.mjs`). Before the push, the executor commits, prints `git diff origin/main...HEAD` and has the advisor review it.
+- **Models.** The column "Executor" of the table in §7 names the model for each pull request.
+  - A strong model takes the pull requests where a mistake reaches stored data or sets what later pull requests build on (PRs 1, 4 and 8), the close (PR 9) and the design session (M1).
+  - A weaker model takes the others, whose decisions this plan holds in full.
+  - Every executor still calls the advisor before its first edit (`AGENTS.md`, "Advisor").
+- **Reviews before the push.** PRs 1, 4, 6 and 8 are risky:
+  - PR 1 changes `packages/model` and the chunk groups;
+  - PR 4 changes the budget script;
+  - PR 6 changes the home's cost test;
+  - PR 8 must leave the log and the sync untouched: stored and synced data, the reason of [ADR 136](docs/adr/136-advisor-review-for-risky-changes-and-small-design-changes-in-the-design-system.md).
+
+  In each of them, the executor runs the tests and commits. Then it runs `/code-review` on the branch at the level the table names, and fixes what the review confirms. Last, it prints `git diff origin/main...HEAD` and has the advisor review it (`AGENTS.md`, "Advisor"). The description lists what both reviews found and what was fixed. In a session without the advisor, `/code-review high` is the review.
+
+- **The other pull requests** are pushed without a review (ADR 136): their tests, the budget script, the preview and M2 cover them.
 - No code of a P12 screen comes before M1 is done. PR 4 copies the export into `docs/design/source/` (decisions from 192). It also edits this plan: the design brief comes out, and the decision numbers go into cards 4–8.
 - Nothing of P12 computes in a key handler, or while a session runs, except the reading session's own plan.
 
@@ -297,17 +309,17 @@ Read `packages/content/audit-meanings.md` in PR 2: about 370 short meanings. The
 
 ## 7. Pull requests
 
-| PR  | Branch                  | Depends on          |
-| --- | ----------------------- | ------------------- |
-| 1   | `p12-01-readable-words` | nothing             |
-| 2   | `p12-02-short-meanings` | M2 before the merge |
-| 3   | `p12-03-word-index`     | PR 1, PR 2          |
-| 4   | `p12-04-word-card`      | PR 3, M1            |
-| 5   | `p12-05-progress-words` | PR 4                |
-| 6   | `p12-06-home-words`     | PR 5                |
-| 7   | `p12-07-summary-words`  | PR 6                |
-| 8   | `p12-08-reading`        | PR 6                |
-| 9   | `p12-09-close`          | PR 7, PR 8          |
+| PR  | Branch                  | Depends on          | Executor | Review before the push (§5)    |
+| --- | ----------------------- | ------------------- | -------- | ------------------------------ |
+| 1   | `p12-01-readable-words` | nothing             | strong   | `/code-review high`, advisor   |
+| 2   | `p12-02-short-meanings` | M2 before the merge | weaker   | none                           |
+| 3   | `p12-03-word-index`     | PR 1, PR 2          | weaker   | none                           |
+| 4   | `p12-04-word-card`      | PR 3, M1            | strong   | `/code-review medium`, advisor |
+| 5   | `p12-05-progress-words` | PR 4                | weaker   | none                           |
+| 6   | `p12-06-home-words`     | PR 5                | weaker   | `/code-review medium`, advisor |
+| 7   | `p12-07-summary-words`  | PR 6                | weaker   | none                           |
+| 8   | `p12-08-reading`        | PR 6                | strong   | `/code-review high`, advisor   |
+| 9   | `p12-09-close`          | PR 7, PR 8          | strong   | none                           |
 
 PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 
@@ -318,7 +330,7 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 - **Done when:**
   - unit tests (acceptance): a word can be read exactly when its kana and its rules are introduced. A kana entering by an `intro`, by an answer that finds it new and by a right `place` answer are each covered, and so is a rule entering by its `intro` and by an answer the fold meets before it. `readableFrom` is the number of the last of them to enter, and `openingKana` is the kana that comes last in track order;
   - a property test (acceptance: the set never shrinks): on random logs of two devices, the words readable after any prefix of the fold's order are readable after the whole log, also when the second device's events are inserted earlier;
-  - the digests of `fold.digest.test.ts` do not change. The budgets before and after are in the description, and the advisor has reviewed the change (§5).
+  - the digests of `fold.digest.test.ts` do not change. The budgets before and after are in the description, and the code review and the advisor's review of §5 are done.
 - **Spec:**
   - metrics.md, "Data model": `introOrder`;
   - learning.md, "The session plan": a word the learner can read, beside the readable word of the plan.
@@ -364,7 +376,7 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
     - in the Russian interface the meaning is English and marked `lang="en"` (acceptance);
   - an e2e, which needs a real browser for the focus and the top layer: from a kana's details, a word's card, Space, then one of its kana's details. Esc returns the focus to the element that opened the first dialog;
   - the card works from the keyboard and is named for screen readers (acceptance, the card);
-  - `check-budget.mjs` keeps the dialog lazy. The budgets before and after are in the description, and the advisor has reviewed the change (§5);
+  - `check-budget.mjs` keeps the dialog lazy. The budgets before and after are in the description, and the code review and the advisor's review of §5 are done;
   - preview: a kana's details on "Progress" list its words, and each opens its card.
 - **Spec:** metrics.md, "Screens": the word card and the words in the kana details. frontend.md, "Loading" (the card's host) and "UI architecture" (`features/word-card`).
 - **Size:** about 800 lines, without the export.
@@ -391,7 +403,7 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 - **Goal:** D6.
 - **Done when:**
   - unit tests: the block's states (hidden on a first visit and with no readable word, up to 12 words, `and N more`, every word readable), its order, and `and N more` asking for the list; the numbers of the path, the forecast and the katakana suggestion, from 20 on;
-  - `home-cost.spec.ts` reports `home-words` (acceptance: within 300 ms of the store being ready, at 4× CPU and 40,000 answers; a warning until P14). The budgets before and after are in the description;
+  - `home-cost.spec.ts` reports `home-words` (acceptance: within 300 ms of the store being ready, at 4× CPU and 40,000 answers; a warning until P14). The budgets before and after are in the description, and the code review and the advisor's review of §5 are done;
   - preview: after a session `/` shows the words, and `and N more` lands on the list of "Progress".
 - **Spec:**
   - learning.md, "`/` screen": the words and the numbers of words;
@@ -424,7 +436,7 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
     - with the real learn store, a reading session leaves the log, the view's version, the model state, the streak and the counters as they were, and calls no sync;
   - a keystroke of a word renders nothing (`session-screen.test.tsx`), and the latency job holds (acceptance);
   - an e2e (acceptance): reading from `/` with nothing due, after which the log in IndexedDB is the same;
-  - the offer, the session and its end work from the keyboard and are named for screen readers (acceptance, the reading session). The budgets before and after are in the description;
+  - the offer, the session and its end work from the keyboard and are named for screen readers (acceptance, the reading session). The budgets before and after are in the description, and the code review and the advisor's review of §5 are done;
   - preview: with nothing due, `read words` runs 20 words and ends with their list.
 - **Spec:**
   - learning.md: "`/` screen" (there is now more than one kind of session), the reading session, and "Constants" (`READ_WORDS`);
@@ -447,7 +459,7 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 - **The home loads a word chunk.** `/` now fetches and indexes the selected track's chunk while the store loads: about 27 KB gzip after PR 2, which the runtime already prefetched for a session. `home-cost.spec.ts` reports the block's time, and the index is built once per page.
 - **A long list on "Progress".** Up to 1,067 words are in the DOM. They are rendered only on that page, never on the hot path.
 - **The session runtime nears its line,** at 21.63 of 25 KB: the reading plan, the sandbox and the end screen add to it. An executor whose figure would pass the line stops and asks (guide, "Deviations").
-- **The sandbox must never write.** The core gets it as its only store, and both a unit test on the real store and an e2e check the log.
+- **The sandbox must never write.** The core gets it as its only store. A unit test on the real store and an e2e check the log, and PR 8 gets both reviews of §5.
 - **One dialog replaces another.** The card and the details close each other before opening, and the e2e of PR 4 checks where the focus returns.
 - **The short meanings are a matter of judgment.** M2 reads them before they ship, and an override changes one without code.
 - **Locked kana open their details (D8).** If the maintainer keeps them closed, the number of words a kana not introduced opens has no place, and phases.md's line about it changes instead.
