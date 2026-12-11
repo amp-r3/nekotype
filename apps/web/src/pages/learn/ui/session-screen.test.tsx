@@ -26,6 +26,9 @@ import {
 import { SessionScreen } from './session-screen';
 
 // The session's strings, the lines of the similar pairs among them, come with its runtime.
+// The report dialog waits for its styles, which happy-dom does not load.
+vi.mock('@/shared/ui/stylesheet', () => ({ loadStylesheet: () => Promise.resolve() }));
+
 await loadDictionaryPart('session');
 
 const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));

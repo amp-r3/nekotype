@@ -1,11 +1,10 @@
 import type { JSX, RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import type { WordItem } from '@/entities/prompt';
+import type { ReportDialog, WordItem } from '@/entities/prompt';
 import { t } from '@/shared/i18n';
 import { useOnline } from '@/shared/lib';
 import { Button, Notice } from '@/shared/ui';
-import type { ReportDialog } from './report/report-dialog';
 
 // `report a problem` of a word task (design decision 167). The dialog is a chunk of its own, asked
 // for when the action is first pressed, with the content version of the report.
@@ -70,26 +69,25 @@ export function SessionReport({
     if (request === null) return undefined;
     let current = true;
     failed.value = false;
-    Promise.all([
-      import('./report/report-dialog'),
-      import('@/entities/prompt').then((prompt) => prompt.loadContentVersion()),
-    ]).then(
-      ([module, contentVersion]) => {
-        // The learner went on while it loaded: nothing opens over the next task.
-        if (!current) return;
-        setLoaded((before) => ({
-          asked: request,
-          n: (before?.n ?? 0) + 1,
-          Dialog: module.ReportDialog,
-          contentVersion,
-        }));
-      },
-      () => {
-        if (!current) return;
-        failed.value = true;
-        asked.value = null;
-      },
-    );
+    import('@/entities/prompt')
+      .then((prompt) => Promise.all([prompt.loadReportDialog(), prompt.loadContentVersion()]))
+      .then(
+        ([Dialog, contentVersion]) => {
+          // The learner went on while it loaded: nothing opens over the next task.
+          if (!current) return;
+          setLoaded((before) => ({
+            asked: request,
+            n: (before?.n ?? 0) + 1,
+            Dialog,
+            contentVersion,
+          }));
+        },
+        () => {
+          if (!current) return;
+          failed.value = true;
+          asked.value = null;
+        },
+      );
     return () => {
       current = false;
     };

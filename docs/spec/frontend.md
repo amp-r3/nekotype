@@ -60,12 +60,12 @@ From P2 the interface follows the [Nekotype design system](../design/README.md) 
 
 **Slices** (a starting point; ADR 015 still merges a slice with a single consumer into it):
 
-| Layer      | Slices                                                                                                                                                              |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pages`    | `learn` (`/`: the home and its page model; also the learning session on the planner and the engine binding, and the placement test), `progress`, `profile`, `about` |
-| `widgets`  | `kana-table` (the kana table of a track with the learner's states: `/progress` and the result of the placement test)                                                |
-| `features` | `sync`, `kana-details` (the kana details dialog: opened from `pages/learn` and `pages/progress`)                                                                    |
-| `entities` | `learn` (the learning log, its fold as the learn view, the chart's cells, the path, progress, streak, the insights), `user`, `settings`                             |
+| Layer      | Slices                                                                                                                                                                                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pages`    | `learn` (`/`: the home and its page model; also the learning session on the planner and the engine binding, and the placement test), `progress`, `profile`, `about`                                                                                                            |
+| `widgets`  | `kana-table` (the kana table of a track with the learner's states: `/progress` and the result of the placement test)                                                                                                                                                           |
+| `features` | `sync`, `kana-details` (the kana details dialog: opened from `pages/learn` and `pages/progress`)                                                                                                                                                                               |
+| `entities` | `learn` (the learning log, its fold as the learn view, the chart's cells, the path, progress, streak, the insights), `user`, `settings`, `prompt` (the content of the pipeline; the word index, the reading of a word and the report dialog, which the screens of words share) |
 
 Slices on one layer do not import each other, so a flow crossing features, such as sign-out running a sync first, is composed in the page or in `app`. The input source is in `shared` ([Architecture](architecture.md)).
 

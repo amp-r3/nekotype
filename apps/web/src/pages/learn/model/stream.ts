@@ -1,6 +1,7 @@
 import { isRuleKey } from '@nekotype/model';
 import type { SessionTask, WordEntry } from '@nekotype/model/session';
 import type { LearnKanaKey, RuleKey } from '@nekotype/shared/types';
+import { tokenRomaji, wordRomaji } from '@/entities/prompt';
 import type { WordItem } from '@/entities/prompt';
 import { canonicalFor } from '@/entities/learn';
 import type { TokenAnswer } from '@/entities/learn';
@@ -8,7 +9,6 @@ import type { KanaWordMark } from '@/shared/ui/kana-word';
 import { compile, errorTarget, isComplete, ruleError, start, step, view } from '../lib/prompt';
 import type { MatchState, Matcher } from '../lib/prompt';
 import { MARKED_ERROR, runError, typedError } from '../lib/feedback';
-import { tokenRomaji, wordRomaji } from '../lib/token-romaji';
 import { answerTokens, tokenAnswers } from '../lib/typed-answer';
 import { introducedIn } from '../lib/wrong-kana';
 import type { TypedKey } from '../lib/typed-answer';

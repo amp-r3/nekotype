@@ -1,7 +1,7 @@
 import { allKanaRows, createEngine, engineTable } from '@nekotype/engine';
 import { LEARN_GAPS } from '@nekotype/model/testing';
 import type { EventDraft } from '@nekotype/shared/types';
-import { wordRomaji } from '../../src/pages/learn/lib/token-romaji';
+import { wordRomaji } from '../../src/entities/prompt/lib/word-romaji';
 
 // The romaji the page asks for or accepts, worked out from what the page shows (ADR 045): the kana
 // on screen, through the kana table.

@@ -7,10 +7,10 @@ import type { JSX } from 'preact';
 import type { ReportRequest } from '@nekotype/shared/types';
 import { loadDictionaryPart, setLocale } from '@/shared/i18n';
 import { ReportDialog } from './report-dialog';
-import { sendReport } from '../../api/reports';
-import type { ReportSender, ReportOutcome } from '../../api/reports';
-import { loadTurnstile, siteKeyFor } from '../../lib/turnstile';
-import type { TurnstileApi, TurnstileLoader, TurnstileOptions } from '../../lib/turnstile';
+import { sendReport } from '../api/reports';
+import type { ReportSender, ReportOutcome } from '../api/reports';
+import { loadTurnstile, siteKeyFor } from '../lib/turnstile';
+import type { TurnstileApi, TurnstileLoader, TurnstileOptions } from '../lib/turnstile';
 
 await loadDictionaryPart('session');
 

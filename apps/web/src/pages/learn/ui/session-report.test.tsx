@@ -4,11 +4,16 @@ import { createRef, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { signal } from '@preact/signals';
 import { loadContentVersion } from '@/entities/prompt';
+import type * as Prompt from '@/entities/prompt';
 import { loadDictionaryPart, t } from '@/shared/i18n';
 import { ReportAction, SessionReport } from './session-report';
 import type { ReportRequested } from './session-report';
 
-vi.mock('@/entities/prompt', () => ({ loadContentVersion: vi.fn() }));
+vi.mock('@/entities/prompt', async (importOriginal) => ({
+  ...(await importOriginal<typeof Prompt>()),
+  loadContentVersion: vi.fn(),
+}));
+vi.mock('@/shared/ui/stylesheet', () => ({ loadStylesheet: () => Promise.resolve() }));
 
 await loadDictionaryPart('session');
 

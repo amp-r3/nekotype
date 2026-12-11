@@ -42,21 +42,28 @@ export type WordLoader = {
   readonly prefetchWords: (track: Track) => Promise<void>;
 };
 
-/** The word chunks, each read once; a failure is not kept, so the next call tries again. */
-export function createWordLoader(imports: Readonly<Record<Track, ChunkImport>>): WordLoader {
-  const loaded = new Map<Track, Promise<readonly WordItem[]>>();
-  const loadWordItems = (track: Track): Promise<readonly WordItem[]> => {
+/** One request per track; a failure is not kept, so the next call tries again. */
+export function cachedPerTrack<T>(
+  load: (track: Track) => Promise<T>,
+): (track: Track) => Promise<T> {
+  const loaded = new Map<Track, Promise<T>>();
+  return (track) => {
     const known = loaded.get(track);
     if (known !== undefined) return known;
-    const request = imports[track]()
-      .then((module) => readWordChunk(module.default))
-      .catch((error: unknown) => {
-        loaded.delete(track);
-        throw error;
-      });
+    const request = load(track).catch((error: unknown) => {
+      loaded.delete(track);
+      throw error;
+    });
     loaded.set(track, request);
     return request;
   };
+}
+
+/** The word chunks, each read once. */
+export function createWordLoader(imports: Readonly<Record<Track, ChunkImport>>): WordLoader {
+  const loadWordItems = cachedPerTrack((track) =>
+    imports[track]().then((module) => readWordChunk(module.default)),
+  );
   return {
     loadWordItems,
     prefetchWords: async (track) => {

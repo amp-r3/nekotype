@@ -133,7 +133,8 @@ type WordIndex = {
   - The slice adds `wordReading(text: string, strictness: Strictness): string`, the romaji a word task shows. It is `wordRomaji` of the word compiled by an engine of its own, which is created on the first call.
 - **The report dialog.**
   - The dialog, `api/reports.ts` and `lib/turnstile.ts` move from `pages/learn` into `entities/prompt` (`ui/report-dialog.tsx`, `api/reports.ts`, `lib/turnstile.ts`) with their tests.
-  - The slice exports `loadReportDialog(): Promise<typeof ReportDialog>`. It loads the dialog and the dictionary part `session`, whose keys `session.report.*` the dialog keeps.
+  - The slice exports `loadReportDialog(): Promise<typeof ReportDialog>`. It loads the dialog, the dictionary part `session`, whose keys `session.report.*` the dialog keeps, and the dialog's stylesheet.
+  - **Added during PR 3:** the styles of the dialog, of its radio group and of its textarea move from `pages/learn/ui/session.css` to `entities/prompt/ui/report-dialog.css`. The card opens the dialog on screens that never loaded the session's stylesheet.
   - `session-report.tsx` uses `loadReportDialog`.
 - Reason: the card is a feature, so what it shares with the session must sit below both. The report concerns a content item, and the slice is never in the first load.
 
