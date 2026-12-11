@@ -23,6 +23,7 @@ const EMPTY_STATS: LogStats = {
   placedIn: new Map(),
   tested: { hiragana: 0, katakana: 0 },
   testedTo: { hiragana: null, katakana: null },
+  introOrder: new Map(),
 };
 
 function item(over: Partial<ItemState> & Pick<ItemState, 'phase'>): ItemState {

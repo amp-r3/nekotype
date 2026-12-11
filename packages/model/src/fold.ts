@@ -34,6 +34,7 @@ import {
   liveStats,
   noteAnswer,
   noteIntro,
+  noteRule,
   notePlace,
   noteSession,
   noteTest,
@@ -602,6 +603,7 @@ class LiveFold implements Fold, EffectSink {
           this.beginTask(dev, event.at);
           // Showing a rule again starts its count again (D8).
           data.rules.set(event.k, { errors: 0 });
+          if (data.stats !== null) noteRule(data.stats, event.k, data.task.no);
         } else {
           data.ignored += 1;
         }
@@ -614,8 +616,10 @@ class LiveFold implements Fold, EffectSink {
         this.noteWord(event);
         const errors = data.rules.get(event.k)?.errors ?? 0;
         data.rules.set(event.k, { errors: event.ok ? 0 : errors + 1 });
-        if (data.stats !== null)
+        if (data.stats !== null) {
+          noteRule(data.stats, event.k, data.task.no);
           noteAnswer(data.stats, event, null, null, this.dayOf(dev, event.at), event.ok);
+        }
       } else if (isWordKey(event.k)) {
         this.beginTask(dev, event.at);
         this.noteWord(event);
@@ -832,7 +836,9 @@ class LiveFold implements Fold, EffectSink {
     this.slotAt[kana.slot] = slot;
     this.data.items.set(key, item);
     const { stats } = this.data;
-    if (stats !== null) noteIntro(stats, key, placed ? stats.tested[kana.track] : null);
+    if (stats !== null) {
+      noteIntro(stats, key, this.data.task.no, placed ? stats.tested[kana.track] : null);
+    }
     return slot;
   }
 

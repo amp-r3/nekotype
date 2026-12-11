@@ -8,6 +8,8 @@ import { nextTask } from './planner';
 import { describe as describeState } from './view';
 import type { Fold } from './fold';
 import { answer, end, intro, start, testEvent } from './testing';
+import { readableFrom, wordEntry } from './words';
+import type { WordEntry } from './words';
 
 const OPTIONS = { stats: true };
 const KEYS: readonly LearnKanaKey[] = [
@@ -229,6 +231,59 @@ describe('the fold is a function of the set of events (ADR 100, point 1)', () =>
         expect(folds.get(dev)?.snapshot(), `seed ${seed} device ${dev}`).toEqual(reference);
       }
     }
+  });
+});
+
+/** Words of the kana and rules of the logs above, some with a rule. */
+const WORDS: readonly WordEntry[] = [
+  'あい',
+  'かき',
+  'きゃあ',
+  'いや',
+  'あっか',
+  'やっきゃ',
+  'アカ',
+  'アーカ',
+  'カッアー',
+]
+  .map(wordEntry)
+  .flatMap((word) => (word === null ? [] : [word]));
+
+function readableSet(fold: Fold): ReadonlySet<string> {
+  const { stats } = fold;
+  if (stats === null) throw new Error('no statistics');
+  return new Set(WORDS.filter((word) => readableFrom(stats, word) !== null).map((w) => w.text));
+}
+
+describe('the words the learner can read never shrink (P12 plan, D1)', () => {
+  it('holds for every prefix of the fold of two devices, and with the second inserted earlier', () => {
+    expect(WORDS).toHaveLength(9);
+    let partial = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const rng = seededRng(9000 + seed);
+      const first = deviceLog(rng, 'a', intIn(rng, 5, 60), 1_000_000);
+      // The second device's clock starts earlier: its events sort among and before the first's.
+      const second = deviceLog(rng, 'b', intIn(rng, 5, 60), intIn(rng, 0, 1_200_000));
+      const all = foldLog([...first, ...second], OPTIONS);
+      const whole = readableSet(all);
+      if (whole.size > 0 && whole.size < WORDS.length) partial += 1;
+      const fold = createFold(OPTIONS);
+      for (const e of sorted([...first, ...second])) {
+        fold.apply(e);
+        for (const text of readableSet(fold)) expect(whole.has(text), `seed ${seed}`).toBe(true);
+      }
+      // The first device alone, then the second's events delivered later.
+      const alone = readableSet(foldLog(first, OPTIONS));
+      for (const text of alone) expect(whole.has(text), `seed ${seed}`).toBe(true);
+      const merged = receive(
+        foldLog(first, OPTIONS),
+        new Map(first.map((e) => [`${e.dev}:${e.n}`, e])),
+        second,
+      );
+      expect(readableSet(merged), `seed ${seed}`).toEqual(whole);
+    }
+    // The logs reach some words and not others.
+    expect(partial).toBeGreaterThan(50);
   });
 });
 
