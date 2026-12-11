@@ -201,8 +201,10 @@
   },
   {
     "id": "w:hiragana:かむ",
-    "short": "to blow one's nose",
-    "reason": "M2: the gloss has a bracket"
+    "short": "to bite",
+    "reason": "M2: the common meaning of the kana comes first",
+    "meaning": "to bite; to blow one's nose",
+    "homophones": [1209240]
   },
   {
     "id": "w:hiragana:からす",
@@ -466,8 +468,10 @@
   },
   {
     "id": "w:hiragana:すず",
-    "short": "tin",
-    "reason": "M2: the gloss has a bracket"
+    "short": "bell",
+    "reason": "M2: the common meaning of the kana comes first",
+    "meaning": "bell; tin",
+    "homophones": [1557580]
   },
   {
     "id": "w:hiragana:すやすや",
@@ -591,8 +595,10 @@
   },
   {
     "id": "w:hiragana:つく",
-    "short": "to be lit, to turn on",
-    "reason": "M2: the gloss has a bracket"
+    "short": "to arrive",
+    "reason": "M2: the common meaning of the kana comes first",
+    "meaning": "to arrive; to be lit",
+    "homophones": [1331530, 1422970, 1456890]
   },
   {
     "id": "w:hiragana:つぐ",
@@ -766,8 +772,10 @@
   },
   {
     "id": "w:hiragana:はねる",
-    "short": "to run over",
-    "reason": "M2: the gloss has a bracket"
+    "short": "to jump",
+    "reason": "M2: the common meaning of the kana comes first",
+    "meaning": "to jump; to hit with a car",
+    "homophones": [1429620]
   },
   {
     "id": "w:hiragana:はやぶさ",
@@ -806,8 +814,10 @@
   },
   {
     "id": "w:hiragana:ひく",
-    "short": "to run over",
-    "reason": "M2: the gloss has a bracket"
+    "short": "to pull",
+    "reason": "M2: the common meaning of the kana comes first",
+    "meaning": "to pull; to run over",
+    "homophones": [1169250, 1419370]
   },
   {
     "id": "w:hiragana:ひざまずく",

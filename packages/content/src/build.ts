@@ -149,7 +149,7 @@ async function buildContent(sources: Sources): Promise<Content> {
       await writeFile(new URL('ru-coverage.json', PACKAGE), serialize(coverage));
       await writeFile(new URL('audit-sample.md', PACKAGE), auditSample(built.phrases));
       await writeFile(new URL('audit-words.md', PACKAGE), auditWords(words, exclusions));
-      await writeFile(new URL('audit-meanings.md', PACKAGE), auditMeanings(words.items, overrides));
+      await writeFile(new URL('audit-meanings.md', PACKAGE), auditMeanings(words, overrides));
       console.log(`words selected:   ${JSON.stringify(words.report.readings)}`);
       console.log(`words excluded:   ${JSON.stringify(words.report.excluded)}`);
       console.log(`phrases excluded: ${JSON.stringify(built.report.excluded)}`);

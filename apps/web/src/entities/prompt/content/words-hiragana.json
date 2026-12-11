@@ -2185,11 +2185,11 @@
   {
     "id": "w:hiragana:かむ",
     "meaning": {
-      "en": "to blow (one's nose)"
+      "en": "to bite; to blow one's nose"
     },
     "script": "hiragana",
     "short": {
-      "en": "to blow one's nose"
+      "en": "to bite"
     },
     "text": "かむ"
   },
@@ -4373,11 +4373,11 @@
   {
     "id": "w:hiragana:すず",
     "meaning": {
-      "en": "tin (Sn)"
+      "en": "bell; tin"
     },
     "script": "hiragana",
     "short": {
-      "en": "tin"
+      "en": "bell"
     },
     "text": "すず"
   },
@@ -5877,11 +5877,11 @@
   {
     "id": "w:hiragana:つく",
     "meaning": {
-      "en": "to be lit (of a lamp, burner, etc.); to breathe out"
+      "en": "to arrive; to be lit"
     },
     "script": "hiragana",
     "short": {
-      "en": "to be lit, to turn on"
+      "en": "to arrive"
     },
     "text": "つく"
   },
@@ -7712,11 +7712,11 @@
   {
     "id": "w:hiragana:はねる",
     "meaning": {
-      "en": "to hit (e.g. with a car); to reject"
+      "en": "to jump; to hit with a car"
     },
     "script": "hiragana",
     "short": {
-      "en": "to run over"
+      "en": "to jump"
     },
     "text": "はねる"
   },
@@ -7917,11 +7917,11 @@
   {
     "id": "w:hiragana:ひく",
     "meaning": {
-      "en": "to run over (with a vehicle)"
+      "en": "to pull; to run over"
     },
     "script": "hiragana",
     "short": {
-      "en": "to run over"
+      "en": "to pull"
     },
     "text": "ひく"
   },

@@ -344,12 +344,66 @@ describe('short meanings', () => {
     ];
     const overrides = [{ id: 'w:katakana:パン', short: long, reason: 'x' }];
     const { items } = buildWords(selectKanaWords(entries), byseq(entries), [], overrides);
-    const rows = auditMeanings(items, overrides)
+    const rows = auditMeanings({ items, homophones: {} }, overrides)
       .split('\n')
       .filter((line) => /^\| \d/.test(line));
     expect(rows).toEqual([
       '| 1 | あめ | rain (weather) | rain (weather); a \\| b |  |',
       `| 1 | パン | ${long} | bread | override |`,
     ]);
+  });
+});
+
+describe('homophones', () => {
+  const gloss = (seq: number, kana: string, en: string, over: Partial<JmdictEntry> = {}) =>
+    entry(seq, kana, { senses: [sense({ glossEn: [en] })], ...over });
+  // Written in kanji, so no word of the chunks.
+  const inKanji = (seq: number, kana: string, en: string, pri = ['ichi1']): JmdictEntry =>
+    gloss(seq, kana, en, { kanji, readings: [{ text: kana, searchOnly: false, pri }] });
+  const entries = [
+    gloss(1, 'すず', 'tin'),
+    inKanji(2, 'すず', 'bell'),
+    inKanji(3, 'すず', 'bamboo', ['news1']),
+    inKanji(4, 'すず', 'rare one', ['spec1']),
+  ];
+  const built = (overrides = '[]') => {
+    const parsed = parseMeaningOverrides(overrides);
+    const words = buildWords(selectKanaWords(entries), byseq(entries), [], parsed);
+    return { words, audit: auditMeanings(words, parsed) };
+  };
+  const override = (over: object): string =>
+    JSON.stringify([{ id: 'w:hiragana:すず', reason: 'x', ...over }]);
+
+  it('reports the `news1` or `ichi1` entries read like a word, and changes no meaning', () => {
+    const { words, audit } = built();
+    expect(words.homophones['w:hiragana:すず']).toEqual([
+      { seq: 2, spelling: '橋', gloss: 'bell' },
+      { seq: 3, spelling: '橋', gloss: 'bamboo' },
+    ]);
+    expect(words.items.hiragana[0]?.meaning.en).toBe('tin');
+    expect(audit).toContain('### Open: 1');
+    expect(audit).toContain('| 1 | すず | tin | 橋 (2): bell<br>橋 (3): bamboo |');
+  });
+
+  it('closes a word once an override lists every homophone, with or without a meaning', () => {
+    const kept = built(override({ homophones: [2, 3] }));
+    expect(kept.audit).toContain('### Open: 0');
+    expect(kept.audit).toContain('bamboo | kept |');
+    const set = built(override({ short: 'bell', meaning: 'bell; tin', homophones: [2, 3] }));
+    expect(set.words.items.hiragana[0]).toMatchObject({
+      meaning: { en: 'bell; tin' },
+      short: { en: 'bell' },
+    });
+    expect(set.audit).toContain('bamboo | meaning set |');
+  });
+
+  it('opens a word again when it has a homophone the override does not list', () => {
+    expect(built(override({ homophones: [2] })).audit).toContain('### Open: 1');
+  });
+
+  it('refuses a meaning without a short one, and an entry that decides nothing', () => {
+    expect(() => parseMeaningOverrides(override({ meaning: 'bell', homophones: [2] }))).toThrow();
+    expect(() => parseMeaningOverrides(override({}))).toThrow();
+    expect(() => parseMeaningOverrides(override({ homophones: ['2'] }))).toThrow();
   });
 });
