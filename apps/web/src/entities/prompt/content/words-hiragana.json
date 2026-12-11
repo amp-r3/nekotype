@@ -29,6 +29,9 @@
       "en": "purposely (of something needless, unexpected or seemingly counterproductive, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "on purpose"
+    },
     "text": "あえて"
   },
   {
@@ -59,6 +62,9 @@
       "en": "next (day, morning, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "next"
+    },
     "text": "あくる"
   },
   {
@@ -94,6 +100,9 @@
       "en": "horse mackerel (Carangidae spp., esp. the Japanese horse mackerel, Trachurus japonicus)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "horse mackerel"
+    },
     "text": "あじ"
   },
   {
@@ -102,6 +111,9 @@
       "en": "bigleaf hydrangea (Hydrangea macrophylla)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "hydrangea"
+    },
     "text": "あじさい"
   },
   {
@@ -192,6 +204,9 @@
       "en": "which can exist solely due to the presence of"
     },
     "script": "hiragana",
+    "short": {
+      "en": "only possible thanks to"
+    },
     "text": "あっての"
   },
   {
@@ -211,6 +226,9 @@
       "en": "to apply (of a rule)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to apply"
+    },
     "text": "あてはまる"
   },
   {
@@ -219,6 +237,9 @@
       "en": "(not) necessarily"
     },
     "script": "hiragana",
+    "short": {
+      "en": "not necessarily"
+    },
     "text": "あながち"
   },
   {
@@ -292,6 +313,9 @@
       "en": "too (much)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "too much"
+    },
     "text": "あまりに"
   },
   {
@@ -308,6 +332,9 @@
       "en": "ayu (Plecoglossus altivelis)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "sweetfish"
+    },
     "text": "あゆ"
   },
   {
@@ -499,6 +526,9 @@
       "en": "apricot (Prunus armeniaca)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "apricot"
+    },
     "text": "あんず"
   },
   {
@@ -605,6 +635,9 @@
       "en": "(a) few"
     },
     "script": "hiragana",
+    "short": {
+      "en": "a few"
+    },
     "text": "いくつか"
   },
   {
@@ -760,6 +793,9 @@
       "en": "strawberry (esp. the garden strawberry, Fragaria x ananassa)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "strawberry"
+    },
     "text": "いちご"
   },
   {
@@ -818,7 +854,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "(all) at once"
+      "en": "all at once"
     },
     "text": "いっぺんに"
   },
@@ -878,7 +914,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "cousin (male)"
+      "en": "cousin"
     },
     "text": "いとこ"
   },
@@ -904,6 +940,9 @@
       "en": "not quite (right)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "not quite"
+    },
     "text": "いまいち"
   },
   {
@@ -969,6 +1008,9 @@
       "en": "dolphin (or other small toothed whales, incl. porpoises, belugas, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "dolphin"
+    },
     "text": "いるか"
   },
   {
@@ -989,7 +1031,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "traditional ordering of the Japanese syllabary"
+      "en": "the basics"
     },
     "text": "いろは"
   },
@@ -1007,6 +1049,9 @@
       "en": "pilchard (esp. Japanese pilchard, Sardinops melanostictus)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "sardine"
+    },
     "text": "いわし"
   },
   {
@@ -1121,7 +1166,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "gloomy (e.g. mood)"
+      "en": "gloomy, annoying"
     },
     "text": "うっとうしい"
   },
@@ -1166,6 +1211,9 @@
       "en": "eel (esp. the Japanese eel, Anguilla japonica)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "eel"
+    },
     "text": "うなぎ"
   },
   {
@@ -1242,6 +1290,9 @@
       "en": "scale (of fish, snake, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "scale"
+    },
     "text": "うろこ"
   },
   {
@@ -1346,7 +1397,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "good(-tasting)"
+      "en": "delicious"
     },
     "text": "おいしい"
   },
@@ -1409,7 +1460,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to treat (someone) to (something)"
+      "en": "to treat someone"
     },
     "text": "おごる"
   },
@@ -1427,6 +1478,9 @@
       "en": "wet towel (supplied at table)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "wet hand towel"
+    },
     "text": "おしぼり"
   },
   {
@@ -1479,6 +1533,9 @@
       "en": "male (animal, plant)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "male"
+    },
     "text": "おす"
   },
   {
@@ -1663,6 +1720,9 @@
       "en": "(one's) mother"
     },
     "script": "hiragana",
+    "short": {
+      "en": "mom"
+    },
     "text": "おふくろ"
   },
   {
@@ -1672,7 +1732,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "something thrown in (with a purchase)"
+      "en": "freebie, bonus"
     },
     "text": "おまけ"
   },
@@ -1770,7 +1830,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to be (animate)"
+      "en": "to be"
     },
     "text": "おる"
   },
@@ -1799,6 +1859,9 @@
       "en": "carrying (someone) on one's back (esp. a child)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "piggyback"
+    },
     "text": "おんぶ"
   },
   {
@@ -1823,6 +1886,9 @@
       "en": "heel (of foot, shoe, stocking, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "heel"
+    },
     "text": "かかと"
   },
   {
@@ -1831,6 +1897,9 @@
       "en": "to take (a resource, e.g. time or money)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to take time"
+    },
     "text": "かかる"
   },
   {
@@ -1858,6 +1927,9 @@
       "en": "(foot) race"
     },
     "script": "hiragana",
+    "short": {
+      "en": "footrace"
+    },
     "text": "かけっこ"
   },
   {
@@ -1877,6 +1949,9 @@
       "en": "to hang up (e.g. a coat, a picture on the wall)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to hang"
+    },
     "text": "かける"
   },
   {
@@ -1885,6 +1960,9 @@
       "en": "basket (shopping, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "basket"
+    },
     "text": "かご"
   },
   {
@@ -1905,7 +1983,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "haze (esp. in spring)"
+      "en": "haze"
     },
     "text": "かすみ"
   },
@@ -2020,6 +2098,9 @@
       "en": "to protect (someone)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to protect"
+    },
     "text": "かばう"
   },
   {
@@ -2045,7 +2126,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to cover (with something)"
+      "en": "to cover"
     },
     "text": "かぶせる"
   },
@@ -2055,6 +2136,9 @@
       "en": "to put on (one's head)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to put on a hat"
+    },
     "text": "かぶる"
   },
   {
@@ -2074,6 +2158,9 @@
       "en": "pumpkin (Cucurbita sp.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "pumpkin"
+    },
     "text": "かぼちゃ"
   },
   {
@@ -2082,6 +2169,9 @@
       "en": "mid-January festival in northern Japan, with snow huts in which children play house"
     },
     "script": "hiragana",
+    "short": {
+      "en": "snow hut"
+    },
     "text": "かまくら"
   },
   {
@@ -2098,6 +2188,9 @@
       "en": "to blow (one's nose)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to blow one's nose"
+    },
     "text": "かむ"
   },
   {
@@ -2141,6 +2234,9 @@
       "en": "crow (Corvus spp.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "crow"
+    },
     "text": "からす"
   },
   {
@@ -2261,6 +2357,9 @@
       "en": "gulping down (a drink)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "gulping"
+    },
     "text": "がぶがぶ"
   },
   {
@@ -2269,6 +2368,9 @@
       "en": "noisily (crowd of people talking)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "noisy chatter"
+    },
     "text": "がやがや"
   },
   {
@@ -2391,6 +2493,9 @@
       "en": "fox (esp. the red fox, Vulpes vulpes)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "fox"
+    },
     "text": "きつね"
   },
   {
@@ -2407,6 +2512,9 @@
       "en": "cucumber (Cucumis sativus)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "cucumber"
+    },
     "text": "きゅうり"
   },
   {
@@ -2415,6 +2523,9 @@
       "en": "(looking around) restlessly"
     },
     "script": "hiragana",
+    "short": {
+      "en": "looking around"
+    },
     "text": "きょろきょろ"
   },
   {
@@ -2462,7 +2573,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "giraffe (Giraffa camelopardalis)"
+      "en": "giraffe"
     },
     "text": "きりん"
   },
@@ -2480,6 +2591,9 @@
       "en": "tightly (packed)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "tightly packed"
+    },
     "text": "ぎっしり"
   },
   {
@@ -2499,6 +2613,9 @@
       "en": "tightly (hold, squeeze, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "tightly"
+    },
     "text": "ぎゅっと"
   },
   {
@@ -2580,6 +2697,9 @@
       "en": "whale (Cetacea spp.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "whale"
+    },
     "text": "くじら"
   },
   {
@@ -2673,6 +2793,9 @@
       "en": "clearly (standing out)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "clearly"
+    },
     "text": "くっきり"
   },
   {
@@ -2722,6 +2845,9 @@
       "en": "tediously (explain, complain, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "tediously"
+    },
     "text": "くどくど"
   },
   {
@@ -2750,7 +2876,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to fret (over)"
+      "en": "to fret"
     },
     "text": "くよくよ"
   },
@@ -2768,6 +2894,9 @@
       "en": "Japanese chestnut (Castanea crenata)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "chestnut"
+    },
     "text": "くり"
   },
   {
@@ -2787,6 +2916,9 @@
       "en": "walnut (Juglans spp., esp. Juglans regia)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "walnut"
+    },
     "text": "くるみ"
   },
   {
@@ -2795,6 +2927,9 @@
       "en": "to wrap up (in)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to wrap up"
+    },
     "text": "くるむ"
   },
   {
@@ -2836,6 +2971,9 @@
       "en": "soundly (sleeping)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "soundly"
+    },
     "text": "ぐっすり"
   },
   {
@@ -2853,7 +2991,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "(turning) round and round"
+      "en": "round and round"
     },
     "text": "ぐるぐる"
   },
@@ -2901,6 +3039,9 @@
       "en": "(clenched) fist"
     },
     "script": "hiragana",
+    "short": {
+      "en": "fist"
+    },
     "text": "げんこつ"
   },
   {
@@ -3013,7 +3154,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to be obsessive (about)"
+      "en": "to be particular about"
     },
     "text": "こだわる"
   },
@@ -3064,6 +3205,9 @@
       "en": "(for something) to have occurred"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to have ever done"
+    },
     "text": "ことがある"
   },
   {
@@ -3073,7 +3217,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "(something) has never occurred"
+      "en": "to have never done"
     },
     "text": "ことがない"
   },
@@ -3103,7 +3247,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to have been decided (so) that"
+      "en": "it has been decided that"
     },
     "text": "ことになる"
   },
@@ -3192,6 +3336,9 @@
       "en": "to shut oneself in (e.g. one's room)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to shut oneself in"
+    },
     "text": "こもる"
   },
   {
@@ -3231,7 +3378,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "(approximate) time"
+      "en": "around the time"
     },
     "text": "ころ"
   },
@@ -3300,6 +3447,9 @@
       "en": "thank you (for the meal)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "thanks for the meal"
+    },
     "text": "ごちそうさま"
   },
   {
@@ -3358,7 +3508,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "(please) try to"
+      "en": "please look"
     },
     "text": "ごらん"
   },
@@ -3368,6 +3518,9 @@
       "en": "rumbling (of thunder, one's stomach, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "rumbling"
+    },
     "text": "ごろごろ"
   },
   {
@@ -3377,7 +3530,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "come (on)"
+      "en": "come on"
     },
     "text": "さあ"
   },
@@ -3467,7 +3620,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to make (someone) do"
+      "en": "to make someone do"
     },
     "text": "させる"
   },
@@ -3505,7 +3658,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "quickly (esp. actions)"
+      "en": "quickly"
     },
     "text": "さっと"
   },
@@ -3526,6 +3679,9 @@
       "en": "sweet potato (Ipomoea batatas)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "sweet potato"
+    },
     "text": "さつまいも"
   },
   {
@@ -3542,6 +3698,9 @@
       "en": "mackerel (esp. the chub mackerel, Scomber japonicus)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "mackerel"
+    },
     "text": "さば"
   },
   {
@@ -3624,7 +3783,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to be done (to someone or something)"
+      "en": "to be done"
     },
     "text": "される"
   },
@@ -3654,7 +3813,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "rough (touch, voice, etc.)"
+      "en": "rough"
     },
     "text": "ざらざら"
   },
@@ -3664,6 +3823,9 @@
       "en": "noisily (from many people talking)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "murmuring, rustling"
+    },
     "text": "ざわざわ"
   },
   {
@@ -3680,6 +3842,9 @@
       "en": "shiitake mushroom (Lentinula edodes)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "shiitake"
+    },
     "text": "しいたけ"
   },
   {
@@ -3746,7 +3911,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "tightly (holding on)"
+      "en": "firmly"
     },
     "text": "しっかり"
   },
@@ -3776,7 +3941,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "gently (raining)"
+      "en": "drizzling"
     },
     "text": "しとしと"
   },
@@ -3835,6 +4000,9 @@
       "en": "to wither (of flowers, dreams, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to wither"
+    },
     "text": "しぼむ"
   },
   {
@@ -3885,7 +4053,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to soak (into)"
+      "en": "to soak in"
     },
     "text": "しみる"
   },
@@ -3927,6 +4095,9 @@
       "en": "ginger (Zingiber officinale)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "ginger"
+    },
     "text": "しょうが"
   },
   {
@@ -3936,7 +4107,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "there's no (other) way"
+      "en": "it can't be helped"
     },
     "text": "しょうがない"
   },
@@ -3970,6 +4141,9 @@
       "en": "polar bear (Ursus maritimus)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "polar bear"
+    },
     "text": "しろくま"
   },
   {
@@ -4019,6 +4193,9 @@
       "en": "(slowly and) carefully"
     },
     "script": "hiragana",
+    "short": {
+      "en": "carefully"
+    },
     "text": "じっくり"
   },
   {
@@ -4028,7 +4205,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "motionlessly (e.g. stand, wait)"
+      "en": "still, fixedly"
     },
     "text": "じっと"
   },
@@ -4049,6 +4226,9 @@
       "en": "potato (Solanum tuberosum)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "potato"
+    },
     "text": "じゃがいも"
   },
   {
@@ -4058,7 +4238,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "splashing (water)"
+      "en": "splashing"
     },
     "text": "じゃぶじゃぶ"
   },
@@ -4068,6 +4248,9 @@
       "en": "rock-paper-scissors (game)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "rock-paper-scissors"
+    },
     "text": "じゃんけん"
   },
   {
@@ -4076,6 +4259,9 @@
       "en": "watermelon (Citrullus lanatus)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "watermelon"
+    },
     "text": "すいか"
   },
   {
@@ -4084,6 +4270,9 @@
       "en": "daffodil (esp. Narcissus tazetta var. chinensis)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "daffodil"
+    },
     "text": "すいせん"
   },
   {
@@ -4157,6 +4346,9 @@
       "en": "sedge (Cyperaceae spp., esp. members of genus Carex)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "sedge"
+    },
     "text": "すげ"
   },
   {
@@ -4184,6 +4376,9 @@
       "en": "tin (Sn)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "tin"
+    },
     "text": "すず"
   },
   {
@@ -4296,6 +4491,9 @@
       "en": "(sleeping) peacefully"
     },
     "script": "hiragana",
+    "short": {
+      "en": "sleeping peacefully"
+    },
     "text": "すやすや"
   },
   {
@@ -4353,6 +4551,9 @@
       "en": "throbbingly (of pain)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "throbbing"
+    },
     "text": "ずきずき"
   },
   {
@@ -4421,6 +4622,9 @@
       "en": "(dragging a large or heavy item) slowly"
     },
     "script": "hiragana",
+    "short": {
+      "en": "dragging along"
+    },
     "text": "ずるずる"
   },
   {
@@ -4472,6 +4676,9 @@
       "en": "without (doing)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "without doing"
+    },
     "text": "せずに"
   },
   {
@@ -4515,6 +4722,9 @@
       "en": "(Japanese) rice cracker"
     },
     "script": "hiragana",
+    "short": {
+      "en": "rice cracker"
+    },
     "text": "せんべい"
   },
   {
@@ -4588,6 +4798,9 @@
       "en": "there (place relatively near listener)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "there"
+    },
     "text": "そこ"
   },
   {
@@ -4727,7 +4940,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "buckwheat (Fagopyrum esculentum)"
+      "en": "buckwheat, soba"
     },
     "text": "そば"
   },
@@ -4737,6 +4950,9 @@
       "en": "to rise (of a building, mountain, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to tower"
+    },
     "text": "そびえる"
   },
   {
@@ -4745,6 +4961,9 @@
       "en": "minced meat or fish that is seasoned and fried (usu. served on top of rice)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "minced meat topping"
+    },
     "text": "そぼろ"
   },
   {
@@ -4765,7 +4984,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to turn away (one's eyes, face, etc.)"
+      "en": "to turn away"
     },
     "text": "そらす"
   },
@@ -4811,7 +5030,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "(something) like that"
+      "en": "plausible, like that"
     },
     "text": "それらしい"
   },
@@ -4912,7 +5131,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "sea bream (esp. Pagrus major)"
+      "en": "sea bream"
     },
     "text": "たい"
   },
@@ -4963,6 +5182,9 @@
       "en": "to (seem) eager to"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to be eager to"
+    },
     "text": "たがる"
   },
   {
@@ -5023,6 +5245,9 @@
       "en": "to stand (still) a while"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to stand still"
+    },
     "text": "たたずむ"
   },
   {
@@ -5032,7 +5257,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to fold (clothes, umbrella)"
+      "en": "to fold"
     },
     "text": "たたむ"
   },
@@ -5110,6 +5335,9 @@
       "en": "to follow (a road, path, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to follow"
+    },
     "text": "たどる"
   },
   {
@@ -5119,7 +5347,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "tanuki (Nyctereutes procyonoides)"
+      "en": "raccoon dog"
     },
     "text": "たぬき"
   },
@@ -5248,6 +5476,9 @@
       "en": "dandelion (esp. species Taraxacum platycarpum)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "dandelion"
+    },
     "text": "たんぽぽ"
   },
   {
@@ -5303,7 +5534,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "loose (of clothing)"
+      "en": "baggy, loose"
     },
     "text": "だぶだぶ"
   },
@@ -5401,6 +5632,9 @@
       "en": "(not) at all"
     },
     "script": "hiragana",
+    "short": {
+      "en": "not at all"
+    },
     "text": "ちっとも"
   },
   {
@@ -5497,7 +5731,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "falling lightly (e.g. snow, petals, confetti)"
+      "en": "fluttering, flickering"
     },
     "text": "ちらちら"
   },
@@ -5540,7 +5774,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "just (now)"
+      "en": "just, unintentionally"
     },
     "text": "つい"
   },
@@ -5591,6 +5825,9 @@
       "en": "while (one is at it)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "while you're at it"
+    },
     "text": "ついでに"
   },
   {
@@ -5632,6 +5869,9 @@
       "en": "patching (clothing)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "patchwork"
+    },
     "text": "つぎはぎ"
   },
   {
@@ -5641,7 +5881,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to be lit (of a lamp, burner, etc.)"
+      "en": "to be lit, to turn on"
     },
     "text": "つく"
   },
@@ -5662,6 +5902,9 @@
       "en": "to pour (into a vessel)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to pour"
+    },
     "text": "つぐ"
   },
   {
@@ -5690,7 +5933,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to poke (repeatedly, lightly)"
+      "en": "to poke"
     },
     "text": "つつく"
   },
@@ -5738,6 +5981,9 @@
       "en": "swallow (bird of the Hirundinidae family)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "swallow"
+    },
     "text": "つばめ"
   },
   {
@@ -5757,6 +6003,9 @@
       "en": "to close (one's eyes)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to close one's eyes"
+    },
     "text": "つぶる"
   },
   {
@@ -5766,7 +6015,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to trip (over)"
+      "en": "to trip"
     },
     "text": "つまずく"
   },
@@ -5877,6 +6126,9 @@
       "en": "(walking a long distance) at a steady pace"
     },
     "script": "hiragana",
+    "short": {
+      "en": "trudging along"
+    },
     "text": "てくてく"
   },
   {
@@ -5958,6 +6210,9 @@
       "en": "to also be (implies that as well as the earlier stated this is also the case)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to also be"
+    },
     "text": "でもある"
   },
   {
@@ -5966,6 +6221,9 @@
       "en": "(cannot) possibly"
     },
     "script": "hiragana",
+    "short": {
+      "en": "cannot possibly"
+    },
     "text": "とうてい"
   },
   {
@@ -5982,6 +6240,9 @@
       "en": "corn (Zea mays)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "corn"
+    },
     "text": "とうもろこし"
   },
   {
@@ -5991,7 +6252,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "(doing) various things"
+      "en": "tend to, anyway"
     },
     "text": "とかく"
   },
@@ -6164,6 +6425,9 @@
       "en": "to have (e.g. lunch)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to take, to have"
+    },
     "text": "とる"
   },
   {
@@ -6172,6 +6436,9 @@
       "en": "fatty cut (esp. of tuna belly)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "fatty tuna"
+    },
     "text": "とろ"
   },
   {
@@ -6377,7 +6644,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "(not) anywhere"
+      "en": "nowhere"
     },
     "text": "どこにも"
   },
@@ -6410,7 +6677,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "noisily (running around)"
+      "en": "noisy commotion"
     },
     "text": "どたばた"
   },
@@ -6432,7 +6699,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "bursting out (laughter)"
+      "en": "bursting out"
     },
     "text": "どっと"
   },
@@ -6526,7 +6793,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "which (of three or more)"
+      "en": "which"
     },
     "text": "どれ"
   },
@@ -6583,7 +6850,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "drumming (noise)"
+      "en": "rapidly, steadily"
     },
     "text": "どんどん"
   },
@@ -6679,7 +6946,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to lose (something)"
+      "en": "to lose"
     },
     "text": "なくす"
   },
@@ -6701,7 +6968,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to be lost (e.g. luggage)"
+      "en": "to be lost, to run out"
     },
     "text": "なくなる"
   },
@@ -6739,7 +7006,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "eggplant (Solanum melongena)"
+      "en": "eggplant"
     },
     "text": "なす"
   },
@@ -6815,7 +7082,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "accent (of one's speech)"
+      "en": "accent"
     },
     "text": "なまり"
   },
@@ -6852,6 +7119,9 @@
       "en": "as (much) as possible"
     },
     "script": "hiragana",
+    "short": {
+      "en": "as much as possible"
+    },
     "text": "なるべく"
   },
   {
@@ -6876,6 +7146,9 @@
       "en": "(a) little"
     },
     "script": "hiragana",
+    "short": {
+      "en": "somehow, kind of"
+    },
     "text": "なんだか"
   },
   {
@@ -6955,7 +7228,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to run (of liquid)"
+      "en": "to run, to blur"
     },
     "text": "にじむ"
   },
@@ -6965,6 +7238,9 @@
       "en": "sweetly (smiling)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "smiling sweetly"
+    },
     "text": "にっこり"
   },
   {
@@ -7031,7 +7307,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "carrot (Daucus carota)"
+      "en": "carrot"
     },
     "text": "にんじん"
   },
@@ -7041,6 +7317,9 @@
       "en": "garlic (Allium sativum)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "garlic"
+    },
     "text": "にんにく"
   },
   {
@@ -7087,6 +7366,9 @@
       "en": "Welsh onion (Allium fistulosum)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "green onion"
+    },
     "text": "ねぎ"
   },
   {
@@ -7107,7 +7389,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "material (for a story, article, etc.)"
+      "en": "material, topic"
     },
     "text": "ねた"
   },
@@ -7196,6 +7478,9 @@
       "en": "(short) curtain hung at shop entrance"
     },
     "script": "hiragana",
+    "short": {
+      "en": "shop curtain"
+    },
     "text": "のれん"
   },
   {
@@ -7261,6 +7546,9 @@
       "en": "to make (good) progress"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to make progress"
+    },
     "text": "はかどる"
   },
   {
@@ -7307,6 +7595,9 @@
       "en": "to lose sight of (one's companions)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to get separated"
+    },
     "text": "はぐれる"
   },
   {
@@ -7375,6 +7666,9 @@
       "en": "sacred lotus (Nelumbo nucifera)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "lotus"
+    },
     "text": "はす"
   },
   {
@@ -7384,7 +7678,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "(feather) duster"
+      "en": "feather duster"
     },
     "text": "はたき"
   },
@@ -7422,7 +7716,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to hit (e.g. with a car)"
+      "en": "to run over"
     },
     "text": "はねる"
   },
@@ -7443,6 +7737,9 @@
       "en": "falcon (esp. the peregrine falcon, Falco peregrinus)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "falcon"
+    },
     "text": "はやぶさ"
   },
   {
@@ -7470,6 +7767,9 @@
       "en": "seal (used in lieu of a signature)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "personal seal"
+    },
     "text": "はんこ"
   },
   {
@@ -7528,7 +7828,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "spring (device)"
+      "en": "spring"
     },
     "text": "ばね"
   },
@@ -7547,7 +7847,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to expose (a secret)"
+      "en": "to expose a secret"
     },
     "text": "ばらす"
   },
@@ -7568,6 +7868,9 @@
       "en": "vigorously (ripping, tearing, scratching, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "vigorously"
+    },
     "text": "ばりばり"
   },
   {
@@ -7577,7 +7880,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to leak out (of a secret)"
+      "en": "to be found out"
     },
     "text": "ばれる"
   },
@@ -7598,6 +7901,9 @@
       "en": "sprinkling (of rain, salt, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "sprinkling"
+    },
     "text": "ぱらぱら"
   },
   {
@@ -7614,6 +7920,9 @@
       "en": "to run over (with a vehicle)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to run over"
+    },
     "text": "ひく"
   },
   {
@@ -7633,6 +7942,9 @@
       "en": "to kneel (in respect)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to kneel"
+    },
     "text": "ひざまずく"
   },
   {
@@ -7642,7 +7954,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "acutely (feel)"
+      "en": "keenly"
     },
     "text": "ひしひし"
   },
@@ -7672,7 +7984,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "quiet (place)"
+      "en": "quietly"
     },
     "text": "ひっそり"
   },
@@ -7683,7 +7995,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "a (short) time"
+      "en": "a moment"
     },
     "text": "ひととき"
   },
@@ -7753,6 +8065,9 @@
       "en": "skylark (Alauda arvensis)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "skylark"
+    },
     "text": "ひばり"
   },
   {
@@ -7822,7 +8137,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to flash (e.g. lightning)"
+      "en": "to flash"
     },
     "text": "ひらめく"
   },
@@ -7874,7 +8189,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "closely (packed, lined up, etc.)"
+      "en": "closely packed"
     },
     "text": "びっしり"
   },
@@ -7885,7 +8200,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "(tear) to pieces"
+      "en": "ripping to pieces"
     },
     "text": "びりびり"
   },
@@ -7947,6 +8262,9 @@
       "en": "owl (esp. the Ural owl, Strix uralensis)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "owl"
+    },
     "text": "ふくろう"
   },
   {
@@ -8005,7 +8323,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "unsteadily (e.g. on one's feet)"
+      "en": "unsteadily"
     },
     "text": "ふらふら"
   },
@@ -8043,7 +8361,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "lightly (floating, drifting, etc.)"
+      "en": "fluffy, floating"
     },
     "text": "ふわふわ"
   },
@@ -8081,7 +8399,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "too large (clothing)"
+      "en": "too big"
     },
     "text": "ぶかぶか"
   },
@@ -8100,7 +8418,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to hit (someone)"
+      "en": "to hit"
     },
     "text": "ぶつ"
   },
@@ -8122,7 +8440,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to hit (e.g. one's head)"
+      "en": "to bump, to hit"
     },
     "text": "ぶつける"
   },
@@ -8170,6 +8488,9 @@
       "en": "trembling (with fear, anger, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "trembling"
+    },
     "text": "ぶるぶる"
   },
   {
@@ -8222,6 +8543,9 @@
       "en": "fluently (speaking a foreign language)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "fluently"
+    },
     "text": "ぺらぺら"
   },
   {
@@ -8265,6 +8589,9 @@
       "en": "firefly (Luciola cruciata)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "firefly"
+    },
     "text": "ほたる"
   },
   {
@@ -8513,7 +8840,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "just (e.g. \"just wait here\")"
+      "en": "well, just"
     },
     "text": "まあ"
   },
@@ -8546,7 +8873,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to supply (goods, money, etc.)"
+      "en": "to provide, to cover"
     },
     "text": "まかなう"
   },
@@ -8650,7 +8977,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "first (of all)"
+      "en": "first of all"
     },
     "text": "まず"
   },
@@ -8661,7 +8988,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "bad(-tasting)"
+      "en": "bad-tasting"
     },
     "text": "まずい"
   },
@@ -8682,6 +9009,9 @@
       "en": "to mount (a horse, bicycle, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to straddle"
+    },
     "text": "またがる"
   },
   {
@@ -8748,7 +9078,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "straight (ahead)"
+      "en": "straight"
     },
     "text": "まっすぐ"
   },
@@ -8759,7 +9089,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "rich (taste)"
+      "en": "mellow, relaxed"
     },
     "text": "まったり"
   },
@@ -8838,7 +9168,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "as (it is)"
+      "en": "as it is"
     },
     "text": "まま"
   },
@@ -8905,6 +9235,9 @@
       "en": "(not) altogether"
     },
     "script": "hiragana",
+    "short": {
+      "en": "not altogether"
+    },
     "text": "まんざら"
   },
   {
@@ -8913,6 +9246,9 @@
       "en": "mandarin (esp. the satsuma mandarin (Citrus unshiu))"
     },
     "script": "hiragana",
+    "short": {
+      "en": "mandarin orange"
+    },
     "text": "みかん"
   },
   {
@@ -8964,6 +9300,9 @@
       "en": "to regard (as)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to regard as"
+    },
     "text": "みなす"
   },
   {
@@ -9051,6 +9390,9 @@
       "en": "unevenness (of colour, paint, etc.)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "unevenness"
+    },
     "text": "むら"
   },
   {
@@ -9097,6 +9439,9 @@
       "en": "white-eye family of birds (Zosteropidae)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "Japanese white-eye"
+    },
     "text": "めじろ"
   },
   {
@@ -9105,6 +9450,9 @@
       "en": "female (animal, plant)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "female"
+    },
     "text": "めす"
   },
   {
@@ -9203,6 +9551,9 @@
       "en": "to pluck (esp. by twisting from a tree)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to pluck"
+    },
     "text": "もぐ"
   },
   {
@@ -9257,6 +9608,9 @@
       "en": "hello (e.g. on phone)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "hello on the phone"
+    },
     "text": "もしもし"
   },
   {
@@ -9266,7 +9620,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to bring (news, knowledge, etc.)"
+      "en": "to bring about"
     },
     "text": "もたらす"
   },
@@ -9306,6 +9660,9 @@
       "en": "(some) more"
     },
     "script": "hiragana",
+    "short": {
+      "en": "more"
+    },
     "text": "もっと"
   },
   {
@@ -9363,6 +9720,9 @@
       "en": "to treat (a guest)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to host, to welcome"
+    },
     "text": "もてなす"
   },
   {
@@ -9501,7 +9861,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "(member of the) yakuza"
+      "en": "yakuza"
     },
     "text": "やくざ"
   },
@@ -9621,7 +9981,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "to stop (an activity)"
+      "en": "to stop, to quit"
     },
     "text": "やめる"
   },
@@ -9656,7 +10016,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "unable to finish (on time, etc.)"
+      "en": "unbearable"
     },
     "text": "やりきれない"
   },
@@ -9690,6 +10050,9 @@
       "en": "yuzu (Citrus ichangensis x C. reticulata)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "yuzu"
+    },
     "text": "ゆず"
   },
   {
@@ -9737,7 +10100,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "lily (Lilium spp.)"
+      "en": "lily"
     },
     "text": "ゆり"
   },
@@ -9842,6 +10205,9 @@
       "en": "to stop (doing)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to stop doing"
+    },
     "text": "よす"
   },
   {
@@ -9982,7 +10348,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "apple (fruit)"
+      "en": "apple"
     },
     "text": "りんご"
   },
@@ -10016,6 +10382,9 @@
       "en": "(not) well"
     },
     "script": "hiragana",
+    "short": {
+      "en": "hardly, not properly"
+    },
     "text": "ろくに"
   },
   {
@@ -10035,6 +10404,9 @@
       "en": "wakame (species of edible brown seaweed, Undaria pinnatifida)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "wakame seaweed"
+    },
     "text": "わかめ"
   },
   {
@@ -10073,6 +10445,9 @@
       "en": "to discern (e.g. right from wrong)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to discern"
+    },
     "text": "わきまえる"
   },
   {
@@ -10089,6 +10464,9 @@
       "en": "wasabi (Wasabia japonica)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "wasabi"
+    },
     "text": "わさび"
   },
   {
@@ -10116,6 +10494,9 @@
       "en": "eagle (Accipitridae family)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "eagle"
+    },
     "text": "わし"
   },
   {
@@ -10136,7 +10517,7 @@
     },
     "script": "hiragana",
     "short": {
-      "en": "cotton plant (Gossypium spp.)"
+      "en": "cotton"
     },
     "text": "わた"
   },
