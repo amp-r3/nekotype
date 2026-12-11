@@ -9,7 +9,7 @@ P12 shows the learner the words they can already read with the kana they know, a
 - **The words the learner can read** of the selected track: the most recent on `/`, under "since the last session"; all of them on "Progress", under the row that opens them.
 - **What a session or a row opens.** The session summary lists the words that became readable during the session. The current row, the forecast, the katakana suggestion and the summary's forecast name how many words a row, or katakana, opens. The result of the placement test names how many words the learner can read now.
 - **A card for each word:** the word; its reading and English meaning, hidden until shown; its kana and rules; `report a problem`. It opens from `/`, the summary, the kana details and "Progress".
-- **The kana details** list up to 5 readable words with the kana. A kana not introduced yet opens its details too, with the number of words it opens.
+- **The kana details** list up to 5 readable words with the kana. A locked kana still opens nothing.
 - **Reading when nothing is due:** 20 readable words of both tracks, then a round of the kana read wrong. It is a sandbox that logs nothing.
 - **Short meanings** for the lists, built by the content pipeline, with an override file the maintainer reviews.
 
@@ -56,7 +56,7 @@ Written on 2026-12-11 against `main` at 132efeb.
 - Measured on the chunks at 132efeb:
   - The words a row opens: the r row opens 220 hiragana words, and each yōon row 0–18. In katakana, the p row opens 126, the b row 109 and the r row 97.
   - The first gloss of the first sense: 211 hiragana and 161 katakana short meanings have a bracket or more than 40 characters. The median lengths are 9 and 7 characters.
-  - A short meaning on every word grows the chunks by about 4.4 KB gzip for hiragana (to about 27 KB) and 3.3 KB for katakana.
+  - A short meaning written on every word would grow the chunks by about 4.4 KB gzip for hiragana and 3.3 KB for katakana. D2 writes it only where it differs from the meaning; PR 2 measures the result.
 - Budgets at 132efeb, in KB gzip:
   - initial JavaScript 32.55 of 35;
   - CSS 7.11 of 10;
@@ -68,9 +68,10 @@ Written on 2026-12-11 against `main` at 132efeb.
 
 ### D1. Readable words in the model
 
-- `LogStats` gains `introOrder: ReadonlyMap<LearnKanaKey | RuleKey, number>`. It numbers each kana and rule of the state 0, 1, 2, … in the order the fold first added it.
-  - `noteIntro` numbers a kana when it first notes it.
-  - A new `noteRule(stats, key)` numbers a rule the first time. It is called in both branches of `fold.ts` where a rule enters `data.rules`: its `intro` and its answer.
+- `LogStats` gains `introOrder: ReadonlyMap<LearnKanaKey | RuleKey, number>`. For each kana and rule of the state, it holds the number of the fold's task (`data.task.no`, the `lastTask` an item gets) at which the kana or rule first entered the state.
+  - `noteIntro` gains the task number and notes a kana the first time it enters.
+  - A new `noteRule(stats, key, task)` notes a rule the first time. It is called in both branches of `fold.ts` where a rule enters `data.rules`: its `intro` and its answer.
+  - **Kana of one task share a number.** A row of the placement test (P11's `place` answers, one task at one `at`) introduces its kana in the order the learner typed the shuffled row, and they all get the row's task number. Words whose numbers tie are ordered by D3's rule: shortest first, then chunk order. So after a test, the 12 newest words on `/` depend on the log's tasks only, not on the order of a row's answers.
   - `emptyStats` and `copyStats` carry the map, so a published view keeps its own.
   - The digests of `fold.digest.test.ts` do not change.
 - `words.ts` gains two functions:
@@ -83,14 +84,14 @@ Written on 2026-12-11 against `main` at 132efeb.
 
 ### D2. Short meanings
 
-- A word item of the chunks gains `short: { en: string }`: the first gloss its meaning is built from (content.md, "Words", steps 5–6), brackets kept. `meaning` stays as it is, and phrases are unchanged.
+- A word item of the chunks gains an optional `short: { en: string }`: the first gloss its meaning is built from (content.md, "Words", steps 5–6), brackets kept. It is written only when it differs from `meaning.en`; otherwise the short meaning is the meaning itself, so a word of one gloss adds nothing to its chunk. `meaning` stays as it is, and phrases are unchanged.
 - **Overrides.** `packages/content/word-meanings.json` holds `[{ "id": "w:<script>:<reading>", "short": "…", "reason": "…" }]` and is read by the build as `word-exclusions.json` is. An entry sets the short meaning of the word with that id. The build fails when:
   - an id names no word of the chunks;
   - an id appears twice;
   - `short` or `reason` is empty.
 - **The audit list.** The build writes `packages/content/audit-meanings.md`. For each script it lists every short meaning with a bracket or over `SHORT_FLAG` = 40 characters, with the word, its full meaning and `override` where the file set it. The maintainer reads it (M2).
-- A build check: every word item has a short meaning that is not empty. `contentVersion` changes with the chunks.
-- In the app, `WordItem` gains `short: string`, read as `meaning` is.
+- Build checks: every word item's short meaning (`short.en`, else `meaning.en`) is not empty, and a written `short.en` differs from `meaning.en`. `contentVersion` changes with the chunks.
+- In the app, `WordItem` gains `short: string`, which `readWord` reads as `short?.en ?? meaning.en`.
 - Reason: a list shows one gloss and the card the full meaning (phases.md, P12). The override file keeps the chunks output of the pipeline (D19 of [the specification](docs/spec/README.md)).
 
 ### D3. The word index
@@ -114,13 +115,13 @@ type WordIndex = {
   readonly byId: ReadonlyMap<string, IndexedWord>;
   readonly byRow: ReadonlyMap<RowId, readonly IndexedWord[]>; // the words each row opens
   readonly byKana: ReadonlyMap<LearnKanaKey, readonly IndexedWord[]>; // the words whose `entry.keys` hold the kana
-  readonly opens: ReadonlyMap<LearnKanaKey, number>; // the number of words whose `openingKana` is the kana
 };
 ```
 
-- A row or a kana with no word has no entry in `byRow`, `byKana` or `opens`. The lists of `byRow` and `byKana` are shortest first (`text.length`), then in chunk order.
+- A row or a kana with no word has no entry in `byRow` or `byKana`. The lists of `byRow` and `byKana` are shortest first (`text.length`), then in chunk order.
 - `readableWords(index: WordIndex, stats: LogStats): readonly IndexedWord[]`: the words whose `readableFrom` is not null. The most recently made readable come first (`readableFrom` descending), then the shortest, then chunk order.
-- `shownCount(n: number): number | null` gives `n` when it is at least `WORDS_COUNT_FROM` = 20, and null below. Every number of words that a row, a kana or katakana opens goes through it, so the number shows from 20 on and never below (phases.md, P12).
+- `shownCount(n: number): number | null` gives `n` when it is at least `WORDS_COUNT_FROM` = 20, and null below. Every number of words that a row or katakana opens goes through it, so the number shows from 20 on and never below (phases.md, P12).
+- **The words the index drops** are exactly those `wordEntry` rejects. In the chunks at 132efeb these are 7 words of fewer than 2 kana: あっ, え, にゃー, アッ, キー, グー and パー. A word of one kana is a recall, and the session leaves it out (content.md, "Words", step 7). A test checks that every dropped item has fewer than 2 kana, so a fault of the parser cannot drop a word silently.
 - A route chunk (`pages/*/index.ts`) reaches the slice only through a dynamic import, as now: the slice now imports the model, which `check-budget.mjs` keeps out of route chunks.
 - Reason: one index serves every screen of P12, and it is built once per track and page, in about 5 ms for hiragana on the development machine.
 
@@ -157,7 +158,7 @@ type WordIndex = {
 - **The block.** The home panels gain `HomeWords` (`ui/home/panels/home-words.tsx`, `data-testid="home-words"`). It comes right after "since the last session" in both orders of the home. It shows when the home is not a first visit (`first` is false) and the selected track has a readable word. It holds:
   - `words you can read now`, with their number;
   - the first `WORDS_LISTED` = 12 of `readableWords`, each a button to its card, with its short meaning;
-  - `and N more` while more are readable: a button that calls `requestWordList()` (D9) and navigates to `/progress`;
+  - `and N more` while more are readable: a button that calls `requestWordList(track)` with the selected track (D9) and navigates to `/progress`;
   - when every word of the index is readable, a line that says so in place of `and N more`.
 - **Shared parts.** The list of words and `and N more` is `ui/word-buttons.tsx` of `pages/learn`, which exports `WORDS_LISTED`; the summary uses it too (D7). The panels read the index through `useWordIndex(track): WordIndex | null` (`ui/home/panels/use-word-index.ts`), which is null while the index loads and after a failed load.
 - **When it is computed.** The panels load the selected track's index while the home is mounted and compute the block from `learnView`. Nothing is computed during a session, when the home is not mounted. Until the index has loaded the block is not shown, and a failed load leaves it out until the next visit.
@@ -173,7 +174,7 @@ type WordIndex = {
 
 - **The summary.** The summary panel lists `new words you can read` after `new · learned`.
   - The words are those of both tracks that are readable in the statistics of the view after the session and not in the view before it. `summaryWords(indexes: readonly WordIndex[], before: LogStats, after: LogStats): readonly IndexedWord[]` in `pages/learn/lib/summary-words.ts` computes them, in the order of `readableWords`.
-  - They are shown with `ui/word-buttons.tsx` (D6), each opening its card. With no such word there is no section.
+  - They are shown by track, the session's track first. Each track's words use `ui/word-buttons.tsx` (D6): at most `WORDS_LISTED`, then an `and N more` of their own, which calls `requestWordList(track)` with that list's track and navigates to `/progress`. Each word opens its card. With no such word there is no section.
   - The panel loads the session track's index. It loads the other track's only when a kana of that track, or a rule, entered `introOrder` during the session.
 - `SummaryForecast` names the words of the row the session opened, through `shownCount`.
 - **The test result** names the number of words of its track that are readable after the test, `readableWords(index, after.stats).length`, when that number is not 0.
@@ -182,18 +183,17 @@ type WordIndex = {
 ### D8. The kana details
 
 - **Words with the kana.** The dialog lists the first `WORDS_DETAILS` = 5 readable words of `byKana` in the index of the kana's track, shortest first. Each is a button to its card through `onOpenWord: (word: { readonly track: Track; readonly id: string }) => void`, a new prop of `KanaDetailsHost` (D5). With no such word there is no section.
-- **A kana not introduced** opens its details:
-  - the kana chart's locked cells become buttons like the others, and `openKanaDetails` opens any kana;
-  - the details show what the export draws for a locked kana, with the number of words it opens (`opens`, through `shownCount`) and no statistics.
-- Strings: `details.words.*` and `details.opens` in the part `details`.
-- Reason: phases.md asks the details of a kana not introduced to name the words it opens, and the chart is the only place that shows such a kana. This changes the line of metrics.md, "Screens", that a locked kana opens nothing.
+- **A locked kana** keeps its behaviour: its cell opens nothing (metrics.md, "Screens"), and the details name no number of words for it. One kana rarely opens 20 words, and a number on the locked kana at the end of the table would mislead.
+- Strings: `details.words.*` in the part `details`.
 
 ### D9. The words on "Progress"
 
-- **The list.** `pages/progress/ui/word-list.tsx` sits under the chart and the test entry. It is for the track the page shows, and it loads that track's index through a dynamic import. It lists, in track order, the rows of `trackRows(track)` that open a word:
-  - a row with a kana introduced is open. It shows its words (`byRow`). A readable word is a button to its card, with its short meaning; any other word is dim and is not a button;
-  - a row with no kana introduced is folded. It shows a button with `aria-expanded`, the row's name and the number of its words through `shownCount`. The button unfolds the row's words, all dim.
-- **The request from `/`.** `entities/learn` gains `requestWordList(): void`, `wordListRequest: ReadonlySignal<boolean>` and `takeWordListRequest(): void`, like the placement request ([ADR 020](docs/adr/020-readonlysignal-export-pattern-for-store-state.md)). When "Progress" finds a request, it takes it. Once the list is shown, it focuses the list's heading (`tabIndex={-1}`), which scrolls the list into view. A request does not survive a reload.
+- **The list.** `pages/progress/ui/word-list.tsx` sits under the chart and the test entry. It is for the track the page shows, and it loads that track's index through a dynamic import. It lists, in track order, the rows of `trackRows(track)` that open a word, each as an accordion:
+  - **The row's button** has `aria-expanded`. It holds the row's name and the number of its words through `shownCount`. For a row with a kana introduced, it also holds how many of them are readable.
+  - **Unfolded by default** are the last `ROWS_OPEN` = 2 rows in track order that have a kana introduced; every other row starts folded. The learner folds and unfolds any row; the choice lasts while the page is shown and is not stored.
+  - A folded row renders none of its words, so a track learned to the end shows its rows, not 1,067 buttons.
+  - In an unfolded row (`byRow`), a readable word is a button to its card, with its short meaning; any other word is dim and is not a button.
+- **The request from `/` and the summary.** `entities/learn` gains `requestWordList(track: Track): void`, `wordListRequest: ReadonlySignal<Track | null>` and `takeWordListRequest(): void`, like the placement request ([ADR 020](docs/adr/020-readonlysignal-export-pattern-for-store-state.md)). When "Progress" finds a request, it takes it and shows the request's track. Once the list is shown, it focuses the list's heading (`tabIndex={-1}`), which scrolls the list into view. A request does not survive a reload.
 - Strings: `stats.words.*` in the part `progress`.
 
 ### D10. Reading when nothing is due
@@ -218,7 +218,7 @@ type WordIndex = {
 - **The runtime.**
   - `openReading()` in `session-runtime.tsx` loads the index of each track with a kana introduced and takes their readable words. It opens the core with their items, which the word view and its report read.
   - The learn page gains the view `'read'` and `startReading`, which focuses the input and loads the runtime as `startSession` does.
-  - The end screen lists the words read, marks those read wrong, opens each one's card (id `w:<track>:<text>`) and returns to `/` on Enter.
+  - **The end** is a screen of its own, never the session summary, which would show an empty `new · learned`. It holds the number of words read and the words in the order read, those read wrong marked, each opening its card (id `w:<track>:<text>`). Enter, or its main button, returns to `/`. It shows no forecast, counters or kana that got stronger.
 - A keystroke renders nothing, as in a word task. The reading session is `immersive` until its end screen, as a session is until its summary.
 - Strings: `read.*` in the part `session`.
 - Reason: phases.md, "Reading when nothing is due". Answers on a day with nothing due are overlearning, and the sandbox keeps them out of the model, the streak and the counters.
@@ -257,7 +257,7 @@ For M1, starting from the places of design decision 152 and the components of th
    - the katakana suggestion with 821 words;
    - the summary's forecast for a row the session opened.
 3. **The offer**, with the reason `none`: the sleeping cat, `nothing to review now`, the next review and `read words` as a secondary action. It also comes beside the katakana suggestion, which stays the primary action.
-4. **The summary:** `new words you can read` after `new · learned`, with 1 word, 12 words, and more than 12; words of both scripts in one list. Also the test result's line with its number of words.
+4. **The summary:** `new words you can read` after `new · learned`, with 1 word, 12 words, and more than 12; words of both scripts, by script, each script with its own `and N more`. Also the test result's line with its number of words.
 5. **The word card:**
    - before and after the reading and the meaning are shown;
    - a long word, and a long meaning of 105 characters;
@@ -266,18 +266,17 @@ For M1, starting from the places of design decision 152 and the components of th
    - `report a problem`;
    - on a phone.
 6. **The kana details:**
-   - 1 to 5 words, below what the dialog shows now;
-   - a kana not introduced, with the number of words it opens and without one.
+   - 1 to 5 words, below what the dialog shows now.
 7. **"Progress"**, the list under the chart:
-   - an open row with readable and dim words;
-   - a folded row, with a number and without one;
+   - the rows as accordions: the last 2 rows with a kana introduced unfolded, with readable and dim words;
+   - folded rows: introduced ones with their readable count, and not introduced ones with a number of words and without one;
    - a track whose words are all readable;
    - the list reached from `and N more`, with its heading focused;
    - on a phone.
 8. **The reading session:**
    - the word task as in a session;
    - the round's break screen;
-   - the end: the words read, those read wrong marked, each opening its card.
+   - its own end, not the session summary: the number of words read, the words with those read wrong marked, each opening its card, and the way back to `/`.
 
 ## 5. Rules of the phase
 
@@ -293,7 +292,8 @@ For M1, starting from the places of design decision 152 and the components of th
 
   In each of them, the executor runs the tests and commits. Then it runs `/code-review` on the branch at the level the table names, and fixes what the review confirms. Last, it prints `git diff origin/main...HEAD` and has the advisor review it (`AGENTS.md`, "Advisor"). The description lists what both reviews found and what was fixed. In a session without the advisor, `/code-review high` is the review.
 
-- **The other pull requests** are pushed without a review (ADR 136): their tests, the budget script, the preview and M2 cover them.
+- **PRs 3 and 5** run `/code-review medium` on the branch before the push, with no advisor review (ADR 136): the index of PR 3 is the base of PRs 5–7, and PR 5 holds the accordions, the kana chart and the focus. The description lists what the review found and what was fixed.
+- **PRs 2, 7 and 9** are pushed without a review: their tests, the budget script, the preview and M2 cover them.
 - No code of a P12 screen comes before M1 is done. PR 4 copies the export into `docs/design/source/` (decisions from 192). It also edits this plan: the design brief comes out, and the decision numbers go into cards 4–8.
 - Nothing of P12 computes in a key handler, or while a session runs, except the reading session's own plan.
 
@@ -313,9 +313,9 @@ Read `packages/content/audit-meanings.md` in PR 2: about 370 short meanings. The
 | --- | ----------------------- | ------------------- | -------- | ------------------------------ |
 | 1   | `p12-01-readable-words` | nothing             | strong   | `/code-review high`, advisor   |
 | 2   | `p12-02-short-meanings` | M2 before the merge | weaker   | none                           |
-| 3   | `p12-03-word-index`     | PR 1, PR 2          | weaker   | none                           |
+| 3   | `p12-03-word-index`     | PR 1, PR 2          | weaker   | `/code-review medium`          |
 | 4   | `p12-04-word-card`      | PR 3, M1            | strong   | `/code-review medium`, advisor |
-| 5   | `p12-05-progress-words` | PR 4                | weaker   | none                           |
+| 5   | `p12-05-progress-words` | PR 4                | weaker   | `/code-review medium`          |
 | 6   | `p12-06-home-words`     | PR 5                | weaker   | `/code-review medium`, advisor |
 | 7   | `p12-07-summary-words`  | PR 6                | weaker   | none                           |
 | 8   | `p12-08-reading`        | PR 6                | strong   | `/code-review high`, advisor   |
@@ -330,6 +330,8 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 - **Done when:**
   - unit tests (acceptance): a word can be read exactly when its kana and its rules are introduced. A kana entering by an `intro`, by an answer that finds it new and by a right `place` answer are each covered, and so is a rule entering by its `intro` and by an answer the fold meets before it. `readableFrom` is the number of the last of them to enter, and `openingKana` is the kana that comes last in track order;
   - a property test (acceptance: the set never shrinks): on random logs of two devices, the words readable after any prefix of the fold's order are readable after the whole log, also when the second device's events are inserted earlier;
+  - a unit test: after a placement test row, `readableWords` gives the same order for any order of the row's answers (D1, kana of one task);
+  - the move of `words.ts` pulls no code into the first load. The build shows the initial chunk unchanged against `main`. `session-plan` keeps `session.ts` and `placement.ts`, and no module but `words.ts` and the engine code it imports (`readingTokens`) moves into `model`. The chunk lists before and after are in the description, and `check-budget.mjs` passes;
   - the digests of `fold.digest.test.ts` do not change. The budgets before and after are in the description, and the code review and the advisor's review of §5 are done.
 - **Spec:**
   - metrics.md, "Data model": `introOrder`;
@@ -342,7 +344,7 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 - **Goal:** D2: the short meanings in the chunks, the override file, the audit list and `WordItem.short`.
 - **Done when:**
   - build checks (acceptance), with a test for each: every word has a short meaning; an override fails the build when its id is unknown or repeated, or when its short meaning or reason is empty;
-  - unit tests: the short meaning of a word of several senses, of a homonym, and of a word whose first gloss has brackets;
+  - unit tests: the short meaning of a word of several senses, of a homonym, and of a word whose first gloss has brackets; `short` is written only when it differs from the meaning, and the app reads `short?.en ?? meaning.en`;
   - `audit-meanings.md` is committed and the maintainer has read it (M2). The description lists the overrides with their reasons and the chunk sizes before and after.
 - **Spec:** content.md: "Words" (the short meaning and the override file), "Build checks", and "Output" (`short`).
 - **Size:** about 400 lines, without the chunks and the audit list.
@@ -353,14 +355,14 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 - **Goal:** D3 and D4. No screen changes.
 - **Done when:**
   - unit tests:
-    - the index keeps the words `wordEntry` keeps;
+    - the index keeps the words `wordEntry` keeps, and every item it drops has fewer than 2 kana (the 7 words of D3);
     - `byRow` puts each word under the row of its kana that comes last in track order, so the r row opens 220 hiragana words;
     - `byRow` and `byKana` are shortest first;
     - `readableWords` orders by `readableFrom`;
     - `shownCount` gives null below 20 and the number from 20 on (acceptance);
   - the moved tests of `token-romaji` pass, and `wordReading` gives the reading a word task shows for a sample of words in both strictnesses;
   - the report dialog's tests pass at its new place, and a word is still reported from a session;
-  - the budgets before and after are in the description. Preview: nothing changes.
+  - the budgets before and after are in the description, and the code review of §5 is done. Preview: nothing changes.
 - **Spec:** frontend.md, "UI architecture": `entities/prompt` holds the index, the reading of a word and the report dialog.
 - **Size:** about 500 lines, the moves not counted.
 
@@ -384,17 +386,17 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 ### PR 5 — The words on "Progress"
 
 - **Branch:** `p12-05-progress-words`. **Depends on:** PR 4.
-- **Goal:** D9, and the kana not introduced of D8.
+- **Goal:** D9.
 - **Done when:**
   - unit tests:
     - the rows come in track order with their words, and rows with no word are left out;
-    - open rows have buttons for readable words and dim words for the others;
-    - folded rows have their number from 20 on;
-    - a waiting request focuses the list's heading;
-    - a locked kana's details name the words it opens from 20 on;
-  - the list works from the keyboard and is named for screen readers (acceptance, the list);
-  - preview: "Progress" lists the words, and a locked kana opens its details.
-- **Spec:** metrics.md, "Screens": the word list, and a locked kana opens its details.
+    - only the last 2 rows with a kana introduced start unfolded, any row folds and unfolds, and a folded row renders no word;
+    - an unfolded row has buttons for readable words and dim words for the others;
+    - a row's button names its number of words from 20 on, and its readable words once it has a kana introduced;
+    - a waiting request shows its track and focuses the list's heading;
+  - the list works from the keyboard and is named for screen readers (acceptance, the list). The code review of §5 is done;
+  - preview: "Progress" lists the words with the last rows unfolded, and a locked kana still opens nothing.
+- **Spec:** metrics.md, "Screens": the word list.
 - **Size:** about 600 lines.
 
 ### PR 6 — The words on `/`
@@ -419,6 +421,7 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
     - the summary's words are those readable after the session and not before it, of both tracks (acceptance);
     - the other track's index is loaded only when needed;
     - the forecast names a row's words from 20 on;
+    - the words are grouped by track, the session's first, and each track's `and N more` opens "Progress" on that track;
     - the test result names the words of its track;
   - an e2e (acceptance): `/`, a session, the summary's new words, a word card whose reading Space shows, then the details of one of its kana;
   - preview: a session that introduces a kana lists the words it made readable.
@@ -434,10 +437,11 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
     - the offer shows only with the reason `none` and at least 25 readable words of both tracks, and Enter does not start it;
     - the plan gives 20 different readable words, then a round of the kana read wrong, at most `ROUND_MAX`;
     - with the real learn store, a reading session leaves the log, the view's version, the model state, the streak and the counters as they were, and calls no sync;
+    - after the 20 words and the round, the phase is `'read'` and the end of D10 shows, never the session summary: the number of words read and the words, those read wrong marked; Enter returns to `/`;
   - a keystroke of a word renders nothing (`session-screen.test.tsx`), and the latency job holds (acceptance);
   - an e2e (acceptance): reading from `/` with nothing due, after which the log in IndexedDB is the same;
   - the offer, the session and its end work from the keyboard and are named for screen readers (acceptance, the reading session). The budgets before and after are in the description, and the code review and the advisor's review of §5 are done;
-  - preview: with nothing due, `read words` runs 20 words and ends with their list.
+  - preview: with nothing due, `read words` runs 20 words, the round of the kana read wrong, and ends on its own screen with their list.
 - **Spec:**
   - learning.md: "`/` screen" (there is now more than one kind of session), the reading session, and "Constants" (`READ_WORDS`);
   - frontend.md: the reading session in the session runtime.
@@ -456,10 +460,9 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 
 ## 8. Risks
 
-- **The home loads a word chunk.** `/` now fetches and indexes the selected track's chunk while the store loads: about 27 KB gzip after PR 2, which the runtime already prefetched for a session. `home-cost.spec.ts` reports the block's time, and the index is built once per page.
-- **A long list on "Progress".** Up to 1,067 words are in the DOM. They are rendered only on that page, never on the hot path.
+- **The home loads a word chunk.** `/` now fetches and indexes the selected track's chunk while the store loads: about 23–27 KB gzip after PR 2, which the runtime already prefetched for a session. `home-cost.spec.ts` reports the block's time, and the index is built once per page.
+- **A long list on "Progress".** A track has up to 1,067 words. Only the 2 last rows with a kana introduced start unfolded, and a folded row renders no word.
 - **The session runtime nears its line,** at 21.63 of 25 KB: the reading plan, the sandbox and the end screen add to it. An executor whose figure would pass the line stops and asks (guide, "Deviations").
 - **The sandbox must never write.** The core gets it as its only store. A unit test on the real store and an e2e check the log, and PR 8 gets both reviews of §5.
 - **One dialog replaces another.** The card and the details close each other before opening, and the e2e of PR 4 checks where the focus returns.
 - **The short meanings are a matter of judgment.** M2 reads them before they ship, and an override changes one without code.
-- **Locked kana open their details (D8).** If the maintainer keeps them closed, the number of words a kana not introduced opens has no place, and phases.md's line about it changes instead.
