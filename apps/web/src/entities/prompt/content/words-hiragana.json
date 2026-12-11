@@ -97,11 +97,11 @@
   {
     "id": "w:hiragana:あじ",
     "meaning": {
-      "en": "horse mackerel (Carangidae spp., esp. the Japanese horse mackerel, Trachurus japonicus)"
+      "en": "flavor; horse mackerel"
     },
     "script": "hiragana",
     "short": {
-      "en": "horse mackerel"
+      "en": "flavor"
     },
     "text": "あじ"
   },
@@ -994,11 +994,11 @@
   {
     "id": "w:hiragana:いる",
     "meaning": {
-      "en": "to be needed; to be (of animate objects)"
+      "en": "to be; to need"
     },
     "script": "hiragana",
     "short": {
-      "en": "to be needed"
+      "en": "to be"
     },
     "text": "いる"
   },
@@ -1124,11 +1124,11 @@
   {
     "id": "w:hiragana:うたう",
     "meaning": {
-      "en": "to extol; to declare"
+      "en": "to sing; to extol"
     },
     "script": "hiragana",
     "short": {
-      "en": "to extol"
+      "en": "to sing"
     },
     "text": "うたう"
   },
@@ -1173,11 +1173,11 @@
   {
     "id": "w:hiragana:うつ",
     "meaning": {
-      "en": "depression; luxuriant (of vegetation)"
+      "en": "to hit; depression"
     },
     "script": "hiragana",
     "short": {
-      "en": "depression"
+      "en": "to hit"
     },
     "text": "うつ"
   },
@@ -1415,9 +1415,12 @@
   {
     "id": "w:hiragana:おおい",
     "meaning": {
-      "en": "hey!"
+      "en": "many; hey!"
     },
     "script": "hiragana",
+    "short": {
+      "en": "many"
+    },
     "text": "おおい"
   },
   {
@@ -1530,11 +1533,11 @@
   {
     "id": "w:hiragana:おす",
     "meaning": {
-      "en": "male (animal, plant)"
+      "en": "to push; male"
     },
     "script": "hiragana",
     "short": {
-      "en": "male"
+      "en": "to push"
     },
     "text": "おす"
   },
@@ -1875,9 +1878,12 @@
   {
     "id": "w:hiragana:かえる",
     "meaning": {
-      "en": "frog"
+      "en": "to return; frog"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to return"
+    },
     "text": "かえる"
   },
   {
@@ -1913,11 +1919,11 @@
   {
     "id": "w:hiragana:かく",
     "meaning": {
-      "en": "to scratch; to perspire; to shovel"
+      "en": "to write; to scratch"
     },
     "script": "hiragana",
     "short": {
-      "en": "to scratch"
+      "en": "to write"
     },
     "text": "かく"
   },
@@ -2017,9 +2023,12 @@
   {
     "id": "w:hiragana:かつ",
     "meaning": {
-      "en": "and"
+      "en": "to win; and"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to win"
+    },
     "text": "かつ"
   },
   {
@@ -2864,9 +2873,12 @@
   {
     "id": "w:hiragana:くも",
     "meaning": {
-      "en": "spider"
+      "en": "cloud; spider"
     },
     "script": "hiragana",
+    "short": {
+      "en": "cloud"
+    },
     "text": "くも"
   },
   {
@@ -3586,11 +3598,11 @@
   {
     "id": "w:hiragana:さす",
     "meaning": {
-      "en": "to pour; to put on (lipstick, etc.)"
+      "en": "to point; to pour"
     },
     "script": "hiragana",
     "short": {
-      "en": "to pour"
+      "en": "to point"
     },
     "text": "さす"
   },
@@ -4297,11 +4309,11 @@
   {
     "id": "w:hiragana:すくう",
     "meaning": {
-      "en": "to scoop; to trip up (e.g. someone's legs)"
+      "en": "to rescue; to scoop"
     },
     "script": "hiragana",
     "short": {
-      "en": "to scoop"
+      "en": "to rescue"
     },
     "text": "すくう"
   },
@@ -5127,22 +5139,22 @@
   {
     "id": "w:hiragana:たい",
     "meaning": {
-      "en": "sea bream (esp. Pagrus major); want to do ..."
+      "en": "want to do; sea bream"
     },
     "script": "hiragana",
     "short": {
-      "en": "sea bream"
+      "en": "want to do"
     },
     "text": "たい"
   },
   {
     "id": "w:hiragana:たいそう",
     "meaning": {
-      "en": "very; extreme; splendid"
+      "en": "gymnastics; very"
     },
     "script": "hiragana",
     "short": {
-      "en": "very"
+      "en": "gymnastics"
     },
     "text": "たいそう"
   },
@@ -5286,9 +5298,12 @@
   {
     "id": "w:hiragana:ただす",
     "meaning": {
-      "en": "to ascertain"
+      "en": "to correct; to ascertain"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to correct"
+    },
     "text": "ただす"
   },
   {
@@ -6259,17 +6274,23 @@
   {
     "id": "w:hiragana:とかす",
     "meaning": {
-      "en": "to comb out"
+      "en": "to melt; to comb out"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to melt"
+    },
     "text": "とかす"
   },
   {
     "id": "w:hiragana:とく",
     "meaning": {
-      "en": "to do something in readiness for"
+      "en": "to solve; to do something in readiness for"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to solve"
+    },
     "text": "とく"
   },
   {
@@ -6422,11 +6443,11 @@
   {
     "id": "w:hiragana:とる",
     "meaning": {
-      "en": "to have (e.g. lunch)"
+      "en": "to take; to have"
     },
     "script": "hiragana",
     "short": {
-      "en": "to take, to have"
+      "en": "to take"
     },
     "text": "とる"
   },
@@ -6610,9 +6631,12 @@
   {
     "id": "w:hiragana:どく",
     "meaning": {
-      "en": "to step aside"
+      "en": "poison; to step aside"
     },
     "script": "hiragana",
+    "short": {
+      "en": "poison"
+    },
     "text": "どく"
   },
   {
@@ -7089,9 +7113,12 @@
   {
     "id": "w:hiragana:ならう",
     "meaning": {
-      "en": "to imitate"
+      "en": "to learn; to imitate"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to learn"
+    },
     "text": "ならう"
   },
   {
@@ -9175,11 +9202,11 @@
   {
     "id": "w:hiragana:まめ",
     "meaning": {
-      "en": "diligent; healthy; faithful"
+      "en": "bean; diligent"
     },
     "script": "hiragana",
     "short": {
-      "en": "diligent"
+      "en": "bean"
     },
     "text": "まめ"
   },
@@ -9316,11 +9343,11 @@
   {
     "id": "w:hiragana:むく",
     "meaning": {
-      "en": "to peel; to bare (teeth, fangs)"
+      "en": "to face; to peel"
     },
     "script": "hiragana",
     "short": {
-      "en": "to peel"
+      "en": "to face"
     },
     "text": "むく"
   },
@@ -9387,11 +9414,11 @@
   {
     "id": "w:hiragana:むら",
     "meaning": {
-      "en": "unevenness (of colour, paint, etc.)"
+      "en": "village; unevenness"
     },
     "script": "hiragana",
     "short": {
-      "en": "unevenness"
+      "en": "village"
     },
     "text": "むら"
   },
@@ -9884,9 +9911,12 @@
   {
     "id": "w:hiragana:やさしい",
     "meaning": {
-      "en": "easy"
+      "en": "kind; easy"
     },
     "script": "hiragana",
+    "short": {
+      "en": "kind"
+    },
     "text": "やさしい"
   },
   {
@@ -10284,11 +10314,11 @@
   {
     "id": "w:hiragana:よる",
     "meaning": {
-      "en": "to be due to; to depend on; to be based on"
+      "en": "night; to be due to"
     },
     "script": "hiragana",
     "short": {
-      "en": "to be due to"
+      "en": "night"
     },
     "text": "よる"
   },
