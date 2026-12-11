@@ -233,6 +233,8 @@ describe('readableFrom', () => {
         ...keys.map((key) => place(key, { at: 2000 })),
       ]);
       const stats = statsOf(fold);
+      // The row is one task: each of its kana has the row's number.
+      expect(k.keys.map((key) => stats.introOrder.get(key))).toEqual(k.keys.map(() => 2));
       return words
         .map((word, i) => ({ word, i, from: readableFrom(stats, word) ?? -1 }))
         .sort((a, b) => b.from - a.from || a.word.text.length - b.word.text.length || a.i - b.i)
@@ -242,6 +244,26 @@ describe('readableFrom', () => {
     expect(forward).toEqual(['かこ', 'きく', 'あか', 'くき', 'こけこ', 'あお']);
     expect(order([...k.keys].reverse())).toEqual(forward);
     expect(order([...k.keys.slice(2), ...k.keys.slice(0, 2)])).toEqual(forward);
+  });
+});
+
+describe('introOrder', () => {
+  it('is kept by a snapshot and a clone while the fold goes on', () => {
+    const fold = folded([intro('hiragana:あ', { at: 0 })]);
+    const snapshot = fold.snapshot().stats;
+    const clone = fold.clone();
+    fold.apply(intro('hiragana:い', { at: 1000, n: 2 }));
+    fold.apply(intro('rule:sokuon', { at: 2000, n: 3 }));
+    const first = new Map([['hiragana:あ', 0]]);
+    expect(snapshot?.introOrder).toEqual(first);
+    expect(clone.stats?.introOrder).toEqual(first);
+    expect(statsOf(fold).introOrder.size).toBe(3);
+  });
+
+  it('gives no number to a word built without kana', () => {
+    const fold = folded([intro('rule:sokuon', { at: 0 })]);
+    const word: WordEntry = { text: 'っ', track: 'hiragana', keys: [], rules: ['rule:sokuon'] };
+    expect(readableFrom(statsOf(fold), word)).toBeNull();
   });
 });
 

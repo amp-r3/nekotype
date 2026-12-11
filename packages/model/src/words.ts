@@ -68,6 +68,8 @@ export function kanaReadable(state: ModelState, word: WordEntry, now: number): b
  * can read is one where it is not null; unlike `isReadable`, it has no step wait.
  */
 export function readableFrom(stats: LogStats, word: WordEntry): number | null {
+  // `wordEntry` gives no word without kana; one built by hand is never readable.
+  if (word.keys.length === 0) return null;
   let last = -1;
   for (const key of word.keys) {
     const at = stats.introOrder.get(key);
