@@ -9,6 +9,8 @@ export interface ContentItem {
   text: string;
   script: ContentScript;
   meaning: { en: string };
+  /** Words only, written when it differs from `meaning`: the gloss a list shows. */
+  short?: { en: string };
   readingHints?: ReadingHint[];
   tatoebaId?: number;
 }

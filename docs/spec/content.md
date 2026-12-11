@@ -38,6 +38,9 @@ The words are the common words written in kana, selected by one rule for both sc
 7. **Order:** the items of a chunk are sorted by reading in code-point order. A word of one kana stays in the chunk; the session leaves it out.
 8. **Russian coverage.** For each item the build records whether any of its entries has a Russian gloss on a sense that is not `euph` and writes totals and a percentage (`ru-coverage.json`); `ru` is not written to the chunks.
 9. **Sample.** The build writes `packages/content/audit-words.md`: 100 words of each script in the order of `sha256("audit:<id>")`, each with its reading, meaning and JMdict entry numbers, then every word of the exclusion list with its reason. It is read by hand when the rule, the list or the JMdict file changes.
+10. **Short meaning.** A list shows one gloss of a word, the card the full meaning ([Phases](phases.md), P12). The short meaning is the first gloss the meaning is built from (steps 5–6), brackets kept. An item carries it as `short` only when it differs from the meaning; otherwise the short meaning is the meaning itself.
+    - **Overrides.** `packages/content/word-meanings.json`, `[{ "id", "short", "reason" }]`, sets the short meaning of the word with that id. It is part of the pipeline and reviewed like code, so the chunks stay output of the build (D19).
+    - **Review list.** The build writes `packages/content/audit-meanings.md`: for each script, every short meaning with a bracket or over 40 characters, with the word, its full meaning and `override` where the file set it. It is read by hand when the rule, the file or the JMdict file changes.
 
 ## Phrases
 
@@ -110,6 +113,7 @@ type ContentItem = {
   text: string;
   script: 'hiragana' | 'katakana' | 'mixed'; // mixed: phrases only
   meaning: { en: string };
+  short?: { en: string }; // words: written when it differs from `meaning` ("Words", step 10)
   readingHints?: ReadingHint[];
   tatoebaId?: number; // phrases: target of the "Source" link
 };
@@ -131,6 +135,7 @@ type ContentManifest = {
 ## Build checks
 
 - Every item MUST compile with the engine in both strictness modes. An item that fails (for example, an unknown character) is excluded and listed in `packages/content/build-report.json`. The build also writes `ru-coverage.json` and `audit-sample.md` next to it.
+- **Short meanings:** the short meaning of every word (`short.en`, else `meaning.en`) is not empty, and a written `short.en` differs from `meaning.en`. An entry of `word-meanings.json` fails the build when its id names no word of the chunks or appears twice, or its `short` or `reason` is empty.
 - **Exclusion threshold:** counted per source, after the selection filters above, and over compile failures only. The build fails if compile failures exceed 5% of the selected items of any source.
 - The glyph set (the kana table, every character of the generated chunks, and `ーっッゃゅょャュョァィゥェォ、。`) updates `glyphs.txt` and the font subset ([ADR 071](../adr/071-glyph-set-from-generated-content.md)); the font budget is in [Budgets and quality](quality.md).
 - The manifest carries `contentVersion`.

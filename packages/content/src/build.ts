@@ -20,7 +20,16 @@ import {
 import { auditSample, buildPhrases, buildVocabulary, splitPhrases } from './phrases';
 import { loadPhraseSources } from './tatoeba/load';
 import { loadSources, type Sources } from './sources';
-import { auditWords, buildWords, parseExclusions, russianCoverage, selectKanaWords } from './words';
+import {
+  auditMeanings,
+  auditWords,
+  buildWords,
+  checkShortMeanings,
+  parseExclusions,
+  parseMeaningOverrides,
+  russianCoverage,
+  selectKanaWords,
+} from './words';
 
 // The full build: pinned sources (verified by `fetch`) -> words, phrases and strokes -> chunks,
 // credits, manifest and reports. Run by hand, never in CI (it needs .cache/). `--strokes` builds
@@ -100,8 +109,13 @@ async function buildContent(sources: Sources): Promise<Content> {
   const exclusions = parseExclusions(
     readFileSync(new URL('word-exclusions.json', PACKAGE), 'utf8'),
   );
+  const overrides = parseMeaningOverrides(
+    readFileSync(new URL('word-meanings.json', PACKAGE), 'utf8'),
+  );
   const entries = await parseJmdict(new URL('JMdict.gz', CACHE).pathname, null);
-  const words = buildWords(selectKanaWords(entries.values()), entries, exclusions);
+  const selection = selectKanaWords(entries.values());
+  const words = buildWords(selection, entries, exclusions, overrides);
+  checkShortMeanings(words.items);
   const coverage = russianCoverage(words.russian);
 
   const [tokenize, phraseSources] = await Promise.all([
@@ -135,6 +149,7 @@ async function buildContent(sources: Sources): Promise<Content> {
       await writeFile(new URL('ru-coverage.json', PACKAGE), serialize(coverage));
       await writeFile(new URL('audit-sample.md', PACKAGE), auditSample(built.phrases));
       await writeFile(new URL('audit-words.md', PACKAGE), auditWords(words, exclusions));
+      await writeFile(new URL('audit-meanings.md', PACKAGE), auditMeanings(words.items, overrides));
       console.log(`words selected:   ${JSON.stringify(words.report.readings)}`);
       console.log(`words excluded:   ${JSON.stringify(words.report.excluded)}`);
       console.log(`phrases excluded: ${JSON.stringify(built.report.excluded)}`);

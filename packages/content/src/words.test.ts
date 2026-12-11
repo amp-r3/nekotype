@@ -1,7 +1,16 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { parseJmdict } from './jmdict/parse';
 import type { JmdictEntry, JmdictSense } from './jmdict/parse';
-import { auditWords, buildWords, parseExclusions, russianCoverage, selectKanaWords } from './words';
+import {
+  auditMeanings,
+  auditWords,
+  buildWords,
+  checkShortMeanings,
+  parseExclusions,
+  parseMeaningOverrides,
+  russianCoverage,
+  selectKanaWords,
+} from './words';
 import type { Selection } from './words';
 
 const dir = new URL('../fixtures/', import.meta.url).pathname;
@@ -196,6 +205,7 @@ describe('buildWords', () => {
         text: 'こちら',
         script: 'hiragana',
         meaning: { en: 'this way; this person' },
+        short: { en: 'this way' },
       },
     ]);
   });
@@ -262,5 +272,84 @@ describe('parseExclusions', () => {
   it('reads the list and refuses an entry without a reason', () => {
     expect(parseExclusions('[{"seq":1,"text":"くそ","reason":"crude"}]')).toHaveLength(1);
     expect(() => parseExclusions('[{"seq":1,"text":"くそ","reason":""}]')).toThrow(/reason/);
+  });
+});
+
+describe('short meanings', () => {
+  const gloss = (seq: number, kana: string, ...en: string[]): JmdictEntry =>
+    entry(seq, kana, { senses: en.map((g) => sense({ glossEn: [g] })) });
+  const override = (id: string, short = 'sky'): string =>
+    JSON.stringify([{ id, short, reason: 'x' }]);
+
+  it('is the first gloss of a word of several senses and of a homonym, brackets kept', () => {
+    const { items } = build([
+      gloss(1, 'あめ', 'rain (weather)', 'rainy day'),
+      gloss(2, 'はし', 'bridge'),
+      gloss(3, 'はし', 'chopsticks'),
+    ]);
+    expect(items.hiragana.map((i) => i.short?.en)).toEqual(['rain (weather)', 'bridge']);
+  });
+
+  it('is written only when it differs from the meaning', () => {
+    const { items } = build([gloss(1, 'ねこ', 'cat (animal)')]);
+    expect(items.hiragana[0]).not.toHaveProperty('short');
+  });
+
+  it('is set by an override, and dropped when the override repeats the meaning', () => {
+    const entries = [gloss(1, 'あめ', 'rain', 'rainy day'), gloss(2, 'ねこ', 'cat')];
+    const overrides = [
+      { id: 'w:hiragana:あめ', short: 'rainfall', reason: 'x' },
+      { id: 'w:hiragana:ねこ', short: 'cat', reason: 'x' },
+    ];
+    const { items } = buildWords(selectKanaWords(entries), byseq(entries), [], overrides);
+    expect(items.hiragana.map((i) => i.short?.en)).toEqual(['rainfall', undefined]);
+  });
+
+  it('fails the build on an override that names no word of the chunks', () => {
+    const entries = [gloss(1, 'あめ', 'rain')];
+    const overrides = parseMeaningOverrides(override('w:hiragana:そら'));
+    expect(() => buildWords(selectKanaWords(entries), byseq(entries), [], overrides)).toThrow(
+      /w:hiragana:そら/,
+    );
+  });
+
+  it('refuses a repeated id, an empty short meaning and an empty reason', () => {
+    expect(parseMeaningOverrides(override('w:hiragana:そら'))).toHaveLength(1);
+    const twice = { id: 'w:hiragana:そら', short: 'sky', reason: 'x' };
+    expect(() => parseMeaningOverrides(JSON.stringify([twice, twice]))).toThrow(/twice/);
+    expect(() => parseMeaningOverrides(override('w:hiragana:そら', ' '))).toThrow(/empty/);
+    expect(() => parseMeaningOverrides(JSON.stringify([{ ...twice, reason: '' }]))).toThrow(
+      /empty/,
+    );
+  });
+
+  it('checks that every word has one and that none repeats the meaning', () => {
+    const item = build([gloss(1, 'ねこ', 'cat')]).items.hiragana;
+    const check = (over: object) => () => {
+      checkShortMeanings({ hiragana: item.map((i) => ({ ...i, ...over })), katakana: [] });
+    };
+    expect(check({})).not.toThrow();
+    expect(check({ meaning: { en: '' } })).toThrow(/no short meaning/);
+    expect(check({ short: { en: '' } })).toThrow(/no short meaning/);
+    expect(check({ short: { en: 'cat' } })).toThrow(/repeats/);
+  });
+
+  it('lists the short meanings with a bracket or over 40 characters, and marks overrides', () => {
+    const long = 'a'.repeat(41);
+    const entries = [
+      gloss(1, 'あめ', 'rain (weather)', 'a | b'),
+      gloss(2, 'いぬ', 'a'.repeat(40)),
+      gloss(3, 'ねこ', 'cat'),
+      gloss(4, 'パン', 'bread'),
+    ];
+    const overrides = [{ id: 'w:katakana:パン', short: long, reason: 'x' }];
+    const { items } = buildWords(selectKanaWords(entries), byseq(entries), [], overrides);
+    const rows = auditMeanings(items, overrides)
+      .split('\n')
+      .filter((line) => /^\| \d/.test(line));
+    expect(rows).toEqual([
+      '| 1 | あめ | rain (weather) | rain (weather); a \\| b |  |',
+      `| 1 | パン | ${long} | bread | override |`,
+    ]);
   });
 });

@@ -21,6 +21,9 @@
       "en": "ice; ice cream; ice pop"
     },
     "script": "katakana",
+    "short": {
+      "en": "ice"
+    },
     "text": "アイス"
   },
   {
@@ -61,6 +64,9 @@
       "en": "iron (for pressing clothes); hair iron"
     },
     "script": "katakana",
+    "short": {
+      "en": "iron (for pressing clothes)"
+    },
     "text": "アイロン"
   },
   {
@@ -77,6 +83,9 @@
       "en": "accessory (fashion); accessory (audio, car, camera, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "accessory (fashion)"
+    },
     "text": "アクセサリー"
   },
   {
@@ -85,6 +94,9 @@
       "en": "accent (on a syllable, word); intonation"
     },
     "script": "katakana",
+    "short": {
+      "en": "accent (on a syllable, word)"
+    },
     "text": "アクセント"
   },
   {
@@ -101,6 +113,9 @@
       "en": "ah; hey!"
     },
     "script": "katakana",
+    "short": {
+      "en": "ah"
+    },
     "text": "アッ"
   },
   {
@@ -109,6 +124,9 @@
       "en": "rise; upload; close-up"
     },
     "script": "katakana",
+    "short": {
+      "en": "rise"
+    },
     "text": "アップ"
   },
   {
@@ -117,6 +135,9 @@
       "en": "Atlas; atlas"
     },
     "script": "katakana",
+    "short": {
+      "en": "Atlas"
+    },
     "text": "アトラス"
   },
   {
@@ -141,6 +162,9 @@
       "en": "apartment building; apartment"
     },
     "script": "katakana",
+    "short": {
+      "en": "apartment building"
+    },
     "text": "アパート"
   },
   {
@@ -157,6 +181,9 @@
       "en": "appeal (e.g. for peace); appeal (of something)"
     },
     "script": "katakana",
+    "short": {
+      "en": "appeal (e.g. for peace)"
+    },
     "text": "アピール"
   },
   {
@@ -197,6 +224,9 @@
       "en": "(United States of) America; America (land mass)"
     },
     "script": "katakana",
+    "short": {
+      "en": "(United States of) America"
+    },
     "text": "アメリカ"
   },
   {
@@ -229,6 +259,9 @@
       "en": "alcohol; alcoholic drink; (alcohol-based) hand sanitizer"
     },
     "script": "katakana",
+    "short": {
+      "en": "alcohol"
+    },
     "text": "アルコール"
   },
   {
@@ -237,6 +270,9 @@
       "en": "part-time job; part-time worker"
     },
     "script": "katakana",
+    "short": {
+      "en": "part-time job"
+    },
     "text": "アルバイト"
   },
   {
@@ -277,6 +313,9 @@
       "en": "allergy; aversion (to)"
     },
     "script": "katakana",
+    "short": {
+      "en": "allergy"
+    },
     "text": "アレルギー"
   },
   {
@@ -325,6 +364,9 @@
       "en": "United Kingdom; England"
     },
     "script": "katakana",
+    "short": {
+      "en": "United Kingdom"
+    },
     "text": "イギリス"
   },
   {
@@ -365,6 +407,9 @@
       "en": "image (in one's mind); (computer) image"
     },
     "script": "katakana",
+    "short": {
+      "en": "image (in one's mind)"
+    },
     "text": "イメージ"
   },
   {
@@ -437,6 +482,9 @@
       "en": "cheating; fake"
     },
     "script": "katakana",
+    "short": {
+      "en": "cheating"
+    },
     "text": "インチキ"
   },
   {
@@ -445,6 +493,9 @@
       "en": "intellectual; intelligentsia"
     },
     "script": "katakana",
+    "short": {
+      "en": "intellectual"
+    },
     "text": "インテリ"
   },
   {
@@ -453,6 +504,9 @@
       "en": "interior (of building, room, vehicle, etc.); interior design"
     },
     "script": "katakana",
+    "short": {
+      "en": "interior (of building, room, vehicle, etc.)"
+    },
     "text": "インテリア"
   },
   {
@@ -509,6 +563,9 @@
       "en": "window; window (shop display)"
     },
     "script": "katakana",
+    "short": {
+      "en": "window"
+    },
     "text": "ウィンドウ"
   },
   {
@@ -533,6 +590,9 @@
       "en": "wear; ware"
     },
     "script": "katakana",
+    "short": {
+      "en": "wear"
+    },
     "text": "ウェア"
   },
   {
@@ -541,6 +601,9 @@
       "en": "weight; importance"
     },
     "script": "katakana",
+    "short": {
+      "en": "weight"
+    },
     "text": "ウェイト"
   },
   {
@@ -669,6 +732,9 @@
       "en": "April Fools' Day; April fool"
     },
     "script": "katakana",
+    "short": {
+      "en": "April Fools' Day"
+    },
     "text": "エイプリルフール"
   },
   {
@@ -685,6 +751,9 @@
       "en": "extra (e.g. in a film); extra"
     },
     "script": "katakana",
+    "short": {
+      "en": "extra (e.g. in a film)"
+    },
     "text": "エクストラ"
   },
   {
@@ -725,6 +794,9 @@
       "en": "politeness; (wine) label"
     },
     "script": "katakana",
+    "short": {
+      "en": "politeness"
+    },
     "text": "エチケット"
   },
   {
@@ -741,6 +813,9 @@
       "en": "energy; energy; energy source"
     },
     "script": "katakana",
+    "short": {
+      "en": "energy"
+    },
     "text": "エネルギー"
   },
   {
@@ -757,6 +832,9 @@
       "en": "elevator; elevator"
     },
     "script": "katakana",
+    "short": {
+      "en": "elevator"
+    },
     "text": "エレベーター"
   },
   {
@@ -765,6 +843,9 @@
       "en": "angel; angel investor"
     },
     "script": "katakana",
+    "short": {
+      "en": "angel"
+    },
     "text": "エンジェル"
   },
   {
@@ -789,6 +870,9 @@
       "en": "stylish; dressing (oneself) up; fashionable dresser"
     },
     "script": "katakana",
+    "short": {
+      "en": "stylish"
+    },
     "text": "オシャレ"
   },
   {
@@ -877,6 +961,9 @@
       "en": "opening (a new store, golf course, runway, etc.); open"
     },
     "script": "katakana",
+    "short": {
+      "en": "opening (a new store, golf course, runway, etc.)"
+    },
     "text": "オープン"
   },
   {
@@ -885,6 +972,9 @@
       "en": "all-star game; all-star cast"
     },
     "script": "katakana",
+    "short": {
+      "en": "all-star game"
+    },
     "text": "オールスター"
   },
   {
@@ -925,6 +1015,9 @@
       "en": "dry and rough; rustling"
     },
     "script": "katakana",
+    "short": {
+      "en": "dry and rough"
+    },
     "text": "カサカサ"
   },
   {
@@ -941,6 +1034,9 @@
       "en": "custom; customization; customs (government agency)"
     },
     "script": "katakana",
+    "short": {
+      "en": "custom"
+    },
     "text": "カスタム"
   },
   {
@@ -949,6 +1045,9 @@
       "en": "cassette (tape); game cartridge"
     },
     "script": "katakana",
+    "short": {
+      "en": "cassette (tape)"
+    },
     "text": "カセット"
   },
   {
@@ -981,6 +1080,9 @@
       "en": "ticktock; chinking (e.g. of a hammer against rock)"
     },
     "script": "katakana",
+    "short": {
+      "en": "ticktock"
+    },
     "text": "カチカチ"
   },
   {
@@ -1037,6 +1139,9 @@
       "en": "cover; covering (a song); coverage"
     },
     "script": "katakana",
+    "short": {
+      "en": "cover"
+    },
     "text": "カバー"
   },
   {
@@ -1061,6 +1166,9 @@
       "en": "photographer; cameraman"
     },
     "script": "katakana",
+    "short": {
+      "en": "photographer"
+    },
     "text": "カメラマン"
   },
   {
@@ -1069,6 +1177,9 @@
       "en": "common gull (Larus canus); gull (Laridae spp.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "common gull (Larus canus)"
+    },
     "text": "カモメ"
   },
   {
@@ -1093,6 +1204,9 @@
       "en": "color; collar"
     },
     "script": "katakana",
+    "short": {
+      "en": "color"
+    },
     "text": "カラー"
   },
   {
@@ -1117,6 +1231,9 @@
       "en": "calendar; calender (machine for flattening things)"
     },
     "script": "katakana",
+    "short": {
+      "en": "calendar"
+    },
     "text": "カレンダー"
   },
   {
@@ -1181,6 +1298,9 @@
       "en": "curve; curveball"
     },
     "script": "katakana",
+    "short": {
+      "en": "curve"
+    },
     "text": "カーブ"
   },
   {
@@ -1197,6 +1317,9 @@
       "en": "guide; guidebook; guide (on a fishing rod)"
     },
     "script": "katakana",
+    "short": {
+      "en": "guide"
+    },
     "text": "ガイド"
   },
   {
@@ -1213,6 +1336,9 @@
       "en": "gas (as a fuel); gas (state of matter); poison gas"
     },
     "script": "katakana",
+    "short": {
+      "en": "gas (as a fuel)"
+    },
     "text": "ガス"
   },
   {
@@ -1237,6 +1363,9 @@
       "en": "rattling; trembling; whining"
     },
     "script": "katakana",
+    "short": {
+      "en": "rattling"
+    },
     "text": "ガタガタ"
   },
   {
@@ -1245,6 +1374,9 @@
       "en": "to be disappointed; to feel exhausted"
     },
     "script": "katakana",
+    "short": {
+      "en": "to be disappointed"
+    },
     "text": "ガッカリ"
   },
   {
@@ -1285,6 +1417,9 @@
       "en": "clanging; throbbing (headache); fully"
     },
     "script": "katakana",
+    "short": {
+      "en": "clanging"
+    },
     "text": "ガンガン"
   },
   {
@@ -1349,6 +1484,9 @@
       "en": "(fictional) character; character"
     },
     "script": "katakana",
+    "short": {
+      "en": "(fictional) character"
+    },
     "text": "キャラ"
   },
   {
@@ -1437,6 +1575,9 @@
       "en": "notches; notched"
     },
     "script": "katakana",
+    "short": {
+      "en": "notches"
+    },
     "text": "ギザギザ"
   },
   {
@@ -1477,6 +1618,9 @@
       "en": "cookie; cookie"
     },
     "script": "katakana",
+    "short": {
+      "en": "cookie"
+    },
     "text": "クッキー"
   },
   {
@@ -1493,6 +1637,9 @@
       "en": "classical music; classic; classic (work)"
     },
     "script": "katakana",
+    "short": {
+      "en": "classical music"
+    },
     "text": "クラシック"
   },
   {
@@ -1525,6 +1672,9 @@
       "en": "creator; creative"
     },
     "script": "katakana",
+    "short": {
+      "en": "creator"
+    },
     "text": "クリエイター"
   },
   {
@@ -1565,6 +1715,9 @@
       "en": "cream; ice cream"
     },
     "script": "katakana",
+    "short": {
+      "en": "cream"
+    },
     "text": "クリーム"
   },
   {
@@ -1581,6 +1734,9 @@
       "en": "air conditioner; cooler"
     },
     "script": "katakana",
+    "short": {
+      "en": "air conditioner"
+    },
     "text": "クーラー"
   },
   {
@@ -1589,6 +1745,9 @@
       "en": "tediously; lazily; (boiling) to a pulp"
     },
     "script": "katakana",
+    "short": {
+      "en": "tediously"
+    },
     "text": "グダグダ"
   },
   {
@@ -1605,6 +1764,9 @@
       "en": "wobbling; wavering (e.g. over a decision); boiling up"
     },
     "script": "katakana",
+    "short": {
+      "en": "wobbling"
+    },
     "text": "グラグラ"
   },
   {
@@ -1613,6 +1775,9 @@
       "en": "glass (drinking vessel); glass (material); glasses (eyewear)"
     },
     "script": "katakana",
+    "short": {
+      "en": "glass (drinking vessel)"
+    },
     "text": "グラス"
   },
   {
@@ -1629,6 +1794,9 @@
       "en": "graphics; graphic magazine"
     },
     "script": "katakana",
+    "short": {
+      "en": "graphics"
+    },
     "text": "グラフィック"
   },
   {
@@ -1645,6 +1813,9 @@
       "en": "green (colour); green (energy, car, etc.); greenland"
     },
     "script": "katakana",
+    "short": {
+      "en": "green (colour)"
+    },
     "text": "グリーン"
   },
   {
@@ -1669,6 +1840,9 @@
       "en": "rock (in rock-paper-scissors); ungh"
     },
     "script": "katakana",
+    "short": {
+      "en": "rock (in rock-paper-scissors)"
+    },
     "text": "グー"
   },
   {
@@ -1685,6 +1859,9 @@
       "en": "case (container); case (instance, situation); case"
     },
     "script": "katakana",
+    "short": {
+      "en": "case (container)"
+    },
     "text": "ケース"
   },
   {
@@ -1701,6 +1878,9 @@
       "en": "coin; token"
     },
     "script": "katakana",
+    "short": {
+      "en": "coin"
+    },
     "text": "コイン"
   },
   {
@@ -1741,6 +1921,9 @@
       "en": "cotton; cotton pads (usu. in amenity set)"
     },
     "script": "katakana",
+    "short": {
+      "en": "cotton"
+    },
     "text": "コットン"
   },
   {
@@ -1749,6 +1932,9 @@
       "en": "glass (drinking vessel); cups (suit)"
     },
     "script": "katakana",
+    "short": {
+      "en": "glass (drinking vessel)"
+    },
     "text": "コップ"
   },
   {
@@ -1757,6 +1943,9 @@
       "en": "steadily; knocking"
     },
     "script": "katakana",
+    "short": {
+      "en": "steadily"
+    },
     "text": "コツコツ"
   },
   {
@@ -1773,6 +1962,9 @@
       "en": "copy; book jacket blurb; (advertising) slogan"
     },
     "script": "katakana",
+    "short": {
+      "en": "copy"
+    },
     "text": "コピー"
   },
   {
@@ -1789,6 +1981,9 @@
       "en": "commercial (TV or radio advertisement); commercial"
     },
     "script": "katakana",
+    "short": {
+      "en": "commercial (TV or radio advertisement)"
+    },
     "text": "コマーシャル"
   },
   {
@@ -1829,6 +2024,9 @@
       "en": "corona; coronavirus; COVID-19"
     },
     "script": "katakana",
+    "short": {
+      "en": "corona"
+    },
     "text": "コロナ"
   },
   {
@@ -1901,6 +2099,9 @@
       "en": "complex; complex (of buildings, facilities, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "complex"
+    },
     "text": "コンプレックス"
   },
   {
@@ -1917,6 +2118,9 @@
       "en": "course; course (of study); lane (in running, swimming, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "course"
+    },
     "text": "コース"
   },
   {
@@ -1925,6 +2129,9 @@
       "en": "coach; coaching"
     },
     "script": "katakana",
+    "short": {
+      "en": "coach"
+    },
     "text": "コーチ"
   },
   {
@@ -1941,6 +2148,9 @@
       "en": "coat; court (e.g. tennis, basketball, volleyball)"
     },
     "script": "katakana",
+    "short": {
+      "en": "coat"
+    },
     "text": "コート"
   },
   {
@@ -1949,6 +2159,9 @@
       "en": "code; code; code"
     },
     "script": "katakana",
+    "short": {
+      "en": "code"
+    },
     "text": "コード"
   },
   {
@@ -1957,6 +2170,9 @@
       "en": "corner; segment (within a radio or TV program); area"
     },
     "script": "katakana",
+    "short": {
+      "en": "corner"
+    },
     "text": "コーナー"
   },
   {
@@ -1973,6 +2189,9 @@
       "en": "coffee cup; spinning teacups (amusement ride)"
     },
     "script": "katakana",
+    "short": {
+      "en": "coffee cup"
+    },
     "text": "コーヒーカップ"
   },
   {
@@ -2005,6 +2224,9 @@
       "en": "sesame seeds; sesame (Sesamum indicum)"
     },
     "script": "katakana",
+    "short": {
+      "en": "sesame seeds"
+    },
     "text": "ゴマ"
   },
   {
@@ -2021,6 +2243,9 @@
       "en": "gum; eraser; condom"
     },
     "script": "katakana",
+    "short": {
+      "en": "gum"
+    },
     "text": "ゴム"
   },
   {
@@ -2045,6 +2270,9 @@
       "en": "goal (in soccer, hockey, etc.); finish line"
     },
     "script": "katakana",
+    "short": {
+      "en": "goal (in soccer, hockey, etc.)"
+    },
     "text": "ゴール"
   },
   {
@@ -2077,6 +2305,9 @@
       "en": "autograph; sign"
     },
     "script": "katakana",
+    "short": {
+      "en": "autograph"
+    },
     "text": "サイン"
   },
   {
@@ -2165,6 +2396,9 @@
       "en": "group with a common interest (e.g. students); circle (shape)"
     },
     "script": "katakana",
+    "short": {
+      "en": "group with a common interest (e.g. students)"
+    },
     "text": "サークル"
   },
   {
@@ -2173,6 +2407,9 @@
       "en": "service; discount; free service"
     },
     "script": "katakana",
+    "short": {
+      "en": "service"
+    },
     "text": "サービス"
   },
   {
@@ -2181,6 +2418,9 @@
       "en": "rough (touch, voice, etc.); rattling (of beans, beads, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "rough (touch, voice, etc.)"
+    },
     "text": "ザラザラ"
   },
   {
@@ -2213,6 +2453,9 @@
       "en": "script; scenario"
     },
     "script": "katakana",
+    "short": {
+      "en": "script"
+    },
     "text": "シナリオ"
   },
   {
@@ -2221,6 +2464,9 @@
       "en": "(camera) shutter; shutter (for a door, window, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "(camera) shutter"
+    },
     "text": "シャッター"
   },
   {
@@ -2285,6 +2531,9 @@
       "en": "shock (emotional); shock (physical); crisis (esp. financial)"
     },
     "script": "katakana",
+    "short": {
+      "en": "shock (emotional)"
+    },
     "text": "ショック"
   },
   {
@@ -2309,6 +2558,9 @@
       "en": "serial; cereal"
     },
     "script": "katakana",
+    "short": {
+      "en": "serial"
+    },
     "text": "シリアル"
   },
   {
@@ -2325,6 +2577,9 @@
       "en": "single; single bed; single-breasted"
     },
     "script": "katakana",
+    "short": {
+      "en": "single"
+    },
     "text": "シングル"
   },
   {
@@ -2365,6 +2620,9 @@
       "en": "seat; sheet"
     },
     "script": "katakana",
+    "short": {
+      "en": "seat"
+    },
     "text": "シート"
   },
   {
@@ -2413,6 +2671,9 @@
       "en": "jump; jumping event (skiing, track and field)"
     },
     "script": "katakana",
+    "short": {
+      "en": "jump"
+    },
     "text": "ジャンプ"
   },
   {
@@ -2445,6 +2706,9 @@
       "en": "juice; soft drink (usu. fruit-based)"
     },
     "script": "katakana",
+    "short": {
+      "en": "juice"
+    },
     "text": "ジュース"
   },
   {
@@ -2461,6 +2725,9 @@
       "en": "slowly (but steadily); slowly soaking in"
     },
     "script": "katakana",
+    "short": {
+      "en": "slowly (but steadily)"
+    },
     "text": "ジワジワ"
   },
   {
@@ -2501,6 +2768,9 @@
       "en": "switch; switch; switch (from one thing to another)"
     },
     "script": "katakana",
+    "short": {
+      "en": "switch"
+    },
     "text": "スイッチ"
   },
   {
@@ -2525,6 +2795,9 @@
       "en": "skiing; ski"
     },
     "script": "katakana",
+    "short": {
+      "en": "skiing"
+    },
     "text": "スキー"
   },
   {
@@ -2565,6 +2838,9 @@
       "en": "terrible; amazing (e.g. of strength); to a great extent"
     },
     "script": "katakana",
+    "short": {
+      "en": "terrible"
+    },
     "text": "スゴイ"
   },
   {
@@ -2573,6 +2849,9 @@
       "en": "(one's) figure; style"
     },
     "script": "katakana",
+    "short": {
+      "en": "(one's) figure"
+    },
     "text": "スタイル"
   },
   {
@@ -2597,6 +2876,9 @@
       "en": "stands; stand (e.g. newspaper stand); stand (e.g. inkstand)"
     },
     "script": "katakana",
+    "short": {
+      "en": "stands"
+    },
     "text": "スタンド"
   },
   {
@@ -2605,6 +2887,9 @@
       "en": "star (actor, athlete, etc.); star (symbol); (celestial) star"
     },
     "script": "katakana",
+    "short": {
+      "en": "star (actor, athlete, etc.)"
+    },
     "text": "スター"
   },
   {
@@ -2613,6 +2898,9 @@
       "en": "start; starting (e.g. a race)"
     },
     "script": "katakana",
+    "short": {
+      "en": "start"
+    },
     "text": "スタート"
   },
   {
@@ -2629,6 +2917,9 @@
       "en": "stereo (sound); stereo (player, set); stereo"
     },
     "script": "katakana",
+    "short": {
+      "en": "stereo (sound)"
+    },
     "text": "ステレオ"
   },
   {
@@ -2637,6 +2928,9 @@
       "en": "stage (platform); performance; stage (phase)"
     },
     "script": "katakana",
+    "short": {
+      "en": "stage (platform)"
+    },
     "text": "ステージ"
   },
   {
@@ -2757,6 +3051,9 @@
       "en": "spray; sprayer; sprinkles (confectionery)"
     },
     "script": "katakana",
+    "short": {
+      "en": "spray"
+    },
     "text": "スプレー"
   },
   {
@@ -2765,6 +3062,9 @@
       "en": "spoon; spoon lure"
     },
     "script": "katakana",
+    "short": {
+      "en": "spoon"
+    },
     "text": "スプーン"
   },
   {
@@ -2781,6 +3081,9 @@
       "en": "special; TV special"
     },
     "script": "katakana",
+    "short": {
+      "en": "special"
+    },
     "text": "スペシャル"
   },
   {
@@ -2813,6 +3116,9 @@
       "en": "smart (clothing, etc.); slim; skilful"
     },
     "script": "katakana",
+    "short": {
+      "en": "smart (clothing, etc.)"
+    },
     "text": "スマート"
   },
   {
@@ -2837,6 +3143,9 @@
       "en": "slide (for projection); (microscope) slide; to slide"
     },
     "script": "katakana",
+    "short": {
+      "en": "slide (for projection)"
+    },
     "text": "スライド"
   },
   {
@@ -2861,6 +3170,9 @@
       "en": "slip; slip (i.e. petticoat); slip (of paper)"
     },
     "script": "katakana",
+    "short": {
+      "en": "slip"
+    },
     "text": "スリップ"
   },
   {
@@ -2877,6 +3189,9 @@
       "en": "suit (clothing); suit"
     },
     "script": "katakana",
+    "short": {
+      "en": "suit (clothing)"
+    },
     "text": "スーツ"
   },
   {
@@ -2885,6 +3200,9 @@
       "en": "supermarket; subtitles; superheterodyne"
     },
     "script": "katakana",
+    "short": {
+      "en": "supermarket"
+    },
     "text": "スーパー"
   },
   {
@@ -2909,6 +3227,9 @@
       "en": "decisively; precisely"
     },
     "script": "katakana",
+    "short": {
+      "en": "decisively"
+    },
     "text": "ズバリ"
   },
   {
@@ -2925,6 +3246,9 @@
       "en": "set (of things); setting up; setting (hair)"
     },
     "script": "katakana",
+    "short": {
+      "en": "set (of things)"
+    },
     "text": "セット"
   },
   {
@@ -2973,6 +3297,9 @@
       "en": "centre; center fielder"
     },
     "script": "katakana",
+    "short": {
+      "en": "centre"
+    },
     "text": "センター"
   },
   {
@@ -2981,6 +3308,9 @@
       "en": "centimeter; centi-; sentimental"
     },
     "script": "katakana",
+    "short": {
+      "en": "centimeter"
+    },
     "text": "センチ"
   },
   {
@@ -3021,6 +3351,9 @@
       "en": "soft; software; soft hat"
     },
     "script": "katakana",
+    "short": {
+      "en": "soft"
+    },
     "text": "ソフト"
   },
   {
@@ -3029,6 +3362,9 @@
       "en": "sauce; Worcestershire sauce"
     },
     "script": "katakana",
+    "short": {
+      "en": "sauce"
+    },
     "text": "ソース"
   },
   {
@@ -3045,6 +3381,9 @@
       "en": "type; type (of person); typewriter"
     },
     "script": "katakana",
+    "short": {
+      "en": "type"
+    },
     "text": "タイプ"
   },
   {
@@ -3069,6 +3408,9 @@
       "en": "time (for, to do); time (to finish a race, lap, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "time (for, to do)"
+    },
     "text": "タイム"
   },
   {
@@ -3117,6 +3459,9 @@
       "en": "touch; being involved in"
     },
     "script": "katakana",
+    "short": {
+      "en": "touch"
+    },
     "text": "タッチ"
   },
   {
@@ -3133,6 +3478,9 @@
       "en": "tanuki (Nyctereutes procyonoides); sly dog"
     },
     "script": "katakana",
+    "short": {
+      "en": "tanuki (Nyctereutes procyonoides)"
+    },
     "text": "タヌキ"
   },
   {
@@ -3141,6 +3489,9 @@
       "en": "tab (character, key); tab (in a window)"
     },
     "script": "katakana",
+    "short": {
+      "en": "tab (character, key)"
+    },
     "text": "タブ"
   },
   {
@@ -3149,6 +3500,9 @@
       "en": "(TV or radio) entertainer; talent"
     },
     "script": "katakana",
+    "short": {
+      "en": "(TV or radio) entertainer"
+    },
     "text": "タレント"
   },
   {
@@ -3197,6 +3551,9 @@
       "en": "diamond; (railway) schedule"
     },
     "script": "katakana",
+    "short": {
+      "en": "diamond"
+    },
     "text": "ダイヤ"
   },
   {
@@ -3205,6 +3562,9 @@
       "en": "diamond; diamond; diamonds (suit)"
     },
     "script": "katakana",
+    "short": {
+      "en": "diamond"
+    },
     "text": "ダイヤモンド"
   },
   {
@@ -3221,6 +3581,9 @@
       "en": "fall; knocking down"
     },
     "script": "katakana",
+    "short": {
+      "en": "fall"
+    },
     "text": "ダウン"
   },
   {
@@ -3237,6 +3600,9 @@
       "en": "double; double bed; double-breasted"
     },
     "script": "katakana",
+    "short": {
+      "en": "double"
+    },
     "text": "ダブル"
   },
   {
@@ -3253,6 +3619,9 @@
       "en": "in drops; gently (sloping); sluggishly"
     },
     "script": "katakana",
+    "short": {
+      "en": "in drops"
+    },
     "text": "ダラダラ"
   },
   {
@@ -3277,6 +3646,9 @@
       "en": "(corrugated) cardboard; cardboard box"
     },
     "script": "katakana",
+    "short": {
+      "en": "(corrugated) cardboard"
+    },
     "text": "ダンボール"
   },
   {
@@ -3293,6 +3665,9 @@
       "en": "change; exchange (e.g. of goods)"
     },
     "script": "katakana",
+    "short": {
+      "en": "change"
+    },
     "text": "チェンジ"
   },
   {
@@ -3309,6 +3684,9 @@
       "en": "chicken; coward"
     },
     "script": "katakana",
+    "short": {
+      "en": "chicken"
+    },
     "text": "チキン"
   },
   {
@@ -3397,6 +3775,9 @@
       "en": "leaflet; scattering"
     },
     "script": "katakana",
+    "short": {
+      "en": "leaflet"
+    },
     "text": "チラシ"
   },
   {
@@ -3413,6 +3794,9 @@
       "en": "cheese; tee (piping); cheese (said when taking a photograph)"
     },
     "script": "katakana",
+    "short": {
+      "en": "cheese"
+    },
     "text": "チーズ"
   },
   {
@@ -3461,6 +3845,9 @@
       "en": "taste; taste"
     },
     "script": "katakana",
+    "short": {
+      "en": "taste"
+    },
     "text": "テイスト"
   },
   {
@@ -3469,6 +3856,9 @@
       "en": "text; textbook"
     },
     "script": "katakana",
+    "short": {
+      "en": "text"
+    },
     "text": "テキスト"
   },
   {
@@ -3509,6 +3899,9 @@
       "en": "television; TV program"
     },
     "script": "katakana",
+    "short": {
+      "en": "television"
+    },
     "text": "テレビ"
   },
   {
@@ -3581,6 +3974,9 @@
       "en": "department store; department"
     },
     "script": "katakana",
+    "short": {
+      "en": "department store"
+    },
     "text": "デパート"
   },
   {
@@ -3597,6 +3993,9 @@
       "en": "demonstration; (giving a) demo"
     },
     "script": "katakana",
+    "short": {
+      "en": "demonstration"
+    },
     "text": "デモ"
   },
   {
@@ -3613,6 +4012,9 @@
       "en": "date (with someone); date (day)"
     },
     "script": "katakana",
+    "short": {
+      "en": "date (with someone)"
+    },
     "text": "デート"
   },
   {
@@ -3621,6 +4023,9 @@
       "en": "toilet; going to the toilet"
     },
     "script": "katakana",
+    "short": {
+      "en": "toilet"
+    },
     "text": "トイレ"
   },
   {
@@ -3637,6 +4042,9 @@
       "en": "top; top position; senior management"
     },
     "script": "katakana",
+    "short": {
+      "en": "top"
+    },
     "text": "トップ"
   },
   {
@@ -3677,6 +4085,9 @@
       "en": "trouble; failure (of an engine, machine, computer, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "trouble"
+    },
     "text": "トラブル"
   },
   {
@@ -3701,6 +4112,9 @@
       "en": "training (for a skill, job, sport, etc.); working out"
     },
     "script": "katakana",
+    "short": {
+      "en": "training (for a skill, job, sport, etc.)"
+    },
     "text": "トレーニング"
   },
   {
@@ -3717,6 +4131,9 @@
       "en": "tunnel; to tunnel (through a potential barrier)"
     },
     "script": "katakana",
+    "short": {
+      "en": "tunnel"
+    },
     "text": "トンネル"
   },
   {
@@ -3749,6 +4166,9 @@
       "en": "thump-thump; to beat fast (of one's heart)"
     },
     "script": "katakana",
+    "short": {
+      "en": "thump-thump"
+    },
     "text": "ドキドキ"
   },
   {
@@ -3757,6 +4177,9 @@
       "en": "document; document; documentation"
     },
     "script": "katakana",
+    "short": {
+      "en": "document"
+    },
     "text": "ドキュメント"
   },
   {
@@ -3789,6 +4212,9 @@
       "en": "dot; polka dots; dot"
     },
     "script": "katakana",
+    "short": {
+      "en": "dot"
+    },
     "text": "ドット"
   },
   {
@@ -3805,6 +4231,9 @@
       "en": "ditch; gap (between cutting guides)"
     },
     "script": "katakana",
+    "short": {
+      "en": "ditch"
+    },
     "text": "ドブ"
   },
   {
@@ -3813,6 +4242,9 @@
       "en": "dry; dry (tone, humour, etc.); dry (of alcohol)"
     },
     "script": "katakana",
+    "short": {
+      "en": "dry"
+    },
     "text": "ドライ"
   },
   {
@@ -3821,6 +4253,9 @@
       "en": "drive; to (go for a) drive; to drive (e.g. a car)"
     },
     "script": "katakana",
+    "short": {
+      "en": "drive"
+    },
     "text": "ドライブ"
   },
   {
@@ -3837,6 +4272,9 @@
       "en": "(non-documentary) television series; drama"
     },
     "script": "katakana",
+    "short": {
+      "en": "(non-documentary) television series"
+    },
     "text": "ドラマ"
   },
   {
@@ -3845,6 +4283,9 @@
       "en": "drill bit; drill (practice); drill (Mandrillus leucophaeus)"
     },
     "script": "katakana",
+    "short": {
+      "en": "drill bit"
+    },
     "text": "ドリル"
   },
   {
@@ -3853,6 +4294,9 @@
       "en": "dollar; money"
     },
     "script": "katakana",
+    "short": {
+      "en": "dollar"
+    },
     "text": "ドル"
   },
   {
@@ -3869,6 +4313,9 @@
       "en": "viscous; muddy"
     },
     "script": "katakana",
+    "short": {
+      "en": "viscous"
+    },
     "text": "ドロドロ"
   },
   {
@@ -3909,6 +4356,9 @@
       "en": "number; number plate"
     },
     "script": "katakana",
+    "short": {
+      "en": "number"
+    },
     "text": "ナンバー"
   },
   {
@@ -3973,6 +4423,9 @@
       "en": "slimy; smoothly (of CGI movements, video streaming, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "slimy"
+    },
     "text": "ヌルヌル"
   },
   {
@@ -3989,6 +4442,9 @@
       "en": "navy; navy blue"
     },
     "script": "katakana",
+    "short": {
+      "en": "navy"
+    },
     "text": "ネイビー"
   },
   {
@@ -4005,6 +4461,9 @@
       "en": "neon (Ne); neon sign"
     },
     "script": "katakana",
+    "short": {
+      "en": "neon (Ne)"
+    },
     "text": "ネオン"
   },
   {
@@ -4021,6 +4480,9 @@
       "en": "screw; key (of a clock, watch, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "screw"
+    },
     "text": "ネジ"
   },
   {
@@ -4029,6 +4491,9 @@
       "en": "mouse; dark gray"
     },
     "script": "katakana",
+    "short": {
+      "en": "mouse"
+    },
     "text": "ネズミ"
   },
   {
@@ -4037,6 +4502,9 @@
       "en": "material (for a story, article, etc.); joke; proof"
     },
     "script": "katakana",
+    "short": {
+      "en": "material (for a story, article, etc.)"
+    },
     "text": "ネタ"
   },
   {
@@ -4061,6 +4529,9 @@
       "en": "name; nameplate; caption"
     },
     "script": "katakana",
+    "short": {
+      "en": "name"
+    },
     "text": "ネーム"
   },
   {
@@ -4077,6 +4548,9 @@
       "en": "knock; fungo hitting; tap"
     },
     "script": "katakana",
+    "short": {
+      "en": "knock"
+    },
     "text": "ノック"
   },
   {
@@ -4109,6 +4583,9 @@
       "en": "notebook; note; (musical) note"
     },
     "script": "katakana",
+    "short": {
+      "en": "notebook"
+    },
     "text": "ノート"
   },
   {
@@ -4117,6 +4594,9 @@
       "en": "high (spirits); high"
     },
     "script": "katakana",
+    "short": {
+      "en": "high (spirits)"
+    },
     "text": "ハイ"
   },
   {
@@ -4141,6 +4621,9 @@
       "en": "house; greenhouse; house music"
     },
     "script": "katakana",
+    "short": {
+      "en": "house"
+    },
     "text": "ハウス"
   },
   {
@@ -4149,6 +4632,9 @@
       "en": "postcard; memo"
     },
     "script": "katakana",
+    "short": {
+      "en": "postcard"
+    },
     "text": "ハガキ"
   },
   {
@@ -4157,6 +4643,9 @@
       "en": "clearly; to be clear"
     },
     "script": "katakana",
+    "short": {
+      "en": "clearly"
+    },
     "text": "ハッキリ"
   },
   {
@@ -4173,6 +4662,9 @@
       "en": "ham (cured pig meat); ham (amateur radio enthusiast)"
     },
     "script": "katakana",
+    "short": {
+      "en": "ham (cured pig meat)"
+    },
     "text": "ハム"
   },
   {
@@ -4181,6 +4673,9 @@
       "en": "to feel anxious; fluttering down; hanging untidily (of hair)"
     },
     "script": "katakana",
+    "short": {
+      "en": "to feel anxious"
+    },
     "text": "ハラハラ"
   },
   {
@@ -4229,6 +4724,9 @@
       "en": "handle; steering wheel; handlebar"
     },
     "script": "katakana",
+    "short": {
+      "en": "handle"
+    },
     "text": "ハンドル"
   },
   {
@@ -4245,6 +4743,9 @@
       "en": "hard; hardware; hard disk (drive)"
     },
     "script": "katakana",
+    "short": {
+      "en": "hard"
+    },
     "text": "ハード"
   },
   {
@@ -4269,6 +4770,9 @@
       "en": "motorcycle; bicycle"
     },
     "script": "katakana",
+    "short": {
+      "en": "motorcycle"
+    },
     "text": "バイク"
   },
   {
@@ -4277,6 +4781,9 @@
       "en": "part-time job; part-time worker"
     },
     "script": "katakana",
+    "short": {
+      "en": "part-time job"
+    },
     "text": "バイト"
   },
   {
@@ -4285,6 +4792,9 @@
       "en": "Bible; bible (authoritative book in a particular sphere)"
     },
     "script": "katakana",
+    "short": {
+      "en": "Bible"
+    },
     "text": "バイブル"
   },
   {
@@ -4293,6 +4803,9 @@
       "en": "idiot; stupid; trivial"
     },
     "script": "katakana",
+    "short": {
+      "en": "idiot"
+    },
     "text": "バカ"
   },
   {
@@ -4309,6 +4822,9 @@
       "en": "bazaar; special sale (at a department store)"
     },
     "script": "katakana",
+    "short": {
+      "en": "bazaar"
+    },
     "text": "バザー"
   },
   {
@@ -4317,6 +4833,9 @@
       "en": "bus; bus"
     },
     "script": "katakana",
+    "short": {
+      "en": "bus"
+    },
     "text": "バス"
   },
   {
@@ -4325,6 +4844,9 @@
       "en": "basket; basketball; basket cloth"
     },
     "script": "katakana",
+    "short": {
+      "en": "basket"
+    },
     "text": "バスケット"
   },
   {
@@ -4365,6 +4887,9 @@
       "en": "back; background; backing"
     },
     "script": "katakana",
+    "short": {
+      "en": "back"
+    },
     "text": "バック"
   },
   {
@@ -4445,6 +4970,9 @@
       "en": "bargain; bargain sale"
     },
     "script": "katakana",
+    "short": {
+      "en": "bargain"
+    },
     "text": "バーゲン"
   },
   {
@@ -4461,6 +4989,9 @@
       "en": "pipe; (tobacco) pipe; cigarette holder"
     },
     "script": "katakana",
+    "short": {
+      "en": "pipe"
+    },
     "text": "パイプ"
   },
   {
@@ -4509,6 +5040,9 @@
       "en": "pattern; behavioural pattern"
     },
     "script": "katakana",
+    "short": {
+      "en": "pattern"
+    },
     "text": "パターン"
   },
   {
@@ -4517,6 +5051,9 @@
       "en": "crackling; clapping; incessantly (blinking)"
     },
     "script": "katakana",
+    "short": {
+      "en": "crackling"
+    },
     "text": "パチパチ"
   },
   {
@@ -4525,6 +5062,9 @@
       "en": "pachinko; slingshot; pistol"
     },
     "script": "katakana",
+    "short": {
+      "en": "pachinko"
+    },
     "text": "パチンコ"
   },
   {
@@ -4541,6 +5081,9 @@
       "en": "dad; sugar daddy"
     },
     "script": "katakana",
+    "short": {
+      "en": "dad"
+    },
     "text": "パパ"
   },
   {
@@ -4573,6 +5116,9 @@
       "en": "bread; staff of life"
     },
     "script": "katakana",
+    "short": {
+      "en": "bread"
+    },
     "text": "パン"
   },
   {
@@ -4581,6 +5127,9 @@
       "en": "puncture; bursting"
     },
     "script": "katakana",
+    "short": {
+      "en": "puncture"
+    },
     "text": "パンク"
   },
   {
@@ -4597,6 +5146,9 @@
       "en": "underpants; trousers (esp. women's)"
     },
     "script": "katakana",
+    "short": {
+      "en": "underpants"
+    },
     "text": "パンツ"
   },
   {
@@ -4621,6 +5173,9 @@
       "en": "paper (in rock-paper-scissors); disappearing completely"
     },
     "script": "katakana",
+    "short": {
+      "en": "paper (in rock-paper-scissors)"
+    },
     "text": "パー"
   },
   {
@@ -4645,6 +5200,9 @@
       "en": "part; part-timer; part-time (work)"
     },
     "script": "katakana",
+    "short": {
+      "en": "part"
+    },
     "text": "パート"
   },
   {
@@ -4661,6 +5219,9 @@
       "en": "in a whisper; in secret"
     },
     "script": "katakana",
+    "short": {
+      "en": "in a whisper"
+    },
     "text": "ヒソヒソ"
   },
   {
@@ -4669,6 +5230,9 @@
       "en": "hit; hit; hit"
     },
     "script": "katakana",
+    "short": {
+      "en": "hit"
+    },
     "text": "ヒット"
   },
   {
@@ -4741,6 +5305,9 @@
       "en": "video (esp. a televised image); videotape"
     },
     "script": "katakana",
+    "short": {
+      "en": "video (esp. a televised image)"
+    },
     "text": "ビデオ"
   },
   {
@@ -4773,6 +5340,9 @@
       "en": "(tear) to pieces; with a rattle; feeling an electric shock"
     },
     "script": "katakana",
+    "short": {
+      "en": "(tear) to pieces"
+    },
     "text": "ビリビリ"
   },
   {
@@ -4821,6 +5391,9 @@
       "en": "piano (instrument); piano (dynamic)"
     },
     "script": "katakana",
+    "short": {
+      "en": "piano (instrument)"
+    },
     "text": "ピアノ"
   },
   {
@@ -4829,6 +5402,9 @@
       "en": "with a glitter; brand new; cleaned (of a plate, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "with a glitter"
+    },
     "text": "ピカピカ"
   },
   {
@@ -4837,6 +5413,9 @@
       "en": "picnic; outing"
     },
     "script": "katakana",
+    "short": {
+      "en": "picnic"
+    },
     "text": "ピクニック"
   },
   {
@@ -4853,6 +5432,9 @@
       "en": "tightly; exactly; suddenly (stopping)"
     },
     "script": "katakana",
+    "short": {
+      "en": "tightly"
+    },
     "text": "ピッタリ"
   },
   {
@@ -4861,6 +5443,9 @@
       "en": "period (esp. in European languages); period (of time)"
     },
     "script": "katakana",
+    "short": {
+      "en": "period (esp. in European languages)"
+    },
     "text": "ピリオド"
   },
   {
@@ -4877,6 +5462,9 @@
       "en": "pink; erotic"
     },
     "script": "katakana",
+    "short": {
+      "en": "pink"
+    },
     "text": "ピンク"
   },
   {
@@ -4933,6 +5521,9 @@
       "en": "fan; (electric) fan"
     },
     "script": "katakana",
+    "short": {
+      "en": "fan"
+    },
     "text": "ファン"
   },
   {
@@ -4949,6 +5540,9 @@
       "en": "first; fast"
     },
     "script": "katakana",
+    "short": {
+      "en": "first"
+    },
     "text": "ファースト"
   },
   {
@@ -4997,6 +5591,9 @@
       "en": "fork; forkball"
     },
     "script": "katakana",
+    "short": {
+      "en": "fork"
+    },
     "text": "フォーク"
   },
   {
@@ -5061,6 +5658,9 @@
       "en": "lightly (floating, drifting, etc.); soft; unsteadily"
     },
     "script": "katakana",
+    "short": {
+      "en": "lightly (floating, drifting, etc.)"
+    },
     "text": "フワフワ"
   },
   {
@@ -5069,6 +5669,9 @@
       "en": "bookmark (in a browser); bookmark (in books)"
     },
     "script": "katakana",
+    "short": {
+      "en": "bookmark (in a browser)"
+    },
     "text": "ブックマーク"
   },
   {
@@ -5109,6 +5712,9 @@
       "en": "bull; bull; bulldog"
     },
     "script": "katakana",
+    "short": {
+      "en": "bull"
+    },
     "text": "ブル"
   },
   {
@@ -5117,6 +5723,9 @@
       "en": "brake; (a) stop (to a development, behavior, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "brake"
+    },
     "text": "ブレーキ"
   },
   {
@@ -5125,6 +5734,9 @@
       "en": "boom; (economic) boom; boom (of a boat)"
     },
     "script": "katakana",
+    "short": {
+      "en": "boom"
+    },
     "text": "ブーム"
   },
   {
@@ -5141,6 +5753,9 @@
       "en": "plus; positive (number); plus sign"
     },
     "script": "katakana",
+    "short": {
+      "en": "plus"
+    },
     "text": "プラス"
   },
   {
@@ -5165,6 +5780,9 @@
       "en": "plan; (payment) plan"
     },
     "script": "katakana",
+    "short": {
+      "en": "plan"
+    },
     "text": "プラン"
   },
   {
@@ -5181,6 +5799,9 @@
       "en": "print; handout"
     },
     "script": "katakana",
+    "short": {
+      "en": "print"
+    },
     "text": "プリント"
   },
   {
@@ -5213,6 +5834,9 @@
       "en": "professional; program; production"
     },
     "script": "katakana",
+    "short": {
+      "en": "professional"
+    },
     "text": "プロ"
   },
   {
@@ -5221,6 +5845,9 @@
       "en": "program (of events, music, etc.); program (booklet)"
     },
     "script": "katakana",
+    "short": {
+      "en": "program (of events, music, etc.)"
+    },
     "text": "プログラム"
   },
   {
@@ -5245,6 +5872,9 @@
       "en": "(smelling) strongly; angrily"
     },
     "script": "katakana",
+    "short": {
+      "en": "(smelling) strongly"
+    },
     "text": "プンプン"
   },
   {
@@ -5253,6 +5883,9 @@
       "en": "(swimming) pool; pool (cue sport)"
     },
     "script": "katakana",
+    "short": {
+      "en": "(swimming) pool"
+    },
     "text": "プール"
   },
   {
@@ -5285,6 +5918,9 @@
       "en": "sticky; thickly (e.g. painted)"
     },
     "script": "katakana",
+    "short": {
+      "en": "sticky"
+    },
     "text": "ベタベタ"
   },
   {
@@ -5317,6 +5953,9 @@
       "en": "balcony; veranda"
     },
     "script": "katakana",
+    "short": {
+      "en": "balcony"
+    },
     "text": "ベランダ"
   },
   {
@@ -5341,6 +5980,9 @@
       "en": "belt (worn around the waist); (machine) belt; belt"
     },
     "script": "katakana",
+    "short": {
+      "en": "belt (worn around the waist)"
+    },
     "text": "ベルト"
   },
   {
@@ -5349,6 +5991,9 @@
       "en": "tongue; tongue (of a shoe)"
     },
     "script": "katakana",
+    "short": {
+      "en": "tongue"
+    },
     "text": "ベロ"
   },
   {
@@ -5389,6 +6034,9 @@
       "en": "page; nth page"
     },
     "script": "katakana",
+    "short": {
+      "en": "page"
+    },
     "text": "ページ"
   },
   {
@@ -5405,6 +6053,9 @@
       "en": "hot; (hot) coffee"
     },
     "script": "katakana",
+    "short": {
+      "en": "hot"
+    },
     "text": "ホット"
   },
   {
@@ -5429,6 +6080,9 @@
       "en": "platform; home"
     },
     "script": "katakana",
+    "short": {
+      "en": "platform"
+    },
     "text": "ホーム"
   },
   {
@@ -5437,6 +6091,9 @@
       "en": "hall (dance, concert, etc.); hole"
     },
     "script": "katakana",
+    "short": {
+      "en": "hall (dance, concert, etc.)"
+    },
     "text": "ホール"
   },
   {
@@ -5453,6 +6110,9 @@
       "en": "button (clothing); push-button"
     },
     "script": "katakana",
+    "short": {
+      "en": "button (clothing)"
+    },
     "text": "ボタン"
   },
   {
@@ -5469,6 +6129,9 @@
       "en": "volume (sound level); volume; volume (book)"
     },
     "script": "katakana",
+    "short": {
+      "en": "volume (sound level)"
+    },
     "text": "ボリューム"
   },
   {
@@ -5477,6 +6140,9 @@
       "en": "volt; bolt"
     },
     "script": "katakana",
+    "short": {
+      "en": "volt"
+    },
     "text": "ボルト"
   },
   {
@@ -5485,6 +6151,9 @@
       "en": "worn-out; crumbling; falling (in drops or clumps)"
     },
     "script": "katakana",
+    "short": {
+      "en": "worn-out"
+    },
     "text": "ボロボロ"
   },
   {
@@ -5493,6 +6162,9 @@
       "en": "boy; bellboy"
     },
     "script": "katakana",
+    "short": {
+      "en": "boy"
+    },
     "text": "ボーイ"
   },
   {
@@ -5509,6 +6181,9 @@
       "en": "boat; rowboat"
     },
     "script": "katakana",
+    "short": {
+      "en": "boat"
+    },
     "text": "ボート"
   },
   {
@@ -5525,6 +6200,9 @@
       "en": "ball; ball (pitch delivered outside the strike zone)"
     },
     "script": "katakana",
+    "short": {
+      "en": "ball"
+    },
     "text": "ボール"
   },
   {
@@ -5565,6 +6243,9 @@
       "en": "postbox; post; post (e.g. goalpost)"
     },
     "script": "katakana",
+    "short": {
+      "en": "postbox"
+    },
     "text": "ポスト"
   },
   {
@@ -5581,6 +6262,9 @@
       "en": "pot (esp. teapot, coffee pot); vacuum bottle"
     },
     "script": "katakana",
+    "short": {
+      "en": "pot (esp. teapot, coffee pot)"
+    },
     "text": "ポット"
   },
   {
@@ -5629,6 +6313,9 @@
       "en": "minus; negative (number); deficit"
     },
     "script": "katakana",
+    "short": {
+      "en": "minus"
+    },
     "text": "マイナス"
   },
   {
@@ -5637,6 +6324,9 @@
       "en": "macro; macro (instruction)"
     },
     "script": "katakana",
+    "short": {
+      "en": "macro"
+    },
     "text": "マクロ"
   },
   {
@@ -5645,6 +6335,9 @@
       "en": "(face) mask; (facial) features"
     },
     "script": "katakana",
+    "short": {
+      "en": "(face) mask"
+    },
     "text": "マスク"
   },
   {
@@ -5701,6 +6394,9 @@
       "en": "(thick) scarf; muffler (for a vehicle exhaust)"
     },
     "script": "katakana",
+    "short": {
+      "en": "(thick) scarf"
+    },
     "text": "マフラー"
   },
   {
@@ -5709,6 +6405,9 @@
       "en": "mom; female proprietress (of a bar, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "mom"
+    },
     "text": "ママ"
   },
   {
@@ -5749,6 +6448,9 @@
       "en": "mark; to mark; trademark"
     },
     "script": "katakana",
+    "short": {
+      "en": "mark"
+    },
     "text": "マーク"
   },
   {
@@ -5813,6 +6515,9 @@
       "en": "mix; (pre-made) mix; mixed"
     },
     "script": "katakana",
+    "short": {
+      "en": "mix"
+    },
     "text": "ミックス"
   },
   {
@@ -5845,6 +6550,9 @@
       "en": "milk; infant formula; condensed milk"
     },
     "script": "katakana",
+    "short": {
+      "en": "milk"
+    },
     "text": "ミルク"
   },
   {
@@ -5861,6 +6569,9 @@
       "en": "feeling sick; being angry"
     },
     "script": "katakana",
+    "short": {
+      "en": "feeling sick"
+    },
     "text": "ムカムカ"
   },
   {
@@ -5869,6 +6580,9 @@
       "en": "mood; mood"
     },
     "script": "katakana",
+    "short": {
+      "en": "mood"
+    },
     "text": "ムード"
   },
   {
@@ -5877,6 +6591,9 @@
       "en": "make-up; make-up"
     },
     "script": "katakana",
+    "short": {
+      "en": "make-up"
+    },
     "text": "メイクアップ"
   },
   {
@@ -5885,6 +6602,9 @@
       "en": "mate; navigation officer"
     },
     "script": "katakana",
+    "short": {
+      "en": "mate"
+    },
     "text": "メイト"
   },
   {
@@ -5901,6 +6621,9 @@
       "en": "main; main dish; main part"
     },
     "script": "katakana",
+    "short": {
+      "en": "main"
+    },
     "text": "メイン"
   },
   {
@@ -5933,6 +6656,9 @@
       "en": "remarkably; sound of breaking or creaking"
     },
     "script": "katakana",
+    "short": {
+      "en": "remarkably"
+    },
     "text": "メキメキ"
   },
   {
@@ -5973,6 +6699,9 @@
       "en": "menu; schedule; menu"
     },
     "script": "katakana",
+    "short": {
+      "en": "menu"
+    },
     "text": "メニュー"
   },
   {
@@ -6013,6 +6742,9 @@
       "en": "face; meld"
     },
     "script": "katakana",
+    "short": {
+      "en": "face"
+    },
     "text": "メンツ"
   },
   {
@@ -6037,6 +6769,9 @@
       "en": "meter; metre (unit of length)"
     },
     "script": "katakana",
+    "short": {
+      "en": "meter"
+    },
     "text": "メーター"
   },
   {
@@ -6045,6 +6780,9 @@
       "en": "metre (unit of length); meter"
     },
     "script": "katakana",
+    "short": {
+      "en": "metre (unit of length)"
+    },
     "text": "メートル"
   },
   {
@@ -6053,6 +6791,9 @@
       "en": "modern; lug arm tips (on glasses)"
     },
     "script": "katakana",
+    "short": {
+      "en": "modern"
+    },
     "text": "モダン"
   },
   {
@@ -6069,6 +6810,9 @@
       "en": "model; model (profession)"
     },
     "script": "katakana",
+    "short": {
+      "en": "model"
+    },
     "text": "モデル"
   },
   {
@@ -6093,6 +6837,9 @@
       "en": "(member of the) yakuza; hoodlum; useless"
     },
     "script": "katakana",
+    "short": {
+      "en": "(member of the) yakuza"
+    },
     "text": "ヤクザ"
   },
   {
@@ -6133,6 +6880,9 @@
       "en": "lighter; writer"
     },
     "script": "katakana",
+    "short": {
+      "en": "lighter"
+    },
     "text": "ライター"
   },
   {
@@ -6141,6 +6891,9 @@
       "en": "lime (Citrus aurantifolia); lime (mineral)"
     },
     "script": "katakana",
+    "short": {
+      "en": "lime (Citrus aurantifolia)"
+    },
     "text": "ライム"
   },
   {
@@ -6173,6 +6926,9 @@
       "en": "rush (of people or activity); rush (sudden forward motion)"
     },
     "script": "katakana",
+    "short": {
+      "en": "rush (of people or activity)"
+    },
     "text": "ラッシュ"
   },
   {
@@ -6189,6 +6945,9 @@
       "en": "lunch; (Western-style) single-plate lunch set"
     },
     "script": "katakana",
+    "short": {
+      "en": "lunch"
+    },
     "text": "ランチ"
   },
   {
@@ -6197,6 +6956,9 @@
       "en": "running; tank top (worn as an undergarment or sportswear)"
     },
     "script": "katakana",
+    "short": {
+      "en": "running"
+    },
     "text": "ランニング"
   },
   {
@@ -6253,6 +7015,9 @@
       "en": "repeater; repeat customer"
     },
     "script": "katakana",
+    "short": {
+      "en": "repeater"
+    },
     "text": "リピーター"
   },
   {
@@ -6261,6 +7026,9 @@
       "en": "repeat; repeat (broadcast); repeat sign"
     },
     "script": "katakana",
+    "short": {
+      "en": "repeat"
+    },
     "text": "リピート"
   },
   {
@@ -6285,6 +7053,9 @@
       "en": "rīchi; being one step away from victory (or success, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "rīchi"
+    },
     "text": "リーチ"
   },
   {
@@ -6293,6 +7064,9 @@
       "en": "lead; leading (in points, goals, etc.); lead (from a base)"
     },
     "script": "katakana",
+    "short": {
+      "en": "lead"
+    },
     "text": "リード"
   },
   {
@@ -6325,6 +7099,9 @@
       "en": "regular; regular player (on a team); regular (gasoline)"
     },
     "script": "katakana",
+    "short": {
+      "en": "regular"
+    },
     "text": "レギュラー"
   },
   {
@@ -6333,6 +7110,9 @@
       "en": "(phonograph) record; record (esp. in sports)"
     },
     "script": "katakana",
+    "short": {
+      "en": "(phonograph) record"
+    },
     "text": "レコード"
   },
   {
@@ -6365,6 +7145,9 @@
       "en": "level; level (amount or quantity); level (plane)"
     },
     "script": "katakana",
+    "short": {
+      "en": "level"
+    },
     "text": "レベル"
   },
   {
@@ -6373,6 +7156,9 @@
       "en": "report; reportage"
     },
     "script": "katakana",
+    "short": {
+      "en": "report"
+    },
     "text": "レポート"
   },
   {
@@ -6413,6 +7199,9 @@
       "en": "X-ray; roentgen (unit of ionizing radiation)"
     },
     "script": "katakana",
+    "short": {
+      "en": "X-ray"
+    },
     "text": "レントゲン"
   },
   {
@@ -6453,6 +7242,9 @@
       "en": "lock; rock (music)"
     },
     "script": "katakana",
+    "short": {
+      "en": "lock"
+    },
     "text": "ロック"
   },
   {
@@ -6469,6 +7261,9 @@
       "en": "robot; (mere) puppet"
     },
     "script": "katakana",
+    "short": {
+      "en": "robot"
+    },
     "text": "ロボット"
   },
   {
@@ -6573,6 +7368,9 @@
       "en": "dress; one-piece (e.g. swimsuit)"
     },
     "script": "katakana",
+    "short": {
+      "en": "dress"
+    },
     "text": "ワンピース"
   },
   {
@@ -6597,6 +7395,9 @@
       "en": "vintage (year, wine); vintage (car, jeans, etc.)"
     },
     "script": "katakana",
+    "short": {
+      "en": "vintage (year, wine)"
+    },
     "text": "ヴィンテージ"
   }
 ]

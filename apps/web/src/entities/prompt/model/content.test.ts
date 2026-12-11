@@ -12,14 +12,20 @@ const NEKO = { id: 'w:hiragana:ねこ', meaning: { en: 'cat' }, script: 'hiragan
 describe('readWordChunk', () => {
   it('reads each entry into a WordItem with its English meaning', () => {
     expect(readWordChunk([NEKO])).toEqual([
-      { id: 'w:hiragana:ねこ', text: 'ねこ', meaning: 'cat' },
+      { id: 'w:hiragana:ねこ', text: 'ねこ', meaning: 'cat', short: 'cat' },
     ]);
+  });
+
+  it('reads the short meaning a chunk writes', () => {
+    const [word] = readWordChunk([{ ...NEKO, meaning: { en: 'cat; puss' }, short: { en: 'cat' } }]);
+    expect(word).toMatchObject({ meaning: 'cat; puss', short: 'cat' });
   });
 
   it('rejects a chunk of another shape', () => {
     expect(() => readWordChunk({})).toThrow();
     expect(() => readWordChunk([{ ...NEKO, meaning: 'cat' }])).toThrow();
     expect(() => readWordChunk([{ ...NEKO, text: 1 }])).toThrow();
+    expect(() => readWordChunk([{ ...NEKO, short: 'cat' }])).toThrow();
   });
 });
 
@@ -72,6 +78,7 @@ describe('the shipped chunks', () => {
       expect(items.length, track).toBeGreaterThan(500);
       expect(items.every((item) => item.id === `w:${track}:${item.text}`)).toBe(true);
       expect(items.every((item) => item.meaning.length > 0)).toBe(true);
+      expect(items.every((item) => item.short.length > 0)).toBe(true);
     }
   });
 

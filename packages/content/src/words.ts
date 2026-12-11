@@ -22,9 +22,18 @@ export interface WordExclusion {
   reason: string;
 }
 
+/** An entry of `word-meanings.json`: the short meaning of a word, set by hand. */
+export interface MeaningOverride {
+  id: string;
+  short: string;
+  reason: string;
+}
+
 export const MEANING_SENSES = 3;
 export const MEANING_LIMIT = 60;
 export const AUDIT_WORDS = 100;
+/** A short meaning over this many characters, or with a bracket, is listed for review. */
+export const SHORT_FLAG = 40;
 
 // The rule of docs/spec/content.md, "Words" (ADR 116, point 2).
 const PATTERNS: Readonly<Record<WordScript, RegExp>> = {
@@ -140,6 +149,30 @@ export function parseExclusions(text: string): WordExclusion[] {
   return data;
 }
 
+function isMeaningOverride(value: unknown): value is MeaningOverride {
+  return (
+    isObject(value) &&
+    typeof value['id'] === 'string' &&
+    typeof value['short'] === 'string' &&
+    value['short'].trim() !== '' &&
+    typeof value['reason'] === 'string' &&
+    value['reason'].trim() !== ''
+  );
+}
+
+export function parseMeaningOverrides(text: string): MeaningOverride[] {
+  const data: unknown = JSON.parse(text);
+  if (!Array.isArray(data) || !data.every(isMeaningOverride)) {
+    throw new Error('word-meanings.json does not match [{ id, short, reason }], none empty');
+  }
+  const ids = new Set<string>();
+  for (const { id } of data) {
+    if (ids.has(id)) throw new Error(`word-meanings.json lists ${id} twice`);
+    ids.add(id);
+  }
+  return data;
+}
+
 /** Kept senses with an English gloss that apply to the reading (`stagr` absent or listing it). */
 function sensesFor(entry: JmdictEntry, kana: string): JmdictSense[] {
   return kept(entry).filter(
@@ -155,20 +188,18 @@ function joinMeaning(parts: readonly string[]): string {
 }
 
 /** C5: the first gloss of each of the first three senses. */
-function entryMeaning(entry: JmdictEntry, kana: string): string {
-  const glosses = sensesFor(entry, kana)
+function entryGlosses(entry: JmdictEntry, kana: string): string[] {
+  return sensesFor(entry, kana)
     .slice(0, MEANING_SENSES)
     .flatMap((s) => s.glossEn.slice(0, 1));
-  return joinMeaning(glosses);
 }
 
 /** C6: the first sense's first gloss of up to three homonym entries. */
-function homonymMeaning(group: readonly { entry: JmdictEntry; kana: string }[]): string {
-  const glosses = group
+function homonymGlosses(group: readonly { entry: JmdictEntry; kana: string }[]): string[] {
+  return group
     .slice(0, MEANING_SENSES)
     .flatMap(({ entry, kana }) => sensesFor(entry, kana).slice(0, 1))
     .flatMap((s) => s.glossEn.slice(0, 1));
-  return joinMeaning(glosses);
 }
 
 export interface WordsResult {
@@ -193,16 +224,31 @@ function readingCounts(rows: readonly WordRow[]): Record<WordScript, number> {
   return { hiragana: count('hiragana'), katakana: count('katakana') };
 }
 
+/** A word item; `short` is written only when it differs from the meaning. */
+function wordItem(
+  id: string,
+  text: string,
+  script: WordScript,
+  en: string,
+  short: string,
+): ContentItem {
+  const item: ContentItem = { id, text, script, meaning: { en } };
+  if (short !== en) item.short = { en: short };
+  return item;
+}
+
 /**
  * Builds the word items of a selection: leaves out what the learner cannot read and the exclusion
- * list, merges homonyms, orders the items by reading and runs the compile check. `entries` must
- * hold every `seq` of the rows.
+ * list, merges homonyms, orders the items by reading, runs the compile check and sets the short
+ * meanings. `entries` must hold every `seq` of the rows; every override must name a kept word.
  */
 export function buildWords(
   selection: Selection,
   entries: ReadonlyMap<number, JmdictEntry>,
   exclusions: readonly WordExclusion[],
+  overrides: readonly MeaningOverride[] = [],
 ): WordsResult {
+  const unused = new Map(overrides.map(({ id, short }) => [id, short]));
   const excluded: Record<string, number> = { ...selection.excluded };
   const exclude = (reason: string): void => {
     excluded[reason] = (excluded[reason] ?? 0) + 1;
@@ -243,10 +289,18 @@ export function buildWords(
     }
     const first = members[0];
     if (first === undefined) continue;
-    const en = members.length === 1 ? entryMeaning(first.entry, kana) : homonymMeaning(members);
-    items[script].push({ id, text: kana, script, meaning: { en } });
+    const glosses =
+      members.length === 1 ? entryGlosses(first.entry, kana) : homonymGlosses(members);
+    const en = joinMeaning(glosses);
+    items[script].push(wordItem(id, kana, script, en, unused.get(id) ?? glosses[0] ?? ''));
+    unused.delete(id);
     sources[id] = members.map(({ entry }) => entry.seq);
     russian[id] = members.some(({ entry }) => kept(entry).some((s) => s.glossRu.length > 0));
+  }
+  if (unused.size > 0) {
+    throw new Error(
+      `word-meanings.json names no word of the chunks: ${[...unused.keys()].join(', ')}`,
+    );
   }
   return {
     items,
@@ -301,6 +355,48 @@ export function auditWords(
   );
   for (const { seq, text, reason } of exclusions) {
     lines.push(`| ${text} | ${seq} | ${cell(reason)} |`);
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+/** Build check: every word has a short meaning, and a written one differs from the meaning. */
+export function checkShortMeanings(items: WordsResult['items']): void {
+  for (const script of SCRIPTS) {
+    for (const { id, meaning, short } of items[script]) {
+      if ((short ?? meaning).en.trim() === '') throw new Error(`${id} has no short meaning`);
+      if (short?.en === meaning.en) throw new Error(`${id} repeats its meaning as short`);
+    }
+  }
+}
+
+/** The short meanings the maintainer reads: those with a bracket or over `SHORT_FLAG` characters. */
+export function auditMeanings(
+  items: WordsResult['items'],
+  overrides: readonly MeaningOverride[],
+): string {
+  const overridden = new Set(overrides.map(({ id }) => id));
+  const lines = [
+    '# Short meanings to review',
+    '',
+    `Generated by \`pnpm --filter @nekotype/content run generate\`: every short meaning with a bracket or over ${SHORT_FLAG} characters. \`override\` marks one set by \`word-meanings.json\`.`,
+  ];
+  for (const script of SCRIPTS) {
+    const flagged = items[script]
+      .map((item) => ({ item, short: (item.short ?? item.meaning).en }))
+      .filter(({ short }) => short.length > SHORT_FLAG || /[()[\]]/.test(short));
+    lines.push(
+      '',
+      `## ${script}`,
+      '',
+      '| # | Word | Short | Meaning | |',
+      '| --- | --- | --- | --- | --- |',
+    );
+    flagged.forEach(({ item, short }, i) => {
+      const mark = overridden.has(item.id) ? 'override' : '';
+      lines.push(
+        `| ${i + 1} | ${item.text} | ${cell(short)} | ${cell(item.meaning.en)} | ${mark} |`,
+      );
+    });
   }
   return `${lines.join('\n')}\n`;
 }

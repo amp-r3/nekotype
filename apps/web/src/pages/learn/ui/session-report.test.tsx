@@ -33,7 +33,7 @@ describe('report a problem when its dialog does not load', () => {
     vi.mocked(loadContentVersion).mockResolvedValue('0123456789ab');
     const asked = signal<ReportRequested | null>(null);
     const failed = signal(false);
-    const item = { id: 'w:hiragana:いか', text: 'いか', meaning: 'squid' };
+    const item = { id: 'w:hiragana:いか', text: 'いか', meaning: 'squid', short: 'squid' };
     await act(() => {
       render(
         <>
