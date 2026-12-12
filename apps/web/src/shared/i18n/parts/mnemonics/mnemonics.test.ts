@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { basicRows, engineTable, kanaOf } from '@nekotype/engine';
+import { basicRows, engineTable, kanaOf, similarPairs } from '@nekotype/engine';
 import type { Script } from '@nekotype/engine';
 import { mnemonicsEn } from './en';
 import { mnemonicsRu } from './ru';
@@ -62,6 +62,21 @@ const DICTIONARIES: readonly (readonly [string, Readonly<Record<string, string>>
 ];
 
 const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/gu;
+// Words that name what a shape lacks: `no dot`, `без петли`. Whatever a kana lacks is told only
+// against a kana the learner has met (content.md, "Mnemonics").
+const ABSENCE: Readonly<Record<string, RegExp>> = {
+  en: /(?<!\p{L})(?:no|not|nothing|none|without|unlike|empty|never)(?!\p{L})/iu,
+  ru: /(?<!\p{L})(?:не|нет|без|ни|ничего|пусто)(?!\p{L})/iu,
+};
+
+// The kana of a similar pair that comes first in track order: the other is not met yet when it is
+// introduced, so its text describes its own shape and names nothing it lacks.
+const earlier = new Set(
+  SCRIPTS.flatMap((script) => {
+    const order = kanaOf(script);
+    return similarPairs[script].map(([a, b]) => (order.indexOf(a) < order.indexOf(b) ? a : b));
+  }),
+);
 const KANJI = /\p{Script=Han}/u;
 const EMOJI = /\p{Extended_Pictographic}/u;
 
@@ -106,6 +121,25 @@ describe('the mnemonics (D8)', () => {
         const found = [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
         expect(found, key).toEqual(names);
         expect(text.match(KANA), key).toBeNull();
+      }
+    },
+  );
+
+  it.each(DICTIONARIES)(
+    'says nothing a kana lacks, ahead of the similar kana that has it: %s',
+    (name, dictionary) => {
+      const absence = ABSENCE[name];
+      if (absence === undefined) throw new Error(`no words of absence for ${name}`);
+      for (const { key, kana, romaji: spelling } of own) {
+        if (!earlier.has(kana)) continue;
+        // Its romaji is a word of its own (`no` for の): not a word of absence.
+        const text = (dictionary[key] ?? '').replace(
+          new RegExp(`(?<!\\p{L})${spelling}(?!\\p{L})`, 'gu'),
+          '',
+        );
+        // A text may tell the kana from one met before it, by name: `unlike さ`.
+        const named = [...text.matchAll(KANA)].some((match) => match[0] !== kana);
+        if (!named) expect(text, key).not.toMatch(absence);
       }
     },
   );

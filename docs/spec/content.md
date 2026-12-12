@@ -86,11 +86,11 @@ The mnemonics of the kana shapes are not output of the pipeline: they are writte
   - at most 80 characters, tying the shape to the sound, with the kana's romaji as a word in the text;
   - the sound, not the spelling: an English text names a word by its sound ("use" says /juː/, "apple" says /æ/); a Russian one minds the iotated е, ю, я and ё (や, ゆ and よ are я, ю and ё) and gives し, ち and つ by their sound ("щи", "чи", "цу"), not by the letters of the romaji;
   - a kana in the text is the kana itself, its twin in the other script, or one earlier in track order: a kana the learner has not met does not help;
-  - each kana of a similar pair (`packages/engine/src/data/similar.ts`) names the feature that tells it from the other and never contradicts the pair's line (`session.pair.*`); シ/ツ and ソ/ン name the direction of their strokes;
+  - of a similar pair (`packages/engine/src/data/similar.ts`), the kana later in track order names the feature that tells it from the other and may name the other; the earlier kana describes its own shape and names nothing it lacks (`no dot`, `без петли`), because when it is introduced the other is not met yet and the absence of a feature the learner has never seen does not help; neither contradicts the pair's line (`session.pair.*`); シ/ツ and ソ/ン name the direction of their strokes;
   - a katakana's text may use the shape of its hiragana (カ/か, キ/き, ヘ/へ, リ/り, モ/も, ヤ/や), without repeating what the transfer introduction shows;
   - English and Russian are each written for their reader, not translated from each other;
   - no kanji, emoji or stereotypes; original, not taken from published sets (Tofugu, WaniKani, Heisig).
-- **Checks.** Unit tests check that every learnable kana of both scripts has a text in both languages, that the keys of `en` and `ru` match, the length, the placeholders of each template, the romaji in each basic text, the kana a text may hold, and that no text holds a kanji or an emoji. The sound, the pairs and the originality are the review's.
+- **Checks.** Unit tests check that every learnable kana of both scripts has a text in both languages, that the keys of `en` and `ru` match, the length, the placeholders of each template, the romaji in each basic text, the kana a text may hold, that the earlier kana of a similar pair holds no word of absence (`no`, `without`, `не`, `без`, and the like) unless it names a kana met before it, and that no text holds a kanji or an emoji. The sound, the pairs and the originality are the review's.
 
 ## Output
 
