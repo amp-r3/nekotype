@@ -18,12 +18,13 @@ const PARTS: readonly (readonly [string, Record<string, string>, RegExp])[] = [
   // before the test starts (`loadTestRuntime`).
   ['progress', progressEn, /^(pages\/progress|widgets\/kana-table)\//],
   // The summary panel loads this part with its chunk (`summary-loader.ts`) and shares the kana
-  // buttons with the home's panels. The outline's line (`home-copy.ts`) is drawn before the part may
-  // be in: it asks `hasString` and leaves the words out until then (P9 plan, D18).
+  // buttons with the home's panels, and the panels' word buttons are the summary's too. The
+  // outline's line (`home-copy.ts`) is drawn before the part may be in: it asks `hasString` and
+  // leaves the words out until then (P9 plan, D18).
   [
     'home',
     homeEn,
-    /^pages\/learn\/(lib\/home-copy|ui\/(home\/panels\/|summary-panel|summary-forecast|kana-buttons))/,
+    /^pages\/learn\/(lib\/home-copy|ui\/(home\/panels\/|summary-panel|summary-forecast|kana-buttons|word-buttons))/,
   ],
   // Loaded with the session runtime (`session-loader.ts`); a pull request that gives the session a
   // file of another name adds it here. The report dialog keeps `session.report.*` and loads the part

@@ -176,6 +176,7 @@ type WordIndex = {
   - the katakana suggestion names `words.length` of the katakana index.
 - **Slots of `HomeAction`.** It gains `suggestNote: JSX.Element | null`, which the panels' `HomeSuggestWords` fills. That component loads the katakana index only while the suggestion shows. Without it, the suggestion stays as it is now. The second slot, `readOffer`, is for D10.
 - **Strings:** the keys `home.words.*`, `home.forecast.opens` and `home.suggest.words` of the part `home`, one for each text of the export.
+- **Changed during PR 6:** "since the last session" holds the block back only until it has computed for the track. While it computes again (a sync) the block stays: hiding it dropped the focus from a tile, or from the card opened from it.
 - **Cost.** `home-cost.spec.ts` times `home-words` as it times the forecast and "since", against the same 300 ms. Until P14 a breach is a warning ([ADR 135](docs/adr/135-the-budgets-are-the-only-lines-and-cost-tests-report-until-p14.md)).
 
 ### D7. The session summary and the test result

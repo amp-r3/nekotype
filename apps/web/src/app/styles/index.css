@@ -73,8 +73,9 @@ html {
 }
 
 /* ---- The learning home ------------------------------------------------------------------
-   Below 640px one column: the action, the path, since the last session. From 640px two bands: the
-   action and "since the last session" over the path (design decisions 140, 153). */
+   Below 640px one column: the action, the path, since the last session, the words. From 640px the
+   action and "since the last session" over the words over the path (design decisions 140, 153,
+   196). The blocks are placed by their columns, so a block that is not there leaves no row. */
 
 .nk-home {
   display: grid;
@@ -112,29 +113,25 @@ html {
 
   .nk-home {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-areas:
-      'act act str str'
-      'path path path path';
     column-gap: var(--space-12);
   }
 
   .nk-home__act {
-    grid-area: act;
+    grid-column: 1 / span 2;
   }
 
   .nk-home__since {
-    grid-area: str;
+    grid-column: 3 / span 2;
   }
 
+  .nk-home__words,
   .nk-home__path {
-    grid-area: path;
+    grid-column: 1 / -1;
   }
 
   /* The very first visit (design decision 179): the question takes the whole width. */
-  .nk-home--first {
-    grid-template-areas:
-      'act act act act'
-      'path path path path';
+  .nk-home--first .nk-home__act {
+    grid-column: 1 / -1;
   }
 }
 

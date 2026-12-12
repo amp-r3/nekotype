@@ -17,6 +17,8 @@ export type HomeActionProps = {
   readonly canStart: boolean;
   /** The katakana suggestion of D5. */
   readonly suggest: boolean;
+  /** The words katakana opens, at the end of the suggestion; comes with the lazy panels. */
+  readonly suggestNote: JSX.Element | null;
   readonly now: number;
   readonly onStart: () => void;
   readonly onSuggest: () => void;
@@ -33,6 +35,7 @@ export function HomeAction({
   track,
   canStart,
   suggest,
+  suggestNote,
   now,
   onStart,
   onSuggest,
@@ -47,7 +50,10 @@ export function HomeAction({
 
   const suggestion = suggest && (
     <div className="flex flex-col items-start gap-2" data-testid="home-suggest">
-      <p className="text-ui-body text-fur-dim">{t('learn.suggest.text')}</p>
+      <p className="text-ui-body text-fur-dim">
+        {t('learn.suggest.text')}
+        {suggestNote}
+      </p>
       <Button
         variant={none ? 'primary' : 'secondary'}
         size={none ? 'lg' : 'sm'}

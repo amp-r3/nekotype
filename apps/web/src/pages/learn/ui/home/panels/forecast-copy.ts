@@ -36,3 +36,18 @@ export function forecastLine(state: ForecastState, track: Track): string | null 
       return t(`home.forecast.complete.${track}`);
   }
 }
+
+/**
+ * The end of the forecast line: the words its row opens (design decision 197). The vowels get none:
+ * they open fewer words than `WORDS_COUNT_FROM` (a test holds this).
+ */
+export function opensText(state: ForecastState, count: number | null): string {
+  if (count === null) return '';
+  if (state.kind === 'ready') {
+    return headOfRow(state.forecast.row) === '' ? '' : tPlural('home.forecast.opens', count);
+  }
+  if (state.kind === 'beyond') {
+    return headOfRow(state.row) === '' ? '' : tPlural('home.forecast.beyondOpens', count);
+  }
+  return '';
+}

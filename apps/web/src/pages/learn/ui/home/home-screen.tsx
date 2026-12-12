@@ -155,6 +155,17 @@ export function HomeScreen({ loadFailed, onStart, onStartSession }: HomeScreenPr
       </div>
     ) : null;
 
+  // The words the learner can read (P12 plan, D6): not on a first visit.
+  const wordsBlock =
+    view !== null && panels !== null && model?.first.value === false ? (
+      <panels.HomeWords
+        key="words"
+        view={view}
+        track={track}
+        since={mine?.stronger ?? { kind: 'pending' }}
+      />
+    ) : null;
+
   return (
     <section className="nk-home-page max-w-layout-max mx-auto w-full">
       <h1 className="sr-only">{t('page.learn')}</h1>
@@ -204,6 +215,7 @@ export function HomeScreen({ loadFailed, onStart, onStartSession }: HomeScreenPr
                 track={track}
                 canStart={canStart}
                 suggest={suggest}
+                suggestNote={panels === null ? null : <panels.HomeSuggestWords />}
                 now={defaultClock.now()}
                 onStart={() => {
                   startIfCan(onStart);
@@ -240,12 +252,14 @@ export function HomeScreen({ loadFailed, onStart, onStartSession }: HomeScreenPr
           {desktop ? (
             <>
               {sinceBlock}
+              {wordsBlock}
               {pathBlock}
             </>
           ) : (
             <>
               {pathBlock}
               {sinceBlock}
+              {wordsBlock}
             </>
           )}
         </div>

@@ -2,16 +2,20 @@ import { loadDictionaryPart } from '@/shared/i18n';
 import type { HomeForecast } from './ui/home/panels/home-forecast';
 import type { HomePath } from './ui/home/panels/home-path';
 import type { HomeSince } from './ui/home/panels/home-since';
+import type { HomeSuggestWords } from './ui/home/panels/home-suggest-words';
+import type { HomeWords } from './ui/home/panels/home-words';
 
 export type HomePanels = {
   readonly HomeForecast: typeof HomeForecast;
   readonly HomePath: typeof HomePath;
   readonly HomeSince: typeof HomeSince;
+  readonly HomeSuggestWords: typeof HomeSuggestWords;
+  readonly HomeWords: typeof HomeWords;
 };
 
-// The path, the forecast and "what got stronger" are a chunk of their own with their strings, so the
-// first load does not carry them (P8 plan, D14). The home asks for them when it is shown, in
-// parallel with the model, and on idle (`prefetchHomePanels`).
+// The path, the forecast, "what got stronger" and the words are a chunk of their own with their
+// strings, so the first load does not carry them (P8 plan, D14). The home asks for them when it is
+// shown, in parallel with the model, and on idle (`prefetchHomePanels`).
 let loaded: Promise<HomePanels> | undefined;
 
 /** The panels and their strings, fetched once; a failure is not kept, so a later call tries again. */
