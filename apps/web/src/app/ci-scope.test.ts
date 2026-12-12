@@ -84,6 +84,22 @@ describe('the workflow', () => {
     expect(workflow).toContain('run: pnpm run e2e:sync');
   });
 
+  it('starts no run for a push of Markdown files only, so it cancels no deployment', () => {
+    // A run of a Markdown push to `main` deploys nothing, and it cancelled the deployment of the
+    // code merged 17 s before it (#316, #317): such a push must not start one. The filter is the
+    // `docsOnly` rule, and a pull request keeps every run for its checks.
+    const triggers = workflow.slice(
+      workflow.indexOf('\non:\n'),
+      workflow.indexOf('\npermissions:'),
+    );
+    const push = triggers.slice(triggers.indexOf('  push:'), triggers.indexOf('  pull_request:'));
+    const others = triggers.slice(triggers.indexOf('  pull_request:'));
+    expect(push).toContain('branches: [main]');
+    expect(push).toContain("paths-ignore: ['**.md']");
+    expect(others).not.toContain('paths');
+    expect(workflow).toContain('cancel-in-progress: true');
+  });
+
   it('decides the scope from the files, and judges a push by every commit it brings', () => {
     expect(workflow).toContain('node apps/web/scripts/ci-scope.mjs "$BASE" HEAD');
     expect(workflow).toContain(
