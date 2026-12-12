@@ -1,11 +1,10 @@
 import type { JSX } from 'preact';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
 import { useOnline } from '@/shared/lib';
 import { Button, Dialog, Notice } from '@/shared/ui';
 import { KanaCellButton } from '@/shared/ui/kana-cell-button';
-import { kanaCount } from '@/shared/ui/kana-count';
 import { focusThen } from '@/shared/ui/opener';
 import { displayRomaji, learnView } from '@/entities/learn';
 import { wordReading } from '@/entities/prompt';
@@ -20,11 +19,15 @@ export type WordCardDialogProps = {
   readonly onOpenKana: (key: LearnKanaKey) => void;
 };
 
-/** The size of the word by its number of kana, so it stays on one line of the dialog (decision 193). */
-function sizeOf(kana: number): string {
-  if (kana <= 5) return 'text-jp-solo-sm';
-  if (kana === 6) return 'text-jp-solo-sm max-sm:text-jp-test-sm';
-  if (kana <= 8) return 'text-jp-test-sm';
+/**
+ * The size of the word, so it stays on one line of the dialog beside `✕` (decision 193). By its
+ * characters: a small kana is as wide as a full one.
+ */
+function sizeOf(text: string): string {
+  const length = Array.from(text).length;
+  if (length <= 5) return 'text-jp-solo-sm';
+  if (length === 6) return 'text-jp-solo-sm max-sm:text-jp-test-sm';
+  if (length === 7) return 'text-jp-test-sm';
   return 'text-jp-test-sm max-sm:text-jp-cell max-sm:tracking-normal';
 }
 
@@ -111,18 +114,28 @@ export function WordCardDialog({
   const show = (): void => {
     setShown(true);
   };
-  // Space shows the answer wherever the focus is in the card (decision 193).
-  const handleKeyDown = (event: KeyboardEvent): void => {
-    if (shown || event.key !== ' ') return;
-    event.preventDefault();
-    show();
-  };
+  // Space shows the answer wherever the focus is in the card (decision 193). On the document: a click
+  // beside the controls leaves the focus on the page. In the report over the card it is the report's.
+  const spaceShows = open && !shown && !report.open;
+  useEffect(() => {
+    if (!spaceShows) return undefined;
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key !== ' ' || event.defaultPrevented) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      setShown(true);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [spaceShows]);
 
   return (
     <>
       {report.loaded !== null && (
-        // Beside the card, not in it: a Space typed in the comment is no key of the card. Before it, so
-        // when both close at once the report closes first and the focus ends at the card's opener.
+        // Before the card: when both close at once the report closes first, and the focus ends at the
+        // card's opener.
         <report.loaded.Dialog
           key={report.loaded.n}
           open={report.open}
@@ -137,16 +150,12 @@ export function WordCardDialog({
         closeLabel={t('details.close')}
         initialFocusRef={showRef}
         title={
-          <span lang="ja" className={`font-jp block wrap-anywhere ${sizeOf(kanaCount(word.text))}`}>
+          <span lang="ja" className={`font-jp block wrap-anywhere ${sizeOf(word.text)}`}>
             {word.text}
           </span>
         }
       >
-        <div
-          className="text-ui-body text-fur flex flex-col gap-6 py-1"
-          data-testid="word-card"
-          onKeyDown={handleKeyDown}
-        >
+        <div className="text-ui-body text-fur flex flex-col gap-6 py-1" data-testid="word-card">
           <div className="min-h-[52px]">
             {shown ? (
               <div

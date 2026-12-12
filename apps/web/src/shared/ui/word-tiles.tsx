@@ -1,6 +1,5 @@
 import type { JSX } from 'preact';
 import { cx } from '../lib';
-import { kanaCount } from './kana-count';
 import { focusThen } from './opener';
 
 export type WordTile = {
@@ -16,7 +15,7 @@ export type WordTilesProps<W extends WordTile> = {
   readonly onOpen: (word: W) => void;
 };
 
-/** A word of more kana takes two tiles: a word is never broken. */
+/** A word of more characters takes two tiles: a word is never broken, and a small kana is as wide as a full one. */
 const WIDE_FROM = 6;
 
 /**
@@ -30,7 +29,7 @@ export function WordTiles<W extends WordTile>({ words, onOpen }: WordTilesProps<
       {words.map((word) => (
         <li
           key={word.id}
-          className={cx('flex min-w-0', kanaCount(word.text) >= WIDE_FROM && 'col-span-2')}
+          className={cx('flex min-w-0', Array.from(word.text).length >= WIDE_FROM && 'col-span-2')}
         >
           <button
             type="button"

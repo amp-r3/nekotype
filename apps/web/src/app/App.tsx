@@ -1,11 +1,17 @@
 import type { ComponentType, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { useSignalEffect } from '@preact/signals';
 import { loadDictionaryPart, t } from '@/shared/i18n';
 import { cx, currentPath, databaseMode, immersive, navigate } from '@/shared/lib';
 import { Footer, Link, Nav } from '@/shared/ui';
 import type { LearnKanaKey } from '@nekotype/shared/types';
-import { KanaDetailsHost, closeKanaDetails, openKanaDetails } from '@/features/kana-details';
-import { WordCardHost, closeWordCard, openWordCard } from '@/features/word-card';
+import {
+  KanaDetailsHost,
+  closeKanaDetails,
+  openKanaDetails,
+  openKanaKey,
+} from '@/features/kana-details';
+import { WordCardHost, closeWordCard, openWordCard, wordCard } from '@/features/word-card';
 import type { WordRef } from '@/features/word-card';
 import { authAvailable, sessionExpired, signInCheck, userId } from '@/entities/user';
 import lockupUrl from '@/assets/logo/lockup.svg';
@@ -61,6 +67,15 @@ export function App(): JSX.Element {
   const goHome = () => {
     navigate('/');
   };
+
+  // A dialog that is still loading draws nothing, so the page under it can ask for the other one:
+  // the later request wins, and the two never open over each other.
+  useSignalEffect(() => {
+    if (openKanaKey.value !== null) closeWordCard();
+  });
+  useSignalEffect(() => {
+    if (wordCard.value !== null) closeKanaDetails();
+  });
 
   return (
     <div className="bg-bg text-fur flex min-h-screen flex-col">

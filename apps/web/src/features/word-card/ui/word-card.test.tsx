@@ -147,6 +147,24 @@ describe('the word card', () => {
     expect((await press(answer(), ' ')).defaultPrevented).toBe(false);
   });
 
+  it('shows them on Space after a click beside the controls, and from ✕', async () => {
+    await open('うがい');
+    expect((await press(document.body, ' ')).defaultPrevented).toBe(true);
+    expect(answer()?.textContent).toContain('ugai');
+
+    await open('いいえ');
+    await press(card()?.querySelector('h2 + button'), ' ');
+    expect(answer()).not.toBeNull();
+    expect(card()?.open).toBe(true);
+
+    // A closed card, still mounted, takes no key of the page.
+    await open('うがい');
+    await act(() => {
+      closeWordCard();
+    });
+    expect((await press(document.body, ' ')).defaultPrevented).toBe(false);
+  });
+
   it('hides them again at every opening, also of the same word', async () => {
     await open('うがい');
     await press(button(t('word.show')), ' ');
@@ -169,6 +187,18 @@ describe('the word card', () => {
       cells()[1]?.click();
     });
     expect(onOpenKana.mock.calls).toEqual([['hiragana:え']]);
+  });
+
+  it('opens nothing from a kana that is locked, as after a reset in another tab', async () => {
+    await open('ああ');
+    const [cell] = cells();
+    expect(cell?.dataset['state']).toBe('locked');
+    expect(cell?.getAttribute('aria-disabled')).toBe('true');
+    await act(() => {
+      cell?.click();
+    });
+    expect(onOpenKana).not.toHaveBeenCalled();
+    expect(card()?.open).toBe(true);
   });
 
   it('names the rules of a word that needs one, and has no such row for another', async () => {

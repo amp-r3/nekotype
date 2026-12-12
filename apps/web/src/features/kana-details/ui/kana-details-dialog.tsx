@@ -1,6 +1,6 @@
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import type { JSX } from 'preact';
-import { useRef } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { t } from '@/shared/i18n';
 import { defaultClock } from '@/shared/lib';
 import { Dialog } from '@/shared/ui';
@@ -60,6 +60,12 @@ export function KanaDetailsDialog({
   if (kanaKey !== null) shown.current = kanaKey;
   const key = shown.current;
   const view = key === null ? undefined : learnView.value?.kana.get(key);
+  // A locked kana opens nothing, and the request does not wait for the kana to be introduced: that
+  // would open the details in the middle of a session. A reset in another tab locks an open one.
+  const refused = kanaKey !== null && view?.state === 'locked';
+  useEffect(() => {
+    if (refused) onClose();
+  }, [refused, onClose]);
   const kana = key === null ? '' : key.slice(key.indexOf(':') + 1);
   const mnemonic = key === null ? null : mnemonicOf(key);
 

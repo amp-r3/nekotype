@@ -62,9 +62,9 @@ The kana table and the binding of `packages/engine` to it live in `pages/learn/l
   - `model/open.ts`: the open word as a signal, a new object for each opening. `openWordCard` does nothing while `immersive` is on.
   - `ui/word-card-host.tsx` (in the initial chunk, rendered once by `App.tsx`): loads the dialog with the dictionary part `details` and the word from the index of its track (`lib/loader.ts`). Each opening is a new card by `key`, so its reading starts hidden; a closed card stays mounted until the next one, so closing gives the focus back.
   - `ui/word-card-dialog.tsx` (lazy): the shared `Dialog` with the word as its title; the reading (`wordReading`) and the meaning behind a button; the kana as `KanaCellButton`s with their state from `learnView`; the rules. `ui/use-report.ts` loads the report dialog of `entities/prompt` at the first press, and it is drawn beside the card's dialog, not in it.
-  - **One dialog at a time.** `App.tsx` gives each host the function that closes its dialog and opens the other. The shared `Dialog` closes in a layout effect and opens in an effect, so the first has given the focus back to its opener before the second takes note of it.
+  - **One dialog at a time.** `App.tsx` gives each host the function that closes its dialog and opens the other. The shared `Dialog` closes in a layout effect and opens in an effect, so the first has given the focus back to its opener before the second takes note of it. Two effects of `App.tsx` drop the pending request of one when the other is asked for, since a dialog that is loading does not block the page.
   - `check-budget.mjs` keeps the dialog's chunk (`WORD_CARD_ENTRY`) lazy, as it does `DETAILS_ENTRY`.
-- Shared by the lists of words and the card: `shared/ui/word-tiles.tsx` (`WordTiles`, the word in a list, design decision 192), `kana-count.ts` (`kanaCount`), `kana-cell-button.tsx` (`KanaCellButton`, also the home's and the summary's) and `opener.ts` (`focusThen`: Safari does not focus a button on a click).
+- Shared by the lists of words and the card: `shared/ui/word-tiles.tsx` (`WordTiles`, the word in a list, design decision 192), `kana-cell-button.tsx` (`KanaCellButton`, also the home's and the summary's) and `opener.ts` (`focusThen`: Safari does not focus a button on a click).
 
 ## The about screen (`pages/about`)
 

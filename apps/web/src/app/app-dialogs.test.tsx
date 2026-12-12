@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { closeKanaDetails, openKanaDetails, openKanaKey } from '@/features/kana-details';
-import { closeWordCard, wordCard } from '@/features/word-card';
+import { closeWordCard, openWordCard, wordCard } from '@/features/word-card';
+import type { Track } from '@nekotype/shared/types';
+import type * as Prompt from '@/entities/prompt';
 import { App } from './App';
 
 // The kana details and the word card open each other through `App` (P12 plan, D5).
@@ -24,6 +26,19 @@ vi.mock('@/entities/learn', async (original) => {
   return { ...actual, learnView: signal(describeState(state, stats)), logStats: () => stats };
 });
 
+const index = vi.hoisted((): { wait: Promise<void> | null } => ({ wait: null }));
+vi.mock('@/entities/prompt', async (original) => {
+  const actual = await original<typeof Prompt>();
+  return {
+    ...actual,
+    loadWordIndex: async (track: Track) => {
+      await index.wait;
+      return actual.loadWordIndex(track);
+    },
+  };
+});
+await import('@/entities/prompt');
+
 describe('the kana details and the word card', () => {
   const container = document.createElement('div');
   const opener = document.createElement('button');
@@ -42,6 +57,37 @@ describe('the kana details and the word card', () => {
     expect(open).toHaveLength(1);
     return open[0];
   };
+
+  it('never open over each other: the later request wins over a card that is still loading', async () => {
+    await act(() => {
+      render(<App />, container);
+    });
+    let arrive: () => void = () => undefined;
+    index.wait = new Promise((resolve) => {
+      arrive = resolve;
+    });
+    await act(() => {
+      openWordCard({ track: 'hiragana', id: 'w:hiragana:いい' });
+    });
+    expect(openDialogs()).toEqual([]);
+    await act(() => {
+      openKanaDetails('hiragana:い');
+    });
+    expect(wordCard.value).toBeNull();
+    await act(async () => {
+      arrive();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    index.wait = null;
+    await vi.waitFor(() => {
+      expect(only()?.querySelector('[data-testid="kana-details"]')).not.toBeNull();
+    });
+
+    await act(() => {
+      openWordCard({ track: 'hiragana', id: 'w:hiragana:いい' });
+    });
+    expect(openKanaKey.value).toBeNull();
+  });
 
   it('replace each other, one at a time, and the last gives the focus to the first opener', async () => {
     await act(() => {

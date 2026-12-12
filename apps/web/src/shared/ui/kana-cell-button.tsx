@@ -15,7 +15,7 @@ export type KanaCellButtonProps = {
 
 /**
  * A kana outside the table as a table cell with the fill of its state, opening its details (design
- * decisions 144, 148, 194).
+ * decisions 144, 148, 194). A locked kana opens nothing, as in the table.
  */
 export function KanaCellButton({
   kana,
@@ -24,6 +24,7 @@ export function KanaCellButton({
   testId,
   onOpen,
 }: KanaCellButtonProps): JSX.Element {
+  const locked = state === 'locked';
   return (
     <button
       type="button"
@@ -33,12 +34,13 @@ export function KanaCellButton({
         cellStateClass(state),
         Array.from(kana).length > 1 ? 'text-jp-cell-sm' : 'text-jp-cell',
       )}
-      aria-haspopup="dialog"
+      aria-haspopup={locked ? undefined : 'dialog'}
+      aria-disabled={locked ? true : undefined}
       aria-label={label}
       data-testid={testId}
       data-kana={kana}
       data-state={state}
-      onClick={focusThen(onOpen)}
+      onClick={locked ? undefined : focusThen(onOpen)}
     >
       {kana}
     </button>

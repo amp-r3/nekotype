@@ -155,7 +155,8 @@ type WordIndex = {
 - Meanings are English in both languages of the interface and are marked `lang="en"`. The card's strings are the keys `word.*` of the part `details`.
 - The card logs and grades nothing.
 - **Added during PR 4:**
-  - Space shows the reading while the focus is anywhere in the card's body, also on a kana (decision 193); Enter opens the kana.
+  - Space shows the reading anywhere in the card, also on a kana (decision 193); Enter opens the kana.
+  - The sizes of the word and the width of its tile go by its characters, not its kana: a small kana is as wide as a full one. A word of 8 characters is `jp-cell` on a phone, not `jp-test-sm` as in decision 193: it does not fit beside a `✕` of 44px at 360px.
   - The word in a list is `shared/ui/word-tiles.tsx`: `WordTiles({ words, onOpen })` (decision 192), in columns from 120px, the width of the kana details. PR 5 adds the 136px (128px below 640px) of the other lists.
   - A kana as a cell that opens its details is `shared/ui/kana-cell-button.tsx`, which the home and the summary use too.
   - The shared `Dialog` closes before the paint and opens after it, and each dialog has a title id of its own: two that are mounted at once no longer share a name.

@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
-import { kanaCount } from './kana-count';
 import { WordTiles } from './word-tiles';
 import type { WordTile } from './word-tiles';
 
@@ -10,15 +9,6 @@ document.body.append(container);
 
 afterEach(() => {
   render(null, container);
-});
-
-describe('kanaCount', () => {
-  it('counts a small kana with the one before it, and っ and ー by themselves', () => {
-    expect(kanaCount('きゃく')).toBe(2);
-    expect(kanaCount('パーティー')).toBe(4);
-    expect(kanaCount('がっこう')).toBe(4);
-    expect(kanaCount('そうこうしているうちに')).toBe(11);
-  });
 });
 
 describe('WordTiles', () => {
@@ -34,6 +24,17 @@ describe('WordTiles', () => {
     expect(buttons[0]?.getAttribute('aria-haspopup')).toBe('dialog');
     expect(buttons[0]?.querySelector('[lang="ja"]')?.textContent).toBe('いえ');
     expect(buttons[0]?.querySelector('[lang="en"]')?.textContent).toBe('house');
+  });
+
+  it('gives two tiles to a word over 5 characters, small kana counted', () => {
+    const wide = ['パーティー', 'コンピュータ', 'おばあちゃん'].map((text) => ({
+      id: `w:${text}`,
+      text,
+      short: 'x',
+    }));
+    render(<WordTiles words={wide} onOpen={() => {}} />, container);
+    const items = [...container.querySelectorAll('li')];
+    expect(items.map((item) => item.classList.contains('col-span-2'))).toEqual([false, true, true]);
   });
 
   it('opens the word it was pressed on, and has the focus then', () => {

@@ -161,9 +161,8 @@ describe('the kana details dialog', () => {
       openKanaDetails(KEY_U);
     });
     expect(dialog()?.open).toBe(false);
-    await act(() => {
-      closeKanaDetails();
-    });
+    // The request is gone too: it must not wait for a session to introduce the kana.
+    expect(openKanaKey.value).toBeNull();
     setImmersive(true);
     await act(() => {
       openKanaDetails(KEY_A);
