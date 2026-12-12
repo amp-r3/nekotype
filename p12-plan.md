@@ -178,6 +178,7 @@ type WordIndex = {
 - **Strings:** the keys `home.words.*`, `home.forecast.opens` and `home.suggest.words` of the part `home`, one for each text of the export.
 - **Changed during PR 6:** "since the last session" holds the block back only until it has computed for the track. While it computes again (a sync) the block stays: hiding it dropped the focus from a tile, or from the card opened from it.
 - **Cost.** `home-cost.spec.ts` times `home-words` as it times the forecast and "since", against the same 300 ms. Until P14 a breach is a warning ([ADR 135](docs/adr/135-the-budgets-are-the-only-lines-and-cost-tests-report-until-p14.md)).
+- **Changed during PR 7:** `useWordIndex` is shared with the summary, so it moved to `ui/use-word-index.ts` and takes `Track | null` (null loads nothing); `formatCount` moved to `lib/format-count.ts`, which the test result uses too.
 
 ### D7. The session summary and the test result
 
@@ -188,6 +189,7 @@ type WordIndex = {
 - `SummaryForecast` names the words of the row the session opened, through `shownCount`.
 - **The test result** names the number of words of its track that are readable after the test, `readableWords(index, after.stats).length`, when that number is not 0, as a third figure between the kana marked and the start (decision 200).
 - Strings: `summary.words.*` in the part `home`; `test.words` in the part `session`.
+- **Added during PR 7:** `SessionSummary` carries `stats: { before, after }` (null without a view), and `mayOpenWords` of `lib/summary-words.ts` decides whether the other track's index loads. The test result loads its index through a dynamic import, as the session runtime does.
 
 ### D8. The kana details
 
