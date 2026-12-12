@@ -42,6 +42,7 @@ export {
   FLUENCY_AT,
   FLUENCY_MIN,
   FLUENCY_MAX,
+  CHOICE_OPTIONS,
   CONTRAST_OPTIONS,
   MISMATCH_MAX_KANA,
 } from './constants';

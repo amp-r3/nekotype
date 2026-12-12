@@ -440,10 +440,15 @@ export function SessionScreen({
 
   const shown = (): Partial<KanaTaskProps> => {
     switch (task.kind) {
+      // The plan gives a choice only with three introduced kana to offer; fewer keep their columns.
       case 'recognition':
-        return { romaji: task.romaji };
+        return { romaji: task.romaji, options: countOf(task.options.length) };
       case 'transfer':
-        return { promptKana: kanaOfKey(task.from), caption: t('session.caption.transfer') };
+        return {
+          promptKana: kanaOfKey(task.from),
+          caption: t('session.caption.transfer'),
+          options: countOf(task.options.length),
+        };
       case 'build':
         return { caption: t('session.caption.build'), stage: buildStage(task, built) };
       case 'contrast':

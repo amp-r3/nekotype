@@ -10,7 +10,7 @@ export type OptionsInput = {
   readonly track: Track;
   /** The right answer. */
   readonly answer: LearnKanaKey;
-  /** Kana of the track that are introduced; they come before the rest as filler. */
+  /** Kana of the track that are introduced: the only ones an option may be. */
   readonly introduced: readonly LearnKanaKey[];
   /** Kana given instead of the answer, most first (`KanaView.confusions`). */
   readonly confusions: readonly { readonly key: LearnKanaKey; readonly count: number }[];
@@ -30,18 +30,25 @@ function isDistinct(answer: LearnKanaKey, other: LearnKanaKey, strictness: Stric
 }
 
 /**
- * Three distractors (learning.md, "Recognition options"): at most one confusion (highest count first),
- * at most one visually similar kana, then kana of the same row, then the rest of the track with
- * the introduced ones first.
+ * Three distractors (learning.md, "Recognition options"), each an introduced kana of the track: at
+ * most one confusion (highest count first), at most one visually similar kana, then kana of the
+ * same row, then the other introduced kana at random. A kana the learner has not met is never an
+ * option: it could only be ruled out, not recognised. The session plan gives a choice only when
+ * three such kana exist, so fewer come back only for a state the plan never makes.
  */
 export function distractorsFor(input: OptionsInput): LearnKanaKey[] {
   const { track, answer, introduced, confusions, strictness, rng } = input;
   const need = OPTION_COUNT - 1;
   const inTrack = new Set(keysOfTrack(track));
+  const open = new Set(introduced);
   const chosen: LearnKanaKey[] = [];
+  const fits = (key: LearnKanaKey): boolean =>
+    !chosen.includes(key) &&
+    inTrack.has(key) &&
+    open.has(key) &&
+    isDistinct(answer, key, strictness);
   const take = (key: LearnKanaKey): boolean => {
-    if (chosen.length >= need || chosen.includes(key) || !inTrack.has(key)) return false;
-    if (!isDistinct(answer, key, strictness)) return false;
+    if (chosen.length >= need || !fits(key)) return false;
     chosen.push(key);
     return true;
   };
@@ -54,10 +61,13 @@ export function distractorsFor(input: OptionsInput): LearnKanaKey[] {
   const sameRow = (row?.kana ?? []).map((kana) => keyOf(track, kana));
   for (const key of shuffled(sameRow, rng)) take(key);
 
-  const open = new Set(introduced);
-  const rest = keysOfTrack(track);
-  for (const key of rest.filter((candidate) => open.has(candidate))) take(key);
-  for (const key of rest) take(key);
+  // The rest at random, one draw for each kana still needed.
+  const rest = introduced.filter(fits);
+  while (chosen.length < need && rest.length > 0) {
+    const at = Math.min(rest.length - 1, Math.floor(rng.next() * rest.length));
+    const [key] = rest.splice(at, 1);
+    if (key !== undefined) take(key);
+  }
   return chosen;
 }
 

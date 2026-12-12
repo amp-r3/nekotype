@@ -623,24 +623,23 @@ describe('learning session: recognition', () => {
   });
 
   it('puts the kana most confused with the answer among the options', async () => {
-    // あ is learning with three recognition errors that gave め, a kana nothing else suggests.
+    // あ is learning with a recognition error that gave め, a kana nothing else suggests (two would
+    // make it a contrast). An option is an introduced kana, and a choice needs three: め, い and う.
     const env = await setup({
       seed: 1,
       seedLog: (store, clock) => {
-        store.introduce(hira('あ'));
-        for (let i = 0; i < 3; i++) {
-          clock.time += 1000;
-          store.recordAnswer({
-            task: 'recognition',
-            key: hira('あ'),
-            ok: false,
-            ms: 900,
-            hint: false,
-            wrong: hira('め'),
-            alt: null,
-            misses: 0,
-          });
-        }
+        for (const kana of ['あ', 'め', 'い', 'う']) store.introduce(hira(kana));
+        clock.time += 1000;
+        store.recordAnswer({
+          task: 'recognition',
+          key: hira('あ'),
+          ok: false,
+          ms: 900,
+          hint: false,
+          wrong: hira('め'),
+          alt: null,
+          misses: 0,
+        });
         clock.time += 600_000;
       },
     });

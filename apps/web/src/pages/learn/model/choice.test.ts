@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { signal } from '@preact/signals';
 import { wordEntry } from '@nekotype/model/session';
 import type { SessionTask } from '@nekotype/model/session';
-import type { Verdict } from '@nekotype/model';
+import type { LearnView, Verdict } from '@nekotype/model';
 import { loadDictionaryPart } from '@/shared/i18n';
 import type { AnswerInput } from '@/entities/learn';
-import { Clock0, key, seededRng } from '../lib/test-util';
+import { Clock0, intro, key, seededRng, viewOfEvents } from '../lib/test-util';
 import { choiceTask } from './choice';
 import type { Answered, BuiltTask, Judged, SessionStore, TaskContext, TaskPort } from './session';
 
@@ -41,7 +41,10 @@ function fakeStore(verdict: Verdict): SessionStore & { readonly inputs: AnswerIn
 }
 
 /** A task built on a clock, with the answer it gives caught: `record` plays the deferred part. */
-function built(task: SessionTask): {
+function built(
+  task: SessionTask,
+  view: LearnView | null = null,
+): {
   readonly task: BuiltTask;
   readonly clock: Clock0;
   readonly answers: Answered[];
@@ -54,7 +57,7 @@ function built(task: SessionTask): {
     clock,
     rng: seededRng(5),
     strictness: 'learner',
-    view: null,
+    view,
     items: new Map(),
     origins: {},
     clearReveal: () => undefined,
@@ -318,18 +321,21 @@ describe('transfer (P9 plan, D24; decision 169)', () => {
   const KA = key('か');
   const KATA_KA = key('カ');
   const plan: SessionTask = { kind: 'transfer', key: KATA_KA, from: KA };
+  // The options are introduced katakana: the plan gives a transfer only with three besides カ.
+  const katakana = ['カ', 'キ', 'ク', 'ケ', 'コ'].map((kana) => key(kana));
+  const view = viewOfEvents(katakana.map((each, i) => intro(each, { at: 1000 * (i + 1) })));
 
   it('shows the hiragana as the prompt and four katakana with the answer among them', () => {
-    const { task } = built(plan);
+    const { task } = built(plan, view);
     if (task.view.kind !== 'transfer') throw new Error('not a transfer');
     expect(task.view.from).toBe(KA);
     expect(task.view.options).toHaveLength(4);
     expect(task.view.options).toContain(KATA_KA);
-    expect(task.view.options.every((option) => option.startsWith('katakana:'))).toBe(true);
+    expect(task.view.options.every((option) => katakana.includes(option))).toBe(true);
   });
 
   it('logs a right pick as a transfer, timed from the screen', () => {
-    const { task, clock, answers } = built(plan);
+    const { task, clock, answers } = built(plan, view);
     if (task.view.kind !== 'transfer') throw new Error('not a transfer');
     clock.time += 900;
     task.run.choose(task.view.options.indexOf(KATA_KA));
@@ -351,7 +357,7 @@ describe('transfer (P9 plan, D24; decision 169)', () => {
   });
 
   it('logs a wrong pick, keeps the marks and says what the hiragana is in katakana', () => {
-    const { task, answers } = built(plan);
+    const { task, answers } = built(plan, view);
     if (task.view.kind !== 'transfer') throw new Error('not a transfer');
     const other = task.view.options.find((option) => option !== KATA_KA);
     if (other === undefined) throw new Error('one option only');
