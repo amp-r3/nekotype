@@ -2,6 +2,8 @@
 export type KeyIntent =
   | { readonly kind: 'char'; readonly char: string }
   | { readonly kind: 'reveal' }
+  // Backspace: erase what is not yet a kana (design decision 205).
+  | { readonly kind: 'erase' }
   | { readonly kind: 'ignore' };
 
 /**
@@ -57,6 +59,9 @@ export function classifyKeyDown(event: KeyDownEventLike): InputClass {
   }
   if (event.key === 'Escape') {
     return { kind: 'reveal' };
+  }
+  if (event.key === 'Backspace') {
+    return { kind: 'erase' };
   }
   if (event.key === 'Unidentified' || event.key === 'Process') {
     return { kind: 'ignore' };

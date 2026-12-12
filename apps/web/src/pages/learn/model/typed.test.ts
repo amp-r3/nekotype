@@ -19,12 +19,15 @@ import {
 import { typedTask } from './typed';
 import type { Answered, BuiltTask, SessionStore, TaskContext, TaskPort } from './session';
 
-type Port = TaskPort & { readonly calls: string[] };
+type Port = TaskPort & { readonly calls: string[]; readonly missed: string[] };
 
 function portOf(): Port {
   const calls: string[] = [];
+  const missed: string[] = [];
   return {
     calls,
+    missed,
+    setMissed: (keys) => missed.push(keys),
     setBuffer: (text) => calls.push(`buffer ${text}`),
     type: (count) => calls.push(`type ${count}`),
     setToken: () => undefined,
@@ -61,12 +64,18 @@ function built(
   task: SessionTask,
   origins: StrokeChunk = {},
   view: LearnView | null = null,
-): { readonly task: BuiltTask; readonly port: Port; readonly answers: Answered[] } {
+): {
+  readonly task: BuiltTask;
+  readonly port: Port;
+  readonly answers: Answered[];
+  readonly clock: Clock0;
+} {
   const answers: Answered[] = [];
+  const clock = new Clock0();
   const ctx: TaskContext = {
     n: 4,
     round: null,
-    clock: new Clock0(),
+    clock,
     rng: seededRng(3),
     strictness: 'learner',
     view,
@@ -79,7 +88,7 @@ function built(
   if (made === null) throw new Error('not a typed task');
   const port = portOf();
   made.run.attach(port);
-  return { task: made, port, answers };
+  return { task: made, port, answers, clock };
 }
 
 const type = (task: BuiltTask, text: string): void => {
@@ -283,5 +292,115 @@ describe('a recall that types a similar kana (ADR 132)', () => {
       tasks.push(next);
     }
     expect(tasks).toContainEqual(expect.objectContaining({ kind: 'contrast', key: NE, alt: RE }));
+  });
+});
+
+describe('the rejected keys on screen and Backspace (decision 205)', () => {
+  const NU = key('ぬ');
+  const recallOf = (asked: LearnKanaKey, view: LearnView | null = null) =>
+    built({ kind: 'recall', key: asked, review: false, round: false }, {}, view);
+  /** Types `text`: `<` is Backspace, `!` is Esc. */
+  const press = (task: BuiltTask, text: string): void => {
+    for (const char of text) {
+      if (char === '<') task.run.erase();
+      else if (char === '!') task.run.reveal();
+      else task.run.type(char);
+    }
+  };
+
+  it('shows the keys rejected since the last accepted one, the last three, until a key is accepted', () => {
+    const { task, port } = recallOf(NU);
+    press(task, 'nabcd');
+    expect(port.missed).toEqual(['a', 'ab', 'abc', 'bcd']);
+    press(task, 'u');
+    expect(port.missed.at(-1)).toBe('');
+    expect(port.calls.at(-1)).toBe('buffer nu');
+  });
+
+  it('takes the rejected keys away first, then the letters not yet a kana; the error stays', () => {
+    const { task, port, answers } = recallOf(NU);
+    press(task, 'nm<');
+    expect(port.missed).toEqual(['m', '']);
+    expect(port.calls.at(-1)).toBe('reject');
+    press(task, '<');
+    expect(port.calls.at(-1)).toBe('buffer ');
+    // Nothing is left to erase: Backspace does nothing.
+    press(task, '<');
+    expect(port.calls.at(-1)).toBe('buffer ');
+    press(task, 'nu');
+    const store = fakeStore('wrong');
+    answers[0]?.record(store);
+    expect(store.inputs[0]).toMatchObject({ ok: false, misses: 1 });
+  });
+
+  it('times the answer from the letters that stay: erasing the first one never shortens it', () => {
+    const { task, clock, answers } = recallOf(NU);
+    const shown = clock.time;
+    const at = (ms: number, text: string): void => {
+      clock.time = shown + ms;
+      press(task, text);
+    };
+    at(1000, 'n');
+    at(1500, '<');
+    at(3000, 'n');
+    at(3100, 'u');
+    const store = fakeStore('wrong');
+    answers[0]?.record(store);
+    // The erased `n` is gone; the Backspace breaks the intervals. A clean answer is still right.
+    expect(store.inputs[0]).toMatchObject({
+      ok: true,
+      misses: 0,
+      keystrokes: [
+        { t: 1500, accepted: false },
+        { t: 3000, accepted: true },
+        { t: 3100, accepted: true },
+      ],
+    });
+  });
+
+  it('ends the keys rejected in a row: those after a Backspace name no kana (ADR 132)', () => {
+    const kata = (kana: string): LearnKanaKey => `katakana:${kana}`;
+    const both = viewOfEvents(['タ', 'ク', 'ケ'].map((kana) => intro(kata(kana))));
+    const wrongOf = (text: string): LearnKanaKey | null | undefined => {
+      const { task, answers } = recallOf(kata('タ'), both);
+      press(task, text);
+      const store = fakeStore('wrong');
+      answers[0]?.record(store);
+      return store.inputs[0]?.wrong;
+    };
+    expect(wrongOf('keta')).toBe(kata('ケ'));
+    expect(wrongOf('k<eta')).toBeNull();
+  });
+
+  it('records a second Esc as nothing more', () => {
+    const { task, answers } = recallOf(NU);
+    press(task, '!');
+    expect(task.run.reveal()).toBe('nu');
+    press(task, 'nu');
+    const store = fakeStore('wrong');
+    answers[0]?.record(store);
+    expect(store.inputs[0]).toMatchObject({ ok: false, hint: true, misses: 0 });
+    expect(store.inputs[0]?.keystrokes?.filter((stroke) => !stroke.accepted)).toHaveLength(1);
+  });
+
+  it('starts over with nothing on screen after the tab was hidden', () => {
+    const { task, port } = recallOf(NU);
+    press(task, 'nm');
+    task.run.restart();
+    press(task, '<');
+    expect(port.missed).toEqual(['m']);
+    expect(port.calls.at(-1)).toBe('reset');
+  });
+
+  it('marks the letter due of an introduction and un-types the last letter', () => {
+    const { task, port } = built({ kind: 'introduction', key: GA, via: 'plain' });
+    press(task, 'gx');
+    expect(port.missed).toEqual(['x']);
+    press(task, '<');
+    expect(port.missed).toEqual(['x', '']);
+    press(task, '<');
+    expect(port.calls).toEqual(['type 1', 'reject', 'type 0']);
+    press(task, '<ga');
+    expect(port.calls.at(-1)).toBe('finish correct');
   });
 });

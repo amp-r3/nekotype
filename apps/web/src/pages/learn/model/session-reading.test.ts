@@ -19,6 +19,7 @@ const TEXTS = KANA.flatMap((a) => KANA.flatMap((b) => (a === b ? [] : [a + b])))
 
 const noPort: TaskPort = {
   setBuffer: () => undefined,
+  setMissed: () => undefined,
   type: () => undefined,
   setToken: () => undefined,
   reject: () => undefined,

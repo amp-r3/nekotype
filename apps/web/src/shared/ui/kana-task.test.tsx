@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, options } from 'preact';
+import { act } from 'preact/test-utils';
+import { signal } from '@preact/signals';
 import { KanaTask } from './kana-task';
 import type { KanaTaskProps } from './kana-task';
 import { OptionCard } from './option-card';
@@ -23,6 +25,12 @@ afterEach(() => {
   render(null, container);
   container.remove();
 });
+
+function one(selector: string): HTMLElement {
+  const found = container.querySelector<HTMLElement>(selector);
+  if (found === null) throw new Error(`no ${selector}`);
+  return found;
+}
 
 function task(): HTMLElement {
   const root = container.querySelector<HTMLElement>('[data-testid="kana-task"]');
@@ -98,6 +106,36 @@ describe('KanaTask', () => {
     expect(container.querySelector('.is-narrow, .is-wide')).toBeNull();
   });
 
+  it('says `type nu` in place of the Esc hint once the romaji is shown, rendering nothing', async () => {
+    const revealed = signal('');
+    mount({ kind: 'recall', kana: 'ぬ', coarse: false, revealed });
+    const ask = one('.nk-task__ask');
+    const type = one('[data-testid="task-type"]');
+    expect(ask.hidden).toBe(false);
+    expect(type.hidden).toBe(true);
+    let renders = 0;
+    const previous = options.diffed?.bind(options) ?? ((): void => {});
+    options.diffed = (vnode) => {
+      renders += 1;
+      previous(vnode);
+    };
+    try {
+      await act(() => {
+        revealed.value = 'nu';
+      });
+      expect(ask.hidden).toBe(true);
+      expect(type.hidden).toBe(false);
+      expect(type.textContent).toBe('type nu');
+      await act(() => {
+        revealed.value = '';
+      });
+      expect(ask.hidden).toBe(false);
+    } finally {
+      options.diffed = previous;
+    }
+    expect(renders).toBe(0);
+  });
+
   it('shows the session line from the props', () => {
     mount({ kind: 'recall', kana: 'ぬ' });
     expect(container.querySelector('[data-testid="task-session"]')?.textContent).toBe(
@@ -105,7 +143,7 @@ describe('KanaTask', () => {
     );
   });
 
-  it('shows the Esc hint on a pointer and "show the romaji" as a button on a touch screen', () => {
+  it('shows the Esc hint on a pointer and "I don\'t know" as a button on a touch screen', () => {
     mount({ kind: 'recall', kana: 'ぬ', coarse: false });
     expect(container.querySelector('kbd')?.textContent).toBe('esc');
     expect(container.querySelector('button')).toBeNull();
@@ -124,7 +162,7 @@ describe('KanaTask', () => {
       container,
     );
     const button = container.querySelector('button');
-    expect(button?.textContent).toBe('show the romaji');
+    expect(button?.textContent).toBe("I don't know");
     button?.click();
     expect(onShow).toHaveBeenCalledTimes(1);
   });
@@ -189,11 +227,6 @@ describe('KanaTask', () => {
 });
 
 describe('the frame of a task (design decisions 159–162)', () => {
-  const one = (selector: string): HTMLElement => {
-    const found = container.querySelector<HTMLElement>(selector);
-    if (found === null) throw new Error(`no ${selector}`);
-    return found;
-  };
   const caption = (): HTMLElement => one('.nk-task__caption');
 
   it('puts the task on a card that is new for each task and kept by an answer', () => {
@@ -399,7 +432,7 @@ describe('the frame of a task (design decisions 159–162)', () => {
       onReady,
     });
     expect(one('[data-task-stage] .the-word')).toBeDefined();
-    expect(one('.nk-task__foot .nk-task__hint').textContent).toBe('esc show the romaji');
+    expect(one('.nk-task__foot .nk-task__hint').textContent).toBe("esc I don't know this kana");
     const controller = onReady.mock.calls[0]?.[0];
     expect(controller?.kind).toBe('word');
     controller?.measure();
@@ -450,6 +483,39 @@ describe('createTaskController', () => {
     controller.reset();
     expect(kana?.classList.contains('is-miss')).toBe(false);
     expect(task().classList.contains('is-done')).toBe(false);
+  });
+
+  it('shows the rejected keys after the buffer, until a key is accepted (decision 205)', () => {
+    const controller = ready({ kind: 'recall', kana: 'ぬ' });
+    const buffer = one('[data-task-buffer]');
+    controller.setBuffer('n');
+    controller.setMissed('xq');
+    expect(one('[data-task-typed]').textContent).toBe('n');
+    expect(one('[data-task-missed]').textContent).toBe('xq');
+    expect(buffer.textContent).toBe('nxq');
+    controller.setMissed('');
+    expect(buffer.textContent).toBe('n');
+    controller.setMissed('x');
+    controller.finish('miss');
+    expect(buffer.textContent).toBe('');
+  });
+
+  it('marks the letter due of an introduction while its key is rejected', () => {
+    const controller = ready({ kind: 'introduction', kana: 'む', romaji: 'mu' });
+    const marked = (): string[] =>
+      Array.from(container.querySelectorAll('.nk-task__letter.is-miss')).map(
+        (letter) => letter.textContent,
+      );
+    controller.type(1);
+    controller.setMissed('x');
+    expect(marked()).toEqual(['u']);
+    controller.type(0);
+    expect(marked()).toEqual(['m']);
+    controller.setMissed('');
+    expect(marked()).toEqual([]);
+    controller.setMissed('x');
+    controller.reset();
+    expect(marked()).toEqual([]);
   });
 
   it('turns typed letters of the hint', () => {

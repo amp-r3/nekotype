@@ -6,6 +6,7 @@ import type { WordItem } from '@/entities/prompt';
 import { canonicalFor } from '@/entities/learn';
 import type { TokenAnswer } from '@/entities/learn';
 import type { KanaWordMark } from '@/shared/ui/kana-word';
+import { MISSED_SHOWN } from '../lib/constants';
 import { compile, errorTarget, isComplete, ruleError, start, step, view } from '../lib/prompt';
 import type { MatchState, Matcher } from '../lib/prompt';
 import { MARKED_ERROR, runError, typedError } from '../lib/feedback';
@@ -45,16 +46,26 @@ function streamRun({ matcher, record }: Stream, ctx: TaskContext): TaskRun {
   const last = matcher.tokens.length - 1;
   let port: TaskPort | null = null;
   let state: MatchState = start(matcher);
+  /** The state before each accepted key: Backspace goes back to the last one. */
+  let trail: MatchState[] = [];
   /** Where the caret stands; the number of tokens after the last one. */
   let caret = 0;
   let buffer = '';
+  /** The keys rejected since the last accepted one, as the screen shows them (decision 205). */
+  let missed = '';
+  /** The token the last reveal was for: a second Esc there records nothing (decision 206). */
+  let revealed: number | null = null;
   let shownAt = 0;
   let keys: TypedKey[] = [];
   /** The letters of the token typed before each of `keys`. */
   let before: string[] = [];
   let done = false;
 
-  const push = (key: string, kind: 'accepted' | 'rejected' | 'reveal', rule = false): void => {
+  const push = (
+    key: string,
+    kind: 'accepted' | 'rejected' | 'reveal' | 'erase',
+    rule = false,
+  ): void => {
     const accepted = kind === 'accepted';
     before.push(buffer);
     keys.push({
@@ -64,19 +75,31 @@ function streamRun({ matcher, record }: Stream, ctx: TaskContext): TaskRun {
       token: accepted ? null : Math.min(caret, last),
       rule,
       reveal: kind === 'reveal',
+      erase: kind === 'erase',
     });
   };
 
+  const showMissed = (current: TaskPort, next: string): void => {
+    if (next === missed) return;
+    missed = next;
+    current.setMissed(next);
+  };
+
   // The task starts from its first token. What was already missed and revealed stays, each missed
-  // key with the letters typed before it, so that it still names its kana.
+  // key with the letters typed before it, so that it still names its kana; a Backspace goes.
   const begin = (): void => {
     keys = keys.flatMap((typed, i) =>
-      typed.accepted ? [] : [{ ...typed, key: typed.reveal ? '' : (before[i] ?? '') + typed.key }],
+      typed.accepted || typed.erase
+        ? []
+        : [{ ...typed, key: typed.reveal ? '' : (before[i] ?? '') + typed.key }],
     );
     before = keys.map(() => '');
     state = start(matcher);
+    trail = [];
     caret = 0;
     buffer = '';
+    missed = '';
+    revealed = null;
     shownAt = clock.now();
   };
 
@@ -92,11 +115,14 @@ function streamRun({ matcher, record }: Stream, ctx: TaskContext): TaskRun {
         // `ruleError` speaks of the `errorTarget` token.
         const own = errorTarget(matcher, state) === Math.min(caret, last);
         push(char, 'rejected', own && ruleError(matcher, state, char));
+        showMissed(port, (missed + char).slice(-MISSED_SHOWN));
         port.reject();
         return;
       }
+      trail.push(state);
       state = next;
       push(char, 'accepted');
+      showMissed(port, '');
       const shown = view(matcher, next);
       buffer = shown.pendingLatin;
       port.setBuffer(buffer);
@@ -125,8 +151,37 @@ function streamRun({ matcher, record }: Stream, ctx: TaskContext): TaskRun {
     },
     reveal() {
       if (port === null || done) return null;
-      push('', 'reveal');
-      return tokenRomaji(matcher, Math.min(caret, last));
+      const token = Math.min(caret, last);
+      if (revealed !== token) push('', 'reveal');
+      revealed = token;
+      return tokenRomaji(matcher, token);
+    },
+    erase() {
+      if (port === null || done) return;
+      if (missed !== '') {
+        // The mark ends the keys rejected in a row: those after it name no kana (ADR 132).
+        push('', 'erase');
+        showMissed(port, '');
+        return;
+      }
+      // Only what the token on display has not made a kana yet: a kana typed in full stays, and so
+      // does a ん that a later letter confirmed.
+      const previous = trail[trail.length - 1];
+      if (buffer === '' || previous === undefined) return;
+      const shown = view(matcher, previous);
+      if (shown.displayedTokens !== caret) return;
+      trail.pop();
+      state = previous;
+      // The erased key leaves the answer, so it is timed from the keys that stay, never earlier.
+      let at = keys.length - 1;
+      while (at >= 0 && keys[at]?.accepted !== true) at -= 1;
+      if (at >= 0) {
+        keys.splice(at, 1);
+        before.splice(at, 1);
+      }
+      push('', 'erase');
+      buffer = shown.pendingLatin;
+      port.setBuffer(buffer);
     },
     choose: () => undefined,
     restart() {

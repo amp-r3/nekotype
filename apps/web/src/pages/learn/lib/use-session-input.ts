@@ -26,9 +26,9 @@ function isLinkOrControl(target: EventTarget | null): boolean {
 }
 
 /**
- * Binds a learning session to the keyboard: letters through the input source (also Esc), the
- * numbers 1–9 and Enter or Space for the choice and the pause after a wrong one, and the markers
- * of a task that lost the window or the field. The hidden field belongs to the page and keeps the
+ * Binds a learning session to the keyboard: letters through the input source (also Esc and
+ * Backspace), the numbers 1–9 and Enter or Space for the choice and the pause after a wrong one,
+ * and the markers of a task that lost the window or the field. The hidden field belongs to the page and keeps the
  * focus through the session. Nothing here sets component state, so a key renders nothing.
  */
 export function useSessionInput(

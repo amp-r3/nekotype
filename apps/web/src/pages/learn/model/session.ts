@@ -49,6 +49,8 @@ export type TaskPort = {
   /** A word: the caret and the buffer stand before token `index`. */
   readonly setToken: (index: number) => void;
   readonly reject: () => void;
+  /** The keys rejected since the last accepted one, shown after the buffer; '' clears them. */
+  readonly setMissed: (keys: string) => void;
   readonly finish: (result: 'correct' | 'miss') => void;
   readonly reset: () => void;
 };
@@ -294,8 +296,13 @@ export interface TaskRun {
   attach(port: TaskPort): void;
   /** A letter typed (a typed task; a choice ignores it). */
   type(char: string): void;
-  /** Esc or "show the romaji": the romaji the notice shows, or null when there is none. */
+  /** Esc or "I don't know": the romaji the notice shows, or null when there is none. */
   reveal(): string | null;
+  /**
+   * Backspace (design decision 205): the rejected keys on screen go, else the last letter that is
+   * not yet a kana. An error already made stays recorded; a choice ignores it.
+   */
+  erase(): void;
   /** The option at `index` (a choice; a typed task ignores it). */
   choose(index: number): void;
   /** The tab was hidden: the task starts over; false when it cannot (a choice). */
@@ -874,6 +881,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     handleIntent(intent) {
       if (run === null || !attached || phase.value !== 'task') return;
       if (intent.kind === 'reveal') reveal();
+      else if (intent.kind === 'erase') run.erase();
       else if (intent.kind === 'char') run.type(intent.char);
     },
 

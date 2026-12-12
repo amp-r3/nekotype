@@ -36,10 +36,13 @@ function isOtherTextField(target: EventTarget | null, input: HTMLInputElement): 
 /**
  * The hybrid input source of docs/spec/frontend.md. Three paths feed one stream of intents:
  *
- * 1. `keydown` with a Latin letter, `-` or `'` (the desktop path), cancelled so nothing is inserted;
- * 2. `beforeinput` of type `insertText`, for mobile keyboards whose keydown says `Unidentified`;
+ * 1. `keydown` with a Latin letter, `-`, `'`, Esc or Backspace (the desktop path), cancelled so
+ *    nothing is inserted;
+ * 2. `beforeinput` of type `insertText` or `deleteContentBackward`, for mobile keyboards whose
+ *    keydown says `Unidentified`;
  * 3. `input`, when `beforeinput` cannot be cancelled (Gboard composition): the value is compared with
- *    the last one seen and only the characters added to its end are processed.
+ *    the last one seen; the characters added to its end are processed, and each one taken from its
+ *    end is a Backspace.
  *
  * Latin letters of a composition wait until the IME is shown to be off, so a Japanese IME that is on
  * cannot start a test with its placeholder letter (ADR 051). Everything else goes straight through.
@@ -59,6 +62,9 @@ export function createInputSource(deps: InputSourceDeps): InputSource {
     // with the IME on, `k` is a Latin placeholder that becomes か. `imeOff` is that proof.
     let imeOff = false;
     let held: KeyIntent[] = [];
+    // A Backspace keydown was dispatched: a `deleteContentBackward` after it, from a keyboard that
+    // did not let its keydown be cancelled, is the same key.
+    let keyErased = false;
 
     const release = (): void => {
       const queue = held;
@@ -86,6 +92,11 @@ export function createInputSource(deps: InputSourceDeps): InputSource {
         imeIsOn();
         return;
       }
+      // A letter still held was never input: Backspace takes it back, and nothing reaches the task.
+      if (cls.kind === 'erase' && held.length > 0) {
+        held.pop();
+        return;
+      }
       if (cls.kind === 'char') {
         layoutNotice.value = false;
         // Direct typing proves the IME is off. So does a Latin vowel in a composition: an IME that
@@ -108,6 +119,7 @@ export function createInputSource(deps: InputSourceDeps): InputSource {
 
     const onKeyDown = (event: Event): void => {
       if (!(event instanceof KeyboardEvent)) return;
+      keyErased = false;
       // Modifier combinations (Ctrl, Meta, Alt), named keys (Tab, an arrow) and characters that are
       // not input (a digit, a space) belong to the browser.
       const cls = classifyKeyDown(event);
@@ -130,6 +142,7 @@ export function createInputSource(deps: InputSourceDeps): InputSource {
       const endProbe = startKeystrokeProbe();
       event.preventDefault();
       if (event.target !== input) input.focus();
+      if (cls.kind === 'erase') keyErased = true;
       dispatch(cls, true);
       endProbe?.();
     };
@@ -137,7 +150,15 @@ export function createInputSource(deps: InputSourceDeps): InputSource {
     const onBeforeInput = (event: Event): void => {
       if (!(event instanceof InputEvent)) return;
       // Composition text and everything else is read from the `input` event.
-      if (event.inputType !== 'insertText' || event.isComposing || !event.cancelable) return;
+      if (event.isComposing || !event.cancelable) return;
+      if (event.inputType === 'deleteContentBackward') {
+        // The hidden field holds nothing to delete: Backspace is an intent, as on a desktop.
+        event.preventDefault();
+        if (keyErased) keyErased = false;
+        else dispatch({ kind: 'erase' }, true);
+        return;
+      }
+      if (event.inputType !== 'insertText') return;
       event.preventDefault();
       if (event.data !== null) dispatchText(event.data, true);
     };
@@ -155,7 +176,16 @@ export function createInputSource(deps: InputSourceDeps): InputSource {
       const isTyping = type === 'insertText' || type === 'insertCompositionText';
       if (isTyping && value.length > lastValue.length && value.startsWith(lastValue)) {
         dispatchText(value.slice(lastValue.length), !inComposition);
+      } else if (
+        (type === 'deleteContentBackward' || (type === 'insertCompositionText' && inComposition)) &&
+        value.length < lastValue.length &&
+        lastValue.startsWith(value)
+      ) {
+        // Backspace inside a composition (Gboard) shortens its text: one erase per character. A
+        // composition replaced (`deleteCompositionText`, a suggestion) is not a Backspace.
+        for (let i = value.length; i < lastValue.length; i += 1) dispatch({ kind: 'erase' }, false);
       }
+      keyErased = false;
       lastValue = value;
       if (!inComposition) {
         input.value = '';

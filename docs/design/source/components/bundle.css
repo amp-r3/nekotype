@@ -33,6 +33,8 @@ body { margin: 0; background: var(--bg); color: var(--fur); font-family: var(--f
 .nk-task--introduction .nk-task__kana { color: var(--fur); }                  /* shown to learn: fur from the start */
 .nk-task__ghost { position: relative; display: inline-block; color: var(--untyped); }   /* mono-counter 24px: untyped is allowed from 24px */
 .nk-task__letter.is-typed { color: var(--fur); }                              /* typed letters turn fur, like typed text in the stream */
+/* decision 205: a rejected key stays visible, in miss with the miss-dim underline of a mistyped kana, until the next accepted key or Backspace */
+.nk-task__letter.is-miss, .nk-task__miss { color: var(--miss); text-decoration: underline; text-decoration-color: var(--miss-dim); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 .nk-task__ghost .nk-caret { top: 50%; height: var(--caret-h); margin-top: -0.55em; }
 .nk-task__line { position: relative; display: inline-block; padding-bottom: 24px; }   /* the buffer's line is reserved: nothing moves when it fills */
 .nk-task--recall .nk-task__kana { color: var(--fur); }                        /* the question: the most contrasting element on screen (principle 1); answer time runs from its display */

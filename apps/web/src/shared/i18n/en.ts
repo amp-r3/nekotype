@@ -99,7 +99,7 @@ export const en = {
   'learn.session.learning': 'learning',
   'learn.session.of': 'of',
   'learn.session.newKana': 'new kana',
-  'learn.session.show': 'show the romaji',
+  'learn.session.show': "I don't know this kana",
   'learn.session.blur': 'return to the window to continue',
   'learn.session.focus': 'click to focus',
   'learn.session.leave': 'leave session',

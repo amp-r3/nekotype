@@ -109,11 +109,17 @@ describe('input source: the hybrid of keydown, beforeinput and input', () => {
       expect(onIntent).not.toHaveBeenCalled();
     });
 
-    it('Space, Enter and Backspace do nothing and are not cancelled', () => {
-      for (const key of [' ', 'Enter', 'Backspace']) {
+    it('Space and Enter do nothing and are not cancelled', () => {
+      for (const key of [' ', 'Enter']) {
         expect(keydown(input, key).defaultPrevented).toBe(false);
       }
       expect(onIntent).not.toHaveBeenCalled();
+    });
+
+    it('Backspace is an erase, cancelled; a held Backspace erases once (decision 205)', () => {
+      expect(keydown(input, 'Backspace').defaultPrevented).toBe(true);
+      expect(keydown(input, 'Backspace', { repeat: true }).defaultPrevented).toBe(true);
+      expect(intents()).toEqual([{ kind: 'erase' }]);
     });
 
     it('Escape in the field is the hint', () => {
@@ -237,9 +243,23 @@ describe('input source: the hybrid of keydown, beforeinput and input', () => {
     });
 
     it('leaves other input types alone', () => {
-      expect(beforeInput('', true, 'deleteContentBackward').defaultPrevented).toBe(false);
       expect(beforeInput('kaki', true, 'insertFromPaste').defaultPrevented).toBe(false);
       expect(onIntent).not.toHaveBeenCalled();
+    });
+
+    it('takes deleteContentBackward as Backspace, cancelled (decision 205)', () => {
+      expect(beforeInput('', true, 'deleteContentBackward').defaultPrevented).toBe(true);
+      expect(intents()).toEqual([{ kind: 'erase' }]);
+    });
+
+    it('a Backspace keydown and the deleteContentBackward after it erase once', () => {
+      keydown(input, 'Backspace');
+      beforeInput('', true, 'deleteContentBackward');
+      expect(intents()).toEqual([{ kind: 'erase' }]);
+      // The next Backspace, whose keydown says Unidentified, erases again.
+      keydown(input, 'Unidentified');
+      beforeInput('', true, 'deleteContentBackward');
+      expect(intents()).toEqual([{ kind: 'erase' }, { kind: 'erase' }]);
     });
   });
 
@@ -295,6 +315,27 @@ describe('input source: the hybrid of keydown, beforeinput and input', () => {
       insert('k', 'deleteCompositionText');
       insert('ke', 'insertCompositionText');
       expect(chars()).toEqual(['k', 'a', 'e']);
+    });
+
+    it('Backspace in a composition is an erase per character taken off (decision 205)', () => {
+      compose('compositionstart');
+      insert('ka', 'insertCompositionText');
+      compose('compositionupdate', 'ka');
+      insert('k', 'deleteContentBackward');
+      expect(intents()).toEqual([
+        { kind: 'char', char: 'k' },
+        { kind: 'char', char: 'a' },
+        { kind: 'erase' },
+      ]);
+      expect(input.value).toBe('k');
+    });
+
+    it('Backspace takes back a consonant still held, and nothing reaches the task', () => {
+      compose('compositionstart');
+      insert('n', 'insertCompositionText');
+      insert('', 'insertCompositionText');
+      compose('compositionend', '');
+      expect(onIntent).not.toHaveBeenCalled();
     });
 
     it('composition text is recognised by its type when compositionstart is missing', () => {

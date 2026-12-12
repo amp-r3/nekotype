@@ -177,6 +177,8 @@ export declare function isDue(data: KanaState | undefined): boolean;
 export interface TaskController {
   /** recall: pending romaji under the kana. */
   setBuffer(s: string): void;
+  /** The rejected keys since the last accepted one, in miss after the buffer ('' clears); an introduction marks its next letter (decision 205). */
+  setMissed(s: string): void;
   /** introduction: n letters of the ghost hint typed. */
   type(n: number): void;
   /** Rejected key: 120ms miss flash of the caret. */
@@ -233,14 +235,16 @@ export interface KanaTaskProps {
   onLeave?: () => void;
   /** 2: an introduction with a mnemonic — the notice line reserves two lines of ui-body, and below 640px the row moves into the caption line (decision 185). */
   noticeLines?: 1 | 2;
-  /** pointer: coarse: the `show the romaji` button. */
+  /** The romaji Esc showed (recall, word): the key line reads `type nu` in place of `esc I don't know this kana` (decision 206). */
+  revealed?: string | null;
+  /** pointer: coarse: the `I don't know` button. */
   onShow?: () => void;
   /** pointer: coarse: the `next` button of a held answer. */
   onNext?: () => void;
   coarse?: boolean;
   label?: string;
   optionsLabel?: string;
-  labels?: Partial<Record<'learning' | 'round' | 'of' | 'newKana' | 'which' | 'show' | 'blur' | 'focus' | 'leave' | 'next' | 'typed', string>>;
+  labels?: Partial<Record<'learning' | 'round' | 'of' | 'newKana' | 'which' | 'show' | 'showTouch' | 'type' | 'blur' | 'focus' | 'leave' | 'next' | 'typed', string>>;
   onReady?: (ctl: TaskController) => void;
   onRender?: () => void;
   className?: string;
@@ -277,6 +281,8 @@ export interface KanaWordProps {
   /** The token being typed: the caret before it, the buffer under it. */
   cur?: number;
   buffer?: string;
+  /** Rejected keys after the buffer, in miss (decision 205). */
+  missed?: string;
   /** Per token: `wrong` (miss), `rule` (its っ or ー in miss), `eye` (a rule's mark in an example). */
   marks?: Record<number, 'wrong' | 'rule' | 'eye'>;
   done?: boolean;
@@ -298,6 +304,8 @@ export interface KanaPartsProps {
   items: ({ kana: string; tone?: 'dim' | 'q' | 'new' } | { op: '+' | '→' } | { node: React.ReactNode })[];
   typing?: boolean;
   buffer?: string;
+  /** Rejected keys after the buffer, in miss (decision 205). */
+  missed?: string;
   ghost?: string;
   reading?: string;
 }

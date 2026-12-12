@@ -1,4 +1,5 @@
 import type { LearnKanaKey, RuleKey } from '@nekotype/shared/types';
+import { MISSED_SHOWN } from '../lib/constants';
 import type { Judged, TaskContext, TaskPort, TaskRun } from './session';
 
 // An introduction of a session, a kana's (the typed mechanic) or a rule's (the stream mechanic): the
@@ -33,17 +34,28 @@ export function introductionRun(
 ): TaskRun {
   let port: TaskPort | null = null;
   let typed = 0;
+  /** The keys rejected since the last letter typed: the letter due is shown `miss` (decision 205). */
+  let missed = '';
+  const clearMissed = (current: TaskPort): void => {
+    if (missed === '') return;
+    missed = '';
+    current.setMissed('');
+  };
   return {
     attach(next) {
       port = next;
       typed = 0;
+      missed = '';
     },
     type(char) {
       if (port === null || typed === romaji.length) return;
       if (romaji[typed] !== char) {
+        missed = (missed + char).slice(-MISSED_SHOWN);
+        port.setMissed(missed);
         port.reject();
         return;
       }
+      clearMissed(port);
       typed += 1;
       port.type(typed);
       if (typed < romaji.length) return;
@@ -57,10 +69,21 @@ export function introductionRun(
       });
     },
     reveal: () => null,
+    erase() {
+      if (port === null || typed === romaji.length) return;
+      if (missed !== '') {
+        clearMissed(port);
+        return;
+      }
+      if (typed === 0) return;
+      typed -= 1;
+      port.type(typed);
+    },
     choose: () => undefined,
     restart() {
       if (port === null) return false;
       typed = 0;
+      missed = '';
       port.reset();
       return true;
     },

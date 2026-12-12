@@ -134,13 +134,14 @@ function mismatchSub(
   );
 }
 
-// A test names its own way to leave and to skip a kana (decision 182); the line of a reading session
-// says `reading · 12 of 20` (decision 201).
+// A test names its own way to leave (decision 182); Esc says `I don't know this kana` in both
+// (decision 206). The line of a reading session says `reading · 12 of 20` (decision 201).
 function labels(test: boolean, reading: boolean): TaskLabels {
-  const own = test
-    ? { leave: t('test.leave'), show: t('test.show'), showTouch: t('test.showTouch') }
-    : { leave: t('learn.session.leave'), show: t('learn.session.show') };
   return {
+    leave: t(test ? 'test.leave' : 'learn.session.leave'),
+    show: t('learn.session.show'),
+    showTouch: t('session.showTouch'),
+    type: t('session.type'),
     learning: t(reading ? 'read.name' : 'learn.session.learning'),
     of: t('learn.session.of'),
     round: t('session.round'),
@@ -153,7 +154,6 @@ function labels(test: boolean, reading: boolean): TaskLabels {
     esc: t('key.esc'),
     enter: t('key.enter'),
     options: t('learn.session.options'),
-    ...own,
   };
 }
 
@@ -587,6 +587,7 @@ export function SessionScreen({
         }
         onLeave={onLeave}
         onShow={session.reveal}
+        revealed={revealAnswer}
         onNext={session.advance}
         onReady={onReady}
       >

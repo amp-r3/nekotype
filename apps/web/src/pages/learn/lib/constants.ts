@@ -6,6 +6,8 @@ export const SESSION_TASKS = 30;
 export const ANSWER_PAUSE_MS = 400;
 /** Words of a reading session (P12 plan, D10). */
 export const READ_WORDS = 20;
+/** The rejected keys shown after the buffer, the latest (design decision 205). */
+export const MISSED_SHOWN = 3;
 
 /**
  * The kinds of the session plan this screen draws (P9 plan, D21): a kind reaches the screen only

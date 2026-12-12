@@ -59,6 +59,7 @@ function pickRun(
     },
     type: () => undefined,
     reveal: () => null,
+    erase: () => undefined,
     choose(index) {
       if (port === null || done || !Number.isInteger(index) || index < 0 || index >= count) return;
       done = true;

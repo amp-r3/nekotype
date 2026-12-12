@@ -107,6 +107,16 @@
   color: var(--fur);
 }
 
+/* A rejected key stays after the buffer, and the letter due of a hint turns `miss`, with the
+   underline of a mistyped kana, until the next accepted key or Backspace (design decision 205).
+   Nothing moves, so reduced motion shows the same. */
+.nk-task__miss,
+.nk-task__letter.is-miss {
+  color: var(--miss);
+  text-decoration: underline var(--stroke-mark) var(--miss-dim);
+  text-underline-offset: 0.18em;
+}
+
 .nk-task__ghost .nk-caret {
   top: 50%;
   height: var(--caret-h);
@@ -207,6 +217,11 @@
 
 .nk-task__show {
   margin-left: calc(-1 * var(--space-2));
+}
+
+/* The Esc hint or the `I don't know` button, which `type nu` replaces after a reveal. */
+.nk-task__ask {
+  display: contents;
 }
 
 .nk-task__focus {

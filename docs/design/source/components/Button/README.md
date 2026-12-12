@@ -6,7 +6,7 @@ Four variants: `primary`, `secondary`, `text`, `danger`. Three sizes: `sm`, `md`
 
 - `primary` — `fur` fill, `on-fur` text. One per screen: `continue` / `продолжить`.
 - `secondary` — `line-strong` border. The alternative next to the primary: `home` / `на главную`, `retry`.
-- `text` (in code: `ghost`) — `fur-dim`. Tertiary actions: `leave session` / `выйти`, `show the romaji` under `pointer: coarse`.
+- `text` (in code: `ghost`) — `fur-dim`. Tertiary actions: `leave session` / `выйти`, `I don't know` under `pointer: coarse`.
 - `danger` — `miss` text and border. Irreversible actions only: reset progress, delete account. Always leads to a `Dialog`.
 - `size="lg"` — `control-h` height with `space-6` padding: `continue`, `home`. `md` — `control-h`, `sm` — `control-h-sm`; at least `touch-min` under `pointer: coarse`. No fixed width.
 - `hint` — the key after the label: `enter` on `continue` in the session summary.

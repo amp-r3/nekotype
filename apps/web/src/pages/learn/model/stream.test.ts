@@ -51,10 +51,16 @@ async function setup(options: {
   return { clock, scheduler, store, session };
 }
 
+/** The rejected keys each port of `show` was told to show, in order, by its calls. */
+const missedOf = new WeakMap<string[], string[]>();
+
 /** Puts the task on screen the way the view does; the port's calls in their order. */
 function show(session: LearnSession): string[] {
   const calls: string[] = [];
+  const missed: string[] = [];
+  missedOf.set(calls, missed);
   const port: TaskPort = {
+    setMissed: (keys) => missed.push(keys),
     setBuffer: (text) => calls.push(`buffer:${text}`),
     type: (count) => calls.push(`type:${String(count)}`),
     setToken: (index) => calls.push(`token:${String(index)}`),
@@ -621,5 +627,88 @@ describe('the fluency run (D16, D25, decision 173)', () => {
       miss: { yours: null, right: { kana: first.slice(first.indexOf(':') + 1) } },
     });
     expect(env.session.word.value).toMatchObject({ kind: 'run', marks: { 0: 'wrong' } });
+  });
+});
+
+describe('the rejected keys on screen and Backspace in a word (decision 205)', () => {
+  const erase = (session: LearnSession, times = 1): void => {
+    for (let i = 0; i < times; i++) session.handleIntent({ kind: 'erase' });
+  };
+
+  it('takes the rejected keys away, then the letters the kana at the caret has not made', async () => {
+    const env = await atWord('おいしい', ['お', 'い', 'し', 'か', 'き']);
+    const recordTokens = vi.spyOn(env.store, 'recordTokens');
+    type(env.session, 'oishx');
+    expect(missedOf.get(env.calls)).toEqual(['x']);
+    erase(env.session);
+    expect(missedOf.get(env.calls)).toEqual(['x', '']);
+    erase(env.session);
+    expect(env.calls.at(-1)).toBe('buffer:s');
+    erase(env.session);
+    expect(env.calls.at(-1)).toBe('buffer:');
+    // い is typed in full: Backspace stops at it.
+    const before = env.calls.length;
+    erase(env.session, 2);
+    expect(env.calls).toHaveLength(before);
+    type(env.session, 'shii');
+    expect(env.calls.at(-1)).toBe('finish:correct');
+    env.scheduler.drain();
+    const answers = recordTokens.mock.calls[0]?.[0].answers ?? [];
+    expect(answers).toMatchObject([
+      { key: key('お'), ok: true },
+      { key: key('い'), ok: true },
+      // The rejected `x` stays an error; the Backspaces are none.
+      { key: key('し'), ok: false, misses: 1 },
+      { key: key('い'), ok: true },
+    ]);
+    // The erased `s` and `h` are gone; each Backspace stays as a break of the intervals.
+    expect(answers[2]?.keystrokes.map((stroke) => stroke.accepted)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it('keeps a ん that is shown, and erases only the letter after it', async () => {
+    const env = await atWord('せんたく', ['せ', 'ん', 'た', 'く', 'い']);
+    type(env.session, 'sent');
+    expect(env.calls.at(-1)).toBe('buffer:t');
+    erase(env.session, 3);
+    expect(env.calls.at(-1)).toBe('buffer:');
+    expect(env.calls.filter((call) => call.startsWith('token:')).at(-1)).toBe('token:2');
+    type(env.session, 'taku');
+    expect(env.calls.at(-1)).toBe('finish:correct');
+  });
+
+  it('records a second Esc on the same kana as nothing more', async () => {
+    const env = await atWord('ぬいぐるみ', ANIMAL);
+    const recordTokens = vi.spyOn(env.store, 'recordTokens');
+    type(env.session, 'nui');
+    env.session.reveal();
+    env.session.reveal();
+    expect(env.session.notice.value).toEqual({ kind: 'revealed', answer: 'gu' });
+    type(env.session, 'gurumi');
+    env.scheduler.drain();
+    const gu = recordTokens.mock.calls[0]?.[0].answers[2];
+    expect(gu).toMatchObject({ key: key('ぐ'), ok: false, hint: true, misses: 0 });
+    expect(gu?.keystrokes.filter((stroke) => !stroke.accepted)).toHaveLength(1);
+  });
+
+  it('starts over without the Backspaces when the tab was hidden', async () => {
+    const env = await atWord('おいしい', ['お', 'い', 'し', 'か', 'き']);
+    const recordTokens = vi.spyOn(env.store, 'recordTokens');
+    type(env.session, 'oix');
+    erase(env.session);
+    env.session.restart();
+    expect(env.calls.at(-1)).toBe('reset');
+    type(env.session, 'oishii');
+    env.scheduler.drain();
+    const shi = recordTokens.mock.calls[0]?.[0].answers[2];
+    expect(shi).toMatchObject({ key: key('し'), ok: false, misses: 1 });
+    expect(shi?.keystrokes.filter((stroke) => !stroke.accepted)).toHaveLength(1);
   });
 });

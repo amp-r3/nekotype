@@ -10,8 +10,10 @@
 //   kana     the kana (introduction, recall); `is-correct` / `is-miss` after the answer
 //            (the line is built anew when the answer is compared: nothing is typed by then)
 //   caret    absolute; its child `data-task-flash` is shown for a rejected key
-//   buffer   recall: the romaji typed beyond the caret
-//   letters  introduction: one element per letter of the ghost hint
+//   buffer   recall, a stream, a build: the romaji typed beyond the caret, in its child `data-task-typed`,
+//            then the keys rejected since the last accepted one in `data-task-missed` (decision 205)
+//   letters  introduction: one element per letter of the ghost hint; the one due gets `is-miss` while
+//            a rejected key stands
 //   tokens   word: one element per token of a stream (`KanaWord`). The caret and the buffer stand in
 //            token 0, and `setToken` moves them by transform; the tokens before it get `is-typed`
 //
@@ -27,6 +29,11 @@ export type TaskController = {
   readonly setBuffer: (text: string) => void;
   /** Introduction: the number of letters of the hint typed. */
   readonly type: (count: number) => void;
+  /**
+   * The keys rejected since the last accepted one ('' clears them): after the buffer in `miss`, and
+   * in an introduction the letter due in `miss` (design decision 205).
+   */
+  readonly setMissed: (keys: string) => void;
   /**
    * A word or a run: the caret and the buffer stand under token `index`, and the tokens before it
    * are typed. The number of tokens as `index` puts the caret after the last one.
@@ -77,6 +84,8 @@ export function createTaskController(root: HTMLElement): TaskController {
   const caret = root.querySelector<HTMLElement>('[data-task-caret]');
   const flash = root.querySelector<HTMLElement>('[data-task-flash]');
   const buffer = root.querySelector<HTMLElement>('[data-task-buffer]');
+  const typedText = buffer?.querySelector<HTMLElement>('[data-task-typed]') ?? buffer;
+  const missedText = buffer?.querySelector<HTMLElement>('[data-task-missed]') ?? null;
   const letters = Array.from(root.querySelectorAll<HTMLElement>('[data-task-letter]'));
   // A rule's example has tokens too, but it is an introduction: its caret belongs to the hint.
   const tokens =
@@ -90,6 +99,7 @@ export function createTaskController(root: HTMLElement): TaskController {
   let tokenStops: { readonly x: number; readonly y: number }[] = [];
   let current = 0;
   let typed = 0;
+  let missed = '';
   let done = false;
   let frame = 0;
 
@@ -120,6 +130,17 @@ export function createTaskController(root: HTMLElement): TaskController {
     });
     tokenStops = [...tokens.map((token) => at(token, 0)), at(last, last.offsetWidth)];
     placeToken();
+  }
+
+  function showMissed(): void {
+    if (missedText !== null && missedText.textContent !== missed) missedText.textContent = missed;
+    letters.forEach((letter, i) => {
+      letter.classList.toggle('is-miss', missed !== '' && i === typed);
+    });
+  }
+
+  function writeBuffer(text: string): void {
+    if (typedText !== null && typedText.textContent !== text) typedText.textContent = text;
   }
 
   function place(): void {
@@ -166,15 +187,18 @@ export function createTaskController(root: HTMLElement): TaskController {
 
   return {
     kind,
-    setBuffer(text) {
-      if (buffer !== null && buffer.textContent !== text) buffer.textContent = text;
-    },
+    setBuffer: writeBuffer,
     type(count) {
       typed = count;
       letters.forEach((letter, i) => {
         letter.classList.toggle('is-typed', i < count);
       });
+      showMissed();
       place();
+    },
+    setMissed(keys) {
+      missed = keys;
+      showMissed();
     },
     setToken: moveToToken,
     reject() {
@@ -187,7 +211,9 @@ export function createTaskController(root: HTMLElement): TaskController {
     },
     finish(result) {
       done = true;
-      if (buffer !== null) buffer.textContent = '';
+      writeBuffer('');
+      missed = '';
+      showMissed();
       if (kana !== null) {
         kana.classList.toggle('is-correct', result === 'correct');
         kana.classList.toggle('is-miss', result === 'miss');
@@ -202,7 +228,9 @@ export function createTaskController(root: HTMLElement): TaskController {
     reset() {
       done = false;
       typed = 0;
-      if (buffer !== null) buffer.textContent = '';
+      writeBuffer('');
+      missed = '';
+      showMissed();
       if (kana !== null) kana.classList.remove('is-correct', 'is-miss');
       letters.forEach((letter) => {
         letter.classList.remove('is-typed');

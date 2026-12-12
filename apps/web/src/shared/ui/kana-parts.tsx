@@ -69,7 +69,10 @@ export function KanaParts({ items, typing = false, ghost, reading }: KanaPartsPr
                   data-task-buffer
                   className="nk-word__buf text-mono-romaji max-sm:text-mono-small font-mono"
                   aria-hidden="true"
-                />
+                >
+                  <span data-task-typed />
+                  <span data-task-missed className="nk-task__miss" />
+                </span>
               )}
             </span>
           );

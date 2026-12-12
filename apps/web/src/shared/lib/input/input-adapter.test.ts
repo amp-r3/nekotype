@@ -57,20 +57,16 @@ describe('input-adapter: keydown', () => {
   });
 
   it('ignores digits, punctuation, space and named keys', () => {
-    for (const key of [
-      '1',
-      ' ',
-      '.',
-      ',',
-      'Enter',
-      'Tab',
-      'Backspace',
-      'ArrowLeft',
-      'F5',
-      'Dead',
-    ]) {
+    for (const key of ['1', ' ', '.', ',', 'Enter', 'Tab', 'ArrowLeft', 'F5', 'Dead']) {
       expect(classifyKeyDown(keyEvent({ key }))).toEqual({ kind: 'ignore' });
     }
+  });
+
+  it('makes Backspace an erase, and leaves Ctrl+Backspace to the browser (decision 205)', () => {
+    expect(classifyKeyDown(keyEvent({ key: 'Backspace' }))).toEqual({ kind: 'erase' });
+    expect(classifyKeyDown(keyEvent({ key: 'Backspace', ctrlKey: true }))).toEqual({
+      kind: 'ignore',
+    });
   });
 });
 

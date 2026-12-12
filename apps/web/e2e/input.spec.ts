@@ -77,6 +77,42 @@ test.describe('input: keys that belong to the browser', () => {
   });
 });
 
+test.describe('input: a rejected key and Backspace (decision 205)', { tag: '@mobile' }, () => {
+  test('the rejected key stays on screen, and Backspace takes it and the letters away', async ({
+    page,
+  }) => {
+    await openRecall(page, 'し');
+    const typed = page.locator('[data-task-typed]');
+    const missed = page.locator('[data-task-missed]');
+    await page.keyboard.press('KeyX');
+    await expect(missed).toHaveText('x');
+    await expect(missed).toBeVisible();
+    await page.keyboard.press('Backspace');
+    await expect(missed).toHaveText('');
+    // `sh` is not a kana yet: Backspace erases it, and the field stays empty.
+    await page.keyboard.type('sh');
+    await expect(typed).toHaveText('sh');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Backspace');
+    await expect(typed).toHaveText('');
+    await expect(page.locator(FIELD)).toHaveValue('');
+    await expect(page.getByTestId('task-session')).toHaveText('learning · 1 of 30');
+  });
+
+  test('after Esc the key line says what to type', async ({ page, isMobile }) => {
+    await openRecall(page, 'し');
+    const line = page.getByTestId('task-type');
+    await expect(line).toBeHidden();
+    if (isMobile) await page.getByRole('button', { name: "I don't know" }).tap();
+    else {
+      await expect(page.locator('.nk-task__hint').first()).toHaveText("esc I don't know this kana");
+      await page.keyboard.press('Escape');
+    }
+    await expect(line).toBeVisible();
+    await expect(line).toHaveText('type shi');
+  });
+});
+
 async function compose(client: CDPSession, text: string): Promise<void> {
   await client.send('Input.imeSetComposition', {
     text,
@@ -110,6 +146,21 @@ test.describe('input: composition (IME emulated through the DevTools protocol)',
 
     // Typed once, the answer is right and the session goes on to the next task; typed twice, the
     // commit would be a wrong key on top of it.
+    await expect(page.getByTestId('task-session')).toHaveText('learning · 2 of 30');
+  });
+
+  test('Backspace in a Latin composition (Gboard) erases the letter it takes off', async ({
+    page,
+  }) => {
+    await openRecall(page, 'し');
+    const client = await page.context().newCDPSession(page);
+    await compose(client, 's');
+    await compose(client, 'sh');
+    // Gboard's Backspace shortens the composition: `sh` → `s`; then `shi` is typed again.
+    await compose(client, 's');
+    await composeWord(client, 'shi');
+    // Without the erase the second `h` would be a wrong key: the answer is right and the session
+    // goes on.
     await expect(page.getByTestId('task-session')).toHaveText('learning · 2 of 30');
   });
 
