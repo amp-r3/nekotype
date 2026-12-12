@@ -1026,4 +1026,48 @@ describe('learning session: the round (D13, rule 6; decision 162)', () => {
     expect(played.sort()).toEqual(['slip', 'wrong']);
     expect(env.session.summary.value?.errors).toEqual([hira('し')]);
   });
+
+  describe('a wrong choice (decision 176)', () => {
+    /** Picks a wrong option at the first recognition, then plays on to the recall of its round. */
+    async function toRoundOfChoice() {
+      const env = await setup({ seed: 5 });
+      env.session.start();
+      until(env, 'recognition');
+      const task = env.session.task.value;
+      if (task?.kind !== 'recognition') throw new Error('not recognition');
+      const { key } = task;
+      const chosen = task.options.find((option) => option !== key);
+      if (chosen === undefined) throw new Error('no wrong option');
+      show(env.session);
+      env.session.choose(task.options.indexOf(chosen));
+      env.scheduler.drain();
+      // It is a wrong answer like any other: the kana is promised and comes back.
+      expect(env.session.feedback.value?.promise).toEqual([key.slice(key.indexOf(':') + 1)]);
+      env.session.advance();
+      until(env, 'break');
+      expect(env.session.task.value).toMatchObject({ of: 'round', keys: [key] });
+      env.session.advance();
+      expect(env.session.task.value).toMatchObject({ kind: 'recall', key });
+      return { env, mixup: { key, chosen } };
+    }
+
+    it('is listed as picked instead, not as typed with errors', async () => {
+      const { env, mixup } = await toRoundOfChoice();
+      answerRight(env);
+      expect(env.session.summary.value).toMatchObject({ mixups: [mixup], errors: [] });
+    });
+
+    it('leaves its kana in both lists when it is typed with errors too', async () => {
+      const { env, mixup } = await toRoundOfChoice();
+      answerWrong(env);
+      env.session.advance();
+      expect(env.session.summary.value).toMatchObject({ mixups: [mixup], errors: [mixup.key] });
+      // The next session starts with neither.
+      env.session.start();
+      for (let guard = 0; env.session.phase.value !== 'summary' && guard < 60; guard++) {
+        answerRight(env);
+      }
+      expect(env.session.summary.value).toMatchObject({ mixups: [], errors: [] });
+    });
+  });
 });

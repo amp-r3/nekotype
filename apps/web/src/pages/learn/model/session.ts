@@ -496,6 +496,8 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const mixups: Mixup[] = [];
   /** The kana with a `wrong` verdict, in the order of their first error: the plan's wrong list. */
   const errors: LearnKanaKey[] = [];
+  /** Those judged `wrong` in a typed answer, for the summary: a wrong choice is one of `mixups`. */
+  const typedErrors: LearnKanaKey[] = [];
   /** The track of a running test; null in a learning session. */
   let testTrack: Track | null = null;
   /** A row of the test is recorded: its `test` event is written, and Leave shows the result. */
@@ -555,6 +557,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     recording = false;
     given = null;
     errors.length = 0;
+    typedErrors.length = 0;
     mixups.length = 0;
     readWords.length = 0;
     misses.value = [];
@@ -607,7 +610,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     requestSync();
     const after = store.view.value;
     // Copies: a new `start()` empties the session's lists.
-    const listed = { mixups: [...mixups], errors: [...errors] };
+    const listed = { mixups: [...mixups], errors: [...typedErrors] };
     if (before !== null && after !== null) {
       summary.value = summarize({ before, after, ...listed });
     } else {
@@ -667,7 +670,10 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     // The learner left, or the session went on: the answer is recorded, nothing is shown.
     if (run !== from || phase.value !== 'answered' || plan === null) return;
     plan.record(judged.wrong);
-    for (const key of judged.wrong) if (!errors.includes(key)) errors.push(key);
+    for (const key of judged.wrong) {
+      if (!errors.includes(key)) errors.push(key);
+      if (judged.choice === null && !typedErrors.includes(key)) typedErrors.push(key);
+    }
     if (judged.mixup !== null) {
       const { key, chosen } = judged.mixup;
       if (!mixups.some((m) => m.key === key && m.chosen === chosen)) mixups.push(judged.mixup);
