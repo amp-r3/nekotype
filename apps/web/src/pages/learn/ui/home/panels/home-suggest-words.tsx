@@ -2,7 +2,7 @@ import type { JSX } from 'preact';
 import { tPluralParts } from '@/shared/i18n';
 import { Parts } from '@/shared/ui';
 import { shownCount } from '@/entities/prompt';
-import { useWordIndex } from './use-word-index';
+import { useWordIndex } from '../../use-word-index';
 
 // The end of the katakana suggestion: the words katakana opens (design decision 197). Mounted only
 // while the suggestion shows, so only then is the katakana index loaded.

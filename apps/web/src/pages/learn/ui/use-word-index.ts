@@ -3,11 +3,15 @@ import type { Track } from '@nekotype/shared/types';
 import { loadWordIndex } from '@/entities/prompt';
 import type { WordIndex } from '@/entities/prompt';
 
-/** The word index of a track; null while it loads and after a failed load (the next visit asks again). */
-export function useWordIndex(track: Track): WordIndex | null {
+/**
+ * The word index of a track; null while it loads, after a failed load (the next visit asks again)
+ * and for no track. For lazy chunks only: the import of the content slice is static.
+ */
+export function useWordIndex(track: Track | null): WordIndex | null {
   const [index, setIndex] = useState<WordIndex | null>(null);
 
   useEffect(() => {
+    if (track === null) return undefined;
     let current = true;
     void loadWordIndex(track).then(
       (found) => {
@@ -21,5 +25,5 @@ export function useWordIndex(track: Track): WordIndex | null {
   }, [track]);
 
   // Of the track asked for: the index of the one before is not shown while this one loads.
-  return index?.track === track ? index : null;
+  return track !== null && index?.track === track ? index : null;
 }

@@ -1,11 +1,14 @@
 import type { JSX, RefObject } from 'preact';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { LearnView, RowId } from '@nekotype/model';
+import type { Track } from '@nekotype/shared/types';
 import { t, tPluralParts } from '@/shared/i18n';
+import type { TranslationPart } from '@/shared/i18n';
 import { defaultClock } from '@/shared/lib';
 import { Button } from '@/shared/ui';
 import { headOfRow } from '@/entities/learn';
 import { KanaTable } from '@/widgets/kana-table';
+import { formatCount } from '../lib/format-count';
 import type { TestResult } from '../lib/test-result';
 
 export type TestResultScreenProps = {
@@ -26,9 +29,50 @@ function fromRow(row: RowId): string {
   return head === '' ? t('test.result.fromVowels') : t('test.result.fromRow', { head });
 }
 
+/** A figure of the result: the number large, its unit small. */
+function Figure({ parts }: { readonly parts: readonly TranslationPart[] }): JSX.Element {
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.param ? (
+          <span key={i} className="text-mono-stat font-mono">
+            {part.text}
+          </span>
+        ) : (
+          <span key={i} className="text-mono-romaji text-fur-dim font-mono whitespace-pre">
+            {part.text}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * The number of words of `track` readable in `view`, once its word chunk is in; 0 before and after
+ * a failed load. The content slice is a chunk of its own, not part of the session's.
+ */
+function useReadableCount(track: Track, view: LearnView | null): number {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (view === null) return undefined;
+    let current = true;
+    void import('@/entities/prompt')
+      .then(async (prompt) => {
+        const index = await prompt.loadWordIndex(track);
+        if (current) setCount(prompt.readableWords(index, view.stats).length);
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [track, view]);
+  return count;
+}
+
 /**
  * The result of a placement test (P11 plan, D6; design decision 184), a page as the session summary:
- * the kana it placed, the row learning starts from, the line on reviews, the track's table with the
+ * the kana it placed, the words they make readable, the row learning starts from, the line on reviews, the track's table with the
  * placed kana and that row marked, the rows not checked, `go home` (Enter) and `continue the test`.
  * Below 640px the line and the actions stand over the table, so a phone reaches them.
  */
@@ -42,6 +86,7 @@ export function TestResultScreen({
   const { track, placed, next, continueFrom, left } = result;
   const count = placed.length;
   const all = t(`test.result.all.${track}`);
+  const words = useReadableCount(track, view);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -85,22 +130,19 @@ export function TestResultScreen({
             <div className="flex flex-col gap-1">
               <p className="text-ui-caption text-fur-dim">{t('test.result.placed')}</p>
               <p className="text-fur flex items-baseline" data-testid="test-result-count">
-                {tPluralParts('test.result.kana', count).map((part, i) =>
-                  part.param ? (
-                    <span key={i} className="text-mono-stat font-mono">
-                      {part.text}
-                    </span>
-                  ) : (
-                    <span
-                      key={i}
-                      className="text-mono-romaji text-fur-dim font-mono whitespace-pre"
-                    >
-                      {part.text}
-                    </span>
-                  ),
-                )}
+                <Figure parts={tPluralParts('test.result.kana', count)} />
               </p>
             </div>
+            {words > 0 && (
+              <div className="flex flex-col gap-1">
+                <p className="text-ui-caption text-fur-dim">{t('test.words')}</p>
+                <p className="text-fur flex items-baseline" data-testid="test-result-words">
+                  <Figure
+                    parts={tPluralParts('test.words.count', words, { count: formatCount(words) })}
+                  />
+                </p>
+              </div>
+            )}
             <div className="flex flex-col gap-1">
               <p className="text-ui-caption text-fur-dim" aria-hidden={next === null}>
                 {next === null ? ' ' : t('test.result.starts')}

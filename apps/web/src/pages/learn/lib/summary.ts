@@ -1,4 +1,4 @@
-import type { KanaView, LearnView } from '@nekotype/model';
+import type { KanaView, LearnView, LogStats } from '@nekotype/model';
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import type { ForecastState, Insights, ShownForecast } from '@/entities/learn';
 import type { Track } from '@nekotype/shared/types';
@@ -48,6 +48,11 @@ export type SessionSummary = {
   readonly errors: readonly LearnKanaKey[];
   /** The state of each kana of `introduced` and `learned` at the end: the colour of its cell. */
   readonly states: ReadonlyMap<LearnKanaKey, KanaView['state']>;
+  /**
+   * The statistics at the start and at the end: what the words made readable are read from (P12
+   * plan, D7); null without a view.
+   */
+  readonly stats: { readonly before: LogStats; readonly after: LogStats } | null;
 };
 
 export type SummaryInput = {
@@ -111,6 +116,7 @@ export function summarize(input: SummaryInput): SessionSummary {
     mixups: input.mixups,
     errors: input.errors,
     states,
+    stats: { before: before.stats, after: after.stats },
   };
 }
 

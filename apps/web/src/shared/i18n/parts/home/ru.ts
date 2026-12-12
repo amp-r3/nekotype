@@ -58,6 +58,7 @@ export const homeRu = {
   'summary.forecast.aria.other': 'до сессии: {before}, теперь: {count} сессии',
   'summary.forecast.opened': 'ряд {head} открыт целиком',
   'summary.forecast.openedVowels': 'гласные открыты целиком',
+  'summary.words.title': 'новые слова, которые можно прочитать',
   'summary.kana': '{kana}, {romaji}: подробнее',
   'home.since.title': 'с прошлой сессии',
   'home.since.new': 'новые',

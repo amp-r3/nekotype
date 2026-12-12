@@ -40,6 +40,21 @@ test.describe('learning session on /', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(introduced.first()).toBeFocused();
 
+    // The words the session made readable (decision 199): a card, its reading on Space, then the
+    // details of one of its kana. The card closes first, so the focus comes back to the word.
+    const words = page.getByTestId('summary-words').getByTestId('word-tile');
+    await words.first().click();
+    await expect(page.getByTestId('word-card')).toBeVisible();
+    await expect(page.getByTestId('word-card-answer')).toHaveCount(0);
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('word-card-answer')).toBeVisible();
+    await page.getByTestId('word-card-kana').first().click();
+    await expect(page.getByTestId('word-card')).toBeHidden();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(words.first()).toBeFocused();
+
     // `home` returns to `/`: the kana the session raised are under "since the last session".
     await page.getByRole('button', { name: 'home' }).click();
     await expect(page.getByTestId('home-reason')).toBeVisible();

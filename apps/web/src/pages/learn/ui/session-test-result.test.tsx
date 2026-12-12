@@ -4,6 +4,7 @@ import { render, createRef } from 'preact';
 import { act } from 'preact/test-utils';
 import type { LearnView } from '@nekotype/model';
 import { loadDictionaryPart, t } from '@/shared/i18n';
+import { loadWordIndex, readableWords } from '@/entities/prompt';
 import { key, learnedEvents, viewOfEvents } from '../lib/test-util';
 import type { TestResult } from '../lib/test-result';
 import { TestResultScreen } from './session-test-result';
@@ -73,6 +74,29 @@ describe('the test result screen (decision 184)', () => {
     const caret = container.querySelector('[data-testid="start-caret"]');
     expect(caret?.closest('button')?.getAttribute('data-kana')).toBe('か');
     expect(container.querySelectorAll('.nk-chart__head.is-start')).toHaveLength(1);
+  });
+
+  it('names the words of its track that can be read (decision 200)', async () => {
+    const view = vowelsLearned();
+    const count = readableWords(await loadWordIndex('hiragana'), view.stats).length;
+    expect(count).toBeGreaterThan(0);
+    await mount({ track: 'hiragana', placed: VOWELS.map(key), next: 'hiragana:k', ...ENDED }, view);
+    await vi.waitFor(() => {
+      expect(container.querySelector('[data-testid="test-result-words"]')?.textContent).toBe(
+        `${String(count)} words`,
+      );
+    });
+  });
+
+  it('has no figure of words with none to read', async () => {
+    await mount(
+      { track: 'hiragana', placed: [key('あ')], next: 'hiragana:k', ...ENDED },
+      viewOfEvents([]),
+    );
+    await act(async () => {
+      await loadWordIndex('hiragana');
+    });
+    expect(container.querySelector('[data-testid="test-result-words"]')).toBeNull();
   });
 
   it('says so when nothing was placed, with no table and no line on reviews', async () => {

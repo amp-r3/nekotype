@@ -4,7 +4,7 @@ import { t } from '@/shared/i18n';
 import type { ForecastState } from '@/entities/learn';
 import { shownCount } from '@/entities/prompt';
 import { forecastLine, opensText } from './forecast-copy';
-import { useWordIndex } from './use-word-index';
+import { useWordIndex } from '../../use-word-index';
 
 // The forecast under the path's title (design decision 142): one line, a rough-estimate caption
 // for the model's and the habits' basis, and the line's height held while it computes. The line
