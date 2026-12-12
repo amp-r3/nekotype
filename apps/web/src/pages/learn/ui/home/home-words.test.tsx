@@ -67,7 +67,6 @@ describe('home: the words the learner can read', () => {
   const some = viewWith(hiragana.words.slice(0, 30));
 
   it.each<[string, LearnView, StrongerState]>([
-    ['on a first visit', some, { kind: 'first' }],
     ['while "since the last session" is pending', some, { kind: 'pending' }],
     ['with no readable word', viewWith([]), READY],
   ])('is not there %s', async (_name, view, since) => {
@@ -91,6 +90,13 @@ describe('home: the words the learner can read', () => {
     await act(() => more?.click());
     expect(wordListRequest.value).toBe('hiragana');
     expect(window.location.pathname).toBe('/progress');
+  });
+
+  it('shows with no session yet, as after a placement test', async () => {
+    await mount(<HomeWords view={some} track="hiragana" since={{ kind: 'first' }} />);
+    await vi.waitFor(() => {
+      expect(tiles()).toHaveLength(12);
+    });
   });
 
   it('opens the card of a word', async () => {
