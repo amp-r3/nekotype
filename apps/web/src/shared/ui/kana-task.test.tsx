@@ -552,6 +552,20 @@ describe('createTaskController', () => {
     expect(animate).toHaveBeenCalledTimes(1);
     expect(animate.mock.calls[0]?.[1]).toMatchObject({ duration: 120 });
   });
+
+  it('starts a flash still running over rather than cancelling it', () => {
+    const controller = ready({ kind: 'recall', kana: 'ぬ' });
+    const flash = container.querySelector<HTMLElement>('[data-task-flash]');
+    if (flash === null) throw new Error('no flash');
+    const running = { currentTime: 60, play: vi.fn(), cancel: vi.fn() };
+    const animate = vi.fn();
+    Object.assign(flash, { animate, getAnimations: () => [running] });
+    controller.reject();
+    expect(running).toMatchObject({ currentTime: 0 });
+    expect(running.play).toHaveBeenCalledTimes(1);
+    expect(running.cancel).not.toHaveBeenCalled();
+    expect(animate).not.toHaveBeenCalled();
+  });
 });
 
 describe('OptionCard', () => {

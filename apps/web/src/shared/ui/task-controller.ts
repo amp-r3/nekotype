@@ -203,7 +203,14 @@ export function createTaskController(root: HTMLElement): TaskController {
     setToken: moveToToken,
     reject() {
       if (flash === null || typeof flash.animate !== 'function') return;
-      for (const animation of flash.getAnimations()) animation.cancel();
+      // A flash still running starts over (two rejected keys in a row): cancelled, it would reject
+      // its `finished` promise for nothing.
+      const running = flash.getAnimations()[0];
+      if (running !== undefined) {
+        running.currentTime = 0;
+        running.play();
+        return;
+      }
       flash.animate([{ opacity: 1 }, { opacity: 0 }], {
         duration: cssMilliseconds(root, '--dur-reject'),
         easing: reducedMotion() ? 'step-end' : 'cubic-bezier(0.4, 0, 1, 1)',
