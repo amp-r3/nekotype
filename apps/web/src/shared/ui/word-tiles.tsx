@@ -13,6 +13,8 @@ export type WordTilesProps<W extends WordTile> = {
   readonly words: readonly W[];
   /** Opens the card of a word. */
   readonly onOpen: (word: W) => void;
+  /** Columns from 136px (128px below 640px), for a list across the page; 120px without it. */
+  readonly wide?: boolean;
 };
 
 /** A word of more characters takes two tiles: a word is never broken, and a small kana is as wide as a full one. */
@@ -20,12 +22,23 @@ const WIDE_FROM = 6;
 
 /**
  * Words in a list (design decision 192): tiles of the word over its short meaning, each a button to
- * its card, in equal columns from 120px. The list is as much wider than its place as the tiles'
+ * its card, in equal columns from 120px, or wider ones (`wide`). The list is as much wider than its place as the tiles'
  * padding, so the words stand on the edge of the text.
  */
-export function WordTiles<W extends WordTile>({ words, onOpen }: WordTilesProps<W>): JSX.Element {
+export function WordTiles<W extends WordTile>({
+  words,
+  onOpen,
+  wide = false,
+}: WordTilesProps<W>): JSX.Element {
   return (
-    <ul className="-mx-3 grid grid-flow-row-dense grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-x-2 gap-y-1">
+    <ul
+      className={cx(
+        '-mx-3 grid grid-flow-row-dense gap-x-2 gap-y-1',
+        wide
+          ? 'grid-cols-[repeat(auto-fill,minmax(128px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(136px,1fr))]'
+          : 'grid-cols-[repeat(auto-fill,minmax(120px,1fr))]',
+      )}
+    >
       {words.map((word) => (
         <li
           key={word.id}
