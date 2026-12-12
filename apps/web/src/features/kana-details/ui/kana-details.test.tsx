@@ -9,6 +9,7 @@ import { KEY_A, KEY_I, KEY_U } from '../test-view';
 import { prefetchKanaDetails } from '../lib/loader';
 import { closeKanaDetails, openKanaDetails, openKanaKey } from '../model/open';
 import { KanaDetailsHost } from './kana-details-host';
+import type * as Prompt from '@/entities/prompt';
 
 // happy-dom would load the file itself.
 vi.mock('@/shared/ui/stylesheet', () => ({ loadStylesheet: () => Promise.resolve() }));
@@ -20,12 +21,23 @@ const strokes = vi.hoisted((): { calls: string[]; load: () => Promise<Chunk> } =
   load: () => Promise.resolve({}),
 }));
 
-vi.mock('@/entities/prompt', () => ({
-  loadStrokes: (track: string) => {
-    strokes.calls.push(track);
-    return strokes.load();
-  },
+// The real index by default; a test replaces it to fail or to wait.
+const words = vi.hoisted((): { load: ((track: string) => Promise<unknown>) | null } => ({
+  load: null,
 }));
+const openWord = vi.fn<(word: { readonly track: string; readonly id: string }) => void>();
+
+vi.mock('@/entities/prompt', async (original) => {
+  const actual = await original<typeof Prompt>();
+  return {
+    loadStrokes: (track: string) => {
+      strokes.calls.push(track);
+      return strokes.load();
+    },
+    loadWordIndex: (track: 'hiragana' | 'katakana') =>
+      words.load === null ? actual.loadWordIndex(track) : words.load(track),
+  };
+});
 
 // The part is optional: `text` null is a part that has not loaded.
 const mnemonic = vi.hoisted((): { text: string | null } => ({ text: null }));
@@ -33,10 +45,12 @@ const mnemonic = vi.hoisted((): { text: string | null } => ({ text: null }));
 vi.mock('@/entities/learn', async (original) => {
   const actual: Record<string, unknown> = await original();
   // The loader imports the entity at once, before this file's own lines have run.
-  const { sampleView } = await import('../test-view');
+  const { sampleStats, sampleView } = await import('../test-view');
+  const stats = sampleStats();
   return {
     ...actual,
     learnView: signal(sampleView()),
+    logStats: () => stats,
     mnemonicOf: () => mnemonic.text,
     requestMnemonics: () => undefined,
   };
@@ -64,7 +78,7 @@ describe('the kana details dialog', () => {
   async function open(key: typeof KEY_A): Promise<void> {
     opener.focus();
     await act(() => {
-      render(<KanaDetailsHost />, container);
+      render(<KanaDetailsHost onOpenWord={openWord} />, container);
       openKanaDetails(key);
     });
     // The first open fetches the dialog's chunk.
@@ -75,7 +89,7 @@ describe('the kana details dialog', () => {
 
   it('draws nothing until a kana is opened', async () => {
     await act(() => {
-      render(<KanaDetailsHost />, container);
+      render(<KanaDetailsHost onOpenWord={openWord} />, container);
     });
     expect(container.innerHTML).toBe('');
   });
@@ -147,9 +161,8 @@ describe('the kana details dialog', () => {
       openKanaDetails(KEY_U);
     });
     expect(dialog()?.open).toBe(false);
-    await act(() => {
-      closeKanaDetails();
-    });
+    // The request is gone too: it must not wait for a session to introduce the kana.
+    expect(openKanaKey.value).toBeNull();
     setImmersive(true);
     await act(() => {
       openKanaDetails(KEY_A);
@@ -184,6 +197,63 @@ describe('the kana details dialog', () => {
     });
   });
 
+  describe('the words with the kana', () => {
+    afterEach(() => {
+      words.load = null;
+      openWord.mockClear();
+    });
+
+    const section = (): Element | null | undefined =>
+      dialog()?.querySelector('[data-testid="kana-details-words"]');
+    const tiles = (): HTMLButtonElement[] => [
+      ...(section()?.querySelectorAll<HTMLButtonElement>('button') ?? []),
+    ];
+
+    it('lists the words the learner can read, each a button to its card', async () => {
+      // あ and い are introduced: the chunk has あい and いい of them alone.
+      await open(KEY_I);
+      await vi.waitFor(() => {
+        expect(tiles().length).toBeGreaterThan(0);
+      });
+      const title = section()?.querySelector('h3');
+      expect(title?.textContent).toBe(t('details.words'));
+      expect(section()?.getAttribute('aria-labelledby')).toBe(title?.id);
+      for (const tile of tiles()) {
+        expect(tile.getAttribute('aria-haspopup')).toBe('dialog');
+        expect(tile.querySelector('[lang="ja"]')?.textContent).toMatch(/^[あい]+$/);
+        expect(tile.querySelector('[lang="en"]')?.textContent).not.toBe('');
+      }
+      const [first] = tiles();
+      await act(() => {
+        first?.click();
+      });
+      const text = first?.querySelector('[lang="ja"]')?.textContent ?? '';
+      expect(openWord).toHaveBeenCalledTimes(1);
+      expect(openWord.mock.calls[0]?.[0]).toMatchObject({
+        track: 'hiragana',
+        id: `w:hiragana:${text}`,
+      });
+    });
+
+    it('has no section when the index does not load, and the next opening asks again', async () => {
+      const load = vi.fn(() => Promise.reject(new Error('offline')));
+      words.load = load;
+      await open(KEY_I);
+      expect(load).toHaveBeenCalledTimes(1);
+      expect(section()).toBeNull();
+      words.load = null;
+      await act(() => {
+        closeKanaDetails();
+      });
+      await act(() => {
+        openKanaDetails(KEY_I);
+      });
+      await vi.waitFor(() => {
+        expect(tiles().length).toBeGreaterThan(0);
+      });
+    });
+  });
+
   describe('the stroke order', () => {
     const glyph = (d: string): { s: string[] } => ({ s: [d] });
     const draw = (): HTMLButtonElement | undefined =>
@@ -202,7 +272,7 @@ describe('the kana details dialog', () => {
 
     it('asks for no chunk before a dialog opens, then for that of the kana’s track', async () => {
       await act(() => {
-        render(<KanaDetailsHost />, container);
+        render(<KanaDetailsHost onOpenWord={openWord} />, container);
       });
       await prefetchKanaDetails();
       expect(strokes.calls).toEqual([]);

@@ -32,6 +32,9 @@ export const SYNC_ENTRY = 'src/features/sync/index.ts';
 // The kana details dialog opens from the table, the home and the summary, never during a session:
 // its chunk is loaded by a dynamic import of the host and is idle-prefetched (P8 plan, D12).
 export const DETAILS_ENTRY = 'src/features/kana-details/ui/kana-details-dialog.tsx';
+// The word card opens from the lists of words and the kana details, never during a session: its chunk
+// is loaded by a dynamic import of the host and is idle-prefetched (P12 plan, D11).
+export const WORD_CARD_ENTRY = 'src/features/word-card/ui/word-card-dialog.tsx';
 // The mnemonics are an optional part of the dictionary, asked for with the session runtime and the
 // kana details: never with the first load or with a screen (P11 plan, D9).
 export const MNEMONICS_ENTRIES = [
@@ -188,11 +191,12 @@ export function checkBudget(distDir) {
     }
   }
 
-  // The sync engine, the kana details and the mnemonics stay chunks of their own that no first load
-  // and no screen pulls in.
+  // The sync engine, the kana details, the word card and the mnemonics stay chunks of their own that
+  // no first load and no screen pulls in.
   for (const [entry, what] of [
     [SYNC_ENTRY, 'The sync engine'],
     [DETAILS_ENTRY, 'The kana details dialog'],
+    [WORD_CARD_ENTRY, 'The word card'],
     ...MNEMONICS_ENTRIES.map((entry) => [entry, 'A mnemonics part']),
   ]) {
     const lazyChunk = manifest[entry];

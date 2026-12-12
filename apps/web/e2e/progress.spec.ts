@@ -130,6 +130,39 @@ test.describe('the kana table on /progress', () => {
     await expect(cell).toBeFocused();
   });
 
+  test('the details open a word, its card a kana, and Esc returns the focus to the first opener', async ({
+    page,
+  }) => {
+    await seedLog(page, '/progress', learnedLog(['い', 'う', 'が'], 20 * 60_000));
+    const cell = page.locator('[data-testid="kana-cell"][data-state="learned"]').first();
+    await cell.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toHaveAccessibleName('い i');
+    await dialog.getByRole('button', { name: 'うがい' }).press('Enter');
+
+    // One dialog at a time: the card is alone, its reading hidden and its button focused.
+    await expect(dialog).toHaveCount(1);
+    await expect(dialog).toHaveAccessibleName('うがい');
+    await expect(page.getByTestId('word-card-answer')).toHaveCount(0);
+    await expect(
+      dialog.getByRole('button', { name: 'show the reading and meaning' }),
+    ).toBeFocused();
+    await page.keyboard.press('Space');
+    const answer = page.getByTestId('word-card-answer');
+    await expect(answer).toContainText('ugai');
+    await expect(answer).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button', { name: 'う, u, learned: details' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toHaveCount(1);
+    await expect(dialog).toHaveAccessibleName('う u');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(cell).toBeFocused();
+  });
+
   test('the details draw the stroke order, long strokes taking longer, and draw draws it again', async ({
     page,
   }) => {

@@ -1,9 +1,18 @@
 import type { ComponentType, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { useSignalEffect } from '@preact/signals';
 import { loadDictionaryPart, t } from '@/shared/i18n';
 import { cx, currentPath, databaseMode, immersive, navigate } from '@/shared/lib';
 import { Footer, Link, Nav } from '@/shared/ui';
-import { KanaDetailsHost } from '@/features/kana-details';
+import type { LearnKanaKey } from '@nekotype/shared/types';
+import {
+  KanaDetailsHost,
+  closeKanaDetails,
+  openKanaDetails,
+  openKanaKey,
+} from '@/features/kana-details';
+import { WordCardHost, closeWordCard, openWordCard, wordCard } from '@/features/word-card';
+import type { WordRef } from '@/features/word-card';
 import { authAvailable, sessionExpired, signInCheck, userId } from '@/entities/user';
 import lockupUrl from '@/assets/logo/lockup.svg';
 import { LangSwitch } from './lang-switch';
@@ -41,11 +50,32 @@ function AnotherAccount(): JSX.Element | null {
   return open && View !== null ? <View /> : null;
 }
 
+// One dialog at a time (P12 plan, D5): the kana details and the word card open each other, and the
+// one that is open closes first, so the focus goes back to what opened the first of them.
+function openKanaOfWord(key: LearnKanaKey): void {
+  closeWordCard();
+  openKanaDetails(key);
+}
+
+function openWordOfKana(word: WordRef): void {
+  closeKanaDetails();
+  openWordCard(word);
+}
+
 export function App(): JSX.Element {
   const path = currentPath.value;
   const goHome = () => {
     navigate('/');
   };
+
+  // A dialog that is still loading draws nothing, so the page under it can ask for the other one:
+  // the later request wins, and the two never open over each other.
+  useSignalEffect(() => {
+    if (openKanaKey.value !== null) closeWordCard();
+  });
+  useSignalEffect(() => {
+    if (wordCard.value !== null) closeKanaDetails();
+  });
 
   return (
     <div className="bg-bg text-fur flex min-h-screen flex-col">
@@ -85,7 +115,8 @@ export function App(): JSX.Element {
         </main>
 
         <AnotherAccount />
-        <KanaDetailsHost />
+        <KanaDetailsHost onOpenWord={openWordOfKana} />
+        <WordCardHost onOpenKana={openKanaOfWord} />
 
         {!immersive.value && (
           <Footer

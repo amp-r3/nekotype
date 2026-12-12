@@ -1,6 +1,6 @@
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import type { JSX } from 'preact';
-import { useRef } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { t } from '@/shared/i18n';
 import { defaultClock } from '@/shared/lib';
 import { Dialog } from '@/shared/ui';
@@ -10,11 +10,15 @@ import { loadStylesheet } from '@/shared/ui/stylesheet';
 import strokeStyles from '@/shared/ui/strokes.css?url';
 import { detailsRows } from '../lib/lines';
 import { KanaStrokes } from './kana-strokes';
+import { KanaWords } from './kana-words';
+import type { KanaWordsProps } from './kana-words';
 
 export type KanaDetailsDialogProps = {
   /** The open kana, or null while closed: the dialog stays mounted, so closing gives the focus back. */
   readonly kanaKey: LearnKanaKey | null;
   readonly onClose: () => void;
+  /** Opens the card of a word; the caller closes the details first (one dialog at a time). */
+  readonly onOpenWord: KanaWordsProps['onOpenWord'];
 };
 
 /** The stylesheet of the stroke order, which the dialog's loader waits for (ADR 121). */
@@ -46,12 +50,22 @@ function MemoryStroke({
 
 // The details of a kana (design decision 147): what is known about it, as a dialog. Opened from the
 // table, the home and the summary; never during a session.
-export function KanaDetailsDialog({ kanaKey, onClose }: KanaDetailsDialogProps): JSX.Element {
+export function KanaDetailsDialog({
+  kanaKey,
+  onClose,
+  onOpenWord,
+}: KanaDetailsDialogProps): JSX.Element {
   // The last kana stays while the dialog closes, so its content does not vanish mid-way.
   const shown = useRef<LearnKanaKey | null>(null);
   if (kanaKey !== null) shown.current = kanaKey;
   const key = shown.current;
   const view = key === null ? undefined : learnView.value?.kana.get(key);
+  // A locked kana opens nothing, and the request does not wait for the kana to be introduced: that
+  // would open the details in the middle of a session. A reset in another tab locks an open one.
+  const refused = kanaKey !== null && view?.state === 'locked';
+  useEffect(() => {
+    if (refused) onClose();
+  }, [refused, onClose]);
   const kana = key === null ? '' : key.slice(key.indexOf(':') + 1);
   const mnemonic = key === null ? null : mnemonicOf(key);
 
@@ -117,6 +131,9 @@ export function KanaDetailsDialog({ kanaKey, onClose }: KanaDetailsDialogProps):
             </div>
           ))}
         </dl>
+      )}
+      {key !== null && view !== undefined && view.state !== 'locked' && (
+        <KanaWords kanaKey={key} open={kanaKey !== null} onOpenWord={onOpenWord} />
       )}
     </Dialog>
   );

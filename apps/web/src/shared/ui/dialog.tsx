@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { cx } from '../lib';
 
 export type DialogProps = {
@@ -34,32 +34,32 @@ export function Dialog({
   const previouslyFocusedElementRef = useRef<HTMLElement | null>(null);
   // The `open` of the latest render, read by the `close` listener.
   const openRef = useRef(open);
+  // Several dialogs may be mounted at once (the kana details, the word card): each has its own title.
+  const titleId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (open) {
-      if (!dialog.open) {
-        if (document.activeElement instanceof HTMLElement) {
-          previouslyFocusedElementRef.current = document.activeElement;
-        }
-        dialog.showModal();
-        initialFocusRef?.current?.focus();
+    if (open && !dialog.open) {
+      if (document.activeElement instanceof HTMLElement) {
+        previouslyFocusedElementRef.current = document.activeElement;
       }
-    } else {
-      if (dialog.open) {
-        dialog.close();
-      }
-      if (previouslyFocusedElementRef.current) {
-        previouslyFocusedElementRef.current.focus();
-        previouslyFocusedElementRef.current = null;
-      }
+      dialog.showModal();
+      initialFocusRef?.current?.focus();
     }
   }, [open, initialFocusRef]);
 
+  // A dialog closes with the render and opens after the paint: when one replaces another, the focus
+  // is back at the opener of the first before the second takes note of where it was.
   useLayoutEffect(() => {
     openRef.current = open;
+    if (open) return;
+    if (dialogRef.current?.open === true) dialogRef.current.close();
+    if (previouslyFocusedElementRef.current) {
+      previouslyFocusedElementRef.current.focus();
+      previouslyFocusedElementRef.current = null;
+    }
   }, [open]);
 
   // With the render, not after the paint: once a request ends and the dialog can be closed, a handler
@@ -107,11 +107,11 @@ export function Dialog({
         'bg-bg-raised border-line text-fur animate-reveal backdrop:bg-scrim m-auto max-h-[calc(100vh-var(--space-16))] w-[calc(100vw-var(--space-8))] max-w-120 overflow-y-auto rounded-md border p-0',
         className,
       )}
-      aria-labelledby="dialog-title"
+      aria-labelledby={titleId}
     >
       <div className="flex flex-col gap-4 p-4 sm:p-6">
         <div className="flex items-start justify-between">
-          <h2 id="dialog-title" className="text-ui-heading text-fur">
+          <h2 id={titleId} className="text-ui-heading text-fur">
             {title}
           </h2>
           {onClose !== undefined && (

@@ -29,7 +29,7 @@ const PARTS: readonly (readonly [string, Record<string, string>, RegExp])[] = [
   // file of another name adds it here. The report dialog keeps `session.report.*` and loads the part
   // itself (`loadReportDialog`), so it opens from any screen.
   ['session', sessionEn, /^(pages\/learn\/ui\/session-|entities\/prompt\/ui\/report-dialog)/],
-  ['details', detailsEn, /^features\/kana-details\//],
+  ['details', detailsEn, /^features\/(kana-details|word-card)\//],
   // The "another account" dialog loads the settings part before it shows (design decision 118).
   ['profile', profileEn, /^(pages\/profile|features\/sync\/ui)\//],
   ['about', aboutEn, /^pages\/about\//],

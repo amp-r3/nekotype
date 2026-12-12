@@ -7,7 +7,7 @@ Working file of phase P12 ([phases.md](docs/spec/phases.md), item 13), written b
 P12 shows the learner the words they can already read with the kana they know, and lets them read some when nothing is due.
 
 - **The words the learner can read** of the selected track: the most recent on `/`, under "since the last session"; all of them on "Progress", under the row that opens them.
-- **What a session or a row opens.** The session summary lists the words that became readable during the session. The current row, the forecast, the katakana suggestion and the summary's forecast name how many words a row, or katakana, opens. The result of the placement test names how many words the learner can read now.
+- **What a session or a row opens.** The session summary lists the words that became readable during the session. The forecast, the katakana suggestion and the summary's forecast name how many words a row, or katakana, opens. The result of the placement test names how many words the learner can read now.
 - **A card for each word:** the word; its reading and English meaning, hidden until shown; its kana and rules; `report a problem`. It opens from `/`, the summary, the kana details and "Progress".
 - **The kana details** list up to 5 readable words with the kana. A locked kana still opens nothing.
 - **Reading when nothing is due:** 20 readable words of both tracks, then a round of the kana read wrong. It is a sandbox that logs nothing.
@@ -143,7 +143,7 @@ type WordIndex = {
 - A new slice `features/word-card`:
   - `openWordCard(word: { readonly track: Track; readonly id: string }): void`, `closeWordCard(): void`, and `wordCard: ReadonlySignal<{ readonly track: Track; readonly id: string } | null>`. Opening does nothing while `immersive`, so a running session never opens a card.
   - `WordCardHost({ onOpenKana }: { readonly onOpenKana: (key: LearnKanaKey) => void })` sits in `App.tsx` beside `KanaDetailsHost`. It closes the card on a path change, and it loads the dialog, the dictionary part `details` and the track's index lazily.
-  - `prefetchWordCard()` joins the idle prefetch of `app/prefetch.ts`.
+  - `prefetchWordCard()` joins the idle prefetch of `app/prefetch.ts`. It fetches the dialog and the dictionary part, not an index.
   - The dialog is `ui/word-card-dialog.tsx`, a lazy chunk built on `shared/ui/dialog.tsx`.
 - The dialog shows:
   - the word (`lang="ja"`);
@@ -154,32 +154,38 @@ type WordIndex = {
 - **One dialog at a time.** `App.tsx` composes the card's `onOpenKana` as `closeWordCard()` then `openKanaDetails(key)`, and the details' `onOpenWord` (D8) as `closeKanaDetails()` then `openWordCard(word)`. Each dialog closes before the next one opens, so the focus goes back to the element that opened the first.
 - Meanings are English in both languages of the interface and are marked `lang="en"`. The card's strings are the keys `word.*` of the part `details`.
 - The card logs and grades nothing.
+- **Added during PR 4:**
+  - Space shows the reading anywhere in the card, also on a kana (decision 193); Enter opens the kana.
+  - The sizes of the word and the width of its tile go by its characters, not its kana: a small kana is as wide as a full one. A word of 8 characters is `jp-cell` on a phone, not `jp-test-sm` as in decision 193: it does not fit beside a `✕` of 44px at 360px.
+  - The word in a list is `shared/ui/word-tiles.tsx`: `WordTiles({ words, onOpen })` (decision 192), in columns from 120px, the width of the kana details. PR 5 adds the 136px (128px below 640px) of the other lists.
+  - A kana as a cell that opens its details is `shared/ui/kana-cell-button.tsx`, which the home and the summary use too.
+  - The shared `Dialog` closes before the paint and opens after it, and each dialog has a title id of its own: two that are mounted at once no longer share a name.
 
 ### D6. The words on `/`
 
-- **The block.** The home panels gain `HomeWords` (`ui/home/panels/home-words.tsx`, `data-testid="home-words"`). It comes right after "since the last session" in both orders of the home. It shows when the home is not a first visit (`first` is false) and the selected track has a readable word. It holds:
+- **The block.** The home panels gain `HomeWords` (`ui/home/panels/home-words.tsx`, `data-testid="home-words"`). It is a band across the full width between the top (the action and "since the last session") and the path; below 640px it comes last, after "since the last session" (decision 196). It shows when the home is not a first visit (`first` is false), "since the last session" is not pending and the selected track has a readable word. It holds:
   - `words you can read now`, with their number;
   - the first `WORDS_LISTED` = 12 of `readableWords`, each a button to its card, with its short meaning;
   - `and N more` while more are readable: a button that calls `requestWordList(track)` with the selected track (D9) and navigates to `/progress`;
   - when every word of the index is readable, a line that says so in place of `and N more`.
-- **Shared parts.** The list of words and `and N more` is `ui/word-buttons.tsx` of `pages/learn`, which exports `WORDS_LISTED`; the summary uses it too (D7). The panels read the index through `useWordIndex(track): WordIndex | null` (`ui/home/panels/use-word-index.ts`), which is null while the index loads and after a failed load.
+- **Shared parts.** The list of words (`WordTiles` of `shared/ui/word-tiles.tsx`, D5) and `and N more` is `ui/word-buttons.tsx` of `pages/learn`, which exports `WORDS_LISTED`; the summary uses it too (D7). The panels read the index through `useWordIndex(track): WordIndex | null` (`ui/home/panels/use-word-index.ts`), which is null while the index loads and after a failed load.
 - **When it is computed.** The panels load the selected track's index while the home is mounted and compute the block from `learnView`. Nothing is computed during a session, when the home is not mounted. Until the index has loaded the block is not shown, and a failed load leaves it out until the next visit.
 - **What a row opens.** Each number goes through `shownCount`:
-  - `HomePath`: the current row names the words it opens (`byRow`);
-  - `HomeForecast`: the line names the words its row opens;
+  - `HomeForecast`: the line names the words its row opens (`byRow`), also when the row has no forecast yet;
+  - `HomePath` shows no number: one number in one place. **Changed by decision 197** in the design session; the plan had the number on the current row too;
   - the katakana suggestion names `words.length` of the katakana index.
 - **Slots of `HomeAction`.** It gains `suggestNote: JSX.Element | null`, which the panels' `HomeSuggestWords` fills. That component loads the katakana index only while the suggestion shows. Without it, the suggestion stays as it is now. The second slot, `readOffer`, is for D10.
-- **Strings:** the keys `home.words.*`, `home.path.opens`, `home.forecast.opens` and `home.suggest.words` of the part `home`, one for each text of the export.
+- **Strings:** the keys `home.words.*`, `home.forecast.opens` and `home.suggest.words` of the part `home`, one for each text of the export.
 - **Cost.** `home-cost.spec.ts` times `home-words` as it times the forecast and "since", against the same 300 ms. Until P14 a breach is a warning ([ADR 135](docs/adr/135-the-budgets-are-the-only-lines-and-cost-tests-report-until-p14.md)).
 
 ### D7. The session summary and the test result
 
-- **The summary.** The summary panel lists `new words you can read` after `new · learned`.
+- **The summary.** The summary panel lists `new words you can read` after `new · learned`, as a row across the full width (decision 199).
   - The words are those of both tracks that are readable in the statistics of the view after the session and not in the view before it. `summaryWords(indexes: readonly WordIndex[], before: LogStats, after: LogStats): readonly IndexedWord[]` in `pages/learn/lib/summary-words.ts` computes them, in the order of `readableWords`.
   - They are shown by track, the session's track first. Each track's words use `ui/word-buttons.tsx` (D6): at most `WORDS_LISTED`, then an `and N more` of their own, which calls `requestWordList(track)` with that list's track and navigates to `/progress`. Each word opens its card. With no such word there is no section.
   - The panel loads the session track's index. It loads the other track's only when a kana of that track, or a rule, entered `introOrder` during the session.
 - `SummaryForecast` names the words of the row the session opened, through `shownCount`.
-- **The test result** names the number of words of its track that are readable after the test, `readableWords(index, after.stats).length`, when that number is not 0.
+- **The test result** names the number of words of its track that are readable after the test, `readableWords(index, after.stats).length`, when that number is not 0, as a third figure between the kana marked and the start (decision 200).
 - Strings: `summary.words.*` in the part `home`; `test.words` in the part `session`.
 
 ### D8. The kana details
@@ -191,10 +197,10 @@ type WordIndex = {
 ### D9. The words on "Progress"
 
 - **The list.** `pages/progress/ui/word-list.tsx` sits under the chart and the test entry. It is for the track the page shows, and it loads that track's index through a dynamic import. It lists, in track order, the rows of `trackRows(track)` that open a word, each as an accordion:
-  - **The row's button** has `aria-expanded`. It holds the row's name and the number of its words through `shownCount`. For a row with a kana introduced, it also holds how many of them are readable.
+  - **The row's button** has `aria-expanded`. It holds the row's name and the number of its words through `shownCount`. For a row with a kana introduced, it also holds how many of them are readable; that number is shown below 20 too (decision 202; the note in decision 203 that PR 7 settles it is out of date).
   - **Unfolded by default** are the last `ROWS_OPEN` = 2 rows in track order that have a kana introduced; every other row starts folded. The learner folds and unfolds any row; the choice lasts while the page is shown and is not stored.
   - A folded row renders none of its words, so a track learned to the end shows its rows, not 1,067 buttons.
-  - In an unfolded row (`byRow`), a readable word is a button to its card, with its short meaning; any other word is dim and is not a button.
+  - In an unfolded row (`byRow`), a readable word is a button to its card, with its short meaning; the others follow under `need more kana` as a dense line of dim words without meanings, not buttons (decision 202).
 - **The request from `/` and the summary.** `entities/learn` gains `requestWordList(track: Track): void`, `wordListRequest: ReadonlySignal<Track | null>` and `takeWordListRequest(): void`, like the placement request ([ADR 020](docs/adr/020-readonlysignal-export-pattern-for-store-state.md)). When "Progress" finds a request, it takes it and shows the request's track. Once the list is shown, it focuses the list's heading (`tabIndex={-1}`), which scrolls the list into view. A request does not survive a reload.
 - Strings: `stats.words.*` in the part `progress`.
 
@@ -220,7 +226,7 @@ type WordIndex = {
 - **The runtime.**
   - `openReading()` in `session-runtime.tsx` loads the index of each track with a kana introduced and takes their readable words. It opens the core with their items, which the word view and its report read.
   - The learn page gains the view `'read'` and `startReading`, which focuses the input and loads the runtime as `startSession` does.
-  - **The end** is a screen of its own, never the session summary, which would show an empty `new · learned`. It holds the number of words read and the words in the order read, those read wrong marked, each opening its card (id `w:<track>:<text>`). Enter, or its main button, returns to `/`. It shows no forecast, counters or kana that got stronger.
+  - **The end** is a screen of its own, never the session summary, which would show an empty `new · learned`. It holds the number of words read, and of those read wrong, and the words in the order read, those read wrong marked with a `miss` bar and a tooltip (decision 201), each opening its card (id `w:<track>:<text>`). Enter, or its main button, returns to `/`. It shows no forecast, counters or kana that got stronger.
 - A keystroke renders nothing, as in a word task. The reading session is `immersive` until its end screen, as a session is until its summary.
 - Strings: `read.*` in the part `session`.
 - Reason: phases.md, "Reading when nothing is due". Answers on a day with nothing due are overlearning, and the sandbox keeps them out of the model, the streak and the counters.
@@ -242,43 +248,9 @@ type WordIndex = {
 - `check-budget.mjs` keeps `features/word-card/ui/word-card-dialog.tsx` out of the initial chunk, as it keeps `DETAILS_ENTRY`.
 - Reason: like the kana details, the card's host must live in `App.tsx` to open over any route. phases.md says so in its acceptance item.
 
-## 4. Design brief
+## 4. Design
 
-For M1, starting from the places of design decision 152 and the components of the design system. Each screen comes in light and dark, on desktop and on a phone (below 640px), in English and Russian. Meanings stay English in both languages.
-
-1. **`/`, the words**, under "since the last session":
-   - the count;
-   - 1 to 12 words with their short meanings;
-   - more than 12, with `and N more`;
-   - every word of the track readable (1,067 hiragana words, 821 katakana ones).
-
-   It is hidden on a first visit and with no readable word. The longest word has 11 kana (`そうこうしているうちに`). Short meanings have a median of 9 characters, and those over 40 are reviewed in M2.
-
-2. **What a row opens:**
-   - the current row on the path, and the forecast line, with a number from 20 (the s row opens 24 words, the r row 220) and without one;
-   - the katakana suggestion with 821 words;
-   - the summary's forecast for a row the session opened.
-3. **The offer**, with the reason `none`: the sleeping cat, `nothing to review now`, the next review and `read words` as a secondary action. It also comes beside the katakana suggestion, which stays the primary action.
-4. **The summary:** `new words you can read` after `new · learned`, with 1 word, 12 words, and more than 12; words of both scripts, by script, each script with its own `and N more`. Also the test result's line with its number of words.
-5. **The word card:**
-   - before and after the reading and the meaning are shown;
-   - a long word, and a long meaning of 105 characters;
-   - a word with っ and ー, and so with its rules;
-   - the kana as buttons;
-   - `report a problem`;
-   - on a phone.
-6. **The kana details:**
-   - 1 to 5 words, below what the dialog shows now.
-7. **"Progress"**, the list under the chart:
-   - the rows as accordions: the last 2 rows with a kana introduced unfolded, with readable and dim words;
-   - folded rows: introduced ones with their readable count, and not introduced ones with a number of words and without one;
-   - a track whose words are all readable;
-   - the list reached from `and N more`, with its heading focused;
-   - on a phone.
-8. **The reading session:**
-   - the word task as in a session;
-   - the round's break screen;
-   - its own end, not the session summary: the number of words read, the words with those read wrong marked, each opening its card, and the way back to `/`.
+The design session (M1) is done: decisions 192–203 of [`docs/design/source/decisions.md`](docs/design/source/decisions.md), exported with PR 4. Each card of §7 names its decisions. Where a decision of §3 says less than the export, the export holds the layout and the texts; where the two differ, §3 has been edited and says so.
 
 ## 5. Rules of the phase
 
@@ -296,7 +268,7 @@ For M1, starting from the places of design decision 152 and the components of th
 
 - **PRs 3 and 5** run `/code-review medium` on the branch before the push, with no advisor review (ADR 136): the index of PR 3 is the base of PRs 5–7, and PR 5 holds the accordions, the kana chart and the focus. The description lists what the review found and what was fixed.
 - **PRs 2, 7 and 9** are pushed without a review: their tests, the budget script, the preview and M2 cover them.
-- No code of a P12 screen comes before M1 is done. PR 4 copies the export into `docs/design/source/` (decisions from 192). It also edits this plan: the design brief comes out, and the decision numbers go into cards 4–8.
+- No code of a P12 screen comes before M1 is done. PR 4 copies the export into `docs/design/source/` (decisions from 192). It also edits this plan: the design brief is out, and the decision numbers are in cards 4–8.
 - Nothing of P12 computes in a key handler, or while a session runs, except the reading session's own plan.
 
 ## 6. Maintainer's manual steps
@@ -371,6 +343,7 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 ### PR 4 — The word card
 
 - **Branch:** `p12-04-word-card`. **Depends on:** PR 3, M1.
+- **Design:** decisions 192–195, 203.
 - **Goal:** D5, the words of D8 in the kana details, and D11. It copies the export in and edits this plan (§5).
 - **Done when:**
   - unit tests:
@@ -388,13 +361,14 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 ### PR 5 — The words on "Progress"
 
 - **Branch:** `p12-05-progress-words`. **Depends on:** PR 4.
+- **Design:** decisions 192, 202.
 - **Goal:** D9.
 - **Done when:**
   - unit tests:
     - the rows come in track order with their words, and rows with no word are left out;
     - only the last 2 rows with a kana introduced start unfolded, any row folds and unfolds, and a folded row renders no word;
     - an unfolded row has buttons for readable words and dim words for the others;
-    - a row's button names its number of words from 20 on, and its readable words once it has a kana introduced;
+    - a row's button names its number of words from 20 on, and its readable words, however few, once it has a kana introduced;
     - a waiting request shows its track and focuses the list's heading;
   - the list works from the keyboard and is named for screen readers (acceptance, the list). The code review of §5 is done;
   - preview: "Progress" lists the words with the last rows unfolded, and a locked kana still opens nothing.
@@ -404,9 +378,10 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 ### PR 6 — The words on `/`
 
 - **Branch:** `p12-06-home-words`. **Depends on:** PR 5.
+- **Design:** decisions 192, 196, 197.
 - **Goal:** D6.
 - **Done when:**
-  - unit tests: the block's states (hidden on a first visit and with no readable word, up to 12 words, `and N more`, every word readable), its order, and `and N more` asking for the list; the numbers of the path, the forecast and the katakana suggestion, from 20 on;
+  - unit tests: the block's states (hidden on a first visit and with no readable word, up to 12 words, `and N more`, every word readable), its order, and `and N more` asking for the list; the numbers of the forecast and the katakana suggestion, from 20 on, and none on the path;
   - `home-cost.spec.ts` reports `home-words` (acceptance: within 300 ms of the store being ready, at 4× CPU and 40,000 answers; a warning until P14). The budgets before and after are in the description, and the code review and the advisor's review of §5 are done;
   - preview: after a session `/` shows the words, and `and N more` lands on the list of "Progress".
 - **Spec:**
@@ -417,6 +392,7 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 ### PR 7 — The words in the summary and the test result
 
 - **Branch:** `p12-07-summary-words`. **Depends on:** PR 6.
+- **Design:** decisions 192, 199, 200.
 - **Goal:** D7.
 - **Done when:**
   - unit tests:
@@ -433,6 +409,7 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 ### PR 8 — Reading when nothing is due
 
 - **Branch:** `p12-08-reading`. **Depends on:** PR 6.
+- **Design:** decisions 198, 201.
 - **Goal:** D10.
 - **Done when:**
   - unit tests (acceptance):

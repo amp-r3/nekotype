@@ -1,0 +1,207 @@
+import type { JSX } from 'preact';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import type { LearnKanaKey } from '@nekotype/shared/types';
+import { t } from '@/shared/i18n';
+import { useOnline } from '@/shared/lib';
+import { Button, Dialog, Notice } from '@/shared/ui';
+import { KanaCellButton } from '@/shared/ui/kana-cell-button';
+import { focusThen } from '@/shared/ui/opener';
+import { displayRomaji, learnView } from '@/entities/learn';
+import { wordReading } from '@/entities/prompt';
+import type { IndexedWord } from '@/entities/prompt';
+import { learnStrictness } from '@/entities/settings';
+import { useReport } from './use-report';
+
+export type WordCardDialogProps = {
+  readonly open: boolean;
+  readonly word: IndexedWord;
+  readonly onClose: () => void;
+  readonly onOpenKana: (key: LearnKanaKey) => void;
+};
+
+/**
+ * The size of the word, so it stays on one line of the dialog beside `✕` (decision 193). By its
+ * characters: a small kana is as wide as a full one.
+ */
+function sizeOf(text: string): string {
+  const length = Array.from(text).length;
+  if (length <= 5) return 'text-jp-solo-sm';
+  if (length === 6) return 'text-jp-solo-sm max-sm:text-jp-test-sm';
+  if (length === 7) return 'text-jp-test-sm';
+  return 'text-jp-test-sm max-sm:text-jp-cell max-sm:tracking-normal';
+}
+
+/** The word's kana, each once and in reading order, as cells that open their details (decision 194). */
+function WordKana({
+  word,
+  shown,
+  onOpen,
+}: {
+  readonly word: IndexedWord;
+  /** The reading is shown: the romaji joins the names of the cells, which would give it away before. */
+  readonly shown: boolean;
+  readonly onOpen: (key: LearnKanaKey) => void;
+}): JSX.Element {
+  return (
+    <ul className="flex flex-wrap gap-x-2 gap-y-3 pb-1">
+      {[...new Set(word.entry.keys)].map((key) => {
+        const kana = key.slice(key.indexOf(':') + 1);
+        const state = learnView.value?.kana.get(key)?.state ?? 'locked';
+        const said = { kana, state: t(`learn.chart.state.${state}`) };
+        return (
+          <li key={key}>
+            <KanaCellButton
+              kana={kana}
+              state={state}
+              label={
+                shown
+                  ? t('word.cellShown', { ...said, romaji: displayRomaji(key) })
+                  : t('word.cell', said)
+              }
+              testId="word-card-kana"
+              onOpen={() => {
+                onOpen(key);
+              }}
+            />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function WordRules({ word }: { readonly word: IndexedWord }): JSX.Element {
+  return (
+    <ul className="text-fur-dim flex flex-col gap-1">
+      {word.entry.rules.map((rule) => {
+        const sokuon = rule === 'rule:sokuon';
+        const mark = !sokuon ? 'ー' : word.track === 'katakana' ? 'ッ' : 'っ';
+        return (
+          <li key={rule} className="flex items-baseline gap-2">
+            <span lang="ja" className="font-jp text-jp-body text-eye">
+              {mark}
+            </span>
+            <span>{t(sokuon ? 'word.rule.sokuon' : 'word.rule.choon')}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * The card of a word (design decisions 193, 194): the word; its reading and meaning, hidden until
+ * the learner shows them; its kana and rules; `report a problem`. It writes nothing and grades
+ * nothing. The host gives it a new `key` for every opening, so each one starts hidden.
+ */
+export function WordCardDialog({
+  open,
+  word,
+  onClose,
+  onOpenKana,
+}: WordCardDialogProps): JSX.Element {
+  const [shown, setShown] = useState(false);
+  const showRef = useRef<HTMLButtonElement | null>(null);
+  const answerRef = useRef<HTMLDivElement | null>(null);
+  const online = useOnline();
+  const report = useReport(open);
+
+  // The button that had the focus is gone: what it showed takes it, and a screen reader reads it.
+  useLayoutEffect(() => {
+    if (shown) answerRef.current?.focus();
+  }, [shown]);
+
+  const show = (): void => {
+    setShown(true);
+  };
+  // Space shows the answer wherever the focus is in the card (decision 193). On the document: a click
+  // beside the controls leaves the focus on the page. In the report over the card it is the report's.
+  const spaceShows = open && !shown && !report.open;
+  useEffect(() => {
+    if (!spaceShows) return undefined;
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key !== ' ' || event.defaultPrevented) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      setShown(true);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [spaceShows]);
+
+  return (
+    <>
+      {report.loaded !== null && (
+        // Before the card: when both close at once the report closes first, and the focus ends at the
+        // card's opener.
+        <report.loaded.Dialog
+          key={report.loaded.n}
+          open={report.open}
+          item={word}
+          contentVersion={report.loaded.contentVersion}
+          onClose={report.close}
+        />
+      )}
+      <Dialog
+        open={open}
+        onClose={onClose}
+        closeLabel={t('details.close')}
+        initialFocusRef={showRef}
+        title={
+          <span lang="ja" className={`font-jp block wrap-anywhere ${sizeOf(word.text)}`}>
+            {word.text}
+          </span>
+        }
+      >
+        <div className="text-ui-body text-fur flex flex-col gap-6 py-1" data-testid="word-card">
+          <div className="min-h-[52px]">
+            {shown ? (
+              <div
+                ref={answerRef}
+                tabIndex={-1}
+                className="flex flex-col gap-1"
+                data-testid="word-card-answer"
+              >
+                <p className="text-mono-romaji text-fur-dim font-mono">
+                  {wordReading(word.text, learnStrictness.value)}
+                </p>
+                <p lang="en">{word.meaning}</p>
+              </div>
+            ) : (
+              <Button
+                buttonRef={showRef}
+                hint={t('word.space')}
+                hintClassName="pointer-coarse:hidden"
+                onClick={show}
+              >
+                {t('word.show')}
+              </Button>
+            )}
+          </div>
+          <dl className="grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-6 gap-y-4">
+            <dt className="text-ui-caption text-fur-dim">{t('word.kana')}</dt>
+            <dd>
+              <WordKana word={word} shown={shown} onOpen={onOpenKana} />
+            </dd>
+            {word.entry.rules.length > 0 && (
+              <>
+                <dt className="text-ui-caption text-fur-dim">{t('word.rules')}</dt>
+                <dd>
+                  <WordRules word={word} />
+                </dd>
+              </>
+            )}
+          </dl>
+          <div className="-mt-2 -ml-2 flex flex-wrap items-center gap-x-2">
+            <Button variant="text" size="sm" disabled={!online} onClick={focusThen(report.request)}>
+              {t('word.report')}
+            </Button>
+            {report.failed && <Notice tone="miss">{t('word.reportNotLoaded')}</Notice>}
+          </div>
+        </div>
+      </Dialog>
+    </>
+  );
+}
