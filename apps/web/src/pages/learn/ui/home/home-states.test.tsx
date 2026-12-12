@@ -42,6 +42,7 @@ function action(over: Partial<HomeActionProps>): preact.VNode {
       track="hiragana"
       canStart={true}
       suggest={false}
+      suggestNote={null}
       now={NOW}
       onStart={() => undefined}
       onSuggest={() => undefined}

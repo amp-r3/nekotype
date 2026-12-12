@@ -1,0 +1,55 @@
+import type { JSX } from 'preact';
+import { useMemo, useRef } from 'preact/hooks';
+import type { LearnView } from '@nekotype/model';
+import type { Track } from '@nekotype/shared/types';
+import { t } from '@/shared/i18n';
+import type { StrongerState } from '@/entities/learn';
+import { readableWords } from '@/entities/prompt';
+import { formatCount, WordButtons } from '../../word-buttons';
+import { useWordIndex } from './use-word-index';
+
+// The words the learner can read of the selected track, the most recent first (design decision 196):
+// a band across the page. It comes after "since the last session", and is left out until the words
+// are loaded and while none is readable. Once shown for a track it stays while "since" computes
+// again (a sync): a tile may hold the focus, or a card opened from it.
+export function HomeWords({
+  view,
+  track,
+  since,
+}: {
+  readonly view: LearnView;
+  readonly track: Track;
+  readonly since: StrongerState;
+}): JSX.Element | null {
+  const index = useWordIndex(track);
+  const settled = useRef<Track | null>(null);
+  if (since.kind === 'ready') settled.current = track;
+  const words = useMemo(
+    () => (index === null ? null : readableWords(index, view.stats)),
+    [index, view],
+  );
+  const waits = since.kind === 'first' || settled.current !== track;
+  if (waits || index === null || words === null || words.length === 0) {
+    return null;
+  }
+  return (
+    <section
+      className="nk-home__words flex min-w-0 flex-col gap-4"
+      aria-labelledby="home-words-title"
+      data-testid="home-words"
+    >
+      <h2
+        id="home-words-title"
+        className="text-ui-heading text-fur flex flex-wrap items-baseline gap-x-3"
+      >
+        {t('home.words.title')}{' '}
+        <span className="text-mono-romaji text-fur-dim font-mono">{formatCount(words.length)}</span>
+      </h2>
+      <WordButtons
+        words={words}
+        track={track}
+        every={words.length === index.words.length ? t(`home.words.every.${track}`) : null}
+      />
+    </section>
+  );
+}

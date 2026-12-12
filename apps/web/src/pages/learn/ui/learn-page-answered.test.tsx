@@ -27,6 +27,8 @@ describe('learn page: after the first answer', () => {
     // One answer a day for six days, the last of them now.
     await seedLog(db, Date.now() - 5 * 86_400_000, (store, clock) => {
       store.introduce(key('あ'));
+      // Two vowels spell words, so the home has its words block.
+      store.introduce(key('い'));
       for (let day = 0; day < 6; day++) {
         store.recordAnswer({
           task: 'recall',
@@ -67,7 +69,8 @@ describe('learn page: after the first answer', () => {
   });
 
   // The DOM follows the screen at its width (design decision 153): on a desktop the action, then
-  // "since the last session", then the path; below 640px the action, the path, then since.
+  // "since the last session", the words, then the path; below 640px the action, the path, since and
+  // the words.
   async function mountAt(desktop: boolean): Promise<string[]> {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: desktop && query === '(min-width: 640px)',
@@ -78,7 +81,7 @@ describe('learn page: after the first answer', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     render(<LearnPage />, container);
-    for (let i = 0; i < 100 && container.querySelector('#home-since-title') === null; i++) {
+    for (let i = 0; i < 100 && container.querySelector('#home-words-title') === null; i++) {
       await act(settle);
     }
     return Array.from(container.querySelectorAll('.nk-home > *')).map(
@@ -86,10 +89,20 @@ describe('learn page: after the first answer', () => {
     );
   }
 
-  it('orders the action, since the last session and the path by width', async () => {
-    expect(await mountAt(true)).toEqual(['nk-home__act', 'nk-home__since', 'nk-home__path']);
+  it('orders the action, since the last session, the words and the path by width', async () => {
+    expect(await mountAt(true)).toEqual([
+      'nk-home__act',
+      'nk-home__since',
+      'nk-home__words',
+      'nk-home__path',
+    ]);
     render(null, container);
     container.remove();
-    expect(await mountAt(false)).toEqual(['nk-home__act', 'nk-home__path', 'nk-home__since']);
+    expect(await mountAt(false)).toEqual([
+      'nk-home__act',
+      'nk-home__path',
+      'nk-home__since',
+      'nk-home__words',
+    ]);
   });
 });
