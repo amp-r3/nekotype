@@ -67,9 +67,12 @@ function Median({
 export function SummaryForecast({
   change,
   track,
+  opens,
 }: {
   readonly change: ForecastChange;
   readonly track: Track;
+  /** The words the row of `before` opens, when there are enough to name (decision 199). */
+  readonly opens: number | null;
 }): JSX.Element {
   const { before, after } = change;
   const opened = rowOpened(before, after);
@@ -82,6 +85,7 @@ export function SummaryForecast({
       {opened && before !== null && (
         <p className="text-ui-body text-fur" data-testid="summary-forecast-opened">
           {openedLine(before)}
+          {opens !== null && tPlural('home.forecast.opens', opens)}
         </p>
       )}
       {after.kind === 'ready' ? (

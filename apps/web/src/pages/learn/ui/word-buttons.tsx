@@ -1,19 +1,16 @@
 import type { JSX } from 'preact';
 import type { Track } from '@nekotype/shared/types';
-import { locale, t } from '@/shared/i18n';
+import { t } from '@/shared/i18n';
 import { Button } from '@/shared/ui';
 import { WordTiles } from '@/shared/ui/word-tiles';
 import { navigate } from '@/shared/lib';
 import { requestWordList } from '@/entities/learn';
 import type { IndexedWord } from '@/entities/prompt';
 import { openWordCard } from '@/features/word-card';
+import { formatCount } from '../lib/format-count';
 
 /** The most words a list of the home or the summary shows; the rest are on "Progress". */
 export const WORDS_LISTED = 12;
-
-/** A number of words, grouped as the language writes it: `1,067`, `1 067`. */
-export const formatCount = (count: number): string =>
-  new Intl.NumberFormat(locale.value).format(count);
 
 export type WordButtonsProps = {
   /** The words in the order they are listed: the first `WORDS_LISTED` show. */

@@ -18,6 +18,7 @@ const summary: SessionSummary = {
   mixups: [],
   errors: [],
   states: new Map(),
+  stats: null,
 };
 
 function fakeModel(reason: Reason | null): SummaryModel {

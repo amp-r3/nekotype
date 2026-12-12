@@ -555,6 +555,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
         slower: [],
         ...listed,
         states: new Map(),
+        stats: null,
       };
     }
     phase.value = 'summary';

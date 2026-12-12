@@ -1,11 +1,17 @@
 import type { ComponentChildren, JSX } from 'preact';
+import { useMemo } from 'preact/hooks';
 import type { Track } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
+import { shownCount } from '@/entities/prompt';
+import type { WordIndex } from '@/entities/prompt';
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import { isEmptySummary } from '../lib/summary';
+import { mayOpenWords, summaryWords } from '../lib/summary-words';
 import type { ForecastChange, MedianChange, SessionSummary } from '../lib/summary';
 import { KanaCell, KanaText } from './kana-buttons';
 import { SummaryForecast } from './summary-forecast';
+import { SummaryWords } from './summary-panel-words';
+import { useWordIndex } from './use-word-index';
 
 export type SummaryPanelProps = {
   readonly summary: SessionSummary;
@@ -96,23 +102,48 @@ function Changes({
 /** What a learning session changed (docs/spec/learning.md, "Session summary"); empty sections are not shown. */
 export function SummaryPanel({ summary, change, track, onOpen }: SummaryPanelProps): JSX.Element {
   const confused = summary.mixups.length > 0 || summary.errors.length > 0;
+  const other: Track = track === 'hiragana' ? 'katakana' : 'hiragana';
+  const { stats } = summary;
+  // The other track's words are loaded only when the session may have opened one.
+  const index = useWordIndex(track);
+  const otherIndex = useWordIndex(
+    stats !== null && mayOpenWords(other, stats.before, stats.after) ? other : null,
+  );
+  const words = useMemo(() => {
+    if (stats === null) return [];
+    const loaded = [index, otherIndex].filter((found): found is WordIndex => found !== null);
+    return summaryWords(loaded, stats.before, stats.after);
+  }, [stats, index, otherIndex]);
+  const opened = change.before;
+  const opens =
+    opened === null || index === null ? null : shownCount(index.byRow.get(opened.row)?.length ?? 0);
   return (
     <div className="flex w-full max-w-[880px] flex-col gap-8" data-testid="summary">
-      <SummaryForecast change={change} track={track} />
-      {isEmptySummary(summary) && (
+      <SummaryForecast change={change} track={track} opens={opens} />
+      {isEmptySummary(summary) && words.length === 0 && (
         <p className="text-fur-dim text-ui-body">{t('learn.summary.empty')}</p>
       )}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-x-12 gap-y-8 max-sm:grid-cols-1 max-sm:gap-6">
-        {summary.introduced.length > 0 && (
-          <Section title={t('learn.summary.introduced')} testId="summary-introduced">
-            <Cells keys={summary.introduced} summary={summary} onOpen={onOpen} />
-          </Section>
+        {(summary.introduced.length > 0 || summary.learned.length > 0) && (
+          // With new words under them, `new` and `learned` take a row of their own (decision 199).
+          <div
+            className={
+              words.length > 0 ? 'col-span-full flex flex-wrap gap-x-12 gap-y-8' : 'contents'
+            }
+          >
+            {summary.introduced.length > 0 && (
+              <Section title={t('learn.summary.introduced')} testId="summary-introduced">
+                <Cells keys={summary.introduced} summary={summary} onOpen={onOpen} />
+              </Section>
+            )}
+            {summary.learned.length > 0 && (
+              <Section title={t('learn.summary.learned')} testId="summary-learned">
+                <Cells keys={summary.learned} summary={summary} onOpen={onOpen} />
+              </Section>
+            )}
+          </div>
         )}
-        {summary.learned.length > 0 && (
-          <Section title={t('learn.summary.learned')} testId="summary-learned">
-            <Cells keys={summary.learned} summary={summary} onOpen={onOpen} />
-          </Section>
-        )}
+        {words.length > 0 && <SummaryWords words={words} tracks={[track, other]} />}
         {summary.faster.length > 0 && (
           <Section title={t('learn.summary.faster')} testId="summary-faster">
             <Changes changes={summary.faster} onOpen={onOpen} />

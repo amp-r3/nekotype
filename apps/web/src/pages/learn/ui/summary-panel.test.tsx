@@ -33,6 +33,7 @@ const empty: SessionSummary = {
   mixups: [],
   errors: [],
   states: new Map(),
+  stats: null,
 };
 
 let container: HTMLDivElement;
@@ -160,6 +161,7 @@ describe('summary: the kana', () => {
     faster: [{ key: key('え'), from: 1700, to: 1300 }],
     mixups: [{ key: key('ぬ'), chosen: key('め') }],
     errors: [key('ね')],
+    stats: null,
     states: new Map([
       [key('あ'), 'learning'],
       [key('い'), 'learning'],

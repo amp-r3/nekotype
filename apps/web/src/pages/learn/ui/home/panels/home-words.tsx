@@ -5,8 +5,9 @@ import type { Track } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
 import type { StrongerState } from '@/entities/learn';
 import { readableWords } from '@/entities/prompt';
-import { formatCount, WordButtons } from '../../word-buttons';
-import { useWordIndex } from './use-word-index';
+import { formatCount } from '../../../lib/format-count';
+import { useWordIndex } from '../../use-word-index';
+import { WordButtons } from '../../word-buttons';
 
 // The words the learner can read of the selected track, the most recent first (design decision 196):
 // a band across the page. It comes after "since the last session", and is left out until the words
