@@ -11,8 +11,9 @@ import { WordButtons } from '../../word-buttons';
 
 // The words the learner can read of the selected track, the most recent first (design decision 196):
 // a band across the page. It comes after "since the last session", and is left out until the words
-// are loaded and while none is readable. Once shown for a track it stays while "since" computes
-// again (a sync): a tile may hold the focus, or a card opened from it.
+// are loaded and while none is readable. With no session yet ("since" is `first`) it shows too: a
+// placement test makes words readable without one. Once shown for a track it stays while "since"
+// computes again (a sync): a tile may hold the focus, or a card opened from it.
 export function HomeWords({
   view,
   track,
@@ -24,13 +25,12 @@ export function HomeWords({
 }): JSX.Element | null {
   const index = useWordIndex(track);
   const settled = useRef<Track | null>(null);
-  if (since.kind === 'ready') settled.current = track;
+  if (since.kind !== 'pending') settled.current = track;
   const words = useMemo(
     () => (index === null ? null : readableWords(index, view.stats)),
     [index, view],
   );
-  const waits = since.kind === 'first' || settled.current !== track;
-  if (waits || index === null || words === null || words.length === 0) {
+  if (settled.current !== track || index === null || words === null || words.length === 0) {
     return null;
   }
   return (
