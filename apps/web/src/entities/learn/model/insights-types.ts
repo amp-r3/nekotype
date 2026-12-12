@@ -6,6 +6,7 @@ import type { Track } from '@nekotype/shared/types';
 
 export type ForecastBasis = 'model' | 'habits' | 'corrected';
 
+/** The numbers are sessions, 1 to FORECAST_MAX_SESSIONS. */
 export type ShownForecast = {
   readonly row: RowId;
   readonly low: number;
@@ -23,7 +24,7 @@ export type ShownForecast = {
 export type ForecastState =
   | { readonly kind: 'pending' }
   | { readonly kind: 'ready'; readonly forecast: ShownForecast }
-  /** `raw` over FORECAST_MAX_SESSIONS: the row has no forecast. */
+  /** The corrected median is over FORECAST_MAX_SESSIONS: the row has no forecast. */
   | { readonly kind: 'beyond'; readonly row: RowId }
   /** Every kana of the track is introduced (`nextRow` is null). */
   | { readonly kind: 'complete' };

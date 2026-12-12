@@ -53,6 +53,12 @@ const live = (events: readonly LogEvent[]) => {
   return { view: () => f.view, state: () => f.state, now: NOW, track: 'hiragana' as const };
 };
 
+/** The model with the numbers of `forecastRow` given: how the engine reads them. */
+const forecasting = (numbers: Omit<model.Forecast, 'row'>): typeof model => ({
+  ...model,
+  forecastRow: (_state, row) => ({ row, ...numbers }),
+});
+
 describe('computeStepOne (D3, D7)', () => {
   it('has no "before" without a start: the first visit', () => {
     const { state, view } = folded([]);
@@ -128,22 +134,29 @@ describe('forecast (D8–D10)', () => {
     expect(result).toEqual({ forecast: { kind: 'complete' }, record: null });
   });
 
-  it('is beyond when the raw median is over FORECAST_MAX_SESSIONS, with nothing to record', async () => {
-    const far: typeof model = {
-      ...model,
-      forecastRow: (_state, row) => ({
-        row,
-        raw: model.FORECAST_MAX_SESSIONS + 1,
-        low: 61,
-        median: 61,
-        high: 61,
-      }),
-    };
-    const { engine } = engineFor(createMemoryDb(), far);
-    expect(await engine.forecast(live([]), () => true)).toEqual({
-      forecast: { kind: 'beyond', row: ROW },
-      record: null,
+  it.each([
+    ['the plays', { raw: 61, low: 61, median: 61, high: 61 }],
+    ['the correction', { raw: 40, low: 50, median: 61, high: 61 }],
+  ])(
+    'is beyond when %s put the median over FORECAST_MAX_SESSIONS, with nothing to record',
+    async (_by, numbers) => {
+      const { engine } = engineFor(createMemoryDb(), forecasting(numbers));
+      expect(await engine.forecast(live([]), () => true)).toEqual({
+        forecast: { kind: 'beyond', row: ROW },
+        record: null,
+      });
+    },
+  );
+
+  it('ends the range at FORECAST_MAX_SESSIONS when the slowest plays do not open the row', async () => {
+    const numbers = { raw: 25, low: 13, median: 25, high: model.FORECAST_MAX_SESSIONS + 1 };
+    const { engine } = engineFor(createMemoryDb(), forecasting(numbers));
+    const result = await engine.forecast(live([]), () => true);
+    expect(result?.forecast).toEqual({
+      kind: 'ready',
+      forecast: { row: ROW, raw: 25, low: 13, median: 25, high: 60, basis: 'model' },
     });
+    expect(result?.record).toMatchObject({ row: ROW, raw: 25 });
   });
 
   it('settles an open record from introducedIn, then corrects from the third settled forecast', async () => {
