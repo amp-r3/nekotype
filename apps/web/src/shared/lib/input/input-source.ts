@@ -126,9 +126,11 @@ export function createInputSource(deps: InputSourceDeps): InputSource {
       if (cls.kind === 'ignore') return;
       if (dialogOpen()) return;
       if (isOtherTextField(event.target, input)) return;
-      // A held key is not input: cancelled, so it types nothing and counts nothing.
+      // A held key is not input: cancelled, so it types nothing and counts nothing. A held
+      // Backspace erases once, so the `deleteContentBackward` a keyboard may still send is its own.
       if (event.repeat) {
         event.preventDefault();
+        keyErased = cls.kind === 'erase';
         return;
       }
 
@@ -181,9 +183,13 @@ export function createInputSource(deps: InputSourceDeps): InputSource {
         value.length < lastValue.length &&
         lastValue.startsWith(value)
       ) {
-        // Backspace inside a composition (Gboard) shortens its text: one erase per character. A
-        // composition replaced (`deleteCompositionText`, a suggestion) is not a Backspace.
-        for (let i = value.length; i < lastValue.length; i += 1) dispatch({ kind: 'erase' }, false);
+        // Backspace inside a composition (Gboard) shortens its text: one erase per Latin character
+        // taken off. Kana of an IME that is on never reached the task, so taking them off erases
+        // nothing there. A composition replaced (`deleteCompositionText`, a suggestion) is not a
+        // Backspace.
+        for (const char of Array.from(lastValue.slice(value.length))) {
+          if (classifyChar(char).kind === 'char') dispatch({ kind: 'erase' }, false);
+        }
       }
       keyErased = false;
       lastValue = value;

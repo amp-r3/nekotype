@@ -252,6 +252,14 @@ describe('input source: the hybrid of keydown, beforeinput and input', () => {
       expect(intents()).toEqual([{ kind: 'erase' }]);
     });
 
+    it('a held Backspace erases once, also where the keyboard still sends deleteContentBackward', () => {
+      keydown(input, 'Backspace');
+      beforeInput('', true, 'deleteContentBackward');
+      keydown(input, 'Backspace', { repeat: true });
+      beforeInput('', true, 'deleteContentBackward');
+      expect(intents()).toEqual([{ kind: 'erase' }]);
+    });
+
     it('a Backspace keydown and the deleteContentBackward after it erase once', () => {
       keydown(input, 'Backspace');
       beforeInput('', true, 'deleteContentBackward');
@@ -328,6 +336,17 @@ describe('input source: the hybrid of keydown, beforeinput and input', () => {
         { kind: 'erase' },
       ]);
       expect(input.value).toBe('k');
+    });
+
+    it('Backspace on the kana of an IME that is on erases nothing in the task', () => {
+      keydown(input, 's');
+      compose('compositionstart');
+      insert('か', 'insertCompositionText');
+      insert('かn', 'insertCompositionText');
+      insert('か', 'insertCompositionText');
+      insert('', 'insertCompositionText');
+      expect(intents()).toEqual([{ kind: 'char', char: 's' }]);
+      expect(source.imeNotice.value).toBe(true);
     });
 
     it('Backspace takes back a consonant still held, and nothing reaches the task', () => {

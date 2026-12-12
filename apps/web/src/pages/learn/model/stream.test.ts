@@ -673,6 +673,23 @@ describe('the rejected keys on screen and Backspace in a word (decision 205)', (
     ]);
   });
 
+  it('names the kana a miss named when it was typed, though its letters were erased after', async () => {
+    const env = await atWord('おいしい', ['お', 'い', 'し', 'か', 'き']);
+    const recordTokens = vi.spyOn(env.store, 'recordTokens');
+    // `su` is す, as a recall of し typed `su` names it.
+    type(env.session, 'oisu');
+    erase(env.session, 2);
+    expect(env.calls.at(-1)).toBe('buffer:');
+    type(env.session, 'shii');
+    env.scheduler.drain();
+    expect(recordTokens.mock.calls[0]?.[0].answers[2]).toMatchObject({
+      key: key('し'),
+      ok: false,
+      wrong: key('す'),
+      misses: 1,
+    });
+  });
+
   it('keeps a ん that is shown, and erases only the letter after it', async () => {
     const env = await atWord('せんたく', ['せ', 'ん', 'た', 'く', 'い']);
     type(env.session, 'sent');
@@ -696,6 +713,27 @@ describe('the rejected keys on screen and Backspace in a word (decision 205)', (
     const gu = recordTokens.mock.calls[0]?.[0].answers[2];
     expect(gu).toMatchObject({ key: key('ぐ'), ok: false, hint: true, misses: 0 });
     expect(gu?.keystrokes.filter((stroke) => !stroke.accepted)).toHaveLength(1);
+  });
+
+  it('counts Esc on a ー once, also after the tab was hidden', async () => {
+    // A ー is a token of its own, whose every reveal is an error of the rule.
+    const env = await atWord('コーヒー', ['コ', 'ヒ', 'イ', 'カ', 'キ'], {
+      track: 'katakana',
+      introduced: ['rule:choon'],
+    });
+    const recordTokens = vi.spyOn(env.store, 'recordTokens');
+    type(env.session, 'ko');
+    env.session.reveal();
+    env.session.restart();
+    type(env.session, 'ko');
+    env.session.reveal();
+    type(env.session, '-hi-');
+    env.scheduler.drain();
+    const answers = recordTokens.mock.calls[0]?.[0].answers ?? [];
+    expect(answers.filter((answer) => answer.key === 'rule:choon')).toMatchObject([
+      { ok: false, misses: 1 },
+      { ok: true, misses: 0 },
+    ]);
   });
 
   it('starts over without the Backspaces when the tab was hidden', async () => {

@@ -79,6 +79,21 @@ function streamRun({ matcher, record }: Stream, ctx: TaskContext): TaskRun {
     });
   };
 
+  // A rejected key after the key at `at` was typed after its letter: the letter goes into it, so
+  // that it still names the kana it named when it was typed, as a recall's first error does.
+  const carry = (at: number, letter: string): void => {
+    for (let i = at + 1; i < keys.length; i++) {
+      const typed = keys[i];
+      const typedBefore = before[i] ?? '';
+      if (typed === undefined || typed.reveal || typed.erase) continue;
+      if (typedBefore.endsWith(letter)) {
+        keys[i] = { ...typed, key: letter + typed.key };
+        before[i] = typedBefore.slice(0, typedBefore.length - letter.length);
+      }
+      return;
+    }
+  };
+
   const showMissed = (current: TaskPort, next: string): void => {
     if (next === missed) return;
     missed = next;
@@ -99,7 +114,7 @@ function streamRun({ matcher, record }: Stream, ctx: TaskContext): TaskRun {
     caret = 0;
     buffer = '';
     missed = '';
-    revealed = null;
+    // `revealed` stays, as the reveal it stands for does: Esc there again counts nothing more.
     shownAt = clock.now();
   };
 
@@ -173,13 +188,21 @@ function streamRun({ matcher, record }: Stream, ctx: TaskContext): TaskRun {
       trail.pop();
       state = previous;
       // The erased key leaves the answer, so it is timed from the keys that stay, never earlier.
+      // A Backspace mark takes its place: the intervals break there, and so do the keys read after
+      // a miss (ADR 132), as the accepted key broke them.
       let at = keys.length - 1;
       while (at >= 0 && keys[at]?.accepted !== true) at -= 1;
-      if (at >= 0) {
-        keys.splice(at, 1);
-        before.splice(at, 1);
+      const erased = keys[at];
+      if (erased !== undefined) {
+        keys[at] = {
+          ...erased,
+          key: '',
+          accepted: false,
+          token: Math.min(caret, last),
+          erase: true,
+        };
+        carry(at, erased.key);
       }
-      push('', 'erase');
       buffer = shown.pendingLatin;
       port.setBuffer(buffer);
     },
