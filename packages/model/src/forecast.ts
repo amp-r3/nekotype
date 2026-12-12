@@ -41,7 +41,10 @@ export type Habits = {
 /** `forecast`: a past `Forecast.raw`; `actual`: the sessions it took. */
 export type SettledForecast = { readonly forecast: number; readonly actual: number };
 
-/** Sessions; FORECAST_MAX_SESSIONS + 1 means "not within 60 sessions". */
+/** "Not within 60 sessions": no number of sessions, so the correction leaves it as it is. */
+const NOT_REACHED = FORECAST_MAX_SESSIONS + 1;
+
+/** Sessions, 1 to FORECAST_MAX_SESSIONS, or FORECAST_MAX_SESSIONS + 1: "not within 60 sessions". */
 export type Forecast = {
   readonly row: RowId;
   /** The median before the correction: what `SettledForecast.forecast` keeps. */
@@ -208,7 +211,7 @@ function startPlay(
   return play;
 }
 
-/** Sessions until every kana of `keys` is introduced: FORECAST_MAX_SESSIONS + 1 when not reached. */
+/** Sessions until every kana of `keys` is introduced, or NOT_REACHED. */
 function playRow(
   state: ModelState,
   keys: readonly LearnKanaKey[],
@@ -231,10 +234,10 @@ function playRow(
       if (playSession(play) === 0) break;
       sessions += 1;
       if (done()) return sessions;
-      if (sessions >= FORECAST_MAX_SESSIONS) return FORECAST_MAX_SESSIONS + 1;
+      if (sessions >= FORECAST_MAX_SESSIONS) return NOT_REACHED;
     }
   }
-  return FORECAST_MAX_SESSIONS + 1;
+  return NOT_REACHED;
 }
 
 export function forecastRow(
@@ -263,7 +266,8 @@ export function forecastRow(
       : (recent.map((s) => s.actual / s.forecast).sort((a, b) => a - b)[
           Math.floor(recent.length / 2)
         ] ?? 1);
-  const corrected = (n: number): number => (ratio === 1 ? n : Math.max(1, Math.round(n * ratio)));
+  const corrected = (n: number): number =>
+    n === NOT_REACHED ? n : Math.min(NOT_REACHED, Math.max(1, Math.round(n * ratio)));
   return {
     row,
     raw: at(0.5),

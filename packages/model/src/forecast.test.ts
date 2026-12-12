@@ -183,6 +183,39 @@ describe('forecastRow', () => {
     });
   });
 
+  describe('corrected, with plays that do not reach the row within 60 sessions', () => {
+    const NOT_REACHED = FORECAST_MAX_SESSIONS + 1;
+    /** Three settled forecasts whose median ratio is `actual / forecast`. */
+    const settled = (actual: number, forecast: number) =>
+      Array.from({ length: 3 }, () => ({ forecast, actual }));
+    /** 9 right answers of 10: most plays open the row within 60 sessions, the slowest do not. */
+    const slow = (history: { forecast: number; actual: number }[] = []) =>
+      forecastRow(EMPTY, 'hiragana:k', {
+        ...ctx(),
+        habits: { ...habits, shares: { learning: 0.9, review: 0.9 } },
+        history,
+      });
+
+    it('does not correct "not within 60 sessions": it is no number of sessions', () => {
+      const plain = slow();
+      expect(plain.median).toBeLessThanOrEqual(FORECAST_MAX_SESSIONS);
+      expect(plain.high).toBe(NOT_REACHED);
+      const halved = slow(settled(1, 2));
+      expect(halved.raw).toBe(plain.raw);
+      expect(halved.median).toBe(Math.round(plain.median / 2));
+      expect(halved.high).toBe(NOT_REACHED);
+    });
+
+    it('says "not within 60 sessions" for a corrected number over 60', () => {
+      const plain = slow();
+      expect(plain.median * 2).toBeGreaterThan(NOT_REACHED);
+      const doubled = slow(settled(2, 1));
+      expect(doubled.raw).toBe(plain.raw);
+      expect(doubled.median).toBe(NOT_REACHED);
+      expect(doubled.high).toBe(NOT_REACHED);
+    });
+  });
+
   it('stops at the sitting guard when there is nothing to play', () => {
     const f = forecastRow(allHiraganaLearned(), 'katakana:vowels', {
       ...ctx(0, 7),

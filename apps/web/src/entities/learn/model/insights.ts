@@ -132,14 +132,16 @@ export function createInsightsEngine(deps: {
           r.actual === null ? [] : [{ forecast: r.raw, actual: r.actual }],
         ),
       });
-      if (forecast.raw > model.FORECAST_MAX_SESSIONS) {
+      // By the median a screen would show, so after the correction.
+      if (forecast.median > model.FORECAST_MAX_SESSIONS) {
         return { forecast: { kind: 'beyond', row }, record: null };
       }
       const shown: ShownForecast = {
         row,
         low: forecast.low,
         median: forecast.median,
-        high: forecast.high,
+        // Over the limit it says only "not within 60 sessions": the range ends at 60 (spec, Forecast).
+        high: Math.min(forecast.high, model.FORECAST_MAX_SESSIONS),
         raw: forecast.raw,
         basis:
           habits.shares === null

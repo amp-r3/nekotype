@@ -18,11 +18,14 @@
   animation: reveal var(--dur-reveal) var(--ease-out) both;
 }
 
+/* The scrollbar's room is kept on a page that fits the window too: otherwise the centred column
+   moves by half of it when the next page scrolls. */
 html {
   background: var(--bg);
   color: var(--fur);
   color-scheme: dark;
   font-synthesis: none;
+  scrollbar-gutter: stable;
 }
 
 ::selection {
