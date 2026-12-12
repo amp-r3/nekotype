@@ -317,6 +317,20 @@ describe('the kinds that are not choices', () => {
   });
 });
 
+describe('a choice the view cannot fill', () => {
+  it('asks a recognition as a recall when fewer than three introduced kana can stand beside it', () => {
+    const { task } = built({ kind: 'recognition', key: NU });
+    expect(task.view).toMatchObject({ kind: 'recall', key: NU });
+  });
+
+  it('asks a transfer as a recall of the katakana when fewer than three katakana are introduced', () => {
+    const katakana = ['カ', 'キ', 'ク'].map((kana) => key(kana));
+    const view = viewOfEvents(katakana.map((each, i) => intro(each, { at: 1000 * (i + 1) })));
+    const { task } = built({ kind: 'transfer', key: key('カ'), from: key('か') }, view);
+    expect(task.view).toMatchObject({ kind: 'recall', key: key('カ') });
+  });
+});
+
 describe('transfer (P9 plan, D24; decision 169)', () => {
   const KA = key('か');
   const KATA_KA = key('カ');

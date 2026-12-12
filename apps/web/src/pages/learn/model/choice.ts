@@ -1,10 +1,12 @@
 import type { SessionTask } from '@nekotype/model/session';
+import { CHOICE_OPTIONS } from '@nekotype/model';
 import type { LearnView } from '@nekotype/model';
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import { displayRomaji, trackOfKey } from '@/entities/learn';
 import { recognitionOptions } from '../lib/distractors';
 import { choiceError, mismatchError, scriptError, transferError } from '../lib/feedback';
 import { shuffled } from '../lib/shuffle';
+import { typedTask } from './typed';
 import type {
   BuiltTask,
   Judged,
@@ -171,6 +173,15 @@ function mismatchRun(task: Extract<SessionTask, { kind: 'mismatch' }>, ctx: Task
   });
 }
 
+/**
+ * A recall of the kana, for a recognition or a transfer the view cannot fill: the plan gives a
+ * choice only when three introduced kana can stand beside the answer (`CHOICE_OPTIONS`), so this
+ * is for a view that lags the plan, never a choice of one or two cards.
+ */
+function asRecall(key: LearnKanaKey, ctx: TaskContext): BuiltTask | null {
+  return typedTask({ kind: 'recall', key, review: false, round: false }, ctx);
+}
+
 /** A choice of the plan, built for the screen; null for another kind. */
 export function choiceTask(task: SessionTask, ctx: TaskContext): BuiltTask | null {
   const base = { n: ctx.n, round: ctx.round };
@@ -189,6 +200,7 @@ export function choiceTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
               strictness: ctx.strictness,
               rng: ctx.rng,
             });
+      if (task.kind === 'recognition' && options.length < CHOICE_OPTIONS) return asRecall(key, ctx);
       const romaji = displayRomaji(key);
       const view: TaskView =
         task.kind === 'contrast'
@@ -207,6 +219,7 @@ export function choiceTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
         strictness: ctx.strictness,
         rng: ctx.rng,
       });
+      if (options.length < CHOICE_OPTIONS) return asRecall(key, ctx);
       const view: TaskView = { kind: 'transfer', ...base, key, from, options };
       return { view, run: recognitionRun(key, options, ctx, 'transfer', null, from) };
     }
