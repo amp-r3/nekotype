@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { loadWordItems } from '@/entities/prompt';
-import { compile, isComplete, start, step } from './prompt';
-import type { Strictness } from './prompt';
-import { tokenRomaji, wordRomaji } from './token-romaji';
+import { createEngine, engineTable } from '@nekotype/engine';
+import type { Strictness } from '@nekotype/engine';
+import { loadWordItems } from '../model/content';
+import { tokenRomaji, wordReading, wordRomaji } from './word-romaji';
+
+const { compile, isComplete, start, step } = createEngine(engineTable);
 
 const compiled = (text: string, strictness: Strictness = 'learner') =>
   compile([{ key: text, text }], strictness);
@@ -43,5 +45,15 @@ describe('the romaji of a word', () => {
       }
     }
     expect(rejected).toEqual([]);
+  });
+
+  it('reads a word on its own as a word task shows it, in both modes', () => {
+    for (const text of ['おいしい', 'まっちゃ', 'こんな', 'ぼんやり', 'コーヒー', 'しんぶん']) {
+      for (const strictness of ['learner', 'ime'] as const) {
+        expect(wordReading(text, strictness)).toBe(wordRomaji(compiled(text, strictness)));
+      }
+    }
+    expect(wordReading('こんな', 'learner')).toBe('konna');
+    expect(wordReading('こんな', 'ime')).toBe('konnna');
   });
 });

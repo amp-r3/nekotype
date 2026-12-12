@@ -25,6 +25,9 @@ import {
 } from '../lib/test-util';
 import { SessionScreen } from './session-screen';
 
+// The report dialog waits for its styles, which happy-dom does not load.
+vi.mock('@/shared/ui/stylesheet', () => ({ loadStylesheet: () => Promise.resolve() }));
+
 // The session's strings, the lines of the similar pairs among them, come with its runtime.
 await loadDictionaryPart('session');
 

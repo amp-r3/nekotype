@@ -1,4 +1,5 @@
-import type { Matcher } from './prompt';
+import { createEngine, engineTable } from '@nekotype/engine';
+import type { Engine, Matcher, Strictness } from '@nekotype/engine';
 
 // The romaji a word shows: the reading of an answered word, the hint of a rule's example and what
 // Esc reveals. It is the displayed romaji of learning (learning.md), and it can always be typed.
@@ -22,4 +23,15 @@ export function tokenRomaji(matcher: Matcher, index: number): string {
 /** The romaji of a whole word, token by token. */
 export function wordRomaji(matcher: Matcher): string {
   return matcher.tokens.map((_, index) => tokenRomaji(matcher, index)).join('');
+}
+
+let engine: Engine | null = null;
+
+/**
+ * The romaji a word task shows for a word outside a session. The engine is created on the first
+ * call, so a consumer of the slice that reads no word pays nothing for it.
+ */
+export function wordReading(text: string, strictness: Strictness): string {
+  engine ??= createEngine(engineTable);
+  return wordRomaji(engine.compile([{ key: text, text }], strictness));
 }

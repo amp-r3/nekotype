@@ -7,10 +7,10 @@ import { useOnline } from '@/shared/lib';
 import { Button, Dialog, Notice } from '@/shared/ui';
 import { RadioGroup } from '@/shared/ui/radio-group';
 import { Textarea } from '@/shared/ui/textarea';
-import { sendReport } from '../../api/reports';
-import type { ReportSender } from '../../api/reports';
-import { loadTurnstile, siteKeyFor } from '../../lib/turnstile';
-import type { TurnstileLoader } from '../../lib/turnstile';
+import { sendReport } from '../api/reports';
+import type { ReportSender } from '../api/reports';
+import { loadTurnstile, siteKeyFor } from '../lib/turnstile';
+import type { TurnstileLoader } from '../lib/turnstile';
 
 /** The word the dialog was opened for. */
 export type ReportItem = {
