@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { DayLog } from '@nekotype/model';
+import { ANSWER_TIME_CAP_MS } from '@/entities/learn';
 import { dayBars, hasRecall, msAxis, quartilesOf, spanDays } from './answer-time';
 
 /** Days with the recall times of hiragana (and, as `katakana`, of the other track). */
@@ -128,6 +129,32 @@ describe('msAxis', () => {
   });
   it('never puts the highest hi on the top edge, and is 0–1000 ms without bars', () => {
     expect(msAxis([bar(1000, 1500)]).domain[1]).toBeGreaterThan(1500);
+    expect(msAxis([bar(2000, 8500)]).domain).toEqual([2000, 10_000]);
     expect(msAxis([]).domain).toEqual([0, 1000]);
+  });
+  it('stops at the cap of an answer time: a bar at the cap touches the top (decision 204)', () => {
+    expect(msAxis([bar(800, ANSWER_TIME_CAP_MS)])).toEqual({
+      domain: [0, 10_000],
+      ticks: [0, 5000, 10_000],
+    });
+    expect(msAxis([bar(2000, ANSWER_TIME_CAP_MS)]).ticks).toEqual([2000, 4000, 6000, 8000, 10_000]);
+    expect(msAxis([bar(9000, ANSWER_TIME_CAP_MS)]).ticks).toEqual([9000, 9250, 9500, 9750, 10_000]);
+  });
+  it('keeps a range when every bar sits at the cap', () => {
+    expect(msAxis([bar(ANSWER_TIME_CAP_MS, ANSWER_TIME_CAP_MS)]).domain).toEqual([9750, 10_000]);
+  });
+  it('never goes above the cap, ends on a tick and holds every bar, for any range', () => {
+    for (let hi = 0; hi <= ANSWER_TIME_CAP_MS; hi += 50) {
+      for (const lo of [0, hi / 3, hi / 2, hi - 1, hi].map(Math.floor).filter((v) => v >= 0)) {
+        const { domain, ticks } = msAxis([bar(lo, hi)]);
+        const at = `${String(lo)}–${String(hi)}`;
+        expect(domain[1], at).toBeLessThanOrEqual(ANSWER_TIME_CAP_MS);
+        expect(domain[0], at).toBeLessThanOrEqual(lo);
+        expect(domain[1] > hi || hi === ANSWER_TIME_CAP_MS, at).toBe(true);
+        expect(domain[1], at).toBeGreaterThan(domain[0]);
+        expect(ticks[ticks.length - 1], at).toBe(domain[1]);
+        expect(ticks.length, at).toBeLessThanOrEqual(5);
+      }
+    }
   });
 });

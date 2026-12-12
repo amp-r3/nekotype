@@ -1,6 +1,6 @@
 import type { DayLog } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
-import { median } from '@/entities/learn';
+import { ANSWER_TIME_CAP_MS, median } from '@/entities/learn';
 import type { Period } from './days';
 import { MIN_DAYS_ALL, mondayOf } from './days';
 import { axisOf } from './trend';
@@ -86,11 +86,15 @@ export function dayBars(
 
 /**
  * The y axis in ms: covers every `lo` and `hi`, with at most four intervals of 250, 500 ms or
- * more; the highest `hi` is never on the upper edge. Without bars, 0 to 1000 ms.
+ * more; the highest `hi` is never on the upper edge, unless it is the cap of an answer time: the
+ * axis never goes above the cap, so a bar that reaches it touches the top (design decision 204).
+ * Every step divides the cap, so the top is still a tick. Without bars, 0 to 1000 ms.
  */
 export function msAxis(bars: readonly DayBar[]): Axis {
   if (bars.length === 0) return axisOf(0, 1000, STEPS_MS);
   const low = Math.min(...bars.map((bar) => bar.lo));
   const high = Math.max(...bars.map((bar) => bar.hi));
-  return axisOf(Math.max(0, low), Math.floor(high) + 1, STEPS_MS);
+  const top = Math.min(ANSWER_TIME_CAP_MS, Math.floor(high) + 1);
+  // Bars all at the cap would leave no range: the bottom goes a step below it.
+  return axisOf(Math.min(Math.max(0, low), top - 1), top, STEPS_MS);
 }
