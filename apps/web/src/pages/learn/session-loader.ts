@@ -1,10 +1,12 @@
 import { loadDictionaryPart } from '@/shared/i18n';
 import { requestMnemonics } from '@/entities/learn';
 import type {
+  openReading,
   openSession,
   openSummaryModel,
   openTest,
   prefetchWords,
+  ReadingEndScreen,
   SessionScreen,
   SummaryScreen,
   TestResultScreen,
@@ -13,11 +15,13 @@ import type {
 type SessionRuntime = {
   readonly openSession: typeof openSession;
   readonly openTest: typeof openTest;
+  readonly openReading: typeof openReading;
   readonly openSummaryModel: typeof openSummaryModel;
   readonly prefetchWords: typeof prefetchWords;
   readonly SessionScreen: typeof SessionScreen;
   readonly SummaryScreen: typeof SummaryScreen;
   readonly TestResultScreen: typeof TestResultScreen;
+  readonly ReadingEndScreen: typeof ReadingEndScreen;
 };
 
 let loaded: SessionRuntime | undefined;

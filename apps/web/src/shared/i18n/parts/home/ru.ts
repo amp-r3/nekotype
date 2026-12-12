@@ -42,6 +42,7 @@ export const homeRu = {
   'home.suggest.words.few': 'Катакана откроет {count} слова.',
   'home.suggest.words.many': 'Катакана откроет {count} слов.',
   'home.suggest.words.other': 'Катакана откроет {count} слова.',
+  'home.read': 'читать слова',
   'home.words.title': 'слова, которые уже можно прочитать',
   'home.words.more': 'и ещё {count}',
   'home.words.every.hiragana': 'можно прочитать все слова на хирагане',

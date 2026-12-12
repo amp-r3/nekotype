@@ -79,7 +79,11 @@ describe('learning session screen', () => {
     container.remove();
   });
 
-  async function mount(session: LearnSession, onEnd: () => void = () => undefined): Promise<void> {
+  async function mount(
+    session: LearnSession,
+    onEnd: () => void = () => undefined,
+    start: () => void = session.start,
+  ): Promise<void> {
     const ref = createRef<HTMLInputElement>();
     await act(() => {
       render(
@@ -90,7 +94,7 @@ describe('learning session screen', () => {
         container,
       );
     });
-    session.start();
+    start();
     await act(tick);
     if (ref.current === null) throw new Error('no input');
     input = ref.current;
@@ -126,6 +130,13 @@ describe('learning session screen', () => {
       await tick();
     });
   };
+
+  async function answerRecall(env: Awaited<ReturnType<typeof setup>>): Promise<void> {
+    const task = env.session.task.value;
+    if (task?.kind !== 'recall') throw new Error('not recall');
+    typeRomaji(canonicalFor(task.key));
+    await settle(env);
+  }
 
   /** Answers tasks (introductions first) until the task on screen is `kind`. */
   async function toTask(
@@ -766,6 +777,59 @@ describe('learning session screen', () => {
       await settle(env);
       expect(reportButton()?.disabled).toBe(true);
       online.mockRestore();
+    });
+  });
+
+  describe('a reading session (P12 plan, D10; decision 201)', () => {
+    const KANA = Array.from('ぬいぐるみめ');
+    const TEXTS = KANA.flatMap((a) => KANA.flatMap((b) => (a === b ? [] : [a + b])));
+
+    it('says where it is, renders nothing for a key and once for an answer', async () => {
+      const given = wordsOf(TEXTS);
+      const env = await setup(7, undefined, dueLong(...KANA), given);
+      const { session } = env;
+      const onEnd = vi.fn();
+      await mount(session, onEnd, () => {
+        // `wordsOf` repeats its words to open those of a session; a reading session takes each once.
+        session.startReading(given.words.slice(0, TEXTS.length));
+      });
+      const line = (): string | undefined =>
+        container.querySelector('[data-testid="task-session"]')?.textContent;
+      expect(line()).toBe('reading · 1 of 20');
+      expect(container.querySelectorAll('.nk-task__tick')).toHaveLength(20);
+
+      const task = session.task.value;
+      if (task?.kind !== 'word') throw new Error('no word');
+      for (const each of ['q', 'Escape', ...Array.from(task.reading)]) {
+        expect(
+          await rendered(() => {
+            press(each);
+          }),
+        ).toEqual([]);
+      }
+      const answer = await rendered(() => {
+        env.timers.drain();
+      });
+      expect(renders(answer, 'SessionScreen')).toBe(1);
+
+      for (let guard = 0; session.task.value?.kind !== 'break'; guard++) {
+        if (guard > 100) throw new Error('no round');
+        const now = session.task.value;
+        if (session.phase.value === 'task' && now?.kind === 'word') typeRomaji(now.reading);
+        else press('Enter');
+        await settle(env);
+      }
+      expect(container.querySelector('.nk-break__d')?.textContent).toBe(
+        'each comes back once, then the end',
+      );
+      expect(onEnd).not.toHaveBeenCalled();
+      press('Enter');
+      await act(tick);
+      for (let guard = 0; session.phase.value !== 'read'; guard++) {
+        if (guard > 20) throw new Error('no end');
+        await answerRecall(env);
+      }
+      expect(onEnd).toHaveBeenCalledTimes(1);
     });
   });
 

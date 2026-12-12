@@ -42,6 +42,7 @@ export const homeEn = {
   'home.suggest.words.few': 'Katakana opens {count} words.',
   'home.suggest.words.many': 'Katakana opens {count} words.',
   'home.suggest.words.other': 'Katakana opens {count} words.',
+  'home.read': 'read words',
   'home.words.title': 'words you can read now',
   'home.words.more': 'and {count} more',
   'home.words.every.hiragana': 'you can read every hiragana word',

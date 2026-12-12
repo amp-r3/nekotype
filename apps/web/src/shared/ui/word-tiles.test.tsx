@@ -45,4 +45,16 @@ describe('WordTiles', () => {
     expect(onOpen.mock.calls).toEqual([[words[1]]]);
     expect(document.activeElement).toBe(second);
   });
+
+  it('marks the missed words and describes their buttons with what the mark means', () => {
+    const missed = { ids: new Set(['w:hiragana:うえ']), label: 'read wrong' };
+    render(<WordTiles words={words} onOpen={() => {}} missed={missed} />, container);
+    const [first, second] = container.querySelectorAll('button');
+    expect(first?.hasAttribute('aria-describedby')).toBe(false);
+    const tip = container.querySelector('[role="tooltip"]');
+    expect(tip?.textContent).toBe('read wrong');
+    expect(second?.getAttribute('aria-describedby')).toBe(tip?.id);
+    // The mark is no part of the name.
+    expect(second?.textContent).toBe('うえ above');
+  });
 });

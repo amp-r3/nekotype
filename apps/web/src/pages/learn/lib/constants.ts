@@ -4,6 +4,8 @@ import type { PlanFeature } from '@nekotype/model/session';
 /** Tasks of a session; equals `SESSION_TASKS` of the model (a test checks it). */
 export const SESSION_TASKS = 30;
 export const ANSWER_PAUSE_MS = 400;
+/** Words of a reading session (P12 plan, D10). */
+export const READ_WORDS = 20;
 
 /**
  * The kinds of the session plan this screen draws (P9 plan, D21): a kind reaches the screen only

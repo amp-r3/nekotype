@@ -18,11 +18,12 @@ import { loadSessionRuntime, loadTestRuntime } from '../session-loader';
 import type { SessionRuntime } from '../session-loader';
 import { HomeScreen } from './home/home-screen';
 
-type View = 'home' | 'loading' | 'session' | 'summary' | 'result';
+type View = 'home' | 'loading' | 'session' | 'summary' | 'result' | 'read';
 
 // The learning screen: the home, the learning session and its summary, the placement test and its
-// result (docs/spec/learning.md, "`/` screen"). The hidden input field belongs to the page and keeps the
-// focus through a session, so "Continue" can focus it inside its click (a phone keeps its keyboard).
+// result, the reading session and its end (docs/spec/learning.md, "`/` screen"). The hidden input
+// field belongs to the page and keeps the focus through a session, so "Continue" can focus it inside
+// its click (a phone keeps its keyboard).
 export function LearnPage(): JSX.Element {
   const [view, setView] = useState<View>('home');
   const [session, setSession] = useState<LearnSession | null>(null);
@@ -103,6 +104,25 @@ export function LearnPage(): JSX.Element {
     [endSummary],
   );
 
+  // A reading session runs on the session core too (P12 plan, D10), on the words of both tracks.
+  const startReading = useCallback(async () => {
+    inputRef.current?.focus();
+    setLoadFailed(false);
+    setFailedTest(null);
+    setView('loading');
+    const loaded = await loadSessionRuntime();
+    const opened = loaded === null ? null : await loaded.openReading();
+    if (opened === null) {
+      setLoadFailed(true);
+      setView('home');
+      return;
+    }
+    setRuntime(loaded);
+    setSession(opened.session);
+    setView('session');
+    opened.session.startReading(opened.words);
+  }, []);
+
   // A test asked for (`requestPlacement`) starts once the store is ready, never over a session or
   // a load: it waits for the session's end. The request is taken.
   const request = placementRequest.value;
@@ -156,7 +176,7 @@ export function LearnPage(): JSX.Element {
           inputRef={inputRef}
           onLeave={() => {
             // Leave goes home through `onEnd` once the phase is idle; a test with a recorded row
-            // shows its result instead (D6).
+            // shows its result instead (D6), a reading session with a word read its end.
             if (session.phase.peek() === 'idle') toHome();
             else session.leave();
           }}
@@ -166,8 +186,8 @@ export function LearnPage(): JSX.Element {
               toHome();
               return;
             }
-            if (phase === 'result') {
-              setView('result');
+            if (phase === 'result' || phase === 'read') {
+              setView(phase);
               return;
             }
             const model = runtime.openSummaryModel(session);
@@ -194,6 +214,16 @@ export function LearnPage(): JSX.Element {
           }}
           inputRef={inputRef}
         />
+      </>
+    );
+  }
+
+  const read = session?.read.value ?? null;
+  if (view === 'read' && read !== null && runtime !== null) {
+    return (
+      <>
+        {hiddenInput}
+        <runtime.ReadingEndScreen read={read} onHome={toHome} inputRef={inputRef} />
       </>
     );
   }
@@ -236,6 +266,9 @@ export function LearnPage(): JSX.Element {
         }}
         onStartSession={() => {
           void startSession();
+        }}
+        onRead={() => {
+          void startReading();
         }}
       />
     </>

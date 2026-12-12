@@ -43,6 +43,7 @@ function action(over: Partial<HomeActionProps>): preact.VNode {
       canStart={true}
       suggest={false}
       suggestNote={null}
+      readOffer={null}
       now={NOW}
       onStart={() => undefined}
       onSuggest={() => undefined}
