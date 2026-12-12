@@ -1,10 +1,11 @@
 // The mnemonics of the kana shapes (P11 plan, D8): a chunk of their own, optional, loaded with the
 // session runtime and the kana details. `mnemonic.<h|k>.<romaji>` is a basic kana of hiragana or
 // katakana by its `displayRomaji`; `mnemonic.mark` and `mnemonic.small` are the shared hints of a
-// kana with ゛ or ゜ and of a kana of two characters. Each text ties the shape to the sound, names
-// what tells it from its similar kana and names no kana the learner has not met yet.
+// kana with ゛ or ゜ and of a kana of two characters. Each text ties the shape to the sound and names
+// no kana the learner has not met yet. Of two similar kana, the one later in track order names what
+// tells it from the other; the earlier one describes its own shape, since the other is not met yet.
 export const mnemonicsEn = {
-  'mnemonic.h.a': 'a cross over a round belly, no dot at the top right: a, as in "ah"',
+  'mnemonic.h.a': 'a cross over a round belly: a, as in "ah"',
   'mnemonic.h.i': 'two eels side by side, the left one longer: i, as in "eel"',
   'mnemonic.h.u': 'a dash over a bent back, groaning "ooh": u',
   'mnemonic.h.e': 'a dash over a zigzag, like the arrow of an exit sign: e, as in "exit"',
@@ -12,11 +13,11 @@ export const mnemonicsEn = {
   'mnemonic.h.ka': 'a hooked blade with a spark beside it: ka, as in "calm"',
   'mnemonic.h.ki': 'a key with two crossbars for teeth: ki, as in "key"',
   'mnemonic.h.ku': 'an open beak calling "cuckoo": ku',
-  'mnemonic.h.ke': 'a post and a crossbar on a long leg, no loop: ke, as in "keg"',
-  'mnemonic.h.ko': 'two strokes, one over the other, nothing on the left, a coat rack: ko, "coat"',
+  'mnemonic.h.ke': 'a post and a crossbar on a long leg: ke, as in "keg"',
+  'mnemonic.h.ko': 'two strokes, one over the other, a coat rack: ko, as in "coat"',
   'mnemonic.h.sa': 'one crossbar, the bottom curve open to the right: sa, as in "sari"',
   'mnemonic.h.shi': 'a fishhook on a line: shi, as in "she"',
-  'mnemonic.h.su': 'a bar and a stroke that loops once, stirring soup, no dot: su, as in "soup"',
+  'mnemonic.h.su': 'a bar and a stroke that loops once, stirring soup: su, as in "soup"',
   'mnemonic.h.se': 'a bar crossed by two posts, the left one bending right: se, as in "set"',
   'mnemonic.h.so': 'a zigzag swooping down into a curve, a straw in a glass: so, as in "soda"',
   'mnemonic.h.ta': 'a cross like the letter t, with こ on its right: ta, as in "taco"',
@@ -27,7 +28,7 @@ export const mnemonicsEn = {
   'mnemonic.h.to': 'a short spike leaning on a curve, a thorn in a toe: to, as in "toe"',
   'mnemonic.h.na': 'a cross, a dash and a loop below, tied in a knot: na, as in "knot"',
   'mnemonic.h.ni': 'a stroke on the left of こ, a bent knee: ni, as in "knee"',
-  'mnemonic.h.nu': 'noodles crossed on a fork, no straight stroke, a loop at the end: nu',
+  'mnemonic.h.nu': 'noodles crossed on a fork, a loop at the end: nu',
   'mnemonic.h.ne': 'a straight post on the left, a curve ending in a loop: ne, as in "nest"',
   'mnemonic.h.no': 'one stroke curling round itself, a snail that says "no": no',
   'mnemonic.h.ha': 'like け, with one bar and a loop at the bottom: ha, a short laugh',
@@ -58,7 +59,7 @@ export const mnemonicsEn = {
   'mnemonic.k.o': 'a cross with a stroke down to the left, an oat stalk bending: o, as in "oat"',
   'mnemonic.k.ka': 'か without the spark, one sharp angle: ka, as in "calm"',
   'mnemonic.k.ki': 'き without the curve below, two bars on a post: ki, as in "key"',
-  'mnemonic.k.ku': 'a short stroke and a hook bent at its corner, empty inside: ku, as in "cool"',
+  'mnemonic.k.ku': 'a short stroke and a hook bent at its corner: ku, as in "cool"',
   'mnemonic.k.ke': 'a bar running past the downward stroke, not ク\'s corner: ke, as in "kettle"',
   'mnemonic.k.ko': 'a box open on the left, its bottom bar ending flush: ko, as in "coat"',
   'mnemonic.k.sa': 'a bar crossed by two posts, the right one bending away: sa, as in "sari"',
@@ -75,10 +76,10 @@ export const mnemonicsEn = {
   'mnemonic.k.ni': 'two straight strokes, に without its left post: ni, as in "needle"',
   'mnemonic.k.nu': 'a curve crossed by a stroke, not starting from it as on ス: nu, as in "noodle"',
   'mnemonic.k.ne': 'a dot, a roof, a post and a dash, a net on a pole: ne, as in "net"',
-  'mnemonic.k.no': 'one slash down to the left, nothing across it: no, as in "nose"',
+  'mnemonic.k.no': 'one slash down to the left: no, as in "nose"',
   'mnemonic.k.ha': 'two strokes spreading apart, a mouth open in a laugh: ha, as in "ha ha"',
   'mnemonic.k.hi': 'a short bar and a post that turns right, a heel: hi, as in "heel"',
-  'mnemonic.k.fu': 'one bar bending down, nothing on the left: fu, as in "food"',
+  'mnemonic.k.fu': 'one bar bending down: fu, as in "food"',
   'mnemonic.k.he': 'the same shape as へ, the back of a hen: he, as in "hen"',
   'mnemonic.k.ho': 'a cross with a dash on each side below: ho, as in "home"',
   'mnemonic.k.ma':
