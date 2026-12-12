@@ -7,6 +7,7 @@ import type { Track } from '@nekotype/shared/types';
 import { defaultClock } from '@/shared/lib';
 import { openKanaDetails } from '@/features/kana-details';
 import { whenOf } from '../lib/home-copy';
+import { useEnterKey } from '../lib/use-enter-key';
 import type { SessionSummary } from '../lib/summary';
 import type { SummaryModel } from '../model/summary';
 import { loadSummaryPanel, summaryLoadFailed, summaryPanel } from '../summary-loader';
@@ -52,28 +53,10 @@ export function SummaryScreen({
     void loadSummaryPanel();
   }, []);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== 'Enter' || event.repeat) return;
-      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
-      const target = event.target;
-      if (
-        target instanceof Element &&
-        target !== inputRef.current &&
-        target.closest('a, button, select, textarea, input, [role="radio"], dialog[open]') !== null
-      ) {
-        return;
-      }
-      if (document.querySelector('dialog[open]') !== null) return;
-      event.preventDefault();
-      if (model.reason.peek()?.kind === 'none') onHome();
-      else if (model.canStart.peek()) onContinue();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [onContinue, onHome, model, inputRef]);
+  useEnterKey(inputRef, () => {
+    if (model.reason.peek()?.kind === 'none') onHome();
+    else if (model.canStart.peek()) onContinue();
+  });
 
   return (
     <section className="flex w-full max-w-[880px] flex-col items-start gap-8 pb-12">

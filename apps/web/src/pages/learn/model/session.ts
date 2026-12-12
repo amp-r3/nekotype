@@ -1,6 +1,6 @@
 import { batch, signal } from '@preact/signals';
 import type { ReadonlySignal } from '@preact/signals';
-import { trackRows } from '@nekotype/model';
+import { trackRows, verdictOf } from '@nekotype/model';
 import { createPlacementPlan, createSessionPlan } from '@nekotype/model/session';
 import type { PlanFeature, SessionPlan, SessionTask, WordEntry } from '@nekotype/model/session';
 import type { LearnView, LogStats, ModelState, Verdict } from '@nekotype/model';
@@ -21,7 +21,7 @@ import type { AnswerInput, RowId, ShownForecast, TokensInput } from '@/entities/
 import type { KanaWordMark } from '@/shared/ui/kana-word';
 import type { StrokeChunk, StrokeGlyph } from '@/shared/ui/strokes';
 import type { Strictness } from '../lib/prompt';
-import { ANSWER_PAUSE_MS, SESSION_TASKS } from '../lib/constants';
+import { ANSWER_PAUSE_MS, READ_WORDS, SESSION_TASKS } from '../lib/constants';
 import { promised } from '../lib/feedback';
 import type { Feedback, TaskError } from '../lib/feedback';
 import { summarize } from '../lib/summary';
@@ -29,14 +29,17 @@ import { testResultOf } from '../lib/test-result';
 import type { TestResult } from '../lib/test-result';
 import type { Mixup, SessionSummary } from '../lib/summary';
 import { choiceTask } from './choice';
+import { createReadingPlan } from './reading-plan';
+import { sandboxStore } from './sandbox';
 import { streamTask } from './stream';
 import { typedTask } from './typed';
 
 // The core of a learning session (P9 plan, D21): the plan, the phases, the held answer, the
 // deferred recording, the ticks, the screens of the round and of the closing word, the summary; and
-// the placement test on the same core (P11 plan, D6), with its opening screen and its result. How a
-// task takes its answer is its mechanic's: `typed.ts` (one kana typed), `stream.ts` (a word typed
-// token by token) and `choice.ts` (an option picked). The types between the two are below and in
+// the placement test on the same core (P11 plan, D6), with its opening screen and its result; and the
+// reading session (P12 plan, D10), which records nothing. How a task takes its answer is its
+// mechanic's: `typed.ts` (one kana typed), `stream.ts` (a word typed token by token) and `choice.ts`
+// (an option picked). The types between the two are below and in
 // docs/architecture/pages.md; a mechanic imports only types from this file.
 
 /** The part of the controller of a task that the session drives. */
@@ -253,10 +256,19 @@ export type Notice =
 
 /**
  * `task`: waiting for the answer; `answered`: the answer is in, its record and the pause run;
- * `waiting`: a held answer or the round's screen, until Enter, Space or a click; `summary` and
- * `result`: the end of a session and of a test.
+ * `waiting`: a held answer or the round's screen, until Enter, Space or a click; `summary`,
+ * `result` and `read`: the end of a session, of a test and of a reading session.
  */
-export type Phase = 'idle' | 'task' | 'answered' | 'waiting' | 'summary' | 'result';
+export type Phase = 'idle' | 'task' | 'answered' | 'waiting' | 'summary' | 'result' | 'read';
+
+/** A word of a reading session (P12 plan, D10). */
+export type ReadWord = {
+  readonly word: WordEntry;
+  /** Its item of the word chunk: the id of its card and its short meaning. */
+  readonly item: WordItem | null;
+  /** A kana of it was read wrong. */
+  readonly wrong: boolean;
+};
 
 /** What the session needs of the learn store (`entities/learn`). */
 export type SessionStore = {
@@ -396,6 +408,10 @@ export interface LearnSession {
   readonly summary: ReadonlySignal<SessionSummary | null>;
   /** The result of a test, once it has ended; null otherwise. */
   readonly result: ReadonlySignal<TestResult | null>;
+  /** The words of a reading session in the order read, once it has ended; null otherwise. */
+  readonly read: ReadonlySignal<readonly ReadWord[] | null>;
+  /** A reading session runs, or has ended. */
+  readonly reading: boolean;
   /**
    * The 0-based numbers of the session's tasks with a `wrong` verdict: their ticks are `miss`
    * (design 149). It grows when the answer is recorded, never in a key handler.
@@ -407,7 +423,7 @@ export interface LearnSession {
   readonly track: Track;
   /** The forecast of the session's track when it started; null when none was ready. */
   readonly forecastBefore: ShownForecast | null;
-  /** The ticks: the session's tasks, or the rows of the track in a test. */
+  /** The ticks: the session's tasks, the rows of the track in a test, the words of a reading session. */
   readonly total: number;
   /** Shows the first task. */
   start: () => void;
@@ -417,6 +433,11 @@ export interface LearnSession {
    * event with its first recorded row.
    */
   startTest: (track: Track, from?: RowId) => void;
+  /**
+   * Starts a reading session on `words`, those the learner can read (P12 plan, D10): a sandbox. It
+   * writes no event, asks for no sync and has no forecast or summary; it ends in the phase `read`.
+   */
+  startReading: (words: readonly WordEntry[]) => void;
   /** The task is on screen: its answer time runs from now, and keys are taken. */
   attach: (port: TaskPort) => void;
   handleIntent: (intent: KeyIntent) => void;
@@ -430,7 +451,8 @@ export interface LearnSession {
   restart: () => void;
   /**
    * Stops without a summary or an end; every answer is already recorded or will be. A test with a
-   * recorded row shows its result instead (phase `result`).
+   * recorded row shows its result instead (phase `result`), a reading session with a word read its
+   * end (phase `read`).
    */
   leave: () => void;
 }
@@ -455,11 +477,14 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const phase = signal<Phase>('idle');
   const summary = signal<SessionSummary | null>(null);
   const result = signal<TestResult | null>(null);
+  const read = signal<readonly ReadWord[] | null>(null);
   const misses = signal<readonly number[]>([]);
   const roundMisses = signal<readonly number[]>([]);
   let forecastBefore: ShownForecast | null = null;
 
   let plan: SessionPlan | null = null;
+  /** The task of the plan on screen. */
+  let given: SessionTask | null = null;
   let run: TaskRun | null = null;
   let attached = false;
   /** The round's first task, or the closing word, behind its screen. */
@@ -475,9 +500,12 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   let testTrack: Track | null = null;
   /** A row of the test is recorded: its `test` event is written, and Leave shows the result. */
   let tested = false;
+  /** The number of words of a running reading session; null otherwise. */
+  let readTotal: number | null = null;
+  const readWords: ReadWord[] = [];
   /** An answer's deferred record has not run yet. */
   let recording = false;
-  /** Leave came while a row was being recorded: the test ends once it is recorded. */
+  /** Leave came while a row or a word was being recorded: the test or the reading ends after it. */
   let leaving = false;
   /** A row the store could not record (it was not ready): the test cannot go on. */
   let lost = false;
@@ -501,29 +529,60 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     },
   };
 
+  // The only store a reading session writes to: it writes nothing.
+  const sandbox = sandboxStore(store, verdictOf);
+  /** Where the answers of what runs now go. */
+  let target: SessionStore = store;
+
   const clearTimer = (): void => {
     if (timer !== null) scheduler.clearTimeout(timer);
     timer = null;
   };
 
-  const finishTest = (of: Track, left: boolean): void => {
+  /** Nothing is on screen any more: no task, no screen behind it, no timer. */
+  const stop = (): void => {
     clearTimer();
     run = null;
     attached = false;
     pending = null;
+    screens = [];
     leaving = false;
+  };
+
+  /** Empties what the last run left, before a new one. */
+  const reset = (): void => {
+    stop();
+    recording = false;
+    given = null;
+    errors.length = 0;
+    mixups.length = 0;
+    readWords.length = 0;
+    misses.value = [];
+    roundMisses.value = [];
+  };
+
+  const finishTest = (of: Track, left: boolean): void => {
+    stop();
     requestSync();
     result.value = testResultOf(of, asked, store.view.value, left);
     phase.value = 'result';
   };
 
   const toIdle = (): void => {
-    clearTimer();
-    run = null;
-    attached = false;
-    pending = null;
-    screens = [];
+    stop();
     phase.value = 'idle';
+  };
+
+  // A reading session ends with the words read, also on Leave; before the first one it leaves
+  // nothing to show.
+  const endReading = (): void => {
+    if (readWords.length === 0) {
+      toIdle();
+      return;
+    }
+    stop();
+    read.value = [...readWords];
+    phase.value = 'read';
   };
 
   // A test ends with its result once a row is recorded; before that it leaves nothing (D6).
@@ -535,6 +594,10 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const finish = (): void => {
     if (testTrack !== null) {
       finishTest(testTrack, false);
+      return;
+    }
+    if (readTotal !== null) {
+      endReading();
       return;
     }
     clearTimer();
@@ -585,11 +648,20 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   };
 
   // The mechanic's deferred part, then what the screen shows of it, in one batch: one render.
-  const settle = (answered: Answered, from: TaskRun, view: TaskView): void => {
-    const judged = answered.record(testTrack === null ? store : testStore);
+  const settle = (answered: Answered, from: TaskRun, view: TaskView, into: SessionStore): void => {
+    const judged = answered.record(into);
     recording = false;
     if (testTrack !== null && (leaving || lost)) {
       endTest(testTrack);
+      return;
+    }
+    if (readTotal !== null && given?.kind === 'word') {
+      const { word: entry } = given;
+      const item = deps.items.get(entry.text) ?? null;
+      readWords.push({ word: entry, item, wrong: judged.wrong.length > 0 });
+    }
+    if (readTotal !== null && leaving) {
+      endReading();
       return;
     }
     // The learner left, or the session went on: the answer is recorded, nothing is shown.
@@ -637,6 +709,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     answered: (answered) => {
       const from = run;
       const view = task.value;
+      const into = target;
       if (from === null || view === null || phase.value !== 'task') return;
       phase.value = 'answered';
       if (answered.key !== null) audio.play(answered.key);
@@ -644,7 +717,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       // pause starts once the verdict is known.
       recording = true;
       scheduler.setTimeout(() => {
-        settle(answered, from, view);
+        settle(answered, from, view, into);
       }, 0);
     },
   });
@@ -668,6 +741,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       showNext();
       return;
     }
+    given = next;
     show(built.view, built.run, false);
   };
 
@@ -724,6 +798,10 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     result,
     misses,
     roundMisses,
+    read,
+    get reading() {
+      return readTotal !== null;
+    },
     get track() {
       return testTrack ?? track;
     },
@@ -731,11 +809,14 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       return forecastBefore;
     },
     get total() {
-      return testTrack === null ? total : trackRows(testTrack).length;
+      if (testTrack !== null) return trackRows(testTrack).length;
+      return readTotal ?? total;
     },
 
     start() {
       testTrack = null;
+      readTotal = null;
+      target = store;
       before = store.view.value;
       // Read before `startSession`, which drops the insights request (D8).
       forecastBefore = deps.forecastBefore?.() ?? null;
@@ -746,33 +827,36 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
         features: deps.features,
         tasks: total,
       });
-      pending = null;
-      errors.length = 0;
-      mixups.length = 0;
-      misses.value = [];
-      roundMisses.value = [];
+      reset();
       store.startSession();
       showNext();
     },
 
     startTest(of, from) {
       testTrack = of;
+      readTotal = null;
+      target = testStore;
       tested = false;
-      recording = false;
-      leaving = false;
       lost = false;
       asked.clear();
       forecastBefore = null;
       result.value = null;
       plan = createPlacementPlan({ track: of, rng, ...(from === undefined ? {} : { from }) });
-      pending = null;
-      errors.length = 0;
-      mixups.length = 0;
-      misses.value = [];
-      roundMisses.value = [];
+      reset();
       // Every test opens with its own screen (decision 181): it logs nothing, and `start` shows the
       // first row, whose time runs from its display. Its click gives a phone its keyboard.
       show({ kind: 'break', n: 0, round: null, of: 'test', keys: [] }, null, true);
+    },
+
+    startReading(words) {
+      testTrack = null;
+      readTotal = Math.min(READ_WORDS, words.length);
+      target = sandbox;
+      forecastBefore = null;
+      read.value = null;
+      plan = createReadingPlan({ words, rng });
+      reset();
+      showNext();
     },
 
     attach(port) {
@@ -816,15 +900,14 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     },
 
     leave() {
-      // The summary and the result are kept: leaving after the end must not wipe them.
-      if (phase.value === 'summary' || phase.value === 'result') return;
-      if (testTrack !== null) {
-        // Leave once a row is recorded shows the result (D6); a row being recorded settles first.
-        if (recording) {
-          leaving = true;
-          return;
-        }
-        endTest(testTrack);
+      // An end is kept: leaving after it must not wipe it.
+      if (phase.value === 'summary' || phase.value === 'result' || phase.value === 'read') return;
+      if (testTrack !== null || readTotal !== null) {
+        // Leave once a row is recorded shows the result (D6), and once a word is read the end of the
+        // reading; one being recorded settles first.
+        if (recording) leaving = true;
+        else if (testTrack !== null) endTest(testTrack);
+        else endReading();
         return;
       }
       toIdle();

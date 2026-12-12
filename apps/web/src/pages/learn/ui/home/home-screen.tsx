@@ -57,6 +57,8 @@ export type HomeScreenProps = {
   readonly onStart: () => void;
   /** `start from zero` of the first visit: always a learning session. */
   readonly onStartSession: () => void;
+  /** `read words`: a reading session, with nothing to do. */
+  readonly onRead: () => void;
 };
 
 // The learning home, `/` (docs/spec/learning.md, "`/` screen"; design decisions 140–145, 179): what
@@ -64,7 +66,12 @@ export type HomeScreenProps = {
 // On the first visit of a track the question of the placement test stands in the action's place.
 // It exists only while the home is shown: its page model plans and asks for the insights, and
 // nothing of that runs during a session.
-export function HomeScreen({ loadFailed, onStart, onStartSession }: HomeScreenProps): JSX.Element {
+export function HomeScreen({
+  loadFailed,
+  onStart,
+  onStartSession,
+  onRead,
+}: HomeScreenProps): JSX.Element {
   const [model, setModel] = useState<HomeModel | null>(null);
   const [panels, setPanels] = useState<HomePanels | null>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
@@ -216,6 +223,11 @@ export function HomeScreen({ loadFailed, onStart, onStartSession }: HomeScreenPr
                 canStart={canStart}
                 suggest={suggest}
                 suggestNote={panels === null ? null : <panels.HomeSuggestWords />}
+                readOffer={
+                  panels === null || view === null ? null : (
+                    <panels.ReadOffer view={view} onRead={onRead} />
+                  )
+                }
                 now={defaultClock.now()}
                 onStart={() => {
                   startIfCan(onStart);

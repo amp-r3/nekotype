@@ -910,3 +910,55 @@
     min-height: 56px;
   }
 }
+
+/* ---- The end of a reading session (design decision 201) ----------------------------------------
+   A word read wrong has a `miss` bar at the left edge of its tile, which its tooltip names; the same
+   bar beside the number of the words read wrong is its key. */
+
+.nk-tile-miss,
+.nk-read__key {
+  position: relative;
+}
+
+.nk-tile-miss::before,
+.nk-read__key::before {
+  content: '';
+  position: absolute;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--miss);
+  pointer-events: none;
+}
+
+.nk-tile-miss::before {
+  left: 3px;
+  top: var(--space-2);
+  bottom: var(--space-2);
+}
+
+.nk-read__key::before {
+  left: -9px;
+  top: 2px;
+  bottom: 2px;
+}
+
+.nk-tile-miss__tip {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + var(--space-2));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--fur);
+  color: var(--on-fur);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease-out);
+}
+
+.nk-tile-miss > button:hover + .nk-tile-miss__tip,
+.nk-tile-miss > button:focus-visible + .nk-tile-miss__tip {
+  opacity: 1;
+}

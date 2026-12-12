@@ -131,6 +131,19 @@ export const sessionEn = {
   'session.pair.k.be.pe': 'ベ has two dashes, ペ has a small circle',
   'session.pair.k.bo.po': 'ボ has two dashes, ポ has a small circle',
   'session.pair.k.bu.vu': 'ブ is フ with two dashes, ヴ is ウ with two dashes',
+  // The reading session (P12 plan, D10; decision 201): its line, the line of its round, its end.
+  'read.name': 'reading',
+  'read.round.line': 'each comes back once, then the end',
+  'read.count': 'read',
+  'read.wrong': 'read wrong',
+  'read.words.one': '{count} word',
+  'read.words.few': '{count} words',
+  'read.words.many': '{count} words',
+  'read.words.other': '{count} words',
+  'read.practice': 'For practice: nothing is recorded, the schedule stays as it was.',
+  // The bar of a tile, to a pointer and to a screen reader.
+  'read.missed': 'read wrong',
+  'read.home': 'go home',
   // The placement test (P11 plan, D6; decisions 181–184).
   'test.name': 'test',
   'test.row': 'row',

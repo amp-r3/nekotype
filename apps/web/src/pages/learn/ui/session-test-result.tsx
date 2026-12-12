@@ -3,13 +3,14 @@ import { useEffect, useState } from 'preact/hooks';
 import type { LearnView, RowId } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
 import { t, tPluralParts } from '@/shared/i18n';
-import type { TranslationPart } from '@/shared/i18n';
 import { defaultClock } from '@/shared/lib';
 import { Button } from '@/shared/ui';
 import { headOfRow } from '@/entities/learn';
 import { KanaTable } from '@/widgets/kana-table';
 import { formatCount } from '../lib/format-count';
 import type { TestResult } from '../lib/test-result';
+import { useEnterKey } from '../lib/use-enter-key';
+import { Figure } from './session-figure';
 
 export type TestResultScreenProps = {
   readonly result: TestResult;
@@ -27,25 +28,6 @@ export type TestResultScreenProps = {
 function fromRow(row: RowId): string {
   const head = headOfRow(row);
   return head === '' ? t('test.result.fromVowels') : t('test.result.fromRow', { head });
-}
-
-/** A figure of the result: the number large, its unit small. */
-function Figure({ parts }: { readonly parts: readonly TranslationPart[] }): JSX.Element {
-  return (
-    <>
-      {parts.map((part, i) =>
-        part.param ? (
-          <span key={i} className="text-mono-stat font-mono">
-            {part.text}
-          </span>
-        ) : (
-          <span key={i} className="text-mono-romaji text-fur-dim font-mono whitespace-pre">
-            {part.text}
-          </span>
-        ),
-      )}
-    </>
-  );
 }
 
 /**
@@ -88,27 +70,7 @@ export function TestResultScreen({
   const all = t(`test.result.all.${track}`);
   const words = useReadableCount(track, view);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== 'Enter' || event.repeat) return;
-      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
-      const target = event.target;
-      if (
-        target instanceof Element &&
-        target !== inputRef.current &&
-        target.closest('a, button, select, textarea, input, [role="radio"], dialog[open]') !== null
-      ) {
-        return;
-      }
-      if (document.querySelector('dialog[open]') !== null) return;
-      event.preventDefault();
-      onHome();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [onHome, inputRef]);
+  useEnterKey(inputRef, onHome);
 
   return (
     <section
@@ -127,21 +89,17 @@ export function TestResultScreen({
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
-            <div className="flex flex-col gap-1">
-              <p className="text-ui-caption text-fur-dim">{t('test.result.placed')}</p>
-              <p className="text-fur flex items-baseline" data-testid="test-result-count">
-                <Figure parts={tPluralParts('test.result.kana', count)} />
-              </p>
-            </div>
+            <Figure
+              lead={t('test.result.placed')}
+              parts={tPluralParts('test.result.kana', count)}
+              testId="test-result-count"
+            />
             {words > 0 && (
-              <div className="flex flex-col gap-1">
-                <p className="text-ui-caption text-fur-dim">{t('test.words')}</p>
-                <p className="text-fur flex items-baseline" data-testid="test-result-words">
-                  <Figure
-                    parts={tPluralParts('test.words.count', words, { count: formatCount(words) })}
-                  />
-                </p>
-              </div>
+              <Figure
+                lead={t('test.words')}
+                parts={tPluralParts('test.words.count', words, { count: formatCount(words) })}
+                testId="test-result-words"
+              />
             )}
             <div className="flex flex-col gap-1">
               <p className="text-ui-caption text-fur-dim" aria-hidden={next === null}>

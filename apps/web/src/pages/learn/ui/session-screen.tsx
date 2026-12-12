@@ -134,13 +134,14 @@ function mismatchSub(
   );
 }
 
-// A test names its own way to leave and to skip a kana (decision 182).
-function labels(test: boolean): TaskLabels {
+// A test names its own way to leave and to skip a kana (decision 182); the line of a reading session
+// says `reading · 12 of 20` (decision 201).
+function labels(test: boolean, reading: boolean): TaskLabels {
   const own = test
     ? { leave: t('test.leave'), show: t('test.show'), showTouch: t('test.showTouch') }
     : { leave: t('learn.session.leave'), show: t('learn.session.show') };
   return {
-    learning: t('learn.session.learning'),
+    learning: t(reading ? 'read.name' : 'learn.session.learning'),
     of: t('learn.session.of'),
     round: t('session.round'),
     newKana: t('learn.session.newKana'),
@@ -259,9 +260,10 @@ function promiseLine(kana: readonly string[]): ComponentChildren[] {
 }
 
 // The closing word's screen and the round's (decisions 162, 165): the cat, a title, the kana, one
-// line and `start`.
+// line and `start`. After the round of a reading session comes its end, not a summary (201).
 function breakStage(
   task: Extract<TaskView, { kind: 'break' }>,
+  reading: boolean,
   onStart: () => void,
 ): ComponentChildren {
   const round = task.of === 'round';
@@ -282,7 +284,7 @@ function breakStage(
         {task.keys.map(kanaOfKey).join(' ')}
       </p>
       <p className="nk-break__d text-ui-label">
-        {t(round ? 'session.round.line' : 'session.closing.line')}
+        {t(round ? (reading ? 'read.round.line' : 'session.round.line') : 'session.closing.line')}
       </p>
       <Button
         variant="primary"
@@ -353,13 +355,15 @@ export function SessionScreen({
   const reportFailed = useSignal(false);
 
   // The page changes view for the end of the session or the test only, not for each of its phases:
-  // the summary, the result, or the core going back to idle (Leave, or a test that cannot go on).
+  // the summary, the result, the end of a reading session, or the core going back to idle (Leave, or
+  // a test that cannot go on).
   const lastPhase = useRef(session.phase.peek());
   useSignalEffect(() => {
     const phase = session.phase.value;
     const was = lastPhase.current;
     lastPhase.current = phase;
-    if (phase === 'summary' || phase === 'result' || (phase === 'idle' && was !== 'idle')) onEnd();
+    const ended = phase === 'summary' || phase === 'result' || phase === 'read';
+    if (ended || (phase === 'idle' && was !== 'idle')) onEnd();
   });
 
   useEffect(() => {
@@ -499,7 +503,7 @@ export function SessionScreen({
         return {
           // `round · 3 kana`; before the closing word the line is the session's own.
           ...(task.of === 'round' ? { progress: roundProgress(task.keys.length) } : {}),
-          stage: breakStage(task, session.advance),
+          stage: breakStage(task, session.reading, session.advance),
         };
     }
   };
@@ -548,7 +552,7 @@ export function SessionScreen({
         kind={taskKind(task)}
         {...shown()}
         session={line}
-        labels={labels(test)}
+        labels={labels(test, session.reading)}
         answered={wrong ? 'wrong' : null}
         held={held}
         {...(feedback === null

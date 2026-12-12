@@ -230,6 +230,13 @@ type WordIndex = {
   - `openReading()` in `session-runtime.tsx` loads the index of each track with a kana introduced and takes their readable words. It opens the core with their items, which the word view and its report read.
   - The learn page gains the view `'read'` and `startReading`, which focuses the input and loads the runtime as `startSession` does.
   - **The end** is a screen of its own, never the session summary, which would show an empty `new · learned`. It holds the number of words read, and of those read wrong, and the words in the order read, those read wrong marked with a `miss` bar and a tooltip (decision 201), each opening its card (id `w:<track>:<text>`). Enter, or its main button, returns to `/`. It shows no forecast, counters or kana that got stronger.
+- **Added during PR 8:**
+  - An item of `read` also holds the word's `item`: the end shows its short meaning without loading an index.
+  - `openReading()` gives `{ session, words }`, and null when no word could be loaded: the home then says that the load failed. The page calls `session.startReading(words)`.
+  - `LearnSession` says `reading`, from which the screen takes the name of its line and the line of the round.
+  - Leave while a word is being judged waits for it, as a row of the test does, so the word is in the list.
+  - The offer's string is `home.read`, in the part `home`: the panels show it, and the part `session` may not have loaded.
+  - Enter on the end screens is `lib/use-enter-key.ts`, and their figure `ui/session-figure.tsx`: the summary and the test result had copies of their own.
 - A keystroke renders nothing, as in a word task. The reading session is `immersive` until its end screen, as a session is until its summary.
 - Strings: `read.*` in the part `session`.
 - Reason: phases.md, "Reading when nothing is due". Answers on a day with nothing due are overlearning, and the sandbox keeps them out of the model, the streak and the counters.

@@ -19,6 +19,8 @@ export type HomeActionProps = {
   readonly suggest: boolean;
   /** The words katakana opens, at the end of the suggestion; comes with the lazy panels. */
   readonly suggestNote: JSX.Element | null;
+  /** `read words`, shown only with nothing to do; comes with the lazy panels (P12 plan, D10). */
+  readonly readOffer: JSX.Element | null;
   readonly now: number;
   readonly onStart: () => void;
   readonly onSuggest: () => void;
@@ -36,6 +38,7 @@ export function HomeAction({
   canStart,
   suggest,
   suggestNote,
+  readOffer,
   now,
   onStart,
   onSuggest,
@@ -54,14 +57,18 @@ export function HomeAction({
         {t('learn.suggest.text')}
         {suggestNote}
       </p>
-      <Button
-        variant={none ? 'primary' : 'secondary'}
-        size={none ? 'lg' : 'sm'}
-        buttonRef={suggestRef}
-        onClick={onSuggest}
-      >
-        {t('learn.suggest.start')}
-      </Button>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Button
+          variant={none ? 'primary' : 'secondary'}
+          size={none ? 'lg' : 'sm'}
+          buttonRef={suggestRef}
+          onClick={onSuggest}
+        >
+          {t('learn.suggest.start')}
+        </Button>
+        {/* After the primary action, in its row (design decision 198). */}
+        {none && readOffer}
+      </div>
     </div>
   );
 
@@ -115,7 +122,7 @@ export function HomeAction({
           )}
         </div>
       )}
-      {none && suggestion}
+      {none && (suggest ? suggestion : readOffer)}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { useId } from 'preact/hooks';
 import { cx } from '../lib';
 import { focusThen } from './opener';
 
@@ -15,6 +16,11 @@ export type WordTilesProps<W extends WordTile> = {
   readonly onOpen: (word: W) => void;
   /** Columns from 136px (128px below 640px), for a list across the page; 120px without it. */
   readonly wide?: boolean;
+  /**
+   * The ids of the words to mark with a `miss` bar, and what the bar means, as a tooltip (design
+   * decision 201). The styles of both (`nk-tile-miss`) are the session's, whose end marks words.
+   */
+  readonly missed?: { readonly ids: ReadonlySet<string>; readonly label: string };
 };
 
 /** A word of more characters takes two tiles: a word is never broken, and a small kana is as wide as a full one. */
@@ -29,7 +35,9 @@ export function WordTiles<W extends WordTile>({
   words,
   onOpen,
   wide = false,
+  missed,
 }: WordTilesProps<W>): JSX.Element {
+  const tip = useId();
   return (
     <ul
       className={cx(
@@ -39,33 +47,50 @@ export function WordTiles<W extends WordTile>({
           : 'grid-cols-[repeat(auto-fill,minmax(120px,1fr))]',
       )}
     >
-      {words.map((word) => (
-        <li
-          key={word.id}
-          className={cx('flex min-w-0', Array.from(word.text).length >= WIDE_FROM && 'col-span-2')}
-        >
-          <button
-            type="button"
-            className="hover:bg-bg-hover flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-0.5 rounded-xs px-3 py-2 text-left transition-colors"
-            aria-haspopup="dialog"
-            data-testid="word-tile"
-            data-word={word.text}
-            onClick={focusThen(() => {
-              onOpen(word);
-            })}
+      {words.map((word, i) => {
+        const miss = missed?.ids.has(word.id) === true ? missed.label : null;
+        return (
+          <li
+            key={word.id}
+            className={cx(
+              'flex min-w-0',
+              miss !== null && 'nk-tile-miss',
+              Array.from(word.text).length >= WIDE_FROM && 'col-span-2',
+            )}
           >
-            <span lang="ja" className="font-jp text-jp-cell text-fur whitespace-nowrap">
-              {word.text}
-            </span>{' '}
-            <span
-              lang="en"
-              className="text-ui-caption text-fur-dim line-clamp-2 min-w-0 wrap-anywhere"
+            <button
+              type="button"
+              className="hover:bg-bg-hover flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-0.5 rounded-xs px-3 py-2 text-left transition-colors"
+              aria-haspopup="dialog"
+              data-testid="word-tile"
+              data-word={word.text}
+              aria-describedby={miss === null ? undefined : `${tip}-${String(i)}`}
+              onClick={focusThen(() => {
+                onOpen(word);
+              })}
             >
-              {word.short}
-            </span>
-          </button>
-        </li>
-      ))}
+              <span lang="ja" className="font-jp text-jp-cell text-fur whitespace-nowrap">
+                {word.text}
+              </span>{' '}
+              <span
+                lang="en"
+                className="text-ui-caption text-fur-dim line-clamp-2 min-w-0 wrap-anywhere"
+              >
+                {word.short}
+              </span>
+            </button>
+            {miss !== null && (
+              <span
+                role="tooltip"
+                id={`${tip}-${String(i)}`}
+                className="nk-tile-miss__tip text-ui-caption"
+              >
+                {miss}
+              </span>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

@@ -34,9 +34,10 @@ import sessionStyles from './session.css?url';
 
 export { SessionScreen } from './session-screen';
 // The end of a session is reached only through a session, so its screen travels with this chunk;
-// so does the result of a test.
+// so do the result of a test and the end of a reading session.
 export { SummaryScreen } from './summary-screen';
 export { TestResultScreen } from './session-test-result';
+export { ReadingEndScreen } from './session-reading';
 
 /**
  * The styles of the session's tasks and of the strokes a transfer draws; the loader waits for them
@@ -104,6 +105,37 @@ export function openTest(track: Track): LearnSession {
   return sessionOf(track, []);
 }
 
+/** A reading session to start: the page calls `session.startReading(words)`. */
+export type Reading = { readonly session: LearnSession; readonly words: readonly WordEntry[] };
+
+/**
+ * The session core for a reading session (P12 plan, D10) on the words of both tracks the learner can
+ * read now. A track whose words do not load is left out; null when there is no word to read.
+ */
+export async function openReading(): Promise<Reading | null> {
+  const view = learnView.peek();
+  if (view === null) return null;
+  const tracks = (['hiragana', 'katakana'] as const).filter((track) => view.introduced[track] > 0);
+  const found = await import('@/entities/prompt')
+    .then((prompt) =>
+      Promise.all(
+        tracks.map((track) =>
+          prompt.loadWordIndex(track).then(
+            (index) => prompt.readableWords(index, view.stats),
+            () => [],
+          ),
+        ),
+      ),
+    )
+    .catch(() => []);
+  const readable = found.flat();
+  if (readable.length === 0) return null;
+  const words = readable.map((word) => word.entry);
+  // A word is of one script, so its text names it in both tracks.
+  const items = new Map(readable.map((word) => [word.text, word]));
+  return { session: coreOf(learnTrack.peek(), words, items), words };
+}
+
 /** A learning session of `track` with the items of its word chunk and its origin kanji. */
 export function sessionOf(
   track: Track,
@@ -118,10 +150,20 @@ export function sessionOf(
     words.push(entry);
     byText.set(item.text, item);
   }
+  return coreOf(track, words, byText, origins);
+}
+
+/** The session core on the app's store, clock and settings. */
+function coreOf(
+  track: Track,
+  words: readonly WordEntry[],
+  items: ReadonlyMap<string, WordItem>,
+  origins: StrokeChunk = {},
+): LearnSession {
   return createLearnSession({
     track,
     words,
-    items: byText,
+    items,
     origins,
     features: SESSION_FEATURES,
     forecastBefore: () => forecastBeforeOf(insights.value, learnVersion.value, track),
