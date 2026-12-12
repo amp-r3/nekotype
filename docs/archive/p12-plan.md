@@ -1,6 +1,8 @@
+> **Archived.** The working plan of phase P12 (words you can read), moved here by its last pull request, PR 9, when the phase was closed. It is no longer maintained. What it decided now lives in the [specification](../spec/README.md), the [design export](../design/source/README.md) and the [architecture description](../architecture/README.md); the closing line of P12 is in [phases.md](../spec/phases.md). Paths in the text are relative to the repository root, where the file lived.
+
 # P12 plan: words you can read
 
-Working file of phase P12 ([phases.md](docs/spec/phases.md), item 13), written by the [phase plans guide](docs/guides/phase-plans.md). Where it and the spec disagree, the spec wins until the pull request named here changes the spec. The last pull request of the phase moves it to `docs/archive/`.
+Working file of phase P12 ([phases.md](../spec/phases.md), item 13), written by the [phase plans guide](../guides/phase-plans.md). Where it and the spec disagree, the spec wins until the pull request named here changes the spec. The last pull request of the phase moves it to `docs/archive/`.
 
 ## 1. Goal and scope
 
@@ -28,7 +30,7 @@ Written on 2026-12-11 against `main` at 132efeb.
 - `packages/model/src/words.ts`:
   - `wordEntry(text)` gives a word's kana in reading order (a merged っX gives X) and its rules. It is null for a word of one kana, a word of two scripts, or a word with a kana outside the table.
   - It keeps 1,067 of the 1,070 hiragana items and 821 of the 825 katakana ones, in 4.6 ms and 1.4 ms on the development machine.
-  - `isReadable` adds the step wait of the session plan ([ADR 127](docs/adr/127-the-model-on-the-production-plan.md)).
+  - `isReadable` adds the step wait of the session plan ([ADR 127](../adr/127-the-model-on-the-production-plan.md)).
   - The `session-plan` group of `apps/web/vite.config.ts` puts `words.ts` in one chunk with `session.ts` and `placement.ts`.
 - `packages/model/src/fold.ts`:
   - A kana enters `state.items` only in `introduce()`: by an `intro`, by an answer that finds it new, or by a right `place` answer. `introduce()` calls `noteIntro`.
@@ -50,7 +52,7 @@ Written on 2026-12-11 against `main` at 132efeb.
 - The home:
   - The action column is in the initial chunk (`home-action.tsx`). With the reason `none` it shows the sleeping cat and the next review, and the katakana suggestion as its primary action.
   - The forecast, the path and "since the last session" are the lazy panels (`home-loader.ts`).
-  - `home-cost.spec.ts` times the forecast and "since" against the 300 ms of [ADR 113](docs/adr/113-lazy-home-panels-and-the-home-line.md).
+  - `home-cost.spec.ts` times the forecast and "since" against the 300 ms of [ADR 113](../adr/113-lazy-home-panels-and-the-home-line.md).
   - "Progress" starts on the learning track of `/` and has a track switch of its own.
 - The meaning of a word is the first gloss of each of its first 3 senses, joined with `; ` within 60 characters (content.md, "Words", steps 5–6). `packages/content/word-exclusions.json` holds 17 entries, each with its reason.
 - Measured on the chunks at 132efeb:
@@ -93,7 +95,7 @@ Written on 2026-12-11 against `main` at 132efeb.
 - **Added during PR 2** (the maintainer, 2026-12-11): an override may also set `meaning` (with `short`) and list the reviewed `homophones`; the audit list reports the words read like a `news1` or `ichi1` entry the chunks do not hold. content.md, "Words", step 10, has the format.
 - Build checks: every word item's short meaning (`short.en`, else `meaning.en`) is not empty, and a written `short.en` differs from `meaning.en`. `contentVersion` changes with the chunks.
 - In the app, `WordItem` gains `short: string`, which `readWord` reads as `short?.en ?? meaning.en`.
-- Reason: a list shows one gloss and the card the full meaning (phases.md, P12). The override file keeps the chunks output of the pipeline (D19 of [the specification](docs/spec/README.md)).
+- Reason: a list shows one gloss and the card the full meaning (phases.md, P12). The override file keeps the chunks output of the pipeline (D19 of [the specification](../spec/README.md)).
 
 ### D3. The word index
 
@@ -177,7 +179,7 @@ type WordIndex = {
 - **Slots of `HomeAction`.** It gains `suggestNote: JSX.Element | null`, which the panels' `HomeSuggestWords` fills. That component loads the katakana index only while the suggestion shows. Without it, the suggestion stays as it is now. The second slot, `readOffer`, is for D10.
 - **Strings:** the keys `home.words.*`, `home.forecast.opens` and `home.suggest.words` of the part `home`, one for each text of the export.
 - **Changed during PR 6:** "since the last session" holds the block back only until it has computed for the track. While it computes again (a sync) the block stays: hiding it dropped the focus from a tile, or from the card opened from it.
-- **Cost.** `home-cost.spec.ts` times `home-words` as it times the forecast and "since", against the same 300 ms. Until P14 a breach is a warning ([ADR 135](docs/adr/135-the-budgets-are-the-only-lines-and-cost-tests-report-until-p14.md)).
+- **Cost.** `home-cost.spec.ts` times `home-words` as it times the forecast and "since", against the same 300 ms. Until P14 a breach is a warning ([ADR 135](../adr/135-the-budgets-are-the-only-lines-and-cost-tests-report-until-p14.md)).
 - **Changed during PR 7:** `useWordIndex` is shared with the summary, so it moved to `ui/use-word-index.ts` and takes `Track | null` (null loads nothing); `formatCount` moved to `lib/format-count.ts`, which the test result uses too.
 
 ### D7. The session summary and the test result
@@ -204,7 +206,7 @@ type WordIndex = {
   - **Unfolded by default** are the last `ROWS_OPEN` = 2 rows in track order that have a kana introduced; every other row starts folded. The learner folds and unfolds any row; the choice lasts while the page is shown and is not stored.
   - A folded row renders none of its words, so a track learned to the end shows its rows, not 1,067 buttons.
   - In an unfolded row (`byRow`), a readable word is a button to its card, with its short meaning; the others follow under `need more kana` as a dense line of dim words without meanings, not buttons (decision 202).
-- **The request from `/` and the summary.** `entities/learn` gains `requestWordList(track: Track): void`, `wordListRequest: ReadonlySignal<Track | null>` and `takeWordListRequest(): void`, like the placement request ([ADR 020](docs/adr/020-readonlysignal-export-pattern-for-store-state.md)). When "Progress" finds a request, it takes it and shows the request's track. Once the list is shown, it focuses the list's heading (`tabIndex={-1}`), which scrolls the list into view. A request does not survive a reload.
+- **The request from `/` and the summary.** `entities/learn` gains `requestWordList(track: Track): void`, `wordListRequest: ReadonlySignal<Track | null>` and `takeWordListRequest(): void`, like the placement request ([ADR 020](../adr/020-readonlysignal-export-pattern-for-store-state.md)). When "Progress" finds a request, it takes it and shows the request's track. Once the list is shown, it focuses the list's heading (`tabIndex={-1}`), which scrolls the list into view. A request does not survive a reload.
 - Strings: `stats.words.*` in the part `progress`.
 
 ### D10. Reading when nothing is due
@@ -260,7 +262,7 @@ type WordIndex = {
 
 ## 4. Design
 
-The design session (M1) is done: decisions 192–203 of [`docs/design/source/decisions.md`](docs/design/source/decisions.md), exported with PR 4. Each card of §7 names its decisions. Where a decision of §3 says less than the export, the export holds the layout and the texts; where the two differ, §3 has been edited and says so.
+The design session (M1) is done: decisions 192–203 of [`docs/design/source/decisions.md`](../design/source/decisions.md), exported with PR 4. Each card of §7 names its decisions. Where a decision of §3 says less than the export, the export holds the layout and the texts; where the two differ, §3 has been edited and says so.
 
 ## 5. Rules of the phase
 
@@ -272,7 +274,7 @@ The design session (M1) is done: decisions 192–203 of [`docs/design/source/dec
   - PR 1 changes `packages/model` and the chunk groups;
   - PR 4 changes the budget script;
   - PR 6 changes the home's cost test;
-  - PR 8 must leave the log and the sync untouched: stored and synced data, the reason of [ADR 136](docs/adr/136-advisor-review-for-risky-changes-and-small-design-changes-in-the-design-system.md).
+  - PR 8 must leave the log and the sync untouched: stored and synced data, the reason of [ADR 136](../adr/136-advisor-review-for-risky-changes-and-small-design-changes-in-the-design-system.md).
 
   In each of them, the executor runs the tests and commits. Then it runs `/code-review` on the branch at the level the table names, and fixes what the review confirms. Last, it prints `git diff origin/main...HEAD` and has the advisor review it (`AGENTS.md`, "Advisor"). The description lists what both reviews found and what was fixed. In a session without the advisor, `/code-review high` is the review.
 
@@ -285,9 +287,13 @@ The design session (M1) is done: decisions 192–203 of [`docs/design/source/dec
 
 ### M1. The design session
 
+Done on 2026-12-11.
+
 Approve the workbench's rounds in the chat, then its transfer into the design system. Blocks PRs 4–8.
 
 ### M2. The short meanings
+
+Done on 2026-12-11.
 
 Read `packages/content/audit-meanings.md` in PR 2: about 370 short meanings. Then approve it, or list the short meanings to change. Each change becomes an entry of `word-meanings.json` with its reason. Blocks the merge of PR 2.
 
@@ -440,7 +446,7 @@ PRs 1, 2 and M1 can start at once. PRs 7 and 8 can be worked on side by side.
 
 - **Branch:** `p12-09-close`. **Depends on:** PR 7, PR 8.
 - **Goal:**
-  - check every acceptance item of P12 in [phases.md](docs/spec/phases.md) with its test, and check that the code matches the export;
+  - check every acceptance item of P12 in [phases.md](../spec/phases.md) with its test, and check that the code matches the export;
   - write the phase's "Closed" line;
   - move this plan to `docs/archive/`, with its row in `docs/README.md`.
 - **Done when:** the description names the test or check of each item, with the budgets and the home's times, and `docs/architecture/` describes P12.
