@@ -50,6 +50,7 @@ export type {
 export { insights, reasonAt, requestInsights } from './model/insights-state';
 export type { PlacementRequest } from './model/placement';
 export { placementRequest, requestPlacement, takePlacementRequest } from './model/placement';
+export { requestWordList, takeWordListRequest, wordListRequest } from './model/word-list-request';
 export type { Outline, Reason, RowId, Stronger } from '@nekotype/model';
 
 export type { LearnMessage, LogMeta } from './model/log';

@@ -1,0 +1,73 @@
+/* The words by row on /progress (design decision 202, `.pw`). In the chunk of the list, not in the
+   initial stylesheet. */
+.nk-wl__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2ch 4ch;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.nk-wl__btn {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 10px 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  width: calc(100% + 2 * var(--space-3));
+  margin: 0 calc(-1 * var(--space-3));
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease-out);
+}
+
+.nk-wl__btn:hover {
+  background: var(--bg-hover);
+}
+
+.nk-wl__btn:focus-visible {
+  outline: var(--stroke-mark) solid var(--focus);
+  outline-offset: -2px;
+}
+
+.nk-wl__chev {
+  width: 6px;
+  height: 6px;
+  justify-self: center;
+  border-right: 1.5px solid var(--fur-dim);
+  border-bottom: 1.5px solid var(--fur-dim);
+  transform: rotate(-45deg);
+}
+
+.nk-wl__btn[aria-expanded='true'] .nk-wl__chev {
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+
+.nk-wl__kana {
+  letter-spacing: 0.08em;
+}
+
+.nk-wl__nums {
+  display: inline-grid;
+  grid-template-columns: 4ch 2ch 4ch;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .nk-wl__btn {
+    gap: var(--space-3);
+  }
+
+  .nk-wl__kana {
+    letter-spacing: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nk-wl__btn {
+    transition: none;
+  }
+}
