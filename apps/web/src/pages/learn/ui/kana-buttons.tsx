@@ -2,8 +2,8 @@ import type { JSX } from 'preact';
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import type { ChartState } from '@nekotype/model';
 import { t } from '@/shared/i18n';
-import { cx } from '@/shared/lib';
-import { cellStateClass } from '@/shared/ui/kana-cell';
+import { KanaCellButton } from '@/shared/ui/kana-cell-button';
+import { focusThen } from '@/shared/ui/opener';
 import { displayRomaji } from '@/entities/learn';
 import { kanaOfKey } from '../lib/home-copy';
 
@@ -11,13 +11,6 @@ import { kanaOfKey } from '../lib/home-copy';
 // (`new`, `learned`... on the home and in the summary), or the bare kana inside a line of text. Both
 // take the focus on a click first: Safari does not focus a button on a click, and the dialog gives
 // the focus back to what had it.
-
-const focusThen =
-  (open: () => void) =>
-  (event: MouseEvent): void => {
-    if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
-    open();
-  };
 
 export function KanaCell({
   kanaKey,
@@ -32,29 +25,19 @@ export function KanaCell({
 }): JSX.Element {
   const kana = kanaOfKey(kanaKey);
   return (
-    <button
-      type="button"
-      lang="ja"
-      className={cx(
-        'nk-cell font-jp',
-        cellStateClass(state),
-        Array.from(kana).length > 1 ? 'text-jp-cell-sm' : 'text-jp-cell',
-      )}
-      aria-haspopup="dialog"
-      aria-label={t('home.since.cell', {
+    <KanaCellButton
+      kana={kana}
+      state={state}
+      label={t('home.since.cell', {
         kana,
         romaji: displayRomaji(kanaKey),
         state: t(`learn.chart.state.${state}`),
       })}
-      data-testid={testId}
-      data-kana={kana}
-      data-state={state}
-      onClick={focusThen(() => {
+      testId={testId}
+      onOpen={() => {
         onOpen(kanaKey);
-      })}
-    >
-      {kana}
-    </button>
+      }}
+    />
   );
 }
 

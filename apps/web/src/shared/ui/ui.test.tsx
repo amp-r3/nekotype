@@ -264,6 +264,52 @@ describe('Dialog whose request has just ended', () => {
   });
 });
 
+describe('Dialog beside another', () => {
+  const two = (first: boolean, second: boolean) => (
+    <>
+      <Dialog open={second} onClose={() => {}} title="second" closeLabel="close">
+        <button type="button">in the second</button>
+      </Dialog>
+      <Dialog open={first} onClose={() => {}} title="first" closeLabel="close">
+        <button type="button">in the first</button>
+      </Dialog>
+    </>
+  );
+
+  it('is named by its own title', () => {
+    mount(two(false, false));
+    const names = [...container.querySelectorAll('dialog')].map(
+      (dialog) =>
+        document.getElementById(dialog.getAttribute('aria-labelledby') ?? '')?.textContent,
+    );
+    expect(names).toEqual(['second', 'first']);
+  });
+
+  it('that it replaces hands the focus of the first opener on, whatever their order', async () => {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    mount(two(false, false));
+    opener.focus();
+    await act(() => {
+      render(two(true, false), container);
+    });
+    container.querySelectorAll('button')[3]?.focus();
+    // In one render, the dialog that stands earlier in the page opens as the later one closes.
+    await act(() => {
+      render(two(false, true), container);
+    });
+    expect([...container.querySelectorAll('dialog')].map((dialog) => dialog.open)).toEqual([
+      true,
+      false,
+    ]);
+    await act(() => {
+      render(two(false, false), container);
+    });
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+});
+
 describe('Dialog closing', () => {
   /** An owner that keeps `open` in its state, as the features do: `onClose` closes it. */
   function setup(): {

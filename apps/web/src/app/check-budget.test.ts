@@ -11,6 +11,7 @@ import {
   SESSION_PLAN_CHUNK,
   SYNC_ENTRY,
   DETAILS_ENTRY,
+  WORD_CARD_ENTRY,
   MNEMONICS_ENTRIES,
 } from '../../scripts/check-budget.mjs';
 
@@ -55,6 +56,8 @@ type Fixture = {
   // (default), folded into the initial chunk, a static import of a route chunk, or missing from the
   // manifest.
   details?: 'lazy' | 'initial' | 'route' | 'absent';
+  // The same for the word card.
+  wordCard?: 'lazy' | 'initial' | 'route' | 'absent';
   // The same for the two mnemonics parts.
   mnemonics?: 'lazy' | 'initial' | 'route' | 'absent';
   // Where the model's chunk (named `model`) is: shared by lazy chunks (default), folded into the
@@ -174,6 +177,24 @@ function makeDist(f: Fixture): string {
         src: 'src/pages/progress/index.ts',
         isDynamicEntry: true,
         imports: [DETAILS_ENTRY],
+      };
+    }
+  }
+  const wordCard = f.wordCard ?? 'lazy';
+  if (wordCard !== 'absent') {
+    write(root, 'assets/word-card.js', blob(1));
+    manifest[WORD_CARD_ENTRY] = {
+      file: wordCard === 'initial' ? 'assets/index.js' : 'assets/word-card.js',
+      src: WORD_CARD_ENTRY,
+      isDynamicEntry: wordCard !== 'initial',
+    };
+    if (wordCard === 'route') {
+      write(root, 'assets/progress.js', blob(1));
+      manifest['src/pages/progress/index.ts'] = {
+        file: 'assets/progress.js',
+        src: 'src/pages/progress/index.ts',
+        isDynamicEntry: true,
+        imports: [WORD_CARD_ENTRY],
       };
     }
   }
@@ -388,6 +409,18 @@ describe('check-budget', () => {
   it('fails when the kana details are missing from the manifest', () => {
     expect(failuresFor({ details: 'absent' })).toEqual([
       `${DETAILS_ENTRY} is not in the manifest: its lazy loading cannot be checked`,
+    ]);
+  });
+
+  it('fails when the word card is in the initial chunk, in a route chunk or missing', () => {
+    expect(failuresFor({ wordCard: 'initial' })).toContain(
+      `The word card (${WORD_CARD_ENTRY}) is in the initial chunk: a first visit would load it`,
+    );
+    expect(failuresFor({ wordCard: 'route' })).toEqual([
+      'The word card is a static import of the route chunk assets/progress.js',
+    ]);
+    expect(failuresFor({ wordCard: 'absent' })).toEqual([
+      `${WORD_CARD_ENTRY} is not in the manifest: its lazy loading cannot be checked`,
     ]);
   });
 

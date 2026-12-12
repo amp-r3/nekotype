@@ -1,4 +1,4 @@
-// The strings of the kana details dialog: a chunk of their own, loaded with the dialog.
+// The strings of the kana details and the word card: a chunk of their own, loaded with either dialog.
 export const detailsEn = {
   'details.close': 'close',
   'details.strokes.label': 'stroke order: {kana}',
@@ -23,4 +23,15 @@ export const detailsEn = {
   'details.none': 'none yet',
   'details.recognition': '{accuracy}% ({ok} of {total})',
   'details.noRecognition': 'no answers yet',
+  'details.words': 'words you can read',
+  'word.show': 'show the reading and meaning',
+  'word.space': 'space',
+  'word.kana': 'kana',
+  'word.cell': '{kana}, {state}: details',
+  'word.cellShown': '{kana}, {romaji}, {state}: details',
+  'word.rules': 'rules',
+  'word.rule.sokuon': 'doubles the next consonant',
+  'word.rule.choon': 'makes the vowel before it long',
+  'word.report': 'report a problem',
+  'word.reportNotLoaded': 'failed to load. try again.',
 } as const;

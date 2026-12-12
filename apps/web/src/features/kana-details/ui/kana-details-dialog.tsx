@@ -10,11 +10,15 @@ import { loadStylesheet } from '@/shared/ui/stylesheet';
 import strokeStyles from '@/shared/ui/strokes.css?url';
 import { detailsRows } from '../lib/lines';
 import { KanaStrokes } from './kana-strokes';
+import { KanaWords } from './kana-words';
+import type { KanaWordsProps } from './kana-words';
 
 export type KanaDetailsDialogProps = {
   /** The open kana, or null while closed: the dialog stays mounted, so closing gives the focus back. */
   readonly kanaKey: LearnKanaKey | null;
   readonly onClose: () => void;
+  /** Opens the card of a word; the caller closes the details first (one dialog at a time). */
+  readonly onOpenWord: KanaWordsProps['onOpenWord'];
 };
 
 /** The stylesheet of the stroke order, which the dialog's loader waits for (ADR 121). */
@@ -46,7 +50,11 @@ function MemoryStroke({
 
 // The details of a kana (design decision 147): what is known about it, as a dialog. Opened from the
 // table, the home and the summary; never during a session.
-export function KanaDetailsDialog({ kanaKey, onClose }: KanaDetailsDialogProps): JSX.Element {
+export function KanaDetailsDialog({
+  kanaKey,
+  onClose,
+  onOpenWord,
+}: KanaDetailsDialogProps): JSX.Element {
   // The last kana stays while the dialog closes, so its content does not vanish mid-way.
   const shown = useRef<LearnKanaKey | null>(null);
   if (kanaKey !== null) shown.current = kanaKey;
@@ -117,6 +125,9 @@ export function KanaDetailsDialog({ kanaKey, onClose }: KanaDetailsDialogProps):
             </div>
           ))}
         </dl>
+      )}
+      {key !== null && view !== undefined && view.state !== 'locked' && (
+        <KanaWords kanaKey={key} open={kanaKey !== null} onOpenWord={onOpenWord} />
       )}
     </Dialog>
   );

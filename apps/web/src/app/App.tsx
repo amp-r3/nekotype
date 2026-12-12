@@ -3,7 +3,10 @@ import { useEffect, useState } from 'preact/hooks';
 import { loadDictionaryPart, t } from '@/shared/i18n';
 import { cx, currentPath, databaseMode, immersive, navigate } from '@/shared/lib';
 import { Footer, Link, Nav } from '@/shared/ui';
-import { KanaDetailsHost } from '@/features/kana-details';
+import type { LearnKanaKey } from '@nekotype/shared/types';
+import { KanaDetailsHost, closeKanaDetails, openKanaDetails } from '@/features/kana-details';
+import { WordCardHost, closeWordCard, openWordCard } from '@/features/word-card';
+import type { WordRef } from '@/features/word-card';
 import { authAvailable, sessionExpired, signInCheck, userId } from '@/entities/user';
 import lockupUrl from '@/assets/logo/lockup.svg';
 import { LangSwitch } from './lang-switch';
@@ -39,6 +42,18 @@ function AnotherAccount(): JSX.Element | null {
     });
   }, [open, View]);
   return open && View !== null ? <View /> : null;
+}
+
+// One dialog at a time (P12 plan, D5): the kana details and the word card open each other, and the
+// one that is open closes first, so the focus goes back to what opened the first of them.
+function openKanaOfWord(key: LearnKanaKey): void {
+  closeWordCard();
+  openKanaDetails(key);
+}
+
+function openWordOfKana(word: WordRef): void {
+  closeKanaDetails();
+  openWordCard(word);
 }
 
 export function App(): JSX.Element {
@@ -85,7 +100,8 @@ export function App(): JSX.Element {
         </main>
 
         <AnotherAccount />
-        <KanaDetailsHost />
+        <KanaDetailsHost onOpenWord={openWordOfKana} />
+        <WordCardHost onOpenKana={openKanaOfWord} />
 
         {!immersive.value && (
           <Footer

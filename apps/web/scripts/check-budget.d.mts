@@ -19,6 +19,7 @@ export function checkBudget(distDir: string): {
 export const SYNC_ENTRY: string;
 
 export const DETAILS_ENTRY: string;
+export const WORD_CARD_ENTRY: string;
 export const MNEMONICS_ENTRIES: readonly string[];
 
 export const MODEL_CHUNK: string;

@@ -265,14 +265,18 @@ The interface labels every key in this list with `Kbd` or `hint`.
 
 ## Later phases
 
-A state of a later phase is drawn only when a brief asks for it, switched off and named with its phase (decision 152). Every screen preview has a `later` select in its preview strip: `P11 · this phase` (the default: what P11 builds), P10, P12, or both. The phase then turns its element on without redrawing the screen. Small elements of existing screens are sketched in their place and size; a new task type is only a place — a dashed box (`line-strong`, `radius-sm`) with its phase, its name and one line. Texts of mnemonics and words in the previews are samples.
+A state of a later phase is drawn only when a brief asks for it, switched off and named with its phase (decision 152). Every screen preview has a `later` select in its preview strip: `P11 · this phase` (the default: what P11 builds), P10, P12, or both. The phase then turns its element on without redrawing the screen. Small elements of existing screens are sketched in their place and size; a new task type is only a place — a dashed box (`line-strong`, `radius-sm`) with its phase, its name and one line. Texts of mnemonics and words in the previews are samples. `ScreenReading` is of P12 only and has no `later`.
 
 | phase | where | what |
 | --- | --- | --- |
 | P10 | kana details | `listen` / `послушать` (`secondary`, `sm`) |
 | P10 | session, `/profile` | places of listening, dictation and minimal pairs; the `kana sound` setting (decision 151) |
-| P12 | `/` | `words you can read now` / `слова, которые уже можно прочитать` with their count, under "since the last session": the words in `jp-body`, the first 12, then `and 22 more` / `и ещё 22` |
-| P12 | summary | `new words you can read` / `новые слова, которые можно прочитать` after `new · learned` |
+| P12 | every list of words | a tile, the word over its short meaning, a button to its card: the word, `show the reading and meaning` (`space`), its kana as table cells, its rules, `report a problem` (decisions 192–194) |
+| P12 | kana details | `words you can read` / `слова, которые можно прочитать`: up to 5 readable words with the kana (decision 195) |
+| P12 | `/` | `words you can read now` / `слова, которые уже можно прочитать`, a band between the top and the path, 12 tiles and `and 182 more` (196); the forecast line names the words its row opens, the katakana suggestion the words of katakana (197); `read words` / `читать слова` when nothing is due (198) |
+| P12 | summary, test result | `new words you can read` across the grid after `new · learned`, and the words of a row that opened (199); the figure `you can read · 106 words` (200) |
+| P12 | session, `ScreenReading` | the reading session `reading · 12 of 20` and its round; its end: `read` and `read wrong` with their key, the words in the order read, a read-wrong word marked with a `miss` bar and a tooltip (201) |
+| P12 | `/progress` | `words by row` / `слова по рядам` between the table and the statistics: a row of a table per row of the track, readable words first, the others dim (202) |
 
 ## Cat
 

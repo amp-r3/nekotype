@@ -61,7 +61,8 @@ const outputs = [
     source: 'golos',
     file: 'GolosText-400.woff2',
     wght: 400,
-    glyphs: ascii + cyrillic + uiExtras + minus,
+    // ī: the meaning `rīchi` (design decision 203).
+    glyphs: ascii + cyrillic + uiExtras + minus + 'ī',
   },
   { source: 'golos', file: 'GolosText-500.woff2', wght: 500, glyphs: ascii + cyrillic + uiExtras },
   { source: 'mono', file: 'JetBrainsMono-400.woff2', wght: 400, glyphs: monoGlyphs + '·⌘' },
