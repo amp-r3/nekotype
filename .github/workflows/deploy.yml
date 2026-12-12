@@ -3,13 +3,19 @@ name: Deploy
 on:
   push:
     branches: [main]
+    # A push of Markdown files only starts no run: it builds and deploys nothing (ADR 097), yet its
+    # run would cancel the deployment of the push before it (the group below). The filter is the
+    # `docsOnly` rule of `ci-scope.mjs`; a pull request keeps every run, for its checks.
+    paths-ignore: ['**.md']
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Never deploy two builds of the same branch at once; a newer commit wins.
+# Never deploy two builds of the same branch at once; a newer commit wins. It may cancel an older
+# run only because it deploys the whole tree, the older run's changes included: a run that would
+# deploy nothing must not start on `main` (`paths-ignore` above).
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
