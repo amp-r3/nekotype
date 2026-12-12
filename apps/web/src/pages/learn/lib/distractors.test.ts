@@ -27,10 +27,10 @@ function options(
 }
 
 describe('recognition options', () => {
-  it('has 4 distinct options in every state of both tracks, starting with the vowels', () => {
+  it('has 4 distinct introduced options in every state of both tracks with 4 kana introduced', () => {
     for (const track of ['hiragana', 'katakana'] as const) {
       const keys = keysOfTrack(track);
-      for (let count = 5; count <= keys.length; count++) {
+      for (let count = 4; count <= keys.length; count++) {
         const introduced = keys.slice(0, count);
         for (const answer of introduced) {
           for (const strictness of STRICTNESS) {
@@ -38,6 +38,7 @@ describe('recognition options', () => {
             expect(list).toHaveLength(4);
             expect(new Set(list).size).toBe(4);
             expect(list).toContain(answer);
+            expect(list.every((option) => introduced.includes(option))).toBe(true);
           }
         }
       }
@@ -134,18 +135,60 @@ describe('recognition options', () => {
     expect(list.every((k) => k.startsWith('hiragana:'))).toBe(true);
   });
 
-  it('takes the row-mates first, then introduced kana of the rest of the track', () => {
-    // ん has no similar kana; its row (w_n) gives わ and を, the first introduced kana gives あ.
+  it('takes the row-mates first, then other introduced kana', () => {
+    // ん has no similar kana; its row (w_n) gives わ and を, the vowels give the third.
+    const vowels = keysOfTrack('hiragana').slice(0, 5);
     const list = distractorsFor({
       track: 'hiragana',
       answer: key('ん'),
-      introduced: keysOfTrack('hiragana').slice(0, 5),
+      introduced: [...vowels, key('わ'), key('を'), key('ん')],
       confusions: [],
       strictness: 'learner',
       rng: seededRng(1),
     });
     expect(list.slice(0, 2).sort()).toEqual([key('わ'), key('を')].sort());
-    expect(list[2]).toBe(key('あ'));
+    expect(vowels).toContain(list[2]);
+  });
+
+  it('never offers a kana that is not introduced, as a mixup, a similar kana or a row-mate', () => {
+    // い looks like り and was mixed up with か; neither is introduced, nor are the rest of its row.
+    const vowels = keysOfTrack('hiragana').slice(0, 5);
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const list = distractorsFor({
+        track: 'hiragana',
+        answer: key('い'),
+        introduced: vowels,
+        confusions: [{ key: key('か'), count: 3 }],
+        strictness: 'learner',
+        rng: seededRng(seed),
+      });
+      expect(list).toHaveLength(3);
+      expect(list.every((option) => vowels.includes(option))).toBe(true);
+    }
+  });
+
+  it('draws the rest from every introduced kana, not the first of the track', () => {
+    // や has no similar kana and two row-mates, so one option is drawn from the rest.
+    const keys = keysOfTrack('hiragana');
+    const drawn = new Set<LearnKanaKey>();
+    for (let seed = 1; seed <= 40; seed++) {
+      const list = distractorsFor({
+        track: 'hiragana',
+        answer: key('や'),
+        introduced: keys,
+        confusions: [],
+        strictness: 'learner',
+        rng: seededRng(seed),
+      });
+      for (const option of list)
+        if (option !== key('ゆ') && option !== key('よ')) drawn.add(option);
+    }
+    expect(drawn.size).toBeGreaterThan(10);
+  });
+
+  it('gives fewer options when fewer kana are introduced, which the plan never asks for', () => {
+    const list = options('hiragana', key('あ'), 'learner', [key('あ'), key('い')]);
+    expect(list.sort()).toEqual([key('あ'), key('い')].sort());
   });
 
   it('is reproducible with the same seed', () => {

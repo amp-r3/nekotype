@@ -1,6 +1,7 @@
 import { allKanaRows, similarKana } from '@nekotype/engine';
 import type { LearnKanaKey, Rng, RuleKey, Track } from '@nekotype/shared/types';
 import {
+  CHOICE_OPTIONS,
   CONTRAST_OPTIONS,
   FLUENCY_AT,
   FLUENCY_MAX,
@@ -430,6 +431,8 @@ class LivePlan implements SessionPlan {
       return { kind: 'script', key };
     }
     if (this.features.has('build') && hasParts(item)) return { kind: 'build', key };
+    // A choice offers introduced kana only; with too few of them the kana is recalled.
+    if (!hasChoice(state, item)) return { kind: 'recall', key, review: false, round: false };
     const from = this.features.has('transfer') ? transferFrom(state, item) : null;
     if (from !== null) return { kind: 'transfer', key, from };
     return { kind: 'recognition', key };
@@ -496,6 +499,24 @@ function hasParts(item: KanaItem | undefined): boolean {
 function transferFrom(state: ModelState, item: KanaItem | undefined): LearnKanaKey | null {
   if (item === undefined || item.track !== 'katakana' || item.pair === null) return null;
   return state.items.get(item.pair)?.phase === 'learned' ? item.pair : null;
+}
+
+/**
+ * Whether a recognition or a transfer of `item` has its `CHOICE_OPTIONS` − 1 distractors: introduced
+ * kana of its track that share no spelling with it. The relaxed spellings share the most, so the
+ * app finds as many in either strictness.
+ */
+function hasChoice(state: ModelState, item: KanaItem | undefined): boolean {
+  if (item === undefined) return false;
+  let count = 0;
+  for (const key of state.items.keys()) {
+    const other = ITEMS.get(key);
+    if (other === undefined || other.track !== item.track || other.key === item.key) continue;
+    if (sharesSpelling(item.kana, other.kana)) continue;
+    count += 1;
+    if (count >= CHOICE_OPTIONS - 1) return true;
+  }
+  return false;
 }
 
 function bothTracksLearned(state: ModelState): boolean {

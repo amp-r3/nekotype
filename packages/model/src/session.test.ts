@@ -2,6 +2,7 @@ import { similarKana } from '@nekotype/engine';
 import type { LearnKanaKey, LogEvent, Rng, RuleKey, TaskKind } from '@nekotype/shared/types';
 import { describe, expect, it } from 'vitest';
 import {
+  CHOICE_OPTIONS,
   CONTRAST_OPTIONS,
   DAY_MS,
   FLUENCY_AT,
@@ -639,10 +640,11 @@ describe('the contrast set', () => {
 describe('the mix of a recognition', () => {
   const GA = katas('ガ')[0] ?? hira('が');
   const NE = katas('ネ')[0] ?? hira('ね');
-  // ガ has a part, a learned pair, and a contrast; both tracks have a learned kana.
+  // ガ has a part, a learned pair, a contrast and three katakana to choose from; both tracks have
+  // a learned kana.
   const state = mixState({
     learning: [GA],
-    learned: [...katas('カ'), ...hiras('が')],
+    learned: [...katas('カ', 'キ', 'ク'), ...hiras('が')],
     confusions: [[GA, katas('カ')[0] ?? NE, 2]],
   });
   const kind = (off: readonly PlanFeature[]): string | undefined =>
@@ -662,7 +664,7 @@ describe('the mix of a recognition', () => {
   });
 
   it('asks the script only with a learned kana of both tracks', () => {
-    const one = mixState({ learning: hiras('あ'), learned: hiras('い') });
+    const one = mixState({ learning: hiras('あ'), learned: hiras('い', 'う', 'え') });
     expect(first(one)?.kind).toBe('recognition');
     const both = mixState({ learning: hiras('あ'), learned: [...hiras('い'), ...katas('ア')] });
     expect(first(both)).toEqual({ kind: 'script', key: hira('あ') });
@@ -671,7 +673,7 @@ describe('the mix of a recognition', () => {
   it('asks the script once a session', () => {
     const both = mixState({
       learning: hiras('あ', 'い'),
-      learned: [...hiras('う'), ...katas('ア')],
+      learned: [...hiras('う', 'え'), ...katas('ア')],
     });
     const p = createSessionPlan({
       track: 'hiragana',
@@ -683,6 +685,64 @@ describe('the mix of a recognition', () => {
     const kinds = kindsOf(run(p, both));
     expect(kinds.filter((k) => k === 'script')).toHaveLength(1);
     expect(kinds.filter((k) => k === 'recognition').length).toBeGreaterThan(0);
+  });
+});
+
+describe('the options of a choice', () => {
+  const recall = (key: LearnKanaKey): SessionTask => ({
+    kind: 'recall',
+    key,
+    review: false,
+    round: false,
+  });
+  // Both tracks have a learned kana in some states: the script would come first.
+  const noScript = without('script');
+
+  it('recalls a kana while its track has fewer than three other introduced kana', () => {
+    expect(CHOICE_OPTIONS).toBe(4);
+    expect(first(mixState({ learning: hiras('あ') }))).toEqual(recall(hira('あ')));
+    expect(first(mixState({ learning: hiras('あ'), learned: hiras('い', 'う') }))).toEqual(
+      recall(hira('あ')),
+    );
+    expect(first(mixState({ learning: hiras('あ'), learned: hiras('い', 'う', 'え') }))).toEqual({
+      kind: 'recognition',
+      key: hira('あ'),
+    });
+  });
+
+  it('does not count a kana that shares a spelling, nor one of the other track', () => {
+    // を is "o" in relaxed mode, as お; the katakana are of the other track.
+    const few = mixState({
+      learning: hiras('お'),
+      learned: [...hiras('を', 'い', 'う'), ...katas('ア', 'イ')],
+    });
+    expect(first(few, { features: noScript })).toEqual(recall(hira('お')));
+    const enough = mixState({ learning: hiras('お'), learned: hiras('を', 'い', 'う', 'え') });
+    expect(first(enough)).toEqual({ kind: 'recognition', key: hira('お') });
+  });
+
+  it('holds a transfer as a recognition, until three katakana are introduced', () => {
+    const A = katas('ア')[0] ?? hira('あ');
+    const hiragana = hiras('あ', 'い', 'う', 'え', 'お');
+    const few = mixState({ learning: [A], learned: [...hiragana, ...katas('イ', 'ウ')] });
+    expect(first(few, { track: 'katakana', features: noScript })).toEqual(recall(A));
+    const enough = mixState({ learning: [A], learned: [...hiragana, ...katas('イ', 'ウ', 'エ')] });
+    expect(first(enough, { track: 'katakana', features: noScript })).toEqual({
+      kind: 'transfer',
+      key: A,
+      from: hira('あ'),
+    });
+  });
+
+  it('leaves a contrast and the script out of the rule: they offer no other kana', () => {
+    const contrast = mixState({
+      learning: hiras('ね'),
+      learned: hiras('れ'),
+      confusions: [[hira('ね'), hira('れ'), 2]],
+    });
+    expect(first(contrast)?.kind).toBe('contrast');
+    const script = mixState({ learning: hiras('あ'), learned: [...hiras('い'), ...katas('ア')] });
+    expect(first(script)?.kind).toBe('script');
   });
 });
 

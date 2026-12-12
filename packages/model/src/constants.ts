@@ -76,6 +76,12 @@ export const PLACE_SLIP_MISSES = 2;
 export const PLACE_STOP_ROWS = 2;
 /** Options of a contrast at most (ADR 117, point 5). */
 export const CONTRAST_OPTIONS = 4;
+/**
+ * Options of a recognition and of a transfer: the answer and three introduced kana (learning.md,
+ * "Recognition options"). A kana the learner has not met is never an option, so with fewer than
+ * three to offer the plan gives a recall instead.
+ */
+export const CHOICE_OPTIONS = 4;
 /** Kana of the word of "find the error" at most: the pick stays on the keys 1–9. */
 export const MISMATCH_MAX_KANA = 9;
 /** Recall answers per kana in the view. */
