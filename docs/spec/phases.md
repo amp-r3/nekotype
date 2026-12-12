@@ -198,7 +198,7 @@ The MVP is delivered in sixteen sequential phases. At the end of every phase `ve
     - P12 changes neither the log, nor the sync format, nor the IndexedDB schema.
     - **Not in P12:** the sentences (P15); words as items of the model, tasks on their meanings and the vocabulary (P13). The 500 phrases of the pipeline stay as they are until P15.
     - **Design first.** A design session in a workbench artifact ([Design workflow](../design/workflow.md)) comes before any code of these screens. Starting from the places of decision 152, it draws the words on `/` and in the summary, the number of words a row opens, the word card with its hidden reading, the words in the kana details, the list on "Progress", and the reading session with its offer on `/` and its end.
-    - Specified in full with its [phase plan](../../p12-plan.md) on 2026-12-11. The first load holds only the word card's host and the wiring that opens the new screens, as it holds the kana details' host: the card must open over any route.
+    - Specified in full with its [phase plan](../archive/p12-plan.md) on 2026-12-11. The first load holds only the word card's host and the wiring that opens the new screens, as it holds the kana details' host: the card must open over any route.
     - **Acceptance:**
       - the design export comes before any code of the screens of P12 and matches the code when the phase closes; the card, the list and the reading session work from the keyboard and are named for screen readers;
       - `en` and `ru` keep key parity of the interface strings, and the meanings of words are English in both;
@@ -209,6 +209,7 @@ The MVP is delivered in sixteen sequential phases. At the end of every phase `ve
       - a keystroke of the reading session renders nothing, and the latency test holds;
       - an e2e goes from `/` through a session to the summary with its new words, then to a word card, whose reading Space shows, and to the details of one of its kana; another reads words from `/` with nothing due and finds the log as it was;
       - learning.md, metrics.md, content.md and frontend.md describe P12.
+    - **Closed** on 2026-12-12 by PR 9 of the [phase plan](../archive/p12-plan.md) (PRs 308–315, the fix 316 and PR 9). The log, the sync format and the IndexedDB schema did not change, so no ADR was needed. The design was exported before the code of the screens (decisions 192–203), and the maintainer read the short meanings. The check against the export found one difference, fixed in 316: `/` hid the words after a placement test until the first session. The initial JavaScript went from 32.55 KB, before the phase, to 33.27 KB, and on 40,000 answers at 4× CPU the words on `/` appear in 164 ms of 300 ([Budgets and quality](quality.md), "End of P12").
 14. **P13 — Vocabulary.**
     - Scope: words learned with their English meanings as items of the model; the learner's vocabulary on the progress screen.
 15. **P14 — Polish and release.**
