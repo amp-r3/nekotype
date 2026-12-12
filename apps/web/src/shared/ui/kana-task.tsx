@@ -1,5 +1,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useComputed } from '@preact/signals';
+import type { ReadonlySignal } from '@preact/signals';
 import { cx, useMediaQuery } from '../lib';
 import { Button } from './button';
 import { Kbd } from './kbd';
@@ -45,9 +47,12 @@ export type TaskLabels = {
   // The default captions of an introduction and of a recognition.
   readonly newKana: string;
   readonly which: string;
+  // Esc: `I don't know this kana` (design decision 206).
   readonly show: string;
-  // The button of `show` on a touch screen, when it words it otherwise (the test's `I don't know`).
-  readonly showTouch?: string;
+  // The button of `show` on a touch screen, which has no Esc: `I don't know`.
+  readonly showTouch: string;
+  // The key line once Esc showed the romaji: `type nu`.
+  readonly type: string;
   readonly blur: string;
   readonly focus: string;
   readonly leave: string;
@@ -108,8 +113,11 @@ export type KanaTaskProps = {
   readonly children?: ComponentChildren;
   readonly labels: TaskLabels;
   readonly onLeave?: () => void;
-  // Recall under a touch screen, which has no Esc: the "show the romaji" button.
+  // Recall under a touch screen, which has no Esc: the "I don't know" button.
   readonly onShow?: () => void;
+  // The romaji Esc showed, '' before: the key line then reads `type nu` in place of the Esc hint
+  // (decision 206). A signal bound to the DOM, so a reveal renders nothing.
+  readonly revealed?: ReadonlySignal<string>;
   // The `next` button of a held answer on a touch screen, which has no Enter.
   readonly onNext?: () => void;
   // Called with the controller when the task is on screen, once per task.
@@ -165,8 +173,11 @@ export function KanaTask({
   onNext,
   onReady,
   coarse,
+  revealed,
 }: KanaTaskProps): JSX.Element {
   const touch = useMediaQuery('(pointer: coarse)');
+  const isRevealed = useComputed(() => (revealed?.value ?? '') !== '');
+  const notRevealed = useComputed(() => !isRevealed.value);
   const isCoarse = coarse ?? touch;
   const root = useRef<HTMLElement>(null);
   const ready = useRef(onReady);
@@ -258,7 +269,10 @@ export function KanaTask({
             data-task-buffer
             className="nk-task__buffer text-mono-romaji max-sm:text-mono-small font-mono"
             aria-hidden="true"
-          />
+          >
+            <span data-task-typed />
+            <span data-task-missed className="nk-task__miss" />
+          </span>
         </span>
       );
       if (!isWrong || compare === undefined) return line;
@@ -339,7 +353,7 @@ export function KanaTask({
       );
     }
     if (kind !== 'recall' && kind !== 'word') return null;
-    return isCoarse ? (
+    const ask = isCoarse ? (
       <Button
         variant="text"
         size="sm"
@@ -348,12 +362,24 @@ export function KanaTask({
           onShow?.();
         }}
       >
-        {labels.showTouch ?? labels.show}
+        {labels.showTouch}
       </Button>
     ) : (
       <span className="nk-task__hint">
         <Kbd>{labels.esc}</Kbd> {labels.show}
       </span>
+    );
+    if (revealed === undefined) return ask;
+    // Both are in the markup and a signal picks one, so a reveal renders nothing.
+    return (
+      <>
+        <span className="nk-task__ask" hidden={isRevealed}>
+          {ask}
+        </span>
+        <span className="nk-task__hint" data-testid="task-type" hidden={notRevealed}>
+          {labels.type} <span className="mono-inline">{revealed}</span>
+        </span>
+      </>
     );
   };
 

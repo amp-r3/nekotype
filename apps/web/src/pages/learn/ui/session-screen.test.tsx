@@ -251,13 +251,30 @@ describe('learning session screen', () => {
     await toTask(env, 'recall');
     const task = env.session.task.value;
     if (task?.kind !== 'recall') throw new Error('not recall');
+    const romaji = canonicalFor(task.key);
+    const missed = (): string | null | undefined =>
+      container.querySelector('[data-task-missed]')?.textContent;
+    const typeLine = (): HTMLElement | null =>
+      container.querySelector<HTMLElement>('[data-testid="task-type"]');
 
-    for (const key of ['x', 'Escape', ...Array.from(canonicalFor(task.key))])
+    // A rejected key stays on screen until Backspace takes it away (decision 205).
+    for (const key of ['x', 'Backspace', 'x', 'Escape'])
       expect(
         await rendered(() => {
           press(key);
         }),
       ).toEqual([]);
+    expect(missed()).toBe('x');
+    // After Esc the key line says what to type (decision 206).
+    expect(typeLine()?.hidden).toBe(false);
+    expect(typeLine()?.textContent).toBe(`${t('session.type')} ${romaji}`);
+    for (const key of Array.from(romaji))
+      expect(
+        await rendered(() => {
+          press(key);
+        }),
+      ).toEqual([]);
+    expect(missed()).toBe('');
     const answer = await rendered(() => {
       env.timers.drain();
     });
@@ -582,7 +599,17 @@ describe('learning session screen', () => {
     it('renders nothing for its keys, Esc among them, and once for its answer', async () => {
       const env = await atWord(['ぬいぐるみ'], KANA);
       expect(env.session.task.value).toMatchObject({ kind: 'word', text: 'ぬいぐるみ' });
-      for (const each of ['n', 'q', 'u', 'i', 'Escape', ...Array.from('gurumi')])
+      for (const each of [
+        'n',
+        'q',
+        'Backspace',
+        'u',
+        'i',
+        'Escape',
+        'g',
+        'Backspace',
+        ...Array.from('gurumi'),
+      ])
         expect(
           await rendered(() => {
             press(each);
@@ -1358,7 +1385,9 @@ describe('learning session screen', () => {
       expect(
         [...container.querySelectorAll('.nk-word__t')].map((token) => token.textContent.trim()),
       ).toEqual(task.tokens);
-      expect(container.querySelector('.nk-task__hint')?.textContent).toContain(t('test.show'));
+      expect(container.querySelector('.nk-task__hint')?.textContent).toContain(
+        t('learn.session.show'),
+      );
       expect(container.querySelector('.nk-task__leave')?.textContent).toBe(t('test.leave'));
     });
 

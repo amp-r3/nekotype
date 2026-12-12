@@ -570,7 +570,7 @@ describe('home: since the last session (H10)', () => {
 
   it('says so when nothing changed', () => {
     mount(<HomeSince onOpen={() => undefined} state={ready([])} />);
-    expect(container.textContent).toContain('no changes since the last session');
+    expect(container.textContent).toContain('no kana got stronger since the last session');
     expect(container.querySelectorAll('[data-testid="since-cell"]')).toHaveLength(0);
   });
 

@@ -16,6 +16,7 @@ import {
 import { answerTokens, tokenAnswers, type TypedKey } from './typed-answer';
 
 const REVEAL = 'Esc';
+const ERASE = 'Backspace';
 /** Each key comes this long after the one before it. */
 const GAP = 100;
 
@@ -36,19 +37,47 @@ function typeStream(
     Math.min(view(matcher, state).displayedTokens, matcher.tokens.length - 1);
   strokes.forEach((stroke, i) => {
     const t = (i + 1) * GAP;
+    if (stroke === ERASE) {
+      keys.push({
+        t,
+        key: '',
+        accepted: false,
+        token: caret(),
+        rule: false,
+        reveal: false,
+        erase: true,
+      });
+      return;
+    }
     if (stroke === REVEAL) {
-      keys.push({ t, key: '', accepted: false, token: caret(), rule: false, reveal: true });
+      keys.push({
+        t,
+        key: '',
+        accepted: false,
+        token: caret(),
+        rule: false,
+        reveal: true,
+        erase: false,
+      });
       return;
     }
     const next = step(matcher, state, stroke);
     if (next === null) {
       const token = caret();
       const rule = errorTarget(matcher, state) === token && ruleError(matcher, state, stroke);
-      keys.push({ t, key: stroke, accepted: false, token, rule, reveal: false });
+      keys.push({ t, key: stroke, accepted: false, token, rule, reveal: false, erase: false });
       return;
     }
     state = next;
-    keys.push({ t, key: stroke, accepted: true, token: null, rule: false, reveal: false });
+    keys.push({
+      t,
+      key: stroke,
+      accepted: true,
+      token: null,
+      rule: false,
+      reveal: false,
+      erase: false,
+    });
   });
   expect(isComplete(matcher, state)).toBe(true);
   return { matcher, state, keys };
@@ -63,8 +92,8 @@ function answersOf(
   } = {},
 ) {
   const strictness = options.strictness ?? 'learner';
-  // `!` stands for a reveal.
-  const strokes = Array.from(typed).map((ch) => (ch === '!' ? REVEAL : ch));
+  // `!` stands for a reveal, `<` for a Backspace that only took the rejected keys away.
+  const strokes = Array.from(typed).map((ch) => (ch === '!' ? REVEAL : ch === '<' ? ERASE : ch));
   const { matcher, state, keys } = typeStream(prompts, strokes, strictness);
   return tokenAnswers({
     matcher,
@@ -109,6 +138,7 @@ describe('tokenAnswers', () => {
       token: null,
       rule: false,
       reveal: false,
+      erase: false,
     }));
     const answers = tokenAnswers({
       matcher,
@@ -215,6 +245,20 @@ describe('tokenAnswers', () => {
     // `h` starts no kana like ね; れ not introduced is not named.
     expect(ne('hneko')).toMatchObject({ wrong: null, misses: 1 });
     expect(ne('rneko', () => false)).toMatchObject({ wrong: null, misses: 1 });
+  });
+
+  it('counts no Backspace as an error, and ends the keys rejected in a row at it (decision 205)', () => {
+    expect(brief(answersOf(['あっ'], 'ak<kxtu'))[1]).toMatchObject({
+      key: 'rule:sokuon',
+      misses: 2,
+    });
+    const ta = (typed: string) => brief(answersOf(['タ'], typed))[0];
+    expect(ta('keta')).toMatchObject({ wrong: 'katakana:ケ', misses: 2 });
+    expect(ta('k<eta')).toMatchObject({ wrong: null, misses: 2 });
+    // The Backspace breaks the intervals as a rejected key does.
+    const [own] = answersOf(['タ'], 't<a');
+    expect(own?.keystrokes.map((stroke) => stroke.accepted)).toEqual([true, false, true]);
+    expect(own).toMatchObject({ ok: true, misses: 0 });
   });
 
   it('names the kana of the first miss only', () => {

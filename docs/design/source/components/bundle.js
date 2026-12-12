@@ -65,10 +65,11 @@
     var caret = stage.querySelector('.nk-caret');
     var flash = caret && caret.querySelector('.nk-caret__reject');
     var buf = root.querySelector('.nk-task__buffer');
+    var typedEl = buf && buf.querySelector('.nk-task__typed'), missEl = buf && buf.querySelector('.nk-task__miss');
     var letters = Array.prototype.slice.call(root.querySelectorAll('.nk-task__letter'));
     var reduce = matchMedia('(prefers-reduced-motion: reduce)');
     var rejectMs = ms(cssVar(root, '--dur-reject') || '120ms');
-    var xs = [], kw = 0, typed = 0, done = false;
+    var xs = [], kw = 0, typed = 0, done = false, missed = '';
     function measure() {
       root.classList.add('is-snap');
       if (letters.length) {
@@ -84,11 +85,19 @@
       var x = kind === 'introduction' ? (xs[typed] || 0) : (done ? kw : 0);
       caret.style.transform = 'translate3d(' + (x - 1) + 'px,0,0)';
     }
+    /* decision 205: the rejected keys stay in miss after the buffer until the next accepted key or Backspace; an introduction marks
+       the letter of the hint that was due */
+    function showMissed() {
+      if (missEl && missEl.textContent !== missed) missEl.textContent = missed;
+      letters.forEach(function (l, i) { l.classList.toggle('is-miss', missed !== '' && i === typed); });
+    }
     var api = {
       /** recall: pending romaji (engine remainder). Under the kana, from the caret; never moves the kana. */
-      setBuffer: function (s) { if (buf && buf.textContent !== s) buf.textContent = s; },
+      setBuffer: function (s) { var el = typedEl || buf; if (el && el.textContent !== s) el.textContent = s; },
+      /** The rejected keys since the last accepted one ('' clears): in miss after the buffer; an introduction's next letter. */
+      setMissed: function (s) { missed = s; showMissed(); },
       /** introduction: n letters of the ghost hint typed (fur); the caret stands before the next one. */
-      type: function (n) { typed = n; letters.forEach(function (l, i) { l.classList.toggle('is-typed', i < n); }); place(); },
+      type: function (n) { typed = n; letters.forEach(function (l, i) { l.classList.toggle('is-typed', i < n); }); showMissed(); place(); },
       /** Rejected key: 120ms miss flash of the caret on its own opacity layer. */
       reject: function () {
         if (!flash) return;
@@ -97,14 +106,14 @@
       },
       /** The answer is complete: 'correct' (kana in fur) or 'miss' (miss + miss-dim underline). Held 400ms by the session. */
       finish: function (result) {
-        done = true; if (buf) buf.textContent = '';
+        done = true; api.setBuffer(''); missed = ''; showMissed();
         if (kana) { kana.classList.toggle('is-correct', result === 'correct'); kana.classList.toggle('is-miss', result === 'miss'); }
         if (kind === 'introduction') typed = letters.length;
         root.classList.add('is-done'); place();
       },
       /** Start the task over (the tab was hidden): input cleared, caret back. Errors already made stay in the engine. */
       reset: function () {
-        done = false; typed = 0; if (buf) buf.textContent = '';
+        done = false; typed = 0; api.setBuffer(''); missed = ''; showMissed();
         if (kana) kana.classList.remove('is-correct', 'is-miss');
         letters.forEach(function (l) { l.classList.remove('is-typed'); });
         root.classList.remove('is-done'); place();
@@ -124,7 +133,7 @@
     return api;
   }
 
-  var TASK_LABELS = { learning: 'learning', round: 'round', of: 'of', newKana: 'new kana', which: 'which kana is it?', show: 'show the romaji',
+  var TASK_LABELS = { learning: 'learning', round: 'round', of: 'of', newKana: 'new kana', which: 'which kana is it?', show: "I don't know this kana", showTouch: "I don't know", type: 'type',
     blur: 'return to the window to continue', focus: 'click to focus', leave: 'leave session', task: 'task', next: 'next', typed: 'you typed' };
   /* One task of a learning session (ADR 058; the frame of P9, decisions 159–162). The session line and its ticks, the task on a card
      (a caption naming the kind over the prompt, the prompt, the options), the feedback lines, one reserved notice line, the key line.
@@ -165,7 +174,8 @@
     } else if (kind === 'recall') {
       var line = h('span', { key: 'l', className: cx('nk-task__line', solo) },
         h('span', { className: 'nk-task__kana', lang: 'ja' }, p.kana), caretEl,
-        h('span', { className: cx('nk-task__buffer', narrow ? 'mono-small' : 'mono-romaji'), 'aria-hidden': true }));
+        h('span', { className: cx('nk-task__buffer', narrow ? 'mono-small' : 'mono-romaji'), 'aria-hidden': true },
+          h('span', { className: 'nk-task__typed' }), h('span', { className: 'nk-task__miss' })));
       /* after an error the stage compares: the learner's kana, smaller, left of the right one, which keeps its place (decision 160) */
       var c = wrong && p.compare;
       stage = c ? h('span', { className: 'nk-task__compare' },
@@ -207,9 +217,12 @@
         held && p.promise && h('span', { className: 'nk-task__foot-promise', 'aria-hidden': true }, p.promise),
         held ? (coarse ? h(Button, { variant: 'text', size: 'sm', className: 'nk-task__next', onClick: p.onNext }, L.next)
           : h('span', { className: 'nk-task__hint' }, h(Kbd, null, 'enter'), ' ', L.next))
-          : (kind === 'recall' || kind === 'word') && (coarse
-            ? h(Button, { variant: 'text', size: 'sm', className: 'nk-task__show', onClick: p.onShow }, L.show)
-            : h('span', { className: 'nk-task__hint' }, h(Kbd, null, 'esc'), ' ', L.show)),
+          : (kind === 'recall' || kind === 'word') && (p.revealed
+            /* decision 206: after Esc the key line says what to do next; the notice line shows the romaji */
+            ? h('span', { className: 'nk-task__hint' }, L.type, ' ', h('span', { className: 'mono-inline' }, p.revealed))
+            : coarse
+              ? h(Button, { variant: 'text', size: 'sm', className: 'nk-task__show', onClick: p.onShow }, L.showTouch || L.show)
+              : h('span', { className: 'nk-task__hint' }, h(Kbd, null, 'esc'), ' ', L.show)),
         p.footEnd || h('span', { className: 'nk-task__focus', 'aria-live': 'polite' }, L.focus)));
   });
 
@@ -233,7 +246,8 @@
           var text = m === 'rule' || m === 'eye' ? [h('span', { key: 'a', className: m === 'rule' ? 'nk-word__rule' : 'nk-word__mark' }, tk.charAt(0)), tk.slice(1)] : tk;
           return h('span', { key: i, 'aria-hidden': true, className: cx('nk-word__t', !o.done && o.cur != null && i < o.cur && 'is-typed', m === 'wrong' && 'is-wrong') },
             !o.done && i === o.cur && caret, text,
-            !o.done && i === o.cur && h('span', { className: cx('nk-word__buf', narrow ? 'mono-small' : 'mono-romaji') }, o.buffer || ''));
+            !o.done && i === o.cur && h('span', { className: cx('nk-word__buf', narrow ? 'mono-small' : 'mono-romaji') }, o.buffer || '',
+              o.missed && h('span', { className: 'nk-task__miss' }, o.missed)));
         })),
       ghost ? h('span', { className: 'nk-task__ghost mono-counter', 'aria-label': ghost.text },
         Array.from(ghost.text).map(function (c, i) { return h('span', { key: i, className: cx('nk-task__letter', (ghost.marks || []).indexOf(i) >= 0 && 'nk-word__ghost-mark'), 'aria-hidden': true }, c); }), caret)
@@ -255,7 +269,8 @@
         if (it.node) return h('span', { key: i, className: 'nk-parts__node' }, it.node);
         var c = p.typing && first; first = false;
         return h('span', { key: i, className: cx(solo, 'nk-parts__k', 'is-' + (it.tone || 'q'), it.tone === 'new' && 'nk-task__kana'), lang: 'ja' }, c && caret, it.kana,
-          c && h('span', { className: cx('nk-word__buf', narrow ? 'mono-small' : 'mono-romaji') }, p.buffer || ''));
+          c && h('span', { className: cx('nk-word__buf', narrow ? 'mono-small' : 'mono-romaji') }, p.buffer || '',
+            p.missed && h('span', { className: 'nk-task__miss' }, p.missed)));
       })),
       p.ghost ? h('span', { className: 'nk-task__ghost mono-counter', 'aria-label': p.ghost },
         Array.from(p.ghost).map(function (c, i) { return h('span', { key: i, className: 'nk-task__letter', 'aria-hidden': true }, c); }), caret)

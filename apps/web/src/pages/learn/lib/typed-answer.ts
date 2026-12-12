@@ -19,15 +19,20 @@ import { namedKana, wrongKana } from './wrong-kana';
 export type TypedKey = {
   /** ms from the task shown. */
   readonly t: number;
-  /** The character typed; Esc and "show the romaji" have none (''). */
+  /** The character typed; Esc, "I don't know" and Backspace have none (''). */
   readonly key: string;
   readonly accepted: boolean;
-  /** A rejected key or a reveal: the token the caret stood before. An accepted key: null. */
+  /** Not an accepted key: the token the caret stood before. An accepted key: null. */
   readonly token: number | null;
   /** A rejected key that `ruleError` calls a rule error. */
   readonly rule: boolean;
-  /** Esc or "show the romaji". */
+  /** Esc or "I don't know". */
   readonly reveal: boolean;
+  /**
+   * Backspace (design decision 205). No error: it breaks the key intervals and ends the keys
+   * rejected in a row. The letter it erased is no longer among the keys.
+   */
+  readonly erase: boolean;
 };
 
 /** `misses` is stored as one digit (the log's `misses`, 0–9). */
@@ -125,8 +130,8 @@ export function tokenAnswers(input: {
     const from = since;
     since = ends.get(index) ?? since;
     if (token.kind === 'sokuon' || token.kind === 'choonpu') {
-      // Every rejected key and a reveal is an error of the rule.
-      const errors = own.filter((key) => !key.accepted).length;
+      // Every rejected key and a reveal is an error of the rule; a Backspace is none.
+      const errors = own.filter((key) => !key.accepted && !key.erase).length;
       answers.push(ruleAnswer(ruleOf(token.kind), errors));
       return;
     }
@@ -137,7 +142,9 @@ export function tokenAnswers(input: {
       const ruleErrors = own.filter((typed) => typed.rule && !typed.accepted).length;
       answers.push(ruleAnswer('rule:sokuon', ruleErrors + (reveal ? 1 : 0)));
     }
-    const misses = own.filter((typed) => !typed.accepted && !typed.reveal && !typed.rule);
+    const misses = own.filter(
+      (typed) => !typed.accepted && !typed.reveal && !typed.rule && !typed.erase,
+    );
     answers.push({
       key,
       ok: misses.length === 0 && !reveal,
@@ -202,10 +209,10 @@ function wrongOf(
   let typed = (before.map((key) => key.key).join('') + miss.key).toLowerCase();
   const track = trackOfKey(asked);
   if (sokuon && wrongKana(track, strictness, typed) === null) typed = withoutDoubling(typed);
-  // The keys rejected right after the miss, up to the next accepted key or reveal.
+  // The keys rejected right after the miss, up to the next accepted key, reveal or Backspace.
   let more = '';
   for (const key of own.slice(at + 1)) {
-    if (key.accepted || key.reveal || key.rule) break;
+    if (key.accepted || key.reveal || key.rule || key.erase) break;
     more += key.key.toLowerCase();
   }
   return namedKana({ asked, strictness, typed, more, introduced });

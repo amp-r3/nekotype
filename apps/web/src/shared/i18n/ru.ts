@@ -101,7 +101,7 @@ export const ru = {
   'learn.session.learning': 'обучение',
   'learn.session.of': 'из',
   'learn.session.newKana': 'новая кана',
-  'learn.session.show': 'показать ромадзи',
+  'learn.session.show': 'не знаю эту кану',
   'learn.session.blur': 'вернитесь в окно',
   'learn.session.focus': 'нажмите для ввода',
   'learn.session.leave': 'выйти',

@@ -66,6 +66,6 @@ export const homeRu = {
   'home.since.learned': 'выучены',
   'home.since.mastered': 'освоены',
   'home.since.stronger': 'окрепли',
-  'home.since.empty': 'с прошлой сессии изменений нет',
+  'home.since.empty': 'с прошлой сессии ни одна кана не окрепла',
   'home.since.cell': '{kana}, {romaji}, {state}: подробнее',
 } as const satisfies Record<keyof typeof homeEn, string>;

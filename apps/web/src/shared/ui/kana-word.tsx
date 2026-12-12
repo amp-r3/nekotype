@@ -110,7 +110,10 @@ export function KanaWord({
                 <span
                   data-task-buffer
                   className="nk-word__buf text-mono-romaji max-sm:text-mono-small font-mono"
-                />
+                >
+                  <span data-task-typed />
+                  <span data-task-missed className="nk-task__miss" />
+                </span>
               )}
             </span>
           );

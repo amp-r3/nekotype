@@ -26,6 +26,7 @@ await loadDictionaryPart('session');
 
 const port = (): TaskPort => ({
   setBuffer: () => undefined,
+  setMissed: () => undefined,
   type: () => undefined,
   setToken: () => undefined,
   reject: () => undefined,

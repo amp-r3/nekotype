@@ -1,6 +1,6 @@
 # ADR 022: Key Intent Semantics: Reveal Strictly via Escape
 
-- **Status:** In force. Amended by [ADR 042](042-zen-test-and-finish-key.md): Ctrl/Cmd+Enter is the one modifier combination the application takes (it ends a zen test); every other browser hotkey is still left alone.
+- **Status:** In force. Amended by [ADR 042](042-zen-test-and-finish-key.md): Ctrl/Cmd+Enter is the one modifier combination the application takes (it ends a zen test); every other browser hotkey is still left alone. Item 2 is amended for Backspace, which is now `erase`: it takes away the rejected keys and the letters not yet a kana, and counts no mistake ([Frontend](../spec/frontend.md#input-source-d14-d15), item 6; design decision 205). Space and Enter are still ignored while typing.
 
 - **Context:** Clarify behavior of non-character keys (`Escape`, `Space`, `Enter`, `Backspace`) during prompt typing.
 - **Decision:** Strictly adhere to Plan Section 6.2:

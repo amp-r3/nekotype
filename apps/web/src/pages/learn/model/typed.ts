@@ -5,6 +5,7 @@ import type { LearnView } from '@nekotype/model';
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import { chartRows, displayRomaji, keyOf, mnemonicOf, trackOfKey } from '@/entities/learn';
 import type { Keystroke } from '@/entities/learn';
+import { MISSED_SHOWN } from '../lib/constants';
 import { compile, isComplete, start, step } from '../lib/prompt';
 import type { MatchState, Matcher } from '../lib/prompt';
 import { typedError, twinOf } from '../lib/feedback';
@@ -60,7 +61,11 @@ function recallRun(
   const matcher: Matcher = compile([{ key, text: kanaOfKey(key) }], strictness);
   let port: TaskPort | null = null;
   let state: MatchState = start(matcher);
+  /** The state before each letter of `typed`: Backspace goes back to the last one. */
+  let trail: MatchState[] = [];
   let typed = '';
+  /** The keys rejected since the last accepted one, as the screen shows them. */
+  let missed = '';
   let keystrokes: Keystroke[] = [];
   let shownAt = 0;
   let ok = true;
@@ -78,7 +83,9 @@ function recallRun(
 
   const begin = (): void => {
     state = start(matcher);
+    trail = [];
     typed = '';
+    missed = '';
     keystrokes = [];
     moreOpen = false;
     shownAt = clock.now();
@@ -159,23 +166,53 @@ function recallRun(
         }
         ok = false;
         rejected = Math.min(MISSES_MAX, rejected + 1);
+        missed = (missed + char).slice(-MISSED_SHOWN);
+        port.setMissed(missed);
         port.reject();
         return;
       }
+      trail.push(state);
       state = next;
       typed += char;
       moreOpen = false;
       keystrokes.push({ t, accepted: true });
+      if (missed !== '') {
+        missed = '';
+        port.setMissed('');
+      }
       port.setBuffer(typed);
       if (isComplete(matcher, next)) complete(port);
     },
     reveal() {
       if (port === null || done) return null;
+      // A second Esc shows the same romaji and records nothing more (decision 206).
+      if (revealed) return displayRomaji(key);
       keystrokes.push({ t: clock.now() - shownAt, accepted: false });
       ok = false;
       revealed = true;
       moreOpen = false;
       return displayRomaji(key);
+    },
+    erase() {
+      if (port === null || done) return;
+      // Backspace ends the keys rejected in a row: those after it name no kana (ADR 132).
+      moreOpen = false;
+      if (missed !== '') {
+        missed = '';
+        port.setMissed('');
+        return;
+      }
+      const previous = trail.pop();
+      if (previous === undefined) return;
+      state = previous;
+      typed = typed.slice(0, -1);
+      // The erased letter is no longer part of the answer: its time goes with it, so the answer is
+      // timed from the letters that stay, never earlier. The Backspace breaks the key intervals.
+      let last = keystrokes.length - 1;
+      while (last >= 0 && keystrokes[last]?.accepted !== true) last -= 1;
+      if (last >= 0) keystrokes.splice(last, 1);
+      keystrokes.push({ t: clock.now() - shownAt, accepted: false });
+      port.setBuffer(typed);
     },
     choose: () => undefined,
     restart() {

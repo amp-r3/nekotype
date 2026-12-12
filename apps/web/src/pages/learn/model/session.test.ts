@@ -23,10 +23,13 @@ import {
 // The lines of the similar pairs are in the session's part of the dictionary.
 await loadDictionaryPart('session');
 
-function port(): TaskPort & { calls: string[] } {
+function port(): TaskPort & { calls: string[]; missed: string[] } {
   const calls: string[] = [];
+  const missed: string[] = [];
   return {
     calls,
+    missed,
+    setMissed: (keys) => missed.push(keys),
     setBuffer: (text) => calls.push(`buffer:${text}`),
     type: (count) => calls.push(`type:${String(count)}`),
     setToken: (index) => calls.push(`token:${String(index)}`),

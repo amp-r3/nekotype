@@ -19,6 +19,7 @@ const BETWEEN_SESSIONS_MS = 12 * 3_600_000;
 
 const noPort: TaskPort = {
   setBuffer: () => undefined,
+  setMissed: () => undefined,
   type: () => undefined,
   setToken: () => undefined,
   reject: () => undefined,
