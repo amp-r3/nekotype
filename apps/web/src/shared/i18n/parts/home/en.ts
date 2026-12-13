@@ -66,6 +66,6 @@ export const homeEn = {
   'home.since.learned': 'learned',
   'home.since.mastered': 'mastered',
   'home.since.stronger': 'stronger',
-  'home.since.empty': 'no kana got stronger since the last session',
+  'home.since.empty': 'no kana got stronger',
   'home.since.cell': '{kana}, {romaji}, {state}: details',
 } as const satisfies Record<string, string>;
