@@ -570,7 +570,9 @@ describe('home: since the last session (H10)', () => {
 
   it('says so when nothing changed', () => {
     mount(<HomeSince onOpen={() => undefined} state={ready([])} />);
-    expect(container.textContent).toContain('no kana got stronger since the last session');
+    // The heading says since when; the line does not repeat it (design decision 208).
+    expect(container.querySelector('h2')?.textContent).toBe('since the last session');
+    expect(container.querySelector('p')?.textContent).toBe('no kana got stronger');
     expect(container.querySelectorAll('[data-testid="since-cell"]')).toHaveLength(0);
   });
 
