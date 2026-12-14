@@ -512,7 +512,8 @@ PRs 1, 2, 6 and M1 can start at once. PRs 7, 8 and 9 can be worked on side by si
 
 ## 8. Risks
 
-- **The model teaches at another pace.** D1 lets up to two more kana learn at once, and D3 forgives errors it charged before. Every line of P9 and P11 is checked in each of PRs 2, 3 and 4, and M2 stands before each merge.
+- **The model teaches at another pace.** D1 lets up to two more kana learn at once. Every line of P9 and P11 is checked in each of PRs 2, 3 and 4, and M2 stands before each merge.
+- **The simulator does not play D3.** It knows slips, not erased letters. A typo takes the grade a slip has today, "hard", so a kana forgiven by mistake comes back soon, and the kana that look alike are not forgiven.
 - **The digests of the fold move with D1,** because the planner plays their logs. So no pull request changes both: PR 3 records them again and leaves the fold alone, and PRs 2 and 4 change the fold and leave them as they are.
 - **Two rules of a typo.** One kana and a stream keep their own code for a typo (D3). The tests of PR 2 run the same answers through both.
 - **The history differs between browsers.** The entries are numbered and a jump is answered by its length (D12). The e2e runs on Chromium and WebKit; Firefox was checked on the prototype, and PR 6 checks it by hand.
