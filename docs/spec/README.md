@@ -27,7 +27,7 @@ This document specifies the Nekotype MVP: required behaviour, data models, inter
 | [storage-sync.md](storage-sync.md) | IndexedDB, settings, merge rules, batches, sync triggers              |
 | [backend.md](backend.md)           | Free-tier limits, D1 schema, API, security, environments              |
 | [quality.md](quality.md)           | Budgets, latency measurement, tests, CI                               |
-| [phases.md](phases.md)             | Phases P0–P15 with acceptance criteria                                |
+| [phases.md](phases.md)             | Phases P0–P16 with acceptance criteria                                |
 | [backlog.md](backlog.md)           | Post-MVP backlog                                                      |
 | [decisions.md](decisions.md)       | Design decisions (A1…), resolved and open items                       |
 
