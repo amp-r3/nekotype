@@ -36,7 +36,7 @@ Learning measures how fast and how reliably the learner recalls each kana. Every
 
 **Daily median (A42, superseded in P7).** The fold keeps the recall answer times of each track and local day exactly, in fold order; nothing is bucketed and no day is dropped, however old. The day's median is the exact median of those times (the mean of the two middle times when there are an even number).
 
-**What learning writes.** An introduction, an answer, the start and the end of a session, and the start of a placement test are appended to the log in IndexedDB after the key handler, never inside it ([Learning](learning.md#learning-session)). Nothing derived from the log is written: the state is the fold of what is stored.
+**What learning writes.** An introduction, an answer, the start and the end of a session, and the start of a placement test are appended to the log in IndexedDB after the key handler, never inside it ([Learning](learning.md#learning-session)). A session's `start` is written with its first introduction or answer, at its time, and its `end` only after its `start`, so a session left without an event writes nothing (P16 plan, D2). Nothing derived from the log is written: the state is the fold of what is stored.
 
 ## Data model
 

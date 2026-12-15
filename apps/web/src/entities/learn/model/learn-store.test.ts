@@ -90,9 +90,9 @@ describe('the clock', () => {
   it('has a fraction, and the stored event times are integers (D2)', async () => {
     const env = await ready();
     env.clock.time = 1_700_000_000_000.4;
-    env.store.startSession();
-    env.clock.time += 1000.7;
     env.store.introduce(A);
+    env.clock.time += 1000.7;
+    recall(env.store, A);
     await settle(env);
     const events = await readLog(env.db);
     expect(events.map((e) => e.at)).toEqual([1_700_000_000_000, 1_700_000_001_001]);
@@ -592,14 +592,16 @@ describe('startSnapshot (P8 D3)', () => {
   it('is the state just before the start the store applies', async () => {
     const env = await ready();
     env.store.startSession();
-    expect(stateOf(env)).toEqual([]);
     env.store.introduce(A);
+    expect(stateOf(env)).toEqual([]);
     recall(env.store, A);
     env.store.endSession();
-    // The snapshot does not move until the next start.
+    // The snapshot does not move until the next start, which comes with its first event (D2).
     expect(stateOf(env)).toEqual([]);
     env.clock.advance(60_000);
     env.store.startSession();
+    expect(stateOf(env)).toEqual([]);
+    recall(env.store, A);
     expect(stateOf(env)).toEqual([A]);
     expect(env.store.startSnapshot()?.stats?.started).toBe(1);
   });
@@ -653,13 +655,124 @@ describe('startSnapshot (P8 D3)', () => {
   });
 });
 
+describe('a session starts with its first event (P16 plan, D2)', () => {
+  const WORD: readonly LearnKanaKey[] = [A, I];
+  const types = async (env: Awaited<ReturnType<typeof ready>>): Promise<string[]> => {
+    await settle(env);
+    return (await readLog(env.db)).map((e) => e.t);
+  };
+  const testRow = (store: LearnStore, test?: 'hiragana', key: LearnKanaKey = A): void => {
+    store.recordTokens({
+      task: 'place',
+      w: null,
+      answers: [{ key, ok: true, hint: false, wrong: null, misses: 0, keystrokes: [] }],
+      ...(test === undefined ? {} : { test }),
+    });
+  };
+
+  it('writes neither start nor end for a session left without an event', async () => {
+    const env = await ready();
+    env.store.startSession();
+    env.clock.advance(5000);
+    env.store.endSession();
+    expect(await types(env)).toEqual([]);
+    expect(env.store.view.value?.stats.started).toBe(0);
+    expect(env.store.startSnapshot()).toBeNull();
+  });
+
+  it('keeps "since the last session" on a test taken before an empty session', async () => {
+    const env = await ready();
+    env.store.startSession();
+    env.store.introduce(A);
+    env.store.endSession();
+    env.clock.advance(60_000);
+    testRow(env.store, 'hiragana', I);
+    expect(env.store.view.value?.kana.get(I)?.state).not.toBe('locked');
+    // A look into a session, left without an answer: the kana of the test stay new since the
+    // last session, whose snapshot is still the one before its start.
+    env.clock.advance(60_000);
+    env.store.startSession();
+    env.store.endSession();
+    expect(stateOfSnapshot(env)).toEqual([]);
+    expect(await types(env)).toEqual(['start', 'intro', 'end', 'test', 'answer']);
+    // A session with an answer moves it past the test.
+    env.store.startSession();
+    recall(env.store, A);
+    expect(stateOfSnapshot(env)).toContain(I);
+  });
+
+  it('writes the start right before the first event, at its at', async () => {
+    for (const first of ['introduce', 'recall', 'tokens'] as const) {
+      const env = await ready();
+      env.clock.time = 1_700_000_000_000;
+      env.store.startSession();
+      env.clock.advance(4000);
+      if (first === 'introduce') {
+        env.store.introduce(A);
+      } else if (first === 'recall') {
+        recall(env.store, A);
+      } else {
+        env.store.recordTokens({
+          task: 'word',
+          w: 'あい',
+          answers: WORD.map((key) => ({
+            key,
+            ok: true,
+            hint: false,
+            wrong: null,
+            misses: 0,
+            keystrokes: [{ t: 500, accepted: true }],
+          })),
+        });
+      }
+      env.clock.advance(1000);
+      recall(env.store, A);
+      env.store.endSession();
+      await settle(env);
+      const events = await readLog(env.db);
+      const firstType = first === 'introduce' ? 'intro' : 'answer';
+      expect(events[0]).toMatchObject({ t: 'start', at: 1_700_000_004_000, tz: 60 });
+      expect(events[1]).toMatchObject({ t: firstType, at: 1_700_000_004_000 });
+      expect(events.filter((e) => e.t === 'start')).toHaveLength(1);
+      expect(events.at(-1)).toMatchObject({ t: 'end', at: 1_700_000_005_000 });
+      expect(env.store.view.value?.stats.started).toBe(1);
+      expect(env.store.view.value?.stats.finished).toBe(1);
+    }
+  });
+
+  it('writes no start for a test after an empty session, nor for the session after the test', async () => {
+    const env = await ready();
+    env.store.startSession();
+    testRow(env.store, 'hiragana');
+    testRow(env.store);
+    env.store.endSession();
+    expect(await types(env)).toEqual(['test', 'answer', 'answer']);
+  });
+
+  it('drops the mark on a reset', async () => {
+    const env = await ready();
+    env.store.startSession();
+    await env.store.reset();
+    env.store.introduce(A);
+    env.store.endSession();
+    expect(await types(env)).toEqual(['intro']);
+  });
+});
+
+function stateOfSnapshot(env: Awaited<ReturnType<typeof ready>>): readonly LearnKanaKey[] {
+  return [...(env.store.startSnapshot()?.state.items.keys() ?? [])];
+}
+
 describe('what the insights hook into', () => {
   it('version grows by one at each publish', async () => {
     const env = await ready();
     const v = env.store.version.value;
     env.store.introduce(A);
     expect(env.store.version.value).toBe(v + 1);
+    // A session's start publishes nothing until its first event, which publishes once (D2).
     env.store.startSession();
+    expect(env.store.version.value).toBe(v + 1);
+    recall(env.store, A);
     expect(env.store.version.value).toBe(v + 2);
   });
 

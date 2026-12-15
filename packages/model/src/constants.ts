@@ -44,6 +44,12 @@ export const SESSION_TASKS = 30;
 export const RECOGNITION_SHARE = 0.25;
 /** Introduced kana the other track may lag. */
 export const TRACK_LAG = 10;
+/**
+ * Kana of the selected track that may learn at once whatever the other track holds (P16 plan,
+ * D1): a place frees up 15.5 minutes after its kana came at the earliest, so the other track's
+ * learning kana would keep the selected track out of whole sessions.
+ */
+export const TRACK_PLACES = 2;
 /** Learned → mastered (A52). */
 export const MASTERED_STABILITY_DAYS = 21;
 /** Word tasks the learner keeps: a word among them is not given again (ADR 118, point 1). */

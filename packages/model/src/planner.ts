@@ -1,5 +1,5 @@
 import type { LearnKanaKey, Rng, Track } from '@nekotype/shared/types';
-import { DAY_MS, RECOGNITION_SHARE, REVIEW_WAIT_MS, TRACK_LAG } from './constants';
+import { DAY_MS, RECOGNITION_SHARE, REVIEW_WAIT_MS, TRACK_LAG, TRACK_PLACES } from './constants';
 import { itemSlots } from './fold';
 import type { ItemState, ModelState } from './fold';
 import { intervalFactor } from './fsrs';
@@ -61,7 +61,12 @@ function firstEligible(state: ModelState, track: Track, introduced: number): Lea
   return null;
 }
 
-function introduction(state: ModelState, track: Track): LearnKanaKey | null {
+/**
+ * The new kana of a session on `track`. `free`: a place is free under the limit, so the other
+ * track may take it when it lags by more than `TRACK_LAG`; a place kept for `track` (P16 plan, D1)
+ * takes only a kana of `track`.
+ */
+function introduction(state: ModelState, track: Track, free: boolean): LearnKanaKey | null {
   const other: Track = track === 'hiragana' ? 'katakana' : 'hiragana';
   // Introduced kana of each track, from the slots' tracks.
   let ownCount = 0;
@@ -70,7 +75,7 @@ function introduction(state: ModelState, track: Track): LearnKanaKey | null {
     if (slot.track === track) ownCount += 1;
     else if (slot.track === other) otherCount += 1;
   }
-  if (otherCount > 0 && ownCount - otherCount > TRACK_LAG) {
+  if (free && otherCount > 0 && ownCount - otherCount > TRACK_LAG) {
     const lagging = firstEligible(state, other, otherCount);
     if (lagging !== null) return lagging;
   }
@@ -91,6 +96,8 @@ export function nextTask(state: ModelState, ctx: PlanContext): PlannedTask | nul
   let waiting: LearnKanaKey | null = null;
   let waitingScore = 0;
   let learning = 0;
+  /** Learning kana of the selected track (P16 plan, D1). */
+  let learningOwn = 0;
   let previousItem: ItemState | null = null;
   let previousDue = false;
 
@@ -104,7 +111,10 @@ export function nextTask(state: ModelState, ctx: PlanContext): PlannedTask | nul
       item.phase === 'learned' &&
       now - item.lastAt >= REVIEW_WAIT_MS &&
       item.lastAt + item.memory.stability * factor * DAY_MS <= ahead;
-    if (item.phase === 'learning') learning += 1;
+    if (item.phase === 'learning') {
+      learning += 1;
+      if (slot.track === ctx.track) learningOwn += 1;
+    }
     if (slot === previousSlot) {
       previousItem = item;
       previousDue = isDue;
@@ -132,8 +142,11 @@ export function nextTask(state: ModelState, ctx: PlanContext): PlannedTask | nul
 
   if (due !== null) return { kind: 'recall', key: due, review: true };
   if (ready !== null) return learningTask(ready, ctx);
-  if (learning < learningLimit(state)) {
-    const key = introduction(state, ctx.track);
+  // A new kana: in a free place, or in one kept for the selected track (P16 plan, D1).
+  const limit = learningLimit(state);
+  const free = learning < limit;
+  if (free || learningOwn < Math.min(limit, TRACK_PLACES)) {
+    const key = introduction(state, ctx.track, free);
     if (key !== null) return { kind: 'introduction', key };
   }
   if (waiting !== null) return learningTask(waiting, ctx);

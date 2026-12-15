@@ -220,11 +220,13 @@ describe('learning session: flow', () => {
   it('runs 30 tasks to the summary and counts the session once each way', async () => {
     const env = await setup();
     env.session.start();
-    expect(env.store.view.value?.stats.started).toBe(1);
+    // The `start` comes with the first event (P16 plan, D2).
+    expect(env.store.view.value?.stats.started).toBe(0);
     const numbers: number[] = [];
     while (env.session.phase.value === 'task') {
       numbers.push(env.session.task.value?.n ?? 0);
       answerRight(env);
+      expect(env.store.view.value?.stats.started).toBe(1);
     }
     expect(numbers).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
     expect(env.session.total).toBe(30);
