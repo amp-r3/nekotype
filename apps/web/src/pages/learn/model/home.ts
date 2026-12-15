@@ -21,6 +21,8 @@ export type HomeDeps = {
   /** `reasonOf` on the live state; null until the store is ready. */
   readonly reasonAt: (now: number, track: Track) => Reason | null;
   readonly requestInsights: (track: Track) => void;
+  /** Plays the outline of the track again; it runs in a scheduler callback (P16 plan, D14). */
+  readonly refreshOutline: (track: Track) => void;
   readonly clock: Clock;
   readonly scheduler: Scheduler;
   readonly visibility: {
@@ -87,18 +89,22 @@ export function createHomeModel(deps: HomeDeps): HomeModel {
     if (ready) deps.requestInsights(track);
   });
 
+  // A re-plan of the clock plays the outline again too, so the reason and the outline are of one
+  // moment (P16 plan, D14). A new view or track asks for the whole insights instead.
+  const replan = (): void => {
+    plan(deps.view.peek());
+    if (deps.ready.peek()) deps.refreshOutline(deps.track.peek());
+  };
   let handle: TimeoutHandle | null = null;
   const schedule = (): void => {
     handle = deps.scheduler.setTimeout(() => {
       handle = null;
-      plan(deps.view.peek());
+      replan();
       schedule();
     }, REPLAN_MS);
   };
   schedule();
-  const stopVisible = deps.visibility.onVisible(() => {
-    plan(deps.view.peek());
-  });
+  const stopVisible = deps.visibility.onVisible(replan);
 
   const canStart = computed(() => reason.value !== null && reason.value.kind !== 'none');
   const streak = computed(() => {

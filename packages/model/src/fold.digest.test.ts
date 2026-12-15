@@ -23,6 +23,8 @@ import { syntheticLog } from './testing';
 // They were recorded again when the planner kept two places for the selected track (P16 plan,
 // D1): the planner plays the synthetic logs, so only the input changed, and no file of the fold
 // was in that change.
+// The forecast's alone were recorded again when its plays began at a moment read from the log,
+// not from the clock (P16 plan, D13): the fold's digests stayed as they were.
 
 const ANSWERS = 40_000;
 const SEEDS = [1, 2, 3] as const;
@@ -58,11 +60,11 @@ const FROM_STATE: Readonly<Record<string, string>> = {
   'words-3': '761af0fadda178c8',
 };
 const FORECAST: Readonly<Record<string, Forecast>> = {
-  'words-1': { row: 'katakana:s', raw: 53, low: 37, median: 53, high: 61 },
-  'words-2': { row: 'katakana:k', raw: 33, low: 25, median: 33, high: 41 },
-  'words-3': { row: 'katakana:k', raw: 17, low: 9, median: 17, high: 21 },
-  'p7-1': { row: 'katakana:k', raw: 34, low: 22, median: 34, high: 40 },
-  'p7-2': { row: 'katakana:k', raw: 31, low: 25, median: 31, high: 37 },
+  'words-1': { row: 'katakana:s', raw: 55, low: 43, median: 55, high: 61 },
+  'words-2': { row: 'katakana:k', raw: 26, low: 22, median: 26, high: 30 },
+  'words-3': { row: 'katakana:k', raw: 15, low: 15, median: 15, high: 19 },
+  'p7-1': { row: 'katakana:k', raw: 30, low: 18, median: 30, high: 36 },
+  'p7-2': { row: 'katakana:k', raw: 36, low: 24, median: 36, high: 45 },
   'p7-3': { row: 'katakana:k', raw: 61, low: 61, median: 61, high: 61 },
 };
 

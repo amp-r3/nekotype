@@ -11,6 +11,7 @@ import {
   learnStatus,
   learnView,
   reasonAt,
+  refreshOutline,
   requestInsights,
   requestPlacement,
   retryLearn,
@@ -34,6 +35,7 @@ function newModel(): HomeModel {
     ready,
     reasonAt,
     requestInsights,
+    refreshOutline,
     clock: defaultClock,
     scheduler: defaultScheduler,
     visibility: {

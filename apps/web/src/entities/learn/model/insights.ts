@@ -14,7 +14,10 @@ type LearnView = ModelModule.LearnView;
 type ModelState = ModelModule.ModelState;
 type RowId = ModelModule.RowId;
 
-/** The seed of the forecast's plays: the same state gives the same numbers (D8). */
+/**
+ * The seed of the forecast's plays (D8): the same state gives the same numbers until the moment the
+ * plays begin moves (P16 plan, D13), an hour after the last task and then once a day at most.
+ */
 export const FORECAST_SEED = 1;
 /** The seed of the outline's play. */
 export const OUTLINE_SEED = 2;
@@ -28,17 +31,25 @@ export type StepOneInput = {
   readonly track: Track;
 };
 
+/** The outline (D7): what a session started at `now` would hold. */
+export function computeOutline(
+  model: Model,
+  input: { readonly state: ModelState; readonly now: number; readonly track: Track },
+): ModelModule.Outline {
+  return model.outlineSession(input.state, {
+    now: input.now,
+    track: input.track,
+    rng: model.seededRng(OUTLINE_SEED),
+  });
+}
+
 /** Step 1: what got stronger (D3) and the outline (D7). */
 export function computeStepOne(
   model: Model,
   input: StepOneInput,
 ): { readonly outline: ModelModule.Outline; readonly stronger: StrongerState } {
   const { startSnapshot } = input;
-  const outline = model.outlineSession(input.state, {
-    now: input.now,
-    track: input.track,
-    rng: model.seededRng(OUTLINE_SEED),
-  });
+  const outline = computeOutline(model, input);
   if (startSnapshot === null || startSnapshot.stats === null) {
     return { outline, stronger: { kind: 'first' } };
   }

@@ -1,16 +1,19 @@
 import type { LearnKanaKey, Rng } from '@nekotype/shared/types';
 import { describe, expect, it } from 'vitest';
 import {
+  DAY_MS,
   FORECAST_MAX_SESSIONS,
+  GAP_MIN_MS,
   HORIZON_DEFAULT_MS,
   SITTING_DEFAULT_MS,
   TASK_DEFAULT_MS,
 } from './constants';
 import { foldLog } from './fold';
 import type { ItemState, ModelState } from './fold';
-import { forecastRow, habitsOf, nextRow, outlineSession } from './forecast';
-import { trackItems } from './items';
-import { intro } from './testing/events';
+import { forecastRow, habitsOf, nextRow, outlineSession, startOf } from './forecast';
+import { trackItems, trackRows } from './items';
+import { syntheticLog } from './testing';
+import { answer, intro, testEvent } from './testing/events';
 
 function seeded(seed: number): Rng {
   let s = seed >>> 0;
@@ -277,6 +280,7 @@ describe('outlineSession', () => {
       learning: 25,
       introductions: 5,
       words: 0,
+      rows: ['hiragana:vowels'],
     });
   });
 
@@ -296,6 +300,7 @@ describe('outlineSession', () => {
       learning: 0,
       introductions: 0,
       words: 0,
+      rows: [],
     });
   });
 
@@ -319,6 +324,14 @@ describe('outlineSession', () => {
     ).toBe(0);
   });
 
+  it('lists the rows of the kana it introduces once each, in the order met (P16 plan, D15)', () => {
+    const keys: readonly LearnKanaKey[] = ['hiragana:あ', 'hiragana:い', 'hiragana:う'];
+    const items = new Map(keys.map((key) => [key, learned(0, 36_500)] as const));
+    const outline = outlineSession({ ...EMPTY, items }, ctx());
+    expect(outline.introductions).toBe(5);
+    expect(outline.rows).toEqual(['hiragana:vowels', 'hiragana:k']);
+  });
+
   it('has no word when the planner offers nothing', () => {
     const state = allHiraganaLearned();
     const outline = outlineSession(
@@ -338,5 +351,93 @@ describe('the forecast and the words', () => {
         history: [],
       });
     expect(forecast(['あい'])).toEqual(forecast([]));
+  });
+});
+
+describe('where the forecast starts (P16 plan, D13)', () => {
+  const log = syntheticLog({ answers: 400, seed: 3 });
+  const state = foldLog(log, { stats: false }).state;
+  const habits = habitsOf(state);
+  const last = state.learner.lastTaskAt ?? 0;
+  const row = nextRow(state, 'hiragana') ?? 'hiragana:vowels';
+  const at = (s: ModelState, now: number) =>
+    forecastRow(s, row, { now, track: 'hiragana', rng: seeded(11), habits, history: [] });
+
+  it('reads the log: one task after the last within the hour, then one usual gap after it', () => {
+    expect(startOf(state, habits, last + GAP_MIN_MS)).toEqual({
+      at: last + habits.taskMs,
+      sitting: state.learner.sittingStart,
+    });
+    const next = last + habits.gapMs;
+    for (const now of [last + GAP_MIN_MS + 1, next, next + DAY_MS - 1]) {
+      expect(startOf(state, habits, now)).toEqual({ at: next, sitting: next });
+    }
+    // Moved on by the whole days that have passed since.
+    expect(startOf(state, habits, next + 2 * DAY_MS + 5)).toEqual({
+      at: next + 2 * DAY_MS,
+      sitting: next + 2 * DAY_MS,
+    });
+    expect(startOf(EMPTY, habits, 42)).toEqual({ at: 42, sitting: 42 });
+  });
+
+  it('is the same at any moment of the hour after the last task, then up to a day after the usual gap', () => {
+    const within = at(state, last + 1);
+    for (const now of [last + 60_000, last + GAP_MIN_MS / 2, last + GAP_MIN_MS]) {
+      expect(at(state, now)).toEqual(within);
+    }
+    const later = at(state, last + GAP_MIN_MS + 1);
+    for (const now of [last + habits.gapMs, last + habits.gapMs + DAY_MS - 1]) {
+      expect(at(state, now)).toEqual(later);
+    }
+  });
+
+  it('is the same after a placement test alone, which moves no clock', () => {
+    const rowKeys = trackRows('hiragana')[0]?.keys ?? [];
+    const events = [
+      testEvent('hiragana', 0, { at: 1_000, n: 1 }),
+      ...rowKeys.map((k, i) => answer(k, { at: 2_000, n: i + 2, task: 'place' })),
+    ];
+    const tested = foldLog(events, { stats: false }).state;
+    expect(tested.learner.lastTaskAt).toBeNull();
+    const plain = habitsOf(tested);
+    const from = startOf(tested, plain, 2_000 + 60_000);
+    expect(from).toEqual({ at: 2_000 + plain.gapMs, sitting: 2_000 + plain.gapMs });
+    const forecast = (now: number) =>
+      forecastRow(tested, 'hiragana:k', {
+        now,
+        track: 'hiragana',
+        rng: seeded(12),
+        habits: plain,
+        history: [],
+      });
+    expect(forecast(2_000 + plain.gapMs + DAY_MS - 1)).toEqual(forecast(2_000 + 60_000));
+  });
+
+  it('never begins before a placement test taken after the last task', () => {
+    const testAt = last + 5 * DAY_MS;
+    const rowKeys = trackRows('katakana')[0]?.keys ?? [];
+    const events = [
+      ...log,
+      testEvent('katakana', 0, { at: testAt, n: 1 }),
+      ...rowKeys.map((k, i) => answer(k, { at: testAt, n: i + 2, task: 'place' })),
+    ];
+    const tested = foldLog(events, { stats: false }).state;
+    expect(tested.learner.lastTaskAt).toBe(last);
+    const plain = habitsOf(tested);
+    // Within the hour of the last task: not before the test either.
+    const soon = foldLog(
+      [
+        ...log,
+        testEvent('katakana', 0, { at: last + 600_000, n: 1 }),
+        ...rowKeys.map((k, i) => answer(k, { at: last + 600_000, n: i + 2, task: 'place' })),
+      ],
+      { stats: false },
+    ).state;
+    expect(startOf(soon, habitsOf(soon), last + 1_200_000).at).toBe(last + 600_000);
+    // Later: one usual gap after the test, not after the last task.
+    expect(startOf(tested, plain, testAt + 2 * GAP_MIN_MS)).toEqual({
+      at: testAt + plain.gapMs,
+      sitting: testAt + plain.gapMs,
+    });
   });
 });

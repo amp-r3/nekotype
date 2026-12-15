@@ -47,20 +47,40 @@ export type InsightsState = {
   readonly insights: ReadonlySignal<Insights | null>;
   readonly requestInsights: (track: Track) => void;
   readonly reasonAt: (now: number, track: Track) => ModelModule.Reason | null;
+  /**
+   * Plays the outline of `track` again at the current time, in a scheduler callback, so it is of
+   * the moment of the reason (P16 plan, D14). Only once the insights of the current version and of
+   * `track` have their outline; the signal is set only when the outline changed.
+   */
+  readonly refreshOutline: (track: Track) => void;
 };
 
 type Request = { readonly version: number; readonly track: Track };
+
+function sameOutline(a: ModelModule.Outline, b: ModelModule.Outline): boolean {
+  return (
+    a.reviews === b.reviews &&
+    a.learning === b.learning &&
+    a.introductions === b.introductions &&
+    a.words === b.words &&
+    a.rows.length === b.rows.length &&
+    a.rows.every((row, at) => row === b.rows[at])
+  );
+}
 
 export function createInsightsState(deps: InsightsStateDeps): InsightsState {
   const insights = signal<Insights | null>(null);
   let active: Request | null = null;
   let handle: TimeoutHandle | null = null;
   let engine: InsightsEngine | null = null;
+  let refresh: TimeoutHandle | null = null;
 
   const cancel = (): void => {
     if (handle !== null) deps.scheduler.clearTimeout(handle);
     handle = null;
     active = null;
+    if (refresh !== null) deps.scheduler.clearTimeout(refresh);
+    refresh = null;
   };
 
   // Nothing computes during a session; `insights.value` stays, the summary reads its forecast.
@@ -151,6 +171,21 @@ export function createInsightsState(deps: InsightsStateDeps): InsightsState {
       }, 0);
     },
 
+    refreshOutline(track) {
+      if (refresh !== null) return;
+      refresh = deps.scheduler.setTimeout(() => {
+        refresh = null;
+        const model = deps.model();
+        const state = deps.state();
+        const loaded = deps.module();
+        if (model === null || state === null || loaded === null) return;
+        const value = published({ version: deps.version(), track });
+        if (value === null || value.outline === null) return;
+        const outline = loaded.computeOutline(model, { state, now: deps.clock.now(), track });
+        if (!sameOutline(value.outline, outline)) insights.value = { ...value, outline };
+      }, 0);
+    },
+
     reasonAt(now, track) {
       const model = deps.model();
       const view = deps.view();
@@ -181,3 +216,5 @@ export const insights: ReadonlySignal<Insights | null> = shared.insights;
 export const requestInsights = shared.requestInsights;
 /** `reasonOf` on the live state (D1); null until the store is ready. Cheap: one planner call. */
 export const reasonAt = shared.reasonAt;
+/** Plays the outline again with the reason (P16 plan, D14); in a scheduler callback. */
+export const refreshOutline = shared.refreshOutline;

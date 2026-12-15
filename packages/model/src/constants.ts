@@ -127,3 +127,5 @@ export const WEAK_MIN_RECALLS = 5;
 export const WEAK_ACCURACY = 0.8;
 /** Confusions of a learning kana that make it weak. */
 export const WEAK_CONFUSIONS = 2;
+/** Right typed answers in a row after which a kana is no longer weak by its confusions (P16 plan, D16). */
+export const WEAK_CLEAR = 3;

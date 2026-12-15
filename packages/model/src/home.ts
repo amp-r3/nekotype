@@ -1,5 +1,5 @@
 import type { LearnKanaKey, Rng, Track } from '@nekotype/shared/types';
-import { WEAK_ACCURACY, WEAK_CONFUSIONS, WEAK_MIN_RECALLS } from './constants';
+import { WEAK_ACCURACY, WEAK_CLEAR, WEAK_CONFUSIONS, WEAK_MIN_RECALLS } from './constants';
 import type { ModelState } from './fold';
 import { ITEMS } from './items';
 import type { RowId } from './items';
@@ -22,10 +22,14 @@ export type Reason =
 /** The draw only chooses recall or recognition of a learning kana, which the reason does not name. */
 const ALWAYS_RECALL: Rng = { next: () => 1 };
 
-/** A learning kana the learner has trouble with. */
+/**
+ * A learning kana the learner has trouble with: by its accuracy, or by its confusions until
+ * WEAK_CLEAR right typed answers in a row (P16 plan, D16).
+ */
 export function isWeak(kana: KanaView): boolean {
   if (kana.state !== 'learning') return false;
   if (kana.recall.length >= WEAK_MIN_RECALLS && kana.accuracy < WEAK_ACCURACY) return true;
+  if (kana.rightInARow >= WEAK_CLEAR) return false;
   let confusions = 0;
   for (const confusion of kana.confusions) confusions += confusion.count;
   return confusions >= WEAK_CONFUSIONS;

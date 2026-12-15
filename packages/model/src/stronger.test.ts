@@ -19,6 +19,8 @@ const STATS: LogStats = {
   tested: { hiragana: 0, katakana: 0 },
   testedTo: { hiragana: null, katakana: null },
   introOrder: new Map(),
+  rightInARow: new Map(),
+  dayTasks: new Map(),
 };
 
 function viewOf(entries: [LearnKanaKey, ItemState['phase'], number][]) {

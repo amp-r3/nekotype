@@ -33,6 +33,7 @@ import {
   emptyStats,
   liveStats,
   noteAnswer,
+  noteDayTask,
   noteIntro,
   noteRule,
   notePlace,
@@ -40,7 +41,7 @@ import {
   noteTest,
   snapshotStats,
 } from './stats';
-import type { LogStats, MutableKana, StatsData } from './stats';
+import type { KanaLogSlot, LogStats, MutableKana, StatsData } from './stats';
 
 export type Phase = 'learning' | 'learned'; // a new kana has no entry
 
@@ -453,6 +454,7 @@ type KeptSlot = {
   readonly item: LiveItem;
   readonly track: Track | null;
   log: MutableKana | null;
+  run: KanaLogSlot['run'];
 };
 
 function newSlot(key: LearnKanaKey, item: ItemState): ItemSlot {
@@ -533,7 +535,7 @@ class LiveFold implements Fold, EffectSink {
     const { slots, slotByKey, slotAt } = this;
     for (const [key, item] of items) {
       const kana = ITEMS.get(key);
-      const slot: KeptSlot = { key, item, track: kana?.track ?? null, log: null };
+      const slot: KeptSlot = { key, item, track: kana?.track ?? null, log: null, run: null };
       slots.push(slot);
       slotByKey.set(key, slot);
       if (kana !== undefined) slotAt[kana.slot] = slot;
@@ -763,6 +765,7 @@ class LiveFold implements Fold, EffectSink {
     task.no = learner.tasks;
     task.word = false;
     learner.tasks += 1;
+    if (this.data.stats !== null) noteDayTask(this.data.stats, this.dayOf(dev, at));
     if (clock) {
       this.runClock(at);
       return;
@@ -830,7 +833,7 @@ class LiveFold implements Fold, EffectSink {
       stepAt: at,
     };
     const { key } = kana;
-    const slot: KeptSlot = { key, item, track: kana.track, log: null };
+    const slot: KeptSlot = { key, item, track: kana.track, log: null, run: null };
     this.slots.push(slot);
     this.slotByKey.set(key, slot);
     this.slotAt[kana.slot] = slot;
@@ -903,15 +906,15 @@ class LiveFold implements Fold, EffectSink {
     const right = a.ok || !isAgain(a);
     const day = this.dayOf(dev, a.at);
     const slot = this.slotAt[kana.slot];
-    if (stats !== null) {
-      notePlace(stats, kana.track, kana.row);
-      noteAnswer(stats, a, slot ?? null, kana.track, day, right);
-    }
+    if (stats !== null) notePlace(stats, kana.track, kana.row);
     if (slot === undefined) {
-      if (right) this.introduce(kana, dev, a.at, true);
-      else if (a.wrong !== null) this.confusion(kana.key, a.wrong, 1);
+      // A right one is the first typed answer of the kana it introduces (P16 plan, D16).
+      const placed = right ? this.introduce(kana, dev, a.at, true) : null;
+      if (stats !== null) noteAnswer(stats, a, placed, kana.track, day, right);
+      if (!right && a.wrong !== null) this.confusion(kana.key, a.wrong, 1);
       return;
     }
+    if (stats !== null) noteAnswer(stats, a, slot, kana.track, day, right);
     this.answerAt = a.at;
     this.answerDay = day;
     this.correctRecall = right;
