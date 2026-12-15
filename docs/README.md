@@ -55,6 +55,7 @@ Start here. Each folder has its own `README.md` with an index.
 | Licences of the code, brand and fonts                                                                              | [../NOTICE.md](../NOTICE.md), [../BRAND.md](../BRAND.md)                                             |
 | Setup, scripts, git hooks, deployment                                                                              | [../README.md](../README.md)                                                                         |
 | How is a phase plan written, and how does an executor work from it?                                                | [guides/phase-plans.md](guides/phase-plans.md)                                                       |
+| How is P16 split into pull requests, and which decisions does it take for them?                                    | [../p16-plan.md](../p16-plan.md)                                                                     |
 | Rules for AI agents                                                                                                | [../AGENTS.md](../AGENTS.md)                                                                         |
 
 ## Decision logs

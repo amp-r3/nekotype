@@ -1,12 +1,13 @@
 # Implementation phases
 
-The MVP is delivered in sixteen sequential phases. At the end of every phase `verify` passes and production on `nekotype.pages.dev` is deployable. Only the next phase is specified in full; a later phase is a scope line until the phase before it closes. A phase's number names it: P10 and P15 say in their entries when they come. The plan changed:
+The MVP is delivered in seventeen sequential phases. At the end of every phase `verify` passes and production on `nekotype.pages.dev` is deployable. Only the next phase is specified in full; a later phase is a scope line until the phase before it closes. A phase's number names it: P10, P15 and P16 say in their entries when they come. The plan changed:
 
 - on Nov 6, 2026, P3–P7 were reordered, when learning became the core of the product ([ADR 058](../adr/058-learning-first.md));
 - on Nov 19, 2026, after P5, the typing trainer was removed from the plan and P6–P12 replaced the former P6 (audio) and P7 (release) ([ADR 093](../adr/093-learning-only-words-in-learning.md));
 - on Nov 21, 2026, after P6, a learning home (P8) and more learning methods (P9) were added, and the later phases moved by two ([ADR 099](../adr/099-learning-home-methods-and-phases-after-p6.md));
 - on Nov 27, 2026, after P8, the word tasks moved from P12 into P9, with more varied task types and a design session for the session screen ([ADR 116](../adr/116-words-written-in-kana-and-varied-tasks-in-p9.md));
-- on Dec 11, 2026, before P12 was specified, its sentences went into a new phase, P15, which comes before the release.
+- on Dec 11, 2026, before P12 was specified, its sentences went into a new phase, P15, which comes before the release;
+- on Dec 14, 2026, after P12, a phase of fixes from a UX audit, P16, was added and put before P13 and P15.
 
 1. **P0 — Monorepo and hygiene.**
    - pnpm workspaces; the baseline `src/` moves to `apps/web`; the engine and kana tables move to `packages/engine` with the table passed via `createEngine`; guards and the `Clock`/`Scheduler`/`Rng` types move to `packages/shared`.
@@ -220,5 +221,33 @@ The MVP is delivered in sixteen sequential phases. At the end of every phase `ve
 16. **P15 — Sentences.**
     - Scope: short sentences written in kana by their authors in Tatoeba, read as a word is, with their translation after the answer, the rules of the particles and the credit of each sentence ([Content](content.md#phrases), A19).
     - They come in place of the 500 phrases the pipeline selects today ([ADR 070](../adr/070-phrase-selection.md)), which this phase replaces or removes: 95% of them are kana readings of sentences written with kanji, which [ADR 116](../adr/116-words-written-in-kana-and-varied-tasks-in-p9.md) rules out for words (point 2). Tatoeba has about 3,200 sentences of 2 to 15 kana written in kana alone, with an English translation and an author, before the filters of the pipeline.
-    - Taken out of P12 on 2026-12-11. It comes after P12 or P13 and before P14; the order is chosen when P12 closes, and the number is new so that P13 and P14 keep theirs.
+    - Taken out of P12 on 2026-12-11. It comes after P16 or P13 and before P14; the order is chosen when P16 closes, and the number is new so that P13 and P14 keep theirs.
     - Open before the phase is specified: the spaces between the words of a sentence in hiragana alone (O17); how を is read and typed, and how the learner goes on after a typo in a line of up to 15 kana (O18); the language of the translations in the Russian interface (O19).
+17. **P16 — Fixes from the UX audit.**
+    - Scope, agreed with the maintainer on 2026-12-14: what the UX audit of 2026-12-13 found. The [report of causes](../reports/2026-12-14-ux-audit-causes.md) explains its 49 items and adds 7 observations; the plan gives each of them a fix, or a reason to leave it as it is.
+      - **Learning.** Two places are kept for the selected track, so a katakana session teaches katakana while hiragana are still learning. One wrong letter erased at once is a typo and no error, unless it named a kana that looks like the one asked. A session without an answer or an introduction counts as none.
+      - **The task screen.** After a wrong letter Enter shows the answer, as Esc does, and the mnemonic of the kana comes with it. A wrong choice shows the romaji of the card picked and of the right one.
+      - **"Back"** closes what is on top: a dialog, a session, an end screen.
+      - **The home.** The forecast is read from the log, so it no longer moves from minute to minute. The reason and the outline are of one moment, and the reason says when the session goes on to the next rows. A mixed-up kana is weak no more after 3 right typed answers in a row.
+      - **"Progress".** The statistics stand above the words, the activity counts tasks, and every row of words shows how many of its words can be read.
+      - **The placement test.** Its result gives the total of the track, the number of this test and the kana it did not count.
+      - **Texts and small bugs** of all screens.
+    - It comes next, before P13 and P15. The number is new so that the later phases keep theirs.
+    - P16 changes neither the events of the log, nor the sync format, nor the IndexedDB schema.
+    - Specified in full with its [phase plan](../../p16-plan.md) on 2026-12-14. It adds no screen, so its design changes go straight into the design system ([a small change](../design/workflow.md#a-small-change)).
+    - **Acceptance:**
+      - the places: with five hiragana learning, a katakana session introduces two katakana (unit test), and every line of P9 and P11 in `packages/sim` is met;
+      - the typo: one wrong letter erased before the next key is a slip in a recall, a build, a word, a run and a row of the test, and an error when it named a kana that looks like the one asked;
+      - an empty session: entering a session and leaving it without an answer or an introduction writes nothing to the log, and "since the last session" stays as it was;
+      - Enter after a wrong letter shows the answer, and without one does nothing;
+      - the choice: a wrong one shows the romaji of the card picked and of the right one, a right one shows none;
+      - the hot path: a keystroke, a wrong letter, a Backspace and a reveal render nothing, and the latency test holds;
+      - "Back", the link `learn` and the logo lead from a dialog, a session and an end screen to what is under them, never out of the site, and no answer is lost (e2e);
+      - the forecast: one log gives one forecast at any moment of the hour after its last task, and without answers it changes at most once when that hour ends and then once a day;
+      - one moment: the home plans its reason and plays its outline together, and the reason names the rows after the first when the session introduces kana of them;
+      - "Progress": the number of a day is the number of tasks its sessions showed; every row of words has both its numbers; the page keeps its track and its folded rows while the tab lives;
+      - the test result shows the total of the track, the number of a continued test and the kana not counted;
+      - every item of the report has its outcome in the plan, and the closing pull request checks each on the production build;
+      - the changes of the screens are approved in the design system before any of their code, and the export matches the code when the phase closes; every state of a task fits 280 px above a phone's keyboard at 360 px; `en` and `ru` keep key parity;
+      - every budget holds;
+      - learning.md, metrics.md, frontend.md, content.md and storage-sync.md describe P16.
