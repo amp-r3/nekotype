@@ -9,6 +9,7 @@ import { Select } from './select';
 import { Dialog } from './dialog';
 import { Kbd } from './kbd';
 import { Nav } from './nav';
+import { startRouter } from '../lib/router/router';
 
 let container: HTMLDivElement;
 
@@ -395,5 +396,70 @@ describe('Dialog closing', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(dialog().open).toBe(false);
     expect(document.activeElement).toBe(opener);
+  });
+});
+
+describe('Dialog and "Back" (P16 plan, D12)', () => {
+  let stop: () => void;
+
+  afterEach(() => {
+    stop();
+    vi.restoreAllMocks();
+  });
+
+  /** "Back" from the dialog's entry: the router undoes the move and closes the top layer. */
+  function back(): void {
+    const state: unknown = window.history.state;
+    window.history.replaceState({ at: 0, layer: false }, '', '/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.history.replaceState(state, '', '/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }
+
+  const go = vi.fn();
+
+  function start(): void {
+    window.history.replaceState(null, '', '/');
+    stop = startRouter();
+    go.mockClear();
+    vi.spyOn(window.history, 'go').mockImplementation(go);
+  }
+
+  it('closes the dialog as Esc does', async () => {
+    start();
+    let open = true;
+    const onClose = vi.fn(() => {
+      open = false;
+    });
+    await act(() => {
+      mount(
+        <Dialog open={open} onClose={onClose} title="details" closeLabel="close">
+          text
+        </Dialog>,
+      );
+    });
+    expect(window.history.state).toEqual({ at: 1, layer: true });
+    await act(() => {
+      back();
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(open).toBe(false);
+  });
+
+  it('does nothing while a request runs, and stays on its entry', async () => {
+    start();
+    await act(() => {
+      mount(
+        <Dialog open title="report" closeLabel="close">
+          text
+        </Dialog>,
+      );
+    });
+    await act(() => {
+      back();
+    });
+    expect(container.querySelector('dialog')?.open).toBe(true);
+    expect(window.history.state).toEqual({ at: 1, layer: true });
+    expect(go).toHaveBeenCalledWith(1);
   });
 });

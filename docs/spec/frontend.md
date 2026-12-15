@@ -83,6 +83,21 @@ Slices on one layer do not import each other, so a flow crossing features, such 
 
 The navigation holds the logo, links to `/` (learn), `/progress` and `/profile` (`learn · progress · profile`); the open link is `fur` with an underline, the `en`/`ru` switch and a sign-in link to `/profile`, hidden on previews and after sign-in; while the session is expired the link is back on every screen as "Sign in again" ([ADR 079](../adr/079-account-and-report-states.md)); `/about` is linked from the page footer. During a learning session the navigation and the footer are not rendered; the session line holds "Leave session" instead ([Learning](learning.md)). "Reset progress" is on `/profile`, for guests only (A33).
 
+**The history and "Back"** (P16 plan, D12). "Back" closes what is on top and never leaves the site from there:
+
+- an open dialog closes as with `Esc`; one whose request runs stays;
+- a session, a placement test or a reading session is left as its leave button leaves it: the answers stay, a test with a recorded row shows its result, a reading with a word read its end;
+- an end screen (the summary, the test result, the end of reading) gives way to the home. The link `learn` and the logo do the same, since its path is `/` already.
+
+The router numbers every entry it writes and marks those a layer holds (`{ at, layer }` in `history.state`):
+
+- at most one entry stands over the route's, however many layers are open; a layer that closes leaves it spent, and the next layer takes it over;
+- "Back" over an open layer, by one entry or a jump of several, returns to the layer's entry by the jump's length and closes the top layer;
+- "Back" from a spent entry goes one entry further, so one press goes where the learner expects; a link from a layer's entry replaces it;
+- a layer's entry keeps the scroll as it is (`scrollRestoration` `manual`), and so does the route entry a layer was opened over: "Back" lands on it before it returns, and the browser restores the scroll before the router can stop it. Any other route entry has its own restored.
+
+Accepted: in a tab where nothing was open before the app, the first "Back" after a layer was left changes nothing on screen; "Back" while a session loads leaves the page; a dialog that opens with no action of the learner (another account after a sign-in) may not hold "Back" in Chromium, whose back button skips an entry under one pushed without a user gesture.
+
 **Sign-in notice on `/`** ([ADR 079](../adr/079-account-and-report-states.md)). After an OAuth failure ([Storage and sync](storage-sync.md), "Guest, sign-in and sign-out") the reserved notice line of `/` shows "Sign-in was cancelled" (`auth_error=denied`) or, as an error, "Sign-in failed. Try again in your profile." (`auth_error=failed`), until the next navigation. The line shows one notice at a time, in this order: the progress load error, storage unavailable, the sign-in notice. The dialog for signing in to another account with unsent data also opens on `/`; the screen behind it stays in its loading state until the user chooses.
 
 ## Interface
