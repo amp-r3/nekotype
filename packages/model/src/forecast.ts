@@ -18,7 +18,7 @@ import {
 import { foldFromState } from './fold';
 import type { Fold, ModelState } from './fold';
 import { retrievability } from './fsrs';
-import { trackRows } from './items';
+import { ITEMS, trackRows } from './items';
 import type { RowId } from './items';
 import { horizonMs } from './learner';
 import { nextTask } from './planner';
@@ -60,6 +60,8 @@ export type Outline = {
   readonly introductions: number;
   /** Word slots; 0 until the track has had a word. */
   readonly words: number;
+  /** The rows of the kana it introduces, of either track, each once, in the order met (P16 plan, D15). */
+  readonly rows: readonly RowId[];
 };
 
 /** The element at ⌊length / 2⌋ of the sorted list, as the horizon takes it. */
@@ -211,25 +213,52 @@ function startPlay(
   return play;
 }
 
+/** Where a forecast's plays begin: `at`, the moment, and `sitting`, the start of its sitting. */
+export type PlayStart = { readonly at: number; readonly sitting: number };
+
+/**
+ * Where the forecast's plays begin, read from the log and not from the clock (P16 plan, D13), so
+ * the forecast of one log changes only when `now` crosses a boundary. Within GAP_MIN_MS of the last
+ * task the sitting goes on: one task after it. Later the next sitting comes one usual gap after the
+ * last task (or, with none, after the latest answer on a kana: a placement test moves no clock),
+ * moved on by the whole days that have passed since. With neither, `now`.
+ */
+export function startOf(state: ModelState, habits: Habits, now: number): PlayStart {
+  const { lastTaskAt, sittingStart } = state.learner;
+  if (lastTaskAt !== null && sittingStart !== null && now - lastTaskAt <= GAP_MIN_MS) {
+    return { at: lastTaskAt + habits.taskMs, sitting: sittingStart };
+  }
+  let last = lastTaskAt;
+  if (last === null) {
+    for (const item of state.items.values()) {
+      if (last === null || item.lastAt > last) last = item.lastAt;
+    }
+  }
+  if (last === null) return { at: now, sitting: now };
+  const next = last + habits.gapMs;
+  const at = now > next ? next + Math.floor((now - next) / DAY_MS) * DAY_MS : next;
+  return { at, sitting: at };
+}
+
 /** Sessions until every kana of `keys` is introduced, or NOT_REACHED. */
 function playRow(
   state: ModelState,
   keys: readonly LearnKanaKey[],
-  ctx: { readonly now: number; readonly track: Track; readonly rng: Rng; readonly habits: Habits },
+  ctx: {
+    readonly from: PlayStart;
+    readonly track: Track;
+    readonly rng: Rng;
+    readonly habits: Habits;
+  },
 ): number {
-  const { habits } = ctx;
-  const play = startPlay(state, ctx);
+  const { habits, from } = ctx;
+  const play = startPlay(state, { ...ctx, now: from.at });
   const done = (): boolean => keys.every((key) => play.fold.state.items.has(key));
-  const { lastTaskAt, sittingStart } = state.learner;
-  const current =
-    lastTaskAt !== null && sittingStart !== null && ctx.now - lastTaskAt <= GAP_MIN_MS
-      ? sittingStart
-      : ctx.now;
   let sessions = 0;
   for (let sitting = 0; sitting < FORECAST_MAX_SITTINGS; sitting += 1) {
-    const start = current + sitting * habits.gapMs;
+    const start = from.sitting + sitting * habits.gapMs;
     const end = start + habits.sittingMs;
-    play.at = Math.max(play.at, sitting === 0 ? ctx.now : start);
+    play.at = Math.max(play.at, start);
     while (play.at < end) {
       if (playSession(play) === 0) break;
       sessions += 1;
@@ -255,7 +284,8 @@ export function forecastRow(
     (r) => r.id === row,
   )?.keys;
   if (keys === undefined) throw new Error(`no row ${row}`);
-  const plays = Array.from({ length: FORECAST_PLAYS }, () => playRow(state, keys, ctx)).sort(
+  const play = { ...ctx, from: startOf(state, ctx.habits, ctx.now) };
+  const plays = Array.from({ length: FORECAST_PLAYS }, () => playRow(state, keys, play)).sort(
     (a, b) => a - b,
   );
   const at = (q: number): number => plays[Math.round(q * (FORECAST_PLAYS - 1))] ?? 0;
@@ -298,17 +328,21 @@ export function outlineSession(
   let learning = 0;
   let introductions = 0;
   let words = 0;
+  const rows: RowId[] = [];
   const onWord = (): void => {
     words += 1;
   };
   const hasWords = state.learner.words.some((word) => SCRIPT[ctx.track].test(word));
   playSession(play, {
     onTask: (task) => {
-      if (task.kind === 'introduction') introductions += 1;
-      else if (task.kind === 'recall' && task.review) reviews += 1;
+      if (task.kind === 'introduction') {
+        introductions += 1;
+        const row = ITEMS.get(task.key)?.row;
+        if (row !== undefined && !rows.includes(row)) rows.push(row);
+      } else if (task.kind === 'recall' && task.review) reviews += 1;
       else learning += 1;
     },
     ...(hasWords ? { onWord } : {}),
   });
-  return { reviews, learning, introductions, words };
+  return { reviews, learning, introductions, words, rows };
 }

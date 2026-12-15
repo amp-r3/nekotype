@@ -47,7 +47,7 @@ export type {
   ShownForecast,
   StrongerState,
 } from './model/insights-types';
-export { insights, reasonAt, requestInsights } from './model/insights-state';
+export { insights, reasonAt, refreshOutline, requestInsights } from './model/insights-state';
 export type { PlacementRequest } from './model/placement';
 export { placementRequest, requestPlacement, takePlacementRequest } from './model/placement';
 export { requestWordList, takeWordListRequest, wordListRequest } from './model/word-list-request';

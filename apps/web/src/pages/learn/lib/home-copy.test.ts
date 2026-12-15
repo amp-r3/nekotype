@@ -4,7 +4,7 @@ import { loadDictionaryPart } from '@/shared/i18n';
 import { outlineParts } from './home-copy';
 
 const line = (): string =>
-  outlineParts({ reviews: 5, learning: 18, introductions: 2, words: 5 })
+  outlineParts({ reviews: 5, learning: 18, introductions: 2, words: 5, rows: [] })
     .map((part) => part.text)
     .join('');
 

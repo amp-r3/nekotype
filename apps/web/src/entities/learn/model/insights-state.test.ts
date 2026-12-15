@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as model from '@nekotype/model';
-import { answer, intro, start } from '@nekotype/model/testing';
+import { answer, intro, learnAts, start } from '@nekotype/model/testing';
 import type { LearnKanaKey, LogEvent } from '@nekotype/shared/types';
 import { createMemoryDb } from '@/shared/lib';
 import type { Db } from '@/shared/lib';
@@ -155,6 +155,80 @@ describe('insights state (P8 D8)', () => {
     expect(ready?.forecast.kind).toBe('ready');
     state.requestInsights('hiragana');
     expect(scheduler.pending).toBe(1);
+  });
+
+  describe('refreshOutline (P16 plan, D14)', () => {
+    /** あ learned at the clock's start: due for review some days later. */
+    const learnedA = (at: number): LogEvent[] => [
+      intro(A, { at, n: 1 }),
+      ...learnAts(at).map((t, i) => answer(A, { at: t, n: i + 2 })),
+    ];
+    const DAY = 86_400_000;
+
+    async function ready(env: ReturnType<typeof setup>) {
+      env.state.requestInsights('hiragana');
+      env.scheduler.runAll();
+      env.scheduler.runAll();
+      await settle();
+    }
+
+    it('plays the outline at the current time in a scheduler callback, and sets it when it differs', async () => {
+      const env = setup();
+      env.env.events = learnedA(env.clock.now());
+      await ready(env);
+      const before = env.state.insights.value;
+      expect(before?.outline?.reviews).toBe(0);
+      env.clock.advance(30 * DAY);
+      env.state.refreshOutline('hiragana');
+      expect(env.state.insights.value).toBe(before);
+      expect(env.scheduler.pending).toBe(1);
+      env.scheduler.runAll();
+      const after = env.state.insights.value;
+      expect(after?.outline?.reviews).toBeGreaterThan(0);
+      // The rest stays: the forecast and what got stronger are not computed again.
+      expect(after?.forecast).toBe(before?.forecast);
+      expect(after?.stronger).toBe(before?.stronger);
+    });
+
+    it('sets nothing when the outline is the same', async () => {
+      const env = setup();
+      await ready(env);
+      const before = env.state.insights.value;
+      env.clock.advance(1000);
+      env.state.refreshOutline('hiragana');
+      env.scheduler.runAll();
+      expect(env.state.insights.value).toBe(before);
+    });
+
+    it('does nothing before the insights are in, for an older version or for another track', async () => {
+      const env = setup();
+      env.env.events = learnedA(env.clock.now());
+      env.state.refreshOutline('hiragana');
+      env.scheduler.runAll();
+      expect(env.state.insights.value).toBeNull();
+      await ready(env);
+      env.clock.advance(30 * DAY);
+      const published = env.state.insights.value;
+      env.state.refreshOutline('katakana');
+      env.scheduler.runAll();
+      expect(env.state.insights.value).toBe(published);
+      env.env.version = 2;
+      env.state.refreshOutline('hiragana');
+      env.scheduler.runAll();
+      expect(env.state.insights.value).toBe(published);
+    });
+
+    it('a session start drops a pending refresh', async () => {
+      const env = setup();
+      env.env.events = learnedA(env.clock.now());
+      await ready(env);
+      const before = env.state.insights.value;
+      env.clock.advance(30 * DAY);
+      env.state.refreshOutline('hiragana');
+      for (const listener of env.env.starts) listener();
+      expect(env.scheduler.pending).toBe(0);
+      expect(env.state.insights.value).toBe(before);
+    });
   });
 
   it('gives the same numbers for the same state', async () => {

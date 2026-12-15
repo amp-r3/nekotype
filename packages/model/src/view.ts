@@ -27,6 +27,8 @@ export type KanaView = {
   readonly accuracy: number;
   readonly recognitions: number;
   readonly recognitionErrors: number;
+  /** Its typed answers in a row not judged `wrong` (`LogStats.rightInARow`); 0 while locked. */
+  readonly rightInARow: number;
   /** Kana given instead of this one, highest count first, then track order. */
   readonly confusions: readonly { readonly key: LearnKanaKey; readonly count: number }[];
 };
@@ -105,6 +107,7 @@ function viewOf(state: ModelState, stats: LogStats, key: LearnKanaKey): KanaView
     accuracy: recall.length === 0 ? 0 : recall.filter((r) => r.ok).length / recall.length,
     recognitions: log?.recognitions ?? 0,
     recognitionErrors: log?.recognitionErrors ?? 0,
+    rightInARow: stats.rightInARow.get(key) ?? 0,
     confusions: confusionsOf(state, key),
   };
 }

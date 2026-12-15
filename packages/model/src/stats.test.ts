@@ -2,7 +2,7 @@ import type { LogEvent } from '@nekotype/shared/types';
 import { describe, expect, it } from 'vitest';
 import { DAY_MS } from './constants';
 import { createFold, foldLog } from './fold';
-import { answer, end, intro, start } from './testing';
+import { answer, end, intro, start, testEvent } from './testing';
 
 const KA = 'hiragana:か';
 const KI = 'hiragana:き';
@@ -107,6 +107,111 @@ describe('statistics: days', () => {
   });
 });
 
+describe('statistics: tasks of a day (P16 plan, D21)', () => {
+  it('counts a word, a run and a row of the test as one task each', () => {
+    const events: LogEvent[] = [
+      // A word of two kana: one task at one `at`.
+      answer(KA, { at: 10, n: 1, task: 'word', w: 'かき' }),
+      answer(KI, { at: 10, n: 2, task: 'word', w: 'かき' }),
+      // A run of three kana.
+      answer(KA, { at: 20, n: 3, task: 'fluency' }),
+      answer(KI, { at: 20, n: 4, task: 'fluency' }),
+      answer(KA, { at: 20, n: 5, task: 'fluency' }),
+      // A row of the placement test.
+      testEvent('hiragana', 0, { at: 30, n: 6 }),
+      answer('hiragana:さ', { at: 40, n: 7, task: 'place' }),
+      answer('hiragana:し', { at: 40, n: 8, task: 'place' }),
+      // A recall.
+      answer(KA, { at: 50, n: 9 }),
+    ];
+    const stats = folded(events);
+    expect(stats.dayTasks.get(0)).toBe(4);
+    expect(stats.days.get(0)?.answers).toBe(8);
+  });
+
+  it('counts an introduction: a day of introductions alone has tasks and no answer', () => {
+    const stats = folded([intro(KA, { at: 5, n: 1 }), intro(KI, { at: 6, n: 2 })]);
+    expect(stats.dayTasks.get(0)).toBe(2);
+    expect(stats.days.size).toBe(0);
+  });
+
+  it('puts a task on the local day of its first event', () => {
+    const events: LogEvent[] = [
+      start(540, { at: 0, n: 1 }), // UTC+9
+      answer(KA, { at: 14 * 3_600_000, n: 2 }), // day 0 locally
+      answer(KA, { at: 16 * 3_600_000, n: 3 }), // day 1 locally
+      intro(KI, { at: 16 * 3_600_000 + 1, n: 4 }),
+    ];
+    expect([...folded(events).dayTasks]).toEqual([
+      [0, 1],
+      [1, 2],
+    ]);
+  });
+});
+
+describe('statistics: right typed answers in a row (P16 plan, D16)', () => {
+  const run = (makers: readonly ((id: { at: number; n: number }) => LogEvent)[]) =>
+    folded(log(1000, makers)).rightInARow.get(KA);
+
+  it('counts typed answers not judged wrong, of every typed task', () => {
+    expect(
+      run([
+        (id) => answer(KA, id),
+        (id) => answer(KA, { ...id, task: 'build' }),
+        (id) => answer(KA, { ...id, task: 'word', w: 'か' }),
+        (id) => answer(KA, { ...id, task: 'fluency' }),
+      ]),
+    ).toBe(4);
+  });
+
+  it('starts again at an answer judged wrong, of any task', () => {
+    expect(run([(id) => answer(KA, id), (id) => answer(KA, { ...id, ok: false, wrong: KI })])).toBe(
+      0,
+    );
+    expect(
+      run([
+        (id) => answer(KA, id),
+        (id) => answer(KA, id),
+        (id) => answer(KA, { ...id, task: 'recognition', ok: false, wrong: KI }),
+        (id) => answer(KA, id),
+      ]),
+    ).toBe(1);
+  });
+
+  it('is left as it is by a right choice', () => {
+    expect(
+      run([
+        (id) => answer(KA, id),
+        (id) => answer(KA, { ...id, task: 'recognition' }),
+        (id) => answer(KA, { ...id, task: 'contrast' }),
+        (id) => answer(KA, id),
+      ]),
+    ).toBe(2);
+  });
+
+  it('the live statistics follow every answer', () => {
+    const fold = createFold({ stats: true });
+    fold.apply(answer(KA, { at: 1, n: 1 }));
+    const live = fold.stats;
+    expect(live?.rightInARow.get(KA)).toBe(1);
+    fold.apply(answer(KA, { at: 2, n: 2 }));
+    expect(live?.rightInARow.get(KA)).toBe(2);
+    fold.apply(answer(KA, { at: 3, n: 3, ok: false, wrong: KI }));
+    expect(fold.stats?.rightInARow.get(KA)).toBe(0);
+  });
+
+  it('counts the right place answer that introduces a kana, and nothing for a wrong one', () => {
+    const events: LogEvent[] = [
+      testEvent('hiragana', 0, { at: 0, n: 1 }),
+      answer(KA, { at: 10, n: 2, task: 'place' }),
+      answer(KI, { at: 10, n: 3, task: 'place', ok: false, wrong: KA }),
+    ];
+    const stats = folded(events);
+    expect(stats.rightInARow.get(KA)).toBe(1);
+    expect(stats.rightInARow.has(KI)).toBe(false);
+  });
+});
+
 describe('statistics: sessions', () => {
   it('counts session starts and ends', () => {
     const events = log(0, [(id) => start(0, id), (id) => end(id), (id) => start(0, id)]);
@@ -125,6 +230,8 @@ describe('statistics: copies', () => {
       kana: [...(before?.kana ?? [])],
       days: [...(before?.days ?? [])],
       started: before?.started,
+      rightInARow: [...(before?.rightInARow ?? [])],
+      dayTasks: [...(before?.dayTasks ?? [])],
     });
     fold.apply(answer(KA, { at: 3, n: 3, ms: 600 }));
     fold.apply(answer(KI, { at: 4, n: 4, ms: 600 }));
@@ -133,6 +240,8 @@ describe('statistics: copies', () => {
       kana: [...(before?.kana ?? [])],
       days: [...(before?.days ?? [])],
       started: before?.started,
+      rightInARow: [...(before?.rightInARow ?? [])],
+      dayTasks: [...(before?.dayTasks ?? [])],
     }).toEqual(frozen);
     expect(fold.snapshot().stats?.days.get(0)?.answers).toBe(3);
   });
@@ -147,6 +256,8 @@ describe('statistics: copies', () => {
     expect(fold.stats?.days.get(0)?.answers).toBe(2);
     expect(copy.stats?.kana.has(KI)).toBe(false);
     expect(fold.stats?.kana.get(KA)?.recall).toHaveLength(1);
+    expect([copy.stats?.rightInARow.get(KA), fold.stats?.rightInARow.get(KA)]).toEqual([2, 1]);
+    expect([copy.stats?.dayTasks.get(0), fold.stats?.dayTasks.get(0)]).toEqual([2, 2]);
   });
 
   it('is null without `stats`, and a clone can drop or start it', () => {

@@ -18,6 +18,7 @@ function setup(options: { view?: LearnView | null; track?: Track; ready?: boolea
   const reasons: (Reason | null)[] = [{ kind: 'new', key: key('あ'), row: 'hiragana:vowels' }];
   const calls: number[] = [];
   const asked: Track[] = [];
+  const refreshed: Track[] = [];
   const visible: (() => void)[] = [];
   const model = createHomeModel({
     track,
@@ -31,6 +32,9 @@ function setup(options: { view?: LearnView | null; track?: Track; ready?: boolea
     requestInsights: (value) => {
       asked.push(value);
     },
+    refreshOutline: (value) => {
+      refreshed.push(value);
+    },
     clock,
     scheduler,
     visibility: {
@@ -42,7 +46,19 @@ function setup(options: { view?: LearnView | null; track?: Track; ready?: boolea
       },
     },
   });
-  return { model, clock, scheduler, view, track, ready, reasons, calls, asked, visible };
+  return {
+    model,
+    clock,
+    scheduler,
+    view,
+    track,
+    ready,
+    reasons,
+    calls,
+    asked,
+    refreshed,
+    visible,
+  };
 }
 
 describe('home page model', () => {
@@ -110,6 +126,22 @@ describe('home page model', () => {
     reasons[0] = { kind: 'learning', learning: 3 };
     visible[0]?.();
     expect(model.reason.value).toEqual({ kind: 'learning', learning: 3 });
+    model.dispose();
+  });
+
+  it('plays the outline again with each re-plan of the tick and of the tab, not of the view', () => {
+    const { model, scheduler, visible, view, track, ready, refreshed } = setup();
+    view.value = viewOfEvents([]);
+    expect(refreshed).toEqual([]);
+    scheduler.flush();
+    expect(refreshed).toEqual(['hiragana']);
+    track.value = 'katakana';
+    visible[0]?.();
+    expect(refreshed).toEqual(['hiragana', 'katakana']);
+    // Not before the store is ready.
+    ready.value = false;
+    visible[0]?.();
+    expect(refreshed).toHaveLength(2);
     model.dispose();
   });
 

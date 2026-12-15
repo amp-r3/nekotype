@@ -1,14 +1,14 @@
 import type { LearnKanaKey, LogEvent } from '@nekotype/shared/types';
 import { describe, expect, it } from 'vitest';
-import { DAY_MS, STEP_MS, TRACK_LAG } from './constants';
-import { createFold } from './fold';
+import { DAY_MS, STEP_MS, TRACK_LAG, WEAK_CLEAR } from './constants';
+import { createFold, foldLog } from './fold';
 import type { ItemState, ModelState } from './fold';
 import { isWeak, reasonOf } from './home';
 import { ITEMS, trackItems } from './items';
 import { dueFrom } from './learner';
 import { nextTask } from './planner';
 import type { KanaLog, LogStats } from './stats';
-import { syntheticLog } from './testing';
+import { answer, intro, syntheticLog } from './testing';
 import { describe as describeState } from './view';
 import type { KanaView } from './view';
 
@@ -43,7 +43,10 @@ function stateOf(
   return { ...base, items, confusions };
 }
 
-function statsOf(kana: ReadonlyMap<LearnKanaKey, KanaLog> = new Map()): LogStats {
+function statsOf(
+  kana: ReadonlyMap<LearnKanaKey, KanaLog> = new Map(),
+  rightInARow: ReadonlyMap<LearnKanaKey, number> = new Map(),
+): LogStats {
   return {
     kana,
     days: new Map(),
@@ -54,6 +57,8 @@ function statsOf(kana: ReadonlyMap<LearnKanaKey, KanaLog> = new Map()): LogStats
     tested: { hiragana: 0, katakana: 0 },
     testedTo: { hiragana: null, katakana: null },
     introOrder: new Map(),
+    rightInARow,
+    dayTasks: new Map(),
   };
 }
 
@@ -76,8 +81,15 @@ function reasonFor(
   return reasonOf(state, view, { now: NOW, track: over.track ?? 'hiragana' });
 }
 
-/** A view of a learning kana with `recall` answers and `confusions` mix-ups. */
-function viewWith(oks: readonly boolean[], confusionCounts: readonly number[] = []): KanaView {
+/**
+ * A view of a learning kana with `recall` answers, `confusions` mix-ups and `right` typed answers in
+ * a row.
+ */
+function viewWith(
+  oks: readonly boolean[],
+  confusionCounts: readonly number[] = [],
+  right = 0,
+): KanaView {
   const state = stateOf(
     new Map([[A, learning()]]),
     new Map([
@@ -89,7 +101,10 @@ function viewWith(oks: readonly boolean[], confusionCounts: readonly number[] = 
       ],
     ]),
   );
-  const kana = describeState(state, statsOf(new Map([[A, recalls(oks)]]))).kana.get(A);
+  const kana = describeState(
+    state,
+    statsOf(new Map([[A, recalls(oks)]]), new Map([[A, right]])),
+  ).kana.get(A);
   if (kana === undefined) throw new Error('no view');
   return kana;
 }
@@ -109,6 +124,36 @@ describe('isWeak', () => {
     expect(isWeak(viewWith([], [1]))).toBe(false);
     expect(isWeak(viewWith([], [2]))).toBe(true);
     expect(isWeak(viewWith([], [1, 1]))).toBe(true);
+  });
+
+  it('is weak by confusions no more after WEAK_CLEAR right typed answers in a row (P16 plan, D16)', () => {
+    expect(isWeak(viewWith([], [2], WEAK_CLEAR - 1))).toBe(true);
+    expect(isWeak(viewWith([], [2], WEAK_CLEAR))).toBe(false);
+    expect(isWeak(viewWith([], [5, 3], WEAK_CLEAR + 4))).toBe(false);
+    // The sign of accuracy stays.
+    expect(isWeak(viewWith([true, false, false, false, false], [2], WEAK_CLEAR))).toBe(true);
+  });
+
+  it('along a log: three right typed answers end the mix-ups, an error starts the count again', () => {
+    const NI = 'hiragana:に';
+    const at = (n: number) => ({ at: NOW + n * 60_000, n });
+    // Mix-ups in a choice: the recall answers stay too few for the sign of accuracy.
+    const mixUp = (n: number) => answer(A, { ...at(n), task: 'recognition', ok: false, wrong: NI });
+    const right = (n: number) => answer(A, at(n));
+    const weakAfter = (events: Parameters<typeof foldLog>[0]): boolean => {
+      const fold = foldLog(events, { stats: true });
+      const view = describeState(fold.state, fold.stats ?? statsOf());
+      return isWeak(view.kana.get(A) ?? viewWith([]));
+    };
+    const mixed = [intro(A, at(1)), intro(NI, at(2)), mixUp(3), mixUp(4)];
+    expect(weakAfter(mixed)).toBe(true);
+    expect(weakAfter([...mixed, right(5), right(6)])).toBe(true);
+    expect(weakAfter([...mixed, right(5), right(6), right(7)])).toBe(false);
+    // A right choice leaves the count; an error starts it again, and the confusions are back.
+    const choice = answer(A, { ...at(6), task: 'recognition' });
+    expect(weakAfter([...mixed, right(5), choice, right(7)])).toBe(true);
+    expect(weakAfter([...mixed, right(5), choice, right(7), right(8)])).toBe(false);
+    expect(weakAfter([...mixed, right(5), right(6), right(7), mixUp(8)])).toBe(true);
   });
 
   it('is never true for a kana that is not learning', () => {

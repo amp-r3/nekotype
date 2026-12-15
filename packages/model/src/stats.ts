@@ -1,4 +1,4 @@
-import type { AnswerEvent, LearnKanaKey, RuleKey, Track } from '@nekotype/shared/types';
+import type { AnswerEvent, LearnKanaKey, RuleKey, TaskKind, Track } from '@nekotype/shared/types';
 import { RECENT_RECALLS } from './constants';
 import type { RowId } from './items';
 
@@ -40,16 +40,56 @@ export type LogStats = {
    * the state (P12 plan, D1). Kana of one task share a number: the rows of a placement test.
    */
   readonly introOrder: ReadonlyMap<LearnKanaKey | RuleKey, number>;
+  /**
+   * Introduced kana → its typed answers in a row whose verdict is not `wrong` (P16 plan, D16): an
+   * answer of any task judged `wrong` sets it to 0, a right choice leaves it. Beside `KanaLog`, not
+   * in it, so the digests of the fold keep their input.
+   */
+  readonly rightInARow: ReadonlyMap<LearnKanaKey, number>;
+  /**
+   * Local day → its tasks by the fold's count, introductions and rows of a placement test included:
+   * the events of one task count once (P16 plan, D21). Beside `DayLog`, as `rightInARow`.
+   */
+  readonly dayTasks: ReadonlyMap<number, number>;
 };
+
+/** The tasks whose answer is typed: their right answers in a row end a weak kana's mix-ups. */
+function isTyped(task: TaskKind): boolean {
+  switch (task) {
+    case 'recall':
+    case 'word':
+    case 'build':
+    case 'fluency':
+    case 'dictation':
+    case 'place':
+      return true;
+    case 'recognition':
+    case 'contrast':
+    case 'transfer':
+    case 'listening':
+    case 'pair':
+    case 'mismatch':
+    case 'script':
+      return false;
+  }
+}
 
 /** A `KanaLog` as the fold changes it. */
 export type MutableKana = { recall: RecallStat[]; recognitions: number; recognitionErrors: number };
 
+/** A kana's right typed answers in a row, as the fold changes it. */
+type MutableRun = { n: number };
+
 /**
  * A kana and its log, which the fold keeps beside the kana's item: an answer finds the log there,
- * without a lookup in `StatsData.kana`. `log` is null until the first one is looked up.
+ * without a lookup in `StatsData.kana`. `log` is null until the first one is looked up; `run`, its
+ * count of `rightInARow`, likewise.
  */
-export type KanaLogSlot = { readonly key: LearnKanaKey; log: MutableKana | null };
+export type KanaLogSlot = {
+  readonly key: LearnKanaKey;
+  log: MutableKana | null;
+  run: MutableRun | null;
+};
 type MutableDay = { answers: number; recall: Record<Track, number[]> };
 
 /**
@@ -71,6 +111,11 @@ export type StatsData = {
   readonly tested: Record<Track, number>;
   readonly testedTo: Record<Track, RowId | null>;
   readonly introOrder: Map<LearnKanaKey | RuleKey, number>;
+  /** Changed in place, as a `KanaLog`: an answer writes no map. */
+  readonly runs: Map<LearnKanaKey, MutableRun>;
+  /** `rightInARow` as `liveStats` gives it, made on demand; null after any change of `runs`. */
+  runCounts: Map<LearnKanaKey, number> | null;
+  readonly dayTasks: Map<number, number>;
 };
 
 export function emptyStats(): StatsData {
@@ -86,7 +131,16 @@ export function emptyStats(): StatsData {
     tested: { hiragana: 0, katakana: 0 },
     testedTo: { hiragana: null, katakana: null },
     introOrder: new Map(),
+    runs: new Map(),
+    runCounts: null,
+    dayTasks: new Map(),
   };
+}
+
+function countsOf(runs: ReadonlyMap<LearnKanaKey, MutableRun>): Map<LearnKanaKey, number> {
+  const counts = new Map<LearnKanaKey, number>();
+  for (const [key, run] of runs) counts.set(key, run.n);
+  return counts;
 }
 
 function copyKana(from: ReadonlyMap<LearnKanaKey, KanaLog>): Map<LearnKanaKey, MutableKana> {
@@ -122,6 +176,9 @@ export function copyStats(s: StatsData): StatsData {
     tested: { ...s.tested },
     testedTo: { ...s.testedTo },
     introOrder: new Map(s.introOrder),
+    runs: new Map([...s.runs].map(([key, run]) => [key, { n: run.n }])),
+    runCounts: null,
+    dayTasks: new Map(s.dayTasks),
   };
 }
 
@@ -160,6 +217,13 @@ export function noteAnswer(
   const entry = ownedDay(s, day);
   entry.answers += 1;
   if (kana === null) return;
+  if (!ok) {
+    runOf(s, kana).n = 0;
+    s.runCounts = null;
+  } else if (isTyped(a.task)) {
+    runOf(s, kana).n += 1;
+    s.runCounts = null;
+  }
   if (a.task === 'recall') {
     if (track !== null) entry.recall[track].push(a.ms);
     const log = kanaLog(s, kana);
@@ -171,6 +235,18 @@ export function noteAnswer(
     log.recognitions += 1;
     if (!a.ok) log.recognitionErrors += 1;
   }
+}
+
+/** The count of `kana` in `s`, made on its first answer, and kept in `kana.run`. */
+function runOf(s: StatsData, kana: KanaLogSlot): MutableRun {
+  if (kana.run !== null) return kana.run;
+  let run = s.runs.get(kana.key);
+  if (run === undefined) {
+    run = { n: 0 };
+    s.runs.set(kana.key, run);
+  }
+  kana.run = run;
+  return run;
 }
 
 /** The log of `kana` in `s`, made on its first answer, and kept in `kana.log`. */
@@ -207,6 +283,11 @@ export function noteRule(s: StatsData, key: RuleKey, task: number): void {
   if (!s.introOrder.has(key)) s.introOrder.set(key, task);
 }
 
+/** A task of the fold begins on the local `day` of its first event (P16 plan, D21). */
+export function noteDayTask(s: StatsData, day: number): void {
+  s.dayTasks.set(day, (s.dayTasks.get(day) ?? 0) + 1);
+}
+
 export function noteSession(s: StatsData, kind: 'start' | 'end'): void {
   if (kind === 'start') s.started += 1;
   else s.finished += 1;
@@ -238,6 +319,10 @@ export function liveStats(s: StatsData): LogStats {
     tested: s.tested,
     testedTo: s.testedTo,
     introOrder: s.introOrder,
+    get rightInARow() {
+      return (s.runCounts ??= countsOf(s.runs));
+    },
+    dayTasks: s.dayTasks,
   };
 }
 
@@ -254,5 +339,7 @@ export function snapshotStats(s: StatsData): LogStats {
     tested: { ...s.tested },
     testedTo: { ...s.testedTo },
     introOrder: new Map(s.introOrder),
+    rightInARow: countsOf(s.runs),
+    dayTasks: new Map(s.dayTasks),
   };
 }
