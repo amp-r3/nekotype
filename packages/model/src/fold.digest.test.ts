@@ -20,6 +20,9 @@ import { syntheticLog } from './testing';
 // All of them were recorded again with ADR 131 (a recall counts once its step has passed from
 // `stepAt`), which changed the rules of the fold and, through EARLY_OK, the synthetic logs; the
 // state's text took `stepAt`, and the forecast starts later, as the logs reach katakana later.
+// They were recorded again when the planner kept two places for the selected track (P16 plan,
+// D1): the planner plays the synthetic logs, so only the input changed, and no file of the fold
+// was in that change.
 
 const ANSWERS = 40_000;
 const SEEDS = [1, 2, 3] as const;
@@ -29,37 +32,37 @@ const SNAPSHOT_EVERY = 5_000;
 const FORECAST_FROM = { words: 10_000, p7: 6_000 } as const;
 
 const FOLDED: Readonly<Record<string, string>> = {
-  'words-1': '4d5597594beb26db',
-  'words-2': '4933ccae6fc6ee60',
-  'words-3': 'af9ce143eb0af267',
-  'p7-1': '1882d93392a26b68',
-  'p7-2': 'a787d5b7d714e814',
-  'p7-3': 'c1f7ccf37ece3c02',
-  'words-1-line': '8fac826f20134f37',
+  'words-1': 'aefd17567ef4fe42',
+  'words-2': '33d22cca7b9a0acd',
+  'words-3': 'bb1c6e01f81bfcf5',
+  'p7-1': '37bd55482c7c0cb3',
+  'p7-2': '77b3509dbad01a8f',
+  'p7-3': '5a5fff68cce8daee',
+  'words-1-line': 'f463691328c13017',
 };
 const INCREMENTAL: readonly string[] = [
   'e022a69cb503f29f',
-  '2be429153f35f6c3',
-  'dea2b11851ac1299',
-  '5a52d914f9e8e39e',
-  'b3e794df697259c3',
-  '752bf1028d17f761',
-  'b30a0077770e4815',
-  '2785aa7125d8fd62',
-  '4d5597594beb26db',
+  '6fecca6734206654',
+  'c39a5a2cf6fa70a8',
+  '73f046b268541f89',
+  '90fb745e3029bdfa',
+  '8e42380048ae3cea',
+  '9d07c5ff47b8826c',
+  'e44df8e9bfb867e1',
+  'aefd17567ef4fe42',
 ];
-const CLONED = { clone: '058edaaac9d1c716', from: '4933ccae6fc6ee60' };
+const CLONED = { clone: '39bd7e8594344325', from: '33d22cca7b9a0acd' };
 const FROM_STATE: Readonly<Record<string, string>> = {
-  'words-1': '46714826243ff736',
-  'words-2': '46b77c0fed677325',
-  'words-3': '89eb1880c5753975',
+  'words-1': '6583583e14a5e005',
+  'words-2': '39bd7e8594344325',
+  'words-3': '761af0fadda178c8',
 };
 const FORECAST: Readonly<Record<string, Forecast>> = {
-  'words-1': { row: 'katakana:s', raw: 49, low: 37, median: 49, high: 61 },
-  'words-2': { row: 'katakana:k', raw: 29, low: 21, median: 29, high: 41 },
-  'words-3': { row: 'katakana:k', raw: 17, low: 13, median: 17, high: 21 },
-  'p7-1': { row: 'katakana:k', raw: 37, low: 19, median: 37, high: 43 },
-  'p7-2': { row: 'katakana:k', raw: 40, low: 34, median: 40, high: 46 },
+  'words-1': { row: 'katakana:s', raw: 53, low: 37, median: 53, high: 61 },
+  'words-2': { row: 'katakana:k', raw: 33, low: 25, median: 33, high: 41 },
+  'words-3': { row: 'katakana:k', raw: 17, low: 9, median: 17, high: 21 },
+  'p7-1': { row: 'katakana:k', raw: 34, low: 22, median: 34, high: 40 },
+  'p7-2': { row: 'katakana:k', raw: 31, low: 25, median: 31, high: 37 },
   'p7-3': { row: 'katakana:k', raw: 61, low: 61, median: 61, high: 61 },
 };
 

@@ -1,6 +1,6 @@
 # ADR 109: Five Kana Learning at Once, So a Row of Five Opens Whole
 
-- **Status:** In force.
+- **Status:** In force. Amended by P16 (plan, D1; [Learning](../spec/learning.md), "Unlocking"): when no place is free, a new kana of the selected track still comes while fewer than `min(limit, TRACK_PLACES)` = 2 kana of that track are learning, so up to 7 kana learn at once (point 1), and 1 place of the selected track is kept at full pressure (point 2).
 - **Context:**
   - [ADR 100](100-knowledge-model-fsrs-planner-and-answer-log.md), point 2, introduces a new kana when fewer than 4 kana are learning; pressure lowers the limit from 4 towards 1 (`learningLimit`, `round(LEARN_MAX − p × (LEARN_MAX − 1))`, at least 1). The constant is `LEARN_MAX` in `packages/model/src/constants.ts`, simulated for candidate A4 in the P7 research.
   - Most basic rows hold five kana (the vowels, k, s, t, n, h, m, r). With 4, a first session introduces あ い う え and leaves お until one of them is learned, so the first row a learner meets opens in two steps. P8 shows the learner the path by rows ([ADR 108](108-p8-design-export.md), point 1: `next: the vowels`), and the maintainer asked on 2026-11-24 that a row of five open in one go.

@@ -6,8 +6,10 @@ import { syntheticLog } from './testing';
 
 // P9 plan, D6: a log of format 3 folds to the state and the statistics it folded to before the
 // fold of P9. The digests were recorded by the fold of `main` at 0bdb582, before the change, and
-// again with ADR 131, which changed the rule of the streak and the synthetic log.
-const DIGEST_40K = { state: '07567cff09b38eed', stats: 'd7a268d1aee301df' };
+// again with ADR 131, which changed the rule of the streak and the synthetic log. Recorded once more
+// when the planner kept two places for the selected track (P16 plan, D1): the planner plays the
+// synthetic log, so only the input changed, and no file of the fold was in that change.
+const DIGEST_40K = { state: '6a393f4dae4b6779', stats: '7cf4ab6266edaf5f' };
 
 /** FNV-1a, 64 bits as two halves: enough to tell two folds apart, with no Node module. */
 function hash(text: string): string {

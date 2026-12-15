@@ -7,6 +7,7 @@ import {
   REVIEW_WAIT_MS,
   STEP_MS,
   TRACK_LAG,
+  TRACK_PLACES,
 } from './constants';
 import { createFold } from './fold';
 import type { ItemState, ModelState } from './fold';
@@ -15,6 +16,7 @@ import { dueFrom, horizonMs, requestedRetention } from './learner';
 import { ITEMS, trackItems } from './items';
 import { nextTask } from './planner';
 import type { PlanContext } from './planner';
+import { syntheticLog } from './testing';
 
 const A: LearnKanaKey = 'hiragana:あ';
 const I: LearnKanaKey = 'hiragana:い';
@@ -507,6 +509,84 @@ describe('the other track', () => {
     expect(nextTask(state, ctx())).toBeNull();
   });
 });
+
+describe('the places of the selected track (P16 plan, D1)', () => {
+  const learningOf = (keys: readonly LearnKanaKey[]): Record<string, ItemState> =>
+    Object.fromEntries(keys.map((key) => [key, learning({ lastAt: NOW - 1000 })]));
+  const FIVE = [A, I, U, E, O];
+  const trackOf = (task: ReturnType<typeof nextTask>): Track | undefined =>
+    ITEMS.get(task?.key ?? A)?.track;
+
+  it('are two: with five hiragana learning, two katakana come and no third', () => {
+    expect(TRACK_PLACES).toBe(2);
+    const katakana = ctx({ track: 'katakana' });
+    const first = nextTask(stateOf(learningOf(FIVE)), katakana);
+    expect(first).toEqual({ kind: 'introduction', key: 'katakana:ア' });
+    const second = nextTask(stateOf(learningOf([...FIVE, 'katakana:ア'])), katakana);
+    expect(second).toEqual({ kind: 'introduction', key: 'katakana:イ' });
+    const third = nextTask(stateOf(learningOf([...FIVE, 'katakana:ア', 'katakana:イ'])), katakana);
+    expect(third?.kind).toBe('recall');
+  });
+
+  it('count only the learning kana of the selected track', () => {
+    const katakana = ctx({ track: 'katakana' });
+    // Two katakana learned: the places are still free.
+    const learned = { ...learningOf(FIVE), 'katakana:ア': item(), 'katakana:イ': item() };
+    expect(nextTask(stateOf(learned), katakana)).toEqual({
+      kind: 'introduction',
+      key: 'katakana:ウ',
+    });
+  });
+
+  it('are not taken by the other track when it lags (the rule of TRACK_LAG)', () => {
+    // Hiragana are far ahead and katakana fill the five places: the lag would ask for katakana.
+    const ahead = Object.fromEntries(
+      trackItems('hiragana')
+        .filter((k) => k.parts.length === 0)
+        .slice(0, 30)
+        .map((k) => [k.key, item()]),
+    );
+    const katakana: LearnKanaKey[] = ['katakana:ア', 'katakana:イ', 'katakana:ウ'];
+    const fourKatakana = { ...ahead, ...learningOf([...katakana, 'katakana:エ']) };
+    // A free place: the lag takes it, as before.
+    expect(trackOf(nextTask(stateOf(fourKatakana), ctx()))).toBe('katakana');
+    const fiveKatakana = { ...fourKatakana, ...learningOf(['katakana:オ']) };
+    const kept = nextTask(stateOf(fiveKatakana), ctx());
+    expect(kept?.kind).toBe('introduction');
+    expect(trackOf(kept)).toBe('hiragana');
+  });
+
+  it('are one at full pressure', () => {
+    const pressed = { observed: 0.8 };
+    const katakana = ctx({ track: 'katakana' });
+    expect(nextTask(stateOf(learningOf([A]), pressed), katakana)).toEqual({
+      kind: 'introduction',
+      key: 'katakana:ア',
+    });
+    const full = stateOf(learningOf([A, 'katakana:ア']), pressed);
+    expect(nextTask(full, katakana)?.kind).toBe('recall');
+  });
+
+  it('change nothing for a learner of one track', () => {
+    expect(nextTask(stateOf(learningOf(FIVE)), ctx())?.kind).toBe('recall');
+    // The words log until its first katakana is the one the planner of `main` at d92c526 played,
+    // before the places: its digest was recorded there.
+    const log = syntheticLog({ answers: ONE_TRACK_ANSWERS, seed: 1, words: true });
+    expect(log.some((e) => e.t === 'intro' && e.k.startsWith('katakana:'))).toBe(false);
+    expect(fnv(JSON.stringify(log))).toBe(ONE_TRACK_DIGEST);
+  });
+});
+
+/** Answers of the words log of seed 1 before its first katakana (8,625). */
+const ONE_TRACK_ANSWERS = 8_000;
+const ONE_TRACK_DIGEST = 'f6c1f0d9';
+
+/** FNV-1a, 32 bits: enough to tell two logs apart. */
+function fnv(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, '0');
+}
 
 function everythingOf(track: Track): Record<string, ItemState> {
   return Object.fromEntries(trackItems(track).map((k) => [k.key, item()]));

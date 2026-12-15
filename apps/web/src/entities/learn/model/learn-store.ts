@@ -203,6 +203,12 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
   let pending: TimeoutHandle | null = null;
   let writing: Promise<void> = Promise.resolve();
   let loading: Promise<void> | null = null;
+  /**
+   * The session of this tab (P16 plan, D2): `marked` once `startSession` is called and until its
+   * `start` is written with its first event; `written` from then until `endSession`. A session left
+   * with neither writes nothing.
+   */
+  let session: 'none' | 'marked' | 'written' = 'none';
 
   const publish = (): void => {
     if (model === null || fold === null) return;
@@ -304,6 +310,13 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
     publish();
     schedule();
     return verdict === 'none' ? null : verdict;
+  };
+
+  /** Writes the `start` of a marked session right before its first event, at its `at` (D2). */
+  const openSession = (at: number): void => {
+    if (session !== 'marked' || status.value !== 'ready') return;
+    session = 'written';
+    add({ t: 'start', at, tz: deps.tz() });
   };
 
   /** A typed answer's time (A37) with the device's K, before the answer's own intervals join it. */
@@ -502,15 +515,21 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
     startSession() {
       // Nothing computes during a session (P8 rule 3d): the insights drop their pending steps.
       for (const listener of startListeners) listener();
-      emit({ t: 'start', at: deps.clock.now(), tz: deps.tz() });
+      // The `start` waits for the session's first event (P16 plan, D2): a session entered and left
+      // without one is no session, and "since the last session" stays as it was.
+      session = 'marked';
     },
 
     endSession() {
-      emit({ t: 'end', at: deps.clock.now() });
+      const written = session === 'written';
+      session = 'none';
+      if (written) emit({ t: 'end', at: deps.clock.now() });
     },
 
     introduce(key) {
-      emit({ t: 'intro', at: deps.clock.now(), k: key });
+      const at = deps.clock.now();
+      openSession(at);
+      emit({ t: 'intro', at, k: key });
     },
 
     recordAnswer(input) {
@@ -524,9 +543,11 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
       } else {
         ms = Math.min(ANSWER_TIME_CAP_MS, Math.max(0, Math.round(input.ms ?? 0)));
       }
+      const at = deps.clock.now();
+      openSession(at);
       return emit({
         t: 'answer',
-        at: deps.clock.now(),
+        at,
         task: input.task,
         k: input.key,
         ok: input.ok,
@@ -547,8 +568,14 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
       const at = deps.clock.now();
       const k = answerK(intervals);
       const verdicts: Verdict[] = [];
-      // A test is written with its first recorded row, so a test left before it logs nothing.
-      if (input.test !== undefined) add({ t: 'test', at, tz: deps.tz(), track: input.test });
+      // A test is written with its first recorded row, so a test left before it logs nothing. A test
+      // is no session: it drops the mark of a session left without an event (D2).
+      if (input.test === undefined) {
+        openSession(at);
+      } else {
+        if (session === 'marked') session = 'none';
+        add({ t: 'test', at, tz: deps.tz(), track: input.test });
+      }
       for (const token of input.answers) {
         const rule = loaded.isRuleKey(token.key);
         const verdict = add({
@@ -587,6 +614,7 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
     async reset() {
       if (pending !== null) deps.scheduler.clearTimeout(pending);
       pending = null;
+      session = 'none';
       emptyLog();
       await writing;
       try {
