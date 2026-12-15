@@ -9,7 +9,7 @@ import { Select } from './select';
 import { Dialog } from './dialog';
 import { Kbd } from './kbd';
 import { Nav } from './nav';
-import { startRouter } from '../lib/router';
+import { startRouter } from '../lib/router/router';
 
 let container: HTMLDivElement;
 

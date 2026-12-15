@@ -9,7 +9,7 @@ export { cx } from './cx';
 
 export { useMediaQuery } from './use-media-query';
 
-export { useLayer } from './use-layer';
+export { useLayer } from './router/use-layer';
 
 export { useEnterForNext } from './input/use-enter-for-next';
 
@@ -22,7 +22,7 @@ export {
   isPlainLeftClick,
   immersive,
   setImmersive,
-} from './router';
+} from './router/router';
 
 export type { KeyValueStore } from './storage';
 export {
