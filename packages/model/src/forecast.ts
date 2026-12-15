@@ -220,20 +220,23 @@ export type PlayStart = { readonly at: number; readonly sitting: number };
  * Where the forecast's plays begin, read from the log and not from the clock (P16 plan, D13), so
  * the forecast of one log changes only when `now` crosses a boundary. Within GAP_MIN_MS of the last
  * task the sitting goes on: one task after it. Later the next sitting comes one usual gap after the
- * last task (or, with none, after the latest answer on a kana: a placement test moves no clock),
- * moved on by the whole days that have passed since. With neither, `now`.
+ * last task or the latest answer on a kana, whichever is later (a placement test moves no clock),
+ * moved on by the whole days that have passed since. With neither, `now`. Never before the latest
+ * answer on a kana: a play that began before it would move that kana back in time.
  */
 export function startOf(state: ModelState, habits: Habits, now: number): PlayStart {
   const { lastTaskAt, sittingStart } = state.learner;
+  let latest: number | null = null;
+  for (const item of state.items.values()) {
+    if (latest === null || item.lastAt > latest) latest = item.lastAt;
+  }
   if (lastTaskAt !== null && sittingStart !== null && now - lastTaskAt <= GAP_MIN_MS) {
-    return { at: lastTaskAt + habits.taskMs, sitting: sittingStart };
+    return {
+      at: Math.max(lastTaskAt + habits.taskMs, latest ?? lastTaskAt),
+      sitting: sittingStart,
+    };
   }
-  let last = lastTaskAt;
-  if (last === null) {
-    for (const item of state.items.values()) {
-      if (last === null || item.lastAt > last) last = item.lastAt;
-    }
-  }
+  const last = lastTaskAt === null ? latest : Math.max(lastTaskAt, latest ?? lastTaskAt);
   if (last === null) return { at: now, sitting: now };
   const next = last + habits.gapMs;
   const at = now > next ? next + Math.floor((now - next) / DAY_MS) * DAY_MS : next;

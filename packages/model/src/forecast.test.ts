@@ -412,4 +412,32 @@ describe('where the forecast starts (P16 plan, D13)', () => {
       });
     expect(forecast(2_000 + plain.gapMs + DAY_MS - 1)).toEqual(forecast(2_000 + 60_000));
   });
+
+  it('never begins before a placement test taken after the last task', () => {
+    const testAt = last + 5 * DAY_MS;
+    const rowKeys = trackRows('katakana')[0]?.keys ?? [];
+    const events = [
+      ...log,
+      testEvent('katakana', 0, { at: testAt, n: 1 }),
+      ...rowKeys.map((k, i) => answer(k, { at: testAt, n: i + 2, task: 'place' })),
+    ];
+    const tested = foldLog(events, { stats: false }).state;
+    expect(tested.learner.lastTaskAt).toBe(last);
+    const plain = habitsOf(tested);
+    // Within the hour of the last task: not before the test either.
+    const soon = foldLog(
+      [
+        ...log,
+        testEvent('katakana', 0, { at: last + 600_000, n: 1 }),
+        ...rowKeys.map((k, i) => answer(k, { at: last + 600_000, n: i + 2, task: 'place' })),
+      ],
+      { stats: false },
+    ).state;
+    expect(startOf(soon, habitsOf(soon), last + 1_200_000).at).toBe(last + 600_000);
+    // Later: one usual gap after the test, not after the last task.
+    expect(startOf(tested, plain, testAt + 2 * GAP_MIN_MS)).toEqual({
+      at: testAt + plain.gapMs,
+      sitting: testAt + plain.gapMs,
+    });
+  });
 });
