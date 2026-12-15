@@ -34,6 +34,28 @@ test.describe('"Back"', () => {
     await expect(page).toHaveURL(BEFORE);
   });
 
+  test('after a reload on the entry of a session, the next session is closed in the same page', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await startFromHome(page);
+    await expect(page.getByTestId('task-session')).toHaveText('learning · 1 of 30');
+    await answer(page, false);
+    await expect(page.getByTestId('task-session')).toHaveText('learning · 2 of 30');
+    await page.reload();
+    await expect(page.getByTestId('home-reason')).toBeVisible();
+    await page.evaluate(() => {
+      document.documentElement.dataset['mark'] = 'kept';
+    });
+    await startFromHome(page);
+    await expect(page.getByTestId('kana-task')).toBeVisible();
+
+    await page.goBack();
+    await expect(page.getByTestId('home-reason')).toBeVisible();
+    // No load: the page that held the session is still there.
+    await expect(page.locator('html')).toHaveAttribute('data-mark', 'kept');
+  });
+
   test('closes a dialog over the summary, then the summary for the home', async ({
     page,
     isMobile,
@@ -51,9 +73,16 @@ test.describe('"Back"', () => {
 
     await page.getByTestId('summary-introduced').getByTestId('summary-cell').first().click();
     await expect(page.getByRole('dialog')).toBeVisible();
+    // The page under the dialog keeps its scroll: "Back" lands on the route entry under the layer
+    // before it returns, and that entry restores none.
+    await page.evaluate(() => {
+      document.body.style.minHeight = '5000px';
+      window.scrollTo(0, 800);
+    });
     await page.goBack();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'session summary' })).toBeVisible();
+    expect(await page.evaluate(() => window.scrollY)).toBe(800);
 
     await page.goBack();
     await expect(page.getByTestId('home-reason')).toBeVisible();

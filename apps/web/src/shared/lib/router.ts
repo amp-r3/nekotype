@@ -44,7 +44,7 @@ let returningTo: number | null = null;
 function stand(entry: Entry): void {
   current = entry;
   // A layer's entry keeps the scroll as it is; a route entry has its own restored, so the home keeps
-  // its scroll.
+  // its scroll, except one a layer was opened over (`openLayer`).
   window.history.scrollRestoration = entry.layer ? 'manual' : 'auto';
 }
 
@@ -83,6 +83,9 @@ export function openLayer(onBack: () => void): () => void {
   };
   layers.push(layer);
   if (!current.layer) {
+    // The route entry under the layer restores no scroll either: "Back" lands on it before it
+    // returns, and the page under the layer would jump to where the route was left.
+    window.history.scrollRestoration = 'manual';
     const entry = { at: current.at + 1, layer: true };
     window.history.pushState(entry, '');
     stand(entry);
