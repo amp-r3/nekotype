@@ -120,7 +120,12 @@ export function StatsChart({
   }
 
   return (
-    <figure ref={figure} className="nk-rc" style={{ minHeight: height }} data-testid={testId}>
+    <figure
+      ref={figure}
+      className="nk-rc"
+      style={{ minHeight: `${height}px` }}
+      data-testid={testId}
+    >
       {width > 0 && (
         <svg
           viewBox={`0 0 ${width} ${height}`}
@@ -211,7 +216,7 @@ export function StatsChart({
             cursorX < EDGE && 'is-start',
             cursorX > width - EDGE && 'is-end',
           )}
-          style={{ left: cursorX, top: Math.max(0, py(current.y) - 12) }}
+          style={{ left: `${cursorX}px`, top: `${Math.max(0, py(current.y) - 12)}px` }}
           data-testid="chart-tip"
         >
           {current.tip().map((line, index) => (

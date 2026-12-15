@@ -131,6 +131,15 @@ describe('StatsChart', () => {
     expect(tip()).toEqual([]);
   });
 
+  it('gives the size of the figure and the place of the tip in px', () => {
+    mount(600);
+    expect(container.querySelector<HTMLElement>('figure')?.style.minHeight).toMatch(/px$/);
+    press('Home');
+    const style = container.querySelector<HTMLElement>('[data-testid="chart-tip"]')?.style;
+    expect(style?.left).toMatch(/^\d+(\.\d+)?px$/);
+    expect(style?.top).toMatch(/^\d+(\.\d+)?px$/);
+  });
+
   it('starts from the first bar with →, and a blur clears the cursor', () => {
     mount(600);
     press('ArrowRight');

@@ -4,7 +4,7 @@
 // on a keystroke.
 //
 // The elements, as `KanaTask` renders them (found by `data-task-*` attributes):
-//   root     `data-kind`; gets `is-blurred`, `is-input-blurred`, `is-done` and, while the caret is put
+//   root     `data-kind`; gets `is-blurred`, `is-input-blurred` and, while the caret is put
 //            in place after a measurement, `is-snap`
 //   stage    observed for size changes
 //   kana     the kana (introduction, recall); `is-correct` / `is-miss` after the answer
@@ -229,7 +229,6 @@ export function createTaskController(root: HTMLElement): TaskController {
       letters.forEach((letter) => {
         letter.classList.add('is-typed');
       });
-      root.classList.add('is-done');
       place();
     },
     reset() {
@@ -242,7 +241,6 @@ export function createTaskController(root: HTMLElement): TaskController {
       letters.forEach((letter) => {
         letter.classList.remove('is-typed');
       });
-      root.classList.remove('is-done');
       place();
       moveToToken(0);
     },

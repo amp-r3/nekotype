@@ -81,6 +81,20 @@ describe('the word index', () => {
     expect(readableWords(index, statsOf([]))).toEqual([]);
   });
 
+  it('puts the words of the newest kana before those a new rule made readable', () => {
+    const index = createWordIndex('hiragana', items('きって', 'あい', 'かい'));
+    const stats = statsOf([
+      'hiragana:あ',
+      'hiragana:い',
+      'hiragana:き',
+      'hiragana:て',
+      'hiragana:か',
+      'rule:sokuon',
+    ]);
+    // きって became readable last (the rule), but its latest kana, て, is older than か.
+    expect(texts(readableWords(index, stats))).toEqual(['かい', 'きって', 'あい']);
+  });
+
   it('is built once for a track', async () => {
     expect(await loadWordIndex('katakana')).toBe(await loadWordIndex('katakana'));
   });

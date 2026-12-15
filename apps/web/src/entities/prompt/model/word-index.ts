@@ -65,14 +65,16 @@ export function createWordIndex(track: Track, items: readonly WordItem[]): WordI
 }
 
 /**
- * The words the learner can read: the most recently made readable first, then the shortest, then in
- * chunk order.
+ * The words the learner can read: the one whose latest kana was introduced last first (a rule that
+ * made it readable later does not count), then the shortest, then in chunk order.
  */
 export function readableWords(index: WordIndex, stats: LogStats): readonly IndexedWord[] {
   const readable: { readonly word: IndexedWord; readonly from: number }[] = [];
   for (const word of index.words) {
-    const from = readableFrom(stats, word.entry);
-    if (from !== null) readable.push({ word, from });
+    if (readableFrom(stats, word.entry) === null) continue;
+    let from = -1;
+    for (const key of word.entry.keys) from = Math.max(from, stats.introOrder.get(key) ?? -1);
+    readable.push({ word, from });
   }
   readable.sort((a, b) => b.from - a.from || a.word.text.length - b.word.text.length);
   return readable.map(({ word }) => word);

@@ -32,7 +32,10 @@ export const sessionEn = {
   // The end of a run: `done`, or its first wrong kana as a line (decision 173).
   'session.run.done': 'done',
   'session.run.pair': 'you typed {yours} {yoursRomaji} · here {right} {rightRomaji}',
-  'session.ask.run': 'type the {count} kana in a row',
+  'session.ask.run.one': 'type the {count} kana in a row',
+  'session.ask.run.few': 'type the {count} kana in a row',
+  'session.ask.run.many': 'type the {count} kana in a row',
+  'session.ask.run.other': 'type the {count} kana in a row',
   'session.caption.closing': "a word of today's kana",
   'session.caption.rule': 'rule',
   'session.caption.ruleAgain': 'rule · once more',

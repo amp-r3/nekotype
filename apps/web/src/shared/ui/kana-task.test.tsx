@@ -479,7 +479,7 @@ describe('createTaskController', () => {
     expect(buffer?.textContent).toBe('');
     const kana = container.querySelector('[data-task-kana]');
     expect(kana?.classList.contains('is-miss')).toBe(true);
-    expect(task().classList.contains('is-done')).toBe(true);
+    expect(task().classList.contains('is-done')).toBe(false);
     controller.reset();
     expect(kana?.classList.contains('is-miss')).toBe(false);
     expect(task().classList.contains('is-done')).toBe(false);
