@@ -1,6 +1,6 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
-import { cx } from '../lib';
+import { cx, useLayer } from '../lib';
 
 export type DialogProps = {
   readonly open: boolean;
@@ -36,6 +36,12 @@ export function Dialog({
   const openRef = useRef(open);
   // Several dialogs may be mounted at once (the kana details, the word card): each has its own title.
   const titleId = useId();
+
+  // "Back" closes an open dialog as `Esc` does, and does nothing while a request runs: the dialog
+  // still holds its history entry, so "Back" cannot leave the screen under it (P16 plan, D12).
+  useLayer(open, () => {
+    onClose?.();
+  });
 
   useEffect(() => {
     const dialog = dialogRef.current;

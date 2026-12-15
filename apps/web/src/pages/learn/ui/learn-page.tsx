@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { RowId } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
+import { useLayer } from '@/shared/lib';
 import {
   initLearn,
   learnReady,
@@ -139,6 +140,21 @@ export function LearnPage(): JSX.Element {
     setView('home');
   }, [session, endSummary]);
 
+  // Leave goes home through `onEnd` once the phase is idle; a test with a recorded row shows its
+  // result instead (D6), a reading session with a word read its end.
+  const leave = (): void => {
+    if (session === null) return;
+    if (session.phase.peek() === 'idle') toHome();
+    else session.leave();
+  };
+
+  // "Back", the link `learn` and the logo close what is on top (P16 plan, D12): a session is left as
+  // its button leaves it, an end screen gives way to the home.
+  useLayer(view !== 'home' && view !== 'loading', () => {
+    if (view === 'session') leave();
+    else toHome();
+  });
+
   const hiddenInput = (
     <input
       ref={inputRef}
@@ -174,12 +190,7 @@ export function LearnPage(): JSX.Element {
         <runtime.SessionScreen
           session={session}
           inputRef={inputRef}
-          onLeave={() => {
-            // Leave goes home through `onEnd` once the phase is idle; a test with a recorded row
-            // shows its result instead (D6), a reading session with a word read its end.
-            if (session.phase.peek() === 'idle') toHome();
-            else session.leave();
-          }}
+          onLeave={leave}
           onEnd={() => {
             const phase = session.phase.peek();
             if (phase === 'idle') {
