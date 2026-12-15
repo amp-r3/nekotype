@@ -1,6 +1,6 @@
 import type { LearnKanaKey, TaskKind } from '@nekotype/shared/types';
 import { describe, expect, it } from 'vitest';
-import { effectsOf } from './grade';
+import { effectsOf, isAgain } from './grade';
 import type { Effect } from './grade';
 import { answer } from './testing';
 
@@ -132,6 +132,15 @@ describe('grades by task type (ADR 100, point 4)', () => {
       expect(effectsOf(answer(GA, { task: 'build', ok: false, wrong: KA }), LINE, all)).toEqual([
         grade(GA, 1),
       ]);
+      expect(effectsOf(answer(GA, { task: 'build', ok: false, misses: 2 }), LINE, all)).toEqual([
+        grade(GA, 1),
+      ]);
+    });
+    it('is hard with the credit after a slip, as a recall (P16 plan, D4)', () => {
+      const slip = answer(GA, { task: 'build', ok: false, misses: 1, ms: 900 });
+      expect(effectsOf(slip, LINE, all)).toEqual([grade(GA, 2), grade(KA, 2, false)]);
+      expect(isAgain(slip)).toBe(false);
+      expect(isAgain({ ...slip, misses: 2 })).toBe(true);
     });
   });
 

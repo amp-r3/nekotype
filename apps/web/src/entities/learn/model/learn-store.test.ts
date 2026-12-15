@@ -206,6 +206,36 @@ describe('actions', () => {
     expect(answers[1]).toMatchObject({ task: 'recognition', ok: false, wrong: I });
   });
 
+  it('time a build as a recall, and note its key intervals (P16 plan, D5)', async () => {
+    const GA = 'hiragana:が';
+    const env = await ready();
+    env.store.introduce(GA);
+    const build = {
+      task: 'build',
+      key: GA,
+      hint: false,
+      wrong: null,
+      alt: null,
+      keystrokes: [
+        { t: 900, accepted: true },
+        { t: 1300, accepted: true },
+      ],
+    } as const;
+    // K is 200 ms until 20 intervals are known: max(900, 1300 − 200).
+    expect(env.store.recordAnswer({ ...build, ok: true, misses: 0 })).toBe('right');
+    // A slip of a build is spared, as a recall's (D4); a second rejected key is not.
+    expect(env.store.recordAnswer({ ...build, ok: false, misses: 1 })).toBe('slip');
+    expect(env.store.recordAnswer({ ...build, ok: false, misses: 2 })).toBe('wrong');
+    await settle(env);
+    const answers = (await readLog(env.db)).flatMap((e) => (e.t === 'answer' ? [e] : []));
+    expect(answers.map((e) => [e.task, e.ms])).toEqual([
+      ['build', 1100],
+      ['build', 1100],
+      ['build', 1100],
+    ]);
+    expect(await env.db.get('meta', 'keyIntervals')).toEqual([400, 400, 400]);
+  });
+
   it('write the misses of an answer and no word', async () => {
     const env = await ready();
     env.store.introduce(A);

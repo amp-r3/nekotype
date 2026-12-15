@@ -10,7 +10,7 @@ import { MISSED_SHOWN } from '../lib/constants';
 import { compile, errorTarget, isComplete, ruleError, start, step, view } from '../lib/prompt';
 import type { MatchState, Matcher } from '../lib/prompt';
 import { MARKED_ERROR, runError, typedError } from '../lib/feedback';
-import { answerTokens, tokenAnswers } from '../lib/typed-answer';
+import { answerTokens, eraseRejected, tokenAnswers } from '../lib/typed-answer';
 import { introducedIn } from '../lib/wrong-kana';
 import type { TypedKey } from '../lib/typed-answer';
 import { introductionRun } from './introduction';
@@ -76,6 +76,7 @@ function streamRun({ matcher, record }: Stream, ctx: TaskContext): TaskRun {
       rule,
       reveal: kind === 'reveal',
       erase: kind === 'erase',
+      erased: false,
     });
   };
 
@@ -174,7 +175,9 @@ function streamRun({ matcher, record }: Stream, ctx: TaskContext): TaskRun {
     erase() {
       if (port === null || done) return;
       if (missed !== '') {
-        // The mark ends the keys rejected in a row: those after it name no kana (ADR 132).
+        // The last rejected key not yet erased is taken back: alone in its token it is a typo (P16
+        // plan, D3). The mark ends the keys rejected in a row: those after it name no kana (ADR 132).
+        eraseRejected(keys);
         push('', 'erase');
         showMissed(port, '');
         return;

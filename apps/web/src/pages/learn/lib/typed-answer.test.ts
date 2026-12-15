@@ -13,7 +13,7 @@ import {
   type MatchState,
   type Strictness,
 } from './prompt';
-import { answerTokens, tokenAnswers, type TypedKey } from './typed-answer';
+import { answerTokens, eraseRejected, tokenAnswers, type TypedKey } from './typed-answer';
 
 const REVEAL = 'Esc';
 const ERASE = 'Backspace';
@@ -38,6 +38,7 @@ function typeStream(
   strokes.forEach((stroke, i) => {
     const t = (i + 1) * GAP;
     if (stroke === ERASE) {
+      eraseRejected(keys);
       keys.push({
         t,
         key: '',
@@ -46,6 +47,7 @@ function typeStream(
         rule: false,
         reveal: false,
         erase: true,
+        erased: false,
       });
       return;
     }
@@ -58,6 +60,7 @@ function typeStream(
         rule: false,
         reveal: true,
         erase: false,
+        erased: false,
       });
       return;
     }
@@ -65,7 +68,16 @@ function typeStream(
     if (next === null) {
       const token = caret();
       const rule = errorTarget(matcher, state) === token && ruleError(matcher, state, stroke);
-      keys.push({ t, key: stroke, accepted: false, token, rule, reveal: false, erase: false });
+      keys.push({
+        t,
+        key: stroke,
+        accepted: false,
+        token,
+        rule,
+        reveal: false,
+        erase: false,
+        erased: false,
+      });
       return;
     }
     state = next;
@@ -77,6 +89,7 @@ function typeStream(
       rule: false,
       reveal: false,
       erase: false,
+      erased: false,
     });
   });
   expect(isComplete(matcher, state)).toBe(true);
@@ -139,6 +152,7 @@ describe('tokenAnswers', () => {
       rule: false,
       reveal: false,
       erase: false,
+      erased: false,
     }));
     const answers = tokenAnswers({
       matcher,
@@ -261,6 +275,52 @@ describe('tokenAnswers', () => {
     expect(own).toMatchObject({ ok: true, misses: 0 });
   });
 
+  describe('a typo erased at once (P16 plan, D3)', () => {
+    const kana = (
+      typed: string,
+      prompts: readonly string[],
+      introduced?: (k: LearnKanaKey) => boolean,
+    ) => brief(answersOf(prompts, typed, introduced === undefined ? {} : { introduced }));
+    const slip = (key: string) => ({ key, ok: false, hint: false, wrong: null, misses: 1 });
+
+    it('names no kana in a word or a run, unless it looks like the one asked', () => {
+      expect(kana('ne<atsu', ['なつ'])[0]).toEqual(slip('hiragana:な'));
+      expect(kana('neatsu', ['なつ'])[0]).toMatchObject({ wrong: 'hiragana:ね', misses: 1 });
+      // A run: one prompt a kana. め typed `n` names ぬ while ぬ and not ね is introduced.
+      const noNe = (k: LearnKanaKey): boolean => k !== 'hiragana:ね';
+      expect(kana('ne<an<me', ['な', 'め'], noNe)).toEqual([
+        slip('hiragana:な'),
+        { ...slip('hiragana:め'), wrong: 'hiragana:ぬ' },
+      ]);
+    });
+
+    it('is no typo after two rejected keys or a reveal, and is per kana', () => {
+      expect(kana('ne<eatsu', ['なつ'])[0]).toMatchObject({ wrong: 'hiragana:ね', misses: 2 });
+      expect(kana('ne<!atsu', ['なつ'])[0]).toMatchObject({ wrong: 'hiragana:ね', hint: true });
+      expect(kana('ne<atsa<u', ['なつ'])).toEqual([slip('hiragana:な'), slip('hiragana:つ')]);
+    });
+
+    it('gives a rule no error: っ, ー and a merged っX', () => {
+      expect(kana('ak<xtu', ['あっ'])).toEqual([right('hiragana:あ'), right('rule:sokuon')]);
+      expect(kana('keq<-ki', ['ケーキ'])).toEqual([
+        right('katakana:ケ'),
+        right('rule:choon'),
+        right('katakana:キ'),
+      ]);
+      expect(kana('kite<te', ['きって'])).toEqual([
+        right('hiragana:き'),
+        right('rule:sokuon'),
+        right('hiragana:て'),
+      ]);
+      // Not erased, it is an error of the rule as before.
+      expect(kana('kitete', ['きって'])[1]).toMatchObject({ ok: false, misses: 1 });
+    });
+
+    it('names ふ for ひ typed f, u (D6)', () => {
+      expect(kana('fuhito', ['ひと'])[0]).toMatchObject({ wrong: 'hiragana:ふ', misses: 2 });
+    });
+  });
+
   it('names the kana of the first miss only', () => {
     const answers = answersOf(['しろ'], 'suhiro');
     expect(brief(answers)[0]).toEqual({
@@ -286,12 +346,12 @@ describe('tokenAnswers', () => {
   });
 
   it('charges a wrong key after ん to the kana that follows it, which the caret stands before', () => {
-    // `sen` leaves ん open (`n` or `nn`); the two wrong keys are た's.
+    // `sen` leaves ん open (`n` or `nn`); the two wrong keys are た's, and spell か (P16 plan, D6).
     const answers = answersOf(['せんたく'], 'senkataku');
     expect(brief(answers)).toEqual([
       right('hiragana:せ'),
       right('hiragana:ん'),
-      { key: 'hiragana:た', ok: false, hint: false, wrong: null, misses: 2 },
+      { key: 'hiragana:た', ok: false, hint: false, wrong: 'hiragana:か', misses: 2 },
       right('hiragana:く'),
     ]);
   });

@@ -230,6 +230,40 @@ describe('placement test: the rows (D5, D6)', () => {
   });
 });
 
+describe('placement test: a typo and the keys after the first (P16 plan, D3, D6)', () => {
+  /** Starts the test at `row` and types it right, but `asked` as `text` (`<` is Backspace). */
+  async function rowWith(row: RowId, asked: LearnKanaKey, text: string) {
+    const env = await setup();
+    env.session.startTest('hiragana', row);
+    env.session.advance();
+    const task = env.session.task.value;
+    if (task?.kind !== 'place') throw new Error(`not a row: ${task?.kind ?? 'none'}`);
+    env.session.attach(port());
+    env.clock.time += 3000;
+    for (const key of task.keys) {
+      if (key !== asked) typeRomaji(env.session, canonicalFor(key));
+      else
+        for (const char of text) {
+          if (char === '<') env.session.handleIntent({ kind: 'erase' });
+          else typeRomaji(env.session, char);
+        }
+    }
+    env.scheduler.drain();
+    return env;
+  }
+
+  it('counts a kana with a wrong letter erased at once as known', async () => {
+    const env = await rowWith('hiragana:n', hira('な'), 'ne<a');
+    expect(stateOf(env, hira('な'))).toBe('learned');
+  });
+
+  it('counts ひ typed `f`, `u` as not known: it named ふ', async () => {
+    const env = await rowWith('hiragana:h', hira('ひ'), 'fuhi');
+    expect(stateOf(env, hira('ひ'))).not.toBe('learned');
+    expect(stateOf(env, hira('は'))).toBe('learned');
+  });
+});
+
 describe('placement test: leaving (D6)', () => {
   it('returns with nothing in the log when left before a row is recorded', async () => {
     const env = await setup();

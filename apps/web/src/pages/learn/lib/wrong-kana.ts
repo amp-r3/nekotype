@@ -53,7 +53,9 @@ export function introducedIn(view: LearnView | null): (key: LearnKanaKey) => boo
  * though relaxed `n` alone spells ん. When two of them do (ツ typed `s`: シ and ソ), the rejected keys
  * right after the first (`more`, none accepted between) narrow them a letter at a time; a tie they
  * leave is null, not ん. Only when no similar kana is left, `wrongKana` of `typed`: し typed `su`
- * gives す, め typed `nn` gives ん in relaxed mode, ね typed `h` gives null.
+ * gives す, め typed `nn` gives ん in relaxed mode, ね typed `h` gives null. When `typed` spells
+ * none, `more` is added a letter at a time (P16 plan, D6): ひ typed `f`, `u` gives ふ, だ typed `t`,
+ * `a` gives た.
  */
 export function namedKana(input: {
   readonly asked: LearnKanaKey;
@@ -80,5 +82,25 @@ export function namedKana(input: {
   if (left.length === 1) return left[0]?.key ?? null;
   // A tie of similar kana names none: neither of them, nor the kana `typed` alone spells.
   if (left.length > 1) return null;
-  return wrongKana(track, strictness, typed);
+  // The keys rejected right after the first, a letter at a time: ひ typed `f`, `u` names ふ (P16
+  // plan, D6). The first spelling of one kana names it.
+  let spelled = typed;
+  let named = wrongKana(track, strictness, spelled);
+  for (const letter of more) {
+    if (named !== null) break;
+    spelled += letter;
+    named = wrongKana(track, strictness, spelled);
+  }
+  return named;
+}
+
+/**
+ * Whether `named` looks like `asked` (the engine's table of similar pairs), introduced or not: a
+ * typo that named it is still an error, since the two are what learning must tell apart (P16 plan,
+ * D3).
+ */
+export function looksLike(asked: LearnKanaKey, named: LearnKanaKey): boolean {
+  if (trackOfKey(asked) !== trackOfKey(named)) return false;
+  const kanaOf = (key: LearnKanaKey): string => key.slice(key.indexOf(':') + 1);
+  return similarKana(kanaOf(asked)).includes(kanaOf(named));
 }
