@@ -10,7 +10,7 @@ import { compile, isComplete, start, step } from '../lib/prompt';
 import type { MatchState, Matcher } from '../lib/prompt';
 import { typedError, twinOf } from '../lib/feedback';
 import { partsOfKana } from '../lib/parts';
-import { introducedIn, namedKana } from '../lib/wrong-kana';
+import { introducedIn, looksLike, namedKana } from '../lib/wrong-kana';
 import { introductionRun, NOTHING_WRONG } from './introduction';
 import type {
   BuiltTask,
@@ -79,6 +79,8 @@ function recallRun(
   let more = '';
   /** Whether a rejected key still adds to `more`. */
   let moreOpen = false;
+  /** The one key rejected so far was erased with Backspace before any other key (P16 plan, D3). */
+  let corrected = false;
   let done = false;
 
   const begin = (): void => {
@@ -100,6 +102,8 @@ function recallRun(
       hint: revealed,
       firstError,
       more,
+      // A typo: one rejected key taken back at once, no reveal (P16 plan, D3).
+      typo: corrected && rejected === 1 && !revealed,
     };
     // A clean answer is right whatever the verdict says; any other waits for it.
     if (answer.ok) current.finish('correct');
@@ -107,7 +111,7 @@ function recallRun(
       key,
       record: (store) => {
         // The kana the typed romaji named is worked out here, not in the key handler (D21).
-        const wrong =
+        const named =
           answer.firstError === null
             ? null
             : namedKana({
@@ -117,6 +121,9 @@ function recallRun(
                 more: answer.more,
                 introduced: introducedIn(ctx.view),
               });
+        // A typo names a kana only when it looks like the one asked: the store then takes it for
+        // a slip (P16 plan, D3).
+        const wrong = answer.typo && named !== null && !looksLike(key, named) ? null : named;
         const verdict = store.recordAnswer({
           task,
           key,
@@ -198,6 +205,8 @@ function recallRun(
       // Backspace ends the keys rejected in a row: those after it name no kana (ADR 132).
       moreOpen = false;
       if (missed !== '') {
+        // The only key rejected so far, taken back before any other: a typo (P16 plan, D3).
+        if (rejected === 1) corrected = true;
         missed = '';
         port.setMissed('');
         return;

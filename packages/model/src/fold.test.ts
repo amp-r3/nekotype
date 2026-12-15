@@ -736,6 +736,16 @@ describe('pace (ADR 115)', () => {
     expect(pace.has('recognition')).toBe(false);
   });
 
+  it('takes an answer of 0 ms as not timed: the builds logged before P16 (P16 plan, D5)', () => {
+    const g = grader();
+    expect(g.recall(0, { task: 'build' })).toBe(3);
+    g.recall(0);
+    g.recall(1500, { task: 'build' });
+    const { pace } = g.s.fold.state.learner;
+    expect(pace.has('recall:d1')).toBe(false);
+    expect(pace.get('build:d1')).toEqual({ level: Math.log(1500), count: 1 });
+  });
+
   it('follows a streaming 90th percentile: about one correct recall in ten is hard', () => {
     const s = session();
     s.intro(KA);

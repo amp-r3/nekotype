@@ -306,7 +306,7 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
     return verdict === 'none' ? null : verdict;
   };
 
-  /** A recall's time (A37) with the device's K, before the answer's own intervals join it. */
+  /** A typed answer's time (A37) with the device's K, before the answer's own intervals join it. */
   const typedMs = (keystrokes: readonly Keystroke[], k: number): number =>
     Math.round(recallAnswerTime(keystrokes, k));
 
@@ -516,7 +516,8 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
     recordAnswer(input) {
       if (status.value !== 'ready') return null;
       let ms: number;
-      if (input.task === 'recall') {
+      // A build is typed as a recall is, and timed as one (P16 plan, D5).
+      if (input.task === 'recall' || input.task === 'build') {
         const keystrokes = input.keystrokes ?? [];
         ms = typedMs(keystrokes, answerK(intervals));
         noteIntervals(intervalsOf(keystrokes));

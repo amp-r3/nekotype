@@ -882,8 +882,9 @@ class LiveFold implements Fold, EffectSink {
     this.correctRecall = (task === 'recall' || task === 'word') && right;
     this.answerSlot = slot;
     eachKanaEffect(a, kana.key, line, this, kana);
-    // A correct answer without a hint counts toward the pace.
-    if (timed && a.ok && !a.hint) {
+    // A correct answer without a hint counts toward the pace; one of 0 ms was not timed (the builds
+    // logged before P16 plan, D5).
+    if (timed && a.ok && !a.hint && a.ms > 0) {
       const x = logMs(a.ms);
       const paces = this.paceSlot;
       notePace((paces.own ??= this.newPace(oneDevice(task, dev))), x);

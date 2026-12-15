@@ -404,3 +404,97 @@ describe('the rejected keys on screen and Backspace (decision 205)', () => {
     expect(port.calls.at(-1)).toBe('finish correct');
   });
 });
+
+describe('a typo erased at once (P16 plan, D3)', () => {
+  const NA = key('な');
+  const NE = key('ね');
+  const NU = key('ぬ');
+  const ME = key('め');
+  /** Types `text`: `<` is Backspace, `!` is Esc, `~` starts the task over (a notice). */
+  const press = (task: BuiltTask, text: string): void => {
+    for (const char of text) {
+      if (char === '<') task.run.erase();
+      else if (char === '!') task.run.reveal();
+      else if (char === '~') task.run.restart();
+      else task.run.type(char);
+    }
+  };
+  /** The answer a recall or a build of `asked` logs when `text` is pressed, with `view`. */
+  const logged = (
+    kind: 'recall' | 'build',
+    asked: LearnKanaKey,
+    text: string,
+    view: LearnView | null,
+  ) => {
+    const task: SessionTask =
+      kind === 'recall' ? { kind, key: asked, review: false, round: false } : { kind, key: asked };
+    const { task: made, answers } = built(task, {}, view);
+    press(made, text);
+    const store = fakeStore('wrong');
+    answers[0]?.record(store);
+    return store.inputs[0];
+  };
+  const withNe = viewOfEvents([intro(NA), intro(NE)]);
+
+  it.each(['recall', 'build'] as const)('な typed ne, Backspace, a is a slip in a %s', (kind) => {
+    expect(logged(kind, NA, 'ne<a', withNe)).toMatchObject({
+      task: kind,
+      ok: false,
+      misses: 1,
+      wrong: null,
+      hint: false,
+    });
+    // Without the Backspace it names ね.
+    expect(logged(kind, NA, 'nea', withNe)).toMatchObject({ misses: 1, wrong: NE });
+  });
+
+  it('keeps a kana that looks like the one asked: め typed n, Backspace, me names ぬ', () => {
+    const onlyNu = viewOfEvents([intro(ME), intro(NU)]);
+    expect(logged('recall', ME, 'n<me', onlyNu)).toMatchObject({ misses: 1, wrong: NU });
+    expect(logged('build', ME, 'n<me', onlyNu)).toMatchObject({ misses: 1, wrong: NU });
+  });
+
+  it('is an error as before after two rejected keys, a reveal or a key not erased', () => {
+    expect(logged('recall', NA, 'ne<ea', withNe)).toMatchObject({ misses: 2, wrong: NE });
+    expect(logged('recall', NA, 'ne<!a', withNe)).toMatchObject({ hint: true, wrong: NE });
+    expect(logged('recall', NA, 'nexa', withNe)).toMatchObject({ misses: 2, wrong: NE });
+  });
+
+  it('keeps its marks when the task starts over', () => {
+    expect(logged('recall', NA, 'ne<~na', withNe)).toMatchObject({ misses: 1, wrong: null });
+    expect(logged('recall', NA, 'ne~e<na', withNe)).toMatchObject({ misses: 2, wrong: NE });
+  });
+
+  it('is a slip of the store in a recall and a build, which a key not erased is not', async () => {
+    const clock = new Clock0();
+    clock.time = 1_000_000;
+    const store = await readyStore(clock, new Timers());
+    store.startSession();
+    learnKana(store, clock, 'ね');
+    store.introduce(NA);
+    const verdictOf = (kind: 'recall' | 'build', text: string): Verdict | null => {
+      clock.time += 60_000;
+      const task: SessionTask =
+        kind === 'recall' ? { kind, key: NA, review: false, round: false } : { kind, key: NA };
+      const { task: made, answers } = built(task, {}, store.view.value);
+      press(made, text);
+      let verdict: Verdict | null = null;
+      answers[0]?.record({
+        ...store,
+        recordAnswer: (input) => (verdict = store.recordAnswer(input)),
+      });
+      return verdict;
+    };
+    expect(verdictOf('recall', 'ne<a')).toBe('slip');
+    expect(verdictOf('build', 'ne<a')).toBe('slip');
+    expect(verdictOf('recall', 'nea')).toBe('wrong');
+    expect(verdictOf('build', 'nea')).toBe('wrong');
+  });
+
+  it('names ふ for ひ typed f, u (D6)', () => {
+    expect(logged('recall', key('ひ'), 'fuhi', null)).toMatchObject({
+      misses: 2,
+      wrong: key('ふ'),
+    });
+  });
+});

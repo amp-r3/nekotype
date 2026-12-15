@@ -17,8 +17,9 @@ describe('verdictOf (P9 plan, D7)', () => {
       expect(verdictOf(answer(KA, { task }))).toBe('right');
   });
 
-  it('is a slip on a recall, a word’s kana and a run’s kana, at the edges of the rule', () => {
-    for (const task of ['recall', 'word', 'fluency'] as const) {
+  it('is a slip on a recall, a build, a word’s kana and a run’s kana, at the edges of the rule', () => {
+    // A build as a recall (P16 plan, D4).
+    for (const task of ['recall', 'build', 'word', 'fluency'] as const) {
       expect(verdictOf({ ...slip, task })).toBe('slip');
       // However slow (ADR 127): a slow right recall is hard too, not wrong.
       expect(verdictOf({ ...slip, task, ms: 10_000 })).toBe('slip');
@@ -39,8 +40,8 @@ describe('verdictOf (P9 plan, D7)', () => {
     expect(verdictOf({ ...place, misses: 0 })).toBe('wrong');
   });
 
-  it('is wrong on a choice, a build and a transfer, slip or not', () => {
-    for (const task of ['recognition', 'contrast', 'transfer', 'build', 'mismatch'] as const)
+  it('is wrong on a choice and a transfer, slip or not', () => {
+    for (const task of ['recognition', 'contrast', 'transfer', 'mismatch'] as const)
       expect(verdictOf({ ...slip, task })).toBe('wrong');
   });
 

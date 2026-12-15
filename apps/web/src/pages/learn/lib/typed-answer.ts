@@ -9,7 +9,7 @@ import {
   type Strictness,
   type Token,
 } from './prompt';
-import { namedKana, wrongKana } from './wrong-kana';
+import { looksLike, namedKana, wrongKana } from './wrong-kana';
 
 // A word or a run is typed as one stream, and each of its tokens gets its own answer (P9 plan,
 // D22). The key handler only pushes a `TypedKey`; the answers are worked out once the task is
@@ -33,7 +33,27 @@ export type TypedKey = {
    * rejected in a row. The letter it erased is no longer among the keys.
    */
   readonly erase: boolean;
+  /**
+   * A rejected key taken back with a Backspace while it stood on screen (P16 plan, D3): the only
+   * rejected key of its token makes it a typo.
+   */
+  readonly erased: boolean;
 };
+
+/**
+ * A Backspace while rejected keys stand on screen takes back the last one not yet erased: marks it
+ * `erased` in place (P16 plan, D3). The caller pushes the Backspace mark after it.
+ */
+export function eraseRejected(keys: TypedKey[]): void {
+  for (let i = keys.length - 1; i >= 0; i--) {
+    const typed = keys[i];
+    // Only a key rejected since the last accepted one stands on screen.
+    if (typed === undefined || typed.accepted) return;
+    if (typed.reveal || typed.erase) continue;
+    if (!typed.erased) keys[i] = { ...typed, erased: true };
+    return;
+  }
+}
 
 /** `misses` is stored as one digit (the log's `misses`, 0–9). */
 const MISSES_MAX = 9;
@@ -129,29 +149,32 @@ export function tokenAnswers(input: {
     const own = byToken.get(index) ?? [];
     const from = since;
     since = ends.get(index) ?? since;
+    // A typo (P16 plan, D3): the token's only rejected key was erased at once, and no reveal.
+    const rejected = own.filter((typed) => !typed.accepted && !typed.reveal && !typed.erase);
+    const reveal = own.some((typed) => typed.reveal);
+    const typo = !reveal && rejected.length === 1 && rejected[0]?.erased === true;
     if (token.kind === 'sokuon' || token.kind === 'choonpu') {
-      // Every rejected key and a reveal is an error of the rule; a Backspace is none.
-      const errors = own.filter((key) => !key.accepted && !key.erase).length;
+      // Every rejected key and a reveal is an error of the rule; a Backspace and a typo are none.
+      const errors = typo ? 0 : own.filter((key) => !key.accepted && !key.erase).length;
       answers.push(ruleAnswer(ruleOf(token.kind), errors));
       return;
     }
     const key = token.kanaKey;
     if (key === null || !isLearnKanaKey(key)) return;
-    const reveal = own.some((typed) => typed.reveal);
     if (token.sokuon) {
       const ruleErrors = own.filter((typed) => typed.rule && !typed.accepted).length;
-      answers.push(ruleAnswer('rule:sokuon', ruleErrors + (reveal ? 1 : 0)));
+      answers.push(ruleAnswer('rule:sokuon', typo ? 0 : ruleErrors + (reveal ? 1 : 0)));
     }
-    const misses = own.filter(
-      (typed) => !typed.accepted && !typed.reveal && !typed.rule && !typed.erase,
-    );
+    const misses = rejected.filter((typed) => !typed.rule);
+    const named = lacksN(matcher, index, byToken, misses[0])
+      ? null
+      : wrongOf(own, misses[0], token.sokuon, key, strictness, introduced);
     answers.push({
       key,
       ok: misses.length === 0 && !reveal,
       hint: reveal,
-      wrong: lacksN(matcher, index, byToken, misses[0])
-        ? null
-        : wrongOf(own, misses[0], token.sokuon, key, strictness, introduced),
+      // A typo names a kana only when it looks like the one asked, so it is a slip (P16 plan, D3).
+      wrong: typo && named !== null && !looksLike(key, named) ? null : named,
       misses: Math.min(MISSES_MAX, misses.length),
       keystrokes: own.map((typed): Keystroke => ({ t: typed.t - from, accepted: typed.accepted })),
     });

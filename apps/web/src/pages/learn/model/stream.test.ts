@@ -206,6 +206,26 @@ describe('a word in a session (P9 plan, D21, D22; decision 163)', () => {
     expect(env.session.misses.value).toEqual([]);
   });
 
+  it('shows a wrong letter erased at once as a slip, though it named a kana (P16 plan, D3)', async () => {
+    const env = await atWord('おいしい', ['お', 'い', 'し', 'か', 'き']);
+    const recordTokens = vi.spyOn(env.store, 'recordTokens');
+    // `su` spells す, which does not look like し.
+    type(env.session, 'oisu');
+    env.session.handleIntent({ kind: 'erase' });
+    type(env.session, 'hii');
+    env.scheduler.drain();
+    expect(recordTokens.mock.calls[0]?.[0].answers[2]).toMatchObject({
+      key: key('し'),
+      ok: false,
+      wrong: null,
+      misses: 1,
+    });
+    expect(recordTokens.mock.results[0]?.value).toEqual(['right', 'right', 'slip', 'right']);
+    expect(env.session.word.value).toMatchObject({ kind: 'word', marks: {} });
+    expect(env.session.feedback.value).toBeNull();
+    expect(env.session.misses.value).toEqual([]);
+  });
+
   it('reveals the romaji of the current kana, gone when the caret goes on', async () => {
     const env = await atWord('ぬいぐるみ', ANIMAL);
     type(env.session, 'nui');
@@ -676,8 +696,8 @@ describe('the rejected keys on screen and Backspace in a word (decision 205)', (
   it('names the kana a miss named when it was typed, though its letters were erased after', async () => {
     const env = await atWord('おいしい', ['お', 'い', 'し', 'か', 'き']);
     const recordTokens = vi.spyOn(env.store, 'recordTokens');
-    // `su` is す, as a recall of し typed `su` names it.
-    type(env.session, 'oisu');
+    // `su` is す, as a recall of し typed `su` names it. Two rejected keys are no typo (P16 plan, D3).
+    type(env.session, 'oisuu');
     erase(env.session, 2);
     expect(env.calls.at(-1)).toBe('buffer:');
     type(env.session, 'shii');
@@ -686,7 +706,7 @@ describe('the rejected keys on screen and Backspace in a word (decision 205)', (
       key: key('し'),
       ok: false,
       wrong: key('す'),
-      misses: 1,
+      misses: 2,
     });
   });
 

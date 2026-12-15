@@ -3,7 +3,7 @@ import { SESSION_TASKS as MODEL_SESSION_TASKS } from '@nekotype/model';
 import { SESSION_TASKS } from './constants';
 import { key } from './test-util';
 import type { LearnKanaKey } from '@nekotype/shared/types';
-import { namedKana, wrongKana } from './wrong-kana';
+import { looksLike, namedKana, wrongKana } from './wrong-kana';
 
 describe('wrongKana', () => {
   it('names the kana a typed spelling stands for', () => {
@@ -147,6 +147,39 @@ describe('namedKana (ADR 132)', () => {
     expect(named('ツ', 's', '', only('ソ'))).toBe(kata('ソ'));
     // A whole spelling names its kana as before, introduced or not.
     expect(named('し', 'su', '', only())).toBe(key('す'));
+  });
+});
+
+describe('namedKana: the keys rejected after the first (P16 plan, D6)', () => {
+  const all = (): boolean => true;
+  const named = (asked: LearnKanaKey, typed: string, more: string): LearnKanaKey | null =>
+    namedKana({ asked, strictness: 'learner', typed, more, introduced: all });
+
+  it.each([
+    ['ひ', 'f', 'u', 'ふ'],
+    ['だ', 't', 'a', 'た'],
+    ['え', 'k', 'o', 'こ'],
+    ['し', 's', 'ux', 'す'],
+  ])('%s typed %s then %s names %s', (asked, typed, more, given) => {
+    expect(named(key(asked), typed, more)).toBe(key(given));
+  });
+
+  it('names none when the keys spell no kana, and keeps a tie of similar kana', () => {
+    expect(named(key('ひ'), 'x', 'q')).toBeNull();
+    expect(named(key('ひ'), 'f', '')).toBeNull();
+    // シ and ソ both start with `s`, and `x` narrows them to none: what `s` and `sx` spell, none.
+    expect(named('katakana:ツ', 's', '')).toBeNull();
+    expect(named('katakana:ツ', 's', 'x')).toBeNull();
+  });
+});
+
+describe('looksLike (P16 plan, D3)', () => {
+  it('holds for a pair of the table of similar kana, of one track', () => {
+    expect(looksLike(key('め'), key('ぬ'))).toBe(true);
+    expect(looksLike(key('は'), key('ほ'))).toBe(true);
+    expect(looksLike('katakana:シ', 'katakana:ツ')).toBe(true);
+    expect(looksLike(key('な'), key('ね'))).toBe(false);
+    expect(looksLike(key('め'), 'katakana:ヌ')).toBe(false);
   });
 });
 
