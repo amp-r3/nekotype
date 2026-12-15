@@ -19,6 +19,10 @@ export function LangSwitch(): JSX.Element {
             key={code}
             type="button"
             aria-pressed={on}
+            // A click keeps the focus where it was, so Enter still starts the session.
+            onMouseDown={(event) => {
+              event.preventDefault();
+            }}
             onClick={() => {
               if (!on) void setLocale(code);
             }}

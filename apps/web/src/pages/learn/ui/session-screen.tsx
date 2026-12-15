@@ -2,7 +2,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import { useComputed, useSignal, useSignalEffect } from '@preact/signals';
-import { pluralForm, t, tPluralParts } from '@/shared/i18n';
+import { pluralForm, t, tPlural, tPluralParts } from '@/shared/i18n';
 import { cx, setImmersive, useMediaQuery } from '@/shared/lib';
 import { Button, Notice } from '@/shared/ui';
 import { Cat } from '@/shared/ui/cat';
@@ -75,7 +75,7 @@ function announce(task: TaskView, session: LearnSession): string {
       return t('learn.session.ask.recall', { kana: task.text });
     case 'run':
     case 'place':
-      return t('session.ask.run', { count: task.tokens.length });
+      return tPlural('session.ask.run', task.tokens.length);
     case 'rule':
       return ruleSentence(task);
     case 'break':

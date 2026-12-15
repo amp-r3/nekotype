@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { pluralForm, setLocale, tParts, tPlural, tPluralParts } from './index';
+import { loadDictionaryPart, pluralForm, setLocale, tParts, tPlural, tPluralParts } from './index';
 
 afterEach(async () => {
   await setLocale('en');
@@ -64,5 +64,19 @@ describe('plural forms', () => {
       { text: '3', param: true },
       { text: ' days', param: false },
     ]);
+  });
+});
+
+describe('session.ask.run', () => {
+  it('declines the kana in Russian', async () => {
+    await setLocale('ru');
+    await loadDictionaryPart('session');
+    expect([2, 3, 5, 21].map((n) => tPlural('session.ask.run', n))).toEqual([
+      'наберите 2 каны подряд',
+      'наберите 3 каны подряд',
+      'наберите 5 кан подряд',
+      'наберите 21 кану подряд',
+    ]);
+    await setLocale('en');
   });
 });
