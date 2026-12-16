@@ -1,6 +1,6 @@
 # Documentation audit and plan, 2026-12-16
 
-An independent audit of the documentation and of how it is kept: what is wrong, why, what to change and in what order. Written against `main` at 172f759 (P16 PRs 1–6 merged). It decides nothing and fixes nothing: the maintainer answers the questions of §7 before the steps of §6 start.
+An independent audit of the documentation and of how it is kept: what is wrong, why, what to change and in what order. Written against `main` at 172f759 (P16 PRs 1–6 merged). It fixes nothing. The maintainer answered its questions on 2026-12-16 (§7), and §4–§6 follow those answers.
 
 ## 1. Criteria
 
@@ -49,7 +49,7 @@ Severity:
 **F3. Most of the spec breaks the size rule, and nothing enforces it.**
 
 - `docs/README.md:80`: a file past about 300 lines or 20 KB is split. `scripts/check-docs.mjs` only reports, and every push prints 58 warnings.
-- 20 maintained files are over 20 KB: 10 of the 13 spec files (`decisions.md` 84 KB, `learning.md` 61 KB, `phases.md` 58 KB, `metrics.md` 38 KB), `README.md` 31 KB, `architecture/pages.md` 43 KB, the UX-audit report 67 KB. 38 paragraphs pass 1,000 characters.
+- 20 maintained files are over 20 KB: 10 of the 13 spec files (`decisions.md` 84 KB, `learning.md` 61 KB, `phases.md` 58 KB, `metrics.md` 38 KB), `README.md` 31 KB, `architecture/pages.md` 43 KB, the UX-audit report 67 KB. 38 paragraphs pass 1,000 characters, and table cells are not measured: one of `metrics.md:17` has 1,327.
 - The limit counts Prettier's table padding: 46% of the bytes of `docs/adr/README.md`, 49% of `docs/spec/README.md`, 36% of `docs/README.md`.
 - Cause: a warning that never fails is read by nobody, and the spec keeps its history (F5).
 
@@ -114,53 +114,70 @@ Severity:
 ## 4. Solutions
 
 - **F1.** `package.json` stays the only list of steps. `quality-gates.md` describes what each step checks and links the scripts; its item 7 loses the latency test. `quality.md` "Contents" lists the gates that run; the Lighthouse and sound rows say "planned (P14)" and "planned (P10)" under "Checked by". `README.md` links `quality-gates.md` instead of listing the steps.
-- **F2.** One rule (Q1). Recommended: every descriptive document follows the code in the pull request that changes it, which is what P16 does; the scope line of `docs/architecture/README.md` says "the code on `main`". `README.md` keeps what the product is and links [Phases](../spec/phases.md) for the status, so it changes about once a phase. Change `AGENTS.md:86`, `docs/README.md:10`, `docs/architecture/README.md:5`.
-- **F3.** A ratchet in `docs:check` (Q3): a committed list of the files over the limit with their size; a new file over the limit, or a listed file that grows, fails; a split removes the file from the list. Sizes are measured without the padding of table rows. Files are split after P16 (§6), so no open pull request conflicts.
+- **F2.** Every descriptive document follows the code in the pull request that changes it (Q1), as P16 does for `docs/architecture/`, whose scope line says "the code on `main`". `README.md` keeps what the product is and links [Phases](../spec/phases.md) for the status, so it changes about once a phase. Change `AGENTS.md:86`, `docs/README.md:10`, `docs/architecture/README.md:5`.
+- **F3.** A ratchet in `docs:check` (Q3, §5, P8). Measured without table padding, 10 maintained files are over 20 KB, not 13; the history (F5) takes `quality.md` under the limit, and the cut of `README.md` (F2) most likely `README.md`, which leaves 8 to split.
 - **F4.** No figure that a script computes is copied into a maintained document. `README.md` links [quality.md](../spec/quality.md) and `pnpm run budget` and keeps the badge without a figure; `quality-gates.md` keeps no measured figures; the word counts link `build-report.json`; the content section of `README.md` links `packages/content/README.md`.
-- **F5.** The history leaves the spec (Q2). Recommended: a new folder `docs/history/` with `budgets.md` (the "End of P…" columns and their notes) and `phases.md` (the "Closed" paragraphs). `quality.md` keeps the budgets, `phases.md` keeps scope and acceptance.
+- **F5.** The history leaves the spec for `docs/history/` (Q2), an append-only log held to the limits (§5, P9): `budgets.md` holds the figures, a column per phase and no notes; `pN.md`, one per closed phase, its "Closed" paragraph and the notes on its figures. `quality.md` keeps the budgets; `phases.md` keeps scope, acceptance and a one-line "Closed" that links `pN.md`.
 - **F6.** Fix `docs/spec/architecture.md`: the counts, the tree, rows for `sim` and `bench`, `widgets` in the chain; the chain of `layout.md` too.
 - **F7.** Change the Status line of ADR 061 (allowed: Status lines are maintained) to "until the P14 release tag, moved by ADR 099", and its row. The ADR README's step 3 also covers an ADR amended by a later one.
-- **F8.** `docs:check` compares the spec with the code (§5, P1): constants, budget limits, D1 schema (`node:sqlite` of Node 24, no new dependency) and, after Q5, the accepted-input table.
+- **F8.** `docs:check` compares the spec with the code (§5, P1): constants, budget limits, D1 schema (`node:sqlite` of Node 24, no new dependency). The accepted-input table stays checked by review (Q5).
 - **F9.** `workflow.md` keeps the tool-independent steps; the parameters of a tool go into a note that names the tool and the date it was checked, and are checked at the start of the next design session.
 - **F10.** Add `docs/research/README.md` and `docs/archive/README.md`; add `research/` and `reports/` to the Contents table; "Where to find" keeps one row per folder for research; the root README links `docs/README.md` only.
 - **F11.** Code comments cite the spec section or the ADR that holds the rule; a plan is cited with its path, `docs/archive/p5-plan.md`. The migrations are applied files and stay as they are (an exception in the check). The spec cites the pull request (#329), which is permanent and links its plan, instead of a plan's D-number.
-- **F12.** Q4. Recommended: the guide allows about 20 lines, what two phases needed; the goal stays "one card on one screen".
+- **F12.** The guide allows about 20 lines a card (Q4), what two phases needed; the goal stays "one card on one screen".
 - **F13.** Fix `quality.md:84` to link the threshold; add "(since P6: on `/about`)" to A19.
 - **F14.** `.github/pull_request_template.md` with a checklist: spec, `docs/architecture/`, `README.md`, ADR Status and index, the plan's decision text, the design export.
 
 ## 5. Prevention
 
-- **P1. `docs:check` is the one gate for documents.** It already runs in `verify:quick`, in the pre-push hook and on Markdown-only pull requests, so checks of documents there keep the rule of `ci-scope.mjs:11`. It gains, as errors: index checks (P2), references (P3), the size ratchet (F3) and the facts of F8.
+- **P1. `docs:check` is the one gate for documents.** It already runs in `verify:quick`, in the pre-push hook and on Markdown-only pull requests, so checks of documents there keep the rule of `ci-scope.mjs:11`. It gains, as errors: index checks (P2), references (P3), the ratchet (P8) and the facts of F8. From step 4 of §6 it prints no warnings.
 - **P2. Indexes are checked.** One row per ADR file; the Status keyword of a row (in force, amended, superseded) matches the file's Status line; each folder of `docs/` with more than one file has a `README.md`; every file of `research/`, `reports/` and `archive/` is linked from its index.
 - **P3. References outside Markdown are checked.** A `pN-plan.md` named in a tracked file must exist at that path; a backticked repository path in a maintained document must exist, with an exception list for examples.
 - **P4. Planned is not present.** A convention in `docs/README.md`: a check, a budget or a file that does not exist yet is written "planned (Pn)".
 - **P5. The closing pull request of a phase sweeps the documents.** The guide lists it: history files, the Status of the ADRs the phase amended, the O-items it answered, the status line of `README.md`.
 - **P6. The pull request template** of F14 makes the obligations visible to every author.
-- **P7. One ADR records the process change** (threshold `process`, ADR 133): the freshness rule, the single source of figures, the history folder, the gate of P1.
+- **P7. One ADR records the process change** (threshold `process`, ADR 133): the freshness rule, the single source of figures, the classes of P9 with the history folder, the gate of P1 with its ratchet.
+- **P8. The ratchet, and how its debt ends.**
+  - `scripts/docs-debt.json` lists, for each file that breaks a rule when the ratchet starts, its size and its number of long blocks. A file not on the list that breaks a rule fails. A listed file that grows or gains a long block fails. An entry higher than what the file now measures fails too, naming the figure to write, so the list only shrinks.
+  - A long block is a paragraph or a list item, its lines joined so that a hard wrap hides nothing, or a table cell, of more than 1,000 characters. The separator row of a table is not a cell.
+  - Each entry has the step that removes it, so none stays. Step 1 splits the 8 long blocks of files that stay whole (`quality-gates.md:22,26`, `entities.md:15`, `design/README.md:15`, `architecture/README.md:7`, `engine.md:84`, `storage-sync.md:31`, `quality.md:67`) before the ratchet starts. `quality.md:35` and `phases.md:159` leave with the history, the 2 blocks of `README.md` with its cut, and the other 25 and the cell of `metrics.md:17` with the split of their file. The long paragraph of a research note is a dated document's (P9).
+  - It starts after P16 PR 10: P16 PRs 7–9 add text to `learning.md`, `metrics.md` and `frontend.md`, and it would stop them. Until then `docs:check` reports as it does today.
+  - The last split removes the list and the code that reads it: every rule is then a plain error.
+- **P9. What each class of document is held to.** The text for "Conventions" in `docs/README.md`, written by step 2:
+  - Maintained, every Markdown file not named below: links, at most 20 KB measured without table padding (the rule drops "300 lines": bytes are what is measured), no long block (P8).
+  - `docs/history/` is maintained, so held to those limits, and append-only: the closing pull request of a phase adds its column to `budgets.md` and writes its `pN.md`, and nothing there is rewritten; a wrong figure gets a dated correction line. Unlike `adr/` it needs no exemption: a `pN.md` is 1–3 KB, and `budgets.md` is about 3.2 KB and grows by about 0.25 KB a phase. Should it reach the limit, the next phases start a second table.
+  - Logs, `docs/adr/` with its index: links only; a record changes only in its Status line.
+  - Dated, `docs/research/` and `docs/reports/`: links only, never split or rewritten once merged (Q7).
+  - `docs/archive/` and a phase plan `pN-plan.md` in the root: links only. `docs/design/source/`: not checked.
 
 ## 6. Steps
 
-Stage 1, now. Step 1 changes `quality.md`, `quality-gates.md` and `README.md`, which P16 PR 10 changes too ("End of P16"): it merges before PR 10 starts, or its fixes go into PR 10. P16 PR 7 changes another row of the ADR index.
+Stage 1, now. Step 1 changes `quality.md`, `quality-gates.md`, `storage-sync.md` and `README.md`, which P16 PRs 9 and 10 change too: it merges before they start, or they rebase on it. P16 PR 7 changes another row of the ADR index.
 
-1. `docs/fix-discrepancies`: F1, F6, F7, F13, and the figures of F4 in `README.md` and `quality-gates.md`. Markdown only, no ADR.
-2. `docs/doc-rules` with the ADR of P7, after Q1–Q4: `AGENTS.md`, `docs/README.md` "Conventions", `phase-plans.md`, `docs/architecture/README.md`, the pull request template (F2, F12, F14, P4, P5).
-3. `chore/docs-check`: P1–P3 and the ratchet, with tests (`node --test`, no new dependency). It changes a check of the hooks and CI, so it gets the advisor's review before the push.
+1. `docs/fix-discrepancies`: F1, F6, F7, F13, the figures of F4 in `README.md` and `quality-gates.md`, and the 8 long blocks of P8. Markdown only.
+2. `docs/doc-rules` with the ADR of P7: `AGENTS.md`, "Conventions" of `docs/README.md` (P4, P9), `phase-plans.md` (F12, P5), `docs/architecture/README.md` (F2), the pull request template (F14).
+3. `chore/docs-check`: P2, P3, the classes of P9 and the blocks of P8; sizes and blocks still reported, not failed. Tests with `node --test`, no new dependency. It changes a check of the hooks and CI, so the advisor reviews it before the push.
 
-Stage 2, after P16 PR 10 is merged:
+Stage 2, after P16 PR 10 is merged. Steps 4–9 come before the next phase starts. The splits may run beside it, but a phase pull request that must add to a listed file waits for its split, so the spec files go first.
 
-4. `docs/indexes`: F10.
-5. `docs/history`: F4 and F5.
-6. `chore/plan-references`: F11 in code comments and metadata; the migrations stay.
-7. `chore/docs-facts`: the facts of F8 in `docs:check`; the accepted-input table after Q5.
-8. `docs/split-<file>`: one pull request per oversize file, largest first; each updates links, anchors and code comments that name the old path (`git grep docs/spec/<file>`), and shrinks the ratchet's list.
+4. `chore/docs-ratchet`: P8 on, with `scripts/docs-debt.json`; from here `docs:check` prints no warning. The advisor reviews it, as step 3.
+5. `docs/indexes`: F10.
+6. `docs/history`: F5, and the figures of F4 in the spec.
+7. `docs/readme`: `README.md` cut down (F2, F4).
+8. `chore/plan-references`: F11; the migrations stay.
+9. `chore/docs-facts`: the facts of F8.
+10. `docs/split-<file>`: the 8 files still over the limit, one pull request each, largest first: `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`. Each updates the links, anchors and code comments that name the old path (`git grep docs/spec/<file>`) and lowers its entry of the list.
 
-Done when the ratchet's list is empty and `docs:check` prints no warning.
+Done when the last split removes the list (P8).
 
-## 7. Open questions
+## 7. The maintainer's answers
 
-- **Q1. Freshness of descriptive documents.** (a) Follow the code in each pull request (recommended: the practice, and the spec does the same). (b) A snapshot at the end of each phase: `docs/architecture/` stops changing mid-phase and lags the spec.
-- **Q2. Where the history goes.** (a) `docs/history/` (recommended). (b) A dated acceptance report per phase in `docs/reports/`, as P5–P9 had in `research/`. (c) It stays in the spec.
-- **Q3. The size rule.** (a) The ratchet, measured without table padding (recommended). (b) A higher limit, such as 40 KB, that fails. (c) No size rule.
-- **Q4. Card size.** (a) About 20 lines (recommended). (b) 5–10 lines, enforced at review.
-- **Q5. The accepted-input table.** (a) Its rows move into a JSON file that the golden test reads and `docs:check` compares with the table. (b) It stays checked by review; it matches today.
-- **Q6. The form of the work.** (a) Separate `docs/` and `chore/` pull requests (recommended: no product change). (b) A phase with a plan in the root and a row in [Phases](../spec/phases.md).
+Given on 2026-12-16.
+
+- **Q1. Freshness of descriptive documents:** they follow the code in each pull request.
+- **Q2. The history:** it moves to `docs/history/`; its form and its limits are in P9.
+- **Q3. The size rule:** a ratchet, measured without table padding; long blocks are in it too (P8).
+- **Q4. Card size:** about 20 lines.
+- **Q5. The accepted-input table:** it stays checked by review; it matches today.
+- **Q6. The form of the work:** separate `docs/` and `chore/` pull requests, no phase.
+- **Q7. Dated documents:** `research/` and `reports/` are not split and are checked for links only.
