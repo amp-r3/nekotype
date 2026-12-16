@@ -139,6 +139,7 @@ export const sessionRu = {
   'test.leave': 'выйти из теста',
   'session.showTouch': 'не знаю',
   'session.type': 'наберите',
+  'session.showAnswer': 'показать ответ',
   'test.caption': 'наберите подряд',
   'test.open.title': 'Тест: {track}',
   'test.open.order': 'Ряды идут по порядку. Наберите ромадзи каждой каны.',

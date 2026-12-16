@@ -106,6 +106,8 @@ export type TaskView =
       readonly round: RoundPlace | null;
       readonly key: LearnKanaKey;
       readonly kana: string;
+      /** What a reveal shows in the notice line, taken when the task is shown (P16 plan, D9). */
+      readonly mnemonic: string | null;
     }
   | {
       readonly kind: 'recognition';
@@ -144,6 +146,8 @@ export type TaskView =
       readonly kana: string;
       /** The parts in order: か and ゛, or き and ゃ. */
       readonly parts: readonly string[];
+      /** What a reveal shows in the notice line (P16 plan, D9). */
+      readonly mnemonic: string | null;
     }
   | {
       /** Hiragana or katakana? (decision 172): two options, hiragana first. */
@@ -180,6 +184,8 @@ export type TaskView =
       readonly reading: string;
       /** The last word of the session, made of its kana (decision 165). */
       readonly closing: boolean;
+      /** What a reveal shows for each token (P16 plan, D9); a merged っX has that of X. */
+      readonly mnemonics: readonly (string | null)[];
     }
   | {
       /** The fluency run (decision 173): the kana typed in a row, no timer, count or score. */
@@ -189,6 +195,8 @@ export type TaskView =
       /** The run's kana, one token each, in the order typed. */
       readonly tokens: readonly string[];
       readonly keys: readonly LearnKanaKey[];
+      /** What a reveal shows for each token (P16 plan, D9). */
+      readonly mnemonics: readonly (string | null)[];
     }
   | {
       /** The introduction of っ or ー on an example word (decision 166). */
@@ -253,7 +261,8 @@ export type Choice = {
 /** What the notice line says; the screen words it. */
 export type Notice =
   | { readonly kind: 'none' }
-  | { readonly kind: 'revealed'; readonly answer: string }
+  /** The romaji a reveal showed, and the token it was for: 0 for a recall and a build. */
+  | { readonly kind: 'revealed'; readonly answer: string; readonly token: number }
   | { readonly kind: 'restarted' };
 
 /**
@@ -296,8 +305,11 @@ export interface TaskRun {
   attach(port: TaskPort): void;
   /** A letter typed (a typed task; a choice ignores it). */
   type(char: string): void;
-  /** Esc or "I don't know": the romaji the notice shows, or null when there is none. */
-  reveal(): string | null;
+  /**
+   * Esc, "I don't know" or Enter after a rejected key: the romaji the notice shows and the token it
+   * is for (0 for one kana), or null when there is none. It takes the rejected keys away (P16 plan, D8).
+   */
+  reveal(): { readonly answer: string; readonly token: number } | null;
   /**
    * Backspace (design decision 205): the rejected keys on screen go, else the last letter that is
    * not yet a kana. An error already made stays recorded; a choice ignores it.
@@ -411,6 +423,11 @@ export interface LearnSession {
   /** A build is answered: the kana it makes and its reading are shown. Changes once, on the answer. */
   readonly built: ReadonlySignal<boolean>;
   readonly notice: ReadonlySignal<Notice>;
+  /**
+   * Rejected keys stand after the buffer of a task that has an answer to show (P16 plan, D7): Enter
+   * shows it. It changes on a keystroke, so the screen binds it to the DOM and never renders for it.
+   */
+  readonly rejected: ReadonlySignal<boolean>;
   readonly phase: ReadonlySignal<Phase>;
   readonly summary: ReadonlySignal<SessionSummary | null>;
   /** The result of a test, once it has ended; null otherwise. */
@@ -448,7 +465,10 @@ export interface LearnSession {
   /** The task is on screen: its answer time runs from now, and keys are taken. */
   attach: (port: TaskPort) => void;
   handleIntent: (intent: KeyIntent) => void;
-  /** A typed task: shows the romaji (Esc, or the button on a touch screen); counts as an error. */
+  /**
+   * A typed task: shows the romaji (Esc, the button on a touch screen, or Enter after a rejected
+   * key); counts as an error.
+   */
   reveal: () => void;
   /** A choice: the option at `index`. */
   choose: (index: number) => void;
@@ -481,6 +501,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const word = signal<WordScreen | null>(null);
   const built = signal(false);
   const notice = signal<Notice>({ kind: 'none' });
+  const rejected = signal(false);
   const phase = signal<Phase>('idle');
   const summary = signal<SessionSummary | null>(null);
   const result = signal<TestResult | null>(null);
@@ -645,6 +666,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       word.value = null;
       built.value = false;
       notice.value = { kind: 'none' };
+      rejected.value = false;
       phase.value = waiting ? 'waiting' : 'task';
     });
   };
@@ -796,7 +818,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const reveal = (): void => {
     if (run === null || !attached || phase.value !== 'task') return;
     const answer = run.reveal();
-    if (answer !== null) notice.value = { kind: 'revealed', answer };
+    if (answer !== null) notice.value = { kind: 'revealed', ...answer };
   };
 
   return {
@@ -806,6 +828,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     word,
     built,
     notice,
+    rejected,
     phase,
     summary,
     result,
@@ -875,7 +898,24 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     attach(port) {
       if (run === null || phase.value !== 'task') return;
       attached = true;
-      run.attach(port);
+      // The rejected keys on screen, for Enter (D7). An introduction has no answer to show: its
+      // rejected keys never set it.
+      const kind = task.value?.kind;
+      if (kind === 'introduction' || kind === 'rule') {
+        run.attach(port);
+        return;
+      }
+      run.attach({
+        ...port,
+        setMissed: (keys) => {
+          rejected.value = keys !== '';
+          port.setMissed(keys);
+        },
+        reset: () => {
+          rejected.value = false;
+          port.reset();
+        },
+      });
     },
 
     handleIntent(intent) {

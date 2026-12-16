@@ -1,4 +1,5 @@
 import type { ComponentChildren, JSX } from 'preact';
+import type { ReadonlySignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import { useComputed, useSignal, useSignalEffect } from '@preact/signals';
@@ -141,6 +142,7 @@ function labels(test: boolean, reading: boolean): TaskLabels {
     leave: t(test ? 'test.leave' : 'learn.session.leave'),
     show: t('learn.session.show'),
     showTouch: t('session.showTouch'),
+    showAnswer: t('session.showAnswer'),
     type: t('session.type'),
     learning: t(reading ? 'read.name' : 'learn.session.learning'),
     of: t('learn.session.of'),
@@ -155,6 +157,55 @@ function labels(test: boolean, reading: boolean): TaskLabels {
     enter: t('key.enter'),
     options: t('learn.session.options'),
   };
+}
+
+/**
+ * What a reveal shows in the notice line of a recall, a build, a word or a run, by token (P16 plan,
+ * D9); null for the other kinds. A row of the test shows none.
+ */
+function mnemonicsOf(task: TaskView): readonly (string | null)[] | null {
+  switch (task.kind) {
+    case 'recall':
+    case 'build':
+      return [task.mnemonic];
+    case 'word':
+    case 'run':
+      return task.mnemonics;
+    case 'introduction':
+    case 'rule':
+    case 'recognition':
+    case 'contrast':
+    case 'transfer':
+    case 'script':
+    case 'mismatch':
+    case 'place':
+    case 'break':
+      return null;
+  }
+}
+
+/**
+ * The mnemonic of one token, in the markup from the start: it shows while a reveal stands on its
+ * token and no notice takes the line (decision 210). A signal bound to the DOM, so a reveal and the
+ * caret going on render nothing.
+ */
+function RevealMnemonic({
+  text,
+  token,
+  revealed,
+  noticed,
+}: {
+  readonly text: string;
+  readonly token: number;
+  readonly revealed: ReadonlySignal<{ readonly token: number } | null>;
+  readonly noticed: ReadonlySignal<boolean>;
+}): JSX.Element {
+  const hidden = useComputed(() => noticed.value || revealed.value?.token !== token);
+  return (
+    <div hidden={hidden}>
+      <Mnemonic text={text} />
+    </div>
+  );
 }
 
 // The learner's answer next to the right one, as one sentence for a screen reader (D23).
@@ -350,6 +401,13 @@ export function SessionScreen({
     revealed.value !== null ? `${t('learn.session.revealed')} ` : '',
   );
   const revealAnswer = useComputed(() => revealed.value?.answer ?? '');
+  // With the mnemonic of its token on screen, `revealed: nu` stays for a screen reader only (D9).
+  const revealClass = useComputed(() => {
+    const current = revealed.value;
+    const view = session.task.value;
+    const mnemonics = view === null ? null : mnemonicsOf(view);
+    return current !== null && (mnemonics?.[current.token] ?? null) !== null ? 'sr-only' : '';
+  });
   const live = useRef<HTMLParagraphElement>(null);
   const reportAsked = useSignal<ReportRequested | null>(null);
   const reportFailed = useSignal(false);
@@ -441,13 +499,14 @@ export function SessionScreen({
   const shown = (): Partial<KanaTaskProps> => {
     switch (task.kind) {
       // The plan gives a choice only with three introduced kana to offer; fewer keep their columns.
+      // The line under each kana gives the romaji after a wrong choice (decision 211).
       case 'recognition':
-        return { romaji: task.romaji, options: countOf(task.options.length) };
+        return { romaji: task.romaji, options: { romaji: true, ...countOf(task.options.length) } };
       case 'transfer':
         return {
           promptKana: kanaOfKey(task.from),
           caption: t('session.caption.transfer'),
-          options: countOf(task.options.length),
+          options: { romaji: true, ...countOf(task.options.length) },
         };
       case 'build':
         return { caption: t('session.caption.build'), stage: buildStage(task, built) };
@@ -455,7 +514,7 @@ export function SessionScreen({
         return {
           romaji: task.romaji,
           caption: t('session.caption.contrast'),
-          options: { large: true, ...countOf(task.options.length) },
+          options: { large: true, romaji: true, ...countOf(task.options.length) },
         };
       case 'script':
         return {
@@ -523,6 +582,63 @@ export function SessionScreen({
   // A kana's introduction keeps two lines for its mnemonic, shown or not, and reveals nothing.
   const intro = task.kind === 'introduction' ? task : null;
   const mnemonic = intro?.mnemonic ?? null;
+  // A recall, a build, a word and a run keep two lines too, for the mnemonic a reveal shows (D9).
+  const revealMnemonics = mnemonicsOf(task);
+
+  // The line under the kana of a choice (D10): after a wrong one, the romaji of the option picked
+  // and of the right one; a no-break space keeps its place otherwise.
+  const romajiSub = (index: number, option: Parameters<typeof displayRomaji>[0]): string =>
+    choice !== null && !choice.correct && (index === choice.index || index === choice.right)
+      ? displayRomaji(option)
+      : '\u00a0';
+
+  const noticeLine = (): JSX.Element => {
+    if (intro !== null) {
+      return (
+        <div className="min-w-0">
+          {mnemonic !== null && (
+            <div hidden={noticed}>
+              <Mnemonic text={mnemonic} />
+            </div>
+          )}
+          <Notice>{notice}</Notice>
+        </div>
+      );
+    }
+    const reveal = (
+      <div className={revealClass}>
+        <Notice lead={revealLead}>{revealAnswer}</Notice>
+      </div>
+    );
+    if (revealMnemonics === null) {
+      return (
+        <div className="flex items-baseline gap-3">
+          <Notice reserve>{notice}</Notice>
+          {reveal}
+        </div>
+      );
+    }
+    return (
+      <div className="min-w-0">
+        {revealMnemonics.map(
+          (text, token) =>
+            text !== null && (
+              <RevealMnemonic
+                key={token}
+                text={text}
+                token={token}
+                revealed={revealed}
+                noticed={noticed}
+              />
+            ),
+        )}
+        <div className="flex items-baseline justify-center gap-3">
+          <Notice>{notice}</Notice>
+          {reveal}
+        </div>
+      </div>
+    );
+  };
 
   const screen = (
     <div
@@ -544,6 +660,15 @@ export function SessionScreen({
         if (target instanceof Element && target.closest('.nk-task__leave') !== null) return;
         if (target instanceof Element && target.closest('button') !== null) {
           inputRef.current?.focus({ preventScroll: true });
+          return;
+        }
+        // A held answer lets its text be selected and copied (D11): a click that ends a selection,
+        // or one on the feedback, neither goes on nor moves the focus.
+        if (
+          session.phase.value === 'waiting' &&
+          ((target instanceof Element && target.closest('.nk-task__feedback') !== null) ||
+            document.getSelection()?.isCollapsed === false)
+        ) {
           return;
         }
         // A tap gives a phone its keyboard, on a screen that waits too: the test's opening screen
@@ -578,21 +703,12 @@ export function SessionScreen({
                 />
               ),
             })}
-        noticeLines={intro === null ? 1 : 2}
-        notice={
-          <div className={intro === null ? 'flex items-baseline gap-3' : 'min-w-0'}>
-            {mnemonic !== null && (
-              <div hidden={noticed}>
-                <Mnemonic text={mnemonic} />
-              </div>
-            )}
-            <Notice reserve={intro === null}>{notice}</Notice>
-            {intro === null && <Notice lead={revealLead}>{revealAnswer}</Notice>}
-          </div>
-        }
+        noticeLines={intro === null && revealMnemonics === null ? 1 : 2}
+        notice={noticeLine()}
         onLeave={onLeave}
         onShow={session.reveal}
         revealed={revealAnswer}
+        rejected={session.rejected}
         onNext={session.advance}
         onReady={onReady}
       >
@@ -605,6 +721,7 @@ export function SessionScreen({
               state={optionState(index)}
               {...labelProp(index, kanaOfKey(option))}
               disabled={choice !== null}
+              sub={romajiSub(index, option)}
               onClick={() => {
                 session.choose(index);
               }}

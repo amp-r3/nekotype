@@ -333,6 +333,37 @@ describe('the rejected keys on screen and Backspace (decision 205)', () => {
     expect(store.inputs[0]).toMatchObject({ ok: false, misses: 1 });
   });
 
+  it('takes one rejected key a press, the last first, then the letters of the buffer (P16 plan, D8)', () => {
+    const { task, port, answers } = recallOf(NU);
+    press(task, 'nxyz<');
+    expect(port.missed.at(-1)).toBe('xy');
+    press(task, '<<');
+    expect(port.missed.slice(-2)).toEqual(['x', '']);
+    expect(port.calls.at(-1)).toBe('reject');
+    press(task, '<');
+    expect(port.calls.at(-1)).toBe('buffer ');
+    press(task, 'nu');
+    const store = fakeStore('wrong');
+    answers[0]?.record(store);
+    // Three rejected keys are no typo, erased or not.
+    expect(store.inputs[0]).toMatchObject({ ok: false, misses: 3 });
+  });
+
+  it('takes every rejected key away on a reveal, and on a second one (D8)', () => {
+    const { task, port } = recallOf(NU);
+    press(task, 'nxy!');
+    expect(port.missed.at(-1)).toBe('');
+    press(task, 'q!');
+    expect(port.missed.slice(-2)).toEqual(['q', '']);
+    expect(task.run.reveal()).toEqual({ answer: 'nu', token: 0 });
+  });
+
+  it('takes the mnemonic of a recall and of a build when it is shown (D9)', () => {
+    // The part is not loaded in a unit test: none, though the field is there.
+    expect(recallOf(NU).task.view).toMatchObject({ kind: 'recall', mnemonic: null });
+    expect(built({ kind: 'build', key: GA }).task.view).toMatchObject({ mnemonic: null });
+  });
+
   it('times the answer from the letters that stay: erasing the first one never shortens it', () => {
     const { task, clock, answers } = recallOf(NU);
     const shown = clock.time;
@@ -375,7 +406,7 @@ describe('the rejected keys on screen and Backspace (decision 205)', () => {
   it('records a second Esc as nothing more', () => {
     const { task, answers } = recallOf(NU);
     press(task, '!');
-    expect(task.run.reveal()).toBe('nu');
+    expect(task.run.reveal()).toEqual({ answer: 'nu', token: 0 });
     press(task, 'nu');
     const store = fakeStore('wrong');
     answers[0]?.record(store);

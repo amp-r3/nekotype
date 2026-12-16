@@ -192,13 +192,18 @@ function recallRun(
     },
     reveal() {
       if (port === null || done) return null;
+      // A reveal takes every rejected key away (P16 plan, D8).
+      if (missed !== '') {
+        missed = '';
+        port.setMissed('');
+      }
       // A second Esc shows the same romaji and records nothing more (decision 206).
-      if (revealed) return displayRomaji(key);
+      if (revealed) return { answer: displayRomaji(key), token: 0 };
       keystrokes.push({ t: clock.now() - shownAt, accepted: false });
       ok = false;
       revealed = true;
       moreOpen = false;
-      return displayRomaji(key);
+      return { answer: displayRomaji(key), token: 0 };
     },
     erase() {
       if (port === null || done) return;
@@ -207,8 +212,9 @@ function recallRun(
       if (missed !== '') {
         // The only key rejected so far, taken back before any other: a typo (P16 plan, D3).
         if (rejected === 1) corrected = true;
-        missed = '';
-        port.setMissed('');
+        // One rejected key a press, the last first (D8).
+        missed = missed.slice(0, -1);
+        port.setMissed(missed);
         return;
       }
       const previous = trail.pop();
@@ -272,15 +278,31 @@ export function typedTask(task: SessionTask, ctx: TaskContext): BuiltTask | null
     };
     return { view, run: introductionRun({ key, romaji, sound: key }, ctx) };
   }
+  // The mnemonic a reveal shows is taken when the task is shown, as an introduction's (D9).
   if (task.kind === 'recall') {
     const { key } = task;
-    const view: TaskView = { kind: 'recall', n, round, key, kana: kanaOfKey(key) };
+    const view: TaskView = {
+      kind: 'recall',
+      n,
+      round,
+      key,
+      kana: kanaOfKey(key),
+      mnemonic: mnemonicOf(key),
+    };
     return { view, run: recallRun(key, ctx) };
   }
   if (task.kind === 'build') {
     const { key } = task;
     const kana = kanaOfKey(key);
-    const view: TaskView = { kind: 'build', n, round, key, kana, parts: partsOfKana(kana) };
+    const view: TaskView = {
+      kind: 'build',
+      n,
+      round,
+      key,
+      kana,
+      parts: partsOfKana(kana),
+      mnemonic: mnemonicOf(key),
+    };
     return { view, run: recallRun(key, ctx, 'build') };
   }
   return null;

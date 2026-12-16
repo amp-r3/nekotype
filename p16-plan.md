@@ -306,24 +306,9 @@ Written on 2026-12-14 against `main` at 17d79ff. The causes, with their places i
 - `task-controller.ts` no longer puts `is-done` on the root of the task card: no style reads it there, and it stayed on the next task. The ticks of the session line keep theirs.
 - learning.md, "Tracks", no longer says that nothing shows the suggestion of katakana.
 
-## 4. Design brief
+## 4. Design
 
-The changes add no screen and leave no choice between variants, so they are made in the design system itself ([a small change](docs/design/workflow.md#a-small-change)), as decisions from 209. Each names the decision it changes. Where drawing one shows a real choice, it becomes a round of a design session. The texts are those of §3.
-
-Every state of a task fits 280 px above a phone's keyboard at 360 px (decision 161; the highest takes 277 today). `ScreenLessonKeyboard` gets the new states.
-
-- **The task card:**
-  - the key line with a red letter (D7), on a desktop;
-  - the notice line, two lines high in a recall, a build, a word and a run, and the mnemonic in it after a reveal (D9);
-  - the options of a recognition, a contrast and a transfer with the line under their kana: before the answer, after a right choice, after a wrong one (D10). Where the line does not fit below 640 px, the romaji stands right of the kana in the same card;
-  - a click on the feedback of a held answer does nothing (D11).
-- **The home:** the reason with `and the rows after` (D15), the forecast line with `new words` (D17), the path without its caret and with the empty places of the y row (D19).
-- **The word card** with its meaning shown and its reading hidden, then shown (D18).
-- **"Progress":** the order of the blocks (D20), the captions of the activity map and the month over its first column (D21), both numbers in every row of words and the words that wait for a rule (D22), the accuracy with its window in the kana details and the tooltip (D23).
-- **The test:** the result of a first and of a continued test, with the line of the kana not counted and without the caret; the opening screen with its first row (D24).
-- **The session summary:** the section `errors` (D25).
-- **The profile:** the notice after a reset, a failed one too; the strictness hint (D26).
-- **Texts only:** the IME notice, the promise of a reading session, the Russian mnemonic of お (D26).
+The small design changes (M1) are done: decisions 209–224 of [`docs/design/source/decisions.md`](docs/design/source/decisions.md), exported with PR 5; decision 225 (the romaji of a choice under the kana on a phone, so a pair fits) came from the code review of PR 5. Each card of §7 that changes a look names its decisions. Where a decision of §3 says less than the export, the export holds the layout and the texts.
 
 ## 5. Rules of the phase
 
@@ -334,12 +319,14 @@ Every state of a task fits 280 px above a phone's keyboard at 360 px (decision 1
 - **Reviews before the push.** PRs 2, 3 and 4 are risky ([ADR 136](docs/adr/136-advisor-review-for-risky-changes-and-small-design-changes-in-the-design-system.md)): they change `packages/model`, and PR 3 also when an event is written. In each of them the executor runs the tests and commits. Then it runs `/code-review high` on the branch and fixes what the review confirms. Last, it prints `git diff origin/main...HEAD` and has the advisor review it (`AGENTS.md`, "Advisor"). In a session without the advisor the first review is the only one.
 - **PRs 5–9** run `/code-review` on the branch before the push at the level the table names, with no advisor review. PR 6 takes `high`: its code runs on every page, and a mistake there loses the learner's place.
 - The description of a reviewed pull request lists what the reviews found and what was fixed. PRs 1 and 10 are pushed without a review.
-- **Design first.** No code of PRs 5, 7, 8 and 9 comes before M1 is done. PR 5 copies the export into `docs/design/source/`, removes §4's brief and writes the decision numbers into the cards. The other pull requests change no look.
+- **Design first.** No code of PRs 5, 7, 8 and 9 comes before M1 is done. PR 5 copies the export into `docs/design/source/` (decisions from 209). It also edits this plan: the design brief is out, and the decision numbers are in cards 5, 7, 8 and 9. The other pull requests change no look.
 - **Decisions on record.** P16 writes no ADR: its decisions are rules of the app and the model (ADR 133). Where one changes a rule an ADR set, its pull request updates the ADR's Status line and its row in the index; the card names the ADR.
 
 ## 6. Maintainer's manual steps
 
 ### M1. The small design changes
+
+Done on 2026-12-16.
 
 Approve the changes of §4 in the design system, texts in both languages included. Blocks PRs 5, 7, 8 and 9.
 
@@ -424,6 +411,7 @@ PRs 1, 2, 6 and M1 can start at once. PRs 7, 8 and 9 can be worked on side by si
 ### PR 5 — The task screen
 
 - **Branch:** `p16-05-task-screen`. **Depends on:** PR 1, PR 2, M1.
+- **Design:** decisions 209–212, 224, 225.
 - **Goal:** D7, D8, D9, D10 and D11. It copies the export in, with the decisions up to its last in `docs/design/README.md`, and edits this plan (§5).
 - **Done when:**
   - unit tests:
@@ -455,6 +443,7 @@ PRs 1, 2, 6 and M1 can start at once. PRs 7, 8 and 9 can be worked on side by si
 ### PR 7 — "Progress"
 
 - **Branch:** `p16-07-progress`. **Depends on:** PR 4, PR 5.
+- **Design:** decisions 216–219, 224.
 - **Goal:** D20, D21, D22 and D23.
 - **Done when:**
   - unit tests:
@@ -471,6 +460,7 @@ PRs 1, 2, 6 and M1 can start at once. PRs 7, 8 and 9 can be worked on side by si
 ### PR 8 — The home and the word card
 
 - **Branch:** `p16-08-home-and-word-card`. **Depends on:** PR 4, PR 5.
+- **Design:** decisions 213–215, 224.
 - **Goal:** D15, D17, D18 and D19.
 - **Done when:**
   - unit tests:
@@ -486,6 +476,7 @@ PRs 1, 2, 6 and M1 can start at once. PRs 7, 8 and 9 can be worked on side by si
 ### PR 9 — Results and texts
 
 - **Branch:** `p16-09-results-and-texts`. **Depends on:** PR 5.
+- **Design:** decisions 220–223.
 - **Goal:** D24, D25 and D26.
 - **Done when:**
   - unit tests:
@@ -517,7 +508,7 @@ PRs 1, 2, 6 and M1 can start at once. PRs 7, 8 and 9 can be worked on side by si
 - **The digests of the fold move with D1,** because the planner plays their logs. So no pull request changes both: PR 3 records them again and leaves the fold alone, and PRs 2 and 4 change the fold and leave them as they are.
 - **Two rules of a typo.** One kana and a stream keep their own code for a typo (D3). The tests of PR 2 run the same answers through both.
 - **The history differs between browsers.** The entries are numbered and a jump is answered by its length (D12). The e2e runs on Chromium and WebKit; Firefox was checked on the prototype, and PR 6 checks it by hand.
-- **A phone's 280 px.** D9 makes the notice line higher and D10 the cards of a choice. M1 checks every state before any code, and the e2e of the layout holds it.
+- **A phone's 280 px.** D9 makes the notice line higher and D10 the cards of a choice. M1 checked every state before any code (decision 210 gives the heights), and the e2e of the layout holds it.
 - **The session runtime nears its line,** at 20.62 of 25 KB, and D7–D10 add to it. An executor whose figure would pass the line stops and asks (guide, "Deviations").
 - **A tab of the version before** goes on writing `start` when a session is entered and builds of 0 ms. Both are valid events, and the fold reads them as it did.
 - **Texts in two languages.** M1 approves them in the design system, and the parity test of the dictionaries holds the keys.

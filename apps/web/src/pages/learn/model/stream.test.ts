@@ -135,6 +135,8 @@ describe('a word in a session (P9 plan, D21, D22; decision 163)', () => {
       tokens: ['お', 'い', 'し', 'い'],
       reading: 'oishii',
       closing: false,
+      // The mnemonics part is not loaded here (P16 plan, D9).
+      mnemonics: [null, null, null, null],
     });
     type(env.session, 'oishii');
     expect(env.calls).toEqual([
@@ -230,7 +232,7 @@ describe('a word in a session (P9 plan, D21, D22; decision 163)', () => {
     const env = await atWord('ぬいぐるみ', ANIMAL);
     type(env.session, 'nui');
     env.session.reveal();
-    expect(env.session.notice.value).toEqual({ kind: 'revealed', answer: 'gu' });
+    expect(env.session.notice.value).toEqual({ kind: 'revealed', answer: 'gu', token: 2 });
     type(env.session, 'g');
     expect(env.session.notice.value.kind).toBe('revealed');
     type(env.session, 'u');
@@ -250,7 +252,7 @@ describe('a word in a session (P9 plan, D21, D22; decision 163)', () => {
     type(env.session, 'sen');
     expect(env.calls.at(-1)).toBe('token:2');
     env.session.reveal();
-    expect(env.session.notice.value).toEqual({ kind: 'revealed', answer: 'ta' });
+    expect(env.session.notice.value).toEqual({ kind: 'revealed', answer: 'ta', token: 2 });
     type(env.session, 'kataku');
     env.scheduler.drain();
     expect(recordTokens.mock.calls[0]?.[0].answers).toMatchObject([
@@ -266,7 +268,7 @@ describe('a word in a session (P9 plan, D21, D22; decision 163)', () => {
     type(env.session, 'bony');
     expect(env.calls.at(-1)).toBe('reject');
     env.session.reveal();
-    expect(env.session.notice.value).toEqual({ kind: 'revealed', answer: 'nn' });
+    expect(env.session.notice.value).toEqual({ kind: 'revealed', answer: 'nn', token: 1 });
     type(env.session, 'nyari');
     expect(env.calls.at(-1)).toBe('finish:correct');
   });
@@ -592,6 +594,22 @@ describe('the fluency run (D16, D25, decision 173)', () => {
     return { ...env, task, calls: show(session) };
   }
 
+  it('takes a rejected key of a run away on a reveal, which is for the kana at the caret (D7, D8)', async () => {
+    const env = await atRun();
+    const [first, second] = env.task.keys;
+    if (first === undefined || second === undefined) throw new Error('a short run');
+    type(env.session, `${canonicalFor(first)}q`);
+    expect(env.session.rejected.value).toBe(true);
+    env.session.reveal();
+    expect(env.session.rejected.value).toBe(false);
+    expect(env.session.notice.value).toEqual({
+      kind: 'revealed',
+      answer: canonicalFor(second),
+      token: 1,
+    });
+    expect(env.task.mnemonics).toHaveLength(env.task.tokens.length);
+  });
+
   it('comes at the 15th task as the slowest accurate kana, one token each', async () => {
     const { task } = await atRun();
     expect(task.n).toBe(15);
@@ -693,12 +711,53 @@ describe('the rejected keys on screen and Backspace in a word (decision 205)', (
     ]);
   });
 
+  it('takes one rejected key a press; erased one by one, two keys are still no typo (P16 plan, D8)', async () => {
+    const env = await atWord('おいしい', ['お', 'い', 'し', 'か', 'き']);
+    const recordTokens = vi.spyOn(env.store, 'recordTokens');
+    type(env.session, 'oixq');
+    erase(env.session);
+    expect(missedOf.get(env.calls)?.slice(-1)).toEqual(['x']);
+    // One key back on screen: Enter still shows the answer (D7).
+    expect(env.session.rejected.value).toBe(true);
+    erase(env.session);
+    expect(missedOf.get(env.calls)?.slice(-1)).toEqual(['']);
+    expect(env.session.rejected.value).toBe(false);
+    type(env.session, 'shii');
+    env.scheduler.drain();
+    expect(recordTokens.mock.calls[0]?.[0].answers[2]).toMatchObject({
+      key: key('し'),
+      ok: false,
+      misses: 2,
+    });
+  });
+
+  it('takes every rejected key away on a reveal; they stay errors (D8)', async () => {
+    const env = await atWord('おいしい', ['お', 'い', 'し', 'か', 'き']);
+    const recordTokens = vi.spyOn(env.store, 'recordTokens');
+    type(env.session, 'oixq');
+    expect(env.session.rejected.value).toBe(true);
+    env.session.reveal();
+    expect(missedOf.get(env.calls)?.at(-1)).toBe('');
+    expect(env.session.rejected.value).toBe(false);
+    expect(env.session.notice.value).toEqual({ kind: 'revealed', answer: 'shi', token: 2 });
+    type(env.session, 'shii');
+    env.scheduler.drain();
+    expect(recordTokens.mock.calls[0]?.[0].answers[2]).toMatchObject({
+      ok: false,
+      hint: true,
+      misses: 2,
+    });
+  });
+
   it('names the kana a miss named when it was typed, though its letters were erased after', async () => {
     const env = await atWord('おいしい', ['お', 'い', 'し', 'か', 'き']);
     const recordTokens = vi.spyOn(env.store, 'recordTokens');
-    // `su` is す, as a recall of し typed `su` names it. Two rejected keys are no typo (P16 plan, D3).
+    // `su` is す, as a recall of し typed `su` names it. Two rejected keys are no typo (P16 plan, D3),
+    // and Backspace takes them one a press before the `s` (D8).
     type(env.session, 'oisuu');
     erase(env.session, 2);
+    expect(missedOf.get(env.calls)?.slice(-2)).toEqual(['u', '']);
+    erase(env.session, 1);
     expect(env.calls.at(-1)).toBe('buffer:');
     type(env.session, 'shii');
     env.scheduler.drain();
@@ -727,7 +786,7 @@ describe('the rejected keys on screen and Backspace in a word (decision 205)', (
     type(env.session, 'nui');
     env.session.reveal();
     env.session.reveal();
-    expect(env.session.notice.value).toEqual({ kind: 'revealed', answer: 'gu' });
+    expect(env.session.notice.value).toEqual({ kind: 'revealed', answer: 'gu', token: 2 });
     type(env.session, 'gurumi');
     env.scheduler.drain();
     const gu = recordTokens.mock.calls[0]?.[0].answers[2];
