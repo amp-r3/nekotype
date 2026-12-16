@@ -891,7 +891,7 @@
 
 /* The romaji under the kana of a recognition, a contrast and a transfer (decision 211): a line
    kept from the start; after a wrong choice the picked option's romaji in miss and the right one's
-   in fur. Below 640px it stands right of the kana, in the same card, so the card keeps its height. */
+   in fur. Below 640px it stands under the kana in the same card, which keeps its height (225). */
 .nk-task__options--romaji .nk-opt {
   padding-bottom: var(--space-4);
 }
@@ -939,11 +939,30 @@
   .nk-task__options--romaji .nk-opt {
     padding-bottom: 0;
   }
+  /* Decision 225: the romaji under the kana in the same 56px card, for one kana and a pair
+     alike. The two marked cards lift their kana 8px; the right one's mark moves to the top edge
+     and the wrong one's underline to its romaji, so neither meets a ゛ or ゜ nor the romaji. */
   .nk-task__options--romaji .nk-opt__sub {
     position: absolute;
-    left: calc(50% + 20px);
-    top: 50%;
-    margin-top: -8px;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    text-align: center;
+  }
+  .nk-task__options--romaji .nk-opt.is-wrong .nk-opt__label,
+  .nk-task__options--romaji .nk-opt.is-reveal .nk-opt__label {
+    transform: translateY(-8px);
+  }
+  .nk-task__options--romaji .nk-opt.is-wrong .nk-opt__label {
+    text-decoration: none;
+  }
+  .nk-task__options--romaji .nk-opt.is-wrong .nk-opt__sub {
+    text-decoration: underline var(--stroke-mark) var(--miss-dim);
+    text-underline-offset: 2px;
+  }
+  .nk-task__options--romaji .nk-opt.is-reveal::after {
+    top: 1px;
+    bottom: auto;
   }
 }
 

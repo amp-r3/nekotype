@@ -13,8 +13,8 @@ An option in a choice (`KanaTask kind="recognition"`): the number key and the ka
 | --- | --- | --- |
 | `idle` | before the answer | `fur` kana, `line-strong` border |
 | `correct` | the chosen option is right | `fur` border and the `eye` mark; held 400ms, then the next task |
-| `wrong` | the chosen option is wrong | `miss` with a `miss-dim` underline; its romaji in `miss` (211) |
-| `reveal` | the right option after a wrong choice | `fur` border and the `eye` mark; its romaji in `fur` (211) |
+| `wrong` | the chosen option is wrong | `miss` with a `miss-dim` underline; its romaji in `miss` (211; below 640px the underline is under the romaji, 225) |
+| `reveal` | the right option after a wrong choice | `fur` border and the `eye` mark; its romaji in `fur` (211; below 640px the mark on the top edge, 225) |
 | `idle` + `disabled` | every option not chosen, after the answer | `fur-dim`, `line` border |
 
 - After a wrong choice the next task waits for `Enter`, `Space` or a click; the key line shows `Kbd enter` + `next` / `дальше` (a `next` text button under `pointer: coarse`), the feedback lines under the card say what tells the kana apart (decision 160).
@@ -23,7 +23,7 @@ An option in a choice (`KanaTask kind="recognition"`): the number key and the ka
 
 - `options.large` (contrast): as many columns as options, 136px tall, the kana 48px; below 640px 56px and 32px.
 - `sub` (find the error): the romaji the kana wears under it (`mono-romaji`, `fur-dim`; `mono-small` below 640px); after the answer the odd card shows its wrong romaji struck in `miss` and the right one in `fur`. The card's mark sits under the romaji.
-- `sub` (recognition, contrast, transfer; decision 211): a line under the kana kept from the start with a no-break space, so the card never grows. After a wrong choice it gives the romaji of the option picked (`miss`) and of the right one (`fur`), as `displayRomaji` spells them; after a right choice, and under the other options, it stays empty. Below 640px the romaji stands right of the kana, in the same card (`mono-small`), and the card keeps 56px. The task's `options.romaji` sets this layout; the sentence for a screen reader stays as it was.
+- `sub` (recognition, contrast, transfer; decision 211): a line under the kana kept from the start with a no-break space, so the card never grows. After a wrong choice it gives the romaji of the option picked (`miss`) and of the right one (`fur`), as `displayRomaji` spells them; after a right choice, and under the other options, it stays empty. Below 640px the romaji stands under the kana in the same card (`mono-small`, 2px from the bottom, centred), and the card keeps 56px (decision 225): the two marked cards lift their kana 8px, the `reveal` card's mark moves to the top edge (1px under the border) and the `wrong` card's underline goes under its romaji. One layout for every length, `あ a` to `きゃ kya`. The task's `options.romaji` sets this layout; the sentence for a screen reader stays as it was.
 - `text` (hiragana or katakana?): a word in `ui-heading` instead of a kana, 72px tall (56px below 640px).
 - In the task's card the options are filled with `bg` (the card is `bg-raised`).
 - Keys pressed before the next task appears are ignored (behaviour, not a visual state).

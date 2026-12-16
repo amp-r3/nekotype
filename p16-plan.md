@@ -308,7 +308,7 @@ Written on 2026-12-14 against `main` at 17d79ff. The causes, with their places i
 
 ## 4. Design
 
-The small design changes (M1) are done: decisions 209–224 of [`docs/design/source/decisions.md`](docs/design/source/decisions.md), exported with PR 5. Each card of §7 that changes a look names its decisions. Where a decision of §3 says less than the export, the export holds the layout and the texts.
+The small design changes (M1) are done: decisions 209–224 of [`docs/design/source/decisions.md`](docs/design/source/decisions.md), exported with PR 5; decision 225 (the romaji of a choice under the kana on a phone, so a pair fits) came from the code review of PR 5. Each card of §7 that changes a look names its decisions. Where a decision of §3 says less than the export, the export holds the layout and the texts.
 
 ## 5. Rules of the phase
 
@@ -411,7 +411,7 @@ PRs 1, 2, 6 and M1 can start at once. PRs 7, 8 and 9 can be worked on side by si
 ### PR 5 — The task screen
 
 - **Branch:** `p16-05-task-screen`. **Depends on:** PR 1, PR 2, M1.
-- **Design:** decisions 209–212, 224.
+- **Design:** decisions 209–212, 224, 225.
 - **Goal:** D7, D8, D9, D10 and D11. It copies the export in, with the decisions up to its last in `docs/design/README.md`, and edits this plan (§5).
 - **Done when:**
   - unit tests:

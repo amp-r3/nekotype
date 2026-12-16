@@ -261,7 +261,7 @@ test.describe('the frame of a task', () => {
     expect([...missing]).toEqual([]);
   });
 
-  test('on a phone over its keyboard a wrong choice shows two romaji and keeps its key line in view @mobile', async ({
+  test('on a phone over its keyboard a wrong choice shows two romaji under the kana and keeps its key line in view @mobile', async ({
     page,
     isMobile,
   }) => {
@@ -288,14 +288,35 @@ test.describe('the frame of a task', () => {
       romajiOf.get(labels[wrong] ?? '') ?? '',
     );
     await expect(options.nth(right).locator('.nk-opt__sub')).toHaveText(wanted);
+    // The widest case: a pair with three letters of romaji, as wide as the card (decision 225).
+    // The planner gives a pair only late in a track; the layout is the stylesheet's, so the pair is
+    // written into the two marked cards of this held answer.
+    for (const each of [wrong, right]) {
+      await options.nth(each).evaluate((card) => {
+        const label = card.querySelector('.nk-opt__label');
+        const sub = card.querySelector('.nk-opt__sub');
+        if (label !== null) label.textContent = 'きゃ';
+        if (sub !== null) sub.textContent = 'kya';
+      });
+    }
     for (const each of [wrong, right]) {
       const card = await options.nth(each).boundingBox();
+      const label = await options.nth(each).locator('.nk-opt__label').boundingBox();
       const sub = await options.nth(each).locator('.nk-opt__sub').boundingBox();
-      expect(sub).not.toBeNull();
       expect(card).not.toBeNull();
-      if (sub === null || card === null) continue;
+      expect(label).not.toBeNull();
+      expect(sub).not.toBeNull();
+      if (card === null || label === null || sub === null) continue;
+      // The card keeps its height; the pair and its romaji stay inside it.
+      expect(Math.round(card.height)).toBe(56);
+      expect(label.x).toBeGreaterThanOrEqual(card.x);
+      expect(label.x + label.width).toBeLessThanOrEqual(card.x + card.width);
+      expect(sub.x).toBeGreaterThanOrEqual(card.x);
       expect(sub.x + sub.width).toBeLessThanOrEqual(card.x + card.width);
       expect(sub.y + sub.height).toBeLessThanOrEqual(card.y + card.height);
+      // The romaji under the kana, not beside it: centred on it, below the lifted kana's middle.
+      expect(Math.abs(sub.x + sub.width / 2 - (label.x + label.width / 2))).toBeLessThan(1);
+      expect(sub.y).toBeGreaterThan(label.y + label.height / 2);
     }
     await expect
       .poll(async () => {
