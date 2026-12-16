@@ -133,7 +133,7 @@
     return api;
   }
 
-  var TASK_LABELS = { learning: 'learning', round: 'round', of: 'of', newKana: 'new kana', which: 'which kana is it?', show: "I don't know this kana", showTouch: "I don't know", type: 'type',
+  var TASK_LABELS = { learning: 'learning', round: 'round', of: 'of', newKana: 'new kana', which: 'which kana is it?', show: "I don't know this kana", showTouch: "I don't know", showAnswer: 'show the answer', type: 'type',
     blur: 'return to the window to continue', focus: 'click to focus', leave: 'leave session', task: 'task', next: 'next', typed: 'you typed' };
   /* One task of a learning session (ADR 058; the frame of P9, decisions 159–162). The session line and its ticks, the task on a card
      (a caption naming the kind over the prompt, the prompt, the options), the feedback lines, one reserved notice line, the key line.
@@ -208,7 +208,7 @@
         h('div', { className: 'nk-task__stage' },
           !brk && h('span', { className: cx('nk-task__caption ui-caption', !caption && 'is-empty'), 'aria-hidden': !caption }, caption || ' '),
           p.later || stage),
-        kind === 'recognition' && !p.later && h('div', { className: cx('nk-task__options', opts.count && 'nk-task__options--' + opts.count, opts.large && 'is-large', opts.find && 'nk-task__options--find'), role: 'group', 'aria-label': p.optionsLabel }, p.children)),
+        kind === 'recognition' && !p.later && h('div', { className: cx('nk-task__options', opts.count && 'nk-task__options--' + opts.count, opts.large && 'is-large', opts.find && 'nk-task__options--find', opts.romaji && 'nk-task__options--romaji'), role: 'group', 'aria-label': p.optionsLabel }, p.children)),
       !brk && h('div', { className: 'nk-task__blur ui-label', 'aria-hidden': true }, L.blur),
       (p.feedback || (held && p.promise)) && h('div', { className: 'nk-task__feedback', role: 'status' }, p.feedback,
         p.promise && h('p', { className: 'ui-label nk-task__promise' }, p.promise)),
@@ -218,11 +218,14 @@
         held ? (coarse ? h(Button, { variant: 'text', size: 'sm', className: 'nk-task__next', onClick: p.onNext }, L.next)
           : h('span', { className: 'nk-task__hint' }, h(Kbd, null, 'enter'), ' ', L.next))
           : (kind === 'recall' || kind === 'word') && (p.revealed
-            /* decision 206: after Esc the key line says what to do next; the notice line shows the romaji */
+            /* decision 206: after Esc the key line says what to do next; the notice line shows the mnemonic (210) */
             ? h('span', { className: 'nk-task__hint' }, L.type, ' ', h('span', { className: 'mono-inline' }, p.revealed))
             : coarse
               ? h(Button, { variant: 'text', size: 'sm', className: 'nk-task__show', onClick: p.onShow }, L.showTouch || L.show)
-              : h('span', { className: 'nk-task__hint' }, h(Kbd, null, 'esc'), ' ', L.show)),
+              /* decision 209: while a rejected key stands after the buffer, Enter shows the answer */
+              : p.rejected
+                ? h('span', { className: 'nk-task__hint' }, h(Kbd, null, 'enter'), ' ', L.showAnswer)
+                : h('span', { className: 'nk-task__hint' }, h(Kbd, null, 'esc'), ' ', L.show)),
         p.footEnd || h('span', { className: 'nk-task__focus', 'aria-live': 'polite' }, L.focus)));
   });
 
@@ -548,14 +551,14 @@
   /*
    * ActivityMap — activity by day on /progress (decisions 108, 137): a calendar grid, one column per week (Monday first),
    * one cell per day, the last cell is today. It always fills the width it is given: as many weeks as fit at `minCell`
-   * (at most `maxWeeks`), and the cells grow to the edge (at most `maxCell`). The layout never depends on the history. Fill = recall answers of the day on `heat-fur-1…5`; a day without answers is
+   * (at most `maxWeeks`), and the cells grow to the edge (at most `maxCell`). The layout never depends on the history. Fill = the tasks of the day, as a session counts them (decision 217), on `heat-fur-1…5`; a day without answers is
    * an outlined empty cell; a day of the current streak (`run`) carries a dot in the cell's ink; today has an `eye` border. Nothing is colour alone: the numbers are in the tooltip and in every cell's `aria-label`.
    * One Tab stop; ← → move by a week, ↑ ↓ by a day, Home / End to the first and the last day.
    */
   var AM_LABELS = {
-    label: 'activity by day', less: 'fewer', more: 'more answers', today: 'today', run: 'current streak',
+    label: 'activity by day', less: 'fewer', more: 'more tasks', today: 'today', run: 'current streak',
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    tip: function (d, date) { return [date, d.answers ? d.answers + ' answers' : 'no answers']; }
+    tip: function (d, date) { return [date, d.tasks ? d.tasks + (d.tasks === 1 ? ' task' : ' tasks') : 'no tasks']; }
   };
   function ActivityMap(p) {
     var L = Object.assign({}, AM_LABELS, p.labels), fig = useRef(null), ws = useState(0);
@@ -573,12 +576,14 @@
     var cells = [];
     for (var i = 0; i < n; i++) {
       var dt = new Date(end); dt.setDate(end.getDate() - (n - 1 - i));
-      var k = iso(dt), d = by[k] || { day: k, answers: 0 }, lv = 0;
-      if (d.answers > 0) { for (var j = 0; j < th.length; j++) if (d.answers >= th[j]) lv = j + 1; } else if (d.active) lv = 1;
+      var k = iso(dt), d = by[k] || { day: k, tasks: 0 }, lv = 0;
+      if (d.tasks > 0) { for (var j = 0; j < th.length; j++) if (d.tasks >= th[j]) lv = j + 1; } else if (d.active) lv = 1;
       cells.push({ d: d, date: dt, lv: lv, col: Math.floor(i / 7), row: i % 7 });
     }
     var months = [], lastCol = -9;
     cells.forEach(function (c) { if (c.date.getDate() === 1 && c.col - lastCol >= 3 && c.col < weeks - 1) { months.push({ col: c.col, m: c.date.getMonth() }); lastCol = c.col; } });
+    /* decision 217: the first column names its month when no other name stands within 3 columns of it */
+    if (cells.length && (!months.length || months[0].col >= 3)) months.unshift({ col: 0, m: cells[0].date.getMonth() });
     var act = useState(null), focS = useState(null), grid = useRef(null);
     var foc = [focS[0] == null ? n - 1 : Math.min(focS[0], n - 1), focS[1]];   /* today until the user moves; the column count follows the width */
     var dateOf = function (c) { return c.date.getDate() + ' ' + L.months[c.date.getMonth()]; };
@@ -618,10 +623,11 @@
   var KC_LABELS = {
     base: 'basic', voiced: 'voiced', combo: 'combinations', ext: 'extended',
     locked: 'locked', mastered: 'mastered',
-    learning: 'learning', learned: 'learned', due: 'review due', opensNext: 'opens next', vowels: 'vowels',
+    learning: 'learning', learned: 'learned', due: 'review due', opensNext: 'opens next', vowels: 'the vowels',
+    row: function (head) { return head ? 'the ' + head + ' row' : 'the vowels'; },
     next: function (d) { return 'next review: ' + d; },
     stats: function (m, a) { return 'median ' + m + ' ms · accuracy ' + a + '%'; },
-    answers: function (n) { return n + ' of 10 answers'; },
+    answers: function (n) { return n === 1 ? 'over 1 answer' : 'over the last ' + n + ' answers'; },
     date: function (iso) { var d = new Date(iso + 'T00:00:00'); return d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]; }
   };
   /* Tooltip / aria-label lines of a kana (exception to Tooltip's one-line rule). An introduced kana without a recall
@@ -633,7 +639,8 @@
     var l2 = L[d.state];
     if (d.state !== 'learning') l2 += ' · ' + (isDue(d) ? L.due : L.next(L.date(d.next)));
     var lines = [k + ' · ' + (romaji ? romaji(k) : ''), l2];
-    if (d.answers) lines.push(L.stats(d.median, d.acc) + (d.answers < 10 ? ' · ' + L.answers(d.answers) : ''));
+    /* decision 219: an accuracy always names its window */
+    if (d.answers) lines.push(L.stats(d.median, d.acc) + ' ' + L.answers(d.answers));
     return lines;
   }
   function KanaChart(p) {
@@ -676,12 +683,12 @@
         h('div', { className: 'nk-kc__caption ui-caption' }, L[g]),
         gr.map(function (r) {
           var rIndex = ri++, cells = cellsOf(r, script), n = cells.length;
-          /* the row learning starts from (P11, the test's result): the caret before its first kana not introduced */
-          var startK = p.startRow === r.id ? cells.filter(function (c) { return c && isLocked(c); })[0] : null;
+          /* the row learning starts from (P11, the test's result): its head in eye; no caret (decision 214) */
           var row = h('div', { className: 'nk-kc__row', role: 'row', key: r.id },
-            /* The vowel row has no consonant: the head column keeps its width so a i u e o line up, and the row is named
-               `vowels` for screen readers. "a" is never used as a head — it would read as the a column. */
-            h('span', { className: cx('nk-kc__head mono-small', p.startRow === r.id && 'is-start'), role: 'rowheader', 'aria-label': r.id === 'vowels' ? L.vowels : undefined }, r.head),
+            /* The vowel row has no consonant: the head column keeps its width so a i u e o line up. "a" is never used as a head —
+               it would read as the a column. Every row header is named as the rest of the app names a row (decision 219):
+               `the k row` / `ряд k`, `the vowels` / `гласные`; the letter on screen stays. */
+            h('span', { className: cx('nk-kc__head mono-small', p.startRow === r.id && 'is-start'), role: 'rowheader', 'aria-label': L.row(r.id === 'vowels' ? '' : r.head) }, r.head),
             cells.map(function (k, ci) {
               if (!k) return h('span', { key: ci, className: 'nk-kc__gap', role: 'gridcell' });
               var lines = stateLines(k);
@@ -690,7 +697,7 @@
                 tabIndex: active === k || (!active && k === first) ? 0 : -1,
                 className: cx('nk-kc__cell', k.length > 1 ? 'jp-cell-sm' : 'jp-cell', cellCls(k), active === k && 'is-active'),
                 onFocus: function () { act[1](k); }, onMouseEnter: function () { act[1](k); }, onClick: function () { activate(k); } },
-                k === startK && h('span', { className: 'nk-kc__caret', 'aria-hidden': true }), k, active === k && h('span', { className: cx('nk-kc__tip ui-caption', ci === 0 && 'is-start', ci >= n - 1 && n > 2 && 'is-end'), role: 'tooltip', lang: p.lang },
+                k, active === k && h('span', { className: cx('nk-kc__tip ui-caption', ci === 0 && 'is-start', ci >= n - 1 && n > 2 && 'is-end'), role: 'tooltip', lang: p.lang },
                   lines.map(function (t, i) { return h('span', { key: i, className: 'nk-kc__tip-line' }, t); })));
             }));
           return row;

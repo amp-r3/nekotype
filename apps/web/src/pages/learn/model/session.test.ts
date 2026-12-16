@@ -420,6 +420,7 @@ describe('learning session: recall', () => {
     expect(env.session.notice.value).toEqual({
       kind: 'revealed',
       answer: canonicalFor(task.key),
+      token: 0,
     });
     typeRomaji(env.session, canonicalFor(task.key));
     env.scheduler.flush();
@@ -498,6 +499,53 @@ describe('learning session: recall', () => {
     typeRomaji(env.session, canonicalFor(task.key));
     env.scheduler.flush();
     expect(env.store.view.value?.kana.get(task.key)?.recall.at(-1)).toMatchObject({ ok: false });
+  });
+});
+
+describe('learning session: a rejected key on screen (P16 plan, D7, D8)', () => {
+  it('stands while a recall shows a rejected key, and goes with Backspace, a key, a reveal or a new task', async () => {
+    const env = await setup({ seed: 11 });
+    env.session.start();
+    until(env, 'recall');
+    const task = env.session.task.value;
+    if (task?.kind !== 'recall') throw new Error('not recall');
+    const p = show(env.session);
+    expect(env.session.rejected.value).toBe(false);
+    typeRomaji(env.session, 'qq');
+    expect(env.session.rejected.value).toBe(true);
+    env.session.handleIntent({ kind: 'erase' });
+    expect(env.session.rejected.value).toBe(true);
+    env.session.handleIntent({ kind: 'erase' });
+    expect(env.session.rejected.value).toBe(false);
+    typeRomaji(env.session, 'q');
+    expect(env.session.rejected.value).toBe(true);
+    // A reveal takes it away with the letters on screen.
+    env.session.reveal();
+    expect(p.missed.at(-1)).toBe('');
+    expect(env.session.rejected.value).toBe(false);
+    typeRomaji(env.session, 'q');
+    expect(env.session.rejected.value).toBe(true);
+    // The tab was hidden: the task starts over with nothing on screen.
+    env.session.restart();
+    expect(env.session.rejected.value).toBe(false);
+    typeRomaji(env.session, 'q');
+    typeRomaji(env.session, canonicalFor(task.key));
+    expect(env.session.rejected.value).toBe(false);
+    typeRomaji(env.session, 'q');
+    env.scheduler.drain();
+    env.session.advance();
+    expect(env.session.task.value).not.toBe(task);
+    expect(env.session.rejected.value).toBe(false);
+  });
+
+  it('never stands in an introduction, which has no answer to show', async () => {
+    const env = await setup();
+    env.session.start();
+    expect(env.session.task.value?.kind).toBe('introduction');
+    const p = show(env.session);
+    typeRomaji(env.session, 'q');
+    expect(p.missed).toEqual(['q']);
+    expect(env.session.rejected.value).toBe(false);
   });
 });
 

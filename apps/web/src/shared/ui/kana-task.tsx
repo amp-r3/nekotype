@@ -51,6 +51,8 @@ export type TaskLabels = {
   readonly show: string;
   // The button of `show` on a touch screen, which has no Esc: `I don't know`.
   readonly showTouch: string;
+  // Enter while a rejected key stands after the buffer: `show the answer` (decision 209).
+  readonly showAnswer: string;
   // The key line once Esc showed the romaji: `type nu`.
   readonly type: string;
   readonly blur: string;
@@ -99,15 +101,18 @@ export type KanaTaskProps = {
   readonly footEnd?: ComponentChildren;
   // The content of the reserved notice line.
   readonly notice?: ComponentChildren;
-  // 2: the introduction of a kana with a mnemonic (decision 185). The notice line is two lines
-  // high, and below 640px the row stands in the caption line.
+  // 2: the introduction of a kana with a mnemonic (decision 185), and a recall, a build, a word and
+  // a run, whose reveal shows one (decision 210). The notice line is two lines high, and below 640px
+  // an introduction's row stands in the caption line.
   readonly noticeLines?: 1 | 2;
   // Recognition: the options, as many columns as `count` (2 or 3; four by default), `large` kana
-  // (contrast), `find` the error (a card per kana of a word).
+  // (contrast), `find` the error (a card per kana of a word), `romaji` the line under each kana
+  // that gives the romaji after a wrong choice (decision 211).
   readonly options?: {
     readonly count?: 2 | 3;
     readonly large?: boolean;
     readonly find?: boolean;
+    readonly romaji?: boolean;
   };
   // Recognition: the OptionCards.
   readonly children?: ComponentChildren;
@@ -118,6 +123,9 @@ export type KanaTaskProps = {
   // The romaji Esc showed, '' before: the key line then reads `type nu` in place of the Esc hint
   // (decision 206). A signal bound to the DOM, so a reveal renders nothing.
   readonly revealed?: ReadonlySignal<string>;
+  // Rejected keys stand after the buffer: the key line reads `enter show the answer` in place of
+  // the Esc hint, except on a touch screen (decision 209). Bound to the DOM, as `revealed`.
+  readonly rejected?: ReadonlySignal<boolean>;
   // The `next` button of a held answer on a touch screen, which has no Enter.
   readonly onNext?: () => void;
   // Called with the controller when the task is on screen, once per task.
@@ -174,10 +182,15 @@ export function KanaTask({
   onReady,
   coarse,
   revealed,
+  rejected,
 }: KanaTaskProps): JSX.Element {
   const touch = useMediaQuery('(pointer: coarse)');
   const isRevealed = useComputed(() => (revealed?.value ?? '') !== '');
   const notRevealed = useComputed(() => !isRevealed.value);
+  // One of three hints shows: `type nu` after a reveal, else `enter show the answer` with a
+  // rejected key, else `esc I don't know this kana` (decisions 206, 209).
+  const askHidden = useComputed(() => isRevealed.value || (rejected?.value ?? false));
+  const answerHidden = useComputed(() => isRevealed.value || !(rejected?.value ?? false));
   const isCoarse = coarse ?? touch;
   const root = useRef<HTMLElement>(null);
   const ready = useRef(onReady);
@@ -370,12 +383,19 @@ export function KanaTask({
       </span>
     );
     if (revealed === undefined) return ask;
-    // Both are in the markup and a signal picks one, so a reveal renders nothing.
+    // Every hint is in the markup and a signal picks one, so a key or a reveal renders nothing. A
+    // touch screen keeps its button with a rejected key.
+    const withAnswer = rejected !== undefined && !isCoarse;
     return (
       <>
-        <span className="nk-task__ask" hidden={isRevealed}>
+        <span className="nk-task__ask" hidden={withAnswer ? askHidden : isRevealed}>
           {ask}
         </span>
+        {withAnswer && (
+          <span className="nk-task__hint" data-testid="task-show-answer" hidden={answerHidden}>
+            <Kbd>{labels.enter}</Kbd> {labels.showAnswer}
+          </span>
+        )}
         <span className="nk-task__hint" data-testid="task-type" hidden={notRevealed}>
           {labels.type} <span className="mono-inline">{revealed}</span>
         </span>
@@ -466,6 +486,7 @@ export function KanaTask({
               options?.count !== undefined && `nk-task__options--${options.count}`,
               options?.large === true && 'is-large',
               options?.find === true && 'nk-task__options--find',
+              options?.romaji === true && 'nk-task__options--romaji',
             )}
             role="group"
             aria-label={labels.options}

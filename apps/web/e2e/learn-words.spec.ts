@@ -133,6 +133,13 @@ test.describe('words in a session (P9 plan, PR 17; decisions 163–166)', () => 
     };
     const text = (await page.locator('.nk-word__kana').getAttribute('aria-label')) ?? '';
     await expect.poll(bottom, 'typing').toBeLessThanOrEqual(280);
+    // A reveal shows the mnemonic of the kana at the caret in the notice line (decision 210).
+    if (isMobile) await page.locator('.nk-task__show').tap();
+    else await page.keyboard.press('Escape');
+    await expect(page.locator('.nk-task__notice .nk-mnemo').filter({ visible: true })).toHaveCount(
+      1,
+    );
+    await expect.poll(bottom, 'revealed').toBeLessThanOrEqual(280);
     await type(`qq${romajiOfWord(text)}`);
     await expect(page.locator('.nk-task__right')).toBeVisible();
     await expect.poll(bottom, 'the first wrong kana').toBeLessThanOrEqual(280);

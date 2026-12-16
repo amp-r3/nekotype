@@ -343,6 +343,10 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
 .nk-opt.is-correct .nk-opt__sub, .nk-opt.is-reveal .nk-opt__sub { color: var(--fur); }
 .nk-opt__was { color: var(--miss); text-decoration: line-through var(--stroke-hair); }
 .nk-task__options--find .nk-opt { padding-bottom: var(--space-4); }
+/* the romaji under the kana of a choice (decision 211): a line kept from the start; after a wrong choice the picked option's romaji
+   in miss and the right one's in fur; below 640px it stands right of the kana, in the same card, so the card keeps its height */
+.nk-task__options--romaji .nk-opt { padding-bottom: var(--space-4); }
+.nk-opt.is-wrong .nk-opt__sub { color: var(--miss); }
 .nk-opt--text { min-height: 72px; justify-content: center; }
 .nk-opt--text .nk-opt__label { margin-top: 0; }
 /* a word, a run, a rule's example (163, 166, 173) */
@@ -435,6 +439,8 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
   .nk-task__options--find .nk-opt { min-height: 64px; gap: 0; padding-bottom: var(--space-2); }
   .nk-opt__sub { font-size: 12px; line-height: 16px; white-space: nowrap; }
   .nk-opt--text { min-height: 56px; }
+  .nk-task__options--romaji .nk-opt { padding-bottom: 0; }
+  .nk-task__options--romaji .nk-opt__sub { position: absolute; left: calc(50% + 20px); top: 50%; margin-top: -8px; }
   .nk-word__meaning { margin-top: 0; }
   .nk-word__note { margin-top: var(--space-1); font-size: 14px; line-height: 20px; }
   .nk-word__kana.is-run { gap: var(--space-4) var(--space-3); }
@@ -458,9 +464,8 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
 /* the row of the placement test (KanaWord place, decision 183): typed kana keep fur; space-8 between kana from 640px */
 .nk-word__kana.is-place .nk-word__t.is-typed { color: var(--fur); }
 @media (min-width: 640px) { .nk-word__kana.is-place { gap: var(--space-6) var(--space-8); } }
-/* the row learning starts from (KanaChart startRow, decision 184): its head in eye and the caret before its first new kana */
+/* the row learning starts from (KanaChart startRow, decisions 184, 214): its head in eye */
 .nk-kc__head.is-start { color: var(--eye); }
-.nk-kc__caret { position: absolute; left: calc(-1 * var(--space-1)); top: 50%; width: var(--stroke-mark); height: var(--caret-h); margin-top: -0.55em; border-radius: var(--radius-xs); background: var(--eye); }
 /* the mnemonic (Mnemonic, decisions 185, 186) */
 .nk-mnemo { margin: 0; color: var(--fur-dim); text-align: center; max-width: 52ch; text-wrap: balance; }
 .nk-mnemo__k { color: var(--fur); }

@@ -109,8 +109,8 @@ export interface ResultChartProps {
 }
 export declare function ResultChart(props: ResultChartProps): React.ReactElement;
 
-/** One local day: recall answers of both tracks (the sum of the day's answer-time bins). */
-export interface ActivityDay { day: string; answers: number; /** An active day without a recall answer (recognition only): step 1. */ active?: boolean; /** A day of the current streak: a dot in the cell's ink. */ run?: boolean }
+/** One local day: its tasks, both tracks, as a session counts them (`dayTasks`, decision 217); 0 for a day without an answer. */
+export interface ActivityDay { day: string; tasks: number; /** An active day without a recall answer (recognition only): step 1. */ active?: boolean; /** A day of the current streak: a dot in the cell's ink. */ run?: boolean }
 export interface ActivityMapLabels { label: string; less: string; more: string; today: string; run: string; months: string[]; /** Monday first. */ weekdays: string[]; tip: (d: ActivityDay, date: string) => string[] }
 export interface ActivityMapProps {
   /** Any order, days without an entry are empty. */
@@ -160,7 +160,7 @@ export interface KanaChartProps {
   onOpen?: (kana: string) => void;
   /** The locked kana that opens next — its tooltip adds `opens next`. */
   opensNext?: string | null;
-  /** The test's result: the row learning starts from — its head eye, the caret before its first kana not introduced (decision 184). */
+  /** The test's result: the row learning starts from — its head eye, no caret (decisions 184, 214). */
   startRow?: string | null;
   label: string;
   /** Tooltip language (lang attribute). */
@@ -224,8 +224,9 @@ export interface KanaTaskProps {
   held?: boolean;
   /** The end of the key line: `report a problem` (decision 167). */
   footEnd?: React.ReactNode;
-  /** recognition: the number of columns (2, 3), larger kana (contrast), find the error. */
-  options?: { count?: 2 | 3; large?: boolean; find?: boolean };
+  /** recognition: the number of columns (2, 3), larger kana (contrast), find the error; `romaji` keeps the line under each kana of
+   *  recognition, contrast and transfer, beside the kana below 640px (decision 211). */
+  options?: { count?: 2 | 3; large?: boolean; find?: boolean; romaji?: boolean };
   /** Content of the reserved notice line (a Notice). */
   notice?: React.ReactNode;
   /** recognition: the OptionCards. */
@@ -233,10 +234,14 @@ export interface KanaTaskProps {
   /** Previews: the place of a later phase's task type (decision 152). */
   later?: React.ReactNode;
   onLeave?: () => void;
-  /** 2: an introduction with a mnemonic — the notice line reserves two lines of ui-body, and below 640px the row moves into the caption line (decision 185). */
+  /** 2: an introduction with a mnemonic (decision 185), and from the start a recall, a build, a word and a run (decision 210) — the notice line
+   *  reserves two lines of ui-body; below 640px an introduction's row moves into the caption line. A row of the test keeps 1. */
   noticeLines?: 1 | 2;
   /** The romaji Esc showed (recall, word): the key line reads `type nu` in place of `esc I don't know this kana` (decision 206). */
   revealed?: string | null;
+  /** A rejected key stands after the buffer (recall, word): the key line reads `enter show the answer` in place of `esc I don't know this kana`,
+   *  except under pointer: coarse (decision 209). In the app a ReadonlySignal<boolean>. */
+  rejected?: boolean;
   /** pointer: coarse: the `I don't know` button. */
   onShow?: () => void;
   /** pointer: coarse: the `next` button of a held answer. */
@@ -244,7 +249,7 @@ export interface KanaTaskProps {
   coarse?: boolean;
   label?: string;
   optionsLabel?: string;
-  labels?: Partial<Record<'learning' | 'round' | 'of' | 'newKana' | 'which' | 'show' | 'showTouch' | 'type' | 'blur' | 'focus' | 'leave' | 'next' | 'typed', string>>;
+  labels?: Partial<Record<'learning' | 'round' | 'of' | 'newKana' | 'which' | 'show' | 'showTouch' | 'showAnswer' | 'type' | 'blur' | 'focus' | 'leave' | 'next' | 'typed', string>>;
   onReady?: (ctl: TaskController) => void;
   onRender?: () => void;
   className?: string;
@@ -267,7 +272,8 @@ export interface OptionCardProps {
   disabled?: boolean;
   onClick?: () => void;
   ariaLabel?: string;
-  /** find the error: the romaji the kana wears, under it (decision 171). */
+  /** find the error: the romaji the kana wears, under it (decision 171); recognition, contrast, transfer: the romaji after a wrong
+   *  choice, else a no-break space (decision 211). */
   sub?: React.ReactNode;
   /** hiragana or katakana?: a word in ui-heading instead of a kana (decision 172). */
   text?: boolean;

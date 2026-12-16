@@ -153,6 +153,8 @@ export const sessionEn = {
   'test.leave': 'leave the test',
   'session.showTouch': "I don't know",
   'session.type': 'type',
+  // Enter while a rejected key stands after the buffer (P16 plan, D7; decision 209).
+  'session.showAnswer': 'show the answer',
   'test.caption': 'type them in a row',
   'test.open.title': 'Test: {track}',
   'test.open.order': 'The rows go in order. Type the romaji of each kana.',

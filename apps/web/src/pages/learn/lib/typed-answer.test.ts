@@ -294,6 +294,26 @@ describe('tokenAnswers', () => {
       ]);
     });
 
+    it('takes back one rejected key a Backspace: two erased one by one are no typo (D8)', () => {
+      expect(kana('nex<<atsu', ['なつ'])[0]).toMatchObject({ wrong: 'hiragana:ね', misses: 2 });
+      const typed = (key: string, erase = false): TypedKey => ({
+        t: 0,
+        key,
+        accepted: false,
+        token: 0,
+        rule: false,
+        reveal: false,
+        erase,
+        erased: false,
+      });
+      const keys = [typed('x'), typed('y')];
+      eraseRejected(keys);
+      keys.push(typed('', true));
+      expect(keys.map((key) => key.erased)).toEqual([false, true, false]);
+      eraseRejected(keys);
+      expect(keys.map((key) => key.erased)).toEqual([true, true, false]);
+    });
+
     it('is no typo after two rejected keys or a reveal, and is per kana', () => {
       expect(kana('ne<eatsu', ['なつ'])[0]).toMatchObject({ wrong: 'hiragana:ね', misses: 2 });
       expect(kana('ne<!atsu', ['なつ'])[0]).toMatchObject({ wrong: 'hiragana:ね', hint: true });

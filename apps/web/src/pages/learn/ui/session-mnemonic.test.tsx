@@ -8,7 +8,17 @@ import { canonicalFor, mnemonicOf } from '@/entities/learn';
 import type { LearnStore } from '@/entities/learn';
 import { createLearnSession } from '../model/session';
 import type { LearnSession } from '../model/session';
-import { Clock0, Timers, learnKana, noWords, readyStore, seededRng } from '../lib/test-util';
+import {
+  Clock0,
+  Timers,
+  dueLong,
+  key,
+  learnKana,
+  noWords,
+  readyStore,
+  seededRng,
+  wordsOf,
+} from '../lib/test-util';
 import { SessionScreen } from './session-screen';
 
 // The mnemonics on a session's screens (P11 plan, D9; design decision 185). The part is not loaded
@@ -17,14 +27,14 @@ await loadDictionaryPart('session');
 
 const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
-async function setup(seedLog?: (store: LearnStore, clock: Clock0) => void) {
+async function setup(seedLog?: (store: LearnStore, clock: Clock0) => void, words = noWords) {
   const clock = new Clock0();
   const timers = new Timers();
   const store = await readyStore(clock, timers);
   seedLog?.(store, clock);
   const session = createLearnSession({
     track: 'hiragana',
-    ...noWords,
+    ...words,
     store,
     clock,
     scheduler: timers,
@@ -159,7 +169,8 @@ describe('the mnemonics of a session', () => {
       await mount(env.session);
       const task = env.session.task.value;
       if (task?.kind !== 'recall') throw new Error('not recall');
-      expect(section()?.classList.contains('is-notice-2')).toBe(false);
+      // Two lines from the start, for the mnemonic a reveal shows (P16 plan, D9).
+      expect(section()?.classList.contains('is-notice-2')).toBe(true);
       await act(() => {
         // Another learned vowel, twice: more than a slip, and it names a kana.
         if (named) {
@@ -179,5 +190,94 @@ describe('the mnemonics of a session', () => {
       render(null, container);
     }
     flashes.mockRestore();
+  });
+  describe('after a reveal (P16 plan, D9; decision 210)', () => {
+    const shownMnemonics = (): string[] =>
+      Array.from(
+        container.querySelectorAll<HTMLElement>('.nk-task__notice [data-testid="mnemonic"]'),
+      )
+        .filter((each) => each.parentElement?.hidden === false)
+        .map((each) => each.textContent);
+    const revealLine = (): Element | null =>
+      container.querySelector('.nk-task__notice .sr-only [role="status"]');
+
+    it('shows the mnemonic of a recall, keeps `revealed` for a screen reader and renders nothing', async () => {
+      await loadDictionaryPart('mnemonics');
+      const env = await setup(due);
+      await mount(env.session);
+      const task = env.session.task.value;
+      if (task?.kind !== 'recall') throw new Error('not recall');
+      expect(task.mnemonic).toBe(mnemonicOf(task.key));
+      expect(shownMnemonics()).toEqual([]);
+      const reveal = await rendered(() => {
+        press('Escape');
+      });
+      expect(reveal).toEqual([]);
+      expect(shownMnemonics()).toEqual([mnemonicOf(task.key)]);
+      expect(revealLine()?.textContent).toBe(
+        `${t('learn.session.revealed')} ${canonicalFor(task.key)}`,
+      );
+      // A layout notice takes the line, with no render.
+      const layout = await rendered(() => {
+        press('ф', 'KeyA');
+      });
+      expect(layout).toEqual([]);
+      expect(shownMnemonics()).toEqual([]);
+    });
+
+    it('shows the mnemonic of the kana at the caret of a word, gone when the caret goes on', async () => {
+      await loadDictionaryPart('mnemonics');
+      const kana = ['ぬ', 'い', 'ぐ', 'る', 'み'];
+      const env = await setup(dueLong(...kana), wordsOf(['ぬいぐるみ']));
+      await mount(env.session);
+      for (let n = 1; n <= 5; n++) {
+        const task = env.session.task.value;
+        if (task?.kind !== 'recall') throw new Error('not recall');
+        await act(() => {
+          for (const char of canonicalFor(task.key)) press(char);
+          env.timers.drain();
+        });
+        await act(tick);
+      }
+      const task = env.session.task.value;
+      if (task?.kind !== 'word') throw new Error('not a word');
+      expect(task.mnemonics).toEqual(kana.map((each) => mnemonicOf(key(each))));
+      expect(section()?.classList.contains('is-notice-2')).toBe(true);
+      for (const char of 'nui') press(char);
+      const reveal = await rendered(() => {
+        press('Escape');
+      });
+      expect(reveal).toEqual([]);
+      expect(shownMnemonics()).toEqual([mnemonicOf(key('ぐ'))]);
+      await act(() => {
+        press('g');
+        press('u');
+      });
+      expect(shownMnemonics()).toEqual([]);
+    });
+
+    it('shows none in a row of the test, whose notice line keeps one line', async () => {
+      await loadDictionaryPart('mnemonics');
+      const env = await setup();
+      await mount(env.session);
+      await act(() => {
+        env.session.startTest('hiragana');
+      });
+      await act(() => {
+        env.session.advance();
+      });
+      await act(tick);
+      expect(env.session.task.value?.kind).toBe('place');
+      expect(section()?.classList.contains('is-notice-2')).toBe(false);
+      await act(() => {
+        press('Escape');
+      });
+      expect(env.session.notice.value.kind).toBe('revealed');
+      expect(shownMnemonics()).toEqual([]);
+      expect(container.querySelector('.nk-task__notice .sr-only')).toBeNull();
+      expect(container.querySelector('.nk-task__notice')?.textContent).toContain(
+        t('learn.session.revealed'),
+      );
+    });
   });
 });

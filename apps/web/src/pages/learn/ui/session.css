@@ -178,7 +178,8 @@
   min-height: var(--control-h-sm);
 }
 
-/* An introduction with a mnemonic reserves two lines for the notice line (decision 185). */
+/* An introduction with a mnemonic reserves two lines for the notice line (decision 185), and so do
+   a recall, a build, a word and a run, whose reveal shows one (decision 210). */
 .nk-task.is-notice-2 .nk-task__notice {
   min-height: 48px;
   align-items: flex-start;
@@ -888,6 +889,17 @@
   padding-bottom: var(--space-4);
 }
 
+/* The romaji under the kana of a recognition, a contrast and a transfer (decision 211): a line
+   kept from the start; after a wrong choice the picked option's romaji in miss and the right one's
+   in fur. Below 640px it stands right of the kana, in the same card, so the card keeps its height. */
+.nk-task__options--romaji .nk-opt {
+  padding-bottom: var(--space-4);
+}
+
+.nk-opt.is-wrong .nk-opt__sub {
+  color: var(--miss);
+}
+
 .nk-opt--text {
   min-height: 72px;
   justify-content: center;
@@ -923,6 +935,15 @@
   }
   .nk-opt--text {
     min-height: 56px;
+  }
+  .nk-task__options--romaji .nk-opt {
+    padding-bottom: 0;
+  }
+  .nk-task__options--romaji .nk-opt__sub {
+    position: absolute;
+    left: calc(50% + 20px);
+    top: 50%;
+    margin-top: -8px;
   }
 }
 

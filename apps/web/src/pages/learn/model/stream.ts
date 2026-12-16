@@ -1,9 +1,10 @@
 import { isRuleKey } from '@nekotype/model';
 import type { SessionTask, WordEntry } from '@nekotype/model/session';
 import type { LearnKanaKey, RuleKey } from '@nekotype/shared/types';
+import { isLearnKanaKey } from '@nekotype/shared/runtime';
 import { tokenRomaji, wordRomaji } from '@/entities/prompt';
 import type { WordItem } from '@/entities/prompt';
-import { canonicalFor } from '@/entities/learn';
+import { canonicalFor, mnemonicOf } from '@/entities/learn';
 import type { TokenAnswer } from '@/entities/learn';
 import type { KanaWordMark } from '@/shared/ui/kana-word';
 import { MISSED_SHOWN } from '../lib/constants';
@@ -168,18 +169,21 @@ function streamRun({ matcher, record }: Stream, ctx: TaskContext): TaskRun {
     reveal() {
       if (port === null || done) return null;
       const token = Math.min(caret, last);
+      // A reveal takes every rejected key away (P16 plan, D8); they stay errors.
+      showMissed(port, '');
       if (revealed !== token) push('', 'reveal');
       revealed = token;
-      return tokenRomaji(matcher, token);
+      return { answer: tokenRomaji(matcher, token), token };
     },
     erase() {
       if (port === null || done) return;
       if (missed !== '') {
-        // The last rejected key not yet erased is taken back: alone in its token it is a typo (P16
-        // plan, D3). The mark ends the keys rejected in a row: those after it name no kana (ADR 132).
+        // The last rejected key not yet erased is taken back, one a press (D8): alone in its token
+        // it is a typo (P16 plan, D3). The mark ends the keys rejected in a row: those after it name
+        // no kana (ADR 132).
         eraseRejected(keys);
         push('', 'erase');
-        showMissed(port, '');
+        showMissed(port, missed.slice(0, -1));
         return;
       }
       // Only what the token on display has not made a kana yet: a kana typed in full stays, and so
@@ -374,6 +378,16 @@ function marksOfRule(
   return { marks, letters };
 }
 
+/**
+ * The mnemonic a reveal shows for each token, taken when the task is shown (P16 plan, D9): a merged
+ * っX has that of X; っ, ー and a kana without one have none.
+ */
+function mnemonicsOf(matcher: Matcher): readonly (string | null)[] {
+  return matcher.tokens.map(({ kanaKey }) =>
+    kanaKey !== null && isLearnKanaKey(kanaKey) ? mnemonicOf(kanaKey) : null,
+  );
+}
+
 /** A word, a rule introduction or a fluency run of the plan, built for the screen; else null. */
 export function streamTask(task: SessionTask, ctx: TaskContext): BuiltTask | null {
   if (task.kind === 'fluency') {
@@ -387,6 +401,7 @@ export function streamTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
         round: ctx.round,
         tokens: matcher.tokens.map((token) => token.glyph),
         keys,
+        mnemonics: mnemonicsOf(matcher),
       },
       run: streamRun({ matcher, record: recordRun(keys) }, ctx),
     };
@@ -424,7 +439,16 @@ export function streamTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
   }
   const item = ctx.items.get(text) ?? null;
   return {
-    view: { kind: 'word', n, round, text, tokens, reading: romaji, closing: task.closing },
+    view: {
+      kind: 'word',
+      n,
+      round,
+      text,
+      tokens,
+      reading: romaji,
+      closing: task.closing,
+      mnemonics: mnemonicsOf(matcher),
+    },
     run: streamRun({ matcher, record: recordWord(word, item, matcher) }, ctx),
   };
 }

@@ -257,6 +257,26 @@ describe('placement test: a typo and the keys after the first (P16 plan, D3, D6)
     expect(stateOf(env, hira('な'))).toBe('learned');
   });
 
+  it('takes a rejected key away on a reveal, and counts the kana as not known (D7, D8)', async () => {
+    const env = await setup();
+    env.session.startTest('hiragana', 'hiragana:n');
+    env.session.advance();
+    const task = env.session.task.value;
+    if (task?.kind !== 'place') throw new Error('not a row');
+    const missed: string[] = [];
+    env.session.attach({ ...port(), setMissed: (keys) => missed.push(keys) });
+    const [first, ...rest] = task.keys;
+    if (first === undefined) throw new Error('an empty row');
+    typeRomaji(env.session, 'q');
+    expect(env.session.rejected.value).toBe(true);
+    env.session.reveal();
+    expect(missed.at(-1)).toBe('');
+    expect(env.session.rejected.value).toBe(false);
+    for (const key of [first, ...rest]) typeRomaji(env.session, canonicalFor(key));
+    env.scheduler.drain();
+    expect(stateOf(env, first)).not.toBe('learned');
+  });
+
   it('counts ひ typed `f`, `u` as not known: it named ふ', async () => {
     const env = await rowWith('hiragana:h', hira('ひ'), 'fuhi');
     expect(stateOf(env, hira('ひ'))).not.toBe('learned');

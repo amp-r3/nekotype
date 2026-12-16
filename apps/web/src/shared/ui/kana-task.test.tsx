@@ -136,6 +136,54 @@ describe('KanaTask', () => {
     expect(renders).toBe(0);
   });
 
+  it('shows one of three hints in the key line, the rejected key bound to the DOM (decision 209)', async () => {
+    const revealed = signal('');
+    const rejected = signal(false);
+    mount({ kind: 'recall', kana: 'ぬ', coarse: false, revealed, rejected });
+    const ask = one('.nk-task__ask');
+    const answer = one('[data-testid="task-show-answer"]');
+    const type = one('[data-testid="task-type"]');
+    const shown = (): string[] =>
+      [ask, answer, type].filter((hint) => !hint.hidden).map((hint) => hint.textContent);
+    expect(shown()).toEqual(["esc I don't know this kana"]);
+    let renders = 0;
+    const previous = options.diffed?.bind(options) ?? ((): void => {});
+    options.diffed = (vnode) => {
+      renders += 1;
+      previous(vnode);
+    };
+    try {
+      await act(() => {
+        rejected.value = true;
+      });
+      expect(shown()).toEqual(['enter show the answer']);
+      // After a reveal `type nu` wins, a rejected key or not.
+      await act(() => {
+        revealed.value = 'nu';
+      });
+      expect(shown()).toEqual(['type nu']);
+      await act(() => {
+        rejected.value = false;
+      });
+      expect(shown()).toEqual(['type nu']);
+    } finally {
+      options.diffed = previous;
+    }
+    expect(renders).toBe(0);
+  });
+
+  it('keeps the "I don\'t know" button on a touch screen with a rejected key', () => {
+    mount({ kind: 'word', coarse: true, revealed: signal(''), rejected: signal(true) });
+    expect(container.querySelector('[data-testid="task-show-answer"]')).toBeNull();
+    expect(one('.nk-task__ask').hidden).toBe(false);
+    expect(one('.nk-task__show').textContent).toBe("I don't know");
+  });
+
+  it('keeps a line under the kana of the options with `options.romaji` (decision 211)', () => {
+    mount({ kind: 'recognition', romaji: 'nu', options: { romaji: true } });
+    expect(one('.nk-task__options').classList.contains('nk-task__options--romaji')).toBe(true);
+  });
+
   it('shows the session line from the props', () => {
     mount({ kind: 'recall', kana: 'ぬ' });
     expect(container.querySelector('[data-testid="task-session"]')?.textContent).toBe(

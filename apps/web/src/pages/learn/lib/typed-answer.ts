@@ -42,15 +42,16 @@ export type TypedKey = {
 
 /**
  * A Backspace while rejected keys stand on screen takes back the last one not yet erased: marks it
- * `erased` in place (P16 plan, D3). The caller pushes the Backspace mark after it.
+ * `erased` in place (P16 plan, D3, D8). The caller pushes the Backspace mark after it.
  */
 export function eraseRejected(keys: TypedKey[]): void {
   for (let i = keys.length - 1; i >= 0; i--) {
     const typed = keys[i];
     // Only a key rejected since the last accepted one stands on screen.
     if (typed === undefined || typed.accepted) return;
-    if (typed.reveal || typed.erase) continue;
-    if (!typed.erased) keys[i] = { ...typed, erased: true };
+    // A Backspace takes one letter a press (D8): the ones it took before are passed over.
+    if (typed.reveal || typed.erase || typed.erased) continue;
+    keys[i] = { ...typed, erased: true };
     return;
   }
 }

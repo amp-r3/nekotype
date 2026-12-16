@@ -1,7 +1,22 @@
 import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { seedLog } from './lib/app';
-import { learnedLog } from './lib/kana';
+import { learnedLog, romajiOf } from './lib/kana';
 import { FIELD, answer, homeReady, openRecall, startFromHome } from './lib/learn';
+
+/**
+ * `openRecall`, with the mnemonics in: a task takes its mnemonic when it is shown, and the part
+ * comes after the first one (P16 plan, D9). The session is left before an answer, which writes
+ * nothing, and the next one starts with the same recall.
+ */
+async function openRecallWithMnemonics(page: Page, kana: string): Promise<void> {
+  await openRecall(page, kana);
+  await page.getByRole('button', { name: 'leave session' }).click();
+  await page.getByRole('button', { name: 'continue' }).click();
+  await expect(page.getByTestId('kana-task')).toHaveAttribute('data-kind', 'recall');
+  await expect(page.locator('[data-task-kana]')).toHaveText(kana);
+  await expect(page.locator(FIELD)).toBeFocused();
+}
 
 test.describe('learning session on /', () => {
   test('a full session of 30 tasks ends on the summary, `home` shows what got stronger @mobile', async ({
@@ -151,13 +166,64 @@ test.describe('the mnemonic of a revealed kana', () => {
     isMobile,
   }) => {
     await page.setViewportSize({ width: 360, height: 280 });
-    await openRecall(page, 'は');
+    await openRecallWithMnemonics(page, 'は');
+    const bottom = async (): Promise<number | null> => {
+      const box = await page.locator('.nk-task__foot').boundingBox();
+      return box === null ? null : box.y + box.height;
+    };
     // A phone has no Esc: it reveals with the button.
     if (isMobile) await page.locator('.nk-task__show').tap();
     else await page.keyboard.press('Escape');
+    // The notice line shows the mnemonic, in the two lines it kept from the start (decision 210).
+    await expect(page.locator('.nk-task__notice .nk-mnemo').filter({ visible: true })).toHaveCount(
+      1,
+    );
+    await expect.poll(bottom, 'revealed').toBeLessThanOrEqual(280);
     if (isMobile) for (const char of 'ha') await page.keyboard.insertText(char);
     else await page.keyboard.type('ha');
     await expect(page.locator('.nk-task__feedback .nk-mnemo')).toBeVisible();
+    await expect
+      .poll(async () => {
+        const box = await page.locator('.nk-task__foot').boundingBox();
+        return box === null ? null : box.y + box.height;
+      })
+      .toBeLessThanOrEqual(280);
+  });
+});
+
+test.describe('the keys of a typed task (P16 plan, D7, D8)', () => {
+  test('a wrong letter, then Enter shows the answer and its mnemonic', async ({ page }) => {
+    await openRecallWithMnemonics(page, 'は');
+    const showAnswer = page.getByTestId('task-show-answer');
+    await expect(showAnswer).toBeHidden();
+    // Enter with no wrong letter does nothing.
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.nk-task__notice .nk-mnemo')).toBeHidden();
+    await page.keyboard.type('hq');
+    await expect(page.locator('[data-task-missed]')).toHaveText('q');
+    await expect(showAnswer).toHaveText('enter show the answer');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-task-missed]')).toHaveText('');
+    await expect(page.getByTestId('task-type')).toHaveText('type ha');
+    await expect(page.locator('.nk-task__notice .nk-mnemo').filter({ visible: true })).toHaveCount(
+      1,
+    );
+    await page.keyboard.type('a');
+    await expect(page.getByTestId('kana-task')).toHaveClass(/is-held/);
+  });
+
+  test('on a phone over its keyboard a wrong letter keeps the key line in view @mobile', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 280 });
+    await openRecall(page, 'は');
+    if (isMobile) for (const char of 'hqw') await page.keyboard.insertText(char);
+    else await page.keyboard.type('hqw');
+    await expect(page.locator('[data-task-missed]')).toHaveText('qw');
+    // A touch screen keeps its button; a keyboard shows the Enter hint.
+    if (isMobile) await expect(page.locator('.nk-task__show')).toBeVisible();
+    else await expect(page.getByTestId('task-show-answer')).toBeVisible();
     await expect
       .poll(async () => {
         const box = await page.locator('.nk-task__foot').boundingBox();
@@ -193,6 +259,50 @@ test.describe('the frame of a task', () => {
       await answer(page, isMobile);
     }
     expect([...missing]).toEqual([]);
+  });
+
+  test('on a phone over its keyboard a wrong choice shows two romaji and keeps its key line in view @mobile', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 280 });
+    await page.goto('/');
+    await startFromHome(page);
+    const task = page.getByTestId('kana-task');
+    for (let n = 1; n <= 30; n++) {
+      await expect(page.getByTestId('task-session')).toHaveText(`learning · ${String(n)} of 30`);
+      if ((await task.getAttribute('data-kind')) === 'recognition') break;
+      await answer(page, isMobile);
+    }
+    await expect(task).toHaveAttribute('data-kind', 'recognition');
+    const wanted = (await page.getByTestId('task-prompt').textContent()) ?? '';
+    const options = page.locator('.nk-opt');
+    const labels = await options.locator('.nk-opt__label').allTextContents();
+    const wrong = labels.findIndex((label) => romajiOf.get(label) !== wanted);
+    const right = labels.findIndex((label) => romajiOf.get(label) === wanted);
+    if (isMobile) await options.nth(wrong).tap();
+    else await page.keyboard.press(`Digit${String(wrong + 1)}`);
+    await expect(task).toHaveClass(/is-held/);
+    // The romaji of the option picked and of the right one, in their cards (decision 211).
+    await expect(options.nth(wrong).locator('.nk-opt__sub')).toHaveText(
+      romajiOf.get(labels[wrong] ?? '') ?? '',
+    );
+    await expect(options.nth(right).locator('.nk-opt__sub')).toHaveText(wanted);
+    for (const each of [wrong, right]) {
+      const card = await options.nth(each).boundingBox();
+      const sub = await options.nth(each).locator('.nk-opt__sub').boundingBox();
+      expect(sub).not.toBeNull();
+      expect(card).not.toBeNull();
+      if (sub === null || card === null) continue;
+      expect(sub.x + sub.width).toBeLessThanOrEqual(card.x + card.width);
+      expect(sub.y + sub.height).toBeLessThanOrEqual(card.y + card.height);
+    }
+    await expect
+      .poll(async () => {
+        const box = await page.locator('.nk-task__foot').boundingBox();
+        return box === null ? null : box.y + box.height;
+      })
+      .toBeLessThanOrEqual(280);
   });
 
   test('a task lies on a card that slides in, and not under reduced motion', async ({ page }) => {

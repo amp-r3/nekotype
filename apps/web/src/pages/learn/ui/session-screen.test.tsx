@@ -120,6 +120,12 @@ describe('learning session screen', () => {
     );
   };
 
+  const keydownOnBody = (key: string): void => {
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    );
+  };
+
   const typeRomaji = (romaji: string): void => {
     for (const char of romaji) press(char);
   };
@@ -257,14 +263,21 @@ describe('learning session screen', () => {
     const typeLine = (): HTMLElement | null =>
       container.querySelector<HTMLElement>('[data-testid="task-type"]');
 
-    // A rejected key stays on screen until Backspace takes it away (decision 205).
-    for (const key of ['x', 'Backspace', 'x', 'Escape'])
+    // A rejected key stays on screen until Backspace takes it away (decision 205); a reveal takes
+    // every one away (P16 plan, D8).
+    for (const key of ['x', 'Backspace', 'x'])
       expect(
         await rendered(() => {
           press(key);
         }),
       ).toEqual([]);
     expect(missed()).toBe('x');
+    expect(
+      await rendered(() => {
+        press('Escape');
+      }),
+    ).toEqual([]);
+    expect(missed()).toBe('');
     // After Esc the key line says what to type (decision 206).
     expect(typeLine()?.hidden).toBe(false);
     expect(typeLine()?.textContent).toBe(`${t('session.type')} ${romaji}`);
@@ -447,6 +460,193 @@ describe('learning session screen', () => {
     expect(container.querySelector('[aria-live="polite"].sr-only')?.textContent).toBe(
       t('learn.session.ask.recall', { kana: task.kana }),
     );
+  });
+
+  describe('the keys of a typed task (P16 plan, D7, D8)', () => {
+    const missed = (): string | null | undefined =>
+      container.querySelector('[data-task-missed]')?.textContent;
+    const hint = (id: string): HTMLElement | null =>
+      container.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+    const keydown = (target: EventTarget, init: KeyboardEventInit): void => {
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }),
+      );
+    };
+
+    it('shows the answer on Enter only while a rejected key stands, rendering nothing', async () => {
+      const env = await setup(11);
+      await mount(env.session);
+      await toTask(env, 'recall');
+      const task = env.session.task.value;
+      if (task?.kind !== 'recall') throw new Error('not recall');
+      press('Enter');
+      expect(env.session.notice.value.kind).toBe('none');
+      expect(hint('task-show-answer')?.hidden).toBe(true);
+      expect(
+        await rendered(() => {
+          press('q');
+        }),
+      ).toEqual([]);
+      expect(hint('task-show-answer')?.hidden).toBe(false);
+      expect(hint('task-show-answer')?.textContent).toBe(
+        `${t('key.enter')} ${t('session.showAnswer')}`,
+      );
+      expect(container.querySelector<HTMLElement>('.nk-task__ask')?.hidden).toBe(true);
+      expect(
+        await rendered(() => {
+          press('Enter');
+        }),
+      ).toEqual([]);
+      expect(env.session.notice.value).toMatchObject({
+        kind: 'revealed',
+        answer: canonicalFor(task.key),
+      });
+      // A reveal takes the rejected keys away; the key line says what to type (decision 206).
+      expect(missed()).toBe('');
+      expect(hint('task-show-answer')?.hidden).toBe(true);
+      expect(hint('task-type')?.hidden).toBe(false);
+    });
+
+    it('leaves Enter alone with a modifier, a composition, a repeat, a control or a dialog; Space never shows', async () => {
+      const env = await setup(11);
+      await mount(env.session);
+      await toTask(env, 'recall');
+      press('q');
+      for (const init of [
+        { key: 'Enter', ctrlKey: true },
+        { key: 'Enter', altKey: true },
+        { key: 'Enter', isComposing: true },
+        { key: 'Enter', repeat: true },
+        { key: ' ' },
+      ]) {
+        keydown(input, init);
+      }
+      const button = document.createElement('button');
+      container.append(button);
+      keydown(button, { key: 'Enter' });
+      const dialog = document.createElement('dialog');
+      dialog.setAttribute('open', '');
+      document.body.append(dialog);
+      keydown(input, { key: 'Enter' });
+      dialog.remove();
+      expect(env.session.notice.value.kind).toBe('none');
+      expect(missed()).toBe('q');
+      press('Enter');
+      expect(env.session.notice.value.kind).toBe('revealed');
+    });
+
+    it('does nothing on Enter in an introduction, which has no answer to show', async () => {
+      const env = await setup(11);
+      await mount(env.session);
+      expect(env.session.task.value?.kind).toBe('introduction');
+      press('q');
+      press('Enter');
+      expect(env.session.phase.value).toBe('task');
+      expect(env.session.notice.value.kind).toBe('none');
+      expect(hint('task-show-answer')).toBeNull();
+    });
+
+    it('takes one rejected key a press with Backspace, rendering nothing', async () => {
+      const env = await setup(11);
+      await mount(env.session);
+      await toTask(env, 'recall');
+      typeRomaji('qwe');
+      expect(missed()).toBe('qwe');
+      for (const expected of ['qw', 'q', ''])
+        expect(
+          await rendered(() => {
+            press('Backspace');
+            expect(missed()).toBe(expected);
+          }),
+        ).toEqual([]);
+      expect(hint('task-show-answer')?.hidden).toBe(true);
+    });
+  });
+
+  describe('the romaji of a choice (P16 plan, D10)', () => {
+    const subs = (): (string | undefined)[] =>
+      cards().map((card) => card.querySelector('.nk-opt__sub')?.textContent);
+
+    it('gives the romaji of the option picked and of the right one after a wrong choice', async () => {
+      const env = await setup(5);
+      await mount(env.session);
+      await toTask(env, 'recognition');
+      const task = env.session.task.value;
+      if (task?.kind !== 'recognition') throw new Error('not recognition');
+      expect(subs()).toEqual(task.options.map(() => '\u00a0'));
+      const wrong = task.options.findIndex((key) => key !== task.key);
+      press(String(wrong + 1), `Digit${String(wrong + 1)}`);
+      await settle(env);
+      expect(subs()).toEqual(
+        task.options.map((option, i) =>
+          i === wrong || option === task.key ? canonicalFor(option) : '\u00a0',
+        ),
+      );
+    });
+
+    it('keeps the line empty after a right choice', async () => {
+      const env = await setup(5);
+      await mount(env.session);
+      await toTask(env, 'recognition');
+      const task = env.session.task.value;
+      if (task?.kind !== 'recognition') throw new Error('not recognition');
+      const right = task.options.indexOf(task.key) + 1;
+      press(String(right), `Digit${String(right)}`);
+      // The record runs, the pause does not.
+      await act(async () => {
+        env.timers.flush();
+        await tick();
+      });
+      expect(env.session.choice.value?.correct).toBe(true);
+      expect(subs()).toEqual(task.options.map(() => '\u00a0'));
+    });
+  });
+
+  describe('a click on a held answer (P16 plan, D11)', () => {
+    async function heldChoice() {
+      const env = await setup(5);
+      await mount(env.session);
+      await toTask(env, 'recognition');
+      const task = env.session.task.value;
+      if (task?.kind !== 'recognition') throw new Error('not recognition');
+      const wrong = task.options.findIndex((key) => key !== task.key) + 1;
+      press(String(wrong), `Digit${String(wrong)}`);
+      await settle(env);
+      expect(env.session.phase.value).toBe('waiting');
+      return { env, task };
+    }
+    const click = (target: Element | null | undefined): void => {
+      target?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    };
+
+    it('neither goes on nor moves the focus on a click inside the feedback', async () => {
+      const { env, task } = await heldChoice();
+      input.blur();
+      click(container.querySelector('.nk-task__feedback p'));
+      await act(tick);
+      expect(env.session.task.value).toBe(task);
+      expect(document.activeElement).not.toBe(input);
+      // Enter gives the field its focus back, then goes on.
+      keydownOnBody('Enter');
+      await act(tick);
+      expect(document.activeElement).toBe(input);
+      expect(env.session.task.value).not.toBe(task);
+    });
+
+    it('does not go on with a click that ends a selection of text, and goes on with any other', async () => {
+      const { env, task } = await heldChoice();
+      const prompt = container.querySelector('[data-testid="task-prompt"]');
+      if (prompt === null) throw new Error('no prompt');
+      document.getSelection()?.selectAllChildren(prompt);
+      expect(document.getSelection()?.isCollapsed).toBe(false);
+      click(container.querySelector('.nk-task__stage'));
+      await act(tick);
+      expect(env.session.task.value).toBe(task);
+      document.getSelection()?.removeAllRanges();
+      click(container.querySelector('.nk-task__stage'));
+      await act(tick);
+      expect(env.session.task.value).not.toBe(task);
+    });
   });
 
   describe('feedback that teaches (D23)', () => {
@@ -877,8 +1077,12 @@ describe('learning session screen', () => {
       expect(group?.classList.contains(`nk-task__options--${String(task.options.length)}`)).toBe(
         task.options.length < 4,
       );
+      // The line under each kana is kept from the start (decision 211).
+      expect(group?.classList.contains('nk-task__options--romaji')).toBe(true);
       expect(cards().map((card) => card.textContent)).toEqual(
-        task.options.map((option, i) => `${String(i + 1)}${option.slice(option.indexOf(':') + 1)}`),
+        task.options.map(
+          (option, i) => `${String(i + 1)}${option.slice(option.indexOf(':') + 1)}\u00a0`,
+        ),
       );
     });
 
@@ -1141,6 +1345,25 @@ describe('learning session screen', () => {
       expect(line?.textContent).toContain('→');
       expect(line?.textContent).toContain(task.key.slice(task.key.indexOf(':') + 1));
       expect(line?.querySelector('.nk-fb-yours')).not.toBeNull();
+    });
+
+    it('shows the answer of a build on Enter after a rejected key, with no render (D7)', async () => {
+      const env = await setup(5, undefined, grown(...BASIC));
+      await mount(env.session);
+      await toTask(env, 'build');
+      const task = env.session.task.value;
+      if (task?.kind !== 'build') throw new Error('not a build');
+      const keys = await rendered(() => {
+        press('q');
+        press('Enter');
+      });
+      expect(keys).toEqual([]);
+      expect(env.session.notice.value).toEqual({
+        kind: 'revealed',
+        answer: canonicalFor(task.key),
+        token: 0,
+      });
+      expect(container.querySelector('[data-task-missed]')?.textContent).toBe('');
     });
 
     it('draws a build, types it with no render and shows its result once', async () => {

@@ -28,6 +28,7 @@ function isLinkOrControl(target: EventTarget | null): boolean {
 /**
  * Binds a learning session to the keyboard: letters through the input source (also Esc and
  * Backspace), the numbers 1–9 and Enter or Space for the choice and the pause after a wrong one,
+ * Enter for the answer while a rejected key stands (P16 plan, D7),
  * and the markers of a task that lost the window or the field. The hidden field belongs to the page and keeps the
  * focus through the session. Nothing here sets component state, so a key renders nothing.
  */
@@ -77,14 +78,27 @@ export function useSessionInput(
         return;
       }
       if (
-        (event.key === 'Enter' || event.key === ' ') &&
-        session.phase.value === 'waiting' &&
-        !isLinkOrControl(event.target) &&
+        (event.key !== 'Enter' && event.key !== ' ') ||
+        isLinkOrControl(event.target) ||
         // A click inside the report dialog leaves the focus on the page: the session still waits.
-        document.querySelector('dialog[open]') === null
+        document.querySelector('dialog[open]') !== null
       ) {
+        return;
+      }
+      const phase = session.phase.value;
+      if (phase === 'waiting') {
         event.preventDefault();
-        if (!event.repeat) session.advance();
+        if (event.repeat) return;
+        // A click on the feedback left the field without the focus: it takes it back, so the next
+        // task is typed at once (P16 plan, D11).
+        inputRef.current?.focus({ preventScroll: true });
+        session.advance();
+        return;
+      }
+      // While a rejected key stands after the buffer, Enter shows the answer as Esc does (D7).
+      if (phase === 'task' && event.key === 'Enter' && session.rejected.value) {
+        event.preventDefault();
+        if (!event.repeat) session.reveal();
       }
     };
     const onWindowFocus = (on: boolean) => (): void => {
@@ -112,7 +126,7 @@ export function useSessionInput(
       // The screen is gone (Back, another page): stop the pause timer so no session is counted.
       session.leave();
     };
-  }, [session]);
+  }, [session, inputRef]);
 
   return {
     source,
