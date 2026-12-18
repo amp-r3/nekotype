@@ -1,6 +1,6 @@
 # Documentation audit and plan, 2026-12-16
 
-An independent audit of the documentation and of how it is kept: what is wrong, why, what to change and in what order. Written against `main` at 172f759 (P16 PRs 1–6 merged). It fixes nothing. The maintainer answered its questions on 2026-12-16 (§7), and §4–§6 follow those answers.
+An independent audit of the documentation and of how it is kept: what is wrong, why, what to change and in what order. Written against `main` at 172f759 (P16 PRs 1–6 merged). It fixes nothing. The maintainer answered its questions on 2026-12-16 (§7), and §4–§6 follow those answers. §1–§3 stay as written, with the line numbers of 172f759; §4–§6 are the working plan and are kept current until its last step (§8 lists the changes).
 
 ## 1. Criteria
 
@@ -114,7 +114,7 @@ Severity:
 ## 4. Solutions
 
 - **F1.** `package.json` stays the only list of steps. `quality-gates.md` describes what each step checks and links the scripts; its item 7 loses the latency test. `quality.md` "Contents" lists the gates that run; the Lighthouse and sound rows say "planned (P14)" and "planned (P10)" under "Checked by". `README.md` links `quality-gates.md` instead of listing the steps.
-- **F2.** Every descriptive document follows the code in the pull request that changes it (Q1), as P16 does for `docs/architecture/`, whose scope line says "the code on `main`". `README.md` keeps what the product is and links [Phases](../spec/phases.md) for the status, so it changes about once a phase. Change `AGENTS.md:86`, `docs/README.md:10`, `docs/architecture/README.md:5`.
+- **F2.** Every descriptive document follows the code in the pull request that changes it (Q1), as P16 does for `docs/architecture/`, whose scope line says "the code on `main`". `README.md` keeps what the product is and links [Phases](../spec/phases.md) for the status, so it changes about once a phase. Change `AGENTS.md` ("Decisions and docs"), `docs/README.md:10`, `docs/architecture/README.md:5`.
 - **F3.** A ratchet in `docs:check` (Q3, §5, P8). Measured without table padding, 10 maintained files are over 20 KB, not 13; the history (F5) takes `quality.md` under the limit, and the cut of `README.md` (F2) most likely `README.md`, which leaves 8 to split.
 - **F4.** No figure that a script computes is copied into a maintained document. `README.md` links [quality.md](../spec/quality.md) and `pnpm run budget` and keeps the badge without a figure; `quality-gates.md` keeps no measured figures; the word counts link `build-report.json`; the content section of `README.md` links `packages/content/README.md`.
 - **F5.** The history leaves the spec for `docs/history/` (Q2), an append-only log held to the limits (§5, P9): `budgets.md` holds the figures, a column per phase and no notes; `pN.md`, one per closed phase, its "Closed" paragraph and the notes on its figures. `quality.md` keeps the budgets; `phases.md` keeps scope, acceptance and a one-line "Closed" that links `pN.md`.
@@ -130,7 +130,7 @@ Severity:
 
 ## 5. Prevention
 
-- **P1. `docs:check` is the one gate for documents.** It already runs in `verify:quick`, in the pre-push hook and on Markdown-only pull requests, so checks of documents there keep the rule of `ci-scope.mjs:11`. It gains, as errors: index checks (P2), references (P3), the ratchet (P8) and the facts of F8. From step 4 of §6 it prints no warnings.
+- **P1. `docs:check` is the one gate for documents.** Since #335 it also holds the 100-line limit of `AGENTS.md`. It already runs in `verify:quick`, in the pre-push hook and on Markdown-only pull requests, so checks of documents there keep the rule of `ci-scope.mjs:11`. It gains, as errors: index checks (P2), references (P3), the ratchet (P8) and the facts of F8. From step 4 of §6 it prints no warnings.
 - **P2. Indexes are checked.** One row per ADR file; the Status keyword of a row (in force, amended, superseded) matches the file's Status line; each folder of `docs/` with more than one file has a `README.md`; every file of `research/`, `reports/` and `archive/` is linked from its index.
 - **P3. References outside Markdown are checked.** A `pN-plan.md` named in a tracked file must exist at that path; a backticked repository path in a maintained document must exist, with an exception list for examples.
 - **P4. Planned is not present.** A convention in `docs/README.md`: a check, a budget or a file that does not exist yet is written "planned (Pn)".
@@ -152,15 +152,15 @@ Severity:
 
 ## 6. Steps
 
-Stage 1, now. Step 1 changes `quality.md`, `quality-gates.md`, `storage-sync.md` and `README.md`, which P16 PRs 9 and 10 change too: it merges before they start, or they rebase on it. P16 PR 7 changes another row of the ADR index.
+Stage 1, now. Step 1 changes `storage-sync.md`, which P16 PR 9 changes too, and `quality.md` and `docs/architecture/`, which PR 10 does: it merges before they start, or they rebase on it. Step 3 and step 4 change what the hooks and CI check, which is a risky change (`AGENTS.md`, "Git workflow"): each gets one review round in a fresh context (`/code-review`, or a subagent with the diff and `REVIEW.md`) before its push. P16 PR 7 changes another row of the ADR index.
 
-1. `docs/fix-discrepancies`: F1, F6, F7, F13, the figures of F4 in `README.md` and `quality-gates.md`, and the 8 long blocks of P8. Markdown only.
-2. `docs/doc-rules` with the ADR of P7: `AGENTS.md`, "Conventions" of `docs/README.md` (P4, P9), `phase-plans.md` (F12, P5), `docs/architecture/README.md` (F2), the pull request template (F14).
-3. `chore/docs-check`: P2, P3, the classes of P9 and the blocks of P8; sizes and blocks still reported, not failed. Tests with `node --test`, no new dependency. It changes a check of the hooks and CI, so the advisor reviews it before the push.
+1. `docs/fix-discrepancies`: F1, F6, F7 (the Status line and its row), F13, the figures of F4 in `README.md` and `quality-gates.md`, the stale sentence of F2 on new kana in `README.md`, what `docs/architecture/` missed of P16 PRs 3 and 4 (§8), and the 8 long blocks of P8. Markdown only. **Done** in the pull request of that branch.
+2. `docs/doc-rules` with the ADR of P7: `AGENTS.md`, "Conventions" of `docs/README.md` (P4, P9), `phase-plans.md` (F12, P5), `docs/architecture/README.md` (F2), step 3 of "Adding a decision" in the ADR README (F7), the pull request template (F14).
+3. `chore/docs-check`: P2, P3, the classes of P9 and the blocks of P8; sizes and blocks still reported, not failed. Tests with `node --test`, no new dependency.
 
 Stage 2, after P16 PR 10 is merged. Steps 4–9 come before the next phase starts. The splits may run beside it, but a phase pull request that must add to a listed file waits for its split, so the spec files go first.
 
-4. `chore/docs-ratchet`: P8 on, with `scripts/docs-debt.json`; from here `docs:check` prints no warning. The advisor reviews it, as step 3.
+4. `chore/docs-ratchet`: P8 on, with `scripts/docs-debt.json`; from here `docs:check` prints no warning.
 5. `docs/indexes`: F10.
 6. `docs/history`: F5, and the figures of F4 in the spec.
 7. `docs/readme`: `README.md` cut down (F2, F4).
@@ -181,3 +181,13 @@ Given on 2026-12-16.
 - **Q5. The accepted-input table:** it stays checked by review; it matches today.
 - **Q6. The form of the work:** separate `docs/` and `chore/` pull requests, no phase.
 - **Q7. Dated documents:** `research/` and `reports/` are not split and are checked for links only.
+
+## 8. Changes since the audit
+
+2026-12-18, after #335 (the agent rules as hooks and checks) and #336 (the verify skill):
+
+- **The review of a risky change** is made in a fresh context instead of by the advisor ([ADR 136](../adr/136-advisor-review-for-risky-changes-and-small-design-changes-in-the-design-system.md), Status). Steps 3 and 4 said "the advisor".
+- **`AGENTS.md` was cut to 80 lines,** so the line numbers of F2, F7 and F13 in it are those of 172f759. It no longer points to `docs/spec/architecture.md` for the imports between packages, as F6 says: ESLint holds them. The rules that F2, F7, F8 and F13 cite stand, in other words or lines.
+- **The overlap with P16** in §6 was too wide: PR 9 shares only `storage-sync.md` with step 1, and no card of P16 names the root `README.md`.
+- **F2 missed a lag of `docs/architecture/`.** P16 PRs 3 and 4 (#329, #330) changed the planner, the forecast, the statistics and the start of a session without updating `model.md` and `entities.md`. Step 1 adds it.
+- **Missing from §6** were the stale sentence of `README.md` that F2 names (now in step 1) and step 3 of the ADR README (F7, now in step 2).
