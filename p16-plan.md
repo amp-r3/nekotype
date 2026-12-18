@@ -165,6 +165,7 @@ Written on 2026-12-14 against `main` at 17d79ff. The causes, with their places i
 
 - The options of a recognition, a contrast and a transfer hold a line under the kana (`sub` of `OptionCard`), kept from the start with a no-break space.
 - After a wrong choice it shows the romaji (`displayRomaji`) of the option picked, in `miss`, and of the right one. After a right choice, and under the other options, it stays empty.
+- Below 640px the romaji stands under the kana in the same card (design decision 225), so that a pair such as きゃ fits.
 - The sentence for a screen reader stays. "Hiragana or katakana?" and "find the error" do not change.
 - It changes decision 160 ("A choice keeps the marks of its options").
 
@@ -180,25 +181,26 @@ Written on 2026-12-14 against `main` at 17d79ff. The causes, with their places i
   - a session, a test or a reading session is left as its leave button leaves it: the answers stay, a test with a recorded row shows its result, a reading with a word read its end;
   - an end screen (the summary, the test result, the end of reading) gives way to the home.
 - The link `learn` and the logo do the same from an end screen: its path is `/` already.
-- **The history** (`shared/lib/router.ts`). Every entry the router writes holds `{ at: number; layer: boolean }` in `history.state`; any other state reads as `{ at: 0, layer: false }`. At most one entry stands over the route's, however many layers are open.
+- **The history** (`shared/lib/router/router.ts`). Every entry the router writes holds `{ at: number; layer: boolean }` in `history.state`; any other state reads as `{ at: 0, layer: false }`. At most one entry stands over the route's, however many layers are open.
   - `openLayer(onBack: () => void): () => void` puts `onBack` on the list of layers. When the current entry is not a layer's, it pushes `{ at: at + 1, layer: true }` at the same address. The function it returns takes `onBack` off the list; the entry stays, _spent_, and the next layer takes it over.
   - `navigate` to the same path calls `onBack` of the top layer, or does nothing without one. To another path it replaces the current entry when that is a layer's or `replace` is asked, with `{ at, layer: false }`; else it pushes `{ at: at + 1, layer: false }`.
   - `popstate`, from the entry `from` to the entry `to`:
     - `from` is a layer's, `to.at < from.at` and a layer is open: `history.go(from.at - to.at)`, then `onBack` of the top layer. The current entry stays `from`;
     - `from` is a layer's and spent, and `to` is the entry right before it: `history.back()`, so that one press goes where the learner expects;
     - else the path is the location's, as now.
-  - `history.scrollRestoration` is `'manual'` on a layer's entry and `'auto'` on the others, so the home keeps its scroll.
+  - `history.scrollRestoration` is `'manual'` on a layer's entry and on the route entry it was opened over, and `'auto'` on the others, so the home keeps its scroll. "Back" over a layer lands on that route entry first, and a restored scroll would move the page under a dialog.
   - `startRouter` reads the entry again after a reload, and `resolvedPath` keeps `history.state` in its `replaceState`.
-- **The hook** `useLayer(open: boolean, onBack: () => void)` (`shared/lib/use-layer.ts`) holds a layer while `open` and calls the latest `onBack`. It has two users:
+- **The hook** `useLayer(open: boolean, onBack: () => void)` (`shared/lib/router/use-layer.ts`) holds a layer while `open` and calls the latest `onBack`. It has two users:
   - `LearnPage`, while the view is neither `home` nor `loading`: in a session what its leave button does, on an end screen `toHome()`;
   - `Dialog`, while it is open: the latest `onClose`. While a request runs (no `onClose`) "Back" does nothing.
-- Accepted: in a tab where nothing was open before the app, the first "Back" after a layer was left changes nothing on screen. "Back" while a session loads leaves the page, as now.
+- Accepted: in a tab where nothing was open before the app, the first "Back" after a layer was left changes nothing on screen. A dialog that opens with no action of the learner (another account after a sign-in) may not hold "Back" in Chromium. "Back" while a session loads leaves the page, as now.
 
 ### D13. When the forecast starts
 
 - The plays of `forecastRow` (`forecast.ts`) begin at a time read from the log, not from the clock. `startOf(state, habits, now)` gives `{ at, sitting }`, the moment the play begins and the beginning of its sitting:
   - within `GAP_MIN_MS` (one hour) of the last task: `at = lastTaskAt + habits.taskMs`, `sitting = sittingStart`;
-  - later: `at = last + habits.gapMs`, moved on by the whole days that have passed since, and `sitting = at`. `last` is `lastTaskAt`, or without one (a placement test moves no clock) the latest `lastAt` of the kana;
+  - later: `at = last + habits.gapMs`, moved on by the whole days that have passed since, and `sitting = at`. `last` is the later of `lastTaskAt` and the latest `lastAt` of the kana;
+  - never before that latest `lastAt`, within the hour too: a placement test moves no clock, and the kana it placed must not be moved back in time;
   - with no task and no kana: `now` for both.
 - The play starts with `now: from.at`, and its sittings begin at `from.sitting + n × habits.gapMs`.
 - `outlineSession` keeps `now`: it answers what a session started now would hold.
@@ -316,10 +318,11 @@ The small design changes (M1) are done: decisions 209–224 of [`docs/design/sou
   - A strong model takes the pull requests where a mistake reaches stored data, the hot path or the history of the browser (PRs 2–6), the close (PR 10) and the design changes (M1).
   - A weaker model takes the others, whose decisions this plan holds in full.
 - **The model.** PRs 2, 3 and 4 change rules of `packages/model`. Each runs `pnpm --filter @nekotype/sim run p9` and `run p11` on its branch and puts the output in its description. Every line of P9 and P11 must be met, and the maintainer consents before the merge (M2).
-- **Reviews before the push.** PRs 2, 3 and 4 are risky ([ADR 136](docs/adr/136-advisor-review-for-risky-changes-and-small-design-changes-in-the-design-system.md)): they change `packages/model`, and PR 3 also when an event is written. In each of them the executor runs the tests and commits. Then it runs `/code-review high` on the branch and fixes what the review confirms. Last, it prints `git diff origin/main...HEAD` and has the advisor review it (`AGENTS.md`, "Advisor"). In a session without the advisor the first review is the only one.
-- **PRs 5–9** run `/code-review` on the branch before the push at the level the table names, with no advisor review. PR 6 takes `high`: its code runs on every page, and a mistake there loses the learner's place.
+- **Reviews before the push.** PRs 2, 3 and 4 are risky ([ADR 136](docs/adr/136-advisor-review-for-risky-changes-and-small-design-changes-in-the-design-system.md)): they change `packages/model`, and PR 3 also when an event is written. Each got one `/code-review high` on its branch; their sessions had no advisor.
+- **PRs 5–9** are not risky, and run `/code-review` on the branch before the push at the level the table names. One that has to touch `packages/model`, the sync, the IndexedDB schema or a budget becomes risky: its review round is then in a fresh context, by `REVIEW.md` (`AGENTS.md`, "Git workflow"). PR 6 takes `high`: its code runs on every page, and a mistake there loses the learner's place.
 - The description of a reviewed pull request lists what the reviews found and what was fixed. PRs 1 and 10 are pushed without a review.
 - **Design first.** No code of PRs 5, 7, 8 and 9 comes before M1 is done. PR 5 copies the export into `docs/design/source/` (decisions from 209). It also edits this plan: the design brief is out, and the decision numbers are in cards 5, 7, 8 and 9. The other pull requests change no look.
+- **The documents.** A pull request that changes code described in `docs/architecture/` updates it there; PR 10 checks that nothing was missed.
 - **Decisions on record.** P16 writes no ADR: its decisions are rules of the app and the model (ADR 133). Where one changes a rule an ADR set, its pull request updates the ADR's Status line and its row in the index; the card names the ADR.
 
 ## 6. Maintainer's manual steps
@@ -332,24 +335,26 @@ Approve the changes of §4 in the design system, texts in both languages include
 
 ### M2. The consent to the model's changes
 
+Done: PRs 2, 3 and 4 are merged.
+
 Read the output of the simulator in PRs 2, 3 and 4 and consent to each. Blocks the merge of each.
 
 ## 7. Pull requests
 
-| PR  | Branch                       | Depends on                | Executor | Review before the push (§5)  |
-| --- | ---------------------------- | ------------------------- | -------- | ---------------------------- |
-| 1   | `p16-01-small-fixes`         | nothing                   | weaker   | none                         |
-| 2   | `p16-02-typed-answers`       | M2 before the merge       | strong   | `/code-review high`, advisor |
-| 3   | `p16-03-track-places`        | PR 2, M2 before the merge | strong   | `/code-review high`, advisor |
-| 4   | `p16-04-forecast-and-counts` | PR 3, M2 before the merge | strong   | `/code-review high`, advisor |
-| 5   | `p16-05-task-screen`         | PR 1, PR 2, M1            | strong   | `/code-review medium`        |
-| 6   | `p16-06-back`                | nothing                   | strong   | `/code-review high`          |
-| 7   | `p16-07-progress`            | PR 4, PR 5                | weaker   | `/code-review medium`        |
-| 8   | `p16-08-home-and-word-card`  | PR 4, PR 5                | weaker   | `/code-review medium`        |
-| 9   | `p16-09-results-and-texts`   | PR 5                      | weaker   | `/code-review medium`        |
-| 10  | `p16-10-close`               | PRs 6, 7, 8, 9            | strong   | none                         |
+| PR  | Branch                       | Depends on                | Executor | Review before the push (§5) |
+| --- | ---------------------------- | ------------------------- | -------- | --------------------------- |
+| 1   | `p16-01-small-fixes`         | nothing                   | weaker   | none                        |
+| 2   | `p16-02-typed-answers`       | M2 before the merge       | strong   | `/code-review high`         |
+| 3   | `p16-03-track-places`        | PR 2, M2 before the merge | strong   | `/code-review high`         |
+| 4   | `p16-04-forecast-and-counts` | PR 3, M2 before the merge | strong   | `/code-review high`         |
+| 5   | `p16-05-task-screen`         | PR 1, PR 2, M1            | strong   | `/code-review medium`       |
+| 6   | `p16-06-back`                | nothing                   | strong   | `/code-review high`         |
+| 7   | `p16-07-progress`            | PR 4, PR 5                | weaker   | `/code-review medium`       |
+| 8   | `p16-08-home-and-word-card`  | PR 4, PR 5                | weaker   | `/code-review medium`       |
+| 9   | `p16-09-results-and-texts`   | PR 5                      | weaker   | `/code-review medium`       |
+| 10  | `p16-10-close`               | PRs 6, 7, 8, 9            | strong   | none                        |
 
-PRs 1, 2, 6 and M1 can start at once. PRs 7, 8 and 9 can be worked on side by side.
+PRs 1–6 are merged (#327, #328, #329, #330, #332 and #331, in the order of the table). PRs 7, 8 and 9 wait for nothing more and can be worked on side by side.
 
 ### PR 1 — Small fixes
 
@@ -497,7 +502,7 @@ PRs 1, 2, 6 and M1 can start at once. PRs 7, 8 and 9 can be worked on side by si
   - check every acceptance item of P16 in [phases.md](docs/spec/phases.md) with its test, and every item of the report on the production build against §1;
   - check that the code matches the export;
   - write the "Closed" line, and move this plan to `docs/archive/` and take its row out of `docs/README.md`.
-- **Done when:** the description names the test or check of each acceptance item and the outcome of each item of the report, with the budgets and the costs of the phase ("End of P16" in quality.md). `docs/architecture/` describes P16.
+- **Done when:** the description names the test or check of each acceptance item and the outcome of each item of the report, with the budgets and the costs of the phase ("End of P16" in quality.md). `docs/architecture/` describes P16 (§5).
 - **Spec:** phases.md: P16 closed. quality.md: the figures.
 - **Size:** about 250 lines.
 
@@ -509,6 +514,6 @@ PRs 1, 2, 6 and M1 can start at once. PRs 7, 8 and 9 can be worked on side by si
 - **Two rules of a typo.** One kana and a stream keep their own code for a typo (D3). The tests of PR 2 run the same answers through both.
 - **The history differs between browsers.** The entries are numbered and a jump is answered by its length (D12). The e2e runs on Chromium and WebKit; Firefox was checked on the prototype, and PR 6 checks it by hand.
 - **A phone's 280 px.** D9 makes the notice line higher and D10 the cards of a choice. M1 checked every state before any code (decision 210 gives the heights), and the e2e of the layout holds it.
-- **The session runtime nears its line,** at 20.62 of 25 KB, and D7–D10 add to it. An executor whose figure would pass the line stops and asks (guide, "Deviations").
+- **The session runtime nears its line,** at 21.40 of 25 KB after PR 5 (20.62 before the phase). An executor whose figure would pass the line stops and asks (guide, "Deviations").
 - **A tab of the version before** goes on writing `start` when a session is entered and builds of 0 ms. Both are valid events, and the fold reads them as it did.
 - **Texts in two languages.** M1 approves them in the design system, and the parity test of the dictionaries holds the keys.

@@ -43,7 +43,7 @@ apps/web/src/
 
 ## Import rules and layer hierarchy
 
-1. **Unidirectional Dependency Flow:** Slices in higher layers may import slices from lower layers only (`app` → `pages` → `features` → `entities` → `shared`). Lower layers NEVER import from higher layers.
+1. **Unidirectional Dependency Flow:** Slices in higher layers may import slices from lower layers only (`app` → `pages` → `widgets` → `features` → `entities` → `shared`). Lower layers NEVER import from higher layers.
 2. **No Same-Layer Cross-Slice Imports:** Slices within the same layer (e.g. `entities/learn` and `entities/settings`) must never import from each other. They interact through compositional coordination in higher layers (`pages` or `features`).
 3. **Public API Facades:** All inter-slice imports must resolve through the target slice's root `index.ts` public re-export file. Deep internal imports (e.g. `@/entities/learn/model/log`) are forbidden and rejected by lint checks.
 4. **Zero-Assertion TypeScript:** The entire codebase operates under maximum strictness: zero `any`, zero `as T` type assertions, zero non-null assertions (`!`), and zero `@ts-ignore` or `eslint-disable` directives.

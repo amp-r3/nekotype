@@ -1,11 +1,11 @@
 # Architecture
 
-The repository is a pnpm monorepo with two applications and three packages. The frontend keeps Feature-Sliced Design with the baseline boundary linters.
+The repository is a pnpm monorepo with three applications (one of them a measurement tool) and five packages (one of them a simulator). The frontend keeps Feature-Sliced Design with the baseline boundary linters.
 
 ```
 nekotype/
 ├── apps/
-│   ├── web/        Preact + Vite + Tailwind v4, FSD: app → pages → features → entities → shared
+│   ├── web/        Preact + Vite + Tailwind v4, FSD: app → pages → widgets → features → entities → shared
 │   ├── api/        Hono app (OAuth, sync, reports), mounted by Pages Functions; its D1 migrations are in apps/api/migrations
 │   └── bench/      @nekotype/bench: the CPU and D1 measurement of one sync on Cloudflare (P5; a tool run by hand, never deployed to production)
 ├── functions/
@@ -14,8 +14,10 @@ nekotype/
 │   ├── engine/     @nekotype/engine: input engine, kana tables (with the sound of each kana from P10), visually-similar kana table; zero dependencies
 │   ├── model/      @nekotype/model: the knowledge model of P7 (FSRS-6, items, grades, the fold of the answer log, the planner, statistics and the learn view, the forecast); pure TypeScript for the browser, a Worker and Node; entry points: . and /testing (event builders and the synthetic log, for tests and measurements)
 │   ├── content/    @nekotype/content: dictionary build scripts → JSON chunks; not part of the runtime
-│   └── shared/     @nekotype/shared; entry points: /types, /runtime (type guards, the codec of log pages, the settings merge, sync constants), /schemas (valibot, server only), /testing (generated test data; for tests and measurements only)
-├── docs/           spec/, adr/, architecture/, archive/ (index: docs/README.md)
+│   ├── shared/     @nekotype/shared; entry points: /types, /runtime (type guards, the codec of log pages, the settings merge, sync constants), /schemas (valibot, server only), /testing (generated test data; for tests and measurements only)
+│   └── sim/        @nekotype/sim: the learner simulation: a reference learner and the production model through an adapter; prints the acceptance tables of P9 and P11 (a tool run by hand, never bundled)
+├── docs/           the documentation; docs/README.md is its index
+├── scripts/        check-docs.mjs, the check of the documentation (pnpm run docs:check)
 ├── wrangler.toml   the Pages project's configuration: bindings, variables, D1 databases per environment
 ├── pnpm-workspace.yaml
 └── .github/workflows/
@@ -34,8 +36,10 @@ The engine and all user data live in the browser. Pages Functions handle sign-in
 | `shared/schemas` | `shared/types`, valibot                                                                | application code                                                       |
 | `shared/testing` | `shared/types`, `shared/runtime`                                                       | application code; `apps/web` imports it from test files only           |
 | `content`        | `engine` (compile check for every item), `shared/types`, `shared/runtime`              | `apps/*`                                                               |
+| `sim`            | `engine`, `model`, `shared/types`, `shared/runtime`                                    | `apps/*`; nothing imports it                                           |
 | `apps/web`       | `engine`, `model` (lazy, never in the initial chunk), `shared/types`, `shared/runtime` | `shared/schemas`, `content`, `apps/api`                                |
 | `apps/api`       | `shared/*`; `engine` from v2 for server-side result validation                         | `apps/web`                                                             |
+| `apps/bench`     | `model`, `shared/*`, `apps/api`                                                        | `apps/web`; nothing imports it                                         |
 
 The `apps/web` restriction on `shared/schemas` is enforced by an ESLint import rule, so valibot never reaches the client bundle. The same rule keeps `shared/testing` out of the application: only test files may import it.
 
