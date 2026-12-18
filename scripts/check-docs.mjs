@@ -1,6 +1,7 @@
 // Checks the Markdown files of the repository (docs/README.md, "Conventions").
-// Fails on a relative link whose file or `#anchor` does not exist. Reports, without failing,
-// files over the size rule and paragraphs long enough to be split into a list.
+// Fails on a relative link whose file or `#anchor` does not exist and on an `AGENTS.md` over its
+// line limit. Reports, without failing, files over the size rule and paragraphs long enough to be
+// split into a list.
 // External URLs are not fetched. `docs/design/source/` is a verbatim export and is skipped.
 // Usage: node scripts/check-docs.mjs [file.md …]; with no arguments, every tracked Markdown file.
 import { execFileSync } from 'node:child_process';
@@ -14,6 +15,9 @@ const SKIPPED = ['docs/design/source/'];
 const UNMAINTAINED = ['docs/archive/', 'docs/adr/', /^p\d+-plan\.md$/];
 const MAX_FILE_BYTES = 20 * 1024;
 const MAX_PARAGRAPH_CHARS = 1000;
+// Agent instructions are loaded into every agent session: keep them short (ADR 105).
+const AGENT_FILE = /(^|\/)(AGENTS|CLAUDE)\.md$/;
+const MAX_AGENT_LINES = 100;
 
 const listed = process.argv.slice(2).filter((file) => file.endsWith('.md'));
 const files = (
@@ -75,6 +79,13 @@ for (const file of files) {
   const text = readFileSync(path, 'utf8');
   const lines = proseLines(text);
 
+  const lineCount = text.trimEnd().split('\n').length;
+  if (AGENT_FILE.test(file) && lineCount > MAX_AGENT_LINES) {
+    errors.push(
+      `${file}: ${lineCount} lines, the limit is ${MAX_AGENT_LINES}: move details into docs/ and link them`,
+    );
+  }
+
   lines.forEach((line, index) => {
     for (const match of line.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
       const target = match[1];
@@ -119,7 +130,7 @@ if (warnings.length > 0) {
   for (const warning of warnings) console.log(`  ${warning}`);
 }
 if (errors.length > 0) {
-  console.error(`check-docs: ${errors.length} broken links:`);
+  console.error(`check-docs: ${errors.length} errors:`);
   for (const error of errors) console.error(`  ${error}`);
   process.exit(1);
 }

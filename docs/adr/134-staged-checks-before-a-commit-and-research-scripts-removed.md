@@ -22,4 +22,4 @@
   - `.githooks/pre-commit`; `README.md` ("Git Hooks", the `packages/sim` row); [docs/architecture/quality-gates.md](../architecture/quality-gates.md); [docs/architecture/model.md](../architecture/model.md).
   - `packages/sim`: the scripts `sim`, `sensitivity`, `part3`, `part4`, `part5`, `p7`, `answer-time`, `p9-words`, `p9-tasks`, `p9-planner` and the dev dependency `ts-fsrs` are gone; `run.ts` loses the forward play of a research planner. The forecast of the production model stays. `packages/model/src/constants.ts` names `p9`.
   - [ADR 023](023-local-git-hooks-complement-ci.md) gets a Status line.
-- **Status:** In force.
+- **Status:** In force; `pre-commit` also rejects a commit to `main`, and the line limit of `AGENTS.md` moved to `docs:check`.
