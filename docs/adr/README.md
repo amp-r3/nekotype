@@ -45,7 +45,7 @@ When it is unclear, it is not an ADR: a rule in the spec can be raised to an ADR
 
    `Context`, `Decision`, `Justification` and `Status` are required. `Rejected alternatives` and `Consequences` are written when there is something to say; a short ADR may name rejected alternatives inside `Justification`. Fields specific to one decision (`Measured:`, `Open:`) go before `Status`, which is always last.
 
-3. Add a row to the "Decisions" table below, with its kind. If the decision replaces an earlier one, change the Status line of the earlier file (add one if it has none) and update its row.
+3. Add a row to the "Decisions" table below, with its kind. If the decision replaces or amends an earlier one, even in one point, change the Status line of the earlier file (add one if it has none) to name the new ADR and what it changes, and update its row.
 
 ## Index
 
@@ -130,6 +130,7 @@ The ADRs that meet the threshold, superseded ones included. Read the ones in for
 | [135](135-the-budgets-are-the-only-lines-and-cost-tests-report-until-p14.md)                 | The Budgets Are the Only Lines, and the Cost Tests of the Model and the Home Report Until P14                                                                | process    | In force                                  |
 | [136](136-advisor-review-for-risky-changes-and-small-design-changes-in-the-design-system.md) | The Advisor Reviews Risky Changes Only, and a Small Design Change Goes Straight Into the Design System                                                       | process    | In force                                  |
 | [137](137-log-and-sync-format-5-and-the-placement-answer.md)                                 | Log and Sync Format 5: the Placement Answer, the Test Event and Schema 9, and a Right Placement Answer as Evidence                                           | data       | In force                                  |
+| [138](138-how-the-documentation-is-kept.md)                                                  | How the Documentation Is Kept: Documents Follow the Code, a Computed Figure Has One Source, History Leaves the Spec, and `docs:check` Is the Gate            | process    | In force                                  |
 
 ### Earlier decisions below the threshold
 

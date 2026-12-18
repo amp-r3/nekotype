@@ -2,14 +2,14 @@
 
 Start here. Each folder has its own `README.md` with an index.
 
-| Folder                                        | Contents                                             | Status                                             |
-| --------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------- |
-| [spec/](spec/README.md)                       | MVP specification, one file per area                 | Normative: wins over every other document          |
-| [design/](design/README.md)                   | Design system: tokens, components, assets            | Visual reference; the spec wins                    |
-| [adr/](adr/README.md)                         | Architecture decision records, one file per decision | Append-only log                                    |
-| [architecture/](architecture/README.md)       | Architecture of the current code                     | Describes the code after the latest finished phase |
-| [guides/](guides/phase-plans.md)              | How-to instructions                                  | Maintained with the process it describes           |
-| [archive/](archive/v1-implementation-plan.md) | Historical documents                                 | Not maintained; kept for context                   |
+| Folder                                        | Contents                                             | Status                                    |
+| --------------------------------------------- | ---------------------------------------------------- | ----------------------------------------- |
+| [spec/](spec/README.md)                       | MVP specification, one file per area                 | Normative: wins over every other document |
+| [design/](design/README.md)                   | Design system: tokens, components, assets            | Visual reference; the spec wins           |
+| [adr/](adr/README.md)                         | Architecture decision records, one file per decision | Append-only log                           |
+| [architecture/](architecture/README.md)       | Architecture of the current code                     | Describes the code on `main`              |
+| [guides/](guides/phase-plans.md)              | How-to instructions                                  | Maintained with the process it describes  |
+| [archive/](archive/v1-implementation-plan.md) | Historical documents                                 | Not maintained; kept for context          |
 
 ## Where to find
 
@@ -77,13 +77,46 @@ Decisions are recorded in three places, by where they were made. Each has its ow
 
 ## Conventions
 
-- File and folder names are lowercase kebab-case. Every folder has a `README.md` index, except single-file folders.
-- One topic per file. When a file passes about 300 lines or 20 KB, split it and update the folder index. A paragraph or list item that grows past a few sentences is split into a list.
-- Link instead of copying: a fact lives in one place.
+The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). "Planned (audit, step n)" below means a step of the [documentation audit's plan](reports/2026-12-16-docs-audit-plan.md#6-steps).
+
+### Files and folders
+
+- File and folder names are lowercase kebab-case. A folder with more than one file has a `README.md` index.
+- One topic per file. A file that reaches the limit of its class is split, and the folder index is updated.
 - New kinds of documents get their own folder, created when the first document appears:
   - `guides/` — how-to instructions (adding a kana row, running the content pipeline, releasing);
   - `research/` — investigations and benchmarks that informed a decision;
-  - `reports/` — point-in-time reports, such as state audits. Name them `YYYY-MM-DD-topic.md`.
+  - `reports/` — point-in-time reports, such as state audits. Name them `YYYY-MM-DD-topic.md`;
+  - `history/` — planned (audit, step 6): how each phase closed and what it measured.
 - When a document stops being maintained, move it to `archive/` and add a note at the top saying what replaced it.
-- The working plan of a phase is `pN-plan.md` in the repository root, outside `docs/`. It holds the decisions an executor must not take and a list of pull requests, each a card of 5–10 lines; contracts stay in the spec and the code, and the plan links them instead of restating them. How it is written and how an executor works from it: [guides/phase-plans.md](guides/phase-plans.md). Where it and the spec disagree, the spec wins. The last pull request of the phase moves it to `archive/`, and the row in "Where to find" points to the next plan or is removed.
-- `pnpm run docs:check` (`scripts/check-docs.mjs`) fails on a relative link whose file or `#anchor` does not exist and lists the files and paragraphs over the size rule above. It runs in `verify:quick` and in the pre-push hook. `design/source/` is not checked; `archive/`, `adr/` and the phase plan are checked for links only.
+- The working plan of a phase is `pN-plan.md` in the repository root, outside `docs/`. Contracts stay in the spec and the code, and the plan links them. Where it and the spec disagree, the spec wins. How it is written, worked from and closed: [guides/phase-plans.md](guides/phase-plans.md).
+
+### Content
+
+- **Link instead of copying:** a fact lives in one place. A figure that a script computes (a bundle size, a word count) is not copied into a maintained document: link the script or the generated file.
+- **Documents follow the code.** The spec changes in the pull request that changes the behaviour; `README.md` and `architecture/` describe the code on `main` and change in the pull request that changes it.
+- **Planned is not present.** A check, a budget or a file that does not exist yet is written "planned (Pn)", with the phase that brings it, never in the present tense alone.
+- **The spec says what is required now.** How a phase closed and what it measured is history.
+
+### Classes of documents
+
+| Class      | Files                                                                            | Held to                                                                                      |
+| ---------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Maintained | Every Markdown file not named below                                              | Links; at most 20 KB; no long block                                                          |
+| History    | `docs/history/`, planned (audit, step 6)                                         | The limits of a maintained file; append-only: a wrong figure gets a dated correction line    |
+| Log        | `docs/adr/` with its index                                                       | Links; a record changes only in its Status line                                              |
+| Dated      | `docs/research/`, `docs/reports/`                                                | Links; not split or rewritten once merged, except a plan inside a report until its last step |
+| Archived   | `docs/archive/`; a phase plan in the root has the same limits while it is in use | Links                                                                                        |
+| Generated  | `packages/content/audit-*.md`; `docs/design/source/`                             | Links; `docs/design/source/` is not checked at all                                           |
+
+- The size is measured without the padding Prettier adds to tables.
+- A long block is a paragraph, a list item or a table cell of more than 1,000 characters, its wrapped lines joined. Split it into a list.
+- The closing pull request of a phase adds its column to `docs/history/budgets.md` and writes its `docs/history/pN.md`; nothing else there is rewritten.
+
+### The check
+
+`pnpm run docs:check` (`scripts/check-docs.mjs`) is the one gate for documents. It runs in `verify:quick`, in the pre-push hook and in CI, on pull requests that change only Markdown too.
+
+- **Fails today** on a relative link whose file or `#anchor` does not exist, and on an `AGENTS.md` over 100 lines.
+- **Reports today**, without failing, files over 20 KB (table padding included) and paragraphs over 1,000 characters.
+- **Planned:** the indexes, the references to files and the classes above (audit, step 3), the size rule as an error with a list of old breaches that only shrinks (step 4), and the spec's constants, budgets and D1 schema against the code (step 9).
