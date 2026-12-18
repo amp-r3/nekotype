@@ -3,6 +3,13 @@
 # Bypass in an emergency with `git commit --no-verify`.
 set -eu
 
+# Every push to `main` deploys to production: changes reach it through a pull request. HEAD is
+# detached during a rebase, and then there is no branch to check.
+if [ "$(git symbolic-ref --quiet --short HEAD || true)" = main ]; then
+  echo 'pre-commit: do not commit to main; create a branch: git switch -c <branch>' >&2
+  exit 1
+fi
+
 staged=$(git diff --cached --name-only --diff-filter=ACMR)
 [ -z "$staged" ] && exit 0
 
