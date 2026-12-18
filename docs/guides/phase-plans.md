@@ -27,7 +27,7 @@ A decision is in the plan when an executor would otherwise have to choose: a nam
 
 ## Pull request cards
 
-A card is 5–10 lines:
+A card is about 20 lines at most, so that it fits on one screen:
 
 - **Branch** and **depends on:** the pull requests and manual steps it waits for.
 - **Goal:** one or two sentences, and the decisions it builds (D-numbers).
@@ -35,7 +35,19 @@ A card is 5–10 lines:
 - **Spec:** the spec items it changes; the ADR it writes, if any.
 - **Size:** about how many changed lines with tests.
 
-A card holds no lists of files, contracts or test cases beyond what the decisions say. A pull request is at most about 900 changed lines with tests: a size one executor session holds. The last pull request of a phase checks every acceptance item of [phases.md](../spec/phases.md), writes its "Closed" line and moves the plan to `docs/archive/`.
+A card holds no lists of files, contracts or test cases beyond what the decisions say. A pull request is at most about 900 changed lines with tests: a size one executor session holds.
+
+## The closing pull request
+
+The last pull request of a phase leaves the documents as the next phase needs them. Its card names what is particular to the phase; this list holds for every phase:
+
+- **Acceptance:** every item of the phase in [phases.md](../spec/phases.md) is checked, and the description names the test or the check that proves it.
+- **History:** the "Closed" line in phases.md, and the figures of the phase. Planned (step 6 of the [documentation audit's plan](../reports/2026-12-16-docs-audit-plan.md#6-steps)): the figures go to `docs/history/budgets.md`, the account of the phase to `docs/history/pN.md`, and "Closed" is one line that links it. Until then both stay in [quality.md](../spec/quality.md) and phases.md.
+- **ADRs:** the Status line and the index row of every ADR the phase amended or replaced.
+- **Open items:** the O-items the phase answered move to "Resolved items" of [decisions.md](../spec/decisions.md).
+- **Planned items:** what the phase built is no longer called "planned" anywhere (`git grep -i planned`).
+- **`README.md`:** the status line. `docs/architecture/` already describes the code; check that no pull request of the phase missed it.
+- **The plan** moves to `docs/archive/` with a note at its top, and its row in "Where to find" of [docs/README.md](../README.md#where-to-find) points to the next plan or is removed.
 
 ## Instructions for executors
 
@@ -54,4 +66,4 @@ One executor takes one pull request. `AGENTS.md` holds the rules of every change
 5. **Branches.** Cut the branch from fresh `origin/main`. When two pull requests of the plan change one file, the second to merge rebases on `main` and keeps both sides.
 6. **Budgets.** When the change touches `apps/web`, run `pnpm run build && pnpm run budget` before and after and write the figures in the description.
 7. **Tests.** Run the e2e files you touched on Chromium, and `pnpm run e2e:latency` when the hot path or `packages/model` changed (CI is the gate). Sign-in is hidden on previews ([backend.md](../spec/backend.md)): check what needs it locally with `pnpm run dev` and `pnpm run dev:api`.
-8. **The description** lists what changed and why, the deviations from the plan, anything outside the scope, what to check on the preview URL, the acceptance items closed with their tests, and the budget figures before and after.
+8. **The description** fills in `.github/pull_request_template.md`: what changed and why, the deviations from the plan, anything outside the scope, what to check on the preview URL, the acceptance items closed with their tests, and the budget figures before and after.

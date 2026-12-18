@@ -29,7 +29,7 @@ One unit test file: `cd <package> && pnpm exec vitest run src/path/file.test.ts`
 - Conventional Commits in English (`feat(scope): ...`), without AI attribution in commits or PR descriptions. The `commit-msg` hook checks commits only, so PR descriptions are up to you.
 - Hooks in `.githooks/` run checks automatically (`pre-commit`, `commit-msg`, `pre-push` with `pnpm run verify:quick`). Do not run `verify:quick` by hand or bypass hooks with `--no-verify`; if a hook fails, fix the cause.
 - Before pushing a risky change (`packages/engine`, `packages/model`, the sync, the IndexedDB or D1 schema, CI, hooks, budgets), run one review round in a fresh context: `/code-review`, or a subagent that gets the diff and `REVIEW.md`. The session that wrote the code does not review it: it repeats its own assumptions. Fix the Important findings, then push.
-- When the task is done, commit, push and open a PR without asking (a risky change: after its fresh review). The description lists what changed, why, anything touched outside the task's scope and what to check on the preview URL.
+- When the task is done, commit, push and open a PR without asking (a risky change: after its fresh review). The description fills in `.github/pull_request_template.md` (`gh pr create --body` does not insert it): what changed, why, anything touched outside the task's scope, the documents and what to check on the preview URL.
 
 ## Advisor
 
@@ -71,7 +71,8 @@ A keystroke of a recall task renders no component (at most one when it finishes 
 ## Decisions and docs
 
 - Write an ADR only for a decision that meets the threshold in `docs/adr/README.md` (ADR 133); in doubt, no ADR. Any other decision lives beside what it changes: a rule in the spec with its reason, alternatives and figures in the PR. Old ADRs are not rewritten: they get a Status line.
-- When behaviour defined in `docs/spec/` changes, update the spec in the same PR. `README.md` and `docs/architecture/` describe the code after the latest finished phase: update them in the PR that changes that code.
+- When behaviour defined in `docs/spec/` changes, update the spec in the same PR. `README.md` and `docs/architecture/` describe the code on `main`: update them in the PR that changes that code (ADR 138).
+- In maintained documents, link a figure that a script computes instead of copying it, and write what does not exist yet as "planned (Pn)". Size limits and the classes of documents: `docs/README.md`, "Conventions".
 - Design: variants are drawn in a workbench artifact, not in the design system, which holds only approved design. A small change (no new screen, no choice between variants) goes straight into the design system, not first into the code; the next code PR copies in its export (`docs/design/workflow.md`).
 
 ## Communication
