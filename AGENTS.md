@@ -25,7 +25,7 @@ One unit test file: `cd <package> && pnpm exec vitest run src/path/file.test.ts`
 
 - Work in the current branch. If it is `main` or its PR is already merged, create a branch from `origin/main`, one per logical change (`pN-...`, `fix/...`, `docs/...`). Never commit to `main`: every push to it deploys to production.
 - Conventional Commits in English: `feat(scope): ...`, `fix(...)`, `chore: ...`, `docs: ...`. No AI attribution: no `Co-Authored-By` trailer for an assistant, no "Generated with …" line.
-- Hooks in `.githooks/` run the checks: pre-commit the fast ones, pre-push `pnpm run verify:quick`. Do not run `verify:quick` by hand. Never bypass a hook with `--no-verify` unless the maintainer asks; if one fails, fix the cause.
+- Hooks in `.githooks/` run the checks: pre-commit the fast ones, pre-push `pnpm run verify:quick` (only formatting and `docs:check` when the push changes only `.md` files). Do not run `verify:quick` by hand. Never bypass a hook with `--no-verify` unless the maintainer asks; if one fails, fix the cause.
 - When the task is done, commit, push and open a PR without asking (a risky change with an advisor: push after its review, see below). The description lists what changed, why, anything touched outside the task's scope and what to check on the preview URL.
 - Never merge: merging deploys to production and is the maintainer's review step. When the maintainer says to merge: `gh pr merge --squash --delete-branch`.
 
