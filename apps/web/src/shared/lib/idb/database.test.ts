@@ -5,6 +5,29 @@ import { createDatabaseProvider, openDatabase } from './database';
 import { openRaw, deleteRaw } from './idb';
 import { DATABASE_NAME, SCHEMA_VERSION, STORES, STORE_NAMES } from './schema';
 
+/**
+ * The schema as last released to `main`. When this fails, raise `SCHEMA_VERSION` and only then copy
+ * the new version and stores here. It sees the stores, not the format of their records: a change of
+ * that format needs a new version too, and no test notices it.
+ */
+const SCHEMA_SNAPSHOT = {
+  version: 9,
+  stores: [
+    { name: 'settings' },
+    { name: 'log' },
+    { name: 'forecasts' },
+    { name: 'outbox' },
+    { name: 'meta' },
+  ],
+};
+
+it('changes the stores only together with SCHEMA_VERSION', () => {
+  expect(
+    { version: SCHEMA_VERSION, stores: STORES },
+    'The IndexedDB schema changed: raise SCHEMA_VERSION, then update SCHEMA_SNAPSHOT',
+  ).toEqual(SCHEMA_SNAPSHOT);
+});
+
 class FailingFactory extends IDBFactory {
   override open(): IDBOpenDBRequest {
     throw new Error('refused');
