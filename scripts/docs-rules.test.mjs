@@ -107,6 +107,7 @@ test('the keyword of a Status', () => {
     ['In force. Amended by [ADR 061](x.md): one key.', 'amended'],
     ['In force; point 3 is narrowed by [ADR 097](x.md)', 'amended'],
     ['In force. Point 4 superseded by [ADR 135](x.md).', 'amended'],
+    ['In force; point 4 superseded by 135', 'amended'],
     ['In force; pass line replaced by 082', 'amended'],
     ['Superseded', 'superseded'],
     ['Partially superseded by the spec', 'superseded'],
@@ -148,6 +149,25 @@ test('every ADR has one row with its Status', () => {
   assert.match(errors[4], /005-e\.md: no row/);
 });
 
+test('an ADR has its own number, a regular name and, from 133 on, a Status', () => {
+  const { errors } = check({
+    'docs/adr/README.md': [
+      row('132', '132-a.md', 'In force'),
+      row('132', '132-b.md', 'In force'),
+      row('133', '133-c.md', 'In force'),
+    ].join('\n'),
+    'docs/adr/0139-x.md': '',
+    'docs/adr/132-a.md': '',
+    'docs/adr/132-b.md': '',
+    'docs/adr/133-c.md': '',
+  });
+  assert.deepEqual(errors, [
+    'docs/adr/0139-x.md: not named NNN-short-title.md',
+    'docs/adr/132-b.md: the number 132 is taken by docs/adr/132-a.md',
+    'docs/adr/133-c.md: no Status line',
+  ]);
+});
+
 test('a missing index is reported, a file missing from an index is an error', () => {
   const { errors, warnings } = check({
     'docs/guides/only.md': '',
@@ -156,9 +176,13 @@ test('a missing index is reported, a file missing from an index is an error', ()
     'docs/research/README.md': '[a](a.md)',
     'docs/research/a.md': '',
     'docs/research/b.md': '',
+    'docs/research/sub/c.md': '',
   });
   assert.deepEqual(warnings, ['docs/reports/: 2 files and no README.md']);
-  assert.deepEqual(errors, ['docs/research/b.md: not linked from docs/research/README.md']);
+  assert.deepEqual(errors, [
+    'docs/research/b.md: not linked from docs/research/README.md',
+    'docs/research/sub/c.md: not linked from docs/research/README.md',
+  ]);
 });
 
 test('which backticked tokens are paths, and which of them exist', () => {
@@ -204,13 +228,13 @@ test('which backticked tokens are paths, and which of them exist', () => {
 });
 
 test('a path that names nothing is an error in a maintained document only', () => {
-  const text = 'See `src/gone.ts:12` and `src/here.ts`.';
+  const text = 'See `src/gone.ts:12,14` and `src/here.ts:1,2`.\n\n`src/next.ts`, planned (P15).';
   const { errors } = check({
     'README.md': text,
     'docs/reports/x.md': text,
     'src/here.ts': '',
   });
-  assert.deepEqual(errors, ['README.md:1: `src/gone.ts:12`: no such path in the repository']);
+  assert.deepEqual(errors, ['README.md:1: `src/gone.ts:12,14`: no such path in the repository']);
 });
 
 test('a plan is named by the path where it is now', () => {

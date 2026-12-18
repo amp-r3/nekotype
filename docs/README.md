@@ -102,7 +102,7 @@ The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). "Planned
 
 | Class      | Files                                                                            | Held to                                                                                      |
 | ---------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Maintained | Every Markdown file not named below                                              | Links; at most 20 KB; no long block                                                          |
+| Maintained | Every Markdown file not named below                                              | Links; at most 20 KB; no long block; paths in backticks exist                                |
 | History    | `docs/history/`, planned (audit, step 6)                                         | The limits of a maintained file; append-only: a wrong figure gets a dated correction line    |
 | Log        | `docs/adr/` with its index                                                       | Links; a record changes only in its Status line                                              |
 | Dated      | `docs/research/`, `docs/reports/`                                                | Links; not split or rewritten once merged, except a plan inside a report until its last step |
@@ -121,9 +121,9 @@ It **fails** on:
 
 - a relative link whose file or `#anchor` does not exist;
 - an `AGENTS.md` over 100 lines;
-- an ADR without exactly one row in its index, with two Status lines, or with a Status that the row contradicts (in force, amended, superseded);
+- an ADR without exactly one row in its index, with a number already taken, without a Status line (from 133 on), with two of them, or with a Status that the row contradicts (in force, amended, superseded);
 - a file of `research/`, `reports/` or `archive/` that the folder's index, once it has one, does not link;
-- a path in backticks in a maintained document that names no tracked file or folder. The path may be shortened (`model/log.ts`); a path that cannot exist in the repository goes into the exceptions of `scripts/docs-rules.mjs`.
+- a path in backticks in a maintained document that names no tracked file or folder. The path may be shortened (`model/log.ts`); a line that says "planned (Pn)" is skipped, and any other path that is not in the repository on purpose goes into the exceptions of `scripts/docs-rules.mjs`.
 
 It **reports**, without failing, what still has old breaches. Each becomes an error in the step that clears them:
 

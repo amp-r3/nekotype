@@ -12,6 +12,8 @@ export const MAX_AGENT_LINES = 100;
 const AGENT_FILE = /(^|\/)(AGENTS|CLAUDE)\.md$/;
 
 const ADR_INDEX = 'docs/adr/README.md';
+// Older entries may have no Status line (docs/adr/README.md).
+const STATUS_REQUIRED_FROM = 133;
 const ADR_FILE = /^docs\/adr\/(\d{3})-[^/]+\.md$/;
 // Every file of these folders is linked from the folder's index.
 const INDEXED = ['docs/research/', 'docs/reports/', 'docs/archive/'];
@@ -21,10 +23,10 @@ const PLAN = /[\w./-]*\bp\d+-plan\.md\b/g;
 const APPLIED = 'apps/api/migrations/';
 
 // Paths that a maintained document may name although no tracked file has them. Add one only for a
-// path that cannot exist in the repository; a file that moved is a reference to fix.
+// path that is missing on purpose; a file that moved is a reference to fix.
 const PATH_EXCEPTIONS = [
   // Made on the machine and ignored by git.
-  /(^|\/)(dist|\.cache|\.wrangler|font-src|[\w-]+\.local)(\/|$)/,
+  /(^|\/)(dist|node_modules|coverage|test-results|playwright-report|\.cache|\.wrangler|font-src|[\w-]+\.local)(\/|$)/,
   // Planned: the documentation audit, step 6, and the sounds of P10.
   /^(docs\/)?history\//,
   /^apps\/web\/src\/shared\/lib\/audio$/,
@@ -36,6 +38,8 @@ const PATH_EXCEPTIONS = [
   /^pages\/stats$/,
   /^scripts\/p9-jmdict\.py$/,
 ];
+// A line that says so may name a file that does not exist yet (docs/README.md, "Content").
+const PLANNED = /\bplanned \((P\d|audit)/i;
 // `<name>`, `NNNN`, `pN` and `...` stand for any name: the path is an example.
 const PLACEHOLDER = /[<>{}$]|\.\.\.|NNN|\bpN\b/;
 const FILE_EXTENSION = /\.(md|[cm]?[jt]sx?|json|css|html|toml|ya?ml|sql|py|sh|svg|woff2)$/;
@@ -148,7 +152,8 @@ export function blocksOf(text) {
  */
 export function statusKeyword(status) {
   if (/(^|[.;:]\s+)(partially )?superseded\b/i.test(status)) return 'superseded';
-  if (/\b(amended|narrowed|superseded by \[|replaced by)/i.test(status)) return 'amended';
+  if (/\b(amended|narrowed|superseded by (\[|(ADR )?\d)|replaced by)/i.test(status))
+    return 'amended';
   return 'in force';
 }
 
@@ -255,8 +260,9 @@ function checkSize({ file, text, warnings }) {
 
 function checkPaths({ file, text, matcher, errors }) {
   proseLines(text, true).forEach((line, index) => {
+    if (PLANNED.test(line)) return;
     for (const [, code] of line.matchAll(/`([^`\s]+)`/g)) {
-      const token = code.replace(/(:\d+(-\d+)?|#.*)$/, '');
+      const token = code.replace(/(:\d+(-\d+)?(,\d+(-\d+)?)*|#.*)$/, '');
       if (!matcher.isPath(token) || matcher.exists(token)) continue;
       if (PATH_EXCEPTIONS.some((exception) => exception.test(token))) continue;
       errors.push(`${file}:${index + 1}: \`${code}\`: no such path in the repository`);
@@ -276,6 +282,15 @@ function checkPlanReferences({ file, text, exists, warnings }) {
 
 function checkAdrIndex({ files, read, errors }) {
   const adrs = files.filter((file) => ADR_FILE.test(file));
+  const numbers = new Map();
+  for (const file of files) {
+    if (!file.startsWith('docs/adr/') || file === ADR_INDEX) continue;
+    const number = ADR_FILE.exec(file)?.[1];
+    if (number === undefined) errors.push(`${file}: not named NNN-short-title.md`);
+    else if (numbers.has(number)) {
+      errors.push(`${file}: the number ${number} is taken by ${numbers.get(number)}`);
+    } else numbers.set(number, file);
+  }
   if (adrs.length === 0) return;
   if (!files.includes(ADR_INDEX)) {
     errors.push(`${ADR_INDEX}: missing`);
@@ -301,6 +316,9 @@ function checkAdrIndex({ files, read, errors }) {
     }
     const text = read(file);
     const statusLines = proseLines(text).filter((line) => STATUS_LINE.test(line)).length;
+    if (statusLines === 0 && Number(ADR_FILE.exec(file)[1]) >= STATUS_REQUIRED_FROM) {
+      errors.push(`${file}: no Status line`);
+    }
     if (statusLines > 1) errors.push(`${file}: ${statusLines} Status lines, one is allowed`);
     const inFile = statusKeyword(statusOf(text));
     const inRow = statusKeyword(row.status);
@@ -313,22 +331,25 @@ function checkAdrIndex({ files, read, errors }) {
 }
 
 function checkFolderIndexes({ files, read, errors, warnings }) {
+  const documents = files.filter((file) => file.startsWith('docs/') && classOf(file) !== null);
   const folders = new Map();
-  for (const file of files) {
-    if (!file.startsWith('docs/') || classOf(file) === null) continue;
+  for (const file of documents) {
     const folder = `${dirname(file)}/`;
-    folders.set(folder, [...(folders.get(folder) ?? []), file]);
+    folders.set(folder, (folders.get(folder) ?? 0) + 1);
   }
-  for (const [folder, members] of folders) {
-    const index = `${folder}README.md`;
-    if (!members.includes(index)) {
-      if (members.length > 1) warnings.push(`${folder}: ${members.length} files and no README.md`);
-      continue;
+  for (const [folder, count] of folders) {
+    if (count > 1 && !documents.includes(`${folder}README.md`)) {
+      warnings.push(`${folder}: ${count} files and no README.md`);
     }
-    if (!INDEXED.includes(folder)) continue;
+  }
+  for (const folder of INDEXED) {
+    const index = `${folder}README.md`;
+    if (!documents.includes(index)) continue;
     const linked = new Set(linksOf(read(index)).map(({ target }) => resolveLink(index, target)));
-    for (const file of members) {
-      if (file !== index && !linked.has(file)) errors.push(`${file}: not linked from ${index}`);
+    for (const file of documents) {
+      if (file.startsWith(folder) && file !== index && !linked.has(file)) {
+        errors.push(`${file}: not linked from ${index}`);
+      }
     }
   }
 }
