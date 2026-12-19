@@ -99,6 +99,16 @@ function Changes({
   );
 }
 
+// A mix-up once for each pair, whichever kana of it was asked (decision 221).
+function pairsOf(mixups: SessionSummary['mixups']): SessionSummary['mixups'] {
+  const pairs = new Map<string, SessionSummary['mixups'][number]>();
+  for (const mixup of mixups) {
+    const pair = [mixup.key, mixup.chosen].sort().join('+');
+    if (!pairs.has(pair)) pairs.set(pair, mixup);
+  }
+  return [...pairs.values()];
+}
+
 /** What a learning session changed (docs/spec/learning.md, "Session summary"); empty sections are not shown. */
 export function SummaryPanel({ summary, change, track, onOpen }: SummaryPanelProps): JSX.Element {
   const confused = summary.mixups.length > 0 || summary.errors.length > 0;
@@ -158,15 +168,12 @@ export function SummaryPanel({ summary, change, track, onOpen }: SummaryPanelPro
           <Section title={t('learn.summary.confused')} testId="summary-confused">
             {summary.mixups.length > 0 && (
               <ul className="flex flex-col gap-1">
-                {summary.mixups.map(({ key, chosen }) => (
+                {pairsOf(summary.mixups).map(({ key, chosen }) => (
                   <li key={`${key}>${chosen}`} className="flex items-baseline gap-2">
                     <KanaText kanaKey={key} onOpen={onOpen} />
-                    <span className="text-fur-dim text-mono-romaji font-mono" aria-hidden="true">
-                      →
-                    </span>
                     <KanaText kanaKey={chosen} onOpen={onOpen} />
                     <span className="text-fur-dim text-ui-caption">
-                      {t('learn.summary.pickedInstead')}
+                      {t('learn.summary.mixedUp')}
                     </span>
                   </li>
                 ))}

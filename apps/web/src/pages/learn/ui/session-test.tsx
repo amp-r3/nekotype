@@ -1,7 +1,9 @@
 import type { ComponentChildren, JSX } from 'preact';
+import type { RowId } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
 import { Button } from '@/shared/ui';
+import { headOfRow } from '@/entities/learn';
 import { Cat } from '@/shared/ui/cat';
 import { KanaWord } from '@/shared/ui/kana-word';
 import type { KanaTaskProps } from '@/shared/ui/kana-task';
@@ -53,9 +55,12 @@ export function placeProps(task: PlaceTask, track: Track, total: number): Partia
  */
 export function testOpenStage(
   track: Track,
+  from: RowId | null,
   coarse: boolean,
   onStart: () => void,
 ): ComponentChildren {
+  // The vowels have no head: a test from them reads as from the start.
+  const head = from === null ? '' : headOfRow(from);
   return (
     <>
       <Cat mood="neutral" size={72} className="max-sm:size-14" />
@@ -63,7 +68,9 @@ export function testOpenStage(
         {t('test.open.title', { track: t(`learn.track.${track}`) })}
       </h2>
       <div className="nk-break__lines">
-        <p className="nk-break__d text-ui-label">{t('test.open.order')}</p>
+        <p className="nk-break__d text-ui-label">
+          {head === '' ? t('test.open.order') : t('test.open.orderFrom', { head })}
+        </p>
         <p className="nk-break__d text-ui-label">
           {t(coarse ? 'test.open.skipTouch' : 'test.open.skip')}
         </p>

@@ -225,6 +225,6 @@ describe('summary: the words a row opens', () => {
     await act(async () => {
       await loadWordIndex('hiragana');
     });
-    expect(opened()).toBe('the vowels are fully open');
+    expect(opened()).toBe('all the vowels are open');
   });
 });

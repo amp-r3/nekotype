@@ -541,6 +541,22 @@ describe('reset', () => {
     expect(event?.dev).toBe(isLogMeta(before) ? before.dev : '');
   });
 
+  it('says so and shows the stored log again when it cannot be cleared', async () => {
+    const db = createMemoryDb();
+    let failing = false;
+    const flaky: Db = {
+      ...db,
+      write: (writes) => (failing ? Promise.reject(new Error('blocked')) : db.write(writes)),
+    };
+    const env = await ready({ db: flaky });
+    env.store.introduce(A);
+    await settle(env);
+    failing = true;
+    await expect(env.store.reset()).resolves.toBe(false);
+    expect(env.store.view.value?.kana.get(A)?.state).toBe('learning');
+    expect(env.channel.post).not.toHaveBeenCalledWith({ kind: 'reset' });
+  });
+
   it('drops what was not written yet', async () => {
     const env = await ready();
     env.store.introduce(A);

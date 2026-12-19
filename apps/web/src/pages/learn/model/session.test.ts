@@ -1015,6 +1015,7 @@ describe('learning session: the round (D13, rule 6; decision 162)', () => {
       round: { n: 0, size },
       of: 'round',
       keys: env.wrong,
+      from: null,
     });
     expect(env.session.phase.value).toBe('waiting');
     expect(env.endSession).not.toHaveBeenCalled();

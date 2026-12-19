@@ -155,8 +155,8 @@ export interface LearnStore {
    * in that order, a rule's left out (P9 plan, D21). Null until ready.
    */
   recordTokens: (input: TokensInput) => readonly Verdict[] | null;
-  /** "Reset progress" (guests): clears the log. */
-  reset: () => Promise<void>;
+  /** "Reset progress" (guests): clears the log. False when the stored log could not be cleared. */
+  reset: () => Promise<boolean>;
   /** Reads the log again and folds it: the sync engine calls it after a pull. */
   reload: () => Promise<void>;
   /** Writes what is pending now, or waits for the write in progress. Never rejects. */
@@ -617,17 +617,23 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
       session = 'none';
       emptyLog();
       await writing;
+      let cleared = false;
       try {
         const db = await deps.db();
         await clearLog(db);
+        cleared = true;
         // The new identity is stored at once, so a tab that reads the log finds the same one.
         const stored = await loadLogMeta(db, deps.newId);
         if (isLogMeta(stored)) meta = stored;
         // The stored log is gone, so there is nothing a later write could replace.
         status.value = 'ready';
         deps.channel?.post({ kind: 'reset' });
+        return true;
       } catch {
-        // The log could not be cleared; what is stored stays until the next reset.
+        if (cleared) return true;
+        // The log could not be cleared: what is stored stays, so it is shown again.
+        await reload();
+        return false;
       }
     },
   };

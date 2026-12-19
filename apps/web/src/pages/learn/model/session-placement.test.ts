@@ -86,6 +86,19 @@ const stateOf = (env: Env, key: LearnKanaKey): string | undefined =>
 const tested = (env: Env): number => env.store.view.value?.stats.tested.hiragana ?? -1;
 
 describe('placement test: the opening screen (decision 181)', () => {
+  it.each([
+    ['from the start of the track', undefined, 'hiragana:k'],
+    ['from a row to continue from', 'hiragana:m', 'hiragana:m'],
+  ] as const)('names the first row it asks, %s (decision 220)', async (_, from, first) => {
+    const env = await setup((store, clock) => {
+      for (const kana of ['あ', 'い', 'う', 'え', 'お']) learnKana(store, clock, kana);
+    });
+    env.session.startTest('hiragana', from);
+    expect(env.session.task.value).toMatchObject({ kind: 'break', from: first });
+    env.session.advance();
+    expect(env.session.task.value).toMatchObject({ kind: 'place', row: first });
+  });
+
   it('opens every test with a screen of its own that logs nothing', async () => {
     const env = await setup();
     env.session.startTest('hiragana');
@@ -95,6 +108,7 @@ describe('placement test: the opening screen (decision 181)', () => {
       round: null,
       of: 'test',
       keys: [],
+      from: 'hiragana:vowels',
     });
     expect(env.session.phase.value).toBe('waiting');
     expect(env.session.total).toBe(rowsOf().length);
@@ -184,6 +198,8 @@ describe('placement test: the rows (D5, D6)', () => {
     expect(env.session.result.value).toEqual({
       track: 'hiragana',
       placed: [],
+      total: 0,
+      missed: ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ'].map(hira),
       next: 'hiragana:vowels',
       // Nothing introduced: a beginner is not offered to continue.
       continueFrom: null,
@@ -223,6 +239,8 @@ describe('placement test: the rows (D5, D6)', () => {
     expect(env.session.result.value).toEqual({
       track: 'hiragana',
       placed: ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ'].map(hira),
+      total: 10,
+      missed: ['さ', 'し', 'す', 'せ', 'そ', 'た', 'ち', 'つ', 'て', 'と'].map(hira),
       next: 'hiragana:s',
       continueFrom: 'hiragana:n',
       left: false,
@@ -372,6 +390,8 @@ describe('placement test: a row the store cannot record', () => {
     expect(env.session.result.value).toEqual({
       track: 'hiragana',
       placed: ['あ', 'い', 'う', 'え', 'お'].map(hira),
+      total: 5,
+      missed: [],
       next: 'hiragana:k',
       continueFrom: 'hiragana:k',
       left: true,

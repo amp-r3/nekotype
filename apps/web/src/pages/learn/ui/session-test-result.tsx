@@ -11,6 +11,7 @@ import { formatCount } from '../lib/format-count';
 import type { TestResult } from '../lib/test-result';
 import { useEnterKey } from '../lib/use-enter-key';
 import { Figure } from './session-figure';
+import { jp, kanaOfKey, rich } from './session-text';
 
 export type TestResultScreenProps = {
   readonly result: TestResult;
@@ -54,7 +55,8 @@ function useReadableCount(track: Track, view: LearnView | null): number {
 
 /**
  * The result of a placement test (P11 plan, D6; design decision 184), a page as the session summary:
- * the kana it placed, the words they make readable, the row learning starts from, the line on reviews, the track's table with the
+ * the kana the track's tests placed and those
+ * of this one, the words they make readable, the row learning starts from, the line on reviews, the track's table with the
  * placed kana and that row marked, the rows not checked, `go home` (Enter) and `continue the test`.
  * Below 640px the line and the actions stand over the table, so a phone reaches them.
  */
@@ -65,7 +67,7 @@ export function TestResultScreen({
   onContinue,
   inputRef,
 }: TestResultScreenProps): JSX.Element {
-  const { track, placed, next, continueFrom, left } = result;
+  const { track, placed, total, missed, next, continueFrom, left } = result;
   const count = placed.length;
   const all = t(`test.result.all.${track}`);
   const words = useReadableCount(track, view);
@@ -80,7 +82,7 @@ export function TestResultScreen({
       <h1 className="text-ui-heading text-fur">
         {t('test.result.title', { track: t(`learn.track.${track}`) })}
       </h1>
-      {count === 0 ? (
+      {total === 0 ? (
         <p className="text-ui-body text-fur" data-testid="test-result-none">
           {`${t('test.result.none')} ${
             next === null ? all : t('test.result.startsFrom', { from: fromRow(next) })
@@ -88,12 +90,21 @@ export function TestResultScreen({
         </p>
       ) : (
         <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
-            <Figure
-              lead={t('test.result.placed')}
-              parts={tPluralParts('test.result.kana', count)}
-              testId="test-result-count"
-            />
+          <div className="flex flex-wrap items-start gap-x-12 gap-y-4">
+            <div className="flex flex-col gap-1">
+              <Figure
+                lead={t('test.result.placed')}
+                parts={tPluralParts('test.result.kana', total)}
+                testId="test-result-count"
+              />
+              {count < total && (
+                <p className="text-ui-label text-fur-dim" data-testid="test-result-in-test">
+                  {rich('test.result.inTest', {
+                    count: <span className="text-fur">{count}</span>,
+                  })}
+                </p>
+              )}
+            </div>
             {words > 0 && (
               <Figure
                 lead={t('test.words')}
@@ -110,10 +121,22 @@ export function TestResultScreen({
               </p>
             </div>
           </div>
-          <p className="text-ui-body text-fur-dim max-w-[60ch]">{t('test.result.reviews')}</p>
+          <div className="flex flex-col gap-1">
+            <p className="text-ui-body text-fur-dim max-w-[60ch]">{t('test.result.reviews')}</p>
+            {missed.length > 0 && (
+              <p
+                className="text-ui-body text-fur-dim max-w-[60ch]"
+                data-testid="test-result-missed"
+              >
+                {rich('test.result.missed', {
+                  kana: <span className="text-fur">{jp(missed.map(kanaOfKey).join(' '))}</span>,
+                })}
+              </p>
+            )}
+          </div>
         </div>
       )}
-      {count > 0 && view !== null && (
+      {total > 0 && view !== null && (
         <div className="w-full max-sm:order-3">
           <KanaTable view={view} track={track} now={defaultClock.now()} startRow={next} />
         </div>

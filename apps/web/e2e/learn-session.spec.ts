@@ -45,7 +45,7 @@ test.describe('learning session on /', () => {
     await expect(page.getByRole('navigation')).toBeVisible();
     // The first session opened the vowels: the forecast change names them, and what it introduced
     // is a row of cells that open the details.
-    await expect(page.getByTestId('summary-forecast')).toContainText('the vowels are fully open');
+    await expect(page.getByTestId('summary-forecast')).toContainText('all the vowels are open');
     await expect(page.getByRole('button', { name: /^continue/ })).toBeVisible();
     const introduced = page.getByTestId('summary-introduced').getByTestId('summary-cell');
     await expect(introduced.first()).toBeVisible();
