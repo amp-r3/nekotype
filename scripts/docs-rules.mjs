@@ -7,6 +7,7 @@ const { dirname, join, normalize } = posix;
 
 export const MAX_FILE_BYTES = 20 * 1024;
 export const MAX_BLOCK_CHARS = 1000;
+export const DEBT_FILE = 'scripts/docs-debt.json';
 // Agent instructions are loaded into every agent session: keep them short (ADR 105).
 export const MAX_AGENT_LINES = 100;
 const AGENT_FILE = /(^|\/)(AGENTS|CLAUDE)\.md$/;
@@ -54,19 +55,24 @@ export function classOf(file) {
   return 'maintained';
 }
 
+const emptyInlineCode = (text) => text.replace(/`[^`]*`/g, '``');
+
 /** Text outside fenced code blocks, line by line; inline code is emptied unless kept. */
 export function proseLines(text, keepInlineCode = false) {
   let fence = null;
   return text.split('\n').map((line) => {
-    const opener = /^\s*(`{3,}|~{3,})/.exec(line);
-    if (opener) {
-      const mark = opener[1];
-      if (fence === null) fence = mark;
-      else if (mark.startsWith(fence)) fence = null;
+    const [, mark, rest] = /^\s*(`{3,}|~{3,})(.*)$/.exec(line) ?? [];
+    if (fence !== null) {
+      // Only a bare mark closes a block: "```js" inside one is its text.
+      if (mark?.startsWith(fence) && rest.trim() === '') fence = null;
       return '';
     }
-    if (fence !== null) return '';
-    return keepInlineCode ? line : line.replace(/`[^`]*`/g, '``');
+    // "```code```" on one line is inline code and opens nothing.
+    if (mark !== undefined && !(mark.startsWith('`') && rest.includes('`'))) {
+      fence = mark;
+      return '';
+    }
+    return keepInlineCode ? line : emptyInlineCode(line);
   });
 }
 
@@ -116,19 +122,24 @@ export function unpaddedBytes(text) {
  */
 export function blocksOf(text) {
   const blocks = [];
+  // Inline code is emptied after the lines are joined: a hard wrap may fall inside it.
+  const add = (block) => {
+    const content = emptyInlineCode(block.text);
+    blocks.push({ ...block, text: content, length: content.length });
+  };
   let open = null;
   const close = () => {
-    if (open !== null) blocks.push({ ...open, length: open.text.length });
+    if (open !== null) add(open);
     open = null;
   };
-  proseLines(text).forEach((raw, index) => {
+  proseLines(text, true).forEach((raw, index) => {
     const line = raw.replace(/^\s*(>\s?)+/, '').trim();
     if (isTableRow(line)) {
       close();
       const cells = cellsOf(line);
       if (isSeparator(cells)) return;
       for (const cell of cells) {
-        blocks.push({ kind: 'table cell', line: index + 1, text: cell, length: cell.length });
+        add({ kind: 'table cell', line: index + 1, text: cell });
       }
       return;
     }
@@ -246,14 +257,51 @@ function checkLinks({ file, text, exists, anchorsIn, errors }) {
   }
 }
 
-function checkSize({ file, text, warnings }) {
+/**
+ * The limits of a maintained file. `allowed` is its entry in `scripts/docs-debt.json`, the files that
+ * broke them when the check began to fail. A listed figure must be what the file measures now, so a
+ * listed file gets worse only together with a raised figure, which the review rejects.
+ */
+function checkSize({ file, text, allowed, errors }) {
   const bytes = unpaddedBytes(text);
-  if (bytes > MAX_FILE_BYTES) {
-    warnings.push(`${file}: ${(bytes / 1024).toFixed(1)} KB, over ${MAX_FILE_BYTES / 1024} KB`);
+  const long = blocksOf(text).filter((block) => block.length > MAX_BLOCK_CHARS);
+  // A file within a limit owes nothing there, and may grow up to it.
+  const owed = { bytes: bytes > MAX_FILE_BYTES ? bytes : 0, longBlocks: long.length };
+
+  if (allowed === undefined) {
+    if (owed.bytes > 0) {
+      errors.push(
+        `${file}: ${bytes} bytes, the limit is ${MAX_FILE_BYTES}: split it by topic and update the index`,
+      );
+    }
+    for (const { kind, line, length } of long) {
+      errors.push(
+        `${file}:${line}: a ${kind} of ${length} characters, the limit is ${MAX_BLOCK_CHARS}: shorten it or split it into a list`,
+      );
+    }
+    return;
   }
-  for (const block of blocksOf(text)) {
-    if (block.length > MAX_BLOCK_CHARS) {
-      warnings.push(`${file}:${block.line}: a ${block.kind} of ${block.length} characters`);
+  if (owed.bytes === 0 && owed.longBlocks === 0) {
+    errors.push(`${DEBT_FILE}: ${file} is within the limits now: remove its entry`);
+    return;
+  }
+  for (const key of ['bytes', 'longBlocks']) {
+    if (owed[key] === allowed[key]) continue;
+    if (owed[key] > allowed[key]) {
+      const where =
+        key === 'longBlocks' ? ` (lines ${long.map(({ line }) => line).join(', ')})` : '';
+      errors.push(
+        `${file}: ${key} ${owed[key]}${where}, over the ${allowed[key]} in ${DEBT_FILE}: a listed file does not get worse; shorten it or split it first`,
+      );
+    } else errors.push(`${DEBT_FILE}: ${file}: lower ${key} to ${owed[key]}`);
+  }
+}
+
+/** An entry of the list for a file that is gone or that has no limits. */
+function checkDebtFiles({ debt, documents, errors }) {
+  for (const file of Object.keys(debt)) {
+    if (!documents.includes(file) || classOf(file) !== 'maintained') {
+      errors.push(`${DEBT_FILE}: ${file} is not a maintained document: remove its entry`);
     }
   }
 }
@@ -357,11 +405,11 @@ function checkFolderIndexes({ files, read, errors, warnings }) {
 /**
  * Checks a set of files. `files`: every tracked path; `read`: the text of one, `null` when it is
  * binary; `exists`: whether a path, file or folder, exists; `only`: the Markdown files to check,
- * without the checks of the whole repository. `errors` fail the command, `warnings` are reported:
- * each kind of warning becomes an error once its old breaches are gone
- * (docs/reports/2026-12-16-docs-audit-plan.md, steps 4, 5 and 8).
+ * without the checks of the whole repository; `debt`: the content of `DEBT_FILE`. `errors` fail the
+ * command, `warnings` are reported: each kind of warning becomes an error once its old breaches are
+ * gone (docs/reports/2026-12-16-docs-audit-plan.md, steps 5 and 8).
  */
-export function checkDocs({ files, read, exists, only }) {
+export function checkDocs({ files, read, exists, only, debt = {} }) {
   const errors = [];
   const warnings = [];
   const anchors = new Map();
@@ -382,7 +430,7 @@ export function checkDocs({ files, read, exists, only }) {
       );
     }
     if (classOf(file) !== 'maintained') continue;
-    checkSize({ file, text, warnings });
+    checkSize({ file, text, allowed: debt[file], errors });
     checkPaths({ file, text, matcher, errors });
     checkPlanReferences({ file, text, exists, warnings });
   }
@@ -394,6 +442,7 @@ export function checkDocs({ files, read, exists, only }) {
       const text = read(file);
       if (text !== null) checkPlanReferences({ file, text, exists, warnings });
     }
+    checkDebtFiles({ debt, documents, errors });
     checkAdrIndex({ files, read, errors });
     checkFolderIndexes({ files, read, errors, warnings });
   }

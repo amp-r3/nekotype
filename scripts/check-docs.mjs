@@ -5,8 +5,8 @@
 // the checks of the whole repository (the indexes, the references in the code).
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { checkDocs } from './docs-rules.mjs';
+import { join, relative, resolve } from 'node:path';
+import { checkDocs, DEBT_FILE } from './docs-rules.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -23,7 +23,10 @@ const files = execFileSync('git', ['ls-files', '-z'], {
     return stat?.isFile() === true;
   });
 
-const listed = process.argv.slice(2).filter((file) => file.endsWith('.md'));
+const listed = process.argv
+  .slice(2)
+  .filter((file) => file.endsWith('.md'))
+  .map((file) => relative(ROOT, resolve(file)));
 const { documents, errors, warnings } = checkDocs({
   files,
   read: (file) => {
@@ -32,6 +35,7 @@ const { documents, errors, warnings } = checkDocs({
   },
   exists: (path) => existsSync(join(ROOT, path)),
   only: listed.length > 0 ? listed : undefined,
+  debt: JSON.parse(readFileSync(join(ROOT, DEBT_FILE), 'utf8')),
 });
 
 if (warnings.length > 0) {

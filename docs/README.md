@@ -122,11 +122,17 @@ It **fails** on:
 - an `AGENTS.md` over 100 lines;
 - an ADR without exactly one row in its index, with a number already taken, without a Status line (from 133 on), with two of them, or with a Status that the row contradicts (in force, amended, superseded);
 - a file of `research/`, `reports/` or `archive/` that the folder's index, once it has one, does not link;
+- a maintained file over 20 KB or with a long block, unless `scripts/docs-debt.json` lists it;
 - a path in backticks in a maintained document that names no tracked file or folder. The path may be shortened (`model/log.ts`); a line that says "planned (Pn)" is skipped, and any other path that is not in the repository on purpose goes into the exceptions of `scripts/docs-rules.mjs`.
+
+`scripts/docs-debt.json` holds the files that broke the limits when the check began to fail: for each, its size (`bytes`, without table padding; 0 once it is within the limit), its number of long blocks (`longBlocks`) and the `step` of the audit's plan that removes it. A figure must match what the file measures now:
+
+- a listed file that grows or gains a long block fails: shorten it in the same change, or split it first;
+- a listed file that shrinks fails until its entry is lowered to the figure in the message, or removed once the file is within the limits;
+- no file is added to the list and no figure is raised: the check cannot see this, so the review rejects it. The last split removes the list and the code that reads it.
 
 It **reports**, without failing, what still has old breaches. Each becomes an error in the step that clears them:
 
-- maintained files over 20 KB and long blocks (audit, step 4, with a list of old breaches that only shrinks);
 - a folder of `docs/` with more than one file and no `README.md` (step 5);
 - a phase plan named, in the code or in a maintained document, by a path where it no longer is (step 8). The applied D1 migrations are left as they are.
 
