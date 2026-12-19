@@ -1,5 +1,5 @@
-// The bodies `measure.ts` sends to `/api/sync` (ADR 086): a session batch, a 256 KB batch
-// and a settings-only batch of format 5.
+// The bodies `measure.ts` sends to `/api/sync` (docs/archive/p7-plan.md, D24): a session batch,
+// a 256 KB batch and a settings-only batch of format 5.
 import { MAX_BODY_BYTES } from '../../api/src/lib/body';
 import { MAX_PAGE_EVENTS, encodePage } from '@nekotype/shared/runtime';
 import type { LearnKanaKey, LogEvent, SyncRequest, TaskKind } from '@nekotype/shared/types';

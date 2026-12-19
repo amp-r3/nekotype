@@ -1,7 +1,7 @@
 import { hashToken } from './auth/session';
 import { createUser } from './db/users';
 
-// Helpers of the API tests (ADR 083): a wrapper that counts the statements of a request and
+// Helpers of the API tests: a wrapper that counts the statements of a request and
 // sums the rows it wrote, and the means to sign a user in.
 
 export interface DbLog {

@@ -1,6 +1,5 @@
 // Checks the documentation: the rules are in docs/README.md, "Conventions", their code in
-// `docs-rules.mjs`. Every breach fails the command. External URLs are not
-// fetched.
+// `docs-rules.mjs`. Every breach fails the command. External URLs are not fetched.
 // Usage: node scripts/check-docs.mjs [file.md …]; with arguments, only those Markdown files and not
 // the checks of the whole repository (the indexes, the references in the code).
 import { execFileSync } from 'node:child_process';

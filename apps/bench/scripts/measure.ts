@@ -1,5 +1,6 @@
 // Deploys the bench to the Pages project `nekotype-bench`, tails it and measures one request of the
-// real `/api/sync` in a cold and a warm isolate (ADR 086). Usage: `pnpm --filter @nekotype/bench run measure [--out file.json] [--only name,name]`.
+// real `/api/sync` in a cold and a warm isolate (ADR 086; docs/archive/p7-plan.md, D24).
+// Usage: `pnpm --filter @nekotype/bench run measure [--out file.json] [--only name,name]`.
 import { execFileSync, spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
