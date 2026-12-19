@@ -219,10 +219,7 @@ pnpm exec wrangler pages deploy apps/web/dist --project-name nekotype --branch=m
 
 ## 🏛️ Architecture & Documentation
 
-- **[docs/README.md](docs/README.md):** Documentation index — where to find each topic.
-- **[docs/spec/](docs/spec/README.md):** MVP specification, one file per area. Normative.
-- **[docs/adr/](docs/adr/README.md):** Architecture decision records, one file per decision.
-- **[docs/architecture/](docs/architecture/README.md):** Architecture of the current code, one file per area: layers, import boundaries, the NFA romaji engine, two-tier spelling tables, extension recipes.
+- **[docs/README.md](docs/README.md):** Documentation index — the specification, the decisions, the architecture of the code, and where to find each topic.
 - **[AGENTS.md](AGENTS.md):** Rules for AI coding agents (`CLAUDE.md` is a symlink to it).
 
 ---

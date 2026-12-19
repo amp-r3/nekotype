@@ -49,6 +49,8 @@ const FILE_EXTENSION = /\.(md|[cm]?[jt]sx?|json|css|html|toml|ya?ml|sql|py|sh|sv
 export function classOf(file) {
   if (file.startsWith('docs/design/source/')) return null;
   if (file.startsWith('docs/adr/')) return 'log';
+  // The index of a folder of dated files changes with every new one.
+  if (INDEXED.some((folder) => file === `${folder}README.md`)) return 'maintained';
   if (file.startsWith('docs/research/') || file.startsWith('docs/reports/')) return 'dated';
   if (file.startsWith('docs/archive/') || /^p\d+-plan\.md$/.test(file)) return 'archived';
   if (/^packages\/content\/audit-[^/]+\.md$/.test(file)) return 'generated';
@@ -378,7 +380,7 @@ function checkAdrIndex({ files, read, errors }) {
   }
 }
 
-function checkFolderIndexes({ files, read, errors, warnings }) {
+function checkFolderIndexes({ files, read, errors }) {
   const documents = files.filter((file) => file.startsWith('docs/') && classOf(file) !== null);
   const folders = new Map();
   for (const file of documents) {
@@ -387,7 +389,7 @@ function checkFolderIndexes({ files, read, errors, warnings }) {
   }
   for (const [folder, count] of folders) {
     if (count > 1 && !documents.includes(`${folder}README.md`)) {
-      warnings.push(`${folder}: ${count} files and no README.md`);
+      errors.push(`${folder}: ${count} files and no README.md`);
     }
   }
   for (const folder of INDEXED) {
@@ -406,8 +408,8 @@ function checkFolderIndexes({ files, read, errors, warnings }) {
  * Checks a set of files. `files`: every tracked path; `read`: the text of one, `null` when it is
  * binary; `exists`: whether a path, file or folder, exists; `only`: the Markdown files to check,
  * without the checks of the whole repository; `debt`: the content of `DEBT_FILE`. `errors` fail the
- * command, `warnings` are reported: each kind of warning becomes an error once its old breaches are
- * gone (docs/reports/2026-12-16-docs-audit-plan.md, steps 5 and 8).
+ * command, `warnings` are reported: the old references to phase plans, an error once they are gone
+ * (docs/reports/2026-12-16-docs-audit-plan.md, step 8).
  */
 export function checkDocs({ files, read, exists, only, debt = {} }) {
   const errors = [];
@@ -444,7 +446,7 @@ export function checkDocs({ files, read, exists, only, debt = {} }) {
     }
     checkDebtFiles({ debt, documents, errors });
     checkAdrIndex({ files, read, errors });
-    checkFolderIndexes({ files, read, errors, warnings });
+    checkFolderIndexes({ files, read, errors });
   }
   return { documents, errors, warnings };
 }

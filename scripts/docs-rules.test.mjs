@@ -31,6 +31,9 @@ test('classes follow the table of docs/README.md', () => {
   assert.equal(classOf('docs/adr/README.md'), 'log');
   assert.equal(classOf('docs/research/2026-01-01-x.md'), 'dated');
   assert.equal(classOf('docs/reports/2026-01-01-x.md'), 'dated');
+  for (const folder of ['research', 'reports', 'archive']) {
+    assert.equal(classOf(`docs/${folder}/README.md`), 'maintained');
+  }
   assert.equal(classOf(`docs/archive/${plan(5)}`), 'archived');
   assert.equal(classOf(plan(16)), 'archived');
   assert.equal(classOf('packages/content/audit-words.md'), 'generated');
@@ -219,8 +222,8 @@ test('an ADR has its own number, a regular name and, from 133 on, a Status', () 
   ]);
 });
 
-test('a missing index is reported, a file missing from an index is an error', () => {
-  const { errors, warnings } = check({
+test('a missing index and a file missing from an index are errors', () => {
+  const { errors } = check({
     'docs/guides/only.md': '',
     'docs/reports/a.md': '',
     'docs/reports/b.md': '',
@@ -229,8 +232,8 @@ test('a missing index is reported, a file missing from an index is an error', ()
     'docs/research/b.md': '',
     'docs/research/sub/c.md': '',
   });
-  assert.deepEqual(warnings, ['docs/reports/: 2 files and no README.md']);
   assert.deepEqual(errors, [
+    'docs/reports/: 2 files and no README.md',
     'docs/research/b.md: not linked from docs/research/README.md',
     'docs/research/sub/c.md: not linked from docs/research/README.md',
   ]);
