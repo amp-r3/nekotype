@@ -5,7 +5,7 @@
     "step": 10
   },
   "docs/architecture/pages.md": {
-    "bytes": 44337,
+    "bytes": 44308,
     "longBlocks": 9,
     "step": 10
   },
@@ -15,22 +15,22 @@
     "step": 10
   },
   "docs/spec/decisions.md": {
-    "bytes": 34766,
+    "bytes": 34732,
     "longBlocks": 2,
     "step": 10
   },
   "docs/spec/frontend.md": {
-    "bytes": 21550,
+    "bytes": 21496,
     "longBlocks": 1,
     "step": 10
   },
   "docs/spec/learning.md": {
-    "bytes": 64152,
+    "bytes": 64004,
     "longBlocks": 4,
     "step": 10
   },
   "docs/spec/metrics.md": {
-    "bytes": 22682,
+    "bytes": 22608,
     "longBlocks": 3,
     "step": 10
   },

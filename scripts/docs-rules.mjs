@@ -320,11 +320,11 @@ function checkPaths({ file, text, matcher, errors }) {
 }
 
 /** A phase plan moves to `docs/archive/` when its phase closes: a reference names where it is now. */
-function checkPlanReferences({ file, text, exists, warnings }) {
+function checkPlanReferences({ file, text, exists, errors }) {
   text.split('\n').forEach((line, index) => {
     for (const [reference] of line.matchAll(PLAN)) {
       if (exists(normalize(reference)) || exists(join(dirname(file), reference))) continue;
-      warnings.push(`${file}:${index + 1}: ${reference}: no such file; name the plan by its path`);
+      errors.push(`${file}:${index + 1}: ${reference}: no such file; name the plan by its path`);
     }
   });
 }
@@ -406,13 +406,11 @@ function checkFolderIndexes({ files, read, errors }) {
 /**
  * Checks a set of files. `files`: every tracked path; `read`: the text of one, `null` when it is
  * binary; `exists`: whether a path, file or folder, exists; `only`: the Markdown files to check,
- * without the checks of the whole repository; `debt`: the content of `DEBT_FILE`. `errors` fail the
- * command, `warnings` are reported: the old references to phase plans, an error once they are gone
- * (docs/reports/2026-12-16-docs-audit-plan.md, step 8).
+ * without the checks of the whole repository; `debt`: the content of `DEBT_FILE`. Every
+ * error fails the command.
  */
 export function checkDocs({ files, read, exists, only, debt = {} }) {
   const errors = [];
-  const warnings = [];
   const anchors = new Map();
   const anchorsIn = (file) => {
     if (!anchors.has(file)) anchors.set(file, anchorsOf(read(file)));
@@ -433,7 +431,7 @@ export function checkDocs({ files, read, exists, only, debt = {} }) {
     if (classOf(file) !== 'maintained') continue;
     checkSize({ file, text, allowed: debt[file], errors });
     checkPaths({ file, text, matcher, errors });
-    checkPlanReferences({ file, text, exists, warnings });
+    checkPlanReferences({ file, text, exists, errors });
   }
 
   if (only === undefined) {
@@ -441,11 +439,11 @@ export function checkDocs({ files, read, exists, only, debt = {} }) {
       if (file.endsWith('.md') || file.startsWith('docs/design/source/')) continue;
       if (file.startsWith(APPLIED)) continue;
       const text = read(file);
-      if (text !== null) checkPlanReferences({ file, text, exists, warnings });
+      if (text !== null) checkPlanReferences({ file, text, exists, errors });
     }
     checkDebtFiles({ debt, documents, errors });
     checkAdrIndex({ files, read, errors });
     checkFolderIndexes({ files, read, errors });
   }
-  return { documents, errors, warnings };
+  return { documents, errors };
 }

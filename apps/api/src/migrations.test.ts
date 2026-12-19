@@ -2,8 +2,8 @@ import { env } from 'cloudflare:workers';
 import { readSettings } from '@nekotype/shared/runtime';
 import { describe, expect, it } from 'vitest';
 
-// Migration 0002 rewrites the rows of P5 and 0003 drops the typing table and columns (p6-plan.md,
-// D9). The setup has applied every migration to an empty database, so each test first puts back the
+// Migration 0002 rewrites the rows of P5 and 0003 drops the typing table and columns (ADR 096).
+// The setup has applied every migration to an empty database, so each test first puts back the
 // schema of P5 (the columns and the table 0003 dropped), writes rows with the shapes P5 stored and
 // runs the statements of the migration under test on them.
 

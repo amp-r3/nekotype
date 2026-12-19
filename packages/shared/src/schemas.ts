@@ -3,7 +3,7 @@ import { isLogPage } from './log-codec';
 import { SYNC_FORMAT_VERSION } from './sync-format';
 import type { LogPage, ReportRequest, SyncRequest, ValidSettings } from './types';
 
-// The valibot schemas of the API (p5-plan.md, D10). Server only: the client imports `shared/types`
+// The valibot schemas of the API (docs/spec/backend.md, "API"). Server only: the client imports `shared/types`
 // and `shared/runtime`, so valibot never reaches its bundle (lint rule in apps/web). Each schema is
 // declared against its type, so the two cannot drift apart at compile time. Objects are strict: an
 // unknown key is a `400`, never dropped in silence (A28).

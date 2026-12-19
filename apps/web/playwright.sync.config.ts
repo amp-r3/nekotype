@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// The sync tests (p5-plan.md, D9) run against the production bundle served by `wrangler pages dev`
+// The sync tests (ADR 091) run against the production bundle served by `wrangler pages dev`
 // together with the real API code, a local D1 and a fake OAuth provider: `e2e/sync-server/` builds
 // and starts it. Chromium only; two devices are covered below the browser (ADR 052). A test
 // signs in as the user named in the cookie `e2e_user`; every test uses a name of its own, because

@@ -8,7 +8,7 @@ export type ChangeChannel = {
 
 /**
  * Tells the other tabs that a stored record changed; they read the records again and merge them
- * with what they hold (p5-plan.md, D18). A no-op in unit tests and where `BroadcastChannel` is
+ * with what they hold (docs/spec/storage-sync.md, "Two tabs"). A no-op in unit tests and where `BroadcastChannel` is
  * missing.
  */
 export function changeChannel(name: string): ChangeChannel {

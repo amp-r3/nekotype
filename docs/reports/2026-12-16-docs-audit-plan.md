@@ -164,7 +164,7 @@ Stage 2, after P16 PR 10 is merged. Steps 4–9 come before the next phase start
 5. `docs/indexes`: F10, and an index of `docs/reports/`, which P2 needs too. **Done** in the pull request of that branch.
 6. `docs/history`: F5 with the folder's index, and the figures of F4 in the spec. **Done** in the pull request of that branch.
 7. `docs/readme`: `README.md` cut down (F2, F4). **Done** in the pull request of that branch.
-8. `chore/plan-references`: F11; the migrations stay.
+8. `chore/plan-references`: F11; the migrations stay. **Done** in the pull request of that branch.
 9. `chore/docs-facts`: the facts of F8.
 10. `docs/split-<file>`: the 8 files still over the limit, one pull request each, largest first: `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`. Each updates the links, anchors and code comments that name the old path (`git grep docs/spec/<file>`) and lowers its entry of the list.
 
@@ -217,3 +217,8 @@ Given on 2026-12-16.
 
 - **Deployment had no other home.** The pipeline, the one-time setup, the secrets and the manual deploy moved from `README.md` to [a guide](../guides/deployment.md), and `docs/guides/` got its index.
 - **The status line of `README.md` names no phases,** only links them, so a closing pull request updates the features instead (P5 said the status line).
+
+2026-12-19, while writing step 8:
+
+- **F11 counted file names only.** About 340 lines of code comments and tests cite a decision of a plan without its file ("P9 plan, D20"), and some by a bare number ("D17"). `docs:check` does not see them, and step 8 leaves them: each is replaced when its code changes.
+- **No warnings are left,** so `docs:check` lost its second list: every breach is an error.

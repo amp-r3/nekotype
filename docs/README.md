@@ -80,6 +80,7 @@ The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). A step n
 
 - **Link instead of copying:** a fact lives in one place. A figure that a script computes (a bundle size, a word count) is not copied into a maintained document: link the script or the generated file.
 - **Documents follow the code.** The spec changes in the pull request that changes the behaviour; `README.md` and `architecture/` describe the code on `main` and change in the pull request that changes it.
+- **A closed plan is not a source.** The spec cites the pull request that brought a rule (#329), not a decision of a phase plan by its number. The code cites the section of the spec or the ADR that holds the rule, and a plan by its path (`docs/archive/p5-plan.md`) only where nothing else holds it.
 - **Planned is not present.** A check, a budget or a file that does not exist yet is written "planned (Pn)", with the phase that brings it, never in the present tense alone.
 - **The spec says what is required now.** How a phase closed and what it measured is history.
 
@@ -110,16 +111,13 @@ It **fails** on:
 - a folder of `docs/` with more than one file and no `README.md`;
 - a file of `history/`, `research/`, `reports/` or `archive/` that the folder's index, when it has one, does not link;
 - a maintained file over 20 KB or with a long block, unless `scripts/docs-debt.json` lists it;
-- a path in backticks in a maintained document that names no tracked file or folder. The path may be shortened (`model/log.ts`); a line that says "planned (Pn)" is skipped, and any other path that is not in the repository on purpose goes into the exceptions of `scripts/docs-rules.mjs`.
+- a path in backticks in a maintained document that names no tracked file or folder. The path may be shortened (`model/log.ts`); a line that says "planned (Pn)" is skipped, and any other path that is not in the repository on purpose goes into the exceptions of `scripts/docs-rules.mjs`;
+- a phase plan named, in the code or in a maintained document, by a path where it no longer is. The applied D1 migrations are left as they are.
 
 `scripts/docs-debt.json` holds the files that broke the limits when the check began to fail: for each, its size (`bytes`, without table padding; 0 once it is within the limit), its number of long blocks (`longBlocks`) and the `step` of the audit's plan that removes it. A figure must match what the file measures now:
 
 - a listed file that grows or gains a long block fails: shorten it in the same change, or split it first;
 - a listed file that shrinks fails until its entry is lowered to the figure in the message, or removed once the file is within the limits;
 - no file is added to the list and no figure is raised: the check cannot see this, so the review rejects it. The last split removes the list and the code that reads it.
-
-It **reports**, without failing, what still has old breaches, until the step that clears them makes it an error:
-
-- a phase plan named, in the code or in a maintained document, by a path where it no longer is (step 8). The applied D1 migrations are left as they are.
 
 **Planned:** the spec's constants, budgets and D1 schema against the code (step 9).

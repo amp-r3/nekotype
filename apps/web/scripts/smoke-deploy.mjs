@@ -103,11 +103,11 @@ export async function checkDeployment(
     return response;
   };
 
-  // The API answers where the static files do not (p5-plan.md, D22). A deployment without its
-  // Functions bundle, or without `_routes.json`, answers the static 404 page and fails here. The
-  // static files of a new deployment answer before its Functions do (seen in CI on 2026-11-18: the
-  // first request got the static 404 page, the same request a minute later the JSON), so each
-  // check asks again a few times before it fails.
+  // The API answers where the static files do not (docs/architecture/quality-gates.md). A
+  // deployment without its Functions bundle, or without `_routes.json`, answers the static 404 page
+  // and fails here. The static files of a new deployment answer before its Functions do (seen in CI
+  // on 2026-11-18: the first request got the static 404 page, the same request a minute later the
+  // JSON), so each check asks again a few times before it fails.
   const expectApi = async (path, expectation, matches) => {
     let response;
     let body;

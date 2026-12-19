@@ -27,7 +27,7 @@ export const PROBE_MARKER = '__nekotypeProbe';
 export const SIGNALS_MARKER = 'ReactiveTextNode';
 
 // The sync engine is for signed-in users: its chunk is loaded by a dynamic import that a user key
-// guards, never with the first load or with a screen (p5-plan.md, D17).
+// guards, never with the first load or with a screen (ADR 088).
 export const SYNC_ENTRY = 'src/features/sync/index.ts';
 // The kana details dialog opens from the table, the home and the summary, never during a session:
 // its chunk is loaded by a dynamic import of the host and is idle-prefetched (P8 plan, D12).

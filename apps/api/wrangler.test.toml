@@ -1,4 +1,4 @@
-# The Workers configuration of the API tests (p5-plan.md, D8). It is separate from the Pages
+# The Workers configuration of the API tests (ADR 083). It is separate from the Pages
 # configuration at the repository root on purpose: the tests must not depend on how the plugin
 # reads a Pages file.
 name = "nekotype-api-test"

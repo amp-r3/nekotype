@@ -2,7 +2,7 @@ const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverif
 
 /**
  * Cloudflare's published test secrets (always passes, always fails, token already spent). They
- * work on any host, so production must never hold one (p5-plan.md, D21).
+ * work on any host, so production must never hold one (ADR 092).
  */
 const TEST_SECRETS: ReadonlySet<string> = new Set([
   '1x0000000000000000000000000000000AA',

@@ -1,4 +1,5 @@
-# The measurement project of P5 PR 1 and P7 PR 7 (p5-plan.md, p7-plan.md, M1). Not the application's project.
+# The measurement project of P5 PR 1 and P7 PR 7 (apps/bench/README.md, "Setup").
+# Not the application's project.
 name = "nekotype-bench"
 pages_build_output_dir = "public"
 compatibility_date = "2026-11-01"

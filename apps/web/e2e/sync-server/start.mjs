@@ -1,6 +1,6 @@
 // The web server of playwright.sync.config.ts: builds the application into `dist-e2e-sync`, applies
 // the D1 migrations to a database in a fresh temporary directory, and serves both with
-// `wrangler pages dev` on the port in E2E_SYNC_PORT (p5-plan.md, D9). The temporary directory is
+// `wrangler pages dev` on the port in E2E_SYNC_PORT (ADR 091). The temporary directory is
 // removed when the server stops.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';

@@ -1,8 +1,8 @@
 import { onRequest as application } from '../../../api/src/pages-entry';
 import { countingDb } from '../../../api/src/test-support';
 
-// The real application of `apps/api`, measured on Cloudflare (p5-plan.md, PR 5 and PR 13). Only the
-// database binding is wrapped, with the counter of the API tests, to hand back in the header
+// The real application of `apps/api`, measured on Cloudflare (ADR 086). Only the database
+// binding is wrapped, with the counter of the API tests, to hand back in the header
 // `x-bench-meta` every statement of the request (the session lookup included) and the rows they
 // read and wrote: D1 does not report them anywhere else.
 
