@@ -487,7 +487,7 @@ export interface LearnSession {
 }
 
 /**
- * A learning session (docs/spec/learning.md, "Learning session"): the tasks of the session plan
+ * A learning session (docs/spec/learning-session.md): the tasks of the session plan
  * of the model, each planned when it is shown, then the round. It holds no DOM: the screen hands it
  * a `TaskPort` once a task is on display and calls `handleIntent`, `choose` and `advance`. The
  * signals change once per task (`task`) and once per answer that the screen shows (`choice`,

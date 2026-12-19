@@ -4,7 +4,7 @@ import { seedLog } from './lib/app';
 import { learnedLog } from './lib/kana';
 import { answer } from './lib/learn';
 
-// The learning home on `/` (docs/spec/learning.md, "`/` screen"): what Continue does and why, the
+// The learning home on `/` (docs/spec/learning-home.md, "`/` screen"): what Continue does and why, the
 // path and what got stronger. The reason's wording per state is in the unit tests of the page.
 
 /** A session that started a day ago and taught the five vowels, so the home has a "since". */

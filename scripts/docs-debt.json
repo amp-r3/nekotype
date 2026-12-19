@@ -1,6 +1,6 @@
 {
   "docs/architecture/model.md": {
-    "bytes": 27245,
+    "bytes": 27244,
     "longBlocks": 6,
     "step": 10
   },
@@ -20,22 +20,17 @@
     "step": 10
   },
   "docs/spec/frontend.md": {
-    "bytes": 21492,
+    "bytes": 21490,
     "longBlocks": 1,
     "step": 10
   },
-  "docs/spec/learning.md": {
-    "bytes": 64000,
-    "longBlocks": 4,
-    "step": 10
-  },
   "docs/spec/metrics.md": {
-    "bytes": 22608,
+    "bytes": 22606,
     "longBlocks": 3,
     "step": 10
   },
   "docs/spec/phases.md": {
-    "bytes": 53605,
+    "bytes": 53602,
     "longBlocks": 1,
     "step": 10
   }

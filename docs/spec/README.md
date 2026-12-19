@@ -15,21 +15,25 @@ This document specifies the Nekotype MVP: required behaviour, data models, inter
 
 ## Contents
 
-| File                               | Covers                                                                |
-| ---------------------------------- | --------------------------------------------------------------------- |
-| [README.md](README.md)             | Scope, constraints, changes from the baseline (D1…)                   |
-| [engine.md](engine.md)             | Input engine API, tokens, prompt boundaries, accepted input, errors   |
-| [metrics.md](metrics.md)           | Learning metrics, data model, screens                                 |
-| [architecture.md](architecture.md) | Monorepo layout, dependency rules, key technical decisions            |
-| [frontend.md](frontend.md)         | Input source, keyboard, hot path, loading, routes                     |
-| [learning.md](learning.md)         | Learning: tracks, introduction, sessions, memory, reviews, kana chart |
-| [content.md](content.md)           | Content pipeline: sources, words, phrases, build checks, attribution  |
-| [storage-sync.md](storage-sync.md) | IndexedDB, settings, merge rules, batches, sync triggers              |
-| [backend.md](backend.md)           | Free-tier limits, D1 schema, API, security, environments              |
-| [quality.md](quality.md)           | Budgets, latency measurement, tests, CI                               |
-| [phases.md](phases.md)             | Phases P0–P16 with acceptance criteria                                |
-| [backlog.md](backlog.md)           | Post-MVP backlog                                                      |
-| [decisions.md](decisions.md)       | Design decisions (A1…), resolved and open items                       |
+| File                                           | Covers                                                                  |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| [README.md](README.md)                         | Scope, constraints, changes from the baseline (D1…)                     |
+| [engine.md](engine.md)                         | Input engine API, tokens, prompt boundaries, accepted input, errors     |
+| [metrics.md](metrics.md)                       | Learning metrics, data model, screens                                   |
+| [architecture.md](architecture.md)             | Monorepo layout, dependency rules, key technical decisions              |
+| [frontend.md](frontend.md)                     | Input source, keyboard, hot path, loading, routes                       |
+| [learning.md](learning.md)                     | Learning: tracks, introduction, memory, the forecast, constants         |
+| [learning-session.md](learning-session.md)     | The course of a learning session, the session plan, the reading session |
+| [learning-tasks.md](learning-tasks.md)         | Each kind of task: what it shows, how it is answered, its feedback      |
+| [learning-placement.md](learning-placement.md) | The placement test                                                      |
+| [learning-home.md](learning-home.md)           | The `/` screen and the session summary                                  |
+| [content.md](content.md)                       | Content pipeline: sources, words, phrases, build checks, attribution    |
+| [storage-sync.md](storage-sync.md)             | IndexedDB, settings, merge rules, batches, sync triggers                |
+| [backend.md](backend.md)                       | Free-tier limits, D1 schema, API, security, environments                |
+| [quality.md](quality.md)                       | Budgets, latency measurement, tests, CI                                 |
+| [phases.md](phases.md)                         | Phases P0–P16 with acceptance criteria                                  |
+| [backlog.md](backlog.md)                       | Post-MVP backlog                                                        |
+| [decisions.md](decisions.md)                   | Design decisions (A1…), resolved and open items                         |
 
 Item prefixes: **D** — change from the baseline (this file); **A** — design decision ([decisions.md](decisions.md)); **O** — open item ([decisions.md](decisions.md)).
 
@@ -111,5 +115,5 @@ The NFA approach (`start`/`step`/`isComplete`), the kana table format, the promp
 | D23 | Kana statistics are recorded per prompt, so a restarted test still changes them                                  | Superseded by [ADR 093](../adr/093-learning-only-words-in-learning.md): typing tests and their statistics are removed                                                                                                                                                                                                                                                                               |
 | D24 | A test runs until its timer or prompt count is reached, however long the user is idle                            | Superseded by [ADR 093](../adr/093-learning-only-words-in-learning.md): typing tests are removed                                                                                                                                                                                                                                                                                                    |
 | D25 | `single` (speed tests on single kana, with a row selection) is a content kind and the default                    | Removed ([ADR 058](../adr/058-learning-first.md)): kana are learned in the learning mode; the typing trainer that covered words and phrases is removed too ([ADR 093](../adr/093-learning-only-words-in-learning.md)). A saved value that no longer validates is replaced by its default (see [Storage and sync](storage-sync.md))                                                                  |
-| D26 | The trainer is the main screen                                                                                   | `/` is the learning screen ([Learning](learning.md)); the `/learn` stub and, in P6, `/type` are removed (see [Frontend](frontend.md))                                                                                                                                                                                                                                                               |
+| D26 | The trainer is the main screen                                                                                   | `/` is the learning screen ([Learning](learning-home.md)); the `/learn` stub and, in P6, `/type` are removed (see [Frontend](frontend.md))                                                                                                                                                                                                                                                          |
 | D27 | Per-kana statistics from typing (`a`, `m`, `t`) weight the prompts                                               | Superseded by [ADR 093](../adr/093-learning-only-words-in-learning.md): per-kana typing statistics and word weights are removed; learning keeps its own answers                                                                                                                                                                                                                                     |

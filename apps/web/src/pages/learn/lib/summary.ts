@@ -78,7 +78,7 @@ export function isEmptySummary(summary: SessionSummary): boolean {
   );
 }
 
-/** What the session changed (learning.md, "Session summary"), kana of both tracks. */
+/** What the session changed (learning-home.md, "Session summary"), kana of both tracks. */
 export function summarize(input: SummaryInput): SessionSummary {
   const { before, after } = input;
   const introduced: LearnKanaKey[] = [];

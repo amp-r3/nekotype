@@ -166,7 +166,7 @@ Stage 2, after P16 PR 10 is merged. Steps 4–9 come before the next phase start
 7. `docs/readme`: `README.md` cut down (F2, F4). **Done** in the pull request of that branch.
 8. `chore/plan-references`: F11; the migrations stay. **Done** in the pull request of that branch.
 9. `chore/docs-facts`: the facts of F8. **Done** in the pull request of that branch.
-10. `docs/split-<file>`: the 8 files still over the limit, one pull request each, largest first: `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`. Each updates the links, anchors and code comments that name the old path (`git grep docs/spec/<file>`) and lowers its entry of the list.
+10. `docs/split-<file>`: the 8 files still over the limit, one pull request each, largest first: `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`. Each updates the links, anchors and code comments that name the old path (`git grep docs/spec/<file>`) and lowers its entry of the list. **Done:** `learning.md`.
 
 Done when the last split removes the list (P8).
 
@@ -228,3 +228,8 @@ Given on 2026-12-16.
 - **The facts matched,** except one the check could not read: `architecture/layout.md` gave the schema version of P8. The number is gone; the code holds it.
 - **It compares every maintained document, not only Learning,** and every constant of `apps/` and `packages/`, because `docs/architecture/` states values too.
 - **A value is compared only next to its constant's name,** in the forms that [The check](../README.md#the-check) lists. Six lines were rewritten into them. The spec still gives some values of the model in words only ("the last 10 gaps" for `GAPS_KEPT`). `learning.md` may not grow before its split, so the split of step 10 adds the names.
+
+2026-12-19, while splitting `learning.md` (step 10):
+
+- **It became five files.** `learning.md` keeps what the model decides and the headings that ADRs link to; the session, the tasks, the placement test and the home with the summary have a file each, all under 16 KB.
+- **The constants of the model** that it gave in words only now have their names, so `docs:check` compares them.

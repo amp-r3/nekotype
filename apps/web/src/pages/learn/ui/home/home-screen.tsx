@@ -63,7 +63,7 @@ export type HomeScreenProps = {
   readonly onRead: () => void;
 };
 
-// The learning home, `/` (docs/spec/learning.md, "`/` screen"; design decisions 140–145, 179): what
+// The learning home, `/` (docs/spec/learning-home.md, "`/` screen"; design decisions 140–145, 179): what
 // the next session does and why, the path and its forecast, and what got stronger since the last one.
 // On the first visit of a track the question of the placement test stands in the action's place.
 // It exists only while the home is shown: its page model plans and asks for the insights, and

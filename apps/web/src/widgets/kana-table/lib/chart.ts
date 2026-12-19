@@ -19,7 +19,7 @@ function dateOf(timestamp: number): string {
 }
 
 /**
- * The lines of a cell's tooltip and `aria-label` (learning.md, "`/` screen"): the kana and its
+ * The lines of a cell's tooltip and `aria-label` (docs/spec/metrics.md, "Screens"): the kana and its
  * romaji; the state with the review timing; the median answer time and accuracy of the last 10
  * recall answers, with that window named. A locked kana has no romaji.
  */
