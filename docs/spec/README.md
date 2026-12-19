@@ -19,7 +19,7 @@ This document specifies the Nekotype MVP: required behaviour, data models, inter
 | ---------------------------------------------- | ----------------------------------------------------------------------- |
 | [README.md](README.md)                         | Scope, constraints, changes from the baseline (D1…)                     |
 | [engine.md](engine.md)                         | Input engine API, tokens, prompt boundaries, accepted input, errors     |
-| [metrics.md](metrics.md)                       | Learning metrics, data model, screens                                   |
+| [metrics.md](metrics.md)                       | Learning metrics, grades, data model                                    |
 | [architecture.md](architecture.md)             | Monorepo layout, dependency rules, key technical decisions              |
 | [frontend.md](frontend.md)                     | Input source, keyboard, hot path, loading, routes                       |
 | [learning.md](learning.md)                     | Learning: tracks, introduction, memory, the forecast, constants         |
@@ -27,6 +27,7 @@ This document specifies the Nekotype MVP: required behaviour, data models, inter
 | [learning-tasks.md](learning-tasks.md)         | Each kind of task: what it shows, how it is answered, its feedback      |
 | [learning-placement.md](learning-placement.md) | The placement test                                                      |
 | [learning-home.md](learning-home.md)           | The `/` screen and the session summary                                  |
+| [progress.md](progress.md)                     | The `/progress` screen, the kana details, the word card                 |
 | [content.md](content.md)                       | Content pipeline: sources, strokes, mnemonics, chunks, checks, credit   |
 | [content-selection.md](content-selection.md)   | Which words and phrases are selected, their readings and meanings       |
 | [storage-sync.md](storage-sync.md)             | IndexedDB, settings, merge rules, batches, sync triggers                |

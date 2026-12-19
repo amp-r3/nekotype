@@ -76,7 +76,7 @@ interface ErrorLog {
 }
 ```
 
-A pair is stored only when `expected` is a `KanaKey`: a standalone っ and ー have none (see "Statistic keys" in [Metrics and statistics](metrics.md)). The caller passes `errorTarget()` as `tokenIndex`.
+A pair is stored only when `expected` is a `KanaKey`: a standalone っ and ー have none. The caller passes `errorTarget()` as `tokenIndex`.
 
 **Spelling constraints.** A spelling of a token MAY carry the set of next-token spellings it may precede: a single `n` for ん only before qualifying spellings, a doubled consonant for っ only before the spelling it doubles. `step()` spawns positions into the next token only for permitted spellings. `extend()` never moves a token or spelling index: when the context that arrives rules out the bare `n` of a trailing ん, that spelling stays in place with an empty set of permitted next spellings, so a state typed before the call remains valid and the stale position dies on the next key. This replaces the baseline token model `{ spellings[] }` and changes the baseline `start`/`step`.
 

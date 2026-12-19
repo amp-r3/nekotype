@@ -166,7 +166,7 @@ Stage 2, after P16 PR 10 is merged. Steps 4–9 come before the next phase start
 7. `docs/readme`: `README.md` cut down (F2, F4). **Done** in the pull request of that branch.
 8. `chore/plan-references`: F11; the migrations stay. **Done** in the pull request of that branch.
 9. `chore/docs-facts`: the facts of F8. **Done** in the pull request of that branch.
-10. `docs/split-<file>`: the 8 files still over the limit, one pull request each, largest first: `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`. Each updates the links, anchors and code comments that name the old path (`git grep docs/spec/<file>`) and lowers its entry of the list. **Done:** `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`.
+10. `docs/split-<file>`: the 8 files still over the limit, one pull request each, largest first: `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`. Each updates the links, anchors and code comments that name the old path (`git grep docs/spec/<file>`) and lowers its entry of the list. **Done:** `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`.
 
 Done when the last split removes the list (P8).
 
@@ -259,3 +259,9 @@ Given on 2026-12-16.
 - **It became two files.** `content.md` keeps the sources, the strokes, the mnemonics, the chunks, the checks and the attribution; `content-selection.md` has the rules for words and phrases.
 - **The limits of the pipeline** now stand beside the names of their constants, so `docs:check` compares them.
 - **One stale list was corrected:** since P12 the home, a kana's details and a word's card load the word chunk too, and `origins` was not named.
+
+2026-12-19, while splitting `metrics.md` (step 10):
+
+- **It became two files.** `metrics.md` keeps the metrics, the grades and the data model; `progress.md` has the `/progress` screen, the kana details and the word card. `metrics.md` keeps the heading "Screens", which older documents name.
+- **The values of the metrics** now stand beside the names of their constants, so `docs:check` compares them.
+- **Stale or unclear sentences were corrected:** K also takes the typing intervals of words and runs; three right typed answers lift the weakness by confusions only, not the one by accuracy; the words by row stand under the statistics; `engine.md` and `vite.config.ts` named parts of `metrics.md` that are gone.

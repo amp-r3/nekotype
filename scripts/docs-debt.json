@@ -1,12 +1,7 @@
 {
   "docs/spec/frontend.md": {
-    "bytes": 21490,
+    "bytes": 21477,
     "longBlocks": 1,
-    "step": 10
-  },
-  "docs/spec/metrics.md": {
-    "bytes": 22606,
-    "longBlocks": 3,
     "step": 10
   }
 }
