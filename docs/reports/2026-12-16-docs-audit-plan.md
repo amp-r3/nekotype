@@ -241,5 +241,5 @@ Given on 2026-12-16.
 
 2026-12-19, while splitting `architecture/pages.md` (step 10):
 
-- **It became five files.** `pages.md` keeps the progress, about and profile screens and `shared/ui`; the learning home, the core of a session, the screens of a session, and the dialogs (the kana details, the word card, the report) have a file each, all under 17 KB.
-- **Older ADRs still link `pages.md`,** which starts with links to the other four; their text is not rewritten.
+- **It became three files.** `pages.md` keeps every screen but the learning one, the dialogs and `shared/ui`; `learn-screens.md` has the home and what a session draws, `learn-session.md` the core of a session.
+- **Older ADRs still link `pages.md`** for the learning screen. It starts with links to the other two; the text of the ADRs is not rewritten.

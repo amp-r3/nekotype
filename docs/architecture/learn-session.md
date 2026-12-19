@@ -1,6 +1,6 @@
 # The learning session: the core and its mechanics
 
-Part of the [architecture description](README.md) of the current code. The sessions of `pages/learn`: the model and the runtime. What they draw is in [learn-session-screen.md](learn-session-screen.md).
+Part of the [architecture description](README.md) of the current code. The sessions of `pages/learn`: the model and the runtime. What they draw is in [learn-screens.md](learn-screens.md).
 
 ## The core
 

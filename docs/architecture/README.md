@@ -10,29 +10,27 @@ Nekotype is a keyboard-first web app for learning Japanese kana, engineered arou
 > - **P5.** A signed-in user's data syncs through Pages Functions and D1 ([sync.md](sync.md)).
 > - **P6.** [ADR 093](../adr/093-learning-only-words-in-learning.md) removed the typing trainer: the `/type` route, the trainer, its data in the client, the sync and D1, and the content chunks of the build; words came back as part of learning in P9 (ADR 116).
 > - **P7.** [ADR 100](../adr/100-knowledge-model-fsrs-planner-and-answer-log.md) replaced confidence, unlocking and the Leitner boxes with FSRS-6 and a planner over an answer log, which syncs as sync format 3, format 4 since P9 and format 5 since P11 ([model.md](model.md)).
-> - **P8.** `/` became the learning home that shows what the model computes (the reason, the outline, the forecast, what got stronger), and the kana table and the statistics moved to `/progress` ([learn-home.md](learn-home.md), [pages.md](pages.md)).
+> - **P8.** `/` became the learning home that shows what the model computes (the reason, the outline, the forecast, what got stronger), and the kana table and the statistics moved to `/progress` ([learn-screens.md](learn-screens.md), [pages.md](pages.md)).
 > - **P9.** A session gained words written in kana, the rules of っ and ー, contrast, "hiragana or katakana?", "find the error", build, transfer and the fluency run, feedback that compares after an error and a round of the kana answered wrong; the model plans the whole session (`@nekotype/model/session`, [model.md](model.md)), the log and sync moved to format 4, and the kana details show the stroke order from KanjiVG.
 > - **P11.** A learner who knows kana is placed by a test of rows that runs on the session core, offered at the first visit of a track and on `/progress`, and introductions, typed errors and the kana details show a mnemonic for the shape of a kana ([ADR 137](../adr/137-log-and-sync-format-5-and-the-placement-answer.md)).
-> - **P12.** The words the learner can read with the kana they know are listed on `/`, in the session summary, in the kana details and on `/progress`, each opening its card, and with nothing due a reading session that records nothing offers some of them ([learn-home.md](learn-home.md), [learn-session.md](learn-session.md)).
+> - **P12.** The words the learner can read with the kana they know are listed on `/`, in the session summary, in the kana details and on `/progress`, each opening its card, and with nothing due a reading session that records nothing offers some of them ([learn-screens.md](learn-screens.md), [learn-session.md](learn-session.md)).
 > - **P16.** Fixes from a UX audit: the planner keeps two places for the selected track and the forecast starts from the log ([model.md](model.md)), a session starts with its first event ([entities.md](entities.md)), and the router holds one history entry for what stands over a route, so "Back" closes it ([layout.md](layout.md)).
 
 ## Contents
 
-| File                                               | Covers                                                                                                           |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| [layout.md](layout.md)                             | Workspace, FSD layers, import rules, the IndexedDB layer, routing and the shell, styles                          |
-| [romaji-model.md](romaji-model.md)                 | Strict IME and learner spellings, ー, っ, ん, skip tokens, reading hints                                         |
-| [engine.md](engine.md)                             | The matcher: positions, the public API of `packages/engine`                                                      |
-| [input.md](input.md)                               | Input sources and `KeyIntent`s; adding an on-screen keyboard                                                     |
-| [model.md](model.md)                               | The knowledge model: FSRS-6, items, grades, the log event types, the session plan; the rules of `packages/model` |
-| [entities.md](entities.md)                         | The stores of `entities/settings` and `learn`; the content of `entities/prompt`                                  |
-| [pages.md](pages.md)                               | The progress, about and profile screens; presentational `shared/ui`                                              |
-| [learn-home.md](learn-home.md)                     | The learning home: its page model, the initial chunk, the lazy panels                                            |
-| [learn-session.md](learn-session.md)               | The core of a session and its mechanics, the placement test, the reading session, the chunks                     |
-| [learn-session-screen.md](learn-session-screen.md) | What a session and its summary draw                                                                              |
-| [dialogs.md](dialogs.md)                           | The kana details, the word card and the report dialog                                                            |
-| [sync.md](sync.md)                                 | The sync engine and the account flows of `features/sync`, `entities/user`, `shared/api`, `requestSync`           |
-| [extension-recipes.md](extension-recipes.md)       | Adding a kana row, changing the vocabulary, adding a locale                                                      |
-| [quality-gates.md](quality-gates.md)               | What `pnpm run verify` runs, the budgets as measured, the e2e tests                                              |
+| File                                         | Covers                                                                                                           |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| [layout.md](layout.md)                       | Workspace, FSD layers, import rules, the IndexedDB layer, routing and the shell, styles                          |
+| [romaji-model.md](romaji-model.md)           | Strict IME and learner spellings, ー, っ, ん, skip tokens, reading hints                                         |
+| [engine.md](engine.md)                       | The matcher: positions, the public API of `packages/engine`                                                      |
+| [input.md](input.md)                         | Input sources and `KeyIntent`s; adding an on-screen keyboard                                                     |
+| [model.md](model.md)                         | The knowledge model: FSRS-6, items, grades, the log event types, the session plan; the rules of `packages/model` |
+| [entities.md](entities.md)                   | The stores of `entities/settings` and `learn`; the content of `entities/prompt`                                  |
+| [pages.md](pages.md)                         | Progress, the kana details, the word card, the report dialog, about and profile; presentational `shared/ui`      |
+| [learn-screens.md](learn-screens.md)         | The learning home, and what a session and its summary draw                                                       |
+| [learn-session.md](learn-session.md)         | The core of a session and its mechanics, the placement test, the reading session, the chunks                     |
+| [sync.md](sync.md)                           | The sync engine and the account flows of `features/sync`, `entities/user`, `shared/api`, `requestSync`           |
+| [extension-recipes.md](extension-recipes.md) | Adding a kana row, changing the vocabulary, adding a locale                                                      |
+| [quality-gates.md](quality-gates.md)         | What `pnpm run verify` runs, the budgets as measured, the e2e tests                                              |
 
 Until November 2026 this was one file, `baseline-v1.md`; older ADRs and plans name it. "Baseline" in the [specification](../spec/README.md) means the v1 code at commit 0f4927d, not these files.
