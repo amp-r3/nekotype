@@ -40,7 +40,7 @@ import { typedTask } from './typed';
 // reading session (P12 plan, D10), which records nothing. How a task takes its answer is its
 // mechanic's: `typed.ts` (one kana typed), `stream.ts` (a word typed token by token) and `choice.ts`
 // (an option picked). The types between the two are below and in
-// docs/architecture/pages.md; a mechanic imports only types from this file.
+// docs/architecture/learn-session.md; a mechanic imports only types from this file.
 
 /** The part of the controller of a task that the session drives. */
 export type TaskPort = {
