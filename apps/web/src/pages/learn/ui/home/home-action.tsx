@@ -83,7 +83,7 @@ export function HomeAction({
       ) : (
         <p className="text-ui-title text-fur" data-testid="home-reason" data-kind={reason.kind}>
           {reason.kind === 'weak'
-            ? reasonParts(reason, track).map((part, at) =>
+            ? reasonParts(reason, track, outline).map((part, at) =>
                 part.param && part.text === weakKana(reason) ? (
                   <span key={at} lang="ja" className="font-jp">
                     {part.text}
@@ -92,7 +92,7 @@ export function HomeAction({
                   part.text
                 ),
               )
-            : reasonParts(reason, track)
+            : reasonParts(reason, track, outline)
                 .map((part) => part.text)
                 .join('')}
         </p>

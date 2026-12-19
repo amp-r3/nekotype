@@ -67,12 +67,11 @@ describe('the test result screen (decision 184)', () => {
       t('test.result.fromRow', { head: 'k' }),
     );
     expect(container.textContent).toContain(t('test.result.reviews'));
-    // The table: the placed kana learned, the k row's head marked and the caret before か.
+    // The table: the placed kana learned and the k row's head marked, with no caret (decision 214).
     const cells = [...container.querySelectorAll('[data-testid="kana-cell"]')];
     const learned = cells.filter((cell) => cell.getAttribute('data-state') === 'learned');
     expect(learned.map((cell) => cell.getAttribute('data-kana'))).toEqual(VOWELS);
-    const caret = container.querySelector('[data-testid="start-caret"]');
-    expect(caret?.closest('button')?.getAttribute('data-kana')).toBe('か');
+    expect(cells.find((cell) => cell.getAttribute('data-kana') === 'か')?.children).toHaveLength(0);
     expect(container.querySelectorAll('.nk-chart__head.is-start')).toHaveLength(1);
   });
 

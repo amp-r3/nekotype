@@ -49,20 +49,9 @@
   position: relative;
 }
 
-/* The row learning starts from, on the test's result (decision 184): its head in eye, and the
-   caret before its first kana not introduced. */
+/* The row learning starts from, on the test's result (decisions 184, 214): its head in eye. */
 .nk-chart__head.is-start {
   color: var(--eye);
-}
-.nk-chart__caret {
-  position: absolute;
-  left: calc(-1 * var(--space-1));
-  top: 50%;
-  width: var(--stroke-mark);
-  height: var(--caret-h);
-  margin-top: -0.55em;
-  border-radius: var(--radius-xs);
-  background: var(--eye);
 }
 
 @media (max-width: 639px) {

@@ -149,7 +149,11 @@ export function HomeScreen({
         <>
           {/* The first visit of a track has no forecast, and its path is a map (design 179). */}
           {!asks && (
-            <panels.HomeForecast state={mine?.forecast ?? { kind: 'pending' }} track={track} />
+            <panels.HomeForecast
+              state={mine?.forecast ?? { kind: 'pending' }}
+              track={track}
+              stats={view.stats}
+            />
           )}
           <panels.HomePath view={view} track={track} map={asks} />
         </>

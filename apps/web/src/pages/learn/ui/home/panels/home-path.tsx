@@ -43,8 +43,6 @@ function Column({
   readonly map: boolean;
 }): JSX.Element {
   const current = !map && row.state === 'current';
-  // The caret stands before the kana that opens next: the first locked one of the current row.
-  const next = current ? row.keys.find((key) => view.kana.get(key)?.state === 'locked') : undefined;
   return (
     <li
       className="flex min-w-0 flex-col items-center sm:flex-1"
@@ -68,16 +66,29 @@ function Column({
         {/* The vowels have no head: an empty line of the same height. */}
         {row.head === '' ? '\u00a0' : row.head}
       </span>
-      {row.keys.map((key) => {
+      {row.cells.map((key, slot) => {
+        // The empty place of a slot, so や ゆ よ stand level with あ う お, as in the table.
+        if (key === null) {
+          return (
+            <span
+              key={slot}
+              aria-hidden="true"
+              lang="ja"
+              className="font-jp text-jp-body sm:text-jp-cell"
+              data-gap="true"
+            >
+              {'\u00a0'}
+            </span>
+          );
+        }
         const open = view.kana.get(key)?.state !== 'locked';
         return (
           <span
             key={key}
             aria-hidden={current ? 'true' : undefined}
             lang="ja"
-            className={`font-jp text-jp-body sm:text-jp-cell relative ${open || map ? (current ? 'text-fur' : 'text-fur-dim') : 'text-fur-faint'}`}
+            className={`font-jp text-jp-body sm:text-jp-cell ${open || map ? (current ? 'text-fur' : 'text-fur-dim') : 'text-fur-faint'}`}
           >
-            {key === next && <span aria-hidden="true" className="nk-caret nk-home__caret" />}
             {kanaOfKey(key)}
           </span>
         );
@@ -92,10 +103,10 @@ function Column({
 }
 
 // The path of a track (design decision 155): the blocks as a chain of the kinds of kana, a
-// `Segmented` in the order they open; the open block lists its rows as columns with a caret before
-// the kana that opens next. The current block is open until the learner chooses another. On the
-// first visit of a track the path is a map (decision 179): no caret and no counters, each block
-// gives its size.
+// `Segmented` in the order they open; the open block lists its rows as columns with the slots of the
+// table and no caret (decision 214). The current block is open until the learner chooses another. On the
+// first visit of a track the path is a map (decision 179): no current row and no counters, each
+// block gives its size.
 export function HomePath({
   view,
   track,

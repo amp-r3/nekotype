@@ -145,9 +145,7 @@ test.describe('the kana table on /progress', () => {
     await expect(dialog).toHaveCount(1);
     await expect(dialog).toHaveAccessibleName('うがい');
     await expect(page.getByTestId('word-card-answer')).toHaveCount(0);
-    await expect(
-      dialog.getByRole('button', { name: 'show the reading and meaning' }),
-    ).toBeFocused();
+    await expect(dialog.getByRole('button', { name: 'show the reading' })).toBeFocused();
     await page.keyboard.press('Space');
     const answer = page.getByTestId('word-card-answer');
     await expect(answer).toContainText('ugai');

@@ -27,7 +27,7 @@ export const detailsEn = {
   'details.recognition': '{accuracy}% · {ok} of {total}, all time',
   'details.noRecognition': 'no answers yet',
   'details.words': 'words you can read',
-  'word.show': 'show the reading and meaning',
+  'word.show': 'show the reading',
   'word.space': 'space',
   'word.kana': 'kana',
   'word.cell': '{kana}, {state}: details',

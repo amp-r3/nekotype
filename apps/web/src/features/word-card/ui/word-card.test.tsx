@@ -92,6 +92,8 @@ describe('the word card', () => {
     container.querySelector<HTMLElement>('[data-testid="word-card-answer"]');
   const button = (name: string): HTMLButtonElement | undefined =>
     [...container.querySelectorAll('button')].find((item) => item.textContent.startsWith(name));
+  const meaning = (): string | null | undefined =>
+    container.querySelector('[data-testid="word-card"] [lang="en"]')?.textContent;
   const cells = (): HTMLButtonElement[] => [
     ...container.querySelectorAll<HTMLButtonElement>('[data-testid="word-card-kana"]'),
   ];
@@ -116,7 +118,7 @@ describe('the word card', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('opens with the word as its name, the answer hidden and its button focused', async () => {
+  it('opens with the word and its meaning, the reading hidden and its button focused', async () => {
     await open('うがい');
     const title = card()?.querySelector('h2');
     expect(title?.textContent).toBe('うがい');
@@ -124,21 +126,22 @@ describe('the word card', () => {
     expect(card()?.getAttribute('aria-labelledby')).toBe(title?.id);
     expect(answer()).toBeNull();
     expect(card()?.textContent).not.toContain('ugai');
+    expect(meaning()).toContain('gargling');
     expect(document.activeElement).toBe(button(t('word.show')));
   });
 
-  it('shows the reading and the meaning on a click, and gives them the focus', async () => {
+  it('shows the reading on a click, gives it the focus and leaves the meaning', async () => {
     await open('うがい');
     await act(() => {
       button(t('word.show'))?.click();
     });
     expect(answer()?.textContent).toContain('ugai');
-    expect(answer()?.querySelector('[lang="en"]')?.textContent).toContain('gargling');
+    expect(meaning()).toContain('gargling');
     expect(button(t('word.show'))).toBeUndefined();
     expect(document.activeElement).toBe(answer());
   });
 
-  it('shows them on Space anywhere in the card, and Space is then the page’s again', async () => {
+  it('shows it on Space anywhere in the card, and Space is then the page’s again', async () => {
     await open('うがい');
     const event = await press(cells()[0], ' ');
     expect(event.defaultPrevented).toBe(true);
@@ -147,7 +150,7 @@ describe('the word card', () => {
     expect((await press(answer(), ' ')).defaultPrevented).toBe(false);
   });
 
-  it('shows them on Space after a click beside the controls, and from ✕', async () => {
+  it('shows it on Space after a click beside the controls, and from ✕', async () => {
     await open('うがい');
     expect((await press(document.body, ' ')).defaultPrevented).toBe(true);
     expect(answer()?.textContent).toContain('ugai');
@@ -165,7 +168,7 @@ describe('the word card', () => {
     expect((await press(document.body, ' ')).defaultPrevented).toBe(false);
   });
 
-  it('hides them again at every opening, also of the same word', async () => {
+  it('hides the reading again at every opening, also of the same word', async () => {
     await open('うがい');
     await press(button(t('word.show')), ' ');
     expect(answer()).not.toBeNull();
@@ -216,10 +219,8 @@ describe('the word card', () => {
   it('in Russian keeps the meaning English and marks it so', async () => {
     await setLocale('ru');
     await open('うがい');
-    expect(button('показать чтение и значение')).toBeDefined();
-    await press(button('показать чтение и значение'), ' ');
-    const meaning = answer()?.querySelector('[lang="en"]');
-    expect(meaning?.textContent).toContain('gargling');
+    expect(button('показать чтение')).toBeDefined();
+    expect(meaning()).toContain('gargling');
   });
 
   it('closes by ✕ and as Esc does, and gives the focus back to the opener', async () => {

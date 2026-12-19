@@ -28,7 +28,7 @@ export const detailsRu = {
   'details.recognition': '{accuracy}% · {ok} из {total} за всё время',
   'details.noRecognition': 'ответов пока нет',
   'details.words': 'слова, которые можно прочитать',
-  'word.show': 'показать чтение и значение',
+  'word.show': 'показать чтение',
   'word.space': 'space',
   'word.kana': 'каны',
   'word.cell': '{kana}, {state}: подробнее',
