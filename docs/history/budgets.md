@@ -2,7 +2,7 @@
 
 What each budget of [Budgets and quality](../spec/quality.md#budgets) measured when a phase closed. The limits are there; `pnpm run budget` prints the sizes of the current build.
 
-- "Baseline" is the v1 code at commit 0f4927d. P0, P1 and P10 have no column: no figures were recorded for the first two, and P10 is not built yet.
+- "Baseline" is the v1 code at commit 0f4927d. P0, P1 and P10 have no column: the few figures recorded for the first two are in [p0.md](p0.md) and [p1.md](p1.md), and P10 is not built yet.
 - How a column was measured, and what makes it differ from its neighbours, is in the file of its phase, such as [p9.md](p9.md). Two changes of method cross the table: the latency rows measure recall only from [P6](p6.md), and the cost rows (fold, forecast, home) are scaled to the standard runner from [P9](p9.md).
 - A dash: the budget or the thing it measures did not exist.
 

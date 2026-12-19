@@ -61,7 +61,7 @@ Decisions are recorded in three places, by where they were made. Each has its ow
 
 ## Conventions
 
-The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). "Planned (audit, step n)" below means a step of the [documentation audit's plan](reports/2026-12-16-docs-audit-plan.md#6-steps).
+The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). A step number below means a step of the [documentation audit's plan](reports/2026-12-16-docs-audit-plan.md#6-steps).
 
 ### Files and folders
 

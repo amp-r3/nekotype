@@ -210,5 +210,5 @@ Given on 2026-12-16.
 2026-12-19, while writing step 6:
 
 - **The closing of P12 had dropped the note on the P11 figures** from `quality.md`. It is back from git, in `docs/history/p11.md`.
-- **P0 and P1 had no closing account.** Their files hold the little the pull requests and the CI history of `quality.md` say, and no figures.
+- **P0 and P1 had no closing account.** Their files are put together from the pull requests and the CI history of `quality.md`, with the few figures recorded there.
 - **Every file of `docs/history/` is linked from its index,** checked as in the other three folders, so that a closing pull request cannot forget the row.
