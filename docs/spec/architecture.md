@@ -17,7 +17,7 @@ nekotype/
 │   ├── shared/     @nekotype/shared; entry points: /types, /runtime (type guards, the codec of log pages, the settings merge, sync constants), /schemas (valibot, server only), /testing (generated test data; for tests and measurements only)
 │   └── sim/        @nekotype/sim: the learner simulation: a reference learner and the production model through an adapter; prints the acceptance tables of P9 and P11 (a tool run by hand, never bundled)
 ├── docs/           the documentation; docs/README.md is its index
-├── scripts/        check-docs.mjs, docs-rules.mjs, docs-facts.mjs and docs-debt.json, the check of the documentation (pnpm run docs:check)
+├── scripts/        check-docs.mjs, docs-rules.mjs and docs-facts.mjs, the check of the documentation (pnpm run docs:check)
 ├── wrangler.toml   the Pages project's configuration: bindings, variables, D1 databases per environment
 ├── pnpm-workspace.yaml
 └── .github/workflows/

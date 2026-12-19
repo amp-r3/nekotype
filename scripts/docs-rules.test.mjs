@@ -11,14 +11,13 @@ import {
 } from './docs-rules.mjs';
 
 /** Runs the check on a made-up repository: path → text. */
-function check(repo, { only, debt } = {}) {
+function check(repo, { only } = {}) {
   const files = Object.keys(repo);
   return checkDocs({
     files,
     read: (file) => repo[file],
     exists: (path) => files.some((file) => file === path || file.startsWith(`${path}/`)),
     only,
-    debt,
   });
 }
 const row = (number, file, status) => `| [${number}](${file}) | Title | data | ${status} |`;
@@ -115,41 +114,6 @@ test('a size or a long block over the limit is an error in a maintained document
   assert.equal(errors.length, 2);
   assert.match(errors[0], /^docs\/guides\/big\.md: 20481 bytes/);
   assert.match(errors[1], /^docs\/guides\/x\.md:1: a paragraph of 1\d{3} characters/);
-});
-
-test('a listed file passes only with the figures of the list', () => {
-  const repo = { 'a.md': `${LONG}\n${sized(21_000)}` };
-  const bytes = repo['a.md'].length;
-  const errorsWith = (entry) => check(repo, { debt: { 'a.md': entry } }).errors;
-
-  assert.deepEqual(errorsWith({ bytes, longBlocks: 1 }), []);
-  assert.match(errorsWith({ bytes: bytes - 1, longBlocks: 1 })[0], /^a\.md: bytes \d+, over the/);
-  assert.match(errorsWith({ bytes, longBlocks: 0 })[0], /^a\.md: longBlocks 1 \(lines 1\), over/);
-  assert.deepEqual(errorsWith({ bytes: bytes + 1, longBlocks: 2 }), [
-    `scripts/docs-debt.json: a.md: lower bytes to ${bytes}`,
-    'scripts/docs-debt.json: a.md: lower longBlocks to 1',
-  ]);
-  // A figure that is missing or not a number never passes.
-  assert.equal(errorsWith({}).length, 2);
-  assert.equal(errorsWith({ bytes: String(bytes), longBlocks: 1 }).length, 1);
-});
-
-test('a listed file under one limit owes nothing there', () => {
-  const debt = { 'a.md': { bytes: 0, longBlocks: 1 } };
-  assert.deepEqual(check({ 'a.md': LONG }, { debt }).errors, []);
-  assert.deepEqual(check({ 'a.md': LONG + sized(5000) }, { debt }).errors, []);
-});
-
-test('an entry leaves the list with its last breach or with its file', () => {
-  const entry = { bytes: 30_000, longBlocks: 0 };
-  const debt = { 'a.md': entry, 'gone.md': entry, 'docs/reports/x.md': entry };
-  const repo = { 'a.md': 'short', 'docs/reports/x.md': '' };
-  assert.deepEqual(check(repo, { debt }).errors, [
-    'scripts/docs-debt.json: a.md is within the limits now: remove its entry',
-    'scripts/docs-debt.json: gone.md is not a maintained document: remove its entry',
-    'scripts/docs-debt.json: docs/reports/x.md is not a maintained document: remove its entry',
-  ]);
-  assert.equal(check(repo, { debt, only: ['a.md'] }).errors.length, 1);
 });
 
 test('the keyword of a Status', () => {

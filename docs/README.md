@@ -22,7 +22,8 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | Which romaji inputs are accepted? How does the engine work?                                         | [spec/engine.md](spec/engine.md)                                             |
 | How are answer time, accuracy and grades computed? What does the log hold?                          | [spec/metrics.md](spec/metrics.md)                                           |
 | Monorepo layout and dependency rules                                                                | [spec/architecture.md](spec/architecture.md)                                 |
-| Input source, text stream, hot path, keyboard                                                       | [spec/frontend.md](spec/frontend.md)                                         |
+| Which screens are there? The navigation, "Back", the profile                                        | [spec/navigation.md](spec/navigation.md)                                     |
+| Input source, hot path, keyboard, loading                                                           | [spec/frontend.md](spec/frontend.md)                                         |
 | Learning: unlocking, memory, sessions, tasks, the placement test, the home                          | [spec/learning.md](spec/learning.md), which links the rest                   |
 | The progress screen, the kana details, the word card                                                | [spec/progress.md](spec/progress.md)                                         |
 | Which words and phrases are selected, and their meanings                                            | [spec/content-selection.md](spec/content-selection.md)                       |
@@ -66,7 +67,7 @@ Decisions are recorded by where they were made. Each log has its own numbering; 
 
 ## Conventions
 
-The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). A step number below means a step of the [documentation audit's plan](reports/2026-12-16-docs-audit-plan.md#6-steps).
+The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md).
 
 ### Files and folders
 
@@ -114,18 +115,12 @@ It **fails** on:
 - an ADR without exactly one row in its index, with a number already taken, without a Status line (from 133 on), with two of them, or with a Status that the row contradicts (in force, amended, superseded);
 - a folder of `docs/` with more than one file and no `README.md`;
 - a file of `history/`, `research/`, `reports/` or `archive/` that the folder's index, when it has one, does not link;
-- a maintained file over 20 KB or with a long block, unless `scripts/docs-debt.json` lists it;
+- a maintained file over 20 KB or with a long block: shorten it, or split it by topic;
 - a path in backticks in a maintained document that names no tracked file or folder. The path may be shortened (`model/log.ts`); a line that says "planned (Pn)" is skipped, and any other path that is not in the repository on purpose goes into the exceptions of `scripts/docs-rules.mjs`;
 - a phase plan named, in the code or in a maintained document, by a path where it no longer is. The applied D1 migrations are left as they are;
 - a fact of the spec that the code contradicts (`scripts/docs-facts.mjs`):
   - a constant that a maintained document, the history aside, gives with its value, written as `SESSION_TASKS` = 30, `CHOICE_OPTIONS` − 1 = 3 or `REPLAN_MS` (60 s), and that has another value in the code or is not there. Only these three forms are read: give the value of a constant in one of them;
   - a limit in the table of [Budgets](spec/quality.md#budgets) that is not the one of `check-budget.mjs`, or a row of the table that is gone;
   - a table or an index of the [D1 schema](spec/backend.md#d1-schema) that differs from what the migrations leave.
-
-`scripts/docs-debt.json` holds the files that broke the limits when the check began to fail: for each, its size (`bytes`, without table padding; 0 once it is within the limit), its number of long blocks (`longBlocks`) and the `step` of the audit's plan that removes it. A figure must match what the file measures now:
-
-- a listed file that grows or gains a long block fails: shorten it in the same change, or split it first;
-- a listed file that shrinks fails until its entry is lowered to the figure in the message, or removed once the file is within the limits;
-- no file is added to the list and no figure is raised: the check cannot see this, so the review rejects it. The last split removes the list and the code that reads it.
 
 The table of accepted input in [Input engine rules](spec/engine.md) is compared with its golden tests by review only.

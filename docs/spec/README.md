@@ -21,7 +21,8 @@ This document specifies the Nekotype MVP: required behaviour, data models, inter
 | [engine.md](engine.md)                         | Input engine API, tokens, prompt boundaries, accepted input, errors     |
 | [metrics.md](metrics.md)                       | Learning metrics, grades, data model                                    |
 | [architecture.md](architecture.md)             | Monorepo layout, dependency rules, key technical decisions              |
-| [frontend.md](frontend.md)                     | Input source, keyboard, hot path, loading, routes                       |
+| [frontend.md](frontend.md)                     | Input source, keyboard, hot path, loading, slices                       |
+| [navigation.md](navigation.md)                 | Routes, the profile, the navigation, "Back", the sign-in notice         |
 | [learning.md](learning.md)                     | Learning: tracks, introduction, memory, the forecast, constants         |
 | [learning-session.md](learning-session.md)     | The course of a learning session, the session plan, the reading session |
 | [learning-tasks.md](learning-tasks.md)         | Each kind of task: what it shows, how it is answered, its feedback      |

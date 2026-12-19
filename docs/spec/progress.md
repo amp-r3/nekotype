@@ -58,4 +58,4 @@ A dialog (P12, design decisions 193, 194, 215) whose title is the word. It logs 
 
 ## One dialog at a time
 
-The details and the card are never open together, also while one is still loading: the later request wins. A kana of the card closes it and opens the details, and a word of the details closes them and opens its card. `Esc`, `✕`, the backdrop and the browser's "Back" close the one that is open, and the focus returns to the element that opened the first; "Back" never leaves the page from a dialog ([Frontend](frontend.md#ui-architecture), "The history and Back").
+The details and the card are never open together, also while one is still loading: the later request wins. A kana of the card closes it and opens the details, and a word of the details closes them and opens its card. `Esc`, `✕`, the backdrop and the browser's "Back" close the one that is open, and the focus returns to the element that opened the first; "Back" never leaves the page from a dialog ([Screens and navigation](navigation.md#the-history-and-back)).

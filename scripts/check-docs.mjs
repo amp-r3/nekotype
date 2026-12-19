@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { checkFacts } from './docs-facts.mjs';
-import { checkDocs, DEBT_FILE } from './docs-rules.mjs';
+import { checkDocs } from './docs-rules.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -37,7 +37,6 @@ const { documents, errors } = checkDocs({
   read,
   exists: (path) => existsSync(join(ROOT, path)),
   only: listed.length > 0 ? listed : undefined,
-  debt: JSON.parse(readFileSync(join(ROOT, DEBT_FILE), 'utf8')),
 });
 if (listed.length === 0) errors.push(...checkFacts({ files, read }));
 
