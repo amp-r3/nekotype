@@ -11,13 +11,14 @@ import {
 } from './docs-rules.mjs';
 
 /** Runs the check on a made-up repository: path → text. */
-function check(repo, only) {
+function check(repo, { only, debt } = {}) {
   const files = Object.keys(repo);
   return checkDocs({
     files,
     read: (file) => repo[file],
     exists: (path) => files.some((file) => file === path || file.startsWith(`${path}/`)),
     only,
+    debt,
   });
 }
 const row = (number, file, status) => `| [${number}](${file}) | Title | data | ${status} |`;
@@ -60,6 +61,15 @@ test('the size leaves out the padding of tables, not of code', () => {
   assert.equal(unpaddedBytes(code), Buffer.byteLength(code));
 });
 
+test('code markup hides no prose after it', () => {
+  const broken = '[x](gone.md)';
+  const errorsIn = (text) => check({ 'a.md': text }).errors.length;
+  assert.equal(errorsIn(`\`\`\`pnpm test\`\`\`\n\n${broken}`), 1);
+  assert.equal(errorsIn(`\`\`\`\n\`\`\`js\n${broken}\n\`\`\`\n\n${broken}`), 1);
+  const wrapped = `Run \`pnpm\nfoo\` ${'word '.repeat(300)} \`x\``;
+  assert.ok(blocksOf(wrapped)[0].length > 1500);
+});
+
 test('a block joins its wrapped lines and ends at the next item, row, heading or blank line', () => {
   const text = [
     'one',
@@ -87,16 +97,57 @@ test('a block joins its wrapped lines and ends at the next item, row, heading or
   );
 });
 
-test('size and blocks are reported for maintained documents only', () => {
-  const long = `${'word '.repeat(150)}\n${'word '.repeat(150)}\n`;
+const LONG = `${'word '.repeat(150)}\n${'word '.repeat(150)}\n`;
+/** A file of `bytes` bytes with no long block. */
+const sized = (bytes) => 'word\n\n'.repeat(Math.ceil(bytes / 6)).slice(0, bytes);
+
+test('a size or a long block over the limit is an error in a maintained document only', () => {
   const { errors, warnings } = check({
-    'docs/guides/x.md': long,
+    'docs/guides/README.md': sized(20 * 1024),
+    'docs/guides/big.md': sized(20 * 1024 + 1),
+    'docs/guides/x.md': LONG,
     'docs/research/README.md': '[x](x.md)',
-    'docs/research/x.md': long,
+    'docs/research/x.md': LONG + sized(30 * 1024),
   });
-  assert.deepEqual(errors, []);
-  assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /^docs\/guides\/x\.md:1: a paragraph of 1\d{3} characters$/);
+  assert.deepEqual(warnings, []);
+  assert.equal(errors.length, 2);
+  assert.match(errors[0], /^docs\/guides\/big\.md: 20481 bytes/);
+  assert.match(errors[1], /^docs\/guides\/x\.md:1: a paragraph of 1\d{3} characters/);
+});
+
+test('a listed file passes only with the figures of the list', () => {
+  const repo = { 'a.md': `${LONG}\n${sized(21_000)}` };
+  const bytes = repo['a.md'].length;
+  const errorsWith = (entry) => check(repo, { debt: { 'a.md': entry } }).errors;
+
+  assert.deepEqual(errorsWith({ bytes, longBlocks: 1 }), []);
+  assert.match(errorsWith({ bytes: bytes - 1, longBlocks: 1 })[0], /^a\.md: bytes \d+, over the/);
+  assert.match(errorsWith({ bytes, longBlocks: 0 })[0], /^a\.md: longBlocks 1 \(lines 1\), over/);
+  assert.deepEqual(errorsWith({ bytes: bytes + 1, longBlocks: 2 }), [
+    `scripts/docs-debt.json: a.md: lower bytes to ${bytes}`,
+    'scripts/docs-debt.json: a.md: lower longBlocks to 1',
+  ]);
+  // A figure that is missing or not a number never passes.
+  assert.equal(errorsWith({}).length, 2);
+  assert.equal(errorsWith({ bytes: String(bytes), longBlocks: 1 }).length, 1);
+});
+
+test('a listed file under one limit owes nothing there', () => {
+  const debt = { 'a.md': { bytes: 0, longBlocks: 1 } };
+  assert.deepEqual(check({ 'a.md': LONG }, { debt }).errors, []);
+  assert.deepEqual(check({ 'a.md': LONG + sized(5000) }, { debt }).errors, []);
+});
+
+test('an entry leaves the list with its last breach or with its file', () => {
+  const entry = { bytes: 30_000, longBlocks: 0 };
+  const debt = { 'a.md': entry, 'gone.md': entry, 'docs/reports/x.md': entry };
+  const repo = { 'a.md': 'short', 'docs/reports/x.md': '' };
+  assert.deepEqual(check(repo, { debt }).errors, [
+    'scripts/docs-debt.json: a.md is within the limits now: remove its entry',
+    'scripts/docs-debt.json: gone.md is not a maintained document: remove its entry',
+    'scripts/docs-debt.json: docs/reports/x.md is not a maintained document: remove its entry',
+  ]);
+  assert.equal(check(repo, { debt, only: ['a.md'] }).errors.length, 1);
 });
 
 test('the keyword of a Status', () => {
@@ -256,7 +307,7 @@ test('a plan is named by the path where it is now', () => {
 
 test('with files listed, only those are checked', () => {
   const repo = { 'a.md': '[x](gone.md)', 'b.md': '[x](gone.md)', 'docs/adr/001-a.md': '' };
-  const { documents, errors } = check(repo, ['a.md']);
+  const { documents, errors } = check(repo, { only: ['a.md'] });
   assert.deepEqual(documents, ['a.md']);
   assert.equal(errors.length, 1);
 });

@@ -1,0 +1,52 @@
+{
+  "README.md": {
+    "bytes": 28443,
+    "longBlocks": 2,
+    "step": 7
+  },
+  "docs/architecture/model.md": {
+    "bytes": 27249,
+    "longBlocks": 6,
+    "step": 10
+  },
+  "docs/architecture/pages.md": {
+    "bytes": 44337,
+    "longBlocks": 9,
+    "step": 10
+  },
+  "docs/spec/content.md": {
+    "bytes": 24101,
+    "longBlocks": 0,
+    "step": 10
+  },
+  "docs/spec/decisions.md": {
+    "bytes": 34766,
+    "longBlocks": 2,
+    "step": 10
+  },
+  "docs/spec/frontend.md": {
+    "bytes": 21550,
+    "longBlocks": 1,
+    "step": 10
+  },
+  "docs/spec/learning.md": {
+    "bytes": 64152,
+    "longBlocks": 4,
+    "step": 10
+  },
+  "docs/spec/metrics.md": {
+    "bytes": 22682,
+    "longBlocks": 3,
+    "step": 10
+  },
+  "docs/spec/phases.md": {
+    "bytes": 60183,
+    "longBlocks": 2,
+    "step": 10
+  },
+  "docs/spec/quality.md": {
+    "bytes": 25228,
+    "longBlocks": 1,
+    "step": 6
+  }
+}

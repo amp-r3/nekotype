@@ -160,7 +160,7 @@ Stage 1, now. Step 1 changes `storage-sync.md`, which P16 PR 9 changes too, and 
 
 Stage 2, after P16 PR 10 is merged. Steps 4–9 come before the next phase starts. The splits may run beside it, but a phase pull request that must add to a listed file waits for its split, so the spec files go first.
 
-4. `chore/docs-ratchet`: P8 on, with `scripts/docs-debt.json`; from here `docs:check` prints no warning about sizes, and none at all after step 8.
+4. `chore/docs-ratchet`: P8 on, with `scripts/docs-debt.json`; from here `docs:check` prints no warning about sizes, and none at all after step 8. **Done** in the pull request of that branch.
 5. `docs/indexes`: F10, and an index of `docs/reports/`, which P2 needs too.
 6. `docs/history`: F5 with the folder's index, and the figures of F4 in the spec.
 7. `docs/readme`: `README.md` cut down (F2, F4).
