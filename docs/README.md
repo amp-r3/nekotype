@@ -23,7 +23,7 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | How are answer time and confidence computed?                                                        | [spec/metrics.md](spec/metrics.md)                                           |
 | Monorepo layout and dependency rules                                                                | [spec/architecture.md](spec/architecture.md)                                 |
 | Input source, text stream, hot path, keyboard                                                       | [spec/frontend.md](spec/frontend.md)                                         |
-| Learning: unlocking, sessions, reviews, Leitner boxes                                               | [spec/learning.md](spec/learning.md)                                         |
+| Learning: unlocking, memory, sessions, tasks, the placement test, the home                          | [spec/learning.md](spec/learning.md), which links the rest                   |
 | Word and phrase sources, licences, attribution                                                      | [spec/content.md](spec/content.md)                                           |
 | IndexedDB, sync batches, merge rules                                                                | [spec/storage-sync.md](spec/storage-sync.md)                                 |
 | API, D1 schema, auth, free-tier limits                                                              | [spec/backend.md](spec/backend.md)                                           |

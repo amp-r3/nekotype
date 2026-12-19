@@ -109,7 +109,7 @@ function pairsOf(mixups: SessionSummary['mixups']): SessionSummary['mixups'] {
   return [...pairs.values()];
 }
 
-/** What a learning session changed (docs/spec/learning.md, "Session summary"); empty sections are not shown. */
+/** What a learning session changed (docs/spec/learning-home.md, "Session summary"); empty sections are not shown. */
 export function SummaryPanel({ summary, change, track, onOpen }: SummaryPanelProps): JSX.Element {
   const confused = summary.mixups.length > 0 || summary.errors.length > 0;
   const other: Track = track === 'hiragana' ? 'katakana' : 'hiragana';

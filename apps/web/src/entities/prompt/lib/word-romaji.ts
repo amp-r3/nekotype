@@ -2,7 +2,7 @@ import { createEngine, engineTable } from '@nekotype/engine';
 import type { Engine, Matcher, Strictness } from '@nekotype/engine';
 
 // The romaji a word shows: the reading of an answered word, the hint of a rule's example and what
-// Esc reveals. It is the displayed romaji of learning (learning.md), and it can always be typed.
+// Esc reveals. It is the displayed romaji of learning (learning-tasks.md), and it can always be typed.
 
 /**
  * The romaji shown for a token of a compiled word: its first spelling, with the doubling of a merged

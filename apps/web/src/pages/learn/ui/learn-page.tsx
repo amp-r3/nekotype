@@ -22,7 +22,7 @@ import { HomeScreen } from './home/home-screen';
 type View = 'home' | 'loading' | 'session' | 'summary' | 'result' | 'read';
 
 // The learning screen: the home, the learning session and its summary, the placement test and its
-// result, the reading session and its end (docs/spec/learning.md, "`/` screen"). The hidden input
+// result, the reading session and its end (docs/spec/learning-home.md, "`/` screen"). The hidden input
 // field belongs to the page and keeps the focus through a session, so "Continue" can focus it inside
 // its click (a phone keeps its keyboard).
 export function LearnPage(): JSX.Element {
