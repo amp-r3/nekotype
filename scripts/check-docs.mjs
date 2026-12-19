@@ -1,6 +1,6 @@
 // Checks the documentation: the rules are in docs/README.md, "Conventions", their code in
-// `docs-rules.mjs`. Errors fail the command; warnings are old breaches that a step of the
-// documentation audit's plan removes. External URLs are not fetched.
+// `docs-rules.mjs`. Every breach fails the command. External URLs are not
+// fetched.
 // Usage: node scripts/check-docs.mjs [file.md …]; with arguments, only those Markdown files and not
 // the checks of the whole repository (the indexes, the references in the code).
 import { execFileSync } from 'node:child_process';
@@ -27,7 +27,7 @@ const listed = process.argv
   .slice(2)
   .filter((file) => file.endsWith('.md'))
   .map((file) => relative(ROOT, resolve(file)));
-const { documents, errors, warnings } = checkDocs({
+const { documents, errors } = checkDocs({
   files,
   read: (file) => {
     const bytes = readFileSync(join(ROOT, file));
@@ -38,10 +38,6 @@ const { documents, errors, warnings } = checkDocs({
   debt: JSON.parse(readFileSync(join(ROOT, DEBT_FILE), 'utf8')),
 });
 
-if (warnings.length > 0) {
-  console.log(`check-docs: ${warnings.length} old breaches (docs/README.md, "Conventions"):`);
-  for (const warning of warnings) console.log(`  ${warning}`);
-}
 if (errors.length > 0) {
   console.error(`check-docs: ${errors.length} errors:`);
   for (const error of errors) console.error(`  ${error}`);

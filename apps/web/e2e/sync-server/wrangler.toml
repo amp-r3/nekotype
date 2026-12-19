@@ -1,4 +1,4 @@
-# The Pages project of the sync e2e tests (p5-plan.md, D9): served by `wrangler pages dev` from this
+# The Pages project of the sync e2e tests (ADR 091): served by `wrangler pages dev` from this
 # directory, with a local D1 and the fake OAuth provider of `functions/api/[[route]].ts`. Nothing
 # here is deployed: the production bundle is built from `functions/` at the repository root.
 name = "nekotype-e2e-sync"

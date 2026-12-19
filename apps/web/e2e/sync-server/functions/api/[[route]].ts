@@ -6,7 +6,7 @@ import type { Env, OAuthProvider, OAuthProviders } from '../../../../../api/src/
 // has. A test sets the cookie `e2e_user` and presses the real sign-in button: the provider "sends"
 // the browser to `/api/test/authorize`, which answers with the real callback and the cookie's value
 // as the code, and `profile` turns the code into a verified address. The deployed bundle never
-// includes this file (p5-plan.md, D9; a test in `apps/api` keeps it that way).
+// includes this file (ADR 091; a test in `apps/api` keeps it that way).
 
 const AUTHORIZE_PATH = '/api/test/authorize';
 const USER_COOKIE = 'e2e_user';

@@ -1,5 +1,5 @@
 # The configuration of the Pages project `nekotype` and the source of truth for its bindings and
-# variables (p5-plan.md, D4): change them here, never in the dashboard. Secrets are not in this
+# variables (docs/guides/deployment.md): change them here, never in the dashboard. Secrets are not in this
 # file: `.dev.vars` locally (see `.dev.vars.example`), `wrangler pages secret put` on Cloudflare.
 name = "nekotype"
 pages_build_output_dir = "apps/web/dist"

@@ -1,6 +1,6 @@
 // Resets the remote D1 `nekotype-bench` to the application's schema and writes a user, a session,
 // settings and a year of log: `syntheticLog({ answers: 40_000, seed: 1 })` of another device cut into
-// SEED_PAGES rows of `sync_batches` (p7-plan.md, D24). The Pages project of the bench serves the
+// SEED_PAGES rows of `sync_batches` (docs/archive/p7-plan.md, D24). The Pages project of the bench serves the
 // real application, so the requests of `measure.ts` are signed in like a user's.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';

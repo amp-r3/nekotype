@@ -21,9 +21,9 @@ function intervalOf(value: string | undefined): number {
 const jsonHeaders = { 'content-type': 'application/json; charset=UTF-8' } as const;
 
 /**
- * `POST` and `GET /api/sync` (docs/spec/backend.md, p7-plan.md D12): format 5 only. The order of checks: `Origin`
- * and the body size (middleware of the application), the session, the schema, then the `seq` rule
- * and the rate limit inside `applyLog`.
+ * `POST` and `GET /api/sync` (docs/spec/backend.md, "Sync format 5"): format 5 only. The
+ * order of checks: `Origin` and the body size (middleware of the application), the session, the
+ * schema, then the `seq` rule and the rate limit inside `applyLog`.
  */
 export function syncRoutes(deps: AppDeps) {
   const routes = new Hono<AppBindings>();

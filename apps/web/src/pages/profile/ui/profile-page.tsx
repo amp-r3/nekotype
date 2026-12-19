@@ -28,7 +28,7 @@ function Learning(): JSX.Element {
 }
 
 // A guest: the same block named "guest", where the progress lives and the two sign-in buttons, which
-// a preview does not offer (design decision 191, p5-plan.md D20). It imports `entities/user` only,
+// a preview does not offer (design decision 191, ADR 090). It imports `entities/user` only,
 // so the sync chunk stays unloaded.
 function GuestYou(): JSX.Element {
   return (

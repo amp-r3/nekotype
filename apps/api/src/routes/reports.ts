@@ -11,7 +11,7 @@ import { isTestSecret } from '../lib/turnstile';
 export const MAX_REPORT_BYTES = 8 * 1024;
 
 /**
- * `POST /api/reports` (docs/spec/backend.md, p5-plan.md D21): open to guests; a valid session only
+ * `POST /api/reports` (docs/spec/backend.md, ADR 092): open to guests; a valid session only
  * sets `user_id`. The order: `Origin` and the body size, the secret, the schema, the Turnstile
  * token. Without the secret, or with one of Cloudflare's test secrets in production, the endpoint
  * is closed (`503`) rather than open to anyone.

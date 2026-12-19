@@ -8,7 +8,7 @@ import { initSettings } from '@/entities/settings';
 import { initUser } from '@/entities/user';
 import { setLocale, t } from '@/shared/i18n';
 
-// The link at the right of the navigation (design decisions 65, 120; p5-plan.md, D20).
+// The link at the right of the navigation (design decisions 65, 120; ADR 090).
 describe('the sign-in link of the navigation', () => {
   let container: HTMLDivElement;
   let stopRouter: () => void;

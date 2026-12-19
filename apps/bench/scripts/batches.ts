@@ -1,4 +1,4 @@
-// The bodies `measure.ts` sends to `/api/sync` (p7-plan.md, D24): a session batch, a 256 KB batch
+// The bodies `measure.ts` sends to `/api/sync` (ADR 086): a session batch, a 256 KB batch
 // and a settings-only batch of format 5.
 import { MAX_BODY_BYTES } from '../../api/src/lib/body';
 import { MAX_PAGE_EVENTS, encodePage } from '@nekotype/shared/runtime';
@@ -66,7 +66,7 @@ function answersEvents(at: number, count: number): LogEvent[] {
   return events;
 }
 
-/** As many answers as the body limit of the application allows (D24), at most one page. */
+/** As many answers as the body limit of the application allows, at most one page. */
 function cappedEvents(at: number): LogEvent[] {
   const bytes = (count: number): number =>
     Buffer.byteLength(JSON.stringify(request(1, answersEvents(at, count), false)));

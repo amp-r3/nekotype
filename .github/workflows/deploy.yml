@@ -299,8 +299,8 @@ jobs:
 
       # The preview database (`nekotype-preview`) is shared by every pull request and by the
       # `release-candidate` deployment, so a migration is additive and works with the code deployed
-      # before it (p5-plan.md, D5). It is applied before the deployment that needs it. Fork PRs have
-      # no secrets and skip it, as they skip the deployment.
+      # before it (docs/spec/backend.md, "D1 schema"). It is applied before the deployment
+      # that needs it. Fork PRs have no secrets and skip it, as they skip the deployment.
       - name: Apply D1 migrations (preview)
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: pnpm exec wrangler d1 migrations apply DB --env preview --remote

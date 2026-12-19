@@ -14,7 +14,7 @@ const sources = import.meta.glob<string>(['./**/*.ts', '!./**/*.test.ts'], {
 
 const deployed = { ...entry, ...sources };
 
-describe('the Functions entry (p5-plan.md, D1)', () => {
+describe('the Functions entry (ADR 083)', () => {
   it('is the one line that re-exports onRequest from apps/api', () => {
     const files = Object.entries(entry);
     expect(files.map(([path]) => path)).toEqual(['../../../functions/api/[[route]].ts']);
@@ -22,7 +22,7 @@ describe('the Functions entry (p5-plan.md, D1)', () => {
   });
 });
 
-describe('the deployed bundle (p5-plan.md, D9)', () => {
+describe('the deployed bundle (ADR 091)', () => {
   it('is made of functions/ and apps/api/src, and both are found', () => {
     expect(Object.keys(sources).length).toBeGreaterThan(3);
   });

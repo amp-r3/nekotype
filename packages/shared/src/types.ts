@@ -211,7 +211,7 @@ export type ReportRequest = {
   readonly turnstileToken: string;
 };
 
-/** The error table of backend.md (with `not_found` and `internal`, p5-plan.md S3). */
+/** The error table of docs/spec/backend.md ("Errors"). */
 export type ApiErrorCode =
   | 'invalid_body'
   | 'unauthenticated'

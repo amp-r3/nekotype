@@ -1,5 +1,5 @@
 // Deploys the bench to the Pages project `nekotype-bench`, tails it and measures one request of the
-// real `/api/sync` in a cold and a warm isolate (p5-plan.md, PR 1, PR 5 and PR 13; p7-plan.md, D24). Usage: `pnpm --filter @nekotype/bench run measure [--out file.json] [--only name,name]`.
+// real `/api/sync` in a cold and a warm isolate (ADR 086). Usage: `pnpm --filter @nekotype/bench run measure [--out file.json] [--only name,name]`.
 import { execFileSync, spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -61,7 +61,7 @@ function deploy(): Deployment {
   ]);
   if (output.includes('Delegating')) {
     throw new Error(
-      'wrangler handed the deploy to Workers static assets: stop and report (p5-plan.md, section 2).',
+      'wrangler handed the deploy to Workers static assets: stop and report (docs/archive/p5-plan.md, section 2).',
     );
   }
   const url = /https:\/\/[a-z0-9-]+\.nekotype-bench\.pages\.dev/.exec(output)?.[0];

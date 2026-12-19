@@ -105,14 +105,13 @@ const LONG = `${'word '.repeat(150)}\n${'word '.repeat(150)}\n`;
 const sized = (bytes) => 'word\n\n'.repeat(Math.ceil(bytes / 6)).slice(0, bytes);
 
 test('a size or a long block over the limit is an error in a maintained document only', () => {
-  const { errors, warnings } = check({
+  const { errors } = check({
     'docs/guides/README.md': sized(20 * 1024),
     'docs/guides/big.md': sized(20 * 1024 + 1),
     'docs/guides/x.md': LONG,
     'docs/research/README.md': '[x](x.md)',
     'docs/research/x.md': LONG + sized(30 * 1024),
   });
-  assert.deepEqual(warnings, []);
   assert.equal(errors.length, 2);
   assert.match(errors[0], /^docs\/guides\/big\.md: 20481 bytes/);
   assert.match(errors[1], /^docs\/guides\/x\.md:1: a paragraph of 1\d{3} characters/);
@@ -297,7 +296,7 @@ test('a path that names nothing is an error in a maintained document only', () =
 
 test('a plan is named by the path where it is now', () => {
   const moved = plan(5);
-  const { warnings } = check({
+  const { errors } = check({
     [plan(16)]: moved,
     [`docs/archive/${moved}`]: '',
     'README.md': `${moved}, ${plan(16)} and docs/archive/${moved}`,
@@ -306,7 +305,7 @@ test('a plan is named by the path where it is now', () => {
     'apps/web/a.ts': `// ${moved}, D3`,
     'apps/web/image.png': null,
   });
-  assert.deepEqual(warnings, [
+  assert.deepEqual(errors, [
     `README.md:1: ${moved}: no such file; name the plan by its path`,
     `apps/web/a.ts:1: ${moved}: no such file; name the plan by its path`,
   ]);
