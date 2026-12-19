@@ -462,6 +462,7 @@ describe('the closing word (decision 165)', () => {
       round: null,
       of: 'closing',
       keys: seen,
+      from: null,
     });
     expect(env.session.phase.value).toBe('waiting');
     env.session.advance();

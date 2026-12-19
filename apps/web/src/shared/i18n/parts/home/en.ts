@@ -60,7 +60,7 @@ export const homeEn = {
   'summary.forecast.aria.many': 'before the session: {before}, now: {count} sessions',
   'summary.forecast.aria.other': 'before the session: {before}, now: {count} sessions',
   'summary.forecast.opened': 'the {head} row is fully open',
-  'summary.forecast.openedVowels': 'the vowels are fully open',
+  'summary.forecast.openedVowels': 'all the vowels are open',
   'summary.words.title': 'new words you can read',
   'summary.kana': '{kana}, {romaji}: details',
   'home.since.title': 'since the last session',

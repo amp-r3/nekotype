@@ -3,7 +3,7 @@ import type { CDPSession, Locator, Page } from '@playwright/test';
 import { FIELD, openRecall } from './lib/learn';
 
 const LAYOUT_NOTICE = 'Switch your keyboard layout to English';
-const IME_NOTICE = 'Turn off the Japanese IME';
+const IME_NOTICE = 'Turn off the Japanese input method';
 
 // Playwright cannot press a key that is not on its keyboard layout ("Unknown key"), so the key of a
 // Cyrillic layout is sent as the event a browser would fire.

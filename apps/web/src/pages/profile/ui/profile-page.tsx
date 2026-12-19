@@ -65,6 +65,8 @@ function GuestYou(): JSX.Element {
 // cannot reset learning in the MVP (A45).
 function GuestData(): JSX.Element {
   const [open, setOpen] = useState(false);
+  // What the last reset came to, said under its row until the page is left (decision 222).
+  const [done, setDone] = useState<boolean | null>(null);
   const cancelRef = useRef<HTMLButtonElement | null>(null);
   return (
     <Section title={t('profile.data.title')}>
@@ -72,6 +74,7 @@ function GuestData(): JSX.Element {
         <Button
           variant="danger"
           onClick={() => {
+            setDone(null);
             setOpen(true);
           }}
         >
@@ -79,6 +82,9 @@ function GuestData(): JSX.Element {
           {t('profile.data.resetAction')}
         </Button>
       </SettingRow>
+      <Notice reserve tone={done === false ? 'miss' : undefined}>
+        {done === null ? null : t(done ? 'reset.done' : 'reset.failed')}
+      </Notice>
       <Dialog
         open={open}
         onClose={() => {
@@ -102,7 +108,7 @@ function GuestData(): JSX.Element {
           <Button
             variant="danger"
             onClick={() => {
-              void resetLearning();
+              void resetLearning().then(setDone);
               setOpen(false);
             }}
           >

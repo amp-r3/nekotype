@@ -37,7 +37,7 @@ Next come the fixes from a UX audit (P16), then vocabulary (P13) and short sente
   - A recall task shows the kana with a caret and a romaji buffer at it; a wrong key flashes the caret (ADR 041).
   - Hybrid input: `keydown` on a desktop, `beforeinput` and an `input` fallback for mobile keyboards (Gboard composition), so a phone types too (ADR 038).
   - A non-Latin layout is not translated by the physical key: typing a Cyrillic letter shows "switch your keyboard layout to English" and counts no mistake.
-  - "turn off the Japanese IME: Nekotype converts romaji itself" appears only when the composition holds kana or kanji; Latin composition does not trigger it.
+  - "turn off the Japanese input method (IME): Nekotype converts romaji itself" appears only when the composition holds kana or kanji; Latin composition does not trigger it.
 - **🎨 Design System:** Muted dark palette with a single eye-blue accent, Golos Text / JetBrains Mono / Noto Sans JP, a cat logo and favicon. Tokens live in `apps/web/src/shared/styles/tokens.css` and are checked against [`docs/design/source/tokens.json`](docs/design/source/tokens.json) (ADR 031, ADR 034).
 - **🌐 Localization:** Instant bilingual toggle between English and Russian (`en` / `ru`).
 - **♿ Accessible:**

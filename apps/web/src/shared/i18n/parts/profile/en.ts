@@ -4,7 +4,8 @@ export const profileEn = {
 
   'profile.learn.title': 'Learning',
   'profile.learn.strictness': 'learning strictness',
-  'profile.learn.strictnessHint': 'Relaxed also accepts «si» for し and «tu» for つ.',
+  'profile.learn.strictnessHint':
+    'Relaxed also accepts «o» for を, a single «n» for ん and «ji», «zu» for ぢ, づ. Strict IME takes only what a Japanese input method (IME) turns into kana.',
   'profile.learn.relaxed': 'relaxed',
   'profile.learn.strictIme': 'strict IME',
   'profile.data.title': 'Data',
@@ -55,6 +56,8 @@ export const profileEn = {
   'account.other.discard': 'discard and continue',
 
   'dialog.close': 'close',
+  'reset.done': 'progress is reset',
+  'reset.failed': 'failed to reset. try again.',
   'reset.title': 'Reset progress?',
   'reset.confirm': 'Learning progress in this browser will be erased. This cannot be undone.',
   'reset.action': 'reset',

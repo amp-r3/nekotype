@@ -122,9 +122,9 @@ export const ru = {
   'learn.summary.learned': 'выучены',
   'learn.summary.faster': 'быстрее',
   'learn.summary.slower': 'медленнее',
-  'learn.summary.confused': 'путаницы',
-  'learn.summary.pickedInstead': 'выбрана вместо',
-  'learn.summary.typedWithErrors': 'с ошибками',
+  'learn.summary.confused': 'ошибки',
+  'learn.summary.mixedUp': 'перепутаны',
+  'learn.summary.typedWithErrors': 'набраны с ошибкой',
   'learn.summary.empty': 'изменений нет. ответы сохранены.',
   'learn.summary.continue': 'продолжить',
   'learn.summary.home': 'на главную',
@@ -133,7 +133,8 @@ export const ru = {
   'learn.summary.retry': 'ещё раз',
 
   // Input of a learning session: the layout and IME notices
-  'stage.turnImeOff': 'выключите японский IME: Nekotype сам превращает ромадзи в кану',
+  'stage.turnImeOff':
+    'выключите японский метод ввода (IME): Nekotype сам превращает ромадзи в кану',
   'stage.switchLayout': 'переключите раскладку на английскую',
   'key.esc': 'esc',
   'key.enter': 'enter',

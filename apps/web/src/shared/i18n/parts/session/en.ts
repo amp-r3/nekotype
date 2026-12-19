@@ -136,6 +136,10 @@ export const sessionEn = {
   'session.pair.k.bu.vu': 'ブ is フ with two dashes, ヴ is ウ with two dashes',
   // The reading session (P12 plan, D10; decision 201): its line, the line of its round, its end.
   'read.name': 'reading',
+  'read.promise.one': '{kana} comes back at the end of the reading',
+  'read.promise.few': '{kana} come back at the end of the reading',
+  'read.promise.many': '{kana} come back at the end of the reading',
+  'read.promise.other': '{kana} come back at the end of the reading',
   'read.round.line': 'each comes back once, then the end',
   'read.count': 'read',
   'read.wrong': 'read wrong',
@@ -158,6 +162,7 @@ export const sessionEn = {
   'test.caption': 'type them in a row',
   'test.open.title': 'Test: {track}',
   'test.open.order': 'The rows go in order. Type the romaji of each kana.',
+  'test.open.orderFrom': 'The rows go in order, from the {head} row. Type the romaji of each kana.',
   'test.open.skip':
     'Do not guess. If you do not know a kana, press Esc and type the romaji it shows: the kana will be taught later.',
   'test.open.skipTouch':
@@ -181,7 +186,9 @@ export const sessionEn = {
   'test.result.all.hiragana': 'Every hiragana kana is marked as learned.',
   'test.result.all.katakana': 'Every katakana kana is marked as learned.',
   'test.result.none': 'The test found no kana you already know.',
-  'test.result.reviews': 'The next days start with reviews of these kana.',
+  'test.result.reviews': 'The next days start with reviews of the kana marked as learned.',
+  'test.result.inTest': '{count} in this test',
+  'test.result.missed': 'Not counted: {kana}',
   'test.result.stopped':
     'The test stopped after two rows you did not know. The rows from {head} on were not checked.',
   'test.result.left': 'You left the test. The rows from {head} on were not checked.',

@@ -1038,6 +1038,10 @@ describe('learning session screen', () => {
         env.timers.drain();
       });
       expect(renders(answer, 'SessionScreen')).toBe(1);
+      // The promise names the reading, not the session (decision 223).
+      expect(container.querySelector('.nk-task__promise')?.textContent).toContain(
+        'back at the end of the reading',
+      );
 
       for (let guard = 0; session.task.value?.kind !== 'break'; guard++) {
         if (guard > 100) throw new Error('no round');

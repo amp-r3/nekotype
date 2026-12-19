@@ -121,13 +121,13 @@ describe('summary: the forecast change (decision 148)', () => {
       after: ready({ row: 'hiragana:k', median: 3 }),
     });
     expect(container.querySelector('[data-testid="summary-forecast-opened"]')?.textContent).toBe(
-      'the vowels are fully open',
+      'all the vowels are open',
     );
   });
 
   it('says the row is open and the track complete when every kana is introduced', () => {
     mount({ before: shown({ row: 'hiragana:vowels' }), after: { kind: 'complete' } });
-    expect(lines()).toBe('the vowels are fully openevery hiragana is open');
+    expect(lines()).toBe('all the vowels are openevery hiragana is open');
   });
 
   it('says there is no forecast for a row beyond the horizon', () => {
@@ -168,6 +168,20 @@ describe('summary: the kana', () => {
       [key('う'), 'learned'],
     ]),
   };
+
+  it('lists a pair mixed up once, whichever kana was asked (decision 221)', () => {
+    const both: SessionSummary = {
+      ...summary,
+      mixups: [
+        { key: key('ぬ'), chosen: key('め') },
+        { key: key('め'), chosen: key('ぬ') },
+      ],
+      errors: [],
+    };
+    mount({ before: null, after: { kind: 'pending' } }, both);
+    const items = container.querySelectorAll('[data-testid="summary-confused"] li');
+    expect([...items].map((item) => item.textContent)).toEqual(['ぬめmixed up']);
+  });
 
   it('draws new and learned as cells with the state each kana has now', () => {
     mount({ before: null, after: { kind: 'pending' } }, summary);

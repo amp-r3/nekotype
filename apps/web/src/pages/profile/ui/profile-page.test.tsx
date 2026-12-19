@@ -3,6 +3,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { ProfilePage } from './profile-page';
+import * as learn from '@/entities/learn';
 import { initLearn, introduce, keyOf, learnView } from '@/entities/learn';
 import { t, loadDictionaryPart } from '@/shared/i18n';
 import { initUser } from '@/entities/user';
@@ -49,6 +50,27 @@ describe('profile page: reset progress', () => {
     await act(settle);
 
     expect(learnView.value?.kana.get(key)?.state).toBe('locked');
+    expect(container.textContent).toContain(t('reset.done'));
+  });
+
+  it('says so when the stored log could not be cleared (decision 222)', async () => {
+    const reset = vi.spyOn(learn, 'resetLearning').mockResolvedValue(false);
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    render(<ProfilePage />, container);
+    await act(() => {
+      button(container, t('profile.data.resetAction')).click();
+    });
+    await act(() => {
+      const dialog = container.querySelector('dialog');
+      if (dialog === null) throw new Error('no dialog');
+      button(dialog, t('reset.action')).click();
+    });
+    await act(settle);
+    expect(container.querySelector('[role="status"].text-miss')?.textContent).toBe(
+      t('reset.failed'),
+    );
+    reset.mockRestore();
   });
 
   it('is the person first, then sections, with what each setting does, and no range input', () => {

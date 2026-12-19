@@ -5,7 +5,8 @@ export const profileRu = {
 
   'profile.learn.title': 'Обучение',
   'profile.learn.strictness': 'строгость в обучении',
-  'profile.learn.strictnessHint': 'Мягкая также принимает «si» для し и «tu» для つ.',
+  'profile.learn.strictnessHint':
+    'Мягкая также принимает «o» для を, одну «n» для ん и «ji», «zu» для ぢ, づ. Строгая IME принимает только то, что превращает в кану японский метод ввода (IME).',
   'profile.learn.relaxed': 'мягкая',
   'profile.learn.strictIme': 'строгая IME',
   'profile.data.title': 'Данные',
@@ -52,6 +53,8 @@ export const profileRu = {
   'account.other.discard': 'удалить и продолжить',
 
   'dialog.close': 'закрыть',
+  'reset.done': 'прогресс сброшен',
+  'reset.failed': 'не удалось сбросить. попробуйте ещё раз.',
   'reset.title': 'Сбросить прогресс?',
   'reset.confirm': 'Прогресс обучения в этом браузере будет стёрт. Это нельзя отменить.',
   'reset.action': 'сбросить',

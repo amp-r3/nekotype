@@ -124,6 +124,10 @@ export const sessionRu = {
   'session.pair.k.bo.po': 'у ボ две чёрточки, у ポ кружок',
   'session.pair.k.bu.vu': 'ブ — это フ с двумя чёрточками, ヴ — это ウ с двумя чёрточками',
   'read.name': 'чтение',
+  'read.promise.one': '{kana} вернётся в конце чтения',
+  'read.promise.few': '{kana} вернутся в конце чтения',
+  'read.promise.many': '{kana} вернутся в конце чтения',
+  'read.promise.other': '{kana} вернутся в конце чтения',
   'read.round.line': 'каждая вернётся один раз, затем конец',
   'read.count': 'прочитано',
   'read.wrong': 'с ошибкой',
@@ -143,6 +147,8 @@ export const sessionRu = {
   'test.caption': 'наберите подряд',
   'test.open.title': 'Тест: {track}',
   'test.open.order': 'Ряды идут по порядку. Наберите ромадзи каждой каны.',
+  'test.open.orderFrom':
+    'Ряды идут по порядку, начиная с ряда {head}. Наберите ромадзи каждой каны.',
   'test.open.skip':
     'Не угадывайте. Если кана незнакома, нажмите Esc и наберите показанный ромадзи: эту кану вы изучите позже.',
   'test.open.skipTouch':
@@ -166,7 +172,9 @@ export const sessionRu = {
   'test.result.all.hiragana': 'Вся хирагана отмечена как выученная.',
   'test.result.all.katakana': 'Вся катакана отмечена как выученная.',
   'test.result.none': 'Знакомых кан тест не нашёл.',
-  'test.result.reviews': 'Ближайшие дни начнутся с повторения этих кан.',
+  'test.result.reviews': 'Ближайшие дни начнутся с повторения отмеченных кан.',
+  'test.result.inTest': '{count} в этом тесте',
+  'test.result.missed': 'Не засчитано: {kana}',
   'test.result.stopped':
     'Тест остановился после двух незнакомых рядов. Ряды начиная с {head} не проверены.',
   'test.result.left': 'Вы вышли из теста. Ряды начиная с {head} не проверены.',

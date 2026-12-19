@@ -25,7 +25,7 @@ import { ANSWER_PAUSE_MS, READ_WORDS, SESSION_TASKS } from '../lib/constants';
 import { promised } from '../lib/feedback';
 import type { Feedback, TaskError } from '../lib/feedback';
 import { summarize } from '../lib/summary';
-import { testResultOf } from '../lib/test-result';
+import { firstRowToAsk, testResultOf } from '../lib/test-result';
 import type { TestResult } from '../lib/test-result';
 import type { Mixup, SessionSummary } from '../lib/summary';
 import { choiceTask } from './choice';
@@ -238,6 +238,8 @@ export type TaskView =
       readonly of: 'round' | 'closing' | 'test';
       /** The round's kana in their order (`plan.roundKana`); the session's so far (`plan.seen`). */
       readonly keys: readonly LearnKanaKey[];
+      /** The first row a test asks, on its opening screen; null on the other breaks. */
+      readonly from: RowId | null;
     };
 
 /** One screen of an answered word (decisions 163, 164); Enter goes from one to the next. */
@@ -788,7 +790,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     keys: readonly LearnKanaKey[],
   ): void => {
     pending = next;
-    show({ kind: 'break', n: plan?.count ?? 0, round, of, keys }, null, true);
+    show({ kind: 'break', n: plan?.count ?? 0, round, of, keys, from: null }, null, true);
   };
 
   // The plan runs here, when a task is shown, never in a key handler (D21).
@@ -881,7 +883,8 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       reset();
       // Every test opens with its own screen (decision 181): it logs nothing, and `start` shows the
       // first row, whose time runs from its display. Its click gives a phone its keyboard.
-      show({ kind: 'break', n: 0, round: null, of: 'test', keys: [] }, null, true);
+      const first = firstRowToAsk(of, store.view.value, from);
+      show({ kind: 'break', n: 0, round: null, of: 'test', keys: [], from: first }, null, true);
     },
 
     startReading(words) {

@@ -120,8 +120,8 @@ export const en = {
   'learn.summary.learned': 'learned',
   'learn.summary.faster': 'faster',
   'learn.summary.slower': 'slower',
-  'learn.summary.confused': 'confused',
-  'learn.summary.pickedInstead': 'picked instead',
+  'learn.summary.confused': 'errors',
+  'learn.summary.mixedUp': 'mixed up',
   'learn.summary.typedWithErrors': 'typed with errors',
   'learn.summary.empty': 'no changes in this session. your answers are saved.',
   'learn.summary.continue': 'continue',
@@ -131,7 +131,7 @@ export const en = {
   'learn.summary.retry': 'retry',
 
   // Input of a learning session: the layout and IME notices
-  'stage.turnImeOff': 'turn off the Japanese IME: Nekotype converts romaji itself',
+  'stage.turnImeOff': 'turn off the Japanese input method (IME): Nekotype converts romaji itself',
   'stage.switchLayout': 'switch your keyboard layout to English',
   'key.esc': 'esc',
   'key.enter': 'enter',

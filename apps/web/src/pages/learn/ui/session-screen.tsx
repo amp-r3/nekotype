@@ -301,10 +301,12 @@ function taskLine(line: TaskLine): ComponentChildren {
   return withKana(t(`session.script.wrong.${script}`, { kana, twin }));
 }
 
-// `ぬ, め come back at the end of the session`: plural by the number of kana (Q5).
-function promiseLine(kana: readonly string[]): ComponentChildren[] {
+// `ぬ, め come back at the end of the session` (of the reading, in a reading session): plural by the
+// number of kana (Q5, decision 223).
+function promiseLine(kana: readonly string[], reading: boolean): ComponentChildren[] {
   const count = kana.length;
-  return rich(`session.promise.${pluralForm(count)}`, {
+  const form = pluralForm(count);
+  return rich(reading ? `read.promise.${form}` : `session.promise.${form}`, {
     kana: kana.flatMap((each, i) => (i === 0 ? [jp(each)] : [', ', jp(each)])),
   });
 }
@@ -560,7 +562,7 @@ export function SessionScreen({
         if (task.of === 'test') {
           return {
             progress: testLine(session.track, 0, session.total),
-            stage: testOpenStage(session.track, coarse, session.advance),
+            stage: testOpenStage(session.track, task.from, coarse, session.advance),
           };
         }
         return {
@@ -688,7 +690,9 @@ export function SessionScreen({
           ? {}
           : {
               feedback: lines,
-              ...(feedback.promise.length > 0 ? { promise: promiseLine(feedback.promise) } : {}),
+              ...(feedback.promise.length > 0
+                ? { promise: promiseLine(feedback.promise, session.reading) }
+                : {}),
             })}
         {...(reported === null
           ? {}

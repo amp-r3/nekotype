@@ -15,7 +15,7 @@ await loadDictionaryPart('progress');
 
 const VOWELS = ['あ', 'い', 'う', 'え', 'お'];
 /** A test that checked every row it had to: nothing to continue. */
-const ENDED = { continueFrom: null, left: false } as const;
+const ENDED = { continueFrom: null, left: false, missed: [] } as const;
 const START = new Date(2026, 4, 1, 12).getTime();
 
 const vowelsLearned = (): LearnView =>
@@ -54,7 +54,7 @@ describe('the test result screen (decision 184)', () => {
 
   it('gives the placed kana, the row learning starts from, the reviews and the table', async () => {
     await mount(
-      { track: 'hiragana', placed: VOWELS.map(key), next: 'hiragana:k', ...ENDED },
+      { track: 'hiragana', placed: VOWELS.map(key), total: 5, next: 'hiragana:k', ...ENDED },
       vowelsLearned(),
     );
     expect(container.querySelector('h1')?.textContent).toBe(
@@ -75,11 +75,50 @@ describe('the test result screen (decision 184)', () => {
     expect(container.querySelectorAll('.nk-chart__head.is-start')).toHaveLength(1);
   });
 
+  it('shows one number after a first test, and no kana left out (decision 220)', async () => {
+    await mount(
+      { track: 'hiragana', placed: VOWELS.map(key), total: 5, next: 'hiragana:k', ...ENDED },
+      vowelsLearned(),
+    );
+    expect(container.querySelector('[data-testid="test-result-in-test"]')).toBeNull();
+    expect(container.querySelector('[data-testid="test-result-missed"]')).toBeNull();
+  });
+
+  it.each([2, 0])(
+    'gives the total of the track and the %i kana of a continued test (decision 220)',
+    async (count) => {
+      await mount(
+        {
+          track: 'hiragana',
+          placed: VOWELS.slice(0, count).map(key),
+          total: 5,
+          next: 'hiragana:k',
+          ...ENDED,
+          missed: [key('し'), key('つ')],
+        },
+        vowelsLearned(),
+      );
+      expect(container.querySelector('[data-testid="test-result-count"]')?.textContent).toBe(
+        '5 kana',
+      );
+      expect(container.querySelector('[data-testid="test-result-in-test"]')?.textContent).toBe(
+        `${String(count)} in this test`,
+      );
+      expect(container.querySelector('[data-testid="test-result-missed"]')?.textContent).toBe(
+        'Not counted: し つ',
+      );
+      expect(container.querySelector('[data-testid="kana-chart"]')).not.toBeNull();
+    },
+  );
+
   it('names the words of its track that can be read (decision 200)', async () => {
     const view = vowelsLearned();
     const count = readableWords(await loadWordIndex('hiragana'), view.stats).length;
     expect(count).toBeGreaterThan(0);
-    await mount({ track: 'hiragana', placed: VOWELS.map(key), next: 'hiragana:k', ...ENDED }, view);
+    await mount(
+      { track: 'hiragana', placed: VOWELS.map(key), total: 5, next: 'hiragana:k', ...ENDED },
+      view,
+    );
     await vi.waitFor(() => {
       expect(container.querySelector('[data-testid="test-result-words"]')?.textContent).toBe(
         `${String(count)} words`,
@@ -89,7 +128,7 @@ describe('the test result screen (decision 184)', () => {
 
   it('has no figure of words with none to read', async () => {
     await mount(
-      { track: 'hiragana', placed: [key('あ')], next: 'hiragana:k', ...ENDED },
+      { track: 'hiragana', placed: [key('あ')], total: 1, next: 'hiragana:k', ...ENDED },
       viewOfEvents([]),
     );
     await act(async () => {
@@ -99,7 +138,10 @@ describe('the test result screen (decision 184)', () => {
   });
 
   it('says so when nothing was placed, with no table and no line on reviews', async () => {
-    await mount({ track: 'hiragana', placed: [], next: 'hiragana:vowels', ...ENDED }, null);
+    await mount(
+      { track: 'hiragana', placed: [], total: 0, next: 'hiragana:vowels', ...ENDED },
+      null,
+    );
     expect(container.querySelector('[data-testid="test-result-none"]')?.textContent).toBe(
       `${t('test.result.none')} ${t('test.result.startsFrom', { from: t('test.result.fromVowels') })}`,
     );
@@ -108,7 +150,7 @@ describe('the test result screen (decision 184)', () => {
   });
 
   it('says every kana is learned when the track has none left', async () => {
-    await mount({ track: 'katakana', placed: [key('あ')], next: null, ...ENDED }, null);
+    await mount({ track: 'katakana', placed: [key('あ')], total: 1, next: null, ...ENDED }, null);
     expect(container.querySelector('[data-testid="test-result-start"]')?.textContent).toBe(
       t('test.result.all.katakana'),
     );
@@ -119,7 +161,15 @@ describe('the test result screen (decision 184)', () => {
     [true, 'test.result.left'],
   ] as const)('names the rows not checked and offers them (left: %s)', async (left, line) => {
     const { onContinue } = await mount(
-      { track: 'hiragana', placed: [], next: 'hiragana:s', continueFrom: 'hiragana:m', left },
+      {
+        track: 'hiragana',
+        placed: [],
+        total: 0,
+        missed: [],
+        next: 'hiragana:s',
+        continueFrom: 'hiragana:m',
+        left,
+      },
       null,
     );
     expect(container.querySelector('[data-testid="test-result-unchecked"]')?.textContent).toBe(
@@ -133,14 +183,17 @@ describe('the test result screen (decision 184)', () => {
   });
 
   it('offers nothing to continue once the rows are checked', async () => {
-    await mount({ track: 'hiragana', placed: [], next: 'hiragana:vowels', ...ENDED }, null);
+    await mount(
+      { track: 'hiragana', placed: [], total: 0, next: 'hiragana:vowels', ...ENDED },
+      null,
+    );
     expect(container.querySelector('[data-testid="test-result-unchecked"]')).toBeNull();
     expect(container.querySelectorAll('button')).toHaveLength(1);
   });
 
   it('goes home on Enter and on its button', async () => {
     const { onHome, input } = await mount(
-      { track: 'hiragana', placed: [], next: 'hiragana:vowels', ...ENDED },
+      { track: 'hiragana', placed: [], total: 0, next: 'hiragana:vowels', ...ENDED },
       null,
     );
     input?.focus();
