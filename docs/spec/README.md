@@ -11,7 +11,7 @@ This document specifies the Nekotype MVP: required behaviour, data models, inter
 - **Location in the repository:** `docs/spec/`, one file per area (see "Contents").
 - **Precedence:** where this document conflicts with `README.md`, `docs/architecture/` or `docs/archive/v1-implementation-plan.md`, this document applies.
 - **Requirement keywords:** MUST, MUST NOT and MAY are used as defined in RFC 2119.
-- **Unresolved items** are listed under [Design decisions and open items](decisions.md). No requirement depends on them unless stated.
+- **Unresolved items** are listed under [Open items](open-items.md). No requirement depends on them unless stated.
 
 ## Contents
 
@@ -33,9 +33,10 @@ This document specifies the Nekotype MVP: required behaviour, data models, inter
 | [quality.md](quality.md)                       | Budgets, latency measurement, tests, CI                                 |
 | [phases.md](phases.md)                         | The order and status of the phases, the open ones in full               |
 | [backlog.md](backlog.md)                       | Post-MVP backlog                                                        |
-| [decisions.md](decisions.md)                   | Design decisions (A1…), resolved and open items                         |
+| [decisions.md](decisions.md)                   | Design decisions in force (A1…)                                         |
+| [open-items.md](open-items.md)                 | Open and resolved items (O1…)                                           |
 
-Item prefixes: **D** — change from the baseline (this file); **A** — design decision ([decisions.md](decisions.md)); **O** — open item ([decisions.md](decisions.md)).
+Item prefixes: **D** — change from the baseline (this file); **A** — design decision ([decisions.md](decisions.md)); **O** — open item ([open-items.md](open-items.md)).
 
 ## Product scope
 
@@ -98,7 +99,7 @@ The NFA approach (`start`/`step`/`isComplete`), the kana table format, the promp
 | D6  | Decomposed yōon `kilya`/`kixya` is not supported                                                                 | Not in the MVP: yōon is typed as `kya`                                                                                                                                                                                                                                                                                                                                                              |
 | D7  | Standalone small kana (ぁ…ょ, ゎ, ヵ, ヶ) and ゐ/ゑ throw an exception                                           | MUST be supported as standalone tokens with `x`/`l` spellings (`xa`/`la`, `xya`/`lya`, `xwa`/`lwa`, `xka`/`lka`, `xke`/`lke`); ゐ = `wyi`, ゑ = `wye`                                                                                                                                                                                                                                               |
 | D8  | Punctuation and spaces throw an exception                                                                        | Skip tokens (see [Input engine rules](engine.md)). Content with an unknown character is excluded at build time (see [Content pipeline](content.md))                                                                                                                                                                                                                                                 |
-| D9  | No Hepburn-only option                                                                                           | Not in the MVP (see [Design decisions and open items](decisions.md))                                                                                                                                                                                                                                                                                                                                |
+| D9  | No Hepburn-only option                                                                                           | Not in the MVP (see [Design decisions](decisions.md))                                                                                                                                                                                                                                                                                                                                               |
 | D10 | Errors are attributed to `max(tokenIndex)`                                                                       | Errors are attributed to the minimum `tokenIndex` among active positions, but never before the prompt on display (A34)                                                                                                                                                                                                                                                                              |
 | D11 | A token only counts wrong keystrokes                                                                             | An `errored` flag is added per token; the keystroke counter is retained                                                                                                                                                                                                                                                                                                                             |
 | D12 | WPM = keystrokes / 5; accuracy by keystrokes                                                                     | Replaced by the metrics in [Metrics and statistics](metrics.md)                                                                                                                                                                                                                                                                                                                                     |
