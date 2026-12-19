@@ -105,7 +105,7 @@ It **fails** on:
 - an `AGENTS.md` over 100 lines;
 - an ADR without exactly one row in its index, with a number already taken, without a Status line (from 133 on), with two of them, or with a Status that the row contradicts (in force, amended, superseded);
 - a folder of `docs/` with more than one file and no `README.md`;
-- a file of `research/`, `reports/` or `archive/` that the folder's index does not link;
+- a file of `research/`, `reports/` or `archive/` that the folder's index, when it has one, does not link;
 - a maintained file over 20 KB or with a long block, unless `scripts/docs-debt.json` lists it;
 - a path in backticks in a maintained document that names no tracked file or folder. The path may be shortened (`model/log.ts`); a line that says "planned (Pn)" is skipped, and any other path that is not in the repository on purpose goes into the exceptions of `scripts/docs-rules.mjs`.
 
