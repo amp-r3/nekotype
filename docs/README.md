@@ -9,6 +9,7 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | [adr/](adr/README.md)                   | Architecture decision records, one file per decision | Append-only log                           |
 | [architecture/](architecture/README.md) | Architecture of the current code                     | Describes the code on `main`              |
 | [guides/](guides/phase-plans.md)        | How-to instructions                                  | Maintained with the process it describes  |
+| [history/](history/README.md)           | How each phase closed and what it measured           | Append-only                               |
 | [research/](research/README.md)         | Investigations and measurements behind decisions     | Dated: not rewritten once merged          |
 | [reports/](reports/README.md)           | Audits of the product and the repository             | Dated: not rewritten once merged          |
 | [archive/](archive/README.md)           | Closed phase plans and other historical documents    | Not maintained; kept for context          |
@@ -29,6 +30,7 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | Size and latency budgets, tests, CI                                                                 | [spec/quality.md](spec/quality.md)                                           |
 | What is built in which phase, and acceptance criteria                                               | [spec/phases.md](spec/phases.md)                                             |
 | What comes after the MVP?                                                                           | [spec/backlog.md](spec/backlog.md)                                           |
+| How did a phase close? What did the budgets measure at its end?                                     | [history/README.md](history/README.md)                                       |
 | What did a benchmark, a simulation or an investigation find? Did a phase meet its acceptance items? | [research/README.md](research/README.md)                                     |
 | What did an audit find?                                                                             | [reports/README.md](reports/README.md)                                       |
 | What was the plan of a closed phase?                                                                | [archive/README.md](archive/README.md)                                       |
@@ -69,7 +71,7 @@ The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). "Planned
   - `guides/` — how-to instructions (adding a kana row, running the content pipeline, releasing);
   - `research/` — investigations and benchmarks that informed a decision;
   - `reports/` — point-in-time reports, such as state audits. Name them `YYYY-MM-DD-topic.md`;
-  - `history/` — planned (audit, step 6): how each phase closed and what it measured.
+  - `history/` — how each phase closed and what it measured.
 - When a document stops being maintained, move it to `archive/`, add a note at the top saying what replaced it and a row to the [index](archive/README.md).
 - The working plan of a phase is `pN-plan.md` in the repository root, outside `docs/`. Contracts stay in the spec and the code, and the plan links them. Where it and the spec disagree, the spec wins. How it is written, worked from and closed: [guides/phase-plans.md](guides/phase-plans.md).
 
@@ -85,7 +87,7 @@ The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). "Planned
 | Class      | Files                                                                                               | Held to                                                                                      |
 | ---------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Maintained | Every Markdown file not named below                                                                 | Links; at most 20 KB; no long block; paths in backticks exist                                |
-| History    | `docs/history/`, planned (audit, step 6)                                                            | The limits of a maintained file; append-only: a wrong figure gets a dated correction line    |
+| History    | `docs/history/`                                                                                     | The limits of a maintained file; append-only: a wrong figure gets a dated correction line    |
 | Log        | `docs/adr/` with its index                                                                          | Links; a record changes only in its Status line                                              |
 | Dated      | `docs/research/`, `docs/reports/`, without their indexes                                            | Links; not split or rewritten once merged, except a plan inside a report until its last step |
 | Archived   | `docs/archive/`, without its index; a phase plan in the root has the same limits while it is in use | Links                                                                                        |
@@ -93,7 +95,7 @@ The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). "Planned
 
 - The size is measured without the padding Prettier adds to tables.
 - A long block is a paragraph, a list item or a table cell of more than 1,000 characters, its wrapped lines joined and the text of inline code not counted. Split it into a list.
-- The closing pull request of a phase adds its column to `docs/history/budgets.md` and writes its `docs/history/pN.md`; nothing else there is rewritten.
+- The closing pull request of a phase adds its column to `docs/history/budgets.md`, writes its `docs/history/pN.md` and adds the row of the [index](history/README.md); nothing else there is rewritten.
 
 ### The check
 
@@ -105,7 +107,7 @@ It **fails** on:
 - an `AGENTS.md` over 100 lines;
 - an ADR without exactly one row in its index, with a number already taken, without a Status line (from 133 on), with two of them, or with a Status that the row contradicts (in force, amended, superseded);
 - a folder of `docs/` with more than one file and no `README.md`;
-- a file of `research/`, `reports/` or `archive/` that the folder's index, when it has one, does not link;
+- a file of `history/`, `research/`, `reports/` or `archive/` that the folder's index, when it has one, does not link;
 - a maintained file over 20 KB or with a long block, unless `scripts/docs-debt.json` lists it;
 - a path in backticks in a maintained document that names no tracked file or folder. The path may be shortened (`model/log.ts`); a line that says "planned (Pn)" is skipped, and any other path that is not in the repository on purpose goes into the exceptions of `scripts/docs-rules.mjs`.
 

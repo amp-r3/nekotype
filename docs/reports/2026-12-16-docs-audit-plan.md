@@ -162,7 +162,7 @@ Stage 2, after P16 PR 10 is merged. Steps 4–9 come before the next phase start
 
 4. `chore/docs-ratchet`: P8 on, with `scripts/docs-debt.json`; from here `docs:check` prints no warning about sizes, and none at all after step 8. **Done** in the pull request of that branch.
 5. `docs/indexes`: F10, and an index of `docs/reports/`, which P2 needs too. **Done** in the pull request of that branch.
-6. `docs/history`: F5 with the folder's index, and the figures of F4 in the spec.
+6. `docs/history`: F5 with the folder's index, and the figures of F4 in the spec. **Done** in the pull request of that branch.
 7. `docs/readme`: `README.md` cut down (F2, F4).
 8. `chore/plan-references`: F11; the migrations stay.
 9. `chore/docs-facts`: the facts of F8.
@@ -206,3 +206,9 @@ Given on 2026-12-16.
 2026-12-19, while writing step 5:
 
 - **The new indexes are maintained documents.** `docs:check` took every file of `research/`, `reports/` and `archive/` as dated or archived; their `README.md` changes with each new file, so it is now held to the limits of a maintained one. The index of `docs/adr/` stays a log.
+
+2026-12-19, while writing step 6:
+
+- **The closing of P12 had dropped the note on the P11 figures** from `quality.md`. It is back from git, in `docs/history/p11.md`.
+- **P0 and P1 had no closing account.** Their files hold the little the pull requests and the CI history of `quality.md` say, and no figures.
+- **Every file of `docs/history/` is linked from its index,** checked as in the other three folders, so that a closing pull request cannot forget the row.

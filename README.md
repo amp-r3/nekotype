@@ -158,7 +158,7 @@ CI runs `verify` (with e2e) on every pull request, and on `main` unless the tree
 
 ## 📦 Performance Budgets
 
-Nekotype adheres to strict first-load asset caps, checked by `pnpm run budget` (part of `verify`) from the Vite manifest: at most 160 KB for the whole first load, 35 KB of it JavaScript. The command prints the figures of the current build; every budget, with the figures at the end of each phase, is in [Budgets and quality](docs/spec/quality.md#budgets).
+Nekotype adheres to strict first-load asset caps, checked by `pnpm run budget` (part of `verify`) from the Vite manifest: at most 160 KB for the whole first load, 35 KB of it JavaScript. The command prints the figures of the current build; every budget is in [Budgets and quality](docs/spec/quality.md#budgets).
 
 ---
 

@@ -17,7 +17,7 @@ const ADR_INDEX = 'docs/adr/README.md';
 const STATUS_REQUIRED_FROM = 133;
 const ADR_FILE = /^docs\/adr\/(\d{3})-[^/]+\.md$/;
 // Every file of these folders is linked from the folder's index.
-const INDEXED = ['docs/research/', 'docs/reports/', 'docs/archive/'];
+const INDEXED = ['docs/history/', 'docs/research/', 'docs/reports/', 'docs/archive/'];
 
 const PLAN = /[\w./-]*\bp\d+-plan\.md\b/g;
 // Applied migrations are never edited, comments included.
@@ -28,8 +28,7 @@ const APPLIED = 'apps/api/migrations/';
 const PATH_EXCEPTIONS = [
   // Made on the machine and ignored by git.
   /(^|\/)(dist|node_modules|coverage|test-results|playwright-report|\.cache|\.wrangler|font-src|[\w-]+\.local)(\/|$)/,
-  // Planned: the documentation audit, step 6, and the sounds of P10.
-  /^(docs\/)?history\//,
+  // Planned: the sounds of P10.
   /^apps\/web\/src\/shared\/lib\/audio$/,
   // The example of a recipe (docs/architecture/input.md).
   /^apps\/web\/src\/pages\/learn\/ui\/touch-keyboard\.tsx$/,
