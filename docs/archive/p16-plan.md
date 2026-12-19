@@ -1,10 +1,12 @@
+> **Archived.** The working plan of phase P16 (fixes from the UX audit), moved here by its last pull request, PR 10, when the phase was closed. It is no longer maintained. What it decided now lives in the [specification](../spec/README.md), the [design export](../design/source/README.md) and the [architecture description](../architecture/README.md); the closing line of P16 is in [phases.md](../spec/phases.md). Paths in the text are relative to the repository root, where the file lived.
+
 # P16 plan: fixes from the UX audit
 
-Working file of phase P16 ([phases.md](docs/spec/phases.md), item 17), written by the [phase plans guide](docs/guides/phase-plans.md). Where it and the spec disagree, the spec wins until the pull request named here changes the spec. The last pull request of the phase moves it to `docs/archive/`.
+Working file of phase P16 ([phases.md](../spec/phases.md), item 17), written by the [phase plans guide](../guides/phase-plans.md). Where it and the spec disagree, the spec wins until the pull request named here changes the spec. The last pull request of the phase moves it to `docs/archive/`.
 
 ## 1. Goal and scope
 
-P16 fixes what the UX audit of 2026-12-13 found. The [report of causes](docs/reports/2026-12-14-ux-audit-causes.md) explains its 49 items and adds 7 observations. This plan gives each of them a fix, or a reason to leave it as it is. The maintainer settled the product questions on 2026-12-14.
+P16 fixes what the UX audit of 2026-12-13 found. The [report of causes](../reports/2026-12-14-ux-audit-causes.md) explains its 49 items and adds 7 observations. This plan gives each of them a fix, or a reason to leave it as it is. The maintainer settled the product questions on 2026-12-14.
 
 - **The katakana track teaches katakana.** Two places are kept for the selected track, whatever the other track holds.
 - **A typo is no error.** A wrong letter erased at once does not spoil the answer. After a wrong letter Enter shows the answer, and the mnemonic comes with it. A wrong choice shows what was picked.
@@ -68,7 +70,7 @@ The events of the log, the sync format and the IndexedDB schema do not change.
 
 ## 2. What was checked
 
-Written on 2026-12-14 against `main` at 17d79ff. The causes, with their places in the code, are in the [report](docs/reports/2026-12-14-ux-audit-causes.md); this is what the decisions rest on besides.
+Written on 2026-12-14 against `main` at 17d79ff. The causes, with their places in the code, are in the [report](../reports/2026-12-14-ux-audit-causes.md); this is what the decisions rest on besides.
 
 - **The model changes were run together** on a copy of `packages/model` (D1, D4, D5, D13, D15, D16, D21) with `pnpm --filter @nekotype/sim run p9` and `run p11`: every line of P9 and of P11 is met.
 - **The synthetic logs** of the model's tests are played by the production planner (`testing/synthetic-log.ts`), so D1 changes the logs themselves: the digests of `fold.digest.test.ts` and `fold.format3.test.ts` move, and the log introduces 98 hiragana where `synthetic-log.test.ts` expects at least 100. D4, D5, D16 and D21 move no digest. D13 moves those of the forecast alone.
@@ -113,7 +115,7 @@ Written on 2026-12-14 against `main` at 17d79ff. The causes, with their places i
 - The rule is per kana of a word, a run and a row. The marks stay when a task starts over (a layout or IME notice).
 - An introduction records no error and does not change.
 - Reason: the neighbour of the right key often spells another kana (な, ね), so a slip of the finger was charged as a mix-up. Two kana that look alike are what learning must see, even when the learner notices.
-- It changes decision 205 ("Backspace corrects the screen, not the answer") and point 3 of [ADR 132](docs/adr/132-a-typed-error-names-a-similar-kana.md).
+- It changes decision 205 ("Backspace corrects the screen, not the answer") and point 3 of [ADR 132](../adr/132-a-typed-error-names-a-similar-kana.md).
 
 ### D4. A slip in a build
 
@@ -130,7 +132,7 @@ Written on 2026-12-14 against `main` at 17d79ff. The causes, with their places i
 - `namedKana` (`lib/wrong-kana.ts`) keeps its order: the kana that look alike first, a tie names none, then the kana that the letters up to the first rejected key spell.
 - New: when that gives none, it adds the keys rejected right after the first (`more`) a letter at a time, and the first spelling of one kana names it: ひ typed `f`, `u` names ふ, だ typed `t`, `a` names た, え typed `k`, `o` names こ. A merged っX drops its doubling as now.
 - So `you typed` shows for these answers, and in a row of the test they are errors. Today they pass there as a slip of two keys, and ひ typed `fu` is placed as known.
-- It changes points 2 and 3 of [ADR 132](docs/adr/132-a-typed-error-names-a-similar-kana.md).
+- It changes points 2 and 3 of [ADR 132](../adr/132-a-typed-error-names-a-similar-kana.md).
 
 ### D7. Enter after a rejected key
 
@@ -248,7 +250,7 @@ Written on 2026-12-14 against `main` at 17d79ff. The causes, with their places i
 - **The memory** (`pages/progress/model/memory.ts`) lasts as long as the tab and is never stored. It is plain module state that the page reads when it mounts:
   - the track: `rememberTrack(home: Track, shown: Track)` on a choice, and `rememberedTrack(home: Track): Track | null`, which gives it while the home's track is the one it was chosen beside. A request for the words of a track wins and is remembered;
   - the rows the learner folded or unfolded: `rememberFold(row: RowId, open: boolean)` and `rememberedFolds(): ReadonlyMap<RowId, boolean>`. A row without a choice follows the rule of the last 2 started rows. `WordRow.id` becomes a `RowId`.
-- It changes decisions 146 and 202, and point 2 of [ADR 111](docs/adr/111-progress-and-kana-details.md) (the track of the page starts at the home's).
+- It changes decisions 146 and 202, and point 2 of [ADR 111](../adr/111-progress-and-kana-details.md) (the track of the page starts at the home's).
 
 ### D21. The activity map counts tasks
 
@@ -268,7 +270,7 @@ Written on 2026-12-14 against `main` at 17d79ff. The causes, with their places i
 
 ### D23. The name of a row and of its accuracy
 
-- **A row has one name.** `rowLabel(row: RowId): string` (`the k row` / `ряд k`, `the vowels` / `гласные`) moves from `pages/learn/lib/home-copy.ts` to `entities/learn`. The names of the row headers of the kana table (`label` in `widgets/kana-table/lib/chart.ts`; the letter on screen stays) and the words by row take it too. `stats.chart.vowels`, `stats.words.row` and `stats.words.rowVowels` go. The names stay romaji ([ADR 044](docs/adr/044-row-names-are-romaji.md)).
+- **A row has one name.** `rowLabel(row: RowId): string` (`the k row` / `ряд k`, `the vowels` / `гласные`) moves from `pages/learn/lib/home-copy.ts` to `entities/learn`. The names of the row headers of the kana table (`label` in `widgets/kana-table/lib/chart.ts`; the letter on screen stays) and the words by row take it too. `stats.chart.vowels`, `stats.words.row` and `stats.words.rowVowels` go. The names stay romaji ([ADR 044](../adr/044-row-names-are-romaji.md)).
 - **An accuracy always names its window,** in the kana details and in the tooltip of the table:
   - recall: `median 1200 ms · accuracy 100% over the last 5 answers` / `медиана 1200 мс · точность 100% за последние 5 ответов`, also at 10 answers. `details.answers` and `stats.chart.answers` (`5 of 10 answers` today) become plural and follow the accuracy after a space: `over {count} answer`, else `over the last {count} answers` / `за {count} ответ`, `за последние {count} ответа`, `за последние {count} ответов`;
   - recognition (`details.recognition`): `{accuracy}% · {ok} of {total}, all time` / `{accuracy}% · {ok} из {total} за всё время`.
@@ -310,7 +312,7 @@ Written on 2026-12-14 against `main` at 17d79ff. The causes, with their places i
 
 ## 4. Design
 
-The small design changes (M1) are done: decisions 209–224 of [`docs/design/source/decisions.md`](docs/design/source/decisions.md), exported with PR 5; decision 225 (the romaji of a choice under the kana on a phone, so a pair fits) came from the code review of PR 5. Each card of §7 that changes a look names its decisions. Where a decision of §3 says less than the export, the export holds the layout and the texts.
+The small design changes (M1) are done: decisions 209–224 of [`docs/design/source/decisions.md`](../design/source/decisions.md), exported with PR 5; decision 225 (the romaji of a choice under the kana on a phone, so a pair fits) came from the code review of PR 5. Each card of §7 that changes a look names its decisions. Where a decision of §3 says less than the export, the export holds the layout and the texts.
 
 ## 5. Rules of the phase
 
@@ -318,7 +320,7 @@ The small design changes (M1) are done: decisions 209–224 of [`docs/design/sou
   - A strong model takes the pull requests where a mistake reaches stored data, the hot path or the history of the browser (PRs 2–6), the close (PR 10) and the design changes (M1).
   - A weaker model takes the others, whose decisions this plan holds in full.
 - **The model.** PRs 2, 3 and 4 change rules of `packages/model`. Each runs `pnpm --filter @nekotype/sim run p9` and `run p11` on its branch and puts the output in its description. Every line of P9 and P11 must be met, and the maintainer consents before the merge (M2).
-- **Reviews before the push.** PRs 2, 3 and 4 are risky ([ADR 136](docs/adr/136-advisor-review-for-risky-changes-and-small-design-changes-in-the-design-system.md)): they change `packages/model`, and PR 3 also when an event is written. Each got one `/code-review high` on its branch; their sessions had no advisor.
+- **Reviews before the push.** PRs 2, 3 and 4 are risky ([ADR 136](../adr/136-advisor-review-for-risky-changes-and-small-design-changes-in-the-design-system.md)): they change `packages/model`, and PR 3 also when an event is written. Each got one `/code-review high` on its branch; their sessions had no advisor.
 - **PRs 5–9** are not risky, and run `/code-review` on the branch before the push at the level the table names. One that has to touch `packages/model`, the sync, the IndexedDB schema or a budget becomes risky: its review round is then in a fresh context, by `REVIEW.md` (`AGENTS.md`, "Git workflow"). PR 6 takes `high`: its code runs on every page, and a mistake there loses the learner's place.
 - The description of a reviewed pull request lists what the reviews found and what was fixed. PRs 1 and 10 are pushed without a review.
 - **Design first.** No code of PRs 5, 7, 8 and 9 comes before M1 is done. PR 5 copies the export into `docs/design/source/` (decisions from 209). It also edits this plan: the design brief is out, and the decision numbers are in cards 5, 7, 8 and 9. The other pull requests change no look.
@@ -354,7 +356,7 @@ Read the output of the simulator in PRs 2, 3 and 4 and consent to each. Blocks t
 | 9   | `p16-09-results-and-texts`   | PR 5                      | weaker   | `/code-review medium`       |
 | 10  | `p16-10-close`               | PRs 6, 7, 8, 9            | strong   | none                        |
 
-PRs 1–6 are merged (#327, #328, #329, #330, #332 and #331, in the order of the table). PRs 7, 8 and 9 wait for nothing more and can be worked on side by side.
+PRs 1–9 are merged (#327, #328, #329, #330, #332, #331, #340, #341 and #342, in the order of the table).
 
 ### PR 1 — Small fixes
 
@@ -499,7 +501,7 @@ PRs 1–6 are merged (#327, #328, #329, #330, #332 and #331, in the order of the
 
 - **Branch:** `p16-10-close`. **Depends on:** PRs 6, 7, 8 and 9.
 - **Goal:**
-  - check every acceptance item of P16 in [phases.md](docs/spec/phases.md) with its test, and every item of the report on the production build against §1;
+  - check every acceptance item of P16 in [phases.md](../spec/phases.md) with its test, and every item of the report on the production build against §1;
   - check that the code matches the export;
   - write the "Closed" line, and move this plan to `docs/archive/` and take its row out of `docs/README.md`.
 - **Done when:** the description names the test or check of each acceptance item and the outcome of each item of the report, with the budgets and the costs of the phase ("End of P16" in quality.md). `docs/architecture/` describes P16 (§5).

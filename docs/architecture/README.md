@@ -14,6 +14,7 @@ Nekotype is a keyboard-first web app for learning Japanese kana, engineered arou
 > - **P9.** A session gained words written in kana, the rules of っ and ー, contrast, "hiragana or katakana?", "find the error", build, transfer and the fluency run, feedback that compares after an error and a round of the kana answered wrong; the model plans the whole session (`@nekotype/model/session`, [model.md](model.md)), the log and sync moved to format 4, and the kana details show the stroke order from KanjiVG.
 > - **P11.** A learner who knows kana is placed by a test of rows that runs on the session core, offered at the first visit of a track and on `/progress`, and introductions, typed errors and the kana details show a mnemonic for the shape of a kana ([ADR 137](../adr/137-log-and-sync-format-5-and-the-placement-answer.md)).
 > - **P12.** The words the learner can read with the kana they know are listed on `/`, in the session summary, in the kana details and on `/progress`, each opening its card, and with nothing due a reading session that records nothing offers some of them ([pages.md](pages.md)).
+> - **P16.** Fixes from a UX audit: the planner keeps two places for the selected track and the forecast starts from the log ([model.md](model.md)), a session starts with its first event ([entities.md](entities.md)), and the router holds one history entry for what stands over a route, so "Back" closes it ([layout.md](layout.md)).
 
 ## Contents
 
