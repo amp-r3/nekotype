@@ -58,7 +58,7 @@ export function createInputSource(deps: InputSourceDeps): InputSource {
     const target = deps.target ?? document;
     let lastValue = '';
     let composing = false;
-    // Latin composition text is held until it is clear the IME is off (frontend.md, input source 7):
+    // Latin composition text is held until it is clear the IME is off (frontend.md, "Input source", item 8):
     // with the IME on, `k` is a Latin placeholder that becomes か. `imeOff` is that proof.
     let imeOff = false;
     let held: KeyIntent[] = [];

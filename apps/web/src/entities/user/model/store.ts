@@ -33,7 +33,7 @@ export const sessionExpired: ReadonlySignal<boolean> = _sessionExpired;
 export const storedProfile: ReadonlySignal<unknown> = _profile;
 /** A sign-in that did not finish; shown on `/` until the next navigation. */
 export const authError: ReadonlySignal<AuthError | null> = _authError;
-/** Sign-in is offered on this host (docs/spec/frontend.md): never on a preview. */
+/** Sign-in is offered on this host (docs/spec/navigation.md): never on a preview. */
 export const authAvailable: ReadonlySignal<boolean> = _authAvailable;
 export const signInCheck: ReadonlySignal<SignInCheck> = _signInCheck;
 

@@ -452,7 +452,7 @@ describe('input source: the hybrid of keydown, beforeinput and input', () => {
     });
   });
 
-  describe('Latin composition waits for proof that the IME is off (frontend.md, input source 7)', () => {
+  describe('Latin composition waits for proof that the IME is off (frontend.md, "Input source", item 8)', () => {
     it('holds a consonant, then releases it in order with the vowel that proves the IME off', () => {
       compose('compositionstart');
       insert('k', 'insertCompositionText');

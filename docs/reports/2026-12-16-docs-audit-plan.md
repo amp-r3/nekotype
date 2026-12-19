@@ -166,9 +166,9 @@ Stage 2, after P16 PR 10 is merged. Steps 4–9 come before the next phase start
 7. `docs/readme`: `README.md` cut down (F2, F4). **Done** in the pull request of that branch.
 8. `chore/plan-references`: F11; the migrations stay. **Done** in the pull request of that branch.
 9. `chore/docs-facts`: the facts of F8. **Done** in the pull request of that branch.
-10. `docs/split-<file>`: the 8 files still over the limit, one pull request each, largest first: `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`. Each updates the links, anchors and code comments that name the old path (`git grep docs/spec/<file>`) and lowers its entry of the list. **Done:** `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`.
+10. `docs/split-<file>`: the 8 files still over the limit, one pull request each, largest first: `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`. Each updates the links, anchors and code comments that name the old path (`git grep docs/spec/<file>`) and lowers its entry of the list. **Done:** `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`.
 
-Done when the last split removes the list (P8).
+The last split removed the list (P8), so every step is done.
 
 ## 7. The maintainer's answers
 
@@ -265,3 +265,9 @@ Given on 2026-12-16.
 - **It became two files.** `metrics.md` keeps the metrics, the grades and the data model; `progress.md` has the `/progress` screen, the kana details and the word card. `metrics.md` keeps the heading "Screens", which older documents name.
 - **The values of the metrics** now stand beside the names of their constants, so `docs:check` compares them.
 - **Stale or unclear sentences were corrected:** K also takes the typing intervals of words and runs; three right typed answers lift the weakness by confusions only, not the one by accuracy; the words by row stand under the statistics; `engine.md` and `vite.config.ts` named parts of `metrics.md` that are gone.
+
+2026-12-19, while splitting `frontend.md` (step 10, the last):
+
+- **It became two files.** `frontend.md` keeps the input, the keyboard, the hot path, the loading and how the interface is built; `navigation.md` has the routes, the profile, the navigation, "Back" and the sign-in notice.
+- **The ratchet is gone:** `scripts/docs-debt.json` and the code that read it. The limits are plain errors for every maintained document.
+- **Stale sentences were corrected:** the number keys go to 9 in "find the error"; Enter also acts on the test result and the end of reading; the kana details open from four places, not only from `/progress`; sign-out works offline once the session has expired; the notice line of `/` has five notices, not three; phrase credits are not on `/about` until phrases ship.

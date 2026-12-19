@@ -7,7 +7,6 @@ const { dirname, join, normalize } = posix;
 
 export const MAX_FILE_BYTES = 20 * 1024;
 export const MAX_BLOCK_CHARS = 1000;
-export const DEBT_FILE = 'scripts/docs-debt.json';
 // Agent instructions are loaded into every agent session: keep them short (ADR 105).
 export const MAX_AGENT_LINES = 100;
 const AGENT_FILE = /(^|\/)(AGENTS|CLAUDE)\.md$/;
@@ -258,52 +257,19 @@ function checkLinks({ file, text, exists, anchorsIn, errors }) {
   }
 }
 
-/**
- * The limits of a maintained file. `allowed` is its entry in `scripts/docs-debt.json`, the files that
- * broke them when the check began to fail. A listed figure must be what the file measures now, so a
- * listed file gets worse only together with a raised figure, which the review rejects.
- */
-function checkSize({ file, text, allowed, errors }) {
+/** The limits of a maintained file. */
+function checkSize({ file, text, errors }) {
   const bytes = unpaddedBytes(text);
-  const long = blocksOf(text).filter((block) => block.length > MAX_BLOCK_CHARS);
-  // A file within a limit owes nothing there, and may grow up to it.
-  const owed = { bytes: bytes > MAX_FILE_BYTES ? bytes : 0, longBlocks: long.length };
-
-  if (allowed === undefined) {
-    if (owed.bytes > 0) {
-      errors.push(
-        `${file}: ${bytes} bytes, the limit is ${MAX_FILE_BYTES}: split it by topic and update the index`,
-      );
-    }
-    for (const { kind, line, length } of long) {
-      errors.push(
-        `${file}:${line}: a ${kind} of ${length} characters, the limit is ${MAX_BLOCK_CHARS}: shorten it or split it into a list`,
-      );
-    }
-    return;
+  if (bytes > MAX_FILE_BYTES) {
+    errors.push(
+      `${file}: ${bytes} bytes, the limit is ${MAX_FILE_BYTES}: split it by topic and update the index`,
+    );
   }
-  if (owed.bytes === 0 && owed.longBlocks === 0) {
-    errors.push(`${DEBT_FILE}: ${file} is within the limits now: remove its entry`);
-    return;
-  }
-  for (const key of ['bytes', 'longBlocks']) {
-    if (owed[key] === allowed[key]) continue;
-    if (owed[key] > allowed[key]) {
-      const where =
-        key === 'longBlocks' ? ` (lines ${long.map(({ line }) => line).join(', ')})` : '';
-      errors.push(
-        `${file}: ${key} ${owed[key]}${where}, over the ${allowed[key]} in ${DEBT_FILE}: a listed file does not get worse; shorten it or split it first`,
-      );
-    } else errors.push(`${DEBT_FILE}: ${file}: lower ${key} to ${owed[key]}`);
-  }
-}
-
-/** An entry of the list for a file that is gone or that has no limits. */
-function checkDebtFiles({ debt, documents, errors }) {
-  for (const file of Object.keys(debt)) {
-    if (!documents.includes(file) || classOf(file) !== 'maintained') {
-      errors.push(`${DEBT_FILE}: ${file} is not a maintained document: remove its entry`);
-    }
+  for (const { kind, line, length } of blocksOf(text)) {
+    if (length <= MAX_BLOCK_CHARS) continue;
+    errors.push(
+      `${file}:${line}: a ${kind} of ${length} characters, the limit is ${MAX_BLOCK_CHARS}: shorten it or split it into a list`,
+    );
   }
 }
 
@@ -406,10 +372,9 @@ function checkFolderIndexes({ files, read, errors }) {
 /**
  * Checks a set of files. `files`: every tracked path; `read`: the text of one, `null` when it is
  * binary; `exists`: whether a path, file or folder, exists; `only`: the Markdown files to check,
- * without the checks of the whole repository; `debt`: the content of `DEBT_FILE`. Every
- * error fails the command.
+ * without the checks of the whole repository. Every error fails the command.
  */
-export function checkDocs({ files, read, exists, only, debt = {} }) {
+export function checkDocs({ files, read, exists, only }) {
   const errors = [];
   const anchors = new Map();
   const anchorsIn = (file) => {
@@ -429,7 +394,7 @@ export function checkDocs({ files, read, exists, only, debt = {} }) {
       );
     }
     if (classOf(file) !== 'maintained') continue;
-    checkSize({ file, text, allowed: debt[file], errors });
+    checkSize({ file, text, errors });
     checkPaths({ file, text, matcher, errors });
     checkPlanReferences({ file, text, exists, errors });
   }
@@ -441,7 +406,6 @@ export function checkDocs({ files, read, exists, only, debt = {} }) {
       const text = read(file);
       if (text !== null) checkPlanReferences({ file, text, exists, errors });
     }
-    checkDebtFiles({ debt, documents, errors });
     checkAdrIndex({ files, read, errors });
     checkFolderIndexes({ files, read, errors });
   }
