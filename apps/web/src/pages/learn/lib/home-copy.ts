@@ -1,4 +1,4 @@
-import type { Outline, Reason } from '@nekotype/model';
+import type { Outline, Reason, RowId } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
 import { hasString, locale, t, tPluralParts } from '@/shared/i18n';
 import type { TranslationPart } from '@/shared/i18n';
@@ -14,8 +14,25 @@ export function weakKana(reason: Extract<Reason, { kind: 'weak' }>): string {
   return reason.keys.map(kanaOfKey).join(' ');
 }
 
+/**
+ * The row of a `new` reason, with `and the rows after` when the session introduces a kana of another
+ * row of its track (design decision 213). The words come with the lazy `home` part.
+ */
+function newRow(row: RowId, outline: Outline | null): string {
+  const label = rowLabel(row);
+  const track = row.slice(0, row.indexOf(':') + 1);
+  const more = outline?.rows.some((other) => other !== row && other.startsWith(track)) === true;
+  const key = row.endsWith(':vowels') ? 'home.reason.moreVowels' : 'home.reason.more';
+  // `t` falls back to the key, so the part is asked for first, as in `outlineParts`.
+  return more && hasString(key) ? t(key, { row: label }) : label;
+}
+
 /** The reason as the pieces of one line; the parameters (counts and kana) are the values. */
-export function reasonParts(reason: Reason, track: Track): readonly TranslationPart[] {
+export function reasonParts(
+  reason: Reason,
+  track: Track,
+  outline: Outline | null,
+): readonly TranslationPart[] {
   switch (reason.kind) {
     case 'review':
       return tPluralParts('learn.reason.review', reason.due);
@@ -24,7 +41,7 @@ export function reasonParts(reason: Reason, track: Track): readonly TranslationP
     case 'learning':
       return tPluralParts('learn.reason.learning', reason.learning);
     case 'new': {
-      const row = rowLabel(reason.row);
+      const row = newRow(reason.row, outline);
       const own = reason.row.startsWith(`${track}:`);
       const text = own
         ? t('learn.reason.new', { row })

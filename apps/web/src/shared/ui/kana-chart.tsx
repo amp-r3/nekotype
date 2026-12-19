@@ -47,8 +47,7 @@ export type KanaChartProps = {
   // An activated introduced cell (click, `Enter`, `Space`) asks the caller to show its details; the
   // chart draws none. Without it cells do not open.
   readonly onOpen?: (kana: string) => void;
-  // The row learning starts from (decision 184): its head in `eye`, the caret before its first
-  // locked kana.
+  // The row learning starts from (decisions 184, 214): its head in `eye`.
   readonly startRow?: string | null;
 };
 
@@ -133,7 +132,6 @@ export function KanaChart({
   function renderRow(row: ChartRow, rowAt: number): JSX.Element {
     const filled = row.cells.length;
     const start = row.id === startRow;
-    const caretAt = start ? row.cells.find((cell) => cell?.state === 'locked')?.id : undefined;
     return (
       <div key={row.id} className="nk-chart__group">
         <div role="row" className="nk-chart__row">
@@ -195,13 +193,6 @@ export function KanaChart({
                     setHover((current) => (current === cell.id ? null : current));
                   }}
                 >
-                  {cell.id === caretAt && (
-                    <span
-                      className="nk-chart__caret"
-                      aria-hidden="true"
-                      data-testid="start-caret"
-                    />
-                  )}
                   {cell.kana}
                 </button>
                 {/* Above the cell, so it never covers the row below. */}

@@ -18,6 +18,7 @@ await loadDictionaryPart('home');
 
 const NOW = new Date(2026, 10, 24, 10, 0, 0).getTime();
 const DAY = 86_400_000;
+const NO_STATS = viewOfEvents([]).stats;
 
 let container: HTMLDivElement;
 
@@ -58,6 +59,52 @@ const text = (selector: string): string | undefined =>
 const reasonText = (): string | undefined => text('[data-testid="home-reason"]');
 const buttons = (): string[] =>
   Array.from(container.querySelectorAll('button')).map((b) => b.textContent);
+
+describe('home: the reason names the rows after (decision 213)', () => {
+  const outlineOf = (...rows: Outline['rows']): Outline => ({
+    reviews: 0,
+    learning: 0,
+    introductions: 5,
+    words: 0,
+    rows,
+  });
+  const mRow: Reason = { kind: 'new', key: key('ま'), row: 'hiragana:m' };
+  const vowelRow: Reason = { kind: 'new', key: key('あ'), row: 'hiragana:vowels' };
+  const otherTrack: Reason = { kind: 'new', key: 'katakana:ア', row: 'katakana:vowels' };
+
+  it.each<[string, Reason, Outline | null, string]>([
+    ['another row', mRow, outlineOf('hiragana:m', 'hiragana:y'), 'the m row and the rows after'],
+    ['that row alone', mRow, outlineOf('hiragana:m'), 'the m row'],
+    ['a row of the other track', mRow, outlineOf('hiragana:m', 'katakana:vowels'), 'the m row'],
+    ['no outline yet', mRow, null, 'the m row'],
+    [
+      'after the vowels',
+      vowelRow,
+      outlineOf('hiragana:vowels', 'hiragana:k'),
+      'the vowels and the rows after',
+    ],
+    [
+      'the other track, by its own rows',
+      otherTrack,
+      outlineOf('katakana:vowels', 'katakana:k'),
+      'the vowels and the rows after, katakana',
+    ],
+  ])('%s', (_name, reason, outline, expected) => {
+    mount(action({ reason, outline }));
+    expect(reasonText()).toBe(`next: ${expected}`);
+  });
+
+  it('reads in Russian', async () => {
+    await setLocale('ru');
+    mount(action({ reason: mRow, outline: outlineOf('hiragana:m', 'hiragana:y') }));
+    expect(reasonText()).toBe('дальше: ряд m и следующие');
+    render(
+      action({ reason: vowelRow, outline: outlineOf('hiragana:vowels', 'hiragana:k') }),
+      container,
+    );
+    expect(reasonText()).toBe('дальше: гласные и следующие ряды');
+  });
+});
 
 describe('home: the reason of Continue (H1)', () => {
   it.each<[string, Reason, string]>([
@@ -117,7 +164,7 @@ describe('home: the insights pending (H3)', () => {
     mount(
       <>
         {action({ reason: { kind: 'review', due: 2 }, outline: null, onStart })}
-        <HomeForecast state={{ kind: 'pending' }} track="hiragana" />
+        <HomeForecast stats={NO_STATS} state={{ kind: 'pending' }} track="hiragana" />
         <HomeSince state={{ kind: 'pending' }} onOpen={() => undefined} />
       </>,
     );
@@ -278,7 +325,7 @@ describe('home: the forecast (H3, H4, H5, H6, H11)', () => {
     state: ForecastState,
     track: 'hiragana' | 'katakana' = 'hiragana',
   ): string | undefined => {
-    mount(<HomeForecast state={state} track={track} />);
+    mount(<HomeForecast stats={NO_STATS} state={state} track={track} />);
     return text('[data-testid="home-forecast"]');
   };
 
@@ -292,22 +339,35 @@ describe('home: the forecast (H3, H4, H5, H6, H11)', () => {
 
   it('low = high is one number with "about"', () => {
     expect(show(forecast({ low: 3, high: 3 }))).toBe('the whole m row opens in about 3 sessions');
-    render(<HomeForecast state={forecast({ low: 1, high: 1 })} track="hiragana" />, container);
+    render(
+      <HomeForecast stats={NO_STATS} state={forecast({ low: 1, high: 1 })} track="hiragana" />,
+      container,
+    );
     expect(text('[data-testid="home-forecast"]')).toBe('the whole m row opens in about 1 session');
   });
 
   it('the model and the learner’s habits add the rough-estimate caption, a corrected one does not', () => {
     expect(show(forecast({ basis: 'model' }))).toContain('A rough estimate for now.');
-    render(<HomeForecast state={forecast({ basis: 'habits' })} track="hiragana" />, container);
+    render(
+      <HomeForecast stats={NO_STATS} state={forecast({ basis: 'habits' })} track="hiragana" />,
+      container,
+    );
     expect(text('[data-testid="home-forecast"]')).toContain('It gets more precise as you answer.');
-    render(<HomeForecast state={forecast({ basis: 'corrected' })} track="hiragana" />, container);
+    render(
+      <HomeForecast stats={NO_STATS} state={forecast({ basis: 'corrected' })} track="hiragana" />,
+      container,
+    );
     expect(text('[data-testid="home-forecast"]')).not.toContain('rough');
   });
 
   it('beyond: no forecast for the row yet', () => {
     expect(show({ kind: 'beyond', row: 'hiragana:sh' })).toBe('no forecast for the sh row yet');
     render(
-      <HomeForecast state={{ kind: 'beyond', row: 'hiragana:vowels' }} track="hiragana" />,
+      <HomeForecast
+        stats={NO_STATS}
+        state={{ kind: 'beyond', row: 'hiragana:vowels' }}
+        track="hiragana"
+      />,
       container,
     );
     expect(text('[data-testid="home-forecast"]')).toBe('no forecast for the vowels yet');
@@ -315,12 +375,15 @@ describe('home: the forecast (H3, H4, H5, H6, H11)', () => {
 
   it('complete: every kana of the track is open', () => {
     expect(show({ kind: 'complete' })).toBe('every hiragana is open');
-    render(<HomeForecast state={{ kind: 'complete' }} track="katakana" />, container);
+    render(
+      <HomeForecast stats={NO_STATS} state={{ kind: 'complete' }} track="katakana" />,
+      container,
+    );
     expect(text('[data-testid="home-forecast"]')).toBe('every katakana is open');
   });
 
   it('pending has no test id (the probe waits for the forecast itself) and holds its height', () => {
-    mount(<HomeForecast state={{ kind: 'pending' }} track="hiragana" />);
+    mount(<HomeForecast stats={NO_STATS} state={{ kind: 'pending' }} track="hiragana" />);
     expect(container.querySelector('[data-testid="home-forecast"]')).toBeNull();
     expect(container.querySelector('p')?.className).toContain('min-h-5');
   });
@@ -328,14 +391,21 @@ describe('home: the forecast (H3, H4, H5, H6, H11)', () => {
   it('reads in Russian: the plural follows the larger number', async () => {
     await setLocale('ru');
     expect(show(forecast({ low: 2, high: 4 }))).toBe('весь ряд m откроется через 2–4 сессии');
-    render(<HomeForecast state={forecast({ low: 3, high: 8 })} track="hiragana" />, container);
+    render(
+      <HomeForecast stats={NO_STATS} state={forecast({ low: 3, high: 8 })} track="hiragana" />,
+      container,
+    );
     expect(text('[data-testid="home-forecast"]')).toBe('весь ряд m откроется через 3–8 сессий');
-    render(<HomeForecast state={forecast({ low: 5, high: 5 })} track="hiragana" />, container);
+    render(
+      <HomeForecast stats={NO_STATS} state={forecast({ low: 5, high: 5 })} track="hiragana" />,
+      container,
+    );
     expect(text('[data-testid="home-forecast"]')).toBe(
       'весь ряд m откроется примерно через 5 сессий',
     );
     render(
       <HomeForecast
+        stats={NO_STATS}
         state={forecast({ row: 'hiragana:vowels', low: 2, high: 4 })}
         track="hiragana"
       />,
@@ -461,23 +531,21 @@ describe('home: the path (H6, H9)', () => {
     ]);
   });
 
-  it('puts the caret before the first kana that is not introduced, in the current row only', () => {
-    const view = viewOfEvents([
-      ...vowels.map((kana, i) => intro(key(kana), { at: NOW0 + i })),
-      intro(key('か'), { at: NOW0 + 100 }),
+  it('keeps the slots of the table in the y row, and draws no caret (decision 214)', () => {
+    mount(<HomePath view={viewOfEvents([])} track="hiragana" />);
+    const slots = container.querySelectorAll('li[data-row="hiragana:y"] > [lang="ja"]');
+    expect(Array.from(slots, (slot) => slot.textContent)).toEqual([
+      'や',
+      '\u00a0',
+      'ゆ',
+      '\u00a0',
+      'よ',
     ]);
-    mount(<HomePath view={view} track="hiragana" />);
-    const carets = container.querySelectorAll('.nk-home__caret');
-    expect(carets).toHaveLength(1);
-    expect(carets[0]?.getAttribute('aria-hidden')).toBe('true');
-    expect(carets[0]?.parentElement?.textContent).toBe('き');
-    expect(carets[0]?.closest('li')?.getAttribute('data-state')).toBe('current');
-  });
-
-  it('draws no caret on a complete track', () => {
-    const view = viewOfEvents(keysOfTrack('hiragana').map((k, i) => intro(k, { at: NOW0 + i })));
-    mount(<HomePath view={view} track="hiragana" />);
-    expect(container.querySelectorAll('.nk-home__caret')).toHaveLength(0);
+    expect(container.querySelectorAll('li[data-row="hiragana:y"] [data-gap]')).toHaveLength(2);
+    for (const gap of container.querySelectorAll('[data-gap]')) {
+      expect(gap.getAttribute('aria-hidden')).toBe('true');
+    }
+    expect(container.querySelector('.nk-caret')).toBeNull();
   });
 
   it('reads the here-label in Russian', async () => {
@@ -601,7 +669,7 @@ describe('home: the path of a first visit (decision 179)', () => {
   it('is a map: no caret, no counters, each block gives its size', () => {
     mount(<HomePath view={viewOfEvents([])} track="hiragana" map />);
     expect(container.querySelector('[aria-current="step"]')).toBeNull();
-    expect(container.querySelector('.nk-home__caret')).toBeNull();
+    expect(container.querySelector('.nk-caret')).toBeNull();
     const basic = container.querySelector('[data-testid="home-block-basic"]');
     expect(basic?.textContent).toBe('あbasic46');
     expect(basic?.getAttribute('aria-label')).toBe('basic: 46 kana');

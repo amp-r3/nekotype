@@ -90,8 +90,8 @@ function WordRules({ word }: { readonly word: IndexedWord }): JSX.Element {
 }
 
 /**
- * The card of a word (design decisions 193, 194): the word; its reading and meaning, hidden until
- * the learner shows them; its kana and rules; `report a problem`. It writes nothing and grades
+ * The card of a word (design decisions 193, 194, 215): the word; its reading, hidden until the
+ * learner shows it, and its meaning; its kana and rules; `report a problem`. It writes nothing and grades
  * nothing. The host gives it a new `key` for every opening, so each one starts hidden.
  */
 export function WordCardDialog({
@@ -102,19 +102,19 @@ export function WordCardDialog({
 }: WordCardDialogProps): JSX.Element {
   const [shown, setShown] = useState(false);
   const showRef = useRef<HTMLButtonElement | null>(null);
-  const answerRef = useRef<HTMLDivElement | null>(null);
+  const readingRef = useRef<HTMLParagraphElement | null>(null);
   const online = useOnline();
   const report = useReport(open);
 
   // The button that had the focus is gone: what it showed takes it, and a screen reader reads it.
   useLayoutEffect(() => {
-    if (shown) answerRef.current?.focus();
+    if (shown) readingRef.current?.focus();
   }, [shown]);
 
   const show = (): void => {
     setShown(true);
   };
-  // Space shows the answer wherever the focus is in the card (decision 193). On the document: a click
+  // Space shows the reading wherever the focus is in the card (decision 193). On the document: a click
   // beside the controls leaves the focus on the page. In the report over the card it is the report's.
   const spaceShows = open && !shown && !report.open;
   useEffect(() => {
@@ -156,29 +156,30 @@ export function WordCardDialog({
         }
       >
         <div className="text-ui-body text-fur flex flex-col gap-6 py-1" data-testid="word-card">
-          <div className="min-h-[52px]">
-            {shown ? (
-              <div
-                ref={answerRef}
-                tabIndex={-1}
-                className="flex flex-col gap-1"
-                data-testid="word-card-answer"
-              >
-                <p className="text-mono-romaji text-fur-dim font-mono">
+          <div className="flex flex-col gap-1">
+            {/* The place keeps the button's height, so the meaning never moves. */}
+            <div className="min-h-control pointer-coarse:min-h-touch-min flex items-center">
+              {shown ? (
+                <p
+                  ref={readingRef}
+                  tabIndex={-1}
+                  className="text-mono-romaji text-fur-dim font-mono"
+                  data-testid="word-card-answer"
+                >
                   {wordReading(word.text, learnStrictness.value)}
                 </p>
-                <p lang="en">{word.meaning}</p>
-              </div>
-            ) : (
-              <Button
-                buttonRef={showRef}
-                hint={t('word.space')}
-                hintClassName="pointer-coarse:hidden"
-                onClick={show}
-              >
-                {t('word.show')}
-              </Button>
-            )}
+              ) : (
+                <Button
+                  buttonRef={showRef}
+                  hint={t('word.space')}
+                  hintClassName="pointer-coarse:hidden"
+                  onClick={show}
+                >
+                  {t('word.show')}
+                </Button>
+              )}
+            </div>
+            <p lang="en">{word.meaning}</p>
           </div>
           <dl className="grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-6 gap-y-4">
             <dt className="text-ui-caption text-fur-dim">{t('word.kana')}</dt>

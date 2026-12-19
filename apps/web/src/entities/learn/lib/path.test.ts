@@ -86,4 +86,13 @@ describe('pathOf', () => {
       }
     }
   });
+
+  it('gives the y row the slots of the table, and counts its kana alone', () => {
+    const y = pathOf(viewOfEvents([]), 'hiragana')
+      .blocks.flatMap((block) => block.rows)
+      .find((row) => row.id === 'hiragana:y');
+    expect(y?.cells).toEqual(['hiragana:や', null, 'hiragana:ゆ', null, 'hiragana:よ']);
+    expect(y?.keys).toEqual(['hiragana:や', 'hiragana:ゆ', 'hiragana:よ']);
+    expect(y?.total).toBe(3);
+  });
 });

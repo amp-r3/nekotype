@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
+import { readableFrom } from '@nekotype/model';
 import type { LogStats, RowId } from '@nekotype/model';
 import { loadDictionaryPart, setLocale } from '@/shared/i18n';
 import { takeWordListRequest, wordListRequest } from '@/entities/learn';
@@ -52,6 +53,11 @@ const summaryOf = (before: LogStats, after: LogStats): SessionSummary => ({
   states: new Map(),
   stats: { before, after },
 });
+
+const statsOf = (summary: SessionSummary): readonly [LogStats, LogStats] => {
+  if (summary.stats === null) throw new Error('no statistics');
+  return [summary.stats.before, summary.stats.after];
+};
 
 const newWords = (index: WordIndex, before: LogStats, after: LogStats): readonly string[] => {
   const had = new Set(readableWords(index, before).map((word) => word.id));
@@ -182,22 +188,40 @@ describe('summary: the words a row opens', () => {
   const after: ForecastState = { kind: 'beyond', row: 'hiragana:y' };
   const opened = (): string =>
     container.querySelector('[data-testid="summary-forecast-opened"]')?.textContent ?? '';
-  const count = (row: RowId): number => hiragana.byRow.get(row)?.length ?? 0;
-  const empty = summaryOf(statsWith([]), statsWith([]));
+  const rowWords = (row: RowId): readonly IndexedWord[] => hiragana.byRow.get(row) ?? [];
+  const count = (row: RowId): number => rowWords(row).length;
+  /** A session that made the words of `row` readable, `known` of them readable before it. */
+  const opening = (row: RowId, known = 0): SessionSummary =>
+    summaryOf(statsWith(rowWords(row).slice(0, known)), statsWith(rowWords(row)));
 
   it('names them on the line of the opened row', async () => {
     expect(count('hiragana:r')).toBeGreaterThanOrEqual(WORDS_COUNT_FROM);
-    await mount(empty, { before: shown('hiragana:r'), after });
+    await mount(opening('hiragana:r'), { before: shown('hiragana:r'), after });
     await vi.waitFor(() => {
       expect(opened()).toBe(
-        `the r row is fully open, and with it ${String(count('hiragana:r'))} words`,
+        `the r row is fully open, and with it ${String(count('hiragana:r'))} new words`,
       );
+    });
+  });
+
+  it('counts only the words the session made readable', async () => {
+    const summary = opening('hiragana:r', 1);
+    const made = newWords(hiragana, ...statsOf(summary)).length;
+    const inRow = rowWords('hiragana:r').filter(
+      (word) => readableFrom(statsOf(summary)[0], word.entry) === null,
+    ).length;
+    expect(inRow).toBeLessThan(count('hiragana:r'));
+    expect(inRow).toBeGreaterThanOrEqual(WORDS_COUNT_FROM);
+    expect(made).toBeGreaterThanOrEqual(inRow);
+    await mount(summary, { before: shown('hiragana:r'), after });
+    await vi.waitFor(() => {
+      expect(opened()).toContain(`, and with it ${String(inRow)} new word`);
     });
   });
 
   it('names none below 20', async () => {
     expect(count('hiragana:vowels')).toBeLessThan(WORDS_COUNT_FROM);
-    await mount(empty, { before: shown('hiragana:vowels'), after });
+    await mount(opening('hiragana:vowels'), { before: shown('hiragana:vowels'), after });
     await act(async () => {
       await loadWordIndex('hiragana');
     });

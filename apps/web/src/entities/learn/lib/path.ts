@@ -14,6 +14,8 @@ export type PathRow = {
   readonly id: RowId;
   /** As `chartRows` gives it: '' for the vowels, 'k', 'sh', 'fa'. */
   readonly head: string;
+  /** The slots of `chartRows`, `null` a gap, to stand level with the table (design decision 214). */
+  readonly cells: readonly (LearnKanaKey | null)[];
   readonly keys: readonly LearnKanaKey[];
   readonly state: RowState;
   /** Kana not locked. */
@@ -50,7 +52,8 @@ export function pathOf(view: LearnView, track: Track): TrackPath {
   let current: RowId | null = null;
   const rows: { readonly category: RowCategory; readonly row: PathRow }[] = [];
   for (const info of chartRows(track)) {
-    const keys = info.kana.filter((kana) => kana !== null).map((kana) => keyOf(track, kana));
+    const cells = info.kana.map((kana) => (kana === null ? null : keyOf(track, kana)));
+    const keys = cells.filter((key) => key !== null);
     const states = keys.map((key) => view.kana.get(key)?.state ?? 'locked');
     const introduced = states.filter((state) => state !== 'locked').length;
     const id: RowId = `${track}:${info.id}`;
@@ -61,6 +64,7 @@ export function pathOf(view: LearnView, track: Track): TrackPath {
       row: {
         id,
         head: info.head,
+        cells,
         keys,
         state: done ? 'done' : current === id ? 'current' : 'locked',
         introduced,

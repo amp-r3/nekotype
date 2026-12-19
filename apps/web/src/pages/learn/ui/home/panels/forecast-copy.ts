@@ -38,8 +38,8 @@ export function forecastLine(state: ForecastState, track: Track): string | null 
 }
 
 /**
- * The end of the forecast line: the words its row opens (design decision 197). The vowels get none:
- * they open fewer words than `WORDS_COUNT_FROM` (a test holds this).
+ * The end of the forecast line: the words its row opens (design decisions 197, 213). The vowels get
+ * none: they open fewer words than `WORDS_COUNT_FROM` (a test holds this).
  */
 export function opensText(state: ForecastState, count: number | null): string {
   if (count === null) return '';

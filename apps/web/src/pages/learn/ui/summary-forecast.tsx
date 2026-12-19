@@ -71,7 +71,7 @@ export function SummaryForecast({
 }: {
   readonly change: ForecastChange;
   readonly track: Track;
-  /** The words the row of `before` opens, when there are enough to name (decision 199). */
+  /** The words of the row of `before` the session made readable, when enough to name (213). */
   readonly opens: number | null;
 }): JSX.Element {
   const { before, after } = change;

@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
+import { readableFrom } from '@nekotype/model';
 import type { LearnView, LogStats, RowId } from '@nekotype/model';
 import { loadDictionaryPart, setLocale } from '@/shared/i18n';
 import { wordListRequest, takeWordListRequest } from '@/entities/learn';
@@ -164,8 +165,9 @@ function rowOf(index: WordIndex, shown: boolean): RowId {
 }
 
 describe('home: what a row or katakana opens', () => {
-  const ready = (row: RowId): preact.VNode => (
+  const ready = (row: RowId, stats: LogStats = viewOfEvents([]).stats): preact.VNode => (
     <HomeForecast
+      stats={stats}
       track="hiragana"
       state={{
         kind: 'ready',
@@ -176,13 +178,33 @@ describe('home: what a row or katakana opens', () => {
   const line = (): string =>
     container.querySelector('[data-testid="home-forecast"] p')?.textContent ?? '';
 
-  it('the forecast names the words of its row from 20 on', async () => {
+  it('the forecast names the unread words of its row from 20 on', async () => {
     const row = rowOf(hiragana, true);
     await mount(ready(row));
     const count = hiragana.byRow.get(row)?.length ?? 0;
     await vi.waitFor(() => {
-      expect(line()).toMatch(new RegExp(`2–4 sessions, and with it ${String(count)} words?$`));
+      expect(line()).toMatch(new RegExp(`2–4 sessions, and with it ${String(count)} new words?$`));
     });
+  });
+
+  it('counts only the words the learner cannot read yet', async () => {
+    const row = rowOf(hiragana, true);
+    const words = hiragana.byRow.get(row) ?? [];
+    const some = viewWith(words.slice(0, 1)).stats;
+    const unread = words.filter((word) => readableFrom(some, word.entry) === null).length;
+    expect(unread).toBeLessThan(words.length);
+    expect(unread).toBeGreaterThanOrEqual(WORDS_COUNT_FROM);
+    await mount(ready(row, some));
+    await vi.waitFor(() => {
+      expect(line()).toContain(`, and with it ${String(unread)} new word`);
+    });
+
+    // Enough of them read, and fewer than 20 are left: no number.
+    const most = viewWith(words.slice(0, words.length - 1)).stats;
+    await act(() => {
+      render(ready(row, most), container);
+    });
+    expect(line()).toMatch(/2–4 sessions$/);
   });
 
   it('names none below 20', async () => {
@@ -193,9 +215,15 @@ describe('home: what a row or katakana opens', () => {
 
   it('a row without a forecast names its words too', async () => {
     const row = rowOf(hiragana, true);
-    await mount(<HomeForecast track="hiragana" state={{ kind: 'beyond', row }} />);
+    await mount(
+      <HomeForecast
+        track="hiragana"
+        stats={viewOfEvents([]).stats}
+        state={{ kind: 'beyond', row }}
+      />,
+    );
     await vi.waitFor(() => {
-      expect(line()).toMatch(/row yet · it opens \d+ words?$/);
+      expect(line()).toMatch(/row yet · it opens \d+ new words?$/);
     });
   });
 
@@ -203,7 +231,7 @@ describe('home: what a row or katakana opens', () => {
     await setLocale('ru');
     await mount(ready(rowOf(hiragana, true)));
     await vi.waitFor(() => {
-      expect(line()).toMatch(/, а с ним \d+ (слово|слова|слов)$/);
+      expect(line()).toMatch(/, а с ним \d+ (новое слово|новых слова|новых слов)$/);
     });
   });
 

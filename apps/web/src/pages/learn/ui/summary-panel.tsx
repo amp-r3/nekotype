@@ -114,9 +114,9 @@ export function SummaryPanel({ summary, change, track, onOpen }: SummaryPanelPro
     const loaded = [index, otherIndex].filter((found): found is WordIndex => found !== null);
     return summaryWords(loaded, stats.before, stats.after);
   }, [stats, index, otherIndex]);
-  const opened = change.before;
-  const opens =
-    opened === null || index === null ? null : shownCount(index.byRow.get(opened.row)?.length ?? 0);
+  // The words of the row of `before` that the session made readable (decision 213).
+  const opened = change.before?.row;
+  const opens = shownCount(words.filter((word) => word.row === opened).length);
   return (
     <div className="flex w-full max-w-[880px] flex-col gap-8" data-testid="summary">
       <SummaryForecast change={change} track={track} opens={opens} />

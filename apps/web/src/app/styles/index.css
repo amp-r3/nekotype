@@ -181,14 +181,6 @@ html {
   }
 }
 
-/* The caret before the kana that opens next: the task's caret, standing still. */
-.nk-home__caret {
-  left: calc(-1 * (var(--space-2) + var(--stroke-mark)));
-  top: 50%;
-  transform: translateY(-50%);
-  transition: none;
-}
-
 /* ---- The kana cell -------------------------------------------------------------------------
    Drawn by the kana chart of /progress and by "since the last session" on the home. */
 
