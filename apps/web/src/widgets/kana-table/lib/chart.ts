@@ -1,8 +1,8 @@
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import type { RowCategory } from '@nekotype/engine';
 import type { ChartCell, ChartLegend, ChartRow } from '@/shared/ui/kana-chart';
-import { locale, t } from '@/shared/i18n';
-import { chartRows, keyOf } from '@/entities/learn';
+import { locale, t, tPlural } from '@/shared/i18n';
+import { chartRows, keyOf, rowLabel } from '@/entities/learn';
 import type { KanaCellInfo } from '@/entities/learn';
 import { displayRomaji } from '@/entities/learn';
 
@@ -21,7 +21,7 @@ function dateOf(timestamp: number): string {
 /**
  * The lines of a cell's tooltip and `aria-label` (learning.md, "`/` screen"): the kana and its
  * romaji; the state with the review timing; the median answer time and accuracy of the last 10
- * recall answers. A locked kana has no romaji.
+ * recall answers, with that window named. A locked kana has no romaji.
  */
 export function kanaStateLines(info: KanaCellInfo): readonly string[] {
   if (info.state === 'locked') {
@@ -43,14 +43,11 @@ export function kanaStateLines(info: KanaCellInfo): readonly string[] {
   const lines = [heading, state.join(SEPARATOR)];
   // An introduced kana with no recall answer yet has no median to show.
   if (info.answers === 0) return lines;
-  const stats = [
-    t('stats.chart.stats', {
-      ms: Math.round(info.medianMs),
-      accuracy: percent(info.accuracy),
-    }),
-  ];
-  if (info.answers < 10) stats.push(t('stats.chart.answers', { n: info.answers }));
-  return [...lines, stats.join(SEPARATOR)];
+  const stats = t('stats.chart.stats', {
+    ms: Math.round(info.medianMs),
+    accuracy: percent(info.accuracy),
+  });
+  return [...lines, `${stats} ${tPlural('stats.chart.answers', info.answers)}`];
 }
 
 /** The rows of the chart of a track, with every string made. */
@@ -61,7 +58,7 @@ export function chartModel(
   return chartRows(track).map((row) => ({
     id: row.id,
     head: row.head,
-    label: row.id === 'vowels' ? t('stats.chart.vowels') : row.name,
+    label: rowLabel(`${track}:${row.id}`),
     block: row.category,
     cells: row.kana.map((kana): ChartCell | null => {
       const info = kana === null ? undefined : infos.get(keyOf(track, kana));

@@ -37,7 +37,7 @@ ss -ltnp | grep -E ':(5173|8788)\b' || echo "ports are free"
 
 If a port is taken, the server is not yours: do not stop it, tell the user. The ports are fixed, because `APP_ORIGIN` and the Vite proxy name them.
 
-Create the local database and the test user, then start both servers. `setsid` gives each server a process group of its own, so step 6 can stop all its children.
+Create the local database and the test user, then start both servers. `setsid` gives each server a process group of its own, so step 6 can stop all its children. The server writes its own PID, which names the group: `$!` would be wrong where `setsid` forks (a shell with job control).
 
 ```bash
 export WRANGLER_SEND_METRICS=false
@@ -49,8 +49,8 @@ pnpm exec wrangler d1 execute DB --local --command "
   INSERT INTO users (id, email, display_name, created_at) VALUES ('verify-user', 'verify@example.test', 'verify', 0);
   INSERT INTO user_stats (user_id, device_seq, last_sync_at) VALUES ('verify-user', '{}', 0);
   INSERT INTO sessions (id_hash, user_id, expires_at) VALUES ('$HASH', 'verify-user', 4102444800000);"
-setsid pnpm run dev:api > $V/api.log 2>&1 < /dev/null & echo $! > $V/api.pid
-setsid pnpm run dev --strictPort > $V/web.log 2>&1 < /dev/null & echo $! > $V/web.pid
+setsid sh -c 'echo $$ > "$1"; exec pnpm run dev:api' sh $V/api.pid > $V/api.log 2>&1 < /dev/null &
+setsid sh -c 'echo $$ > "$1"; exec pnpm run dev --strictPort' sh $V/web.pid > $V/web.log 2>&1 < /dev/null &
 for url in http://localhost:8788/api/me http://localhost:5173/api/me; do
   curl -s -o /dev/null -w "$url %{http_code}\n" --retry 60 --retry-delay 1 --retry-all-errors $url
 done

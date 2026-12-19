@@ -46,7 +46,7 @@ export function LearningSection({
 
   const { current, best } = streaks(stats.days, today);
   const answered = hasRecall(stats.days, track);
-  const activity = activityDays(stats.days, today);
+  const activity = activityDays(stats.days, stats.dayTasks, today);
   const { weekly, span, bars } = dayBars(stats.days, track, period, today);
   const axis = msAxis(bars);
   const xAxis = timeAxis(period, dayStart(today - span + 1), today, narrow, (ms) =>

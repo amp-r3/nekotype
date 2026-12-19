@@ -55,17 +55,17 @@ describe('kanaStateLines', () => {
     expect(kanaStateLines(cellOf(a, BEFORE))).toEqual([
       'あ · a',
       expect.stringMatching(/^learned · next review: .+/),
-      'median 900 ms · accuracy 100%',
+      'median 900 ms · accuracy 100% over the last 10 answers',
     ]);
   });
   it('marks a due kana', () => {
     expect(kanaStateLines(cellOf(i))[1]).toBe('learned · review due');
   });
-  it('adds the number of answers while there are fewer than 10', () => {
+  it('names the window of the accuracy, the number of answers it is taken over', () => {
     expect(kanaStateLines(cellOf(u))).toEqual([
       'う · u',
       'learning',
-      'median 2000 ms · accuracy 100% · 3 of 10 answers',
+      'median 2000 ms · accuracy 100% over the last 3 answers',
     ]);
   });
   it('shows no median for an introduced kana with no recall answer yet', () => {
@@ -101,7 +101,8 @@ describe('chart captions and legend', () => {
 describe('chartModel', () => {
   it('makes the aria-label from the lines and names the vowel row', () => {
     const rows = chartModel('hiragana', cellInfos('hiragana', view, AFTER));
-    expect(rows[0]?.label).toBe('vowels');
+    expect(rows[0]?.label).toBe('the vowels');
+    expect(rows[1]?.label).toBe('the k row');
     const cell = rows[0]?.cells[1];
     expect(cell?.label).toBe(cell?.lines.join(', '));
     expect(cell?.due).toBe(true);

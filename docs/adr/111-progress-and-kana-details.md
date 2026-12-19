@@ -1,6 +1,6 @@
 # ADR 111: `/progress` Replaces `/stats` With a 301, and the Kana Details Are a Dialog of a Lazy Feature Slice
 
-- **Status:** In force.
+- **Status:** In force. Amended by P16 (plan, D20; [Metrics](../spec/metrics.md), "Screens"), point 2: the page no longer starts at `learn.track` each time. While the tab lives it starts at the track it was left on, as long as `learn.track` is the one it was chosen beside. Nothing is stored.
 - **Context:**
   - The P8 design ([ADR 108](108-p8-design-export.md), decisions 146 and 147) moves the kana chart and the statistics to "Progress" and replaces the chart's inline panel with a dialog that three screens open: the chart, the home's "since the last session" and the session summary ([p8-plan.md](../archive/p8-plan.md), D11 and D12).
   - `/stats` has been a screen since P3; a bookmark or a stale copy of `index.html` at the edge (P6 saw one answer a removed path for up to 7 days) must not show a screen that no longer exists. The dev server and `vite preview` ignore `_redirects`.

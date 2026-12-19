@@ -7,7 +7,7 @@ import { fitMap, gridDays, levelOf } from '../lib/activity';
 import type { ActivityDay } from '../lib/activity';
 import { mondayOf } from '../lib/days';
 
-const NONE: ActivityDay = { answers: 0, active: false, run: false };
+const NONE: ActivityDay = { tasks: 0, active: false, run: false };
 const LEVELS = [0, 1, 2, 3, 4, 5] as const;
 const MONTH_GAP = 3;
 
@@ -20,8 +20,8 @@ function swatch(classes: string, key: string | number): JSX.Element {
   return <span key={key} className={`nk-am__cell nk-am__sw ${classes}`} aria-hidden="true" />;
 }
 
-// Activity by day: the fill is the recall answers of the day, a dot is a day of the current
-// streak, the border is today (design ActivityMap, decision 137). It fills the width it is given.
+// Activity by day: the fill is the tasks of the day, a dot is a day of the current streak, the
+// border is today (design ActivityMap, decisions 137, 217). It fills the width it is given.
 // One Tab stop; arrows move by a day or a week.
 export function ActivityMap({ days, today }: Props): JSX.Element {
   const figure = useRef<HTMLElement>(null);
@@ -62,7 +62,7 @@ export function ActivityMap({ days, today }: Props): JSX.Element {
     const info = days.get(day) ?? NONE;
     return [
       dateFormat.format(dayStart(day)),
-      info.answers > 0 ? tPlural('stats.answers', info.answers) : t('stats.activity.none'),
+      info.tasks > 0 ? tPlural('stats.tasks', info.tasks) : t('stats.activity.none'),
       ...(info.run ? [t('stats.activity.run')] : []),
       ...(index === count - 1 ? [t('stats.activity.today')] : []),
     ];
@@ -78,6 +78,10 @@ export function ActivityMap({ days, today }: Props): JSX.Element {
       lastCol = col;
     }
   });
+  // The first column names its month too, unless a name stands close: the oldest weeks have one.
+  if ((months[0]?.col ?? MONTH_GAP) >= MONTH_GAP) {
+    months.unshift({ col: 0, name: monthFormat.format(dayStart(list[0] ?? today)) });
+  }
 
   const onKeyDown = (event: KeyboardEvent, index: number): void => {
     const target =
@@ -139,7 +143,7 @@ export function ActivityMap({ days, today }: Props): JSX.Element {
           const info = days.get(day) ?? NONE;
           const classes = [
             'nk-am__cell',
-            `is-l${levelOf(info.answers, info.active)}`,
+            `is-l${levelOf(info.tasks, info.active)}`,
             info.run ? 'is-run' : '',
             index === count - 1 ? 'is-today' : '',
           ].join(' ');

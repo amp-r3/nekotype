@@ -67,12 +67,12 @@ describe('ActivityMap', () => {
     expect(all[0]?.classList.contains('is-l0')).toBe(true);
   });
 
-  it('takes the level class from the answers and the dot from the current streak', () => {
+  it('takes the level class from the tasks and the dot from the current streak', () => {
     mount(
       new Map([
-        [TODAY - 1, { answers: 60, active: true, run: true }],
-        [TODAY - 2, { answers: 0, active: false, run: false }],
-        [TODAY - 3, { answers: 0, active: true, run: false }],
+        [TODAY - 1, { tasks: 60, active: true, run: true }],
+        [TODAY - 2, { tasks: 0, active: false, run: false }],
+        [TODAY - 3, { tasks: 0, active: true, run: false }],
       ]),
     );
     const all = cells();
@@ -89,16 +89,16 @@ describe('ActivityMap', () => {
   it('puts the numbers of a day in its label', () => {
     mount(
       new Map([
-        [TODAY - 1, { answers: 51, active: true, run: true }],
-        [TODAY - 2, { answers: 1, active: true, run: false }],
+        [TODAY - 1, { tasks: 51, active: true, run: true }],
+        [TODAY - 2, { tasks: 1, active: true, run: false }],
       ]),
     );
     const all = cells();
-    expect(all.at(-1)?.getAttribute('aria-label')).toContain('no answers');
+    expect(all.at(-1)?.getAttribute('aria-label')).toContain('no tasks');
     expect(all.at(-1)?.getAttribute('aria-label')).toContain('today');
-    expect(all.at(-2)?.getAttribute('aria-label')).toContain('51 answers');
+    expect(all.at(-2)?.getAttribute('aria-label')).toContain('51 tasks');
     expect(all.at(-2)?.getAttribute('aria-label')).toContain('current streak');
-    expect(all.at(-3)?.getAttribute('aria-label')).toContain('1 answer');
+    expect(all.at(-3)?.getAttribute('aria-label')).toContain('1 task');
     expect(all.at(-3)?.getAttribute('aria-label')).not.toContain('current streak');
     expect(all.at(-2)?.getAttribute('aria-label')).toContain(
       new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short' }).format(dayStart(TODAY - 1)),
@@ -118,6 +118,22 @@ describe('ActivityMap', () => {
     expect(container.querySelector('figure')?.getAttribute('style')).toContain(
       '--nk-am-cell: 28px',
     );
+  });
+
+  it('names the month of the first column, unless another name stands close', () => {
+    const months = () =>
+      Array.from(container.querySelectorAll<HTMLElement>('.nk-am__months span'), (span) => [
+        span.style.gridColumn || (span.getAttribute('style') ?? ''),
+        span.textContent,
+      ]);
+    // 12 weeks up to 17 June 2026 start on 30 March: April starts in the first column.
+    mount(new Map());
+    expect(months().map(([, name]) => name)).toEqual(['Apr', 'May', 'Jun']);
+    render(null, container);
+    container.remove();
+    // 14 weeks start on 16 March: the next month is 3 columns off, so March is named.
+    mount(new Map(), 328);
+    expect(months().map(([, name]) => name)).toEqual(['Mar', 'Apr', 'May', 'Jun']);
   });
 
   it('has one Tab stop, on today', () => {
@@ -148,13 +164,13 @@ describe('ActivityMap', () => {
   });
 
   it('shows the tooltip of the focused cell', () => {
-    mount(new Map([[TODAY - 1, { answers: 12, active: true, run: false }]]));
+    mount(new Map([[TODAY - 1, { tasks: 12, active: true, run: false }]]));
     const all = cells();
     expect(container.querySelector('[role="tooltip"]')).toBeNull();
     void act(() => {
       all.at(-2)?.focus();
     });
-    expect(container.querySelector('[role="tooltip"]')?.textContent).toContain('12 answers');
+    expect(container.querySelector('[role="tooltip"]')?.textContent).toContain('12 tasks');
   });
 
   it('shifts the tooltip at the first and the last columns, not in the middle', () => {

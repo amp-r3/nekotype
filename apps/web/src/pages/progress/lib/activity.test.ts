@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { foldLog } from '@nekotype/model';
 import type { DayLog } from '@nekotype/model';
+import { answer, testEvent } from '@nekotype/model/testing';
 import { activeDaysIn, activityDays, fitMap, gridDays, levelOf } from './activity';
 import { mondayOf } from './days';
 
@@ -25,6 +27,8 @@ describe('levelOf', () => {
   });
 });
 
+const NO_TASKS: ReadonlyMap<number, number> = new Map();
+
 /** Days of a `LogStats`: `answers` of any task, `recall` times per track. */
 function logDays(
   entries: Record<number, { answers: number; hiragana?: number[]; katakana?: number[] }>,
@@ -38,26 +42,49 @@ function logDays(
 }
 
 describe('activityDays', () => {
-  it('counts the recall answers of both tracks of a day', () => {
+  it('gives a day its tasks, not its answers', () => {
+    // A word of three kana is three answers and one task.
     const days = activityDays(
-      logDays({
-        100: { answers: 9, hiragana: [900, 1000, 1100], katakana: [1200, 1300, 1400, 1500] },
-        101: { answers: 1, katakana: [800] },
-      }),
+      logDays({ 100: { answers: 9 }, 101: { answers: 1 } }),
+      new Map([
+        [100, 4],
+        [101, 1],
+      ]),
       200,
     );
-    expect(days.get(100)).toEqual({ answers: 7, active: true, run: false });
-    expect(days.get(101)?.answers).toBe(1);
+    expect(days.get(100)).toEqual({ tasks: 4, active: true, run: false });
+    expect(days.get(101)?.tasks).toBe(1);
   });
 
-  it('draws a day with answers and no recall as active with no recall answers', () => {
-    const days = activityDays(logDays({ 11: { answers: 4 } }), 100);
-    expect(days.get(11)).toEqual({ answers: 0, active: true, run: false });
+  it('counts the rows of a test among the tasks of its day', () => {
+    // Two rows of a placement test: five answers of two tasks.
+    const at = 12 * 60 * 60 * 1000;
+    const row = (kana: readonly string[], offset: number) =>
+      kana.map((char, n) =>
+        answer(`hiragana:${char}`, { task: 'place', at: at + offset, n: offset + n + 1 }),
+      );
+    const { stats } = foldLog(
+      [
+        testEvent('hiragana', 0, { at }),
+        ...row(['あ', 'い', 'う'], 1000),
+        ...row(['か', 'き'], 2000),
+      ],
+      { stats: true },
+    );
+    if (stats === null) throw new Error('no statistics');
+    const day = [...activityDays(stats.days, stats.dayTasks, 0).values()];
+    expect(day).toEqual([expect.objectContaining({ tasks: 2, active: true })]);
+  });
+
+  it('keeps a day with answers and no task counted active', () => {
+    const days = activityDays(logDays({ 11: { answers: 4 } }), NO_TASKS, 100);
+    expect(days.get(11)).toEqual({ tasks: 0, active: true, run: false });
     expect(levelOf(0, true)).toBe(1);
   });
 
-  it('leaves out a day without answers', () => {
-    expect([...activityDays(logDays({ 5: { answers: 0 } }), 100).keys()]).toEqual([]);
+  it('leaves out a day with tasks and no answer, a day of introductions alone', () => {
+    const days = activityDays(logDays({ 5: { answers: 0 } }), new Map([[5, 3]]), 100);
+    expect([...days.keys()]).toEqual([]);
   });
 
   it('marks the days of the current streak: the last run, ending today or yesterday', () => {
@@ -66,6 +93,7 @@ describe('activityDays', () => {
       [
         ...activityDays(
           logDays(Object.fromEntries(Object.entries(entries).map(([d, n]) => [d, { answers: n }]))),
+          NO_TASKS,
           today,
         ),
       ]
