@@ -41,14 +41,14 @@ describe('detailsRows', () => {
     const kana = view(KEY_A);
     const rows = detailsRows(kana, (kana.dueFrom ?? 0) - 1);
     expect(text(rows[0] ?? never())).toMatch(/^learned · next review: .+/);
-    expect(text(rows[2] ?? never())).toBe('median 900 ms · accuracy 100%');
+    expect(text(rows[2] ?? never())).toBe('median 900 ms · accuracy 100% over the last 10 answers');
     // Most first, each kana in its own run.
     expect(text(rows[3] ?? never())).toBe('い ×2, え ×1');
     expect(rows[3]?.value.filter((run) => run.kana === true).map((run) => run.text)).toEqual([
       'い',
       'え',
     ]);
-    expect(text(rows[4] ?? never())).toBe('40% (2 of 5)');
+    expect(text(rows[4] ?? never())).toBe('40% · 2 of 5, all time');
   });
 
   it('marks a kana whose review is due', () => {
@@ -66,13 +66,13 @@ describe('detailsRows', () => {
     expect(text(rows[4] ?? never())).toBe('no answers yet');
   });
 
-  it('counts the answers while there are fewer than 10', () => {
+  it('names the window of the accuracy, the number of answers it is taken over', () => {
     const few = viewOfEvents([
       intro(KEY_I, { at: T0 }),
       ...Array.from({ length: 3 }, (_, n) => answer(KEY_I, { at: T0 + 1000 * (n + 1), ms: 2000 })),
     ]);
     const rows = detailsRows(few.kana.get(KEY_I) ?? never(), T0 + 10_000);
-    expect(text(rows[2] ?? never())).toBe('median 2000 ms · accuracy 100% · 3 of 10 answers');
+    expect(text(rows[2] ?? never())).toBe('median 2000 ms · accuracy 100% over the last 3 answers');
   });
 
   it('reads the memory: under a day, about n days, and the way to mastery', () => {

@@ -103,6 +103,6 @@ Accepted: in a tab where nothing was open before the app, the first "Back" after
 
 ## Interface
 
-- All strings, including `aria-label` values and chart titles, come from the i18n dictionaries. Exception: kana row names are the romaji labels from the kana table, identical in every language ([ADR 044](../adr/044-row-names-are-romaji.md)).
+- All strings, including `aria-label` values and chart titles, come from the i18n dictionaries. Exception: kana row names are the romaji labels from the kana table, identical in every language ([ADR 044](../adr/044-row-names-are-romaji.md)). A row has one name wherever it is named, `the k row` / `ряд k`, the vowels `the vowels` / `гласные`: in the home, the session, the row headers of the kana table and the words by row (design decision 219).
 - The layout is responsive: every feature works on a phone; the primary layout target is desktop.
 - One dark theme; colours remain CSS-variable tokens so that themes can be added without structural changes.

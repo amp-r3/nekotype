@@ -2,6 +2,7 @@ import { kanaRows } from '@nekotype/engine';
 import type { RowCategory } from '@nekotype/engine';
 import type { RowId } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
+import { t } from '@/shared/i18n';
 
 // The rows of a track as the chart and the path name them. Small and in the initial chunk: the
 // home's reason names a row. The cells (`chart.ts`) and the path (`path.ts`) are not.
@@ -52,4 +53,10 @@ const HEADS = new Map<string, string>(
 /** The head of a row as the chart shows it (`k`, `sh`, `fa`); '' for the vowels and an unknown row. */
 export function headOfRow(id: RowId): string {
   return HEADS.get(id) ?? '';
+}
+
+/** The name of a row, one on every screen: `the vowels`, `the k row` (design decision 219). */
+export function rowLabel(row: RowId): string {
+  const head = headOfRow(row);
+  return head === '' ? t('learn.row.vowels') : t('learn.row.of', { head });
 }

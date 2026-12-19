@@ -21,6 +21,7 @@ import { TrackSwitch } from './track-switch';
 import { TestEntry } from './test-entry';
 import { KanaTable } from '@/widgets/kana-table';
 import type { WordListProps } from './word-list';
+import { rememberedTrack, rememberTrack } from '../model/memory';
 
 /**
  * The words by row are a chunk of their own: the model they read is not for a route chunk. A failed
@@ -39,8 +40,8 @@ function useWordList(): ComponentType<WordListProps> | null {
   return list?.List ?? null;
 }
 
-// Progress: the kana table of the shown track, its words, then the statistics (design decisions 130,
-// 137, 146, 202).
+// Progress: the kana table of the shown track, the statistics, then the words by row (design
+// decisions 130, 137, 146, 202, 216).
 export function ProgressPage(): JSX.Element {
   useEffect(() => {
     void initLearn();
@@ -51,16 +52,20 @@ export function ProgressPage(): JSX.Element {
   const [asked] = useState(() => wordListRequest.peek());
   const [focusList, setFocusList] = useState(asked !== null);
   useEffect(() => {
+    if (asked !== null) rememberTrack(learnTrack.value, asked);
     takeWordListRequest();
-  }, []);
+  }, [asked]);
   const listFocused = useCallback(() => {
     setFocusList(false);
   }, []);
   const WordList = useWordList();
 
-  // The switch only chooses what this page shows: it starts at the learning track of `/` and never
-  // writes it (P8 plan, Q4).
-  const [track, setTrack] = useState<LearnTrack>(asked ?? learnTrack.value);
+  // The switch only chooses what this page shows and never writes the learning track of `/` (P8
+  // plan, Q4). The page starts at the track it was left on, while `/` has the same track, else at
+  // that one.
+  const [track, setTrack] = useState<LearnTrack>(
+    () => asked ?? rememberedTrack(learnTrack.value) ?? learnTrack.value,
+  );
   const status = learnStatus.value;
   const view = learnView.value;
   const has = view !== null && (view.stats.days.size > 0 || view.stats.started > 0);
@@ -73,6 +78,7 @@ export function ProgressPage(): JSX.Element {
           value={track}
           onChange={(next) => {
             setFocusList(false);
+            rememberTrack(learnTrack.value, next);
             setTrack(next);
           }}
         />
@@ -102,9 +108,6 @@ export function ProgressPage(): JSX.Element {
             <KanaTable view={view} track={track} now={defaultClock.now()} />
             <TestEntry view={view} track={track} />
           </div>
-          {WordList !== null && (
-            <WordList stats={view.stats} track={track} focus={focusList} onFocused={listFocused} />
-          )}
           {has ? (
             <LearningSection view={view} today={localDay(defaultClock.now())} track={track} />
           ) : (
@@ -122,6 +125,9 @@ export function ProgressPage(): JSX.Element {
                 </Button>
               }
             />
+          )}
+          {WordList !== null && (
+            <WordList stats={view.stats} track={track} focus={focusList} onFocused={listFocused} />
           )}
         </>
       )}

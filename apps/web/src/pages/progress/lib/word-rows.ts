@@ -1,31 +1,35 @@
 import type { LogStats } from '@nekotype/model';
 import { chartRows, keyOf } from '@/entities/learn';
-import { readableWords, shownCount } from '@/entities/prompt';
+import type { RowId } from '@/entities/learn';
+import { readableWords } from '@/entities/prompt';
 import type { IndexedWord, WordIndex } from '@/entities/prompt';
 
 /** How many of the last rows with a kana introduced start unfolded (design decision 202). */
 export const ROWS_OPEN = 2;
 
 export type WordRow = {
-  /** `hiragana:k`. */
-  readonly id: string;
+  readonly id: RowId;
   /** The consonant of the row, empty for the vowels. */
   readonly head: string;
   readonly kana: readonly string[];
   /** A kana of the row is introduced. */
   readonly intro: boolean;
-  /** The words the row opens that the learner can read, and the others; shortest first. */
+  /**
+   * The words the row opens, each list shortest first: those the learner can read, those that wait
+   * for a rule only (their kana are all introduced), and those that need more kana.
+   */
   readonly readable: readonly IndexedWord[];
+  readonly waiting: readonly IndexedWord[];
   readonly others: readonly IndexedWord[];
-  /** The number of the row's words as it is shown, null below the fewest that is. */
-  readonly total: number | null;
+  /** How many words the row opens. */
+  readonly total: number;
 };
 
 export type WordRows = {
   /** The rows of the track that open a word, in track order. */
   readonly rows: readonly WordRow[];
   /** The rows that start unfolded. */
-  readonly open: ReadonlySet<string>;
+  readonly open: ReadonlySet<RowId>;
   /** Every word of the track can be read. */
   readonly every: boolean;
 };
@@ -38,14 +42,17 @@ export function wordRows(index: WordIndex, stats: LogStats): WordRows {
     const words = index.byRow.get(rowId);
     if (words === undefined) continue;
     const chars = kana.filter((char) => char !== null);
+    const waits = (word: IndexedWord): boolean =>
+      !canRead.has(word.id) && word.entry.keys.every((key) => stats.introOrder.has(key));
     rows.push({
       id: rowId,
       head,
       kana: chars,
       intro: chars.some((char) => stats.introOrder.has(keyOf(index.track, char))),
       readable: words.filter((word) => canRead.has(word.id)),
-      others: words.filter((word) => !canRead.has(word.id)),
-      total: shownCount(words.length),
+      waiting: words.filter(waits),
+      others: words.filter((word) => !canRead.has(word.id) && !waits(word)),
+      total: words.length,
     });
   }
   const open = new Set(

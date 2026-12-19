@@ -55,11 +55,12 @@ function recallRow(view: KanaView): DetailsRow {
   const caption = t('details.row.recall');
   if (view.recall.length === 0)
     return { id: 'recall', caption, value: text(t('details.noRecall')) };
-  const parts = [
-    t('details.stats', { ms: Math.round(view.medianMs), accuracy: percent(view.accuracy) }),
-  ];
-  if (view.recall.length < 10) parts.push(t('details.answers', { n: view.recall.length }));
-  return { id: 'recall', caption, value: text(parts.join(SEPARATOR)) };
+  const stats = t('details.stats', {
+    ms: Math.round(view.medianMs),
+    accuracy: percent(view.accuracy),
+  });
+  const window = tPlural('details.answers', view.recall.length);
+  return { id: 'recall', caption, value: text(`${stats} ${window}`) };
 }
 
 function mixupsRow(view: KanaView): DetailsRow {

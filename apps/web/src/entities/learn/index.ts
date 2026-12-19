@@ -71,7 +71,7 @@ export { chartRows } from './lib/rows';
 
 export type { PathBlock, PathRow, RowState, TrackPath } from './lib/path';
 export { pathOf } from './lib/path';
-export { headOfRow } from './lib/rows';
+export { headOfRow, rowLabel } from './lib/rows';
 
 export { bestStreakOfDays, dueCount, streakOfDays, streaks } from './lib/progress';
 

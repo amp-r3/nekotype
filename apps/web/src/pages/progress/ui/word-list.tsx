@@ -2,16 +2,19 @@ import './word-list.css';
 import type { LogStats } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
 import { Fragment } from 'preact';
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
-import { t, tPlural } from '@/shared/i18n';
+import { t, tParts, tPlural } from '@/shared/i18n';
 import { cx } from '@/shared/lib';
 import { WordTiles } from '@/shared/ui/word-tiles';
+import { rowLabel } from '@/entities/learn';
+import type { RowId } from '@/entities/learn';
 import { loadWordIndex } from '@/entities/prompt';
 import type { IndexedWord, WordIndex } from '@/entities/prompt';
 import { openWordCard } from '@/features/word-card';
 import { wordRows } from '../lib/word-rows';
 import type { WordRow } from '../lib/word-rows';
+import { rememberedFolds, rememberFold } from '../model/memory';
 
 export type WordListProps = {
   readonly stats: LogStats;
@@ -21,23 +24,60 @@ export type WordListProps = {
   readonly onFocused: () => void;
 };
 
-/** The row's name with the numbers it shows, in full. */
+/** The row's name with both of its numbers. */
 function rowName(row: WordRow): string {
-  const name =
-    row.head === '' ? t('stats.words.rowVowels') : t('stats.words.row', { head: row.head });
-  const numbers = [
-    row.total === null ? null : tPlural('stats.words.count', row.total),
-    row.intro ? t('stats.words.readable', { count: row.readable.length }) : null,
-  ].filter((part) => part !== null);
-  return numbers.length === 0 ? name : `${name}: ${numbers.join(', ')}`;
+  const words = tPlural('stats.words.count', row.total);
+  const readable = t('stats.words.readable', { count: row.readable.length });
+  return `${rowLabel(row.id)}: ${words}, ${readable}`;
+}
+
+/** Words the learner cannot read yet: a caption and a line of dim words, not buttons. */
+function DimWords({
+  caption,
+  words,
+}: {
+  readonly caption: ComponentChildren;
+  readonly words: readonly IndexedWord[];
+}): JSX.Element {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-ui-caption text-fur-dim">{caption}</p>
+      <p className="text-fur-faint flex flex-wrap items-baseline gap-x-6 gap-y-2">
+        {/* The space parts the words in a copy of the line; the gap draws it. */}
+        {words.map((word) => (
+          <Fragment key={word.id}>
+            <span lang="ja" className="font-jp text-jp-body">
+              {word.text}
+            </span>{' '}
+          </Fragment>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+/** `need the rule of っ or ー`, the marks in the Japanese face. */
+function needRule(track: Track): ComponentChildren {
+  const marks = { mark: track === 'katakana' ? 'ッ' : 'っ', choon: 'ー' };
+  return tParts('stats.words.needRule', marks).map((part, at) =>
+    part.param ? (
+      <span key={at} lang="ja" className="font-jp">
+        {part.text}
+      </span>
+    ) : (
+      part.text
+    ),
+  );
 }
 
 function Row({
   row,
+  track,
   open,
   onToggle,
 }: {
   readonly row: WordRow;
+  readonly track: Track;
   readonly open: boolean;
   readonly onToggle: () => void;
 }): JSX.Element {
@@ -71,12 +111,9 @@ function Row({
           >
             {row.kana.join(' ')}
           </span>
-          {/* An empty column is a number not shown. */}
           <span className="nk-wl__nums text-mono-romaji font-mono">
-            <span className="text-fur">{row.intro ? row.readable.length : ''}</span>
-            <span className="text-fur-dim text-center">
-              {row.intro && row.total !== null ? '/' : ''}
-            </span>
+            <span className={row.intro ? 'text-fur' : 'text-fur-dim'}>{row.readable.length}</span>
+            <span className="text-fur-dim text-center">/</span>
             <span className="text-fur-dim">{row.total}</span>
           </span>
         </button>
@@ -85,21 +122,8 @@ function Row({
       {open && (
         <div id={bodyId} className="flex flex-col gap-4 pt-2 pb-6">
           {row.readable.length > 0 && <WordTiles words={row.readable} onOpen={openWord} wide />}
-          {row.others.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <p className="text-ui-caption text-fur-dim">{t('stats.words.need')}</p>
-              <p className="text-fur-faint flex flex-wrap items-baseline gap-x-6 gap-y-2">
-                {/* The space parts the words in a copy of the line; the gap draws it. */}
-                {row.others.map((word) => (
-                  <Fragment key={word.id}>
-                    <span lang="ja" className="font-jp text-jp-body">
-                      {word.text}
-                    </span>{' '}
-                  </Fragment>
-                ))}
-              </p>
-            </div>
-          )}
+          {row.waiting.length > 0 && <DimWords caption={needRule(track)} words={row.waiting} />}
+          {row.others.length > 0 && <DimWords caption={t('stats.words.need')} words={row.others} />}
         </div>
       )}
     </div>
@@ -113,11 +137,11 @@ function openWord(word: IndexedWord): void {
 /**
  * The words of the shown track, a row of the table each (design decision 202). The index loads with
  * the list; until then and after a failed load there is no section, and the next visit asks again.
- * The learner's folding lasts as long as the page.
+ * The learner's folding lasts as long as the tab (`model/memory.ts`).
  */
 export function WordList({ stats, track, focus, onFocused }: WordListProps): JSX.Element | null {
   const [index, setIndex] = useState<WordIndex | null>(null);
-  const [folds, setFolds] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const [folds, setFolds] = useState(rememberedFolds);
   const heading = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
 
@@ -139,7 +163,7 @@ export function WordList({ stats, track, focus, onFocused }: WordListProps): JSX
   const shown = words !== null;
   // The rows that start unfolded are those of the first showing of the track: a row does not fold by
   // itself when a sync brings a kana, under an open card too.
-  const starts = useRef(new Map<Track, ReadonlySet<string>>());
+  const starts = useRef(new Map<Track, ReadonlySet<RowId>>());
   if (words !== null && !starts.current.has(track)) starts.current.set(track, words.open);
 
   useEffect(() => {
@@ -180,9 +204,11 @@ export function WordList({ stats, track, focus, onFocused }: WordListProps): JSX
             <Row
               key={row.id}
               row={row}
+              track={track}
               open={open}
               onToggle={() => {
-                setFolds((before) => new Map(before).set(row.id, !open));
+                rememberFold(row.id, !open);
+                setFolds(rememberedFolds());
               }}
             />
           );

@@ -5,9 +5,9 @@ import type { LearnView } from '@nekotype/model';
 import { t } from '@/shared/i18n';
 import { Segmented } from '@/shared/ui';
 import type { Track } from '@nekotype/shared/types';
-import { pathOf } from '@/entities/learn';
+import { pathOf, rowLabel } from '@/entities/learn';
 import type { PathBlock, PathRow, RowState, TrackPath } from '@/entities/learn';
-import { kanaOfKey, rowLabel } from '../../../lib/home-copy';
+import { kanaOfKey } from '../../../lib/home-copy';
 
 const BLOCK_NAMES = {
   basic: 'learn.chart.block.basic',

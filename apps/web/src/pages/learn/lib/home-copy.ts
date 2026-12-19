@@ -1,19 +1,13 @@
-import type { Outline, Reason, RowId } from '@nekotype/model';
+import type { Outline, Reason } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
 import { hasString, locale, t, tPluralParts } from '@/shared/i18n';
 import type { TranslationPart } from '@/shared/i18n';
-import { headOfRow, localDay, trackOfKey } from '@/entities/learn';
+import { localDay, rowLabel, trackOfKey } from '@/entities/learn';
 
 // The words of the learning home (P8 plan, D1, D7; design decisions 140–145). Pure functions of the
 // data and the language: the views only lay them out.
 
 export const kanaOfKey = (key: string): string => key.slice(key.indexOf(':') + 1);
-
-/** The name of a row: `the vowels`, `the k row`. */
-export function rowLabel(row: RowId): string {
-  const head = headOfRow(row);
-  return head === '' ? t('learn.row.vowels') : t('learn.row.of', { head });
-}
 
 /** The weak kana of a reason as one string, in the order of the reason. */
 export function weakKana(reason: Extract<Reason, { kind: 'weak' }>): string {

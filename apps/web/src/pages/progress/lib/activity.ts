@@ -2,8 +2,8 @@ import type { DayLog } from '@nekotype/model';
 import { mondayOf } from './days';
 
 export type ActivityDay = {
-  /** Recall answers of both tracks. */
-  readonly answers: number;
+  /** The tasks of the day, both tracks, as a session counts them (`LogStats.dayTasks`). */
+  readonly tasks: number;
   /** The day holds an answer of any task. */
   readonly active: boolean;
   /** The day is counted by the current streak. */
@@ -24,21 +24,18 @@ const LABELS = 32;
 const FALLBACK = { weeks: 12, cell: MIN_CELL } as const;
 
 /**
- * The days that hold anything: the day's recall answers of both tracks (S8), a day with any answer
- * is active, and the days of the current streak are a run (`streakOfDays`).
+ * The days with an answer: a day's tasks; such a day is active, and the days of the current streak
+ * are a run (`streakOfDays`).
  */
 export function activityDays(
   days: ReadonlyMap<number, DayLog>,
+  dayTasks: ReadonlyMap<number, number>,
   today: number,
 ): Map<number, ActivityDay> {
   const result = new Map<number, ActivityDay>();
   for (const [day, log] of days) {
     if (log.answers === 0) continue;
-    result.set(day, {
-      answers: log.recall.hiragana.length + log.recall.katakana.length,
-      active: true,
-      run: false,
-    });
+    result.set(day, { tasks: dayTasks.get(day) ?? 0, active: true, run: false });
   }
   // The current streak ends today, or yesterday while today has no answer.
   let day = result.has(today) ? today : today - 1;
@@ -62,9 +59,9 @@ export function activeDaysIn(
   return count;
 }
 
-/** The fill step of a day: the answers against 1, 10, 25, 50, 100; an active day without answers is 1. */
-export function levelOf(answers: number, active: boolean): Level {
-  const reached = LEVEL_STARTS.filter((start) => answers >= start).length;
+/** The fill step of a day: the tasks against 1, 10, 25, 50, 100; an active day without one is 1. */
+export function levelOf(tasks: number, active: boolean): Level {
+  const reached = LEVEL_STARTS.filter((start) => tasks >= start).length;
   return LEVELS[Math.max(reached, active ? 1 : 0)] ?? 0;
 }
 
