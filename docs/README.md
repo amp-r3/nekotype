@@ -9,7 +9,7 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | [adr/](adr/README.md)                   | Architecture decision records, one file per decision | Append-only log                           |
 | [architecture/](architecture/README.md) | Architecture of the current code                     | Describes the code on `main`              |
 | [guides/](guides/README.md)             | How-to instructions                                  | Maintained with the process it describes  |
-| [history/](history/README.md)           | How each phase closed and what it measured           | Append-only                               |
+| [history/](history/README.md)           | Closed phases: scope, how each closed, figures       | Append-only                               |
 | [research/](research/README.md)         | Investigations and measurements behind decisions     | Dated: not rewritten once merged          |
 | [reports/](reports/README.md)           | Audits of the product and the repository             | Dated: not rewritten once merged          |
 | [archive/](archive/README.md)           | Closed phase plans and other historical documents    | Not maintained; kept for context          |
@@ -28,9 +28,9 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | IndexedDB, sync batches, merge rules                                                                | [spec/storage-sync.md](spec/storage-sync.md)                                 |
 | API, D1 schema, auth, free-tier limits                                                              | [spec/backend.md](spec/backend.md)                                           |
 | Size and latency budgets, tests, CI                                                                 | [spec/quality.md](spec/quality.md)                                           |
-| What is built in which phase, and acceptance criteria                                               | [spec/phases.md](spec/phases.md)                                             |
+| What is built in which phase? What must the open ones meet?                                         | [spec/phases.md](spec/phases.md)                                             |
 | What comes after the MVP?                                                                           | [spec/backlog.md](spec/backlog.md)                                           |
-| How did a phase close? What did the budgets measure at its end?                                     | [history/README.md](history/README.md)                                       |
+| What did a closed phase have to meet, how did it close, what did the budgets measure?               | [history/README.md](history/README.md)                                       |
 | What did a benchmark, a simulation or an investigation find? Did a phase meet its acceptance items? | [research/README.md](research/README.md)                                     |
 | What did an audit find?                                                                             | [reports/README.md](reports/README.md)                                       |
 | What was the plan of a closed phase?                                                                | [archive/README.md](archive/README.md)                                       |
@@ -72,7 +72,7 @@ The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). A step n
   - `guides/` — how-to instructions (adding a kana row, running the content pipeline, releasing);
   - `research/` — investigations and benchmarks that informed a decision;
   - `reports/` — point-in-time reports, such as state audits. Name them `YYYY-MM-DD-topic.md`;
-  - `history/` — how each phase closed and what it measured.
+  - `history/` — what each closed phase had to deliver, how it closed and what it measured.
 - When a document stops being maintained, move it to `archive/`, add a note at the top saying what replaced it and a row to the [index](archive/README.md).
 - The working plan of a phase is `pN-plan.md` in the repository root, outside `docs/`. Contracts stay in the spec and the code, and the plan links them. Where it and the spec disagree, the spec wins. How it is written, worked from and closed: [guides/phase-plans.md](guides/phase-plans.md).
 
@@ -97,7 +97,7 @@ The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). A step n
 
 - The size is measured without the padding Prettier adds to tables.
 - A long block is a paragraph, a list item or a table cell of more than 1,000 characters, its wrapped lines joined and the text of inline code not counted. Split it into a list.
-- The closing pull request of a phase adds its column to `docs/history/budgets.md`, writes its `docs/history/pN.md` and adds the row of the [index](history/README.md); nothing else there is rewritten.
+- The closing pull request of a phase adds its column to `docs/history/budgets.md`, writes its `docs/history/pN.md`, which takes the entry of the phase from `docs/spec/phases.md`, and adds the row of the [index](history/README.md); nothing else there is rewritten.
 
 ### The check
 

@@ -42,7 +42,7 @@ A card holds no lists of files, contracts or test cases beyond what the decision
 The last pull request of a phase leaves the documents as the next phase needs them. Its card names what is particular to the phase; this list holds for every phase:
 
 - **Acceptance:** every item of the phase in [phases.md](../spec/phases.md) is checked, and the description names the test or the check that proves it.
-- **History:** the figures of the phase are a new column of [budgets.md](../history/budgets.md); how it closed and how the figures were measured is its own `docs/history/pN.md`, with a row in the [index](../history/README.md). In phases.md "Closed" is one line that links it. [quality.md](../spec/quality.md) holds no measured figures.
+- **History:** the figures of the phase are a new column of [budgets.md](../history/budgets.md); how it closed and how the figures were measured is its own `docs/history/pN.md`, with a row in the [index](../history/README.md). The entry of the phase moves from phases.md to the end of that `pN.md`, under "Scope and acceptance", and its row in the table of phases.md says "Closed" and links it. [quality.md](../spec/quality.md) holds no measured figures.
 - **ADRs:** the Status line and the index row of every ADR the phase amended or replaced.
 - **Open items:** the O-items the phase answered move to "Resolved items" of [decisions.md](../spec/decisions.md).
 - **Planned items:** what the phase built is no longer called "planned" anywhere (`git grep -i planned`).
