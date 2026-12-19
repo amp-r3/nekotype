@@ -49,31 +49,61 @@ test('every definition of a name must agree, tests aside', () => {
   );
 });
 
+test('a definition that is not a plain number is an error, even beside one that is', () => {
+  const other = 'packages/sim/src/a.ts';
+  const repo = { 'docs/spec/a.md': '`MAX` = 5', [CODE]: 'export const MAX = 5;' };
+  for (const text of ['const MAX = 5 as const;', 'const MAX = BASE + 1;', 'const MAX =\n  5;']) {
+    const errors = run(checkConstants, { ...repo, [other]: text });
+    assert.deepEqual(errors, [
+      `docs/spec/a.md:1: \`MAX\` = 5: MAX is not a plain number in ${other}`,
+    ]);
+  }
+  assert.deepEqual(constants('`PAGE` = 262,144', 'const PAGE = 256 * 1024;'), []);
+});
+
 test('the values of dated documents and of the history are not compared', () => {
   for (const file of ['docs/history/p9.md', 'docs/adr/001-a.md', 'docs/research/2026-01-01-a.md']) {
     assert.deepEqual(constants('`MAX` = 6', 'export const MAX = 5;', file), [], file);
   }
 });
 
+const SPEC_ROWS = [
+  ['HTML', 'htmlGzipKb'],
+  ['Initial JS (gzip)', 'initialJsGzipKb'],
+  ['Initial CSS (gzip)', 'initialCssGzipKb'],
+  ['Noto Sans JP (kana only)', 'fontKb'],
+  ['JetBrains Mono', 'fontKb'],
+  ['Golos Text', 'fontKb'],
+  ['Total first load', 'totalFirstLoadKb'],
+  ['Lazy route chunk (gzip)', 'lazyRouteGzipKb'],
+  ['Content chunk (gzip)', 'contentGzipKb'],
+];
+const ROWS = SPEC_ROWS.map(([item]) => `| ${item} | ≤ 5 KB | \`check-budget.mjs\` |`).join('\n');
+const LIMITS = [...new Set(SPEC_ROWS.map(([, key]) => `  ${key}: 5,`))].join('\n');
 const budgets = (rows, limits) =>
   run(checkBudgets, {
     'docs/spec/quality.md': `| Item | Budget | Checked by |\n| --- | --- | --- |\n${rows}`,
     'apps/web/scripts/check-budget.mjs': `export const BUDGETS = {\n${limits}\n};`,
   });
-const HTML = '| HTML | ≤ 5 KB | `check-budget.mjs` |';
 
 test('the budget table holds each limit of the script', () => {
   const planned = '| Sound | ≤ 10 KB | planned (P10): `check-budget.mjs` |';
-  assert.deepEqual(budgets(`${HTML}\n${planned}`, '  htmlGzipKb: 5,'), []);
-  assert.match(budgets(HTML, '  htmlGzipKb: 6,')[0], /≤ 5 KB, but htmlGzipKb is 6 KB/);
-  assert.match(budgets(HTML.replace('≤ 5 KB', 'small'), '  htmlGzipKb: 5,')[0], /small/);
-  assert.match(budgets(HTML, '  htmlGzipKb: 5,\n  fontKb: 45,')[0], /no row for fontKb/);
-  assert.match(budgets(HTML.replace('HTML', 'Images'), '  htmlGzipKb: 5,')[0], /BUDGET_ROWS/);
+  assert.deepEqual(budgets(`${ROWS}\n${planned}`, `  // KB\n${LIMITS}`), []);
+  const spec = (from, to) => budgets(ROWS.replace(from, to), LIMITS);
+  const code = (from, to) => budgets(ROWS, LIMITS.replace(from, to));
+  assert.match(code('htmlGzipKb: 5', 'htmlGzipKb: 6')[0], /≤ 5 KB, but htmlGzipKb is 6 KB/);
+  assert.match(code('htmlGzipKb: 5,', 'htmlGzipKb: 5 + 1,')[0], /not a plain limit/);
+  assert.match(code('htmlGzipKb: 5,', 'htmlGzipKb: 6, // was htmlGzipKb: 5')[0], /is 6 KB/);
+  assert.match(code('  htmlGzipKb', '  imageKb: 5,\n  htmlGzipKb')[0], /imageKb has no row/);
+  assert.match(spec('≤ 5 KB', 'small')[0], /small/);
+  assert.match(spec('| HTML', '| Images')[0], /BUDGET_ROWS/);
+  // Three fonts share a limit, and each keeps its row.
+  assert.match(spec(/\| Golos.*\n/, '')[0], /no row "Golos Text"/);
 });
 
 const schema = (sql, migrations) =>
   run(checkSchema, {
-    'docs/spec/backend.md': `\`\`\`sql\n${sql}\n\`\`\`\n`,
+    'docs/spec/backend.md': `## D1 schema\n\n\`\`\`sql\n${sql}\n\`\`\`\n\n## API\n\n\`\`\`sql\nSELECT ?;\n\`\`\`\n`,
     ...Object.fromEntries(
       migrations.map((text, index) => [`apps/api/migrations/000${index + 1}_a.sql`, text]),
     ),
@@ -101,5 +131,5 @@ test('the schema of the spec is what all the migrations leave', () => {
 
 test('a fact whose source has moved is an error, not a check that stops', () => {
   assert.equal(checkFacts({ files: [], read: () => '' }).length, 2);
-  assert.match(budgets(HTML, '')[0], /no limits found/);
+  assert.match(budgets(ROWS, '')[0], /no limits found/);
 });

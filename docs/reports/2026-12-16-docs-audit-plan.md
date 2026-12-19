@@ -225,6 +225,6 @@ Given on 2026-12-16.
 
 2026-12-19, while writing step 9:
 
-- **The facts matched:** the check found no difference in the constants, the budgets and the schema.
+- **The facts matched,** except one the check could not read: `architecture/layout.md` gave the schema version of P8. The number is gone; the code holds it.
 - **It compares every maintained document, not only Learning,** and every constant of `apps/` and `packages/`, because `docs/architecture/` states values too.
-- **A value without its constant's name is not seen.** The spec gives some values of the model in words only ("the last 10 gaps of over an hour" for `GAPS_KEPT` and `GAP_MIN_MS`). `learning.md` may not grow before its split, so the split of step 10 adds the names.
+- **A value is compared only next to its constant's name,** in the forms that [The check](../README.md#the-check) lists. Six lines were rewritten into them. The spec still gives some values of the model in words only ("the last 10 gaps" for `GAPS_KEPT`). `learning.md` may not grow before its split, so the split of step 10 adds the names.

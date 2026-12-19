@@ -114,8 +114,8 @@ It **fails** on:
 - a path in backticks in a maintained document that names no tracked file or folder. The path may be shortened (`model/log.ts`); a line that says "planned (Pn)" is skipped, and any other path that is not in the repository on purpose goes into the exceptions of `scripts/docs-rules.mjs`;
 - a phase plan named, in the code or in a maintained document, by a path where it no longer is. The applied D1 migrations are left as they are;
 - a fact of the spec that the code contradicts (`scripts/docs-facts.mjs`):
-  - a constant that a maintained document, the history aside, gives with its value, written as `SESSION_TASKS` = 30, `CHOICE_OPTIONS` − 1 = 3 or `REPLAN_MS` (60 s), and that has another value in the code or is not there. A value given without the name is not seen, so name the constant;
-  - a limit in the table of [Budgets](spec/quality.md#budgets) that is not the one of `check-budget.mjs`, or a limit of the script without a row;
+  - a constant that a maintained document, the history aside, gives with its value, written as `SESSION_TASKS` = 30, `CHOICE_OPTIONS` − 1 = 3 or `REPLAN_MS` (60 s), and that has another value in the code or is not there. Only these three forms are read: give the value of a constant in one of them;
+  - a limit in the table of [Budgets](spec/quality.md#budgets) that is not the one of `check-budget.mjs`, or a row of the table that is gone;
   - a table or an index of the [D1 schema](spec/backend.md#d1-schema) that differs from what the migrations leave.
 
 `scripts/docs-debt.json` holds the files that broke the limits when the check began to fail: for each, its size (`bytes`, without table padding; 0 once it is within the limit), its number of long blocks (`longBlocks`) and the `step` of the audit's plan that removes it. A figure must match what the file measures now:
