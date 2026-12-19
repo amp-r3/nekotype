@@ -165,7 +165,7 @@ Stage 2, after P16 PR 10 is merged. Steps 4–9 come before the next phase start
 6. `docs/history`: F5 with the folder's index, and the figures of F4 in the spec. **Done** in the pull request of that branch.
 7. `docs/readme`: `README.md` cut down (F2, F4). **Done** in the pull request of that branch.
 8. `chore/plan-references`: F11; the migrations stay. **Done** in the pull request of that branch.
-9. `chore/docs-facts`: the facts of F8.
+9. `chore/docs-facts`: the facts of F8. **Done** in the pull request of that branch.
 10. `docs/split-<file>`: the 8 files still over the limit, one pull request each, largest first: `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`. Each updates the links, anchors and code comments that name the old path (`git grep docs/spec/<file>`) and lowers its entry of the list.
 
 Done when the last split removes the list (P8).
@@ -222,3 +222,9 @@ Given on 2026-12-16.
 
 - **F11 counted file names only.** About 340 lines of code comments and tests cite a decision of a plan without its file ("P9 plan, D20"), and some by a bare number ("D17"). `docs:check` does not see them, and step 8 leaves them: each is replaced when its code changes.
 - **No warnings are left,** so `docs:check` lost its second list: every breach is an error.
+
+2026-12-19, while writing step 9:
+
+- **The facts matched,** except one the check could not read: `architecture/layout.md` gave the schema version of P8. The number is gone; the code holds it.
+- **It compares every maintained document, not only Learning,** and every constant of `apps/` and `packages/`, because `docs/architecture/` states values too.
+- **A value is compared only next to its constant's name,** in the forms that [The check](../README.md#the-check) lists. Six lines were rewritten into them. The spec still gives some values of the model in words only ("the last 10 gaps" for `GAPS_KEPT`). `learning.md` may not grow before its split, so the split of step 10 adds the names.
