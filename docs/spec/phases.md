@@ -53,7 +53,7 @@ In the order they are built. The entries of the open phases are below; the scope
 
 ## P15 — Sentences
 
-- Scope: short sentences written in kana by their authors in Tatoeba, read as a word is, with their translation after the answer, the rules of the particles and the credit of each sentence ([Content](content.md#phrases), A19).
+- Scope: short sentences written in kana by their authors in Tatoeba, read as a word is, with their translation after the answer, the rules of the particles and the credit of each sentence ([Content](content-selection.md#phrases), A19).
 - They come in place of the 500 phrases the pipeline selects today ([ADR 070](../adr/070-phrase-selection.md)), which this phase replaces or removes: 95% of them are kana readings of sentences written with kanji, which [ADR 116](../adr/116-words-written-in-kana-and-varied-tasks-in-p9.md) rules out for words (point 2). Tatoeba has about 3,200 sentences of 2 to 15 kana written in kana alone, with an English translation and an author, before the filters of the pipeline.
 - Taken out of P12 on 2026-12-11. It comes after P13 and before P14 (chosen on 2026-12-19); the number is new so that P13 and P14 keep theirs.
 - Open before the phase is specified: the spaces between the words of a sentence in hiragana alone (O17); how を is read and typed, and how the learner goes on after a typo in a line of up to 15 kana (O18); the language of the translations in the Russian interface (O19).

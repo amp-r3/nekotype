@@ -166,7 +166,7 @@ Stage 2, after P16 PR 10 is merged. Steps 4–9 come before the next phase start
 7. `docs/readme`: `README.md` cut down (F2, F4). **Done** in the pull request of that branch.
 8. `chore/plan-references`: F11; the migrations stay. **Done** in the pull request of that branch.
 9. `chore/docs-facts`: the facts of F8. **Done** in the pull request of that branch.
-10. `docs/split-<file>`: the 8 files still over the limit, one pull request each, largest first: `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`. Each updates the links, anchors and code comments that name the old path (`git grep docs/spec/<file>`) and lowers its entry of the list. **Done:** `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`.
+10. `docs/split-<file>`: the 8 files still over the limit, one pull request each, largest first: `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`. Each updates the links, anchors and code comments that name the old path (`git grep docs/spec/<file>`) and lowers its entry of the list. **Done:** `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`.
 
 Done when the last split removes the list (P8).
 
@@ -253,3 +253,9 @@ Given on 2026-12-16.
 
 - **It became two files.** `model.md` keeps the package and the state (FSRS-6, the items, the grades, the fold, the statistics, the view); `model-plans.md` has what is computed from the state (the planner, the plans, the reason, the forecast) and the cost.
 - **Two stale sentences were corrected:** the forecast copies the state with `foldFromState`, not with `clone({ stats: false })`, and the streaks of days are no longer "in a later pull request".
+
+2026-12-19, while splitting `content.md` (step 10):
+
+- **It became two files.** `content.md` keeps the sources, the strokes, the mnemonics, the chunks, the checks and the attribution; `content-selection.md` has the rules for words and phrases.
+- **The limits of the pipeline** now stand beside the names of their constants, so `docs:check` compares them.
+- **One stale list was corrected:** since P12 the home, a kana's details and a word's card load the word chunk too, and `origins` was not named.

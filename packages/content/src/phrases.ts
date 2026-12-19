@@ -86,7 +86,7 @@ export function toHiragana(text: string): string {
   return out;
 }
 
-/** Skip characters removed (content.md, "Phrases" step 4). */
+/** Skip characters removed (content-selection.md, "Phrases" step 4). */
 function withoutSkips(text: string): string {
   return Array.from(text)
     .filter((ch) => !SKIP_CHARACTERS.has(ch))
@@ -144,7 +144,7 @@ function tokenReading(token: MorphToken): string | null {
 const PARTICLE_HINTS: Readonly<Record<string, string>> = { は: 'wa', へ: 'e' };
 
 /**
- * Hints for は/へ that kuromoji tags as particles (content.md, "Phrases" step 5): the kana offset of
+ * Hints for は/へ that kuromoji tags as particles (content-selection.md, "Phrases" step 5): the kana offset of
  * the particle in the normalised reading becomes the engine's token index of the prompt. Returns
  * `null` when a particle has no token of its own (for example a merged っは).
  */

@@ -27,7 +27,8 @@ This document specifies the Nekotype MVP: required behaviour, data models, inter
 | [learning-tasks.md](learning-tasks.md)         | Each kind of task: what it shows, how it is answered, its feedback      |
 | [learning-placement.md](learning-placement.md) | The placement test                                                      |
 | [learning-home.md](learning-home.md)           | The `/` screen and the session summary                                  |
-| [content.md](content.md)                       | Content pipeline: sources, words, phrases, build checks, attribution    |
+| [content.md](content.md)                       | Content pipeline: sources, strokes, mnemonics, chunks, checks, credit   |
+| [content-selection.md](content-selection.md)   | Which words and phrases are selected, their readings and meanings       |
 | [storage-sync.md](storage-sync.md)             | IndexedDB, settings, merge rules, batches, sync triggers                |
 | [backend.md](backend.md)                       | Free-tier limits, D1 schema, API, security, environments                |
 | [quality.md](quality.md)                       | Budgets, latency measurement, tests, CI                                 |
@@ -54,7 +55,7 @@ Words join learning: first words made of known kana and written in kana in real 
 - No monetization in the MVP.
 - Every feature except sign-in and sync works without an account. After the application has loaded, losing the network connection interrupts no feature except sign-in and sync (and, from P9, content reports). Reloading the page without a network requires the offline PWA, which is post-MVP.
 - The budgets in [Budgets and quality](quality.md) are enforced in CI.
-- Every word and phrase reading passes the verification rules in [Content pipeline](content.md).
+- Every word and phrase reading passes the verification rules in [Selection of words and phrases](content-selection.md).
 
 ### Learning goals
 

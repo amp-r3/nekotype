@@ -14,7 +14,7 @@ async function readSentences(path: string, lang: string): Promise<Map<number, Se
 /**
  * Streams the pinned Tatoeba exports from `dir` into the indexes the phrase step reads. Only the
  * English sentences linked from a Japanese one are kept, and a transcription by a contributor wins
- * over a machine one (content.md, "Phrases" step 2).
+ * over a machine one (content-selection.md, "Phrases" step 2).
  */
 export async function loadPhraseSources(dir: URL): Promise<PhraseSources> {
   const at = (file: string): string => new URL(file, dir).pathname;
