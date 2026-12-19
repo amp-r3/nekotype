@@ -156,7 +156,7 @@ Stage 1, now. Step 1 changes `storage-sync.md`, which P16 PR 9 changes too, and 
 
 1. `docs/fix-discrepancies`: F1, F6, F7 (the Status line and its row), F13, the figures of F4 in `README.md` and `quality-gates.md`, the stale sentence of F2 on new kana in `README.md`, what `docs/architecture/` missed of P16 PRs 3 and 4 (§8), and the 8 long blocks of P8. Markdown only. **Done** in the pull request of that branch.
 2. `docs/doc-rules` with the ADR of P7: `AGENTS.md`, "Conventions" of `docs/README.md` (P4, P9), `phase-plans.md` (F12, P5), `docs/architecture/README.md` (F2), step 3 of "Adding a decision" in the ADR README (F7), the pull request template (F14). **Done** in the pull request of that branch, with [ADR 138](../adr/138-how-the-documentation-is-kept.md).
-3. `chore/docs-check`: P2, P3, the classes of P9 and the blocks of P8; what breaks a rule today is still reported, not failed: sizes and blocks until step 4, missing indexes until step 5, old plan references until step 8; each of these steps makes its check an error. Tests with `node --test`, no new dependency.
+3. `chore/docs-check`: P2, P3, the classes of P9 and the blocks of P8; what breaks a rule today is still reported, not failed: sizes and blocks until step 4, missing indexes until step 5, old plan references until step 8; each of these steps makes its check an error. Tests with `node --test`, no new dependency. **Done** in the pull request of that branch.
 
 Stage 2, after P16 PR 10 is merged. Steps 4–9 come before the next phase starts. The splits may run beside it, but a phase pull request that must add to a listed file waits for its split, so the spec files go first.
 
@@ -197,3 +197,8 @@ Given on 2026-12-16.
 - **The order of the checks.** Step 3 was to fail on a missing index and on a moved plan reference, which steps 5 and 8 fix only later. Each check now reports until the step that clears its debt (§5 P1, §6).
 - **Two indexes were missing from §6:** of `docs/reports/`, which has had two files since this audit, and of `docs/history/`.
 - **A class was missing from P9:** the generated `packages/content/audit-*.md` are held to links only. The text in force is now [Conventions](../README.md#classes-of-documents), not P9.
+
+2026-12-18, while writing step 3:
+
+- **The Status of five ADRs disagreed with the index** (038, 062, 081, 086, 092); §2 compared them by hand. 086 and 092 had two Status lines. Fixed, and checked now.
+- **A path in backticks may be shortened.** The documents write `model/log.ts` or `shared/runtime`, so the check of P3 accepts a path that ends any tracked path, and fails when nothing matches.

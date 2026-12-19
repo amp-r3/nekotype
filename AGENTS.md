@@ -14,7 +14,7 @@ Root scripts run in every package; one package: `pnpm --filter @nekotype/web run
 ```bash
 pnpm run dev:api      # API on :8788 with a local D1; `pnpm run dev` (Vite) proxies /api to it
 pnpm run format       # Prettier --write; pre-commit rejects unformatted staged files
-pnpm run docs:check   # links, anchors and the length of this file
+pnpm run docs:check   # links, indexes, paths in the documents, the length of this file
 pnpm run e2e          # not in pre-push: run it when a change touches the browser (focus, IME, layout)
 pnpm run e2e:latency  # about 1 min; CI is the gate: a slower machine can fail the ceilings locally
 ```

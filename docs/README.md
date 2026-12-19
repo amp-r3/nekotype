@@ -102,7 +102,7 @@ The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). "Planned
 
 | Class      | Files                                                                            | Held to                                                                                      |
 | ---------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Maintained | Every Markdown file not named below                                              | Links; at most 20 KB; no long block                                                          |
+| Maintained | Every Markdown file not named below                                              | Links; at most 20 KB; no long block; paths in backticks exist                                |
 | History    | `docs/history/`, planned (audit, step 6)                                         | The limits of a maintained file; append-only: a wrong figure gets a dated correction line    |
 | Log        | `docs/adr/` with its index                                                       | Links; a record changes only in its Status line                                              |
 | Dated      | `docs/research/`, `docs/reports/`                                                | Links; not split or rewritten once merged, except a plan inside a report until its last step |
@@ -110,13 +110,25 @@ The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). "Planned
 | Generated  | `packages/content/audit-*.md`; `docs/design/source/`                             | Links; `docs/design/source/` is not checked at all                                           |
 
 - The size is measured without the padding Prettier adds to tables.
-- A long block is a paragraph, a list item or a table cell of more than 1,000 characters, its wrapped lines joined. Split it into a list.
+- A long block is a paragraph, a list item or a table cell of more than 1,000 characters, its wrapped lines joined and the text of inline code not counted. Split it into a list.
 - The closing pull request of a phase adds its column to `docs/history/budgets.md` and writes its `docs/history/pN.md`; nothing else there is rewritten.
 
 ### The check
 
-`pnpm run docs:check` (`scripts/check-docs.mjs`) is the one gate for documents. It runs in `verify:quick`, in the pre-push hook and in CI, on pull requests that change only Markdown too.
+`pnpm run docs:check` (`scripts/check-docs.mjs`, its rules and their tests beside it) is the one gate for documents. It runs in `verify:quick`, in the pre-push hook and in CI, on pull requests that change only Markdown too.
 
-- **Fails today** on a relative link whose file or `#anchor` does not exist, and on an `AGENTS.md` over 100 lines.
-- **Reports today**, without failing, files over 20 KB (table padding included) and paragraphs over 1,000 characters.
-- **Planned:** the indexes, the references to files and the classes above (audit, step 3), the size rule as an error with a list of old breaches that only shrinks (step 4), and the spec's constants, budgets and D1 schema against the code (step 9).
+It **fails** on:
+
+- a relative link whose file or `#anchor` does not exist;
+- an `AGENTS.md` over 100 lines;
+- an ADR without exactly one row in its index, with a number already taken, without a Status line (from 133 on), with two of them, or with a Status that the row contradicts (in force, amended, superseded);
+- a file of `research/`, `reports/` or `archive/` that the folder's index, once it has one, does not link;
+- a path in backticks in a maintained document that names no tracked file or folder. The path may be shortened (`model/log.ts`); a line that says "planned (Pn)" is skipped, and any other path that is not in the repository on purpose goes into the exceptions of `scripts/docs-rules.mjs`.
+
+It **reports**, without failing, what still has old breaches. Each becomes an error in the step that clears them:
+
+- maintained files over 20 KB and long blocks (audit, step 4, with a list of old breaches that only shrinks);
+- a folder of `docs/` with more than one file and no `README.md` (step 5);
+- a phase plan named, in the code or in a maintained document, by a path where it no longer is (step 8). The applied D1 migrations are left as they are.
+
+**Planned:** the spec's constants, budgets and D1 schema against the code (step 9).

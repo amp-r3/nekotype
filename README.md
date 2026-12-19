@@ -119,7 +119,7 @@ To run individual verification gates:
 pnpm run typecheck    # tsc --noEmit (zero any, zero as T, zero !)
 pnpm run lint         # eslint in every package, plus steiger ./src in apps/web
 pnpm run format:check # prettier --check .
-pnpm run docs:check   # Markdown links and anchors (docs/README.md, "Conventions")
+pnpm run docs:check   # links, indexes and limits of the documents (docs/README.md, "The check")
 pnpm test             # vitest run in every package (engine with a coverage threshold)
 pnpm run build        # vite production build into apps/web/dist
 pnpm run budget       # check-budget.mjs (size budgets from the Vite manifest)
