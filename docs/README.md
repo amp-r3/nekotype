@@ -20,10 +20,11 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | What does the MVP include and what changes from v1?                                                 | [spec/README.md](spec/README.md)                                             |
 | Which romaji inputs are accepted? How does the engine work?                                         | [spec/engine.md](spec/engine.md)                                             |
-| How are answer time and confidence computed?                                                        | [spec/metrics.md](spec/metrics.md)                                           |
+| How are answer time, accuracy and grades computed? What does the log hold?                          | [spec/metrics.md](spec/metrics.md)                                           |
 | Monorepo layout and dependency rules                                                                | [spec/architecture.md](spec/architecture.md)                                 |
 | Input source, text stream, hot path, keyboard                                                       | [spec/frontend.md](spec/frontend.md)                                         |
 | Learning: unlocking, memory, sessions, tasks, the placement test, the home                          | [spec/learning.md](spec/learning.md), which links the rest                   |
+| The progress screen, the kana details, the word card                                                | [spec/progress.md](spec/progress.md)                                         |
 | Which words and phrases are selected, and their meanings                                            | [spec/content-selection.md](spec/content-selection.md)                       |
 | Word and phrase sources, licences, attribution                                                      | [spec/content.md](spec/content.md)                                           |
 | IndexedDB, sync batches, merge rules                                                                | [spec/storage-sync.md](spec/storage-sync.md)                                 |

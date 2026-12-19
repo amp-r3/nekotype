@@ -4,8 +4,9 @@ import tailwindcss from '@tailwindcss/vite';
 import { execSync } from 'node:child_process';
 import { fileURLToPath, URL } from 'node:url';
 
-// The build the result was made by (spec metrics.md, `appVersion`): the first 12 characters of the
-// commit, from CI or from git, and `dev` when neither is there.
+// The version of the build, which the sync compares (docs/spec/storage-sync.md,
+// `syncBlockedAtVersion`): the first 12 characters of the commit, from CI or from git, and `dev` when
+// neither is there.
 function appVersion() {
   const sha = process.env['GITHUB_SHA'];
   if (sha) return sha.slice(0, 12);
