@@ -46,7 +46,7 @@ The last pull request of a phase leaves the documents as the next phase needs th
 - **ADRs:** the Status line and the index row of every ADR the phase amended or replaced.
 - **Open items:** the O-items the phase answered move to "Resolved items" of [decisions.md](../spec/decisions.md).
 - **Planned items:** what the phase built is no longer called "planned" anywhere (`git grep -i planned`).
-- **`README.md`:** the status line. `docs/architecture/` already describes the code; check that no pull request of the phase missed it.
+- **`README.md`:** the features, when the phase added or removed one; its status only links phases.md. `docs/architecture/` already describes the code; check that no pull request of the phase missed it.
 - **The plan** moves to `docs/archive/` with a note at its top and a row in the [index of the archive](../archive/README.md). An acceptance note in `docs/research/` gets its row in [that index](../research/README.md).
 
 ## Instructions for executors

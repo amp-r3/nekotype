@@ -8,7 +8,7 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | [design/](design/README.md)             | Design system: tokens, components, assets            | Visual reference; the spec wins           |
 | [adr/](adr/README.md)                   | Architecture decision records, one file per decision | Append-only log                           |
 | [architecture/](architecture/README.md) | Architecture of the current code                     | Describes the code on `main`              |
-| [guides/](guides/phase-plans.md)        | How-to instructions                                  | Maintained with the process it describes  |
+| [guides/](guides/README.md)             | How-to instructions                                  | Maintained with the process it describes  |
 | [history/](history/README.md)           | How each phase closed and what it measured           | Append-only                               |
 | [research/](research/README.md)         | Investigations and measurements behind decisions     | Dated: not rewritten once merged          |
 | [reports/](reports/README.md)           | Audits of the product and the repository             | Dated: not rewritten once merged          |
@@ -39,7 +39,8 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | Why was something decided?                                                                          | [spec/decisions.md](spec/decisions.md) (A-items), then [adr/](adr/README.md) |
 | How the current code is structured                                                                  | [architecture/README.md](architecture/README.md)                             |
 | Licences of the code, brand and fonts                                                               | [../NOTICE.md](../NOTICE.md), [../BRAND.md](../BRAND.md)                     |
-| Setup, scripts, git hooks, deployment                                                               | [../README.md](../README.md)                                                 |
+| Setup, scripts, git hooks                                                                           | [../README.md](../README.md)                                                 |
+| How is it deployed? One-time setup, secrets, manual deploy                                          | [guides/deployment.md](guides/deployment.md)                                 |
 | How is a phase plan written, and how does an executor work from it?                                 | [guides/phase-plans.md](guides/phase-plans.md)                               |
 | Rules for AI agents                                                                                 | [../AGENTS.md](../AGENTS.md)                                                 |
 
