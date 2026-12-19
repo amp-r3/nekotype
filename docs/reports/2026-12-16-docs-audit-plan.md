@@ -236,5 +236,5 @@ Given on 2026-12-16.
 
 2026-12-19, while splitting `phases.md` (step 10):
 
-- **It became four files.** `phases.md` keeps the order of the phases, a table of their status and the open ones (P10, P13–P15); the closed ones are in `phases-p0-p6.md`, `phases-p7-p9.md` and `phases-p11-p16.md`, each phase under its own heading.
-- **A closing pull request moves its phase** out of `phases.md`, so that the file does not grow back ([the guide](../guides/phase-plans.md#the-closing-pull-request)).
+- **The closed phases left the spec.** `phases.md` keeps the order of the phases, a table of their status and the open ones (P10, P13–P15). The scope and the acceptance items of a closed phase are at the end of its `docs/history/pN.md`, not in `phases.md` as F5 said: they are history too, and a new file of the spec for them would need a name that each closed phase outgrows.
+- **A closing pull request moves the entry of its phase** there, so that `phases.md` does not grow back ([the guide](../guides/phase-plans.md#the-closing-pull-request)).

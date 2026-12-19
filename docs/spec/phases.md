@@ -12,27 +12,27 @@ The MVP is delivered in seventeen sequential phases. At the end of every phase `
 
 ## All phases
 
-In the order they are built. A closed phase keeps its scope and acceptance items in the file its number links; the entries of the open ones are below.
+In the order they are built. The entries of the open phases are below; the scope and the acceptance items of a closed one are in its history.
 
-| Phase                                                 | Name                       | Status                                            |
-| ----------------------------------------------------- | -------------------------- | ------------------------------------------------- |
-| [P0](phases-p0-p6.md#p0--monorepo-and-hygiene)        | Monorepo and hygiene       | Closed on 2026-11-02: [p0.md](../history/p0.md)   |
-| [P1](phases-p0-p6.md#p1--engine)                      | Engine                     | Closed on 2026-11-02: [p1.md](../history/p1.md)   |
-| [P2](phases-p0-p6.md#p2--input-and-training-screen)   | Input and training screen  | Closed on 2026-11-06: [p2.md](../history/p2.md)   |
-| [P3](phases-p0-p6.md#p3--learning)                    | Learning                   | Closed on 2026-11-09: [p3.md](../history/p3.md)   |
-| [P4](phases-p0-p6.md#p4--words-and-phrases)           | Words and phrases          | Closed on 2026-11-12: [p4.md](../history/p4.md)   |
-| [P5](phases-p0-p6.md#p5--backend-and-sync)            | Backend and sync           | Closed on 2026-11-19: [p5.md](../history/p5.md)   |
-| [P6](phases-p0-p6.md#p6--learning-only)               | Learning only              | Closed on 2026-11-20: [p6.md](../history/p6.md)   |
-| [P7](phases-p7-p9.md#p7--knowledge-model)             | Knowledge model            | Closed on 2026-11-23: [p7.md](../history/p7.md)   |
-| [P8](phases-p7-p9.md#p8--learning-home-and-progress)  | Learning home and progress | Closed on 2026-11-25: [p8.md](../history/p8.md)   |
-| [P9](phases-p7-p9.md#p9--learning-methods-and-words)  | Learning methods and words | Closed on 2026-12-04: [p9.md](../history/p9.md)   |
-| [P11](phases-p11-p16.md#p11--start)                   | Start                      | Closed on 2026-12-08: [p11.md](../history/p11.md) |
-| [P12](phases-p11-p16.md#p12--words-you-can-read)      | Words you can read         | Closed on 2026-12-12: [p12.md](../history/p12.md) |
-| [P16](phases-p11-p16.md#p16--fixes-from-the-ux-audit) | Fixes from the UX audit    | Closed on 2026-12-19: [p16.md](../history/p16.md) |
-| [P13](#p13--vocabulary)                               | Vocabulary                 | Next                                              |
-| [P15](#p15--sentences)                                | Sentences                  | After P13                                         |
-| [P14](#p14--polish-and-release)                       | Polish and release         | After P15: the release                            |
-| [P10](#p10--audio)                                    | Audio                      | Waits for recordings (O6)                         |
+| Phase                           | Name                       | Status                                            |
+| ------------------------------- | -------------------------- | ------------------------------------------------- |
+| P0                              | Monorepo and hygiene       | Closed on 2026-11-02: [p0.md](../history/p0.md)   |
+| P1                              | Engine                     | Closed on 2026-11-02: [p1.md](../history/p1.md)   |
+| P2                              | Input and training screen  | Closed on 2026-11-06: [p2.md](../history/p2.md)   |
+| P3                              | Learning                   | Closed on 2026-11-09: [p3.md](../history/p3.md)   |
+| P4                              | Words and phrases          | Closed on 2026-11-12: [p4.md](../history/p4.md)   |
+| P5                              | Backend and sync           | Closed on 2026-11-19: [p5.md](../history/p5.md)   |
+| P6                              | Learning only              | Closed on 2026-11-20: [p6.md](../history/p6.md)   |
+| P7                              | Knowledge model            | Closed on 2026-11-23: [p7.md](../history/p7.md)   |
+| P8                              | Learning home and progress | Closed on 2026-11-25: [p8.md](../history/p8.md)   |
+| P9                              | Learning methods and words | Closed on 2026-12-04: [p9.md](../history/p9.md)   |
+| P11                             | Start                      | Closed on 2026-12-08: [p11.md](../history/p11.md) |
+| P12                             | Words you can read         | Closed on 2026-12-12: [p12.md](../history/p12.md) |
+| P16                             | Fixes from the UX audit    | Closed on 2026-12-19: [p16.md](../history/p16.md) |
+| [P13](#p13--vocabulary)         | Vocabulary                 | Next                                              |
+| [P15](#p15--sentences)          | Sentences                  | After P13                                         |
+| [P14](#p14--polish-and-release) | Polish and release         | After P15: the release                            |
+| [P10](#p10--audio)              | Audio                      | Waits for recordings (O6)                         |
 
 ## P10 — Audio
 

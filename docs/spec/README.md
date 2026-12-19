@@ -15,28 +15,25 @@ This document specifies the Nekotype MVP: required behaviour, data models, inter
 
 ## Contents
 
-| File                                           | Covers                                                                     |
-| ---------------------------------------------- | -------------------------------------------------------------------------- |
-| [README.md](README.md)                         | Scope, constraints, changes from the baseline (D1…)                        |
-| [engine.md](engine.md)                         | Input engine API, tokens, prompt boundaries, accepted input, errors        |
-| [metrics.md](metrics.md)                       | Learning metrics, data model, screens                                      |
-| [architecture.md](architecture.md)             | Monorepo layout, dependency rules, key technical decisions                 |
-| [frontend.md](frontend.md)                     | Input source, keyboard, hot path, loading, routes                          |
-| [learning.md](learning.md)                     | Learning: tracks, introduction, memory, the forecast, constants            |
-| [learning-session.md](learning-session.md)     | The course of a learning session, the session plan, the reading session    |
-| [learning-tasks.md](learning-tasks.md)         | Each kind of task: what it shows, how it is answered, its feedback         |
-| [learning-placement.md](learning-placement.md) | The placement test                                                         |
-| [learning-home.md](learning-home.md)           | The `/` screen and the session summary                                     |
-| [content.md](content.md)                       | Content pipeline: sources, words, phrases, build checks, attribution       |
-| [storage-sync.md](storage-sync.md)             | IndexedDB, settings, merge rules, batches, sync triggers                   |
-| [backend.md](backend.md)                       | Free-tier limits, D1 schema, API, security, environments                   |
-| [quality.md](quality.md)                       | Budgets, latency measurement, tests, CI                                    |
-| [phases.md](phases.md)                         | The order and status of the phases, the open ones with acceptance criteria |
-| [phases-p0-p6.md](phases-p0-p6.md)             | Closed phases P0–P6: scope and acceptance criteria                         |
-| [phases-p7-p9.md](phases-p7-p9.md)             | Closed phases P7–P9                                                        |
-| [phases-p11-p16.md](phases-p11-p16.md)         | Closed phases P11, P12 and P16                                             |
-| [backlog.md](backlog.md)                       | Post-MVP backlog                                                           |
-| [decisions.md](decisions.md)                   | Design decisions (A1…), resolved and open items                            |
+| File                                           | Covers                                                                  |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| [README.md](README.md)                         | Scope, constraints, changes from the baseline (D1…)                     |
+| [engine.md](engine.md)                         | Input engine API, tokens, prompt boundaries, accepted input, errors     |
+| [metrics.md](metrics.md)                       | Learning metrics, data model, screens                                   |
+| [architecture.md](architecture.md)             | Monorepo layout, dependency rules, key technical decisions              |
+| [frontend.md](frontend.md)                     | Input source, keyboard, hot path, loading, routes                       |
+| [learning.md](learning.md)                     | Learning: tracks, introduction, memory, the forecast, constants         |
+| [learning-session.md](learning-session.md)     | The course of a learning session, the session plan, the reading session |
+| [learning-tasks.md](learning-tasks.md)         | Each kind of task: what it shows, how it is answered, its feedback      |
+| [learning-placement.md](learning-placement.md) | The placement test                                                      |
+| [learning-home.md](learning-home.md)           | The `/` screen and the session summary                                  |
+| [content.md](content.md)                       | Content pipeline: sources, words, phrases, build checks, attribution    |
+| [storage-sync.md](storage-sync.md)             | IndexedDB, settings, merge rules, batches, sync triggers                |
+| [backend.md](backend.md)                       | Free-tier limits, D1 schema, API, security, environments                |
+| [quality.md](quality.md)                       | Budgets, latency measurement, tests, CI                                 |
+| [phases.md](phases.md)                         | The order and status of the phases, the open ones in full               |
+| [backlog.md](backlog.md)                       | Post-MVP backlog                                                        |
+| [decisions.md](decisions.md)                   | Design decisions (A1…), resolved and open items                         |
 
 Item prefixes: **D** — change from the baseline (this file); **A** — design decision ([decisions.md](decisions.md)); **O** — open item ([decisions.md](decisions.md)).
 
