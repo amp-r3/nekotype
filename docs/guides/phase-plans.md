@@ -44,7 +44,8 @@ The last pull request of a phase leaves the documents as the next phase needs th
 - **Acceptance:** every item of the phase in [phases.md](../spec/phases.md) is checked, and the description names the test or the check that proves it.
 - **History:** the figures of the phase are a new column of [budgets.md](../history/budgets.md); how it closed and how the figures were measured is its own `docs/history/pN.md`, with a row in the [index](../history/README.md). The entry of the phase moves from phases.md to the end of that `pN.md`, under "Scope and acceptance", and its row in the table of phases.md says "Closed" and links it. [quality.md](../spec/quality.md) holds no measured figures.
 - **ADRs:** the Status line and the index row of every ADR the phase amended or replaced.
-- **Open items:** the O-items the phase answered move to "Resolved items" of [decisions.md](../spec/decisions.md).
+- **Open items:** the O-items the phase answered move to "Resolved items" of [open-items.md](../spec/open-items.md).
+- **Superseded decisions:** the A-items the phase replaced move from [decisions.md](../spec/decisions.md) to "Superseded decisions" at the end of its `pN.md`, and the list in decisions.md names them.
 - **Planned items:** what the phase built is no longer called "planned" anywhere (`git grep -i planned`).
 - **`README.md`:** the features, when the phase added or removed one; its status only links phases.md. `docs/architecture/` already describes the code; check that no pull request of the phase missed it.
 - **The plan** moves to `docs/archive/` with a note at its top and a row in the [index of the archive](../archive/README.md), and the references to it in the code and the documents follow: `docs:check` fails on the old path. An acceptance note in `docs/research/` gets its row in [that index](../research/README.md).

@@ -166,7 +166,7 @@ Stage 2, after P16 PR 10 is merged. Steps 4–9 come before the next phase start
 7. `docs/readme`: `README.md` cut down (F2, F4). **Done** in the pull request of that branch.
 8. `chore/plan-references`: F11; the migrations stay. **Done** in the pull request of that branch.
 9. `chore/docs-facts`: the facts of F8. **Done** in the pull request of that branch.
-10. `docs/split-<file>`: the 8 files still over the limit, one pull request each, largest first: `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`. Each updates the links, anchors and code comments that name the old path (`git grep docs/spec/<file>`) and lowers its entry of the list. **Done:** `learning.md`, `phases.md`, `pages.md`.
+10. `docs/split-<file>`: the 8 files still over the limit, one pull request each, largest first: `learning.md`, `phases.md`, `pages.md`, `decisions.md`, `model.md`, `content.md`, `metrics.md`, `frontend.md`. Each updates the links, anchors and code comments that name the old path (`git grep docs/spec/<file>`) and lowers its entry of the list. **Done:** `learning.md`, `phases.md`, `pages.md`, `decisions.md`.
 
 Done when the last split removes the list (P8).
 
@@ -243,3 +243,8 @@ Given on 2026-12-16.
 
 - **It became three files.** `pages.md` keeps every screen but the learning one, the dialogs and `shared/ui`; `learn-screens.md` has the home and what a session draws, `learn-session.md` the core of a session.
 - **Older ADRs still link `pages.md`** for the learning screen. It starts with links to the other two; the text of the ADRs is not rewritten.
+
+2026-12-19, while splitting `decisions.md` (step 10):
+
+- **The O-items have a file of their own,** `open-items.md`, open ones first. `decisions.md` keeps the decisions in force and the heading "Open items", which older documents link.
+- **The 18 superseded decisions left the spec** for the history of the phase that replaced them (P3, P6, P7), as the closed phases did; `decisions.md` lists their numbers. A closing pull request moves the next ones ([the guide](../guides/phase-plans.md#the-closing-pull-request)).

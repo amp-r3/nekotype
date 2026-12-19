@@ -37,6 +37,7 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | What does the interface look like? Tokens, components, logo                                         | [design/README.md](design/README.md)                                         |
 | How is the design changed? Design sessions, the workbench artifact, the export                      | [design/workflow.md](design/workflow.md)                                     |
 | Why was something decided?                                                                          | [spec/decisions.md](spec/decisions.md) (A-items), then [adr/](adr/README.md) |
+| Which questions are still open?                                                                     | [spec/open-items.md](spec/open-items.md) (O-items)                           |
 | How the current code is structured                                                                  | [architecture/README.md](architecture/README.md)                             |
 | Licences of the code, brand and fonts                                                               | [../NOTICE.md](../NOTICE.md), [../BRAND.md](../BRAND.md)                     |
 | Setup, scripts, git hooks                                                                           | [../README.md](../README.md)                                                 |
@@ -46,16 +47,17 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 
 ## Decision logs
 
-Decisions are recorded in three places, by where they were made. Each has its own numbering; cite an item with its prefix or its log's name, so the numbers never clash.
+Decisions are recorded by where they were made. Each log has its own numbering; cite an item with its prefix or its log's name, so the numbers never clash.
 
-| Log                                                           | Cited as                    | Holds                                                                                       |
-| ------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------- |
-| [spec/README.md](spec/README.md), "Changes from the baseline" | D1…                         | What the MVP changes in the v1 code                                                         |
-| [spec/decisions.md](spec/decisions.md)                        | A1… (decisions), O1… (open) | Decisions taken while writing the spec, and questions still open                            |
-| [adr/](adr/README.md)                                         | ADR 001…                    | Decisions taken during implementation that meet its threshold (ADR 133)                     |
-| [design/source/decisions.md](design/source/decisions.md)      | design decision 1…          | How each design question was resolved; exported from the design artifact, never edited here |
+| Log                                                           | Cited as           | Holds                                                                                       |
+| ------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------- |
+| [spec/README.md](spec/README.md), "Changes from the baseline" | D1…                | What the MVP changes in the v1 code                                                         |
+| [spec/decisions.md](spec/decisions.md)                        | A1…                | Decisions taken while writing the spec                                                      |
+| [spec/open-items.md](spec/open-items.md)                      | O1…                | Questions still open, and the resolved ones                                                 |
+| [adr/](adr/README.md)                                         | ADR 001…           | Decisions taken during implementation that meet its threshold (ADR 133)                     |
+| [design/source/decisions.md](design/source/decisions.md)      | design decision 1… | How each design question was resolved; exported from the design artifact, never edited here |
 
-- A new decision is an ADR only when it meets a test of [When to write an ADR](adr/README.md#when-to-write-an-adr): hard to reverse, a change of structure, a constraint on later work, an external commitment, the process or the product. When it changes a requirement, the spec changes in the same pull request and gets a one-line A-item that links the ADR (as A46 links [ADR 078](adr/078-user-stats-targeted-updates.md)); an open question becomes an O-item and moves to "Resolved items" when answered.
+- A new decision is an ADR only when it meets a test of [When to write an ADR](adr/README.md#when-to-write-an-adr): hard to reverse, a change of structure, a constraint on later work, an external commitment, the process or the product. When it changes a requirement, the spec changes in the same pull request and gets a one-line A-item that links the ADR (as A56 links [ADR 128](adr/128-errors-and-romaji-inside-a-word.md)); an open question becomes an O-item and moves to "Resolved items" when answered. A superseded A-item moves to the history of the phase that replaced it.
 - Any other decision lives beside what it changes ([ADR 133](adr/133-a-threshold-for-adrs.md)). A rule of the app or the model is the spec item, with its reason in a sentence or two; the pull request description holds the alternatives and the figures.
 - A design decision stays in the design log, and the spec cites it where it changes a requirement. It gets an ADR only when it meets the threshold, as [ADR 080](adr/080-design-system-clean-up.md) does for design decision 125.
 - Where two logs disagree, the spec wins, then the newest ADR.
@@ -97,7 +99,7 @@ The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md). A step n
 
 - The size is measured without the padding Prettier adds to tables.
 - A long block is a paragraph, a list item or a table cell of more than 1,000 characters, its wrapped lines joined and the text of inline code not counted. Split it into a list.
-- The closing pull request of a phase adds its column to `docs/history/budgets.md`, writes its `docs/history/pN.md`, which takes the entry of the phase from `docs/spec/phases.md`, and adds the row of the [index](history/README.md); nothing else there is rewritten.
+- The closing pull request of a phase adds its column to `docs/history/budgets.md`, writes its `docs/history/pN.md`, which takes the entry of the phase from `docs/spec/phases.md` and the decisions it superseded from `docs/spec/decisions.md`, and adds the row of the [index](history/README.md); nothing else there is rewritten.
 
 ### The check
 

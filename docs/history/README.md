@@ -2,7 +2,7 @@
 
 What each closed phase had to deliver, how it closed and what it measured. The [specification](../spec/README.md) says what holds now; [Phases](../spec/phases.md) holds the order of the phases and the open ones.
 
-Append-only: the closing pull request of a phase adds its column to [budgets.md](budgets.md), writes its `pN.md`, which takes the entry of the phase from Phases, and adds its row here. Nothing else is rewritten; a wrong figure gets a dated correction line ([Classes of documents](../README.md#classes-of-documents)).
+Append-only: the closing pull request of a phase adds its column to [budgets.md](budgets.md), writes its `pN.md`, which takes the entry of the phase from Phases and the [design decisions](../spec/decisions.md) it superseded, and adds its row here. Nothing else is rewritten; a wrong figure gets a dated correction line ([Classes of documents](../README.md#classes-of-documents)).
 
 | File                     | Holds                                                    |
 | ------------------------ | -------------------------------------------------------- |

@@ -9,11 +9,6 @@
     "longBlocks": 0,
     "step": 10
   },
-  "docs/spec/decisions.md": {
-    "bytes": 34732,
-    "longBlocks": 2,
-    "step": 10
-  },
   "docs/spec/frontend.md": {
     "bytes": 21490,
     "longBlocks": 1,
