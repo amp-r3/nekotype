@@ -112,7 +112,11 @@ It **fails** on:
 - a file of `history/`, `research/`, `reports/` or `archive/` that the folder's index, when it has one, does not link;
 - a maintained file over 20 KB or with a long block, unless `scripts/docs-debt.json` lists it;
 - a path in backticks in a maintained document that names no tracked file or folder. The path may be shortened (`model/log.ts`); a line that says "planned (Pn)" is skipped, and any other path that is not in the repository on purpose goes into the exceptions of `scripts/docs-rules.mjs`;
-- a phase plan named, in the code or in a maintained document, by a path where it no longer is. The applied D1 migrations are left as they are.
+- a phase plan named, in the code or in a maintained document, by a path where it no longer is. The applied D1 migrations are left as they are;
+- a fact of the spec that the code contradicts (`scripts/docs-facts.mjs`):
+  - a constant that a maintained document, the history aside, gives with its value, written as `SESSION_TASKS` = 30, `CHOICE_OPTIONS` − 1 = 3 or `REPLAN_MS` (60 s), and that has another value in the code or is not there. A value given without the name is not seen, so name the constant;
+  - a limit in the table of [Budgets](spec/quality.md#budgets) that is not the one of `check-budget.mjs`, or a limit of the script without a row;
+  - a table or an index of the [D1 schema](spec/backend.md#d1-schema) that differs from what the migrations leave.
 
 `scripts/docs-debt.json` holds the files that broke the limits when the check began to fail: for each, its size (`bytes`, without table padding; 0 once it is within the limit), its number of long blocks (`longBlocks`) and the `step` of the audit's plan that removes it. A figure must match what the file measures now:
 
@@ -120,4 +124,4 @@ It **fails** on:
 - a listed file that shrinks fails until its entry is lowered to the figure in the message, or removed once the file is within the limits;
 - no file is added to the list and no figure is raised: the check cannot see this, so the review rejects it. The last split removes the list and the code that reads it.
 
-**Planned:** the spec's constants, budgets and D1 schema against the code (step 9).
+The table of accepted input in [Input engine rules](spec/engine.md) is compared with its golden tests by review only.

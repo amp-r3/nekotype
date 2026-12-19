@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { checkBudgets, checkConstants, checkFacts, checkSchema } from './docs-facts.mjs';
+
+/** Runs one comparison on a made-up repository: path → text. */
+function run(compare, repo) {
+  const errors = [];
+  compare({ files: Object.keys(repo), read: (file) => repo[file], errors });
+  return errors;
+}
+
+const CODE = 'packages/model/src/constants.ts';
+const constants = (doc, code, file = 'docs/spec/a.md') =>
+  run(checkConstants, { [file]: doc, [CODE]: code });
+
+test('a constant is stated with its value, in any of the forms the documents use', () => {
+  const code = [
+    'export const MAX = 5;',
+    'const SHARE = 0.9;',
+    'export const CAP_MS = 10_000;',
+    'export const WAIT_MS: number = 60_000;',
+  ].join('\n');
+  const right =
+    '`MAX` = 5 kana, the `MAX` = 5th, `MAX` − 1 = 4, `MAX` (5), `SHARE` = 0.90, `CAP_MS` = 10,000, `WAIT_MS` = 1 min, `WAIT_MS` (60 s)';
+  assert.deepEqual(constants(right, code), []);
+  const wrong =
+    '`MAX` = 6 kana, `MAX` − 1 = 5, `MAX` (50), `SHARE` = 0.95, `CAP_MS` = 10, `WAIT_MS` = 2 min, `WAIT_MS` (6 s)';
+  assert.equal(constants(wrong, code).length, 7);
+  assert.deepEqual(constants('\n`MAX` = 6', code), [
+    `docs/spec/a.md:2: \`MAX\` = 6: MAX is 5 in ${CODE}`,
+  ]);
+});
+
+test('a constant the code does not define is an error; one named without a value is not', () => {
+  assert.equal(constants('`GONE` = 5', 'export const MAX = 5;').length, 1);
+  assert.deepEqual(constants('`GONE` is raised, `GONE` ([ADR 061](x.md))', ''), []);
+});
+
+test('every definition of a name must agree, tests aside', () => {
+  const repo = {
+    'docs/spec/a.md': '`MAX` = 5',
+    [CODE]: 'export const MAX = 5;',
+    'packages/sim/src/a.test.ts': 'const MAX = 7;',
+  };
+  assert.deepEqual(run(checkConstants, repo), []);
+  assert.equal(
+    run(checkConstants, { ...repo, 'packages/sim/src/a.ts': 'const MAX = 7;' }).length,
+    1,
+  );
+});
+
+test('the values of dated documents and of the history are not compared', () => {
+  for (const file of ['docs/history/p9.md', 'docs/adr/001-a.md', 'docs/research/2026-01-01-a.md']) {
+    assert.deepEqual(constants('`MAX` = 6', 'export const MAX = 5;', file), [], file);
+  }
+});
+
+const budgets = (rows, limits) =>
+  run(checkBudgets, {
+    'docs/spec/quality.md': `| Item | Budget | Checked by |\n| --- | --- | --- |\n${rows}`,
+    'apps/web/scripts/check-budget.mjs': `export const BUDGETS = {\n${limits}\n};`,
+  });
+const HTML = '| HTML | ≤ 5 KB | `check-budget.mjs` |';
+
+test('the budget table holds each limit of the script', () => {
+  const planned = '| Sound | ≤ 10 KB | planned (P10): `check-budget.mjs` |';
+  assert.deepEqual(budgets(`${HTML}\n${planned}`, '  htmlGzipKb: 5,'), []);
+  assert.match(budgets(HTML, '  htmlGzipKb: 6,')[0], /≤ 5 KB, but htmlGzipKb is 6 KB/);
+  assert.match(budgets(HTML.replace('≤ 5 KB', 'small'), '  htmlGzipKb: 5,')[0], /small/);
+  assert.match(budgets(HTML, '  htmlGzipKb: 5,\n  fontKb: 45,')[0], /no row for fontKb/);
+  assert.match(budgets(HTML.replace('HTML', 'Images'), '  htmlGzipKb: 5,')[0], /BUDGET_ROWS/);
+});
+
+const schema = (sql, migrations) =>
+  run(checkSchema, {
+    'docs/spec/backend.md': `\`\`\`sql\n${sql}\n\`\`\`\n`,
+    ...Object.fromEntries(
+      migrations.map((text, index) => [`apps/api/migrations/000${index + 1}_a.sql`, text]),
+    ),
+  });
+const MIGRATIONS = [
+  'CREATE TABLE a (\n  id TEXT PRIMARY KEY, -- the key\n  old TEXT,\n  n INTEGER NOT NULL\n);\nCREATE TABLE b (id TEXT);',
+  'ALTER TABLE a DROP COLUMN old;\nDROP TABLE b;\nCREATE INDEX a_n ON a(n);',
+];
+
+test('the schema of the spec is what all the migrations leave', () => {
+  const table = 'CREATE TABLE a (id TEXT PRIMARY KEY, n INTEGER NOT NULL); -- comment';
+  const index = 'CREATE INDEX a_n ON a (n);';
+  assert.deepEqual(schema(`${table}\n${index}`, MIGRATIONS), []);
+  assert.match(schema(table, MIGRATIONS)[0], /no index a_n/);
+  assert.match(
+    schema(`${table}\n${index}\nCREATE TABLE b (id TEXT);`, MIGRATIONS)[0],
+    /table b is not in/,
+  );
+  assert.match(
+    schema(`${table.replace(' NOT NULL', '')}\n${index}`, MIGRATIONS)[0],
+    /table a is .*; the migrations leave /,
+  );
+  assert.match(schema('CREATE TABLE a (', MIGRATIONS)[0], /does not run/);
+});
+
+test('a fact whose source has moved is an error, not a check that stops', () => {
+  assert.equal(checkFacts({ files: [], read: () => '' }).length, 2);
+  assert.match(budgets(HTML, '')[0], /no limits found/);
+});
