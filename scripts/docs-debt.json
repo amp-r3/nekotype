@@ -1,6 +1,6 @@
 {
   "README.md": {
-    "bytes": 28123,
+    "bytes": 28079,
     "longBlocks": 2,
     "step": 7
   },
@@ -40,13 +40,8 @@
     "step": 10
   },
   "docs/spec/phases.md": {
-    "bytes": 60183,
-    "longBlocks": 2,
-    "step": 10
-  },
-  "docs/spec/quality.md": {
-    "bytes": 25228,
+    "bytes": 53605,
     "longBlocks": 1,
-    "step": 6
+    "step": 10
   }
 }

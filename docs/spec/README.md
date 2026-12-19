@@ -2,7 +2,7 @@
 
 Nov 1, 2026 · @Амир
 
-Revised Nov 6, 2026: learning first ([ADR 058](../adr/058-learning-first.md)). Revised Nov 19, 2026: learning only, words in learning, an adaptive knowledge model ([ADR 093](../adr/093-learning-only-words-in-learning.md)); the typing trainer was removed in P6.
+How the scope changed since is in [Phases](phases.md), and how each phase closed in the [history](../history/README.md).
 
 ## Document scope
 

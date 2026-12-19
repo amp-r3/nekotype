@@ -225,6 +225,9 @@ test('an ADR has its own number, a regular name and, from 133 on, a Status', () 
 test('a missing index and a file missing from an index are errors', () => {
   const { errors } = check({
     'docs/guides/only.md': '',
+    'docs/history/README.md': '[a](a.md)',
+    'docs/history/a.md': '',
+    'docs/history/b.md': '',
     'docs/reports/a.md': '',
     'docs/reports/b.md': '',
     'docs/research/README.md': '[a](a.md)',
@@ -234,6 +237,7 @@ test('a missing index and a file missing from an index are errors', () => {
   });
   assert.deepEqual(errors, [
     'docs/reports/: 2 files and no README.md',
+    'docs/history/b.md: not linked from docs/history/README.md',
     'docs/research/b.md: not linked from docs/research/README.md',
     'docs/research/sub/c.md: not linked from docs/research/README.md',
   ]);
