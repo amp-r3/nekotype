@@ -1,9 +1,4 @@
 {
-  "docs/spec/content.md": {
-    "bytes": 24101,
-    "longBlocks": 0,
-    "step": 10
-  },
   "docs/spec/frontend.md": {
     "bytes": 21490,
     "longBlocks": 1,

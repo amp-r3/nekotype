@@ -50,7 +50,7 @@ export const SHORT_FLAG = 40;
 /** The priority tags that make a homophone worth a look. */
 const TOP_PRIORITY = new Set(['news1', 'ichi1']);
 
-// The rule of docs/spec/content.md, "Words" (ADR 116, point 2).
+// The rule of docs/spec/content-selection.md, "Words" (ADR 116, point 2).
 const PATTERNS: Readonly<Record<WordScript, RegExp>> = {
   hiragana: /^[ぁ-ゖー]+$/u,
   katakana: /^[ァ-ヺー]+$/u,
