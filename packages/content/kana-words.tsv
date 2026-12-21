@@ -59,7 +59,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 あの		hiragana	pointing	that over there (with a noun)	вон тот			this-that sorry	13	N5	now: that; also "um, excuse me"
 かわいい		hiragana	adjective	cute	милый			looks	13	N5	
 トイレ		katakana	noun	toilet	туалет				13	N5	
-パン		katakana	noun	bread	хлеб	bread, not a frying pan	хлеб, а не сковорода		13	N5	
+パン		katakana	noun	bread	хлеб	bread, not a frying pan			13	N5	
 ペン		katakana	noun	pen	ручка			pen	13	N5	
 がっかり	ガッカリ	hiragana	adverb	disappointment	разочарование				13	sentences	now: to be disappointed
 かける		hiragana	verb	to hang; to put on (glasses)	вешать; надевать (очки)			turn-on	12	N5	many meanings; glasses, an iron, an engine, a call in these sentences
@@ -159,7 +159,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 ううん		hiragana	phrase	nope	не-а			no	5	sentences	now: um
 おめでとう		hiragana	phrase	congratulations	поздравляю				5	sentences	
 オレンジ		katakana	noun	orange	апельсин				5	sentences	
-かなり		hiragana	adverb	fairly, quite	довольно, порядочно			very a-lot	5	sentences	now: considerably
+かなり		hiragana	adverb	fairly, quite	довольно, весьма			very a-lot	5	sentences	now: considerably
 コーチ		katakana	noun	coach	тренер				5	sentences	
 しゃべる		hiragana	verb	to chat, to talk	болтать, разговаривать			talk	5	sentences	
 ジュース		katakana	noun	juice	сок	juice, and any sweet soft drink	сок и любой сладкий напиток без алкоголя		5	sentences	
@@ -193,7 +193,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 イタリア		katakana	noun	Italy	Италия				4	sentences	
 いや		hiragana	phrase	no, I don't want to	нет, не хочу			no oh	4	sentences	
 インフルエンザ		katakana	noun	flu	грипп				4	sentences	now: influenza
-うぬぼれる		hiragana	verb	to be conceited	зазнаваться			conceited	4	sentences	
+うぬぼれる		hiragana	verb	to be conceited	зазнаваться				4	sentences	
 うまくいく		hiragana	verb	to work out, to succeed	удаваться, ладиться			succeed good-well	4	sentences	now: to go smoothly
 キッチン		katakana	noun	kitchen	кухня				4	sentences	
 くたくた		hiragana	adverb	worn out	без сил				4	sentences	now: exhausted
@@ -234,7 +234,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 いびき		hiragana	noun	snoring	храп				3	sentences	
 エアコン		katakana	noun	air conditioner	кондиционер				3	sentences	
 えくぼ		hiragana	noun	dimple	ямочка на щеке				3	sentences	
-おごる		hiragana	verb	to treat (to a meal)	угощать, платить за другого			conceited	3	sentences	now: to treat someone; also 驕る "to be conceited"
+おごる		hiragana	verb	to treat (to a meal)	угощать, платить за другого				3	sentences	now: to treat someone; also 驕る "to be conceited"
 おしゃべり		hiragana	noun	chatter; a chatterbox	болтовня; болтун			talk	3	sentences	now: chattering
 おとなしい		hiragana	adjective	well-behaved, calm	тихий, послушный			quiet	3	sentences	now: gentle
 おなら		hiragana	noun	fart	пук				3	sentences	now: wind
@@ -246,8 +246,8 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 くすぐったい		hiragana	adjective	ticklish	щекотно			tickle	3	sentences	
 くすぐる		hiragana	verb	to tickle	щекотать			tickle	3	sentences	
 くだらない		hiragana	adjective	silly, worthless	дурацкий, ерундовый			trivial stupid	3	sentences	now: trivial
-グラス		katakana	noun	glass (for drinks)	бокал	a glass for drinks; the material is ガラス	бокал; стекло — ガラス	glass-cup	3	sentences	
-さすが		hiragana	adverb	impressive, as expected of you	вот молодец, как и ждали			amazing as-expected	3	sentences	now: as one would expect
+グラス		katakana	noun	glass (for drinks)	бокал, стакан	a glass for drinks; the material is ガラス	бокал; стекло — ガラス	glass-cup	3	sentences	
+さすが		hiragana	adverb	impressive, as expected of you	как и ожидалось (похвала)			amazing as-expected	3	sentences	now: as one would expect
 さっさと		hiragana	adverb	quickly, without delay	живо, не мешкая			right-away	3	sentences	
 しまった		hiragana	phrase	oh no!, darn!	вот чёрт!, вот досада!			oh	3	sentences	now: darn it!
 じっと		hiragana	adverb	without moving	неподвижно			firm quiet as-is still	3	sentences	now: still, fixedly
@@ -255,7 +255,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 そのまま		hiragana	adverb	as it is	как есть, без изменений			as-is	3	sentences	now: without change
 タイミング		katakana	noun	timing	выбор момента			chance	3	sentences	
 タイヤ		katakana	noun	tire	шина				3	sentences	
-ただいま		hiragana	phrase	I'm back! (coming home)	вот и я! (вернувшись домой)			soon right-away hello	3	sentences	now: I'm home!
+ただいま		hiragana	phrase	I'm back! (coming home)	я дома! (вернувшись домой)			hello	3	sentences	now: I'm home!
 チョコレート		katakana	noun	chocolate	шоколад				3	sentences	
 チーム		katakana	noun	team	команда				3	sentences	
 でかい		hiragana	adjective	huge (casual)	здоровенный				3	sentences	
@@ -345,9 +345,9 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 カーテン		katakana	noun	curtain	занавеска				0	N4	
 ガソリンスタンド		katakana	noun	gas station	заправка			fuel	0	N4	
 きっと		hiragana	adverb	surely	наверняка			surely	0	N4	
-こと		hiragana	noun	thing, matter (abstract)	дело, обстоятельство				0	N4	
+こと		hiragana	noun	thing, matter (abstract)	дело, вещь (абстрактная)				0	N4	
 さっき		hiragana	adverb	a little while ago	недавно, минуту назад			a-while	0	N4	now: a short while ago
-しかる		hiragana	verb	to scold	ругать, отчитывать			such	0	N4	the N4 list has another word here, 然る "a particular"; the meaning is that of 叱る
+しかる		hiragana	verb	to scold	ругать, отчитывать				0	N4	the N4 list has another word here, 然る "a particular"; the meaning is that of 叱る
 ジャム		katakana	noun	jam	варенье, джем				0	N4	
 すっかり		hiragana	adverb	completely	полностью, совсем			everything	0	N4	now: all
 すっと		hiragana	adverb	swiftly, smoothly	быстро и легко			quiet right-away straight	0	N4	now: straight
@@ -359,7 +359,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 たいてい		hiragana	adverb	usually	обычно, как правило			how-often mostly	0	N4	now: mostly
 ため		hiragana	noun	for the sake of	ради, для				0	N4	now: good
 だいぶ		hiragana	adverb	considerably	заметно, порядком			very a-lot	0	N4	
-ちっとも		hiragana	adverb	not a bit	ничуть			very	0	N4	now: not at all
+ちっとも		hiragana	adverb	not a bit (with a negative)	ничуть (с отрицанием)			very	0	N4	now: not at all
 テキスト		katakana	noun	textbook	учебник	a textbook; a plain text is written the same	учебник; просто текст пишется так же		0	N4	now: text
 どんどん		hiragana	adverb	more and more, rapidly	всё быстрее, всё больше			a-lot right-away gradually	0	N4	now: rapidly, steadily
 ハンドバッグ		katakana	noun	handbag, purse	дамская сумочка			bag	0	N4	
