@@ -42,6 +42,23 @@ The phrase step reads the sentences with kuromoji (IPADIC, shipped in the packag
 
 It is not named `build` on purpose: the root `pnpm run build` runs every package's `build`, and CI has no `.cache/`.
 
+## Words in kana
+
+`kana-words.tsv` is the set of words of [P13](../../docs/spec/phases.md#the-set), with the exclusion groups and the hints. No code reads it yet: the build takes it over in P13 (planned (P13)). The maintainer reviews it and edits it by hand, in a text editor or a spreadsheet: one row per word, separated by tabs, without quotes, in the order the words are learned.
+
+| Column                     | Holds                                                                                                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `word`, `also`             | the main spelling, and the spelling in the other script when the app has it as a word                                                                                                       |
+| `script`, `class`          | the alphabet; the part of speech a question goes by: `noun`, `verb`, `adjective`, `adverb` (states too: びっくり), `pointing` (and asking: これ, どこ), `phrase` (greetings, interjections) |
+| `meaning_en`, `meaning_ru` | the meaning shown: `;` stands between two meanings, `,` between two wordings of one, brackets hold a note                                                                                   |
+| `hint_en`, `hint_ru`       | the hint of each language, empty when the word has no trap in it                                                                                                                            |
+| `groups`                   | the exclusion groups of the word, separated by spaces; a group is the words that carry its name                                                                                             |
+| `seen`                     | how many times the sentences written in kana, the source of P15, use the word                                                                                                               |
+| `source`                   | the JLPT list the word is in, `N5` or `N4`; `sentences` when only the sentences brought it in                                                                                               |
+| `note`                     | for the review: after `now:` the meaning the app shows today, and other words with the same spelling                                                                                        |
+
+Two words with no group in common must not share a meaning, that is, a part of a cell between `;` and `,`, in either language. The words and the English meanings come from JMdict and the JLPT lists ([their licences](../../docs/spec/content.md)); the Russian meanings and the hints are written for the project.
+
 ## Source formats
 
 All Tatoeba exports are UTF-8, tab-separated, without a header, and write a missing value as `\N`. Counts are from the files retrieved on 2026-11-11.
