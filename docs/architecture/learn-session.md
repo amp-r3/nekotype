@@ -89,8 +89,8 @@ A recall and a build carry the `mnemonic` a reveal shows, a word and a run their
 - Leave before any recorded row is a session left early.
 - A row the store does not record (`recordTokens` gives null) gives every kana of it to `plan.record` as wrong, and the core ends the test as Leave would.
 - The screen tells the page of the end (`onEnd`) at the summary, the result and a return to `idle`.
-- `ui/session-test.tsx` draws the opening screen, the test's session line and a row (`KanaWord place`); `ui/session-test-result.tsx` (`TestResultScreen`, in the session runtime chunk) the result with `KanaTable` of `widgets/kana-table` and, with a `continueFrom`, the button that starts a new test from it.
-- `LearnPage` starts a test when `placementRequest` of `entities/learn` holds one, the store is ready and no session runs or loads: it takes the request and loads the runtime with the dictionary part `progress` (`loadTestRuntime`), then `openTest(track)` (a session of no words) and `startTest`; when the load fails, the home's next start is that test.
+- `ui/session-test.tsx` draws the opening screen, the test's session line and a row (`KanaWord place`); `ui/session-test-result.tsx` (`TestResultScreen`, a chunk of its own, which the runtime imports by `loadTestResult`) the result with `KanaTable` of `widgets/kana-table` and, with a `continueFrom`, the button that starts a new test from it.
+- `LearnPage` starts a test when `placementRequest` of `entities/learn` holds one, the store is ready and no session runs or loads: it takes the request and loads the runtime with the screen of the result and the dictionary part `progress` (`loadTestRuntime`), then `openTest(track)` (a session of no words) and `startTest`; when the load fails, the home's next start is that test.
 
 ## The reading session
 

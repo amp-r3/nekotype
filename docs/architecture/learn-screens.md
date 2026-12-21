@@ -84,7 +84,7 @@ These files of `ui/home/` are in the initial chunk; their words are in `lib/home
 - The parts are `lib/parts.ts` (`partsOfKana`: the base and the spacing mark U+309B or U+309C, or the characters of a yōon).
 - A transfer is a pick like a recognition of katakana (`model/choice.ts`, event `transfer`, `transferError` of `lib/feedback.ts` for its line).
 - The introductions of both are the plan's `introduction` with `via`: the view carries the parts, or the hiragana and the origin kanji with its glyph.
-- The origins (`origins.json` of `entities/prompt`, `loadOrigins`) are loaded by `openSession` only for the katakana track and a failure gives an empty table; the session's loader links `shared/ui/strokes.css` beside `session.css`.
+- The origins (`origins.json` of `entities/prompt`, `loadOrigins`) and the table of `originOf` (`lib/origins.ts`, a chunk of its own) are loaded by `openSession` only for the katakana track, and a failure of either leaves the pair without its kanji; the session's loader links `shared/ui/strokes.css` beside `session.css`.
 
 ## A held answer
 
