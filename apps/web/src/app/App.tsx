@@ -14,7 +14,8 @@ import {
 import { WordCardHost, closeWordCard, openWordCard, wordCard } from '@/features/word-card';
 import type { WordRef } from '@/features/word-card';
 import { authAvailable, sessionExpired, signInCheck, userId } from '@/entities/user';
-import lockupUrl from '@/assets/logo/lockup.svg';
+// A file, preloaded by `index.html`: inlined it would count in the initial JS.
+import lockupUrl from '@/assets/logo/lockup.svg?no-inline';
 import { LangSwitch } from './lang-switch';
 import { RouteView } from './route-view';
 

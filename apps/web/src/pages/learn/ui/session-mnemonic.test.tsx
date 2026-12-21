@@ -133,7 +133,7 @@ describe('the mnemonics of a session', () => {
     expect(line()?.parentElement?.hidden).toBe(false);
     // Below 640px the row stands in the caption; CSS picks one of the two.
     const narrow = container.querySelector('.nk-task__cap-narrow');
-    expect(narrow?.textContent).toBe(`${t('learn.session.newKana')} · ${task.row.kana.join('')}`);
+    expect(narrow?.textContent).toBe(`${t('session.newKana')} · ${task.row.kana.join('')}`);
     expect(container.querySelector('.nk-task__row.is-up')?.textContent).toBe(
       task.row.kana.join(''),
     );
@@ -149,7 +149,7 @@ describe('the mnemonics of a session', () => {
     expect(wrongLayout).toEqual([]);
     expect(holder?.hidden).toBe(true);
     expect(container.querySelector('.nk-task__notice')?.textContent).toContain(
-      t('stage.switchLayout'),
+      t('session.stage.switchLayout'),
     );
     const task = env.session.task.value;
     if (task?.kind !== 'introduction') throw new Error('not an introduction');
@@ -214,9 +214,7 @@ describe('the mnemonics of a session', () => {
       });
       expect(reveal).toEqual([]);
       expect(shownMnemonics()).toEqual([mnemonicOf(task.key)]);
-      expect(revealLine()?.textContent).toBe(
-        `${t('learn.session.revealed')} ${canonicalFor(task.key)}`,
-      );
+      expect(revealLine()?.textContent).toBe(`${t('session.revealed')} ${canonicalFor(task.key)}`);
       // A layout notice takes the line, with no render.
       const layout = await rendered(() => {
         press('ф', 'KeyA');
@@ -276,7 +274,7 @@ describe('the mnemonics of a session', () => {
       expect(shownMnemonics()).toEqual([]);
       expect(container.querySelector('.nk-task__notice .sr-only')).toBeNull();
       expect(container.querySelector('.nk-task__notice')?.textContent).toContain(
-        t('learn.session.revealed'),
+        t('session.revealed'),
       );
     });
   });

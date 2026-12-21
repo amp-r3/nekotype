@@ -4,7 +4,8 @@ import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import { loadDictionaryPart, setLocale } from '@/shared/i18n';
 import { mnemonicOf } from './mnemonic';
 import { requestMnemonics } from './mnemonic-part';
-import { keyOf, keysOfTrack } from './tracks';
+import { keyOf } from './keys';
+import { keysOfTrack } from './tracks';
 
 const TRACKS: readonly Track[] = ['hiragana', 'katakana'];
 const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/gu;
