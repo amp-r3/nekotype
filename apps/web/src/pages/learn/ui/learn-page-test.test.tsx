@@ -110,12 +110,12 @@ describe('learn page: the placement test', () => {
       start?.click();
     });
     await until(container, '.nk-task');
-    expect(container.querySelector('.nk-task__leave')?.textContent).toBe(t('learn.session.leave'));
+    expect(container.querySelector('.nk-task__leave')?.textContent).toBe(t('session.leave'));
 
     requestPlacement('katakana');
     await act(settle);
     expect(placementRequest.value).not.toBeNull();
-    expect(container.querySelector('.nk-task__leave')?.textContent).toBe(t('learn.session.leave'));
+    expect(container.querySelector('.nk-task__leave')?.textContent).toBe(t('session.leave'));
 
     await act(() => {
       container.querySelector<HTMLButtonElement>('.nk-task__leave')?.click();

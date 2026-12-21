@@ -86,7 +86,7 @@ function Changes({
                 <span className="text-mono-romaji text-fur font-mono">
                   {`${String(Math.round(from))} → ${String(Math.round(to))}`}
                 </span>
-                <span className="text-mono-small text-fur-dim font-mono">{` ${t('learn.summary.ms')}`}</span>
+                <span className="text-mono-small text-fur-dim font-mono">{` ${t('session.summary.ms')}`}</span>
               </td>
               <td className="text-fur-dim text-mono-romaji py-1 text-right align-baseline font-mono tabular-nums">
                 {`${diff < 0 ? '−' : '+'}${String(Math.abs(Math.round(diff)))}`}
@@ -131,7 +131,7 @@ export function SummaryPanel({ summary, change, track, onOpen }: SummaryPanelPro
     <div className="flex w-full max-w-[880px] flex-col gap-8" data-testid="summary">
       <SummaryForecast change={change} track={track} opens={opens} />
       {isEmptySummary(summary) && words.length === 0 && (
-        <p className="text-fur-dim text-ui-body">{t('learn.summary.empty')}</p>
+        <p className="text-fur-dim text-ui-body">{t('session.summary.empty')}</p>
       )}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-x-12 gap-y-8 max-sm:grid-cols-1 max-sm:gap-6">
         {(summary.introduced.length > 0 || summary.learned.length > 0) && (
@@ -142,12 +142,12 @@ export function SummaryPanel({ summary, change, track, onOpen }: SummaryPanelPro
             }
           >
             {summary.introduced.length > 0 && (
-              <Section title={t('learn.summary.introduced')} testId="summary-introduced">
+              <Section title={t('session.summary.introduced')} testId="summary-introduced">
                 <Cells keys={summary.introduced} summary={summary} onOpen={onOpen} />
               </Section>
             )}
             {summary.learned.length > 0 && (
-              <Section title={t('learn.summary.learned')} testId="summary-learned">
+              <Section title={t('session.summary.learned')} testId="summary-learned">
                 <Cells keys={summary.learned} summary={summary} onOpen={onOpen} />
               </Section>
             )}
@@ -155,17 +155,17 @@ export function SummaryPanel({ summary, change, track, onOpen }: SummaryPanelPro
         )}
         {words.length > 0 && <SummaryWords words={words} tracks={[track, other]} />}
         {summary.faster.length > 0 && (
-          <Section title={t('learn.summary.faster')} testId="summary-faster">
+          <Section title={t('session.summary.faster')} testId="summary-faster">
             <Changes changes={summary.faster} onOpen={onOpen} />
           </Section>
         )}
         {summary.slower.length > 0 && (
-          <Section title={t('learn.summary.slower')} testId="summary-slower">
+          <Section title={t('session.summary.slower')} testId="summary-slower">
             <Changes changes={summary.slower} onOpen={onOpen} />
           </Section>
         )}
         {confused && (
-          <Section title={t('learn.summary.confused')} testId="summary-confused">
+          <Section title={t('session.summary.confused')} testId="summary-confused">
             {summary.mixups.length > 0 && (
               <ul className="flex flex-col gap-1">
                 {pairsOf(summary.mixups).map(({ key, chosen }) => (
@@ -173,7 +173,7 @@ export function SummaryPanel({ summary, change, track, onOpen }: SummaryPanelPro
                     <KanaText kanaKey={key} onOpen={onOpen} />
                     <KanaText kanaKey={chosen} onOpen={onOpen} />
                     <span className="text-fur-dim text-ui-caption">
-                      {t('learn.summary.mixedUp')}
+                      {t('session.summary.mixedUp')}
                     </span>
                   </li>
                 ))}
@@ -186,7 +186,9 @@ export function SummaryPanel({ summary, change, track, onOpen }: SummaryPanelPro
                     <KanaText key={key} kanaKey={key} onOpen={onOpen} />
                   ))}
                 </p>
-                <p className="text-fur-dim text-ui-caption">{t('learn.summary.typedWithErrors')}</p>
+                <p className="text-fur-dim text-ui-caption">
+                  {t('session.summary.typedWithErrors')}
+                </p>
               </div>
             )}
           </Section>

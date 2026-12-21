@@ -111,7 +111,7 @@ The kana table and the binding of `packages/engine` to it live in `pages/learn/l
 - The runtime's `openSession(track)` then loads the word chunk of the track (`entities/prompt`, by a dynamic import of the runtime) and reads each item with `wordEntry` once, dropping one that is no word of the track; a chunk that fails to load gives a session without words.
 - The idle prefetch of `session-loader.ts` then calls the runtime's `prefetchWords()`, which waits for the learn store (`lib/prefetch-words.ts`) and, when it is ready, fetches the word chunk of the selected track if the track has an introduced kana then (decided once: a kana introduced during a session reads no chunk while the learner types).
 - `ui/session.css` holds the styles of the tasks and options (`nk-task`, `nk-opt`; `nk-caret` stays in `app/styles/index.css`, the home draws it). The runtime imports its address and `loadSessionStyles` adds the link through `shared/ui/stylesheet.ts`, which removes a failed one so a retry asks again; a plain CSS import would not be retried by Vite. A component only a session draws puts its styles in this file.
-- The `session` part holds the strings P9 adds (keys `session.*`); `learn.session.*` stay in the core.
+- The `session` part holds the strings of a session, its end and its summary (keys `session.*`), and `summary-loader.ts` loads it with the summary; `learn.session.input`, which the page itself draws, stays in the core. `dictionary-parts.test.ts` fails on a key of the core that only the screens of one part use.
 
 ### The chunks
 

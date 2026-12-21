@@ -41,7 +41,7 @@ export type SessionScreenProps = {
 function noticeText(notice: SessionNotice): string {
   switch (notice.kind) {
     case 'restarted':
-      return t('learn.session.restarted');
+      return t('session.restarted');
     // The revealed answer has its own form (`Notice reveal`).
     case 'revealed':
     case 'none':
@@ -53,11 +53,11 @@ function noticeText(notice: SessionNotice): string {
 function announce(task: TaskView, session: LearnSession): string {
   switch (task.kind) {
     case 'introduction':
-      return t('learn.session.ask.introduction', { kana: task.kana, romaji: task.romaji });
+      return t('session.ask.introduction', { kana: task.kana, romaji: task.romaji });
     case 'recall':
-      return t('learn.session.ask.recall', { kana: task.kana });
+      return t('session.ask.recall', { kana: task.kana });
     case 'recognition':
-      return t('learn.session.ask.recognition', { romaji: task.romaji });
+      return t('session.ask.recognition', { romaji: task.romaji });
     case 'transfer':
       return t('session.ask.transfer', {
         kana: kanaOfKey(task.from),
@@ -72,7 +72,7 @@ function announce(task: TaskView, session: LearnSession): string {
     case 'mismatch':
       return t('session.ask.mismatch', { word: task.text, count: task.keys.length });
     case 'word':
-      return t('learn.session.ask.recall', { kana: task.text });
+      return t('session.ask.recall', { kana: task.text });
     case 'run':
     case 'place':
       return tPlural('session.ask.run', task.tokens.length);
@@ -138,23 +138,23 @@ function mismatchSub(
 // (decision 206). The line of a reading session says `reading · 12 of 20` (decision 201).
 function labels(test: boolean, reading: boolean): TaskLabels {
   return {
-    leave: t(test ? 'test.leave' : 'learn.session.leave'),
-    show: t('learn.session.show'),
+    leave: t(test ? 'test.leave' : 'session.leave'),
+    show: t('session.show'),
     showTouch: t('session.showTouch'),
     showAnswer: t('session.showAnswer'),
     type: t('session.type'),
-    learning: t(reading ? 'read.name' : 'learn.session.learning'),
-    of: t('learn.session.of'),
+    learning: t(reading ? 'read.name' : 'session.learning'),
+    of: t('session.of'),
     round: t('session.round'),
-    newKana: t('learn.session.newKana'),
+    newKana: t('session.newKana'),
     which: t('session.caption.which'),
-    blur: t('learn.session.blur'),
-    focus: t('learn.session.focus'),
-    next: t('learn.session.next'),
+    blur: t('session.blur'),
+    focus: t('session.focus'),
+    next: t('session.next'),
     typed: t('session.youTyped'),
-    esc: t('key.esc'),
+    esc: t('session.key.esc'),
     enter: t('key.enter'),
-    options: t('learn.session.options'),
+    options: t('session.options'),
   };
 }
 
@@ -385,9 +385,9 @@ export function SessionScreen({
   // A wrong layout or an IME beats the notice of the session.
   const notice = useComputed(() =>
     source.layoutNotice.value
-      ? t('stage.switchLayout')
+      ? t('session.stage.switchLayout')
       : source.imeNotice.value
-        ? t('stage.turnImeOff')
+        ? t('session.stage.turnImeOff')
         : noticeText(session.notice.value),
   );
   // A notice takes the mnemonic's place (decision 185). A signal bound to the DOM: a wrong layout
@@ -399,7 +399,7 @@ export function SessionScreen({
     return current.kind === 'revealed' ? current : null;
   });
   const revealLead = useComputed(() =>
-    revealed.value !== null ? `${t('learn.session.revealed')} ` : '',
+    revealed.value !== null ? `${t('session.revealed')} ` : '',
   );
   const revealAnswer = useComputed(() => revealed.value?.answer ?? '');
   // With the mnemonic of its token on screen, `revealed: nu` stays for a screen reader only (D9).
@@ -483,11 +483,11 @@ export function SessionScreen({
   const labelProp = (index: number, name: string): { ariaLabel?: string } => {
     switch (optionState(index)) {
       case 'correct':
-        return { ariaLabel: t('learn.option.correct', { kana: name }) };
+        return { ariaLabel: t('session.option.correct', { kana: name }) };
       case 'wrong':
-        return { ariaLabel: t('learn.option.wrong', { kana: name }) };
+        return { ariaLabel: t('session.option.wrong', { kana: name }) };
       case 'reveal':
-        return { ariaLabel: t('learn.option.reveal', { kana: name }) };
+        return { ariaLabel: t('session.option.reveal', { kana: name }) };
       case 'idle':
         return {};
     }
