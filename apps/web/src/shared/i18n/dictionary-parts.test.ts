@@ -8,6 +8,7 @@ import { detailsEn } from './parts/details/en';
 import { profileEn } from './parts/profile/en';
 import { aboutEn } from './parts/about/en';
 import { mnemonicsEn } from './parts/mnemonics/en';
+import { en } from './en';
 
 // A part of the dictionary is loaded with its route (`app/routes.tsx`), so only that screen may use
 // its keys: anywhere else they would show as raw keys until the screen had been opened once.
@@ -29,7 +30,11 @@ const PARTS: readonly (readonly [string, Record<string, string>, RegExp])[] = [
   // Loaded with the session runtime (`session-loader.ts`); a pull request that gives the session a
   // file of another name adds it here. The report dialog keeps `session.report.*` and loads the part
   // itself (`loadReportDialog`), so it opens from any screen.
-  ['session', sessionEn, /^(pages\/learn\/ui\/session-|entities\/prompt\/ui\/report-dialog)/],
+  [
+    'session',
+    sessionEn,
+    /^(pages\/learn\/ui\/(session-|summary-(screen|panel))|entities\/prompt\/ui\/report-dialog)/,
+  ],
   ['details', detailsEn, /^features\/(kana-details|word-card)\//],
   // The "another account" dialog loads the settings part before it shows (design decision 118).
   ['profile', profileEn, /^(pages\/profile|features\/sync\/ui)\//],
@@ -59,6 +64,30 @@ describe('dictionary parts: a key of a screen part is used only by that screen',
         .filter((file) => file.text.includes(`'${key}'`) || file.text.includes(`'${base}'`))
         .filter((file) => !owner.test(file.path))
         .map((file) => `${key} in ${file.path}`);
+    });
+    expect(strays).toEqual([]);
+  });
+
+  // The core is in the initial chunk, so a string that one part's screens alone use belongs there.
+  it('a key of the core is used outside the screens of any one part', () => {
+    // In the initial chunk though it owns keys of `home`: its own strings are the core's.
+    const inInitialChunk = 'pages/learn/lib/home-copy.ts';
+    const strays = Object.keys(en).flatMap((key) => {
+      const base = key.replace(/\.(one|few|many|other)$/, '');
+      const users = files.filter(
+        ({ text }) =>
+          text.includes(`'${key}'`) ||
+          text.includes(`'${base}'`) ||
+          [...text.matchAll(/`([a-zA-Z][\w.]*\.)\$\{/g)].some((match) =>
+            key.startsWith(match[1] ?? ''),
+          ),
+      );
+      const part = PARTS.find(
+        ([, , owner]) =>
+          users.length > 0 &&
+          users.every(({ path }) => path !== inInitialChunk && owner.test(path)),
+      );
+      return part === undefined ? [] : [`${key} belongs to ${part[0]}`];
     });
     expect(strays).toEqual([]);
   });

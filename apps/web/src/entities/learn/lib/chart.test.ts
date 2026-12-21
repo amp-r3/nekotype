@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { answer, intro, learnedEvents, viewOfEvents } from './test-view';
 import { cellInfos, chartRows } from './chart';
-import { keyOf } from './tracks';
+import { keyOf } from './keys';
 
 const NOW = 1_700_000_000_000;
 const a = keyOf('hiragana', 'あ');

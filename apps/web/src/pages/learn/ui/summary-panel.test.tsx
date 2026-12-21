@@ -10,6 +10,7 @@ import { SummaryPanel } from './summary-panel';
 
 // The panel's strings are a part of the dictionary that the lazy panel brings with it.
 await loadDictionaryPart('home');
+await loadDictionaryPart('session');
 
 const shown = (over: Partial<ShownForecast> = {}): ShownForecast => ({
   row: 'hiragana:m',

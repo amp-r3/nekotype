@@ -30,14 +30,23 @@ import { prefetchWordsWhenReady } from '../lib/prefetch-words';
 import { loadStylesheet } from '@/shared/ui/stylesheet';
 import strokeStyles from '@/shared/ui/strokes.css?url';
 import type { StrokeChunk } from '@/shared/ui/strokes';
+import type * as TestResult from './session-test-result';
 import sessionStyles from './session.css?url';
 
 export { SessionScreen } from './session-screen';
 // The end of a session is reached only through a session, so its screen travels with this chunk;
-// so do the result of a test and the end of a reading session.
+// so does the end of a reading session.
 export { SummaryScreen } from './summary-screen';
-export { TestResultScreen } from './session-test-result';
 export { ReadingEndScreen } from './session-reading';
+
+/**
+ * The screen a placement test ends on, a chunk of its own, which `loadTestRuntime` has in hand before
+ * a test starts. It is imported here and not in the loader, so that what the two share stays in this
+ * chunk.
+ */
+export function loadTestResult(): Promise<typeof TestResult> {
+  return import('./session-test-result');
+}
 
 /**
  * The styles of the session's tasks and of the strokes a transfer draws; the loader waits for them
@@ -90,12 +99,22 @@ export async function openSession(track: Track): Promise<LearnSession> {
  * The origin kanji of a katakana track's transfers (D27); none for hiragana, and none when the chunk
  * fails to load: a transfer then shows the pair alone.
  */
-function loadOrigins(track: Track): Promise<StrokeChunk> {
-  if (track !== 'katakana') return Promise.resolve({});
-  return import('@/entities/prompt')
-    .then((prompt) => prompt.loadOrigins())
-    .catch((): StrokeChunk => ({}));
+function loadOrigins(track: Track): Promise<Origins> {
+  if (track !== 'katakana') return Promise.resolve(NO_ORIGINS);
+  return Promise.all([
+    import('@/entities/prompt').then((prompt) => prompt.loadOrigins()),
+    import('../lib/origins'),
+  ]).then(
+    ([origins, { originOf }]) => ({ origins, originOf }),
+    () => NO_ORIGINS,
+  );
 }
+
+type Origins = {
+  readonly origins: StrokeChunk;
+  readonly originOf: (kana: string) => string | null;
+};
+const NO_ORIGINS: Origins = { origins: {}, originOf: () => null };
 
 /**
  * The session core for a placement test of `track` (P11 plan, D6): no words and no origins, which a
@@ -140,7 +159,7 @@ export async function openReading(): Promise<Reading | null> {
 export function sessionOf(
   track: Track,
   items: readonly WordItem[],
-  origins: StrokeChunk = {},
+  origins: Origins = NO_ORIGINS,
 ): LearnSession {
   const words: WordEntry[] = [];
   const byText = new Map<string, WordItem>();
@@ -158,13 +177,13 @@ function coreOf(
   track: Track,
   words: readonly WordEntry[],
   items: ReadonlyMap<string, WordItem>,
-  origins: StrokeChunk = {},
+  origins: Origins = NO_ORIGINS,
 ): LearnSession {
   return createLearnSession({
     track,
     words,
     items,
-    origins,
+    ...origins,
     features: SESSION_FEATURES,
     forecastBefore: () => forecastBeforeOf(insights.value, learnVersion.value, track),
     store: {

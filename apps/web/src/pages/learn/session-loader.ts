@@ -1,6 +1,7 @@
 import { loadDictionaryPart } from '@/shared/i18n';
 import { requestMnemonics } from '@/entities/learn';
 import type {
+  loadTestResult,
   openReading,
   openSession,
   openSummaryModel,
@@ -9,8 +10,8 @@ import type {
   ReadingEndScreen,
   SessionScreen,
   SummaryScreen,
-  TestResultScreen,
 } from './ui/session-runtime';
+import type { TestResultScreen } from './ui/session-test-result';
 
 type SessionRuntime = {
   readonly openSession: typeof openSession;
@@ -18,11 +19,14 @@ type SessionRuntime = {
   readonly openReading: typeof openReading;
   readonly openSummaryModel: typeof openSummaryModel;
   readonly prefetchWords: typeof prefetchWords;
+  readonly loadTestResult: typeof loadTestResult;
   readonly SessionScreen: typeof SessionScreen;
   readonly SummaryScreen: typeof SummaryScreen;
-  readonly TestResultScreen: typeof TestResultScreen;
   readonly ReadingEndScreen: typeof ReadingEndScreen;
 };
+
+/** The session runtime with the screen a test ends on. */
+export type TestRuntime = SessionRuntime & { readonly TestResultScreen: typeof TestResultScreen };
 
 let loaded: SessionRuntime | undefined;
 let inflight: Promise<SessionRuntime | null> | undefined;
@@ -61,10 +65,11 @@ export function loadSessionRuntime(): Promise<SessionRuntime | null> {
 }
 
 /**
- * The session runtime for a placement test: its result draws the kana table, whose strings are the
- * `progress` part of the dictionary. Null if one of them could not be loaded; a later call retries.
+ * The session runtime for a placement test with the screen of its result: that draws the kana table,
+ * whose strings are the `progress` part of the dictionary. All of it is in before the first row, so
+ * a test ends without the network. Null if one could not be loaded; a later call retries.
  */
-export async function loadTestRuntime(): Promise<SessionRuntime | null> {
+export async function loadTestRuntime(): Promise<TestRuntime | null> {
   const [runtime, table] = await Promise.all([
     fetchRuntime(),
     loadDictionaryPart('progress').then(
@@ -72,14 +77,18 @@ export async function loadTestRuntime(): Promise<SessionRuntime | null> {
       () => false,
     ),
   ]);
-  return table ? runtime : null;
+  if (runtime === null || !table) return null;
+  const result = await runtime.loadTestResult().catch(() => null);
+  return result === null ? null : { ...runtime, TestResultScreen: result.TestResultScreen };
 }
 
 /**
- * Fetches the session code, its strings and its stylesheet ahead of time, and then the word chunk
- * of the selected track once it has an introduced kana (P9 plan, D20); a failure is ignored.
+ * Fetches the session code, its strings and its stylesheet ahead of time, and then the result of a
+ * test, so that a test can be taken without the network, and the word chunk of the selected track
+ * once it has an introduced kana (P9 plan, D20); a failure is ignored.
  */
 export async function prefetchSessionRuntime(): Promise<void> {
   const runtime = await fetchRuntime();
   runtime?.prefetchWords();
+  await runtime?.loadTestResult().catch(() => undefined);
 }

@@ -25,7 +25,7 @@ export const DICTIONARY_PARTS: readonly DictionaryPart[] = [
   'mnemonics',
 ];
 
-/** Every key: the core dictionary (shell, `/`, `learn.session.*`) and the screen parts. */
+/** Every key: the core dictionary (the shell and `/`) and the screen parts. */
 export type TranslationKey =
   | keyof typeof en
   | keyof typeof progressEn

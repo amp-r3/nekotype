@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { kanaOf } from '@nekotype/engine';
 import type { Track } from '@nekotype/shared/types';
-import { dependenciesOf, keyOf, keysOfTrack } from './tracks';
+import { keyOf } from './keys';
+import { dependenciesOf, keysOfTrack } from './tracks';
 
 const TRACK_LIST: readonly Track[] = ['hiragana', 'katakana'];
 

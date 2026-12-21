@@ -61,7 +61,7 @@ export function SummaryScreen({
   return (
     <section className="flex w-full max-w-[880px] flex-col items-start gap-8 pb-12">
       {/* The title stands while the summary chunk loads or has failed, as over the summary. */}
-      <h1 className="text-ui-heading text-fur">{t('learn.summary.title')}</h1>
+      <h1 className="text-ui-heading text-fur">{t('session.summary.title')}</h1>
       {Panel !== null ? (
         <Panel
           summary={summary}
@@ -83,12 +83,12 @@ export function SummaryScreen({
                   void loadSummaryPanel();
                 }}
               >
-                {t('learn.summary.retry')}
+                {t('session.summary.retry')}
               </Button>
             ) : undefined
           }
         >
-          {failed ? t('learn.summary.failed') : t('learn.summary.loading')}
+          {failed ? t('session.summary.failed') : t('session.summary.loading')}
         </Notice>
       )}
       {nothing && (
@@ -106,7 +106,7 @@ export function SummaryScreen({
             hint={t('key.enter')}
             hintClassName="pointer-coarse:hidden"
           >
-            {t('learn.summary.continue')}
+            {t('session.summary.continue')}
           </Button>
         )}
         <Button
@@ -115,7 +115,7 @@ export function SummaryScreen({
           onClick={onHome}
           {...(nothing ? { hint: t('key.enter'), hintClassName: 'pointer-coarse:hidden' } : {})}
         >
-          {t('learn.summary.home')}
+          {t('session.summary.home')}
         </Button>
       </div>
     </section>

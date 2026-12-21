@@ -1,7 +1,7 @@
 import type { ChartState, LearnView } from '@nekotype/model';
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import { chartRows } from './rows';
-import { keyOf } from './tracks';
+import { keyOf } from './keys';
 
 export { chartRows };
 export type { ChartRowInfo } from './rows';

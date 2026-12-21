@@ -16,7 +16,7 @@ import { learnTrack } from '@/entities/settings';
 import type { LearnSession } from '../model/session';
 import type { SummaryModel } from '../model/summary';
 import { loadSessionRuntime, loadTestRuntime } from '../session-loader';
-import type { SessionRuntime } from '../session-loader';
+import type { SessionRuntime, TestRuntime } from '../session-loader';
 import { HomeScreen } from './home/home-screen';
 
 type View = 'home' | 'loading' | 'session' | 'summary' | 'result' | 'read';
@@ -28,7 +28,7 @@ type View = 'home' | 'loading' | 'session' | 'summary' | 'result' | 'read';
 export function LearnPage(): JSX.Element {
   const [view, setView] = useState<View>('home');
   const [session, setSession] = useState<LearnSession | null>(null);
-  const [runtime, setRuntime] = useState<SessionRuntime | null>(null);
+  const [runtime, setRuntime] = useState<SessionRuntime | TestRuntime | null>(null);
   const [summaryModel, setSummaryModel] = useState<SummaryModel | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [failedTest, setFailedTest] = useState<PlacementRequest | null>(null);
@@ -212,7 +212,7 @@ export function LearnPage(): JSX.Element {
   }
 
   const result = session?.result.value ?? null;
-  if (view === 'result' && result !== null && runtime !== null) {
+  if (view === 'result' && result !== null && runtime !== null && 'TestResultScreen' in runtime) {
     return (
       <>
         {hiddenInput}

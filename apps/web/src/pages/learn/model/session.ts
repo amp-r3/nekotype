@@ -377,6 +377,8 @@ export type TaskContext = {
   readonly items: ReadonlyMap<string, WordItem>;
   /** The origin kanji of the transfers, keyed by kanji; empty when the chunk is not loaded. */
   readonly origins: StrokeChunk;
+  /** The kanji of a kana, from the table that comes with them; null without it. */
+  readonly originOf: (kana: string) => string | null;
   /** The caret of a word went on: the romaji that a reveal showed is not the next token's. */
   readonly clearReveal: () => void;
   /** The answer is complete; called once, in a key handler. */
@@ -397,6 +399,7 @@ export type LearnSessionDeps = {
   readonly items: ReadonlyMap<string, WordItem>;
   /** The origin kanji of a katakana track's transfers (D27); none without the chunk. */
   readonly origins?: StrokeChunk;
+  readonly originOf?: (kana: string) => string | null;
   /** The kinds the screen draws (`SESSION_FEATURES`). */
   readonly features: ReadonlySet<PlanFeature>;
   readonly store: SessionStore;
@@ -740,6 +743,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     view: store.view.value,
     items: deps.items,
     origins: deps.origins ?? {},
+    originOf: deps.originOf ?? (() => null),
     clearReveal: () => {
       if (notice.value.kind === 'revealed') notice.value = { kind: 'none' };
     },

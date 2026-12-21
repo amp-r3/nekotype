@@ -1,16 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type * as Loader from './session-loader';
 
-const { loadPart, loadStyles, prefetchWords, requestMnemonics } = vi.hoisted(() => ({
-  requestMnemonics: vi.fn<() => void>(),
-  loadPart: vi.fn<(part: string) => Promise<void>>(),
-  loadStyles: vi.fn<() => Promise<void>>(),
-  prefetchWords: vi.fn<() => void>(),
-}));
+const { loadPart, loadStyles, loadTestResult, prefetchWords, requestMnemonics } = vi.hoisted(
+  () => ({
+    requestMnemonics: vi.fn<() => void>(),
+    loadPart: vi.fn<(part: string) => Promise<void>>(),
+    loadStyles: vi.fn<() => Promise<void>>(),
+    loadTestResult: vi.fn<() => Promise<{ TestResultScreen: () => null }>>(),
+    prefetchWords: vi.fn<() => void>(),
+  }),
+);
 
 vi.mock('@/shared/i18n', () => ({ loadDictionaryPart: loadPart }));
 vi.mock('@/entities/learn', () => ({ requestMnemonics }));
-vi.mock('./ui/session-runtime', () => ({ loadSessionStyles: loadStyles, prefetchWords }));
+vi.mock('./ui/session-runtime', () => ({
+  loadSessionStyles: loadStyles,
+  loadTestResult,
+  prefetchWords,
+}));
 
 // The loader keeps what it has loaded: each test takes a fresh copy.
 async function freshLoader(): Promise<typeof Loader> {
@@ -23,6 +30,8 @@ beforeEach(() => {
   loadPart.mockResolvedValue(undefined);
   loadStyles.mockReset();
   loadStyles.mockResolvedValue(undefined);
+  loadTestResult.mockReset();
+  loadTestResult.mockResolvedValue({ TestResultScreen: () => null });
   prefetchWords.mockReset();
   requestMnemonics.mockReset();
 });
@@ -93,5 +102,32 @@ describe('loadSessionRuntime', () => {
     expect(prefetchWords).not.toHaveBeenCalled();
     await prefetchSessionRuntime();
     expect(prefetchWords).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('loadTestRuntime', () => {
+  it('gives the runtime with the screen of the result, once the strings of its table are in', async () => {
+    const { loadTestRuntime } = await freshLoader();
+    const runtime = await loadTestRuntime();
+    expect(loadPart).toHaveBeenCalledWith('progress');
+    expect(runtime).toHaveProperty('TestResultScreen');
+    expect(runtime).toHaveProperty('prefetchWords');
+  });
+
+  it('is null when the result fails to load, and a later call loads it again', async () => {
+    loadTestResult.mockRejectedValueOnce(new Error('offline'));
+    const { loadTestRuntime } = await freshLoader();
+    expect(await loadTestRuntime()).toBeNull();
+    expect(await loadTestRuntime()).not.toBeNull();
+    expect(loadTestResult).toHaveBeenCalledTimes(2);
+  });
+
+  it('is not asked for by a session, and the prefetch fetches it and ignores a failure', async () => {
+    loadTestResult.mockRejectedValueOnce(new Error('offline'));
+    const { loadSessionRuntime, prefetchSessionRuntime } = await freshLoader();
+    await loadSessionRuntime();
+    expect(loadTestResult).not.toHaveBeenCalled();
+    await expect(prefetchSessionRuntime()).resolves.toBeUndefined();
+    expect(loadTestResult).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { displayRomaji } from './romaji';
-import { keyOf } from './tracks';
+import { keyOf } from './keys';
 
 describe('displayRomaji', () => {
   it('is the canonical spelling of the table', () => {

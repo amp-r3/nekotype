@@ -14,8 +14,13 @@ export const summaryLoadFailed: ReadonlySignal<boolean> = _failed;
 function fetchPanel(): Promise<boolean> {
   if (_panel.value !== null) return Promise.resolve(true);
   if (inflight !== undefined) return inflight;
-  // The forecast change's strings are the dictionary part `home`, which the home loads too.
-  const request = Promise.all([import('./ui/summary-panel'), loadDictionaryPart('home')])
+  // The forecast change's strings are the dictionary part `home`, which the home loads too; its own
+  // are in the part of the session it ends.
+  const request = Promise.all([
+    import('./ui/summary-panel'),
+    loadDictionaryPart('home'),
+    loadDictionaryPart('session'),
+  ])
     .then(([module]) => {
       _panel.value = module.SummaryPanel;
       return true;
