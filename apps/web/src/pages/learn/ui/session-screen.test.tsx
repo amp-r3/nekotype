@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { originOf } from '@nekotype/engine';
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, options, createRef, Fragment } from 'preact';
 import { signal } from '@preact/signals';
@@ -1291,6 +1292,7 @@ describe('learning session screen', () => {
       const env = await setup(3, undefined, grownWithVowels, noWords, {
         track: 'katakana',
         origins,
+        originOf,
       });
       await mount(env.session);
       await toIntroduction(env, 'カ');

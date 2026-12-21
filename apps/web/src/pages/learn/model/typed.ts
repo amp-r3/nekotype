@@ -1,4 +1,3 @@
-import { originOf } from '@nekotype/engine';
 import { MISSES_MAX } from '@nekotype/shared/runtime';
 import type { SessionTask } from '@nekotype/model/session';
 import type { LearnView } from '@nekotype/model';
@@ -250,7 +249,7 @@ function introductionVia(
   if (via === 'plain') return null;
   const from = twinOf(key);
   if (from === null) return null;
-  const kanji = originOf(kanaOfKey(key));
+  const kanji = ctx.originOf(kanaOfKey(key));
   const glyph = kanji === null ? undefined : ctx.origins[kanji];
   return {
     kind: 'transfer',

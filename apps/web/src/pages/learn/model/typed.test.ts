@@ -1,3 +1,4 @@
+import { originOf } from '@nekotype/engine';
 import { describe, it, expect } from 'vitest';
 import { signal } from '@preact/signals';
 import { createSessionPlan } from '@nekotype/model/session';
@@ -81,6 +82,7 @@ function built(
     view,
     items: new Map(),
     origins,
+    originOf,
     clearReveal: () => undefined,
     answered: (answer) => answers.push(answer),
   };
