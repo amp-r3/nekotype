@@ -429,6 +429,27 @@ runWhenIdle(async () => {
 - Safari has no `requestIdleCallback`: the timer of 1.5 s runs twice, so the prefetch starts 3 s after the first render.
 - May break: a request of the home's parts that hangs holds the prefetch, and with it the offline use, back.
 
+### The reserve: variants 11, 9 and 16
+
+Not planned. Section 4 says when each one returns; this is how it was built at a245516, so that it can be repeated. Only the sizes and, for 9, the load times were measured: the tests were not adapted.
+
+**11, the first visit, the cat and the 404 screen (−1.50 KB).**
+
+- `home-panels.tsx` also exports `FirstVisit` and `Cat`, and `HomePanels` in `home-loader.ts` gets both types. `home-screen.tsx` draws `panels.FirstVisit` once the panels are in, and until then `HomeAction`; it passes the sleeping cat to `HomeAction` as a prop, in a box of `h-24` so that nothing jumps.
+- The strings `learn.first.*` move from the core to the part `home`, in both languages.
+- `NotFound` moves from `route-view.tsx` to `app/not-found.tsx`, loaded by an `import()` in an effect. The prototype showed nothing while it loaded and did not handle a failed load: a real change must, and `app/prefetch.ts` must fetch the chunk.
+- Variant 10 is the first two points alone.
+
+**9, the learn store in a lazy chunk, the log still read at once (−2.71 KB).**
+
+- `entities/learn/model/stored.ts` (first chunk): `readStored(db, newId)`, taken out of `createLearnStore`, reads the log, its meta and the key intervals.
+- `learn-state.ts` (first chunk): the facade. `initLearn` starts three things at once: the import of the model, `readStored` and `import('./learn-core')`; then it passes the promise of the log to the store's `init(first)`. `learnView`, `learnVersion`, `learnStatus`, `learnReady` and `insights` are `computed` over a signal that holds the loaded module, with `null`, `0`, `'loading'`, `false` and `null` until then. A failed import gives `'error'`, and `retryLearn` loads again.
+- `learn-core.ts` (lazy): re-exports the store and the insights. The store imports the insights statically, because the home needs both.
+- `vite.config.ts`: a chunk group `learn-store` with `includeDependenciesRecursively: false` for `learn-core`, `learn-store`, `insights`, `insights-state`, `forecasts` and `lib/answer-time`.
+- `entities/learn/index.ts` exports the signals and the calls of the home from `learn-state`, the rest from `learn-store` as before.
+
+**16, the classic JSX transform (−0.28 KB).** A plugin with `enforce: 'pre'` sets `oxc.jsx` to `{ runtime: 'classic', pragma: '_h', pragmaFrag: '_F' }` and puts `import { h as _h, Fragment as _F } from 'preact';` before the code of every `.tsx` file.
+
 ## 7. Rules for P13 and P15
 
 **Must not enter the first chunk:**
