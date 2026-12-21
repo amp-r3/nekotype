@@ -64,7 +64,7 @@ Words join learning: first words made of known kana and written in kana in real 
 The knowledge model (P7) and every later phase are measured against these targets ([ADR 093](../adr/093-learning-only-words-in-learning.md)). They are design targets checked on simulated learners and by the maintainer's own use, not promises shown to the user.
 
 - **Daily time.** The path is built for 10–15 minutes a day; a session takes about 5 minutes, so two or three fit in a day.
-- **Pace.** A beginner at that daily time reads the 46 basic hiragana within about 7 days, and the rest of the track follows at a similar pace.
+- **Pace.** A beginner at that daily time reads the 46 basic hiragana by day 13 ([ADR 131](../adr/131-a-recall-counts-once-its-step-has-passed.md)), and the rest of the track follows at a similar pace.
 - **Retention.** At least 90% of review answers are correct: the scheduled reviews of kana the model holds as learned. The first answers on a new kana on the days after its introduction are learning, not reviews ([ADR 100](../adr/100-knowledge-model-fsrs-planner-and-answer-log.md)).
 - **Placement.** A learner who knows kana is placed in at most 3 minutes at the simulator's reference typing speed and never meets a kana they have shown they know as new. A kana the learner knows is one whose recall probability just before the test is at least 0.9 in the simulator.
 - **Visible progress.** Every session ends with something the learner can see: a new kana, a kana that got stronger, or a word they can now read.
