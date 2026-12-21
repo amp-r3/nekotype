@@ -293,6 +293,8 @@ Headless Chromium, a local HTTP/2 server that compresses as production does, 150
 
 ## 6. Plan
 
+Chosen on 2026-12-21: PR 1, 2, 3, 5 and 6, before P13, each as a pull request of its own; this section is their plan. PR 3 also adds the first check of section 7 (the strings). PR 4 is dropped: 0.19 KB of the budget does not pay for two lists of paths that no test guards. The second check of section 7 and a chunk analyzer in the repository are not added.
+
 Small pull requests, independent of each other unless noted. The gain is that of the variant alone. `pnpm run budget` before and after goes into each.
 
 ### PR 1. The row label without the kana tables: initial −2.11 KB
