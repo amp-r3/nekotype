@@ -60,7 +60,7 @@ The design system is an artifact of the Design System type. Its files are under 
 2. Read each file you change with `path`, and edit copies in the scratchpad, under one folder that mirrors `project/`.
 3. Publish the changed files in one call, with `root` set to that folder.
 4. Read `project/design-system.json` again. Set its `lastChange` (`by` the maintainer's name, `via` "Claude Code", `at` now, `note` one line). Publish it last, in a call of its own.
-5. Check each changed preview in a browser before the maintainer looks: a local page with the tokens as CSS variables, `bundle.css`, React 18, `bundle.js` and the preview, opened with the repository's Playwright.
+5. Check each changed preview in a browser before the maintainer looks: `node scripts/design-stand.mjs <folder> [Preview …]`, where the folder is a full copy of `project/`, fonts included. It opens every state, phase and language of a preview, and fails on a page error or on a task higher than the 280 px above a phone keyboard; `--shots <folder>` saves the screenshots, `--serve` only serves the pages.
 
 Details that are easy to miss:
 
