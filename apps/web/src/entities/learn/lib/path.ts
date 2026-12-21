@@ -2,10 +2,10 @@ import type { RowCategory } from '@nekotype/engine';
 import type { LearnView, RowId } from '@nekotype/model';
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import { chartRows } from './rows';
-import { keyOf } from './tracks';
+import { keyOf } from './keys';
 
 // The path of a track: its blocks and rows with how far the learner has come (P8 plan, D4). It
-// reads the engine's rows, which the initial chunk holds already, and `LearnView`; no model call.
+// reads the engine's rows and `LearnView`; no model call.
 
 export type RowState = 'done' | 'current' | 'locked';
 

@@ -3,7 +3,7 @@ import { foldLog, nextRow } from '@nekotype/model';
 import { intro } from '@nekotype/model/testing';
 import { learnedEvents, viewOfEvents } from './test-view';
 import { pathOf } from './path';
-import { keyOf } from './tracks';
+import { keyOf } from './keys';
 
 const NOW = 1_700_000_000_000;
 const hira = (kana: string) => keyOf('hiragana', kana);
