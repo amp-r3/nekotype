@@ -29,6 +29,7 @@ vi.mock('@/entities/prompt', async (importOriginal) => {
 });
 
 await loadDictionaryPart('home');
+await loadDictionaryPart('session');
 const hiragana = await loadWordIndex('hiragana');
 const katakana = await loadWordIndex('katakana');
 

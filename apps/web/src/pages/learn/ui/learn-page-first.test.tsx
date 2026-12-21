@@ -89,7 +89,7 @@ describe('learn page: the first visit of a track', () => {
       button(t('learn.first.zero'))?.click();
     });
     await until(container, '.nk-task');
-    expect(find('.nk-task__leave')?.textContent).toBe(t('learn.session.leave'));
+    expect(find('.nk-task__leave')?.textContent).toBe(t('session.leave'));
   });
 
   it('starts the test of the selected track with `take the test`', async () => {

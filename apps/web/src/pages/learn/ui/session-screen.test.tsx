@@ -392,7 +392,7 @@ describe('learning session screen', () => {
         button.classList.contains('nk-task__next'),
       );
       if (touch) {
-        expect(goOn?.textContent).toBe(t('learn.session.next'));
+        expect(goOn?.textContent).toBe(t('session.next'));
         expect(hint?.querySelector('kbd')).toBeNull();
         await act(() => {
           goOn?.click();
@@ -402,7 +402,7 @@ describe('learning session screen', () => {
       } else {
         expect(goOn).toBeUndefined();
         expect(hint?.querySelector('kbd')?.textContent).toBe(t('key.enter'));
-        expect(hint?.textContent).toContain(t('learn.session.next'));
+        expect(hint?.textContent).toContain(t('session.next'));
       }
       render(null, container);
       vi.unstubAllGlobals();
@@ -417,10 +417,10 @@ describe('learning session screen', () => {
       container.querySelector('.nk-task__notice')?.textContent ?? undefined;
     press('ф', 'KeyA');
     await act(tick);
-    expect(notice()).toBe(t('stage.switchLayout'));
+    expect(notice()).toBe(t('session.stage.switchLayout'));
     press('a', 'KeyA');
     await act(tick);
-    expect(notice()).not.toBe(t('stage.switchLayout'));
+    expect(notice()).not.toBe(t('session.stage.switchLayout'));
   });
 
   it('names the right option after a wrong choice and says the pair in the status', async () => {
@@ -437,8 +437,8 @@ describe('learning session screen', () => {
     const names = Array.from(container.querySelectorAll('.nk-opt')).map((b) =>
       b.getAttribute('aria-label'),
     );
-    expect(names).toContain(t('learn.option.reveal', { kana: kana(task.key) }));
-    expect(names).toContain(t('learn.option.wrong', { kana: kana(chosen) }));
+    expect(names).toContain(t('session.option.reveal', { kana: kana(task.key) }));
+    expect(names).toContain(t('session.option.wrong', { kana: kana(chosen) }));
     // `め is me · nu is ぬ`.
     expect(container.querySelector('[role="status"] .nk-task__fb-pair')?.textContent).toBe(
       t('session.feedback.chosen', {
@@ -458,7 +458,7 @@ describe('learning session screen', () => {
     const task = env.session.task.value;
     if (task?.kind !== 'recall') throw new Error('not recall');
     expect(container.querySelector('[aria-live="polite"].sr-only')?.textContent).toBe(
-      t('learn.session.ask.recall', { kana: task.kana }),
+      t('session.ask.recall', { kana: task.kana }),
     );
   });
 
@@ -743,7 +743,7 @@ describe('learning session screen', () => {
 
       expect(container.querySelector('.nk-task')?.getAttribute('data-kind')).toBe('recall');
       expect(container.querySelector('[data-testid="task-session"]')?.textContent).toBe(
-        `${t('session.round')} · 1 ${t('learn.session.of')} 1`,
+        `${t('session.round')} · 1 ${t('session.of')} 1`,
       );
       expect(container.querySelectorAll('.nk-task__ticks-round .nk-task__tick')).toHaveLength(1);
       expect(container.querySelector('.nk-task__ticks-main .is-miss')).not.toBeNull();
@@ -952,7 +952,7 @@ describe('learning session screen', () => {
       expect(container.querySelector('.nk-break__k')?.textContent).toBe('い');
       expect(container.querySelector('.nk-break__d')?.textContent).toBe(t('session.closing.line'));
       expect(container.querySelector('[data-testid="task-session"]')?.textContent).toBe(
-        `${t('learn.session.learning')} · 2 ${t('learn.session.of')} 2`,
+        `${t('session.learning')} · 2 ${t('session.of')} 2`,
       );
       await enter();
       expect(caption()).toBe(t('session.caption.closing'));
@@ -1605,16 +1605,14 @@ describe('learning session screen', () => {
       const task = env.session.task.value;
       if (task?.kind !== 'place') throw new Error('no row');
       expect(lineText()).toBe(
-        `${t('test.name')} · ${t('learn.track.hiragana')} · ${t('test.row')} 1 ${t('learn.session.of')} ${String(env.session.total)}`,
+        `${t('test.name')} · ${t('learn.track.hiragana')} · ${t('test.row')} 1 ${t('session.of')} ${String(env.session.total)}`,
       );
       expect(container.querySelector('.nk-task__caption')?.textContent).toBe(t('test.caption'));
       expect(container.querySelector('.nk-word__kana.is-place')).not.toBeNull();
       expect(
         [...container.querySelectorAll('.nk-word__t')].map((token) => token.textContent.trim()),
       ).toEqual(task.tokens);
-      expect(container.querySelector('.nk-task__hint')?.textContent).toContain(
-        t('learn.session.show'),
-      );
+      expect(container.querySelector('.nk-task__hint')?.textContent).toContain(t('session.show'));
       expect(container.querySelector('.nk-task__leave')?.textContent).toBe(t('test.leave'));
     });
 

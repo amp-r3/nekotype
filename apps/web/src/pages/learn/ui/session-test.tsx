@@ -32,7 +32,7 @@ export function testLine(track: Track, n: number, total: number): JSX.Element {
         <>
           {`${t('test.row')} `}
           <span className="nk-task__n">{n}</span>
-          {` ${t('learn.session.of')} `}
+          {` ${t('session.of')} `}
           <span className="nk-task__n">{total}</span>
         </>
       )}
