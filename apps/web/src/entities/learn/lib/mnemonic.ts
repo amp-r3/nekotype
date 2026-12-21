@@ -1,7 +1,7 @@
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import { hasString, t } from '@/shared/i18n';
 import { displayRomaji } from './romaji';
-import { keyOf, trackOfKey } from './tracks';
+import { keyOf, trackOfKey } from './keys';
 
 // The combining marks of a canonical decomposition, and the marks a text shows on their own.
 const SPACING_MARK: Readonly<Record<string, string>> = { '゙': '゛', '゚': '゜' };
