@@ -10,7 +10,8 @@ export {
   answerK,
 } from './lib/answer-time';
 
-export { dependenciesOf, keyOf, keysOfTrack, trackOfKey } from './lib/tracks';
+export { keyOf, trackOfKey } from './lib/keys';
+export { dependenciesOf, keysOfTrack } from './lib/tracks';
 export { dayStart, localDay } from './lib/day';
 export type {
   AnswerInput,
@@ -71,7 +72,7 @@ export { chartRows } from './lib/rows';
 
 export type { PathBlock, PathRow, RowState, TrackPath } from './lib/path';
 export { pathOf } from './lib/path';
-export { headOfRow, rowLabel } from './lib/rows';
+export { headOfRow, rowLabel } from './lib/row-label';
 
 export { bestStreakOfDays, dueCount, streakOfDays, streaks } from './lib/progress';
 

@@ -1,13 +1,10 @@
 import { kanaOf } from '@nekotype/engine';
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
+import { keyOf } from './keys';
 
 const SMALL = 'ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ';
 const FULL = 'あいうえおやゆよわアイウエオヤユヨワ';
 const COMBINING_MARKS = new Set(['゙', '゚']);
-
-export function keyOf(track: Track, kana: string): LearnKanaKey {
-  return `${track}:${kana}`;
-}
 
 /** The kana of a track as keys, in track order, which is also the order of introduction. */
 function trackKeys(track: Track): readonly LearnKanaKey[] {
@@ -22,10 +19,6 @@ const KEYS: Readonly<Record<Track, readonly LearnKanaKey[]>> = {
 
 export function keysOfTrack(track: Track): readonly LearnKanaKey[] {
   return KEYS[track];
-}
-
-export function trackOfKey(key: LearnKanaKey): Track {
-  return key.startsWith('hiragana:') ? 'hiragana' : 'katakana';
 }
 
 /**
