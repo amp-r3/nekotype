@@ -31,6 +31,12 @@ A new note gets its row here in the pull request that adds it; `pnpm run docs:ch
 | What does sync format 3 cost on Cloudflare? (P7 PR 7)                                      | [2026-11-23-p7-sync-endpoint.md](2026-11-23-p7-sync-endpoint.md)   |
 | How fast are the CI runners, and how do the cost gates measure the same on each? (ADR 125) | [2026-11-30-cost-gate-runners.md](2026-11-30-cost-gate-runners.md) |
 
+## Size: the chunks of the client
+
+| Question                                                                                      | Note                                                 |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Is there room in the initial JS and the session chunk for P13 and P15, and what can be freed? | [2026-12-21-initial-js.md](2026-12-21-initial-js.md) |
+
 ## Acceptance of a phase
 
 | Question                                              | Note                                                       |
