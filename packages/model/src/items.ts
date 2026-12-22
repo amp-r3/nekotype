@@ -169,6 +169,11 @@ export function isRuleKey(key: LearnKanaKey | WordKey | RuleKey): key is RuleKey
   return key.startsWith('rule:');
 }
 
+/** Whether an event's `k` names a word of the set (P13 plan, D2). Not part of the package's index. */
+export function isWordKey(key: LearnKanaKey | WordKey): key is WordKey {
+  return key.startsWith('word:');
+}
+
 /** The learnable kana of a reading, longest match first (two characters, then one); others are skipped. */
 export function kanaOfReading(reading: string): readonly LearnKanaKey[] {
   const chars = Array.from(reading);

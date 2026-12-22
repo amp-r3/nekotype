@@ -1,4 +1,12 @@
-import type { LearnKanaKey, LogEvent, RuleKey, TaskKind, Track } from '@nekotype/shared/types';
+import type {
+  LearnKanaKey,
+  LogEvent,
+  MeaningKey,
+  RuleKey,
+  TaskKind,
+  Track,
+  WordKey,
+} from '@nekotype/shared/types';
 import { intIn, seededRng } from '@nekotype/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { compareEvents } from './order';
@@ -7,7 +15,7 @@ import { reasonOf } from './home';
 import { nextTask } from './planner';
 import { describe as describeState } from './view';
 import type { Fold } from './fold';
-import { answer, end, intro, start, testEvent } from './testing';
+import { answer, end, intro, meaning, start, testEvent, wordsEvent } from './testing';
 import { readableFrom, wordEntry } from './words';
 import type { WordEntry } from './words';
 
@@ -33,6 +41,7 @@ const TASKS: readonly TaskKind[] = [
 ];
 const RULES: readonly RuleKey[] = ['rule:sokuon', 'rule:choon'];
 const TRACKS: readonly Track[] = ['hiragana', 'katakana'];
+const SET: readonly WordKey[] = ['word:これ', 'word:それ', 'word:バカ'];
 const HOUR = 3_600_000;
 
 type Rng = ReturnType<typeof seededRng>;
@@ -47,7 +56,8 @@ function pick<T>(rng: Rng, list: readonly T[]): T {
  * The events of one task at `id.at`, numbered from `id.n`: an introduction (of a kana or a rule),
  * a session start or end, an answer (a slip at times), or, as P9 logs them, a word of 2–4 kana with
  * a rule token at times, or a run of 3–5 kana, every event of it at the same `at` (P9 plan, D9);
- * or, as P11 logs them, a row of a placement test of 1–5 kana, its `test` event first at times.
+ * or, as P11 logs them, a row of a placement test of 1–5 kana, its `test` event first at times; or,
+ * as P13 logs them, the start of a word session, an introduction of a word or an answer about one.
  */
 function taskEvents(rng: Rng, dev: string, at: number, n0: number): LogEvent[] {
   let n = n0 - 1;
@@ -110,6 +120,15 @@ function taskEvents(rng: Rng, dev: string, at: number, n0: number): LogEvent[] {
       });
     });
     return [...test, ...placed];
+  }
+  if (roll < 0.62) {
+    if (rng.next() < 0.2) return [wordsEvent(pick(rng, [-300, 0, 540]), id())];
+    const k = pick(rng, SET);
+    if (rng.next() < 0.2) return [intro(k, id())];
+    const a = pick(rng, ['right', 'right', 'right', 'wrong', 'unknown'] as const);
+    const others: readonly MeaningKey[] = [...SET.filter((key) => key !== k), 'spare:x'];
+    const wrong = a === 'wrong' ? pick(rng, others) : null;
+    return [meaning(k, { ...id(), q: pick(rng, ['known', 'check', 'check', 'round']), a, wrong })];
   }
   const task = pick(rng, TASKS);
   if (task === 'recall') return [typed(pick(rng, KEYS), 'recall', null)];

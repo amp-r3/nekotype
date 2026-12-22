@@ -64,7 +64,7 @@ export type MeaningEvent = EventId & {
 - **Encoded:** `[dt, 'w', tz]` and `[dt, 'm', k, q, a, ms, wrong]`, `wrong` as `''` when null. `isLogPage` rejects a `wrong` without `a` = `wrong`, one that equals `k`, and an answer `wrong` with none. `WORD_KEY_MAX` stays; `SPARE_KEY_MAX` = 40.
 - **`words`** starts a word session as `test` starts a test: it is written with the first event of the session, at its `at`, sets the zone of its device and has no end event. It is no `start`, so the counters, `introducedIn` and "since the last session" do not see it.
 - **`intro`** also takes a `WordKey`: the meaning was shown at an introduction.
-- **The reading** of a word is logged as today (`answer`, task `word`, with `w`), at one `at`. The meaning event follows with an `at` of its own. A check read wrong writes no meaning event.
+- **The reading** of a word is logged as today (`answer`, task `word`, with `w`), at one `at`. The fold leaves its `w` out of `learner.words`, the recent words of the kana session. The meaning event follows with an `at` of its own. A check read wrong writes no meaning event.
 - **An answer has no `WordKey` any more:** `AnswerEvent.k` is `LearnKanaKey | RuleKey`. `eachWordEffect`, `applyWord` and the word branches of `verdict.ts` and `pace.ts` go, and with them the modes `credit` and `again` of the simulator, the only code that made such answers.
 - **Versions:** `SYNC_FORMAT_VERSION` = 6 and `SCHEMA_VERSION` = 10. The server answers 400 to any other `v`. A page of format 5 is a valid page of format 6, so the rows of D1 stay as they are. The schema is a reset ([ADR 061](docs/adr/061-schema-reset-before-release.md)), so PR 1 stays a draft until M1 is done.
 
@@ -108,7 +108,7 @@ export type WordState = {
 | `known`, wrong or unknown; `check`, any answer | as `intro`; a wrong meaning is noted in `confused`           | a check             |
 | `round`                                        | nothing                                                      | nothing             |
 
-A check of a word in the state counts only when its day is after `lastDay` and `WORD_GAP_MS` has passed since `lastAt`. Otherwise it changes nothing: two devices that checked one word offline on the same day move it once. When it counts:
+A check of a word in the state counts only when its day is after `lastDay` and `WORD_GAP_MS` has passed since `lastAt`. Otherwise it changes nothing: two devices that checked one word offline on the same day move it once. Nor does a right answer on a `known` word before the day `lastDay` + `WORD_KNOWN_DAYS`: only a device that had not heard of the word gives one. When it counts:
 
 - **right:** the memory gets `WORD_GRADE`; `learning` adds 1 and is `learned` at `WORD_RIGHT`; `known` becomes `learned`;
 - **wrong:** the memory gets "again"; a learned word is `learning` with 1, any other `learning` with 0; the meaning chosen goes to `confused`;
@@ -147,7 +147,7 @@ export type WordSet = {
 };
 ```
 
-- **`wordDueAt(state, key, tz): number | null`**, null for a new word. It is the latest of `lastAt + WORD_GAP_MS`; the start of the local day `lastDay` + 1 (+ `WORD_KNOWN_DAYS` for `known`); and, for a learned word, `lastAt` + its stability × `intervalFactor(RETENTION)` days − `horizonMs(state)`. `RETENTION` is fixed here: the pressure of the kana reviews does not raise it. `isWordDue(state, key, clock)` compares it with `now`, and `nextCheckDay(state, key, tz)` is its local day.
+- **`wordDueAt(state, key, tz): number | null`**, null for a new word. It is the latest of `lastAt + WORD_GAP_MS`; the start of the local day `lastDay` + 1 (`lastDay` + `WORD_KNOWN_DAYS` for `known`); and, for a learned word, `lastAt` + its stability × `intervalFactor(RETENTION)` days − `horizonMs(state)`. `RETENTION` is fixed here: the pressure of the kana reviews does not raise it. `isWordDue(state, key, clock)` compares it with `now`, and `nextCheckDay(state, key, tz)` is its local day.
 - **`isAvailable(state, word)`:** every kana learned and every rule introduced. **`isMastered(word: WordState)`:** learned, with a stability of at least `MASTERED_STABILITY_DAYS`, as a kana.
 - **`heldTexts(state, set, clock): ReadonlySet<string>`:** both spellings of every word that is `known`, `learning` or due. The other spelling has the same meaning, so it would give the answer too.
 - **`wordOutline(state, set, { clock, track }): WordOutline`** = `{ reviews, fresh, more, nextDay }`: the due words, at most `SESSION_TASKS`; the new words that fit beside them; the due words beyond the session; the first check day of all words in the state, null with none. `fresh` plays the choice of D6 on a copy of the counts, each word taken as `learning`, so it never promises more than the session has.

@@ -129,3 +129,14 @@ export const WEAK_ACCURACY = 0.8;
 export const WEAK_CONFUSIONS = 2;
 /** Right typed answers in a row after which a kana is no longer weak by its confusions (P16 plan, D16). */
 export const WEAK_CLEAR = 3;
+
+// The words of P13 (docs/spec/learning-words.md). A change needs a run of
+// `pnpm --filter @nekotype/sim run p13`.
+/** Right checks that learn a word. */
+export const WORD_RIGHT = 4;
+/** The grade of a right answer about a meaning: hard, as a right choice of a kana. */
+export const WORD_GRADE = 2;
+/** The least time between an introduction or a check and the next check that counts. */
+export const WORD_GAP_MS = 21_600_000;
+/** Days before a word said to be known is asked again. */
+export const WORD_KNOWN_DAYS = 3;

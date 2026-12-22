@@ -12,31 +12,32 @@ Entry points:
 
 - `.`: the model. From P12 it also exports `wordEntry`, `readableFrom`, `openingKana` and `WordEntry`, so `words.ts` is in the chunk `model`.
 - `./session`: the session plan (`createSessionPlan`, `createPlacementPlan`, `PLAN_FEATURES`, `wordEntry`, `isReadable` and their types). The plans are not in `.`, because the learn store loads `.` for the home, and a re-export there would load them with it: in the web build `session.ts` and `placement.ts` are the chunk `session-plan`, which only the session runtime imports.
-- `./testing`: event builders for tests (`intro`, `answer`, `start`, `end`) and `syntheticLog` for the measurements ([model-plans.md](model-plans.md#the-synthetic-log)).
+- `./testing`: event builders for tests (`intro`, `answer`, `start`, `end`, `testEvent`, `wordsEvent`, `meaning`) and `syntheticLog` for the measurements ([model-plans.md](model-plans.md#the-synthetic-log)).
 
 Lint enforces its purity: relative imports, `@nekotype/engine` and types of `@nekotype/shared/types` only; no `window`, `document`, `navigator`, storage, `fetch`, timers or `Date`; no `Math.random`. Time is passed as numbers and randomness as `Rng`. Coverage thresholds: 95% statements, functions and lines, 90% branches.
 
-| File           | Holds                                                                                                                                                                                                      |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `constants.ts` | The constants of candidate A4, as simulated; a change needs a `sim` run and the maintainer's consent                                                                                                       |
-| `fsrs.ts`      | FSRS-6 with the default weights (moved from `packages/sim`), `Memory`, `Grade`, `intervalFactor`                                                                                                           |
-| `items.ts`     | `ITEMS`: the 229 kana of both tracks with row, category, `index` in the track, `parts` and `pair`; `trackItems`, `trackRows`, `kanaOfReading`                                                              |
-| `order.ts`     | `compareEvents` (by `at`, `dev`, `n`), `eventKey` (`dev:n`), `localDay(at, tz)` in plain arithmetic (no `Date`)                                                                                            |
-| `learner.ts`   | The learner values of candidate A4 over the state: `pressure`, `requestedRetention`, `learningLimit`, `recallsToLearn`, `horizonMs`, `dueFrom`                                                             |
-| `planner.ts`   | `nextTask(state, ctx)`: candidate A4 over the state ([model-plans.md](model-plans.md))                                                                                                                     |
-| `fold.ts`      | `createFold`, `foldLog`: the state as a fold of the log (below)                                                                                                                                            |
-| `stats.ts`     | `LogStats` (last recall answers, recognition counts, days, session counters, `introducedIn`, `introOrder`) and the data the fold keeps for it                                                              |
-| `view.ts`      | `describe(state, stats)`: the plain `LearnView` the screens read (chart states, due times, confusions, `opensNext`)                                                                                        |
-| `home.ts`      | `reasonOf(state, view, { now, track })`: what Continue does first, read from the planner's first task; `isWeak(kana)`                                                                                      |
-| `rng.ts`       | `seededRng(seed)`: mulberry32, for the same plays from the same state (also used by `testing/synthetic-log.ts`)                                                                                            |
-| `stronger.ts`  | `strongerSince(before, after)`: kana whose chart state rose or whose stability doubled                                                                                                                     |
-| `forecast.ts`  | `habitsOf`, `nextRow`, `forecastRow`, `outlineSession`: plays of the planner forward ([model-plans.md](model-plans.md))                                                                                    |
-| `grade.ts`     | `effectsOf(answer, line, learned)`: the table of ADR 100, point 4, as ADRs 124 and 127 amend it, as memory updates and confusion changes; `isSlip`, `isAgain`; a grade is never stored                     |
-| `verdict.ts`   | `verdictOf(answer)`: `right`, `slip` or `wrong`, by the rule the fold applies (`isAgain`)                                                                                                                  |
-| `pace.ts`      | The pace of ADR 115: `lineOf` (a timed answer's line from its device's pace and the pace of every device), `notePace` (the streaming quantile)                                                             |
-| `words.ts`     | `WordEntry` and `wordEntry(text)`: a word's kana and rules read by `readingTokens` of the engine; `isReadable(state, word, now)`; `readableFrom(stats, word)` and `openingKana(word)` (P12)                |
-| `session.ts`   | `createSessionPlan(deps)`: the session plan of ADR 126 over `nextTask` ([model-plans.md](model-plans.md)); `PlanFeature`, `PLAN_FEATURES`, `SessionTask`; the entry `./session`, with `words.ts`'s exports |
-| `placement.ts` | `createPlacementPlan(deps)`: the placement test of P11 as a `SessionPlan` ([model-plans.md](model-plans.md)); in the entry `./session`                                                                     |
+| File            | Holds                                                                                                                                                                                                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `constants.ts`  | The constants of candidate A4, as simulated; a change needs a `sim` run and the maintainer's consent                                                                                                                                                                        |
+| `fsrs.ts`       | FSRS-6 with the default weights (moved from `packages/sim`), `Memory`, `Grade`, `intervalFactor`                                                                                                                                                                            |
+| `items.ts`      | `ITEMS`: the 229 kana of both tracks with row, category, `index` in the track, `parts` and `pair`; `trackItems`, `trackRows`, `kanaOfReading`                                                                                                                               |
+| `order.ts`      | `compareEvents` (by `at`, `dev`, `n`), `eventKey` (`dev:n`), `localDay(at, tz)` in plain arithmetic (no `Date`)                                                                                                                                                             |
+| `learner.ts`    | The learner values of candidate A4 over the state: `pressure`, `requestedRetention`, `learningLimit`, `recallsToLearn`, `horizonMs`, `dueFrom`                                                                                                                              |
+| `planner.ts`    | `nextTask(state, ctx)`: candidate A4 over the state ([model-plans.md](model-plans.md))                                                                                                                                                                                      |
+| `fold.ts`       | `createFold`, `foldLog`: the state as a fold of the log (below)                                                                                                                                                                                                             |
+| `stats.ts`      | `LogStats` (last recall answers, recognition counts, days, session counters, `introducedIn`, `introOrder`) and the data the fold keeps for it                                                                                                                               |
+| `view.ts`       | `describe(state, stats)`: the plain `LearnView` the screens read (chart states, due times, confusions, `opensNext`)                                                                                                                                                         |
+| `home.ts`       | `reasonOf(state, view, { now, track })`: what Continue does first, read from the planner's first task; `isWeak(kana)`                                                                                                                                                       |
+| `word-state.ts` | The state of a word of P13: `nextWord` (what an event does to it); `wordDueAt`, `isWordDue`, `nextCheckDay`, `isAvailable`, `isMastered`, `heldTexts` over the state; the types of the set (`WordSet`, `SetWord`, `SpareMeaning`). Nothing outside the package calls it yet |
+| `rng.ts`        | `seededRng(seed)`: mulberry32, for the same plays from the same state (also used by `testing/synthetic-log.ts`)                                                                                                                                                             |
+| `stronger.ts`   | `strongerSince(before, after)`: kana whose chart state rose or whose stability doubled                                                                                                                                                                                      |
+| `forecast.ts`   | `habitsOf`, `nextRow`, `forecastRow`, `outlineSession`: plays of the planner forward ([model-plans.md](model-plans.md))                                                                                                                                                     |
+| `grade.ts`      | `effectsOf(answer, line, learned)`: the table of ADR 100, point 4, as ADRs 124 and 127 amend it, as memory updates and confusion changes; `isSlip`, `isAgain`; a grade is never stored                                                                                      |
+| `verdict.ts`    | `verdictOf(answer)`: `right`, `slip` or `wrong`, by the rule the fold applies (`isAgain`)                                                                                                                                                                                   |
+| `pace.ts`       | The pace of ADR 115: `lineOf` (a timed answer's line from its device's pace and the pace of every device), `notePace` (the streaming quantile)                                                                                                                              |
+| `words.ts`      | `WordEntry` and `wordEntry(text)`: a word's kana and rules read by `readingTokens` of the engine; `isReadable(state, word, now)`; `readableFrom(stats, word)` and `openingKana(word)` (P12)                                                                                 |
+| `session.ts`    | `createSessionPlan(deps)`: the session plan of ADR 126 over `nextTask` ([model-plans.md](model-plans.md)); `PlanFeature`, `PLAN_FEATURES`, `SessionTask`; the entry `./session`, with `words.ts`'s exports                                                                  |
+| `placement.ts`  | `createPlacementPlan(deps)`: the placement test of P11 as a `SessionPlan` ([model-plans.md](model-plans.md)); in the entry `./session`                                                                                                                                      |
 
 ## FSRS-6
 
@@ -65,29 +66,31 @@ The state is never stored, synced or migrated: it is `foldLog(events, { stats })
 
 ### The state
 
-`ModelState` holds `items` (phase, FSRS-6 memory, `lastAt`, `lastDay`, `streak`, `lastTask`, `stepAt` per kana), `learner` (task count, gaps, sittings, task intervals, `observed`, the last 200 outcomes, the `tz` of each device, the paces, the last 30 words), `confusions` (asked → given → count above 0) and `rules` (per rule introduced, its errors in a row). `fold.state` is live and valid until the next `apply`, which may change any part of it in place, an `ItemState` read from it included; `snapshot()` copies the maps, the items and the lists (and the statistics), so a later `apply` does not change it; `clone()` gives an independent fold, and `clone({ stats: false })` one without statistics.
+`ModelState` holds `items` (phase, FSRS-6 memory, `lastAt`, `lastDay`, `streak`, `lastTask`, `stepAt` per kana), `learner` (task count, gaps, sittings, task intervals, `observed`, the last 200 outcomes, the `tz` of each device, the paces, the last 30 words), `confusions` (asked → given → count above 0), `rules` (per rule introduced, its errors in a row), `words` (per word of the set that is not new, its `WordState`) and `wordsBest` (the most learned words at a `words` event). `fold.state` is live and valid until the next `apply`, which may change any part of it in place, an `ItemState` read from it included; `snapshot()` copies the maps, the items and the lists (and the statistics), so a later `apply` does not change it; `clone()` gives an independent fold, and `clone({ stats: false })` one without statistics.
 
 ### How an event is applied
 
 Each event is applied by the rules of D5 in the [P7 plan](../archive/p7-plan.md#d5-the-fold), as later ADRs amend them:
 
-- **Ignored events.** An event with an unknown kana is counted in `ignored` and skipped, and so are the events of a word session (`words`, `meaning`, the introduction of a word) until the state of a word is built, planned (P13).
-- **Zones.** A session start sets the device's zone, and so does a `test` event. The same-day formula follows the local day of the writing device (`tz` of its last session start or `test` event, 0 without one).
+- **Ignored events.** An event with an unknown kana is counted in `ignored` and skipped. A word is not checked against the set, which the fold does not know.
+- **Zones.** A session start sets the device's zone, and so do a `test` and a `words` event. The same-day formula follows the local day of the writing device (`tz` of the last of them, 0 without one).
 - **Introductions.** An introduction of a kana that is not new is ignored; an answer on a new kana introduces it first, except a `place` answer.
 - **Placement answers.** A right `place` answer on a new kana introduces it as learned, with `firstMemory(3)` and a streak of `GRADUATE`; a wrong one leaves it new. On an introduced kana it is graded by the step rule. It moves no outcome and is in no kana's recall statistics.
 - **Tests.** A `test` event counts in `LogStats.tested`; it is no session and no task.
 - **Tasks.** The introductions and answers of one `(dev, at)` are one task: the first moves the learner's clock and adds one to `tasks`, the others continue it, and every kana they grade takes its number (`lastTask`).
 - **Rows of a placement test.** A row adds one to `tasks` and stops the clock: from the first row of a test to its last, `lastTaskAt` and the sitting's start move on by the time between rows, so that time is in no interval, gap or sitting (`task.testRow`). A `test` event starts a new stop, and an event of the clock at a row's moment runs it again.
+- **Tasks of a word session.** A device is in a word session from its `words` event to its next `start` or `test` (`Data.inWords`). Its tasks take a number and count in their day, but of the clock they move `lastTaskAt` and the gaps only: `taskMs` takes intervals between two kana tasks, and an interval with a word task at either end (`task.words`) moves `sittingStart` on, which is null while a sitting has no kana task. An introduction of a word and a `meaning` begin no task, but for a question of the round.
 - **Reviews.** A review is a `recall` on a kana that is learned before the answer. Only reviews move `observed`; another task on a learned kana, a kana of a `word` included, moves no outcome (ADR 127), and `script` moves none.
 - **The streak.** The streak, the outcomes and a recall's `ok` in the statistics follow the verdict, so a slip counts as right. A right recall adds to the streak only once its step has passed from `stepAt`, which an introduction, an error and a counted recall set (ADR 131).
-- **Words.** The first answer of a task with a `w` adds the word to `learner.words`.
+- **Words.** The first answer of a task with a `w` adds the word to `learner.words`, but not in a word session: the kana session and its outline read that list.
+- **The state of a word.** `nextWord` moves it by an introduction or a `meaning` event, by the rules of [Learning: words](../spec/learning-words.md#learning-a-word): a check counts once a local day and at least `WORD_GAP_MS` = 6 h after the last one or the introduction; any other changes nothing, so two devices that checked a word offline move it once, and a right answer on a `known` word counts only from the third day on. A `WordState` is replaced, never changed in place, so a snapshot shares it.
 - **Rules.** A rule's introduction sets its errors to 0; a rule's answer introduces it, then sets 0 or adds 1.
 - **Time.** A timed answer on a kana (recall, build, fluency, dictation, a kana of a word) is graded against its line, the pace of its task on its device before it ([ADR 115](../adr/115-answer-time-graded-against-the-learners-pace.md)); a correct one without a hint then moves that pace and the pace of every device (`LearnerState.pace`, keyed `recall:<dev>` and `recall`).
 - **A fixed line.** `FoldOptions.line` replaces the line and leaves the pace to follow the answers: the forecast's plays grade every correct answer good with it, and so does the seeded log of the model-cost test.
 
 Statistics are kept only with `stats: true` (otherwise `fold.stats` is null). How the fold is kept fast is in [model-plans.md](model-plans.md#how-the-cost-is-kept-down).
 
-`fold.properties.test.ts` runs 200 seeded logs of 2–3 devices, with words, rule tokens, runs, rows of a placement test with their `test` events and slips among their tasks: any order of delivery with repeats, incremental `apply`, and devices exchanging batches with 30% failed syncs all end in the snapshot of one `foldLog` of every event.
+`fold.properties.test.ts` runs 200 seeded logs of 2–3 devices, with words, rule tokens, runs, rows of a placement test with their `test` events, word sessions with their introductions and meanings, and slips among their tasks: any order of delivery with repeats, incremental `apply`, and devices exchanging batches with 30% failed syncs all end in the snapshot of one `foldLog` of every event.
 
 ## Statistics and the view
 
@@ -119,7 +122,8 @@ It also gives, beside the kana:
 - `opensNext` per track: the first new kana whose parts are learned;
 - the mastered and introduced counts per track;
 - `suggestKatakana`: all 46 basic hiragana learned (ADR 100, point 5);
-- `continueFrom` per track: the first row after `testedTo` with a kana not introduced; null before a test, when there is none and while the track has no kana introduced.
+- `continueFrom` per track: the first row after `testedTo` with a kana not introduced; null before a test, when there is none and while the track has no kana introduced;
+- `words` and `wordsBest` of the state.
 
 "Due" on a screen is `dueFrom !== null && now >= dueFrom`, decided by the page with its clock; the streaks of days are computed from the keys of `stats.days` in `entities/learn` (`lib/progress.ts`).
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as model from './index';
-import { answer, end, intro, start, testEvent } from './testing';
+import { answer, end, intro, meaning, start, testEvent, wordsEvent } from './testing';
 
 describe('@nekotype/model', () => {
   it('exports the constants of D9 as simulated (candidate A4)', () => {
@@ -45,12 +45,16 @@ describe('@nekotype/model', () => {
       ROUND_MAX: 5,
       RULE_ERRORS: 2,
       RULE_WORDS: 2,
+      WORD_RIGHT: 4,
+      WORD_GRADE: 2,
+      WORD_GAP_MS: 21_600_000,
+      WORD_KNOWN_DAYS: 3,
     });
   });
 });
 
 describe('event builders', () => {
-  it('build events of the five types with overrides', () => {
+  it('build events of the seven types with overrides', () => {
     expect(intro('hiragana:あ', { at: 5 })).toEqual({
       t: 'intro',
       k: 'hiragana:あ',
@@ -78,6 +82,18 @@ describe('event builders', () => {
       at: 0,
       dev: 'd1',
       n: 4,
+    });
+    expect(wordsEvent(60, { n: 5 })).toEqual({ t: 'words', tz: 60, at: 0, dev: 'd1', n: 5 });
+    expect(meaning('word:これ', { a: 'wrong', wrong: 'spare:red', n: 6 })).toEqual({
+      t: 'meaning',
+      k: 'word:これ',
+      q: 'check',
+      a: 'wrong',
+      ms: 900,
+      wrong: 'spare:red',
+      at: 0,
+      dev: 'd1',
+      n: 6,
     });
   });
 });

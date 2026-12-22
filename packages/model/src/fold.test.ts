@@ -353,28 +353,6 @@ describe('credit, pairs and confusions', () => {
 });
 
 describe('ignored events', () => {
-  it('counts the events of a word session and changes nothing by them (planned, P13)', () => {
-    const s = session();
-    const dev = 'd1';
-    s.intro(KA);
-    s.answer(KA);
-    const before = s.fold.snapshot();
-    s.add((id) => ({ ...id, dev, t: 'words', tz: 540 }));
-    s.add((id) => ({ ...id, dev, t: 'intro', k: 'word:バカ' }));
-    s.add((id) => ({
-      ...id,
-      dev,
-      t: 'meaning',
-      k: 'word:バカ',
-      q: 'check',
-      a: 'wrong',
-      ms: 900,
-      wrong: 'spare:red',
-    }));
-    expect(s.fold.ignored).toBe(3);
-    expect(s.fold.snapshot()).toEqual(before);
-  });
-
   it('skips an unknown kana, counts it and never throws', () => {
     const fold = createFold({ stats: false });
     expect(fold.apply(intro('hiragana:x', { n: 1 }))).toBe('applied');
