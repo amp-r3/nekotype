@@ -65,11 +65,11 @@ describe('statistics: kana', () => {
     });
   });
 
-  it('ignores tasks that are neither recall nor recognition, introductions and words', () => {
+  it('ignores tasks that are neither recall nor recognition, introductions and rules', () => {
     const events = log(1000, [
       (id) => intro(KA, id),
       (id) => answer(KA, { ...id, task: 'transfer' }),
-      (id) => answer('word:かき', { ...id, task: 'word' }),
+      (id) => answer('rule:sokuon', { ...id, task: 'word' }),
     ]);
     expect(folded(events).kana.size).toBe(0);
   });
@@ -93,7 +93,7 @@ describe('statistics: days', () => {
     const events: LogEvent[] = [
       intro(KA, { at: 0, n: 1 }),
       answer(KA, { at: 1, n: 2, task: 'recognition' }),
-      answer('word:かき', { at: 2, n: 3, task: 'word' }),
+      answer('rule:sokuon', { at: 2, n: 3, task: 'word' }),
       answer(KA, { at: 400 * DAY_MS, n: 4 }),
     ];
     const days = folded(events).days;

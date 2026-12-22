@@ -43,14 +43,14 @@ const events: readonly LogEvent[] = [
     n: 9,
     t: 'answer',
     task: 'word',
-    k: 'word:ねこ',
+    k: 'hiragana:ね',
     ok: true,
     ms: 0,
     hint: false,
     wrong: null,
     alt: null,
     misses: 0,
-    w: null,
+    w: 'ねこ',
   },
   { at: 12_000, dev: DEV, n: 10, t: 'end' },
 ];
@@ -63,6 +63,36 @@ function ev(index: number): LogEvent {
 
 const page = (): LogPage => encodePage(events);
 const answer = ['a', 'recall', 'hiragana:あ', 1, 5, 0, '', ''] as const;
+
+/** The fields of a `meaning` event after its kind, each list with one fault. */
+const badMeanings: readonly (readonly [string, ...unknown[]])[] = [
+  ['a field short', 'word:バカ', 'check', 'right', 5],
+  ['a field more', 'word:バカ', 'check', 'right', 5, '', 1],
+  ['of a kana', 'hiragana:あ', 'check', 'right', 5, ''],
+  ['of a spare meaning', 'spare:red', 'check', 'right', 5, ''],
+  ['of an empty word', 'word:', 'check', 'right', 5, ''],
+  ['of a word too long', `word:${'あ'.repeat(60)}`, 'check', 'right', 5, ''],
+  ['unknown question', 'word:バカ', 'new', 'right', 5, ''],
+  ['unknown answer', 'word:バカ', 'check', 'slip', 5, ''],
+  ['ms 10001', 'word:バカ', 'check', 'right', 10_001, ''],
+  ['ms negative', 'word:バカ', 'check', 'right', -1, ''],
+  ['ms fraction', 'word:バカ', 'check', 'right', 5.5, ''],
+  ['wrong null', 'word:バカ', 'check', 'right', 5, null],
+  ['right with a wrong meaning', 'word:バカ', 'check', 'right', 5, 'word:マッチ'],
+  ['unknown with a wrong meaning', 'word:バカ', 'check', 'unknown', 5, 'spare:red'],
+  ['wrong without the meaning chosen', 'word:バカ', 'check', 'wrong', 5, ''],
+  ['wrong with its own meaning', 'word:バカ', 'check', 'wrong', 5, 'word:バカ'],
+  ['wrong with a kana', 'word:バカ', 'check', 'wrong', 5, 'katakana:カ'],
+  ['wrong with an empty spare meaning', 'word:バカ', 'check', 'wrong', 5, 'spare:'],
+  [
+    'wrong with a spare meaning too long',
+    'word:バカ',
+    'check',
+    'wrong',
+    5,
+    `spare:${'a'.repeat(35)}`,
+  ],
+];
 
 describe('log codec', () => {
   it('round-trips every kind of event, with relative times and null as an empty string', () => {
@@ -97,7 +127,9 @@ describe('log codec', () => {
       ['dt fraction', { ...ok, e: [[0.5, 'e']] }],
       ['unknown kind', { ...ok, e: [[0, 'x']] }],
       ['end with a field', { ...ok, e: [[0, 'e', 1]] }],
-      ['intro with a word', { ...ok, e: [[0, 'i', 'word:ねこ']] }],
+      ['intro of an empty word', { ...ok, e: [[0, 'i', 'word:']] }],
+      ['intro of a word too long', { ...ok, e: [[0, 'i', `word:${'あ'.repeat(60)}`]] }],
+      ['intro of a spare meaning', { ...ok, e: [[0, 'i', 'spare:red']] }],
       ['intro key too long', { ...ok, e: [[0, 'i', `hiragana:${'あ'.repeat(16)}`]] }],
       ['tz too low', { ...ok, e: [[0, 's', -721]] }],
       ['tz too high', { ...ok, e: [[0, 's', 841]] }],
@@ -121,6 +153,10 @@ describe('log codec', () => {
       ['unknown rule', { ...ok, e: [[0, 'a', 'word', 'rule:x', 1, 0, 0, '', '']] }],
       ['intro of an unknown rule', { ...ok, e: [[0, 'i', 'rule:x']] }],
       ['rule as wrong', { ...ok, e: [[0, 'a', 'word', 'hiragana:あ', 0, 5, 0, 'rule:choon', '']] }],
+      [
+        'word answer with a word key',
+        { ...ok, e: [[0, 'a', 'word', 'word:ねこ', 1, 5, 0, '', '']] },
+      ],
       ['mismatch of a word', { ...ok, e: [[0, 'a', 'mismatch', 'word:ねこ', 1, 5, 0, '', '']] }],
       ['script of a rule', { ...ok, e: [[0, 'a', 'script', 'rule:choon', 1, 5, 0, '', '']] }],
       ['place of a word', { ...ok, e: [[0, 'a', 'place', 'word:ねこ', 1, 5, 0, '', '']] }],
@@ -132,6 +168,15 @@ describe('log codec', () => {
       ['test tz too low', { ...ok, e: [[0, 't', -721, 'hiragana']] }],
       ['test tz too high', { ...ok, e: [[0, 't', 841, 'hiragana']] }],
       ['test tz fraction', { ...ok, e: [[0, 't', 0.5, 'hiragana']] }],
+      ['words without a zone', { ...ok, e: [[0, 'w']] }],
+      ['words with a field more', { ...ok, e: [[0, 'w', 0, 1]] }],
+      ['words tz too low', { ...ok, e: [[0, 'w', -721]] }],
+      ['words tz too high', { ...ok, e: [[0, 'w', 841]] }],
+      ['words tz fraction', { ...ok, e: [[0, 'w', 0.5]] }],
+      ...badMeanings.map(([name, ...fields]): [string, unknown] => [
+        `meaning: ${name}`,
+        { ...ok, e: [[0, 'm', ...fields]] },
+      ]),
       ['at overflows', { ...ok, at0: Number.MAX_SAFE_INTEGER, e: [[1, 'e']] }],
     ];
     for (const [name, value] of bad) expect([name, isLogPage(value)]).toEqual([name, false]);
@@ -201,6 +246,73 @@ describe('log codec', () => {
     expect(decodePage(JSON.parse(JSON.stringify(encoded)))).toEqual(row);
   });
 
+  it('round-trips the events of a word session (format 6)', () => {
+    const id = (n: number) => ({ at: 2_000, dev: DEV, n });
+    const session: readonly LogEvent[] = [
+      { ...id(1), t: 'words', tz: 180 },
+      { ...id(2), t: 'intro', k: 'word:バカ' },
+      { ...id(3), t: 'meaning', k: 'word:バカ', q: 'known', a: 'unknown', ms: 0, wrong: null },
+      {
+        ...id(4),
+        t: 'meaning',
+        k: 'word:これ',
+        q: 'check',
+        a: 'wrong',
+        ms: 10_000,
+        wrong: `spare:${'a'.repeat(34)}`,
+      },
+      {
+        ...id(5),
+        t: 'meaning',
+        k: 'word:これ',
+        q: 'round',
+        a: 'wrong',
+        ms: 900,
+        wrong: 'word:バカ',
+      },
+      {
+        ...id(6),
+        at: 2_500,
+        t: 'meaning',
+        k: 'word:これ',
+        q: 'check',
+        a: 'right',
+        ms: 1,
+        wrong: null,
+      },
+    ];
+    const encoded = encodePage(session);
+    expect(encoded.e).toEqual([
+      [0, 'w', 180],
+      [0, 'i', 'word:バカ'],
+      [0, 'm', 'word:バカ', 'known', 'unknown', 0, ''],
+      [0, 'm', 'word:これ', 'check', 'wrong', 10_000, `spare:${'a'.repeat(34)}`],
+      [0, 'm', 'word:これ', 'round', 'wrong', 900, 'word:バカ'],
+      [500, 'm', 'word:これ', 'check', 'right', 1, ''],
+    ]);
+    expect(isLogPage(encoded)).toBe(true);
+    expect(decodePage(JSON.parse(JSON.stringify(encoded)))).toEqual(session);
+  });
+
+  it('reads a page of format 5 and writes its bytes again', () => {
+    const stored = JSON.stringify({
+      dev: DEV,
+      n0: 1,
+      at0: 1_000,
+      e: [
+        [0, 't', 300, 'hiragana'],
+        [0, 'a', 'place', 'hiragana:き', 0, 700, 0, 'hiragana:さ', '', 2],
+        [5, 's', 300],
+        [0, 'i', 'hiragana:あ'],
+        [9, ...answer],
+        [2, 'e'],
+      ],
+    });
+    const events = decodePage(JSON.parse(stored));
+    expect(events).toHaveLength(6);
+    expect(JSON.stringify(encodePage(events ?? []))).toBe(stored);
+  });
+
   it('reads a page of format 4 and writes its bytes again', () => {
     const stored = JSON.stringify({
       dev: DEV,
@@ -235,7 +347,7 @@ describe('log codec', () => {
       e: [
         [0, 'i', 'hiragana:あ'],
         [5, ...answer],
-        [7, 'a', 'word', 'word:ねこ', 0, 0, 0, '', ''],
+        [7, 'a', 'word', 'hiragana:ね', 0, 0, 0, '', ''],
       ],
     });
     const events = decodePage(JSON.parse(stored));

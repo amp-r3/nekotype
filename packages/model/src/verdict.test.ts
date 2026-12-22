@@ -1,7 +1,7 @@
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import { describe, expect, it } from 'vitest';
 import { createFold } from './fold';
-import { isRuleKey, isWordKey } from './items';
+import { isRuleKey } from './items';
 import { answer, syntheticLog } from './testing';
 import { verdictOf } from './verdict';
 import type { Verdict } from './verdict';
@@ -49,18 +49,17 @@ describe('verdictOf (P9 plan, D7)', () => {
     expect(verdictOf(answer(KA, { task: 'script', ok: false }))).toBe('slip');
   });
 
-  it('is right or wrong for a rule and a word item', () => {
+  it('is right or wrong for a rule', () => {
     const rule = answer('rule:sokuon', { task: 'word', w: 'きって' });
     expect(verdictOf(rule)).toBe('right');
     expect(verdictOf({ ...rule, ok: false, misses: 1 })).toBe('wrong');
-    expect(verdictOf(answer('word:かき', { task: 'word', ok: false }))).toBe('wrong');
   });
 
   it('equals the fold’s verdict on every answer of a log with words, rules, runs and slips', () => {
     const fold = createFold({ stats: true });
     const seen: Record<Verdict, number> = { right: 0, slip: 0, wrong: 0 };
     for (const event of syntheticLog({ answers: 6_000, seed: 2, words: true })) {
-      if (event.t !== 'answer' || isRuleKey(event.k) || isWordKey(event.k)) {
+      if (event.t !== 'answer' || isRuleKey(event.k)) {
         fold.apply(event);
         continue;
       }

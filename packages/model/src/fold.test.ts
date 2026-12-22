@@ -217,13 +217,6 @@ describe('observed and outcomes', () => {
     for (let i = 0; i < 250; i++) s.answer(KA, { task: 'recognition' });
     expect(s.fold.state.learner.outcomes.learning).toHaveLength(200);
   });
-
-  it('does not count a word answer as an outcome', () => {
-    const s = session();
-    s.add((id) => answer('word:かき', { task: 'word', ...id }));
-    expect(s.fold.state.learner.outcomes).toEqual({ learning: [], review: [] });
-    expect(s.fold.state.learner.tasks).toBe(1);
-  });
 });
 
 describe('gaps, sittings and task intervals', () => {
@@ -348,17 +341,6 @@ describe('credit, pairs and confusions', () => {
     );
   });
 
-  it('grades the kana of a word that are learned', () => {
-    const s = session();
-    s.intro(KA);
-    for (let i = 0; i < 5; i++) s.answer(KA, {}, LATE);
-    s.intro(KI);
-    const kiBefore = s.copy(KI);
-    s.add((id) => answer('word:かき', { task: 'word', ...id }), 10_000);
-    expect(s.item(KA)?.lastAt).toBe(s.fold.last?.at);
-    expect(s.item(KI)).toEqual(kiBefore);
-  });
-
   it('gives no effect to a slow fluency answer and does not touch the streak', () => {
     const s = session(0, { stats: false, line: () => TARGET });
     s.intro(KA);
@@ -371,6 +353,28 @@ describe('credit, pairs and confusions', () => {
 });
 
 describe('ignored events', () => {
+  it('counts the events of a word session and changes nothing by them (planned, P13)', () => {
+    const s = session();
+    const dev = 'd1';
+    s.intro(KA);
+    s.answer(KA);
+    const before = s.fold.snapshot();
+    s.add((id) => ({ ...id, dev, t: 'words', tz: 540 }));
+    s.add((id) => ({ ...id, dev, t: 'intro', k: 'word:バカ' }));
+    s.add((id) => ({
+      ...id,
+      dev,
+      t: 'meaning',
+      k: 'word:バカ',
+      q: 'check',
+      a: 'wrong',
+      ms: 900,
+      wrong: 'spare:red',
+    }));
+    expect(s.fold.ignored).toBe(3);
+    expect(s.fold.snapshot()).toEqual(before);
+  });
+
   it('skips an unknown kana, counts it and never throws', () => {
     const fold = createFold({ stats: false });
     expect(fold.apply(intro('hiragana:x', { n: 1 }))).toBe('applied');
@@ -716,9 +720,8 @@ describe('pace (ADR 115)', () => {
     expect(g.recall(2900)).toBe(2);
   });
 
-  it('never times a word item or a rule', () => {
+  it('never times a rule', () => {
     const s = session();
-    s.add((id) => answer('word:かき', { task: 'word', ...id }));
     s.add((id) => answer('rule:choon', { task: 'word', w: 'カー', ...id }));
     expect(s.fold.state.learner.pace.size).toBe(0);
   });

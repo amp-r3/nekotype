@@ -204,7 +204,7 @@ function ownedDay(s: StatsData, day: number): MutableDay {
 
 /**
  * An answer of the fold, on the local `day` of its device. `kana` is the kana asked and `track` its
- * track (from `ITEMS`); both are null for a word item and a rule. `ok`: its verdict is not `wrong`.
+ * track (from `ITEMS`); both are null for a rule. `ok`: its verdict is not `wrong`.
  */
 export function noteAnswer(
   s: StatsData,

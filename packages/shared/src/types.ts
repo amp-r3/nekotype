@@ -56,8 +56,12 @@ export type TaskKind =
   | 'script' // hiragana or katakana? (P9)
   | 'place'; // one kana of a row of the placement test (P11)
 
-/** A word item of P12: `word:` and its reading in kana. */
+/** A word of the set of P13 by its main spelling. */
 export type WordKey = `word:${string}`;
+/** A spare meaning by its `id`. */
+export type SpareKey = `spare:${string}`;
+export type MeaningKey = WordKey | SpareKey;
+export type WordClass = 'noun' | 'verb' | 'adjective' | 'adverb' | 'pointing' | 'phrase';
 
 /** Identity and order of an event (ADR 100, point 7). */
 export type EventId = {
@@ -74,7 +78,8 @@ export type RuleKey = 'rule:sokuon' | 'rule:choon';
 
 export type IntroductionEvent = EventId & {
   readonly t: 'intro';
-  readonly k: LearnKanaKey | RuleKey;
+  /** A `WordKey`: the meaning of the word was shown at its introduction. */
+  readonly k: LearnKanaKey | RuleKey | WordKey;
 };
 
 export type AnswerEvent = EventId & {
@@ -82,9 +87,9 @@ export type AnswerEvent = EventId & {
   readonly task: TaskKind;
   /**
    * The kana asked: the composite of `build`, the katakana of `transfer`, the odd kana of
-   * `mismatch`. A `RuleKey` only for a rule token of a word; a `WordKey` only for a word item (P13).
+   * `mismatch`. A `RuleKey` only for a rule token of a word.
    */
-  readonly k: LearnKanaKey | WordKey | RuleKey;
+  readonly k: LearnKanaKey | RuleKey;
   /** Typed: no rejected key and no reveal on it. A choice: the right one. */
   readonly ok: boolean;
   /** Answer time, integer ms, 0–10,000 (recall: A37; other tasks: showing the task → the answer). */
@@ -116,9 +121,32 @@ export type TestEvent = EventId & {
   readonly tz: number;
   readonly track: Track;
 };
+/**
+ * A word session (P13 plan, D2): written with its first event, at its `at`. `tz` as a session
+ * start's. It is no `start` and has no end event.
+ */
+export type WordsEvent = EventId & { readonly t: 'words'; readonly tz: number };
+/** An answer about the meaning of a word (P13 plan, D2); the reading before it is an `answer`. */
+export type MeaningEvent = EventId & {
+  readonly t: 'meaning';
+  readonly k: WordKey;
+  /** `known`: after `I already know it`; `round`: moves nothing. */
+  readonly q: 'known' | 'check' | 'round';
+  readonly a: 'right' | 'wrong' | 'unknown';
+  /** From the question shown to the answer, 0–10,000; no rule reads it. */
+  readonly ms: number;
+  /** The meaning chosen; null unless `a` is `wrong`. */
+  readonly wrong: MeaningKey | null;
+};
 
 export type LogEvent =
-  IntroductionEvent | AnswerEvent | SessionStartEvent | SessionEndEvent | TestEvent;
+  | IntroductionEvent
+  | AnswerEvent
+  | SessionStartEvent
+  | SessionEndEvent
+  | TestEvent
+  | WordsEvent
+  | MeaningEvent;
 
 /** An event before the log gave it its identity (D16). */
 export type EventDraft =
@@ -126,7 +154,9 @@ export type EventDraft =
   | Omit<AnswerEvent, 'dev' | 'n'>
   | Omit<SessionStartEvent, 'dev' | 'n'>
   | Omit<SessionEndEvent, 'dev' | 'n'>
-  | Omit<TestEvent, 'dev' | 'n'>;
+  | Omit<TestEvent, 'dev' | 'n'>
+  | Omit<WordsEvent, 'dev' | 'n'>
+  | Omit<MeaningEvent, 'dev' | 'n'>;
 
 // The log as it travels and is stored (P7 plan, D11): one page is a sync batch, a D1 row and an
 // IndexedDB record.
@@ -144,7 +174,7 @@ type AnswerFields = [
   dt: number,
   t: 'a',
   task: TaskKind,
-  k: LearnKanaKey | WordKey | RuleKey,
+  k: LearnKanaKey | RuleKey,
   ok: 0 | 1,
   ms: number,
   hint: 0 | 1,
@@ -154,11 +184,21 @@ type AnswerFields = [
 
 /** `dt`: `at` minus the previous event's `at` in the page (0 for the first); '' stands for null. */
 export type EncodedEvent =
-  | readonly [dt: number, t: 'i', k: LearnKanaKey | RuleKey]
+  | readonly [dt: number, t: 'i', k: LearnKanaKey | RuleKey | WordKey]
   | EncodedAnswer
   | readonly [dt: number, t: 's', tz: number]
   | readonly [dt: number, t: 'e']
-  | readonly [dt: number, t: 't', tz: number, track: Track];
+  | readonly [dt: number, t: 't', tz: number, track: Track]
+  | readonly [dt: number, t: 'w', tz: number]
+  | readonly [
+      dt: number,
+      t: 'm',
+      k: WordKey,
+      q: MeaningEvent['q'],
+      a: MeaningEvent['a'],
+      ms: number,
+      wrong: MeaningKey | '',
+    ];
 
 export type LogPage = {
   readonly dev: string;
@@ -171,9 +211,9 @@ export type LogPage = {
 
 // Sync batches (spec backend.md, "Request and response bodies")
 
-/** Sync format 5 (P11 plan, D1): the log as batches. */
+/** Sync format 6 (P13 plan, D2): the log as batches. */
 export type SyncRequest = {
-  readonly v: 5;
+  readonly v: 6;
   readonly deviceId: string;
   readonly seq: number;
   /** The highest row id the device has pulled (`meta.pulledId`). */

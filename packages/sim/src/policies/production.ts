@@ -32,12 +32,9 @@ const MS_CAP = 10_000;
 /**
  * How the model hears of a word task (P9 research, part 2):
  * - `none`: not at all (the learner reads, the log has nothing);
- * - `credit`: a `word` answer, which the fold grades by ADR 100's table (each learned kana a hard
- *   review on success, nothing on an error);
- * - `again`: `credit`, and the first kana read wrong as a failed recall;
  * - `recalls`: each kana of the word as a recall of its own, right or wrong, with its own time.
  */
-export type WordMode = 'none' | 'credit' | 'again' | 'recalls';
+export type WordMode = 'none' | 'recalls';
 
 export interface WordOptions {
   /** The words the planner may give: the sim item ids of each word's kana, in reading order. */
@@ -213,32 +210,9 @@ export function createProductionPolicy(
       ok && (slip !== true || slipsHard);
     function recordWord(answer: Answer): void {
       const reads = answer.reads ?? [];
-      const mode = words?.mode ?? 'none';
-      if (mode === 'none') return;
-      if (mode === 'recalls') {
-        for (const r of reads)
-          recall(answer.at, r.item, seenOk(r.ok, r.slip), r.ms, r.confusedWith, r.slip === true);
-        return;
-      }
-      const text = reads.map((r) => ITEMS.get(keyOfId(r.item))?.kana ?? '').join('');
-      emit({
-        t: 'answer',
-        at: answer.at,
-        dev: deviceOf(answer.at),
-        n: (n += 1),
-        task: 'word',
-        k: `word:${text}`,
-        ok: answer.ok,
-        ms: ms(answer.ms),
-        hint: false,
-        wrong: keyOrNull(answer.wrong),
-        alt: null,
-        misses: 0,
-        w: null,
-      });
-      const miss = reads.find((r) => !r.ok);
-      if (mode === 'again' && miss !== undefined)
-        recall(answer.at, miss.item, false, miss.ms, miss.confusedWith);
+      if ((words?.mode ?? 'none') === 'none') return;
+      for (const r of reads)
+        recall(answer.at, r.item, seenOk(r.ok, r.slip), r.ms, r.confusedWith, r.slip === true);
     }
 
     const words13 = options.meanings;
