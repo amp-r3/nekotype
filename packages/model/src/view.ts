@@ -1,10 +1,11 @@
-import type { LearnKanaKey, Track } from '@nekotype/shared/types';
+import type { LearnKanaKey, Track, WordKey } from '@nekotype/shared/types';
 import { DAY_MS, MASTERED_STABILITY_DAYS } from './constants';
 import type { ModelState } from './fold';
 import { ITEMS, trackItems, trackRows } from './items';
 import type { RowId } from './items';
 import { dueFrom } from './learner';
 import type { LogStats, RecallStat } from './stats';
+import type { WordState } from './word-state';
 
 export type ChartState = 'locked' | 'learning' | 'learned' | 'mastered';
 export type KanaView = {
@@ -47,6 +48,9 @@ export type LearnView = {
    * while the track has no kana introduced.
    */
   readonly continueFrom: Readonly<Record<Track, RowId | null>>;
+  /** `ModelState.words` and `ModelState.wordsBest` (P13 plan, D4). */
+  readonly words: ReadonlyMap<WordKey, WordState>;
+  readonly wordsBest: number;
   readonly stats: LogStats;
 };
 
@@ -162,6 +166,8 @@ export function describe(state: ModelState, stats: LogStats): LearnView {
       hiragana: continueFromOf(state, stats, 'hiragana', introduced.hiragana),
       katakana: continueFromOf(state, stats, 'katakana', introduced.katakana),
     },
+    words: state.words,
+    wordsBest: state.wordsBest,
     stats,
   };
 }

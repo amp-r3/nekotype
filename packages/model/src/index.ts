@@ -47,6 +47,10 @@ export {
   CHOICE_OPTIONS,
   CONTRAST_OPTIONS,
   MISMATCH_MAX_KANA,
+  WORD_RIGHT,
+  WORD_GRADE,
+  WORD_GAP_MS,
+  WORD_KNOWN_DAYS,
 } from './constants';
 export {
   createFsrs,
@@ -99,3 +103,12 @@ export type { Reason } from './home';
 export { seededRng } from './rng';
 export { openingKana, readableFrom, wordEntry } from './words';
 export type { WordEntry } from './words';
+export {
+  heldTexts,
+  isAvailable,
+  isMastered,
+  isWordDue,
+  nextCheckDay,
+  wordDueAt,
+} from './word-state';
+export type { SetWord, SpareMeaning, WordClock, WordSet, WordState } from './word-state';

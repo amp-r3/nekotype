@@ -1,10 +1,12 @@
 import type {
   AnswerEvent,
   IntroductionEvent,
+  MeaningEvent,
   SessionEndEvent,
   SessionStartEvent,
   TestEvent,
   Track,
+  WordsEvent,
 } from '@nekotype/shared/types';
 import { STEP_MS } from '../constants';
 
@@ -56,6 +58,19 @@ export function testEvent(
   over: Partial<Omit<TestEvent, 't' | 'tz' | 'track'>> = {},
 ): TestEvent {
   return { ...BASE, ...over, t: 'test', tz, track };
+}
+
+/** The start of a word session (P13 plan, D2). */
+export function wordsEvent(tz = 0, over: Partial<Omit<WordsEvent, 't' | 'tz'>> = {}): WordsEvent {
+  return { ...BASE, ...over, t: 'words', tz };
+}
+
+/** An answer about the meaning of a word: a right check unless `over` says otherwise. */
+export function meaning(
+  k: MeaningEvent['k'],
+  over: Partial<Omit<MeaningEvent, 't' | 'k'>> = {},
+): MeaningEvent {
+  return { ...BASE, q: 'check', a: 'right', ms: 900, wrong: null, ...over, t: 'meaning', k };
 }
 
 /**

@@ -13,7 +13,7 @@ import type { ItemState, ModelState } from './fold';
 import { forecastRow, habitsOf, nextRow, outlineSession, startOf } from './forecast';
 import { trackItems, trackRows } from './items';
 import { syntheticLog } from './testing';
-import { answer, intro, testEvent } from './testing/events';
+import { answer, intro, meaning, testEvent, wordsEvent } from './testing/events';
 
 function seeded(seed: number): Rng {
   let s = seed >>> 0;
@@ -439,5 +439,45 @@ describe('where the forecast starts (P16 plan, D13)', () => {
       at: testAt + plain.gapMs,
       sitting: testAt + plain.gapMs,
     });
+  });
+
+  it('keeps what is left of the sitting after a word session (P13 plan, D3)', () => {
+    const from = last + 60_000;
+    // Ten words, 8 s apart: the reading as an answer of the rule, which grades no kana.
+    const read = Array.from({ length: 10 }, (_, i) => {
+      const id = { at: from + i * 8_000, dev: 'w', n: 2 * i + 2 };
+      return [
+        answer('rule:sokuon', { ...id, task: 'word', w: 'きって' }),
+        meaning('word:きって', { ...id, at: id.at + 3_000, n: id.n + 1 }),
+      ];
+    }).flat();
+    const events = [...log, wordsEvent(0, { at: from, dev: 'w', n: 1 }), ...read];
+    const after = foldLog(events, { stats: false }).state;
+    const end = from + 72_000;
+    expect(after.learner.lastTaskAt).toBe(end);
+    expect(habitsOf(after)).toEqual(habits);
+    // As if the learner had waited: what is left of the sitting is the same, only later.
+    const { sittingStart } = state.learner;
+    if (sittingStart === null) throw new Error('no sitting');
+    const moved = { lastTaskAt: end, sittingStart: sittingStart + (end - last) };
+    const waited: ModelState = { ...state, learner: { ...state.learner, ...moved } };
+    expect(startOf(after, habits, end + 1)).toEqual({
+      at: end + habits.taskMs,
+      sitting: moved.sittingStart,
+    });
+    for (const now of [end + 1, end + 2 * GAP_MIN_MS]) {
+      expect(at(after, now)).toEqual(at(waited, now));
+    }
+  });
+
+  it('begins the next sitting one usual gap after words alone', () => {
+    const at0 = last + 2 * DAY_MS;
+    const alone = [
+      wordsEvent(0, { at: at0, dev: 'w', n: 1 }),
+      answer('rule:sokuon', { at: at0, dev: 'w', n: 2, task: 'word', w: 'きって' }),
+    ];
+    const after = foldLog([...log, ...alone], { stats: false }).state;
+    const next = at0 + habitsOf(after).gapMs;
+    expect(startOf(after, habitsOf(after), at0 + 60_000)).toEqual({ at: next, sitting: next });
   });
 });

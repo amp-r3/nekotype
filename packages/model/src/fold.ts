@@ -1,10 +1,13 @@
 import type {
   EventId,
+  IntroductionEvent,
   LearnKanaKey,
   LogEvent,
   AnswerEvent,
+  MeaningEvent,
   RuleKey,
   Track,
+  WordKey,
 } from '@nekotype/shared/types';
 import {
   ADAPT_RATE,
@@ -21,7 +24,7 @@ import { firstMemory, nextMemory } from './fsrs';
 import type { Grade, Memory } from './fsrs';
 import { eachKanaEffect, isAgain } from './grade';
 import type { EffectSink } from './grade';
-import { ITEMS, isRuleKey, itemOf } from './items';
+import { ITEMS, isRuleKey, isWordKey, itemOf } from './items';
 import type { KanaItem } from './items';
 import { recallsToLearn, stepPassed } from './learner';
 import { compareEvents, eventKey, localDay } from './order';
@@ -41,6 +44,8 @@ import {
   snapshotStats,
 } from './stats';
 import type { KanaLogSlot, LogStats, MutableKana, StatsData } from './stats';
+import { nextWord } from './word-state';
+import type { WordState } from './word-state';
 
 export type Phase = 'learning' | 'learned'; // a new kana has no entry
 
@@ -120,22 +125,26 @@ export type LearnerState = {
   /**
    * The clock of the learner's habits, `lastTaskAt` to `taskMs`: it moves on every task but a row of
    * a placement test, and stops from the first row of a test to its last, so the time a test takes
-   * is in no interval, gap or sitting (P11 plan, D2).
+   * is in no interval, gap or sitting (P11 plan, D2). A task of a word session moves `lastTaskAt`
+   * and `gaps` only: a sitting is the time of its kana (P13 plan, D3).
    */
   readonly lastTaskAt: number | null;
-  /** `at` of the first task of the current sitting (a sitting ends at a gap over an hour). */
+  /**
+   * `at` of the first kana task of the current sitting (a sitting ends at a gap over an hour),
+   * moved on by the time its words took; null while it has no kana task.
+   */
   readonly sittingStart: number | null;
   /** The last 10 gaps of over an hour between two tasks, ms, oldest first. */
   readonly gaps: readonly number[];
-  /** The last 10 finished sittings: first to last task, ms. */
+  /** The last 10 finished sittings with a kana task: first to last task without the words, ms. */
   readonly sittings: readonly number[];
-  /** The last 200 intervals between two tasks of one sitting, ms. */
+  /** The last 200 intervals between two kana tasks of one sitting, ms. */
   readonly taskMs: readonly number[];
   /** Moving average of review outcomes, rate 0.05, from 0.90. */
   readonly observed: number;
   /** The last 200 outcomes of answers on learning kana and of reviews (the forecast). */
   readonly outcomes: { readonly learning: readonly boolean[]; readonly review: readonly boolean[] };
-  /** Per `dev`, the `tz` of its last session start. */
+  /** Per `dev`, the `tz` of its last `start`, `test` or `words`. */
   readonly tz: Readonly<Record<string, number>>;
   /**
    * The paces of ADR 115, keyed by `oneDevice(task, dev)` and `allDevices(task)`: what separates a
@@ -143,8 +152,8 @@ export type LearnerState = {
    */
   readonly pace: ReadonlyMap<string, Pace>;
   /**
-   * The `w` of the last WORDS_RECENT word tasks, oldest first, one per task: the session plan does
-   * not give them again (P9 plan, D9).
+   * The `w` of the last WORDS_RECENT word tasks of the kana sessions, oldest first, one per task: the
+   * session plan does not give them again (P9 plan, D9).
    */
   readonly words: readonly string[];
 };
@@ -161,6 +170,10 @@ export type ModelState = {
   readonly confusions: ReadonlyMap<LearnKanaKey, ReadonlyMap<LearnKanaKey, number>>;
   /** The rules introduced, by key (P9 plan, D8). */
   readonly rules: ReadonlyMap<RuleKey, RuleState>;
+  /** The words of the set that are not new (P13 plan, D4). */
+  readonly words: ReadonlyMap<WordKey, WordState>;
+  /** The most words that were learned at a `words` event: at the end of an earlier word session. */
+  readonly wordsBest: number;
 };
 
 export type FoldOptions = {
@@ -256,7 +269,8 @@ type MutableLearner = {
  * The task being folded (P9 plan, D9): the `(dev, at)` of its first event, its number, whether it
  * has given `learner.words` its word, and whether it moves the learner's clock (a row of a
  * placement test does not). `testRow`: the `at` of the last row of the running test while the clock
- * is stopped, null while it runs (P11 plan, D2).
+ * is stopped, null while it runs (P11 plan, D2). `words`: the last task of the clock was one of a
+ * word session (P13 plan, D3).
  */
 type CurrentTask = {
   dev: string | null;
@@ -265,10 +279,11 @@ type CurrentTask = {
   word: boolean;
   clock: boolean;
   testRow: number | null;
+  words: boolean;
 };
 
 function noTask(): CurrentTask {
-  return { dev: null, at: 0, no: 0, word: false, clock: true, testRow: null };
+  return { dev: null, at: 0, no: 0, word: false, clock: true, testRow: null, words: false };
 }
 
 /**
@@ -317,7 +332,11 @@ type Data = {
   readonly lists: LearnerLists;
   readonly confusions: Map<LearnKanaKey, Map<LearnKanaKey, number>>;
   readonly rules: Map<RuleKey, RuleState>;
+  readonly words: Map<WordKey, WordState>;
+  wordsBest: number;
   readonly task: CurrentTask;
+  /** The devices in a word session: the last of their `words`, `start` and `test` was `words`. */
+  readonly inWords: Set<string>;
   /** Per `dev`, the `n` of every event applied (numbers are cheaper than `eventKey` strings). */
   readonly seen: Map<string, SeenNumbers>;
   /** Null when the fold keeps no statistics. */
@@ -410,7 +429,10 @@ function copyData(d: Data, stats: boolean): Data {
     ...learnerOf(d.learner),
     confusions: copyConfusions(d.confusions),
     rules: new Map(d.rules),
+    words: new Map(d.words),
+    wordsBest: d.wordsBest,
     task: { ...d.task },
+    inWords: new Set(d.inWords),
     seen: new Map([...d.seen].map(([dev, ns]) => [dev, copySeen(ns)])),
     stats: stats ? (d.stats === null ? emptyStats() : copyStats(d.stats)) : null,
     last: d.last,
@@ -424,7 +446,10 @@ function emptyData(stats: boolean): Data {
     ...learnerOf(START),
     confusions: new Map(),
     rules: new Map(),
+    words: new Map(),
+    wordsBest: 0,
     task: noTask(),
+    inWords: new Set(),
     seen: new Map(),
     stats: stats ? emptyStats() : null,
     last: null,
@@ -529,8 +554,17 @@ class LiveFold implements Fold, EffectSink {
   constructor(data: Data, options: FoldOptions) {
     this.data = data;
     this.options = options;
-    const { items, learner, confusions, rules } = data;
-    this.state = { items, learner, confusions, rules };
+    const { items, learner, confusions, rules, words } = data;
+    this.state = {
+      items,
+      learner,
+      confusions,
+      rules,
+      words,
+      get wordsBest() {
+        return data.wordsBest;
+      },
+    };
     const { slots, slotByKey, slotAt } = this;
     for (const [key, item] of items) {
       const kana = ITEMS.get(key);
@@ -568,7 +602,6 @@ class LiveFold implements Fold, EffectSink {
    */
   private applyNew(event: LogEvent, dev: string, ns: SeenNumbers | undefined): void {
     const { data } = this;
-    const { learner } = data;
     if (ns === undefined) {
       const added = emptySeen();
       addSeen(added, event.n);
@@ -581,21 +614,26 @@ class LiveFold implements Fold, EffectSink {
     data.last = event;
 
     if (event.t === 'start') {
-      learner.tz[dev] = event.tz;
-      this.zoneDev = null;
+      this.enter(dev, event.tz, false);
       if (data.stats !== null) noteSession(data.stats, 'start');
     } else if (event.t === 'end') {
       if (data.stats !== null) noteSession(data.stats, 'end');
     } else if (event.t === 'test') {
       // A placement test sets the zone as a session start does, and is no session (P11 plan, D2).
-      learner.tz[dev] = event.tz;
-      this.zoneDev = null;
+      this.enter(dev, event.tz, false);
       // Its rows stop the clock from the first: the time since an earlier test's rows runs.
       data.task.testRow = null;
       if (data.stats !== null) noteTest(data.stats, event.track);
-    } else if (event.t === 'words' || event.t === 'meaning') {
-      // The word session of P13: planned, the fold does not read it yet (P13 plan, D3 and D4).
-      data.ignored += 1;
+    } else if (event.t === 'words') {
+      // A word session is no `start`: no counter of the sessions sees it (P13 plan, D2).
+      this.enter(dev, event.tz, true);
+      let learned = 0;
+      for (const word of data.words.values()) if (word.phase === 'learned') learned += 1;
+      data.wordsBest = Math.max(data.wordsBest, learned);
+    } else if (event.t === 'meaning') {
+      // An answer of a check belongs to the reading before it; one of the round is a task.
+      if (event.q === 'round') this.beginTask(dev, event.at);
+      this.moveWord(event.k, event, dev);
     } else {
       // The key is told apart once: a kana of the table, a rule or unknown.
       const kana = itemOf(event.k);
@@ -608,6 +646,9 @@ class LiveFold implements Fold, EffectSink {
           // Showing a rule again starts its count again (D8).
           data.rules.set(event.k, { errors: 0 });
           if (data.stats !== null) noteRule(data.stats, event.k, data.task.no);
+        } else if (isWordKey(event.k)) {
+          // No task: it belongs to the reading before it (P13 plan, D3).
+          this.moveWord(event.k, event, dev);
         } else {
           data.ignored += 1;
         }
@@ -651,6 +692,8 @@ class LiveFold implements Fold, EffectSink {
         learner: copyLearner(data.learner),
         confusions: copyConfusions(data.confusions),
         rules: new Map(data.rules),
+        words: new Map(data.words),
+        wordsBest: data.wordsBest,
       },
       stats: data.stats === null ? null : snapshotStats(data.stats),
     };
@@ -712,7 +755,24 @@ class LiveFold implements Fold, EffectSink {
     return this.slotAt[at]?.item.phase === 'learned';
   }
 
-  /** The local day of `at` on `dev`, in the zone of its last session start. */
+  /** `dev` starts a session or a test in the zone `tz`; `words`: a word session. */
+  private enter(dev: string, tz: number, words: boolean): void {
+    const { learner, inWords } = this.data;
+    learner.tz[dev] = tz;
+    this.zoneDev = null;
+    if (words) inWords.add(dev);
+    else inWords.delete(dev);
+  }
+
+  /** The introduction of a word or an answer about its meaning (P13 plan, D4). */
+  private moveWord(key: WordKey, event: IntroductionEvent | MeaningEvent, dev: string): void {
+    const { words } = this.data;
+    const word = words.get(key);
+    const next = nextWord(word, event, this.dayOf(dev, event.at));
+    if (next !== undefined && next !== word) words.set(key, next);
+  }
+
+  /** The local day of `at` on `dev`, in the zone of its last `start`, `test` or `words`. */
   private dayOf(dev: string, at: number): number {
     if (dev !== this.zoneDev) {
       this.zone = this.data.learner.tz[dev] ?? 0;
@@ -755,7 +815,7 @@ class LiveFold implements Fold, EffectSink {
     const { learner, task } = this.data;
     if (task.dev === dev && task.at === at) {
       // An event of the clock at the moment of a test row: the clock runs again from there.
-      if (clock && !task.clock) this.runClock(at);
+      if (clock && !task.clock) this.runClock(dev, at);
       return;
     }
     task.dev = dev;
@@ -765,7 +825,7 @@ class LiveFold implements Fold, EffectSink {
     learner.tasks += 1;
     if (this.data.stats !== null) noteDayTask(this.data.stats, this.dayOf(dev, at));
     if (clock) {
-      this.runClock(at);
+      this.runClock(dev, at);
       return;
     }
     task.clock = false;
@@ -779,40 +839,55 @@ class LiveFold implements Fold, EffectSink {
     task.testRow = at;
   }
 
-  /** A task that moves the learner's clock, at `at`. */
-  private runClock(at: number): void {
-    const { learner, task } = this.data;
-    this.noteTask(at);
+  /** A task of `dev` that moves the learner's clock, at `at`. */
+  private runClock(dev: string, at: number): void {
+    const { learner, task, inWords } = this.data;
+    // Most logs have no device in a word session: no lookup then.
+    const words = inWords.size > 0 && inWords.has(dev);
+    this.noteTask(at, words);
     learner.lastTaskAt = at;
+    task.words = words;
     task.clock = true;
     task.testRow = null;
   }
 
-  /** The first `w` of a task goes to the recent words (D9). */
+  /**
+   * The first `w` of a task goes to the recent words (D9), but not from a word session: they are the
+   * words of the kana session, whose places for words the word session leaves as they are.
+   */
   private noteWord(a: AnswerEvent): void {
     const { task } = this.data;
-    if (a.w === null || task.word) return;
+    if (a.w === null || task.word || task.words) return;
     task.word = true;
     pushKept(this.data.learner.words, a.w, WORDS_RECENT);
   }
 
-  /** Rule 3: the learner's clock moves on every task but a row of a placement test (P11 plan, D2). */
-  private noteTask(at: number): void {
-    const { learner } = this.data;
-    const { lastTaskAt } = learner;
+  /**
+   * Rule 3: the learner's clock moves on every task but a row of a placement test (P11 plan, D2).
+   * `words`: a task of a word session, which moves only the gaps (P13 plan, D3).
+   */
+  private noteTask(at: number, words: boolean): void {
+    const { learner, task, lists } = this.data;
+    const { lastTaskAt, sittingStart } = learner;
     if (lastTaskAt === null) {
-      learner.sittingStart = at;
+      learner.sittingStart = words ? null : at;
       return;
     }
     const gap = Math.max(0, at - lastTaskAt);
     if (gap > GAP_MIN_MS) {
       pushKept(learner.gaps, gap, GAPS_KEPT);
-      if (learner.sittingStart !== null) {
-        pushKept(learner.sittings, lastTaskAt - learner.sittingStart, SITTINGS_KEPT);
+      if (sittingStart !== null) {
+        pushKept(learner.sittings, lastTaskAt - sittingStart, SITTINGS_KEPT);
       }
-      learner.sittingStart = at;
+      learner.sittingStart = words ? null : at;
+    } else if (sittingStart === null) {
+      // The first kana task after words alone starts the sitting.
+      if (!words) learner.sittingStart = at;
+    } else if (words || task.words) {
+      // An interval with a word task at either end is cut out of the sitting.
+      learner.sittingStart = sittingStart + gap;
     } else {
-      this.data.lists.taskMs.push(gap);
+      lists.taskMs.push(gap);
     }
   }
 
@@ -976,8 +1051,8 @@ export function foldLog(events: Iterable<LogEvent>, options: FoldOptions): Fold 
 
 /**
  * A fold that starts from a state (a copy; the state is not changed): the forecast plays it
- * forward. It has no statistics, no applied keys and no last event, so any event applies. Not part
- * of the package's index.
+ * forward. It has no words, no statistics, no applied keys and no last event, so any event applies.
+ * Not part of the package's index.
  */
 export function foldFromState(state: ModelState, options: FoldOptions): Fold {
   const data: Data = {
@@ -985,7 +1060,10 @@ export function foldFromState(state: ModelState, options: FoldOptions): Fold {
     ...learnerOf(state.learner),
     confusions: copyConfusions(state.confusions),
     rules: new Map(state.rules),
+    words: new Map(),
+    wordsBest: 0,
     task: noTask(),
+    inWords: new Set(),
     seen: new Map(),
     stats: null,
     last: null,
