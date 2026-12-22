@@ -21,7 +21,7 @@ The original XML is used instead of the [jmdict-simplified](https://github.com/s
 
 JLPT has not published official vocabulary lists since 2010; Waller's lists are the community standard (used by Jisho.org) and are treated as an approximation of each level. The mapping repository is pinned by commit in `sources.json`, like the other sources.
 
-JMdict has fewer Russian glosses than English. The pipeline reads `ru` where present and outputs a coverage report for the selected set; that report, not an external figure, is the basis for O3. The application shows the English meanings in both locales, so `ru` is not written to runtime chunks and costs no download; the Russian meanings of [P13](phases.md#the-set) are written for the project, not taken from JMdict (planned (P13)).
+JMdict has fewer Russian glosses than English. The pipeline reads `ru` where present and outputs a coverage report for the selected set; that report, not an external figure, is the basis for O3. The application shows the English meanings in both locales, so `ru` is not written to runtime chunks and costs no download; the Russian meanings of [P13](learning-words.md#the-set) are written for the project, not taken from JMdict (planned (P13)).
 
 ## Strokes
 

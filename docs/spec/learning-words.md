@@ -1,0 +1,78 @@
+# Learning: words
+
+How the frequent words written in kana are learned with their meanings. All of it is planned (P13): the scope, what comes before the code and the acceptance items are in [Phases](phases.md#p13--words-in-kana). Until then a word is only read, as practice of its kana ([Tasks](learning-tasks.md#words)).
+
+The numbers of this file (days, words, tasks, hours) are checked on the simulator before the code, once it models the memory of a meaning.
+
+## The set
+
+- **About 370 words:** those of the N5 and N4 lists, and those seen at least 3 times in the sentences of P15. A word is in only when kana is its usual spelling. A word the sentences use only as a name or inside another word (マイク, ルーム) is out, and so are forms and patterns of grammar (したい, みたい).
+- **The table** [`kana-words.tsv`](../../packages/content/kana-words.tsv) holds the words in the order they are learned, the most frequent in those sentences first. Claude drafts it and the maintainer reviews it whole.
+- **A meaning** is one or two words, in English and in Russian: what the word mostly means when it is written in kana. It is the one meaning of the word everywhere in the app, the lists and the card included, in place of the dictionary's.
+- **A word written in both scripts** is one record. Its main spelling is the more frequent one in the sentences of P15; with a difference under 3, the more frequent one in the whole of Tatoeba; in a tie, the hiragana. The other spelling stays a word to read: it has the same meaning and no questions, and its card says that it is the same word as バカ and shows its state.
+- **A change of the table** never loses progress. The log names a word by its main spelling, which stays once the word has shipped; meanings, hints and groups may change. The events of a word taken out stay in the log and count for nothing.
+- **The words outside the set** work as before P13: they are read in a session, listed and have a card. In the Russian interface their meaning stays English and is marked `англ.` in the task and on the card; a list has one line above it instead of the marks. The English interface has no marks.
+
+## The word session
+
+The words of the set are learned in a session of their own, `words` / `слова`, apart from the session of kana. Inside the kana session they had to share its few word places: a learner who began katakana after a month of words alone would have had tens of words waiting for four places, and no new word for weeks.
+
+- **The course.** It runs on the screen of a learning session, its line `words · 7 of 18` / `слова · 7 из 18`. It has at most 30 tasks: the words due, of both alphabets, the lowest predicted recall first; then new words in the room that is left. The new words stand between the checks, not in a row at the end.
+- **New words.** While the selected alphabet has new kana, at most 3 a calendar day, and at most 10 words are being learned at a time; after that 6 and 20. The limit of a day holds for all its sessions together, so new words never come in a wave after the last kana or a placement test.
+- **A word is available** once its kana are learned and its rules (っ, ー) introduced. The words of the selected alphabet come first, then those of the other one.
+- **The round** follows the tasks: the kana read wrong, as in any session; then each word introduced in the session, once; then up to 5 words with a wrong meaning, once each. A question of the round is recorded and moves neither the count nor the memory of the word. The new words are asked here because an answer on the day of the introduction makes the first check, a day later, less likely to fail.
+- **The kana session stays as it was,** its places for words included. Only one thing changes: it, its closing word and the reading session never take a word of the set that is being learned or due, because they would show its meaning before its check.
+- **What a word session counts for.** The kana read in it are recorded as in any word, and its day is active. The forecast in sessions, "since the last session" and the counters of sessions stay those of the kana sessions.
+- **An alphabet the learner has not started** is never opened or selected for them.
+
+## Learning a word
+
+- **The introduction.** The learner types the reading, and `Enter` shows the meaning, with its hint when there is one.
+- **The check.** The learner types the reading, then chooses the meaning from four with `1`–`4`, or says `I don't know` / `не знаю` with `Esc` (a button on a phone). After the right meaning the session goes on by itself. After an error the chosen and the right meaning stand side by side, with the hint, until `Enter`; after `I don't know`, the right one alone.
+- **`I already know it` / `уже знаю`.** At an introduction the learner can say so before the meaning shows, and the question comes at once. If the answer is right, the word counts in neither limit of new words and is asked again 3 or more days later; right again, it is learned. An error or `I don't know` at either question shows the meaning, and the word goes the usual way from 0 of 3, taking a place even when all are taken.
+- **No word skips its introduction by itself** because it sounds clear: what sounds clear depends on the languages the learner knows, not on the language of the interface.
+- **An error in the reading** (a wrong or a revealed kana, as in P12) skips the question. The last screen shows the word with its reading and says that the meaning comes later. Nothing is recorded about the meaning. The word is tried again later in the session, once at most, or in the next one. A slip, or an error in っ or ー alone, does not skip the question, and an introduction shows the meaning in any case.
+- **Learned** is 3 of 3. A right check adds 1, and a word has one check a calendar day, at least 6 hours after its introduction or its last check, so that the minutes before and after midnight are not two days. Days may be missed.
+- **After an error** a word being learned starts again from 0 of 3, and a learned or mastered one is learned again from 1 of 3. **`I don't know`** takes one step back instead, from 2 of 3 to 1 of 3, and a learned word to 2 of 3, so that saying so costs less than a wrong guess. A word learned again takes a place even when all are taken; no new word comes until one is free.
+
+## The memory of a meaning
+
+- A meaning has a memory of its own, apart from the kana of the word: FSRS-6 with the default weights, as a kana has. The first check sets it, not the introduction.
+- A right answer is "good"; an error and `I don't know` are "again". The simulator compares "good" with "hard", the grade of a right choice of a kana (A48), and the better one stays.
+- A word being learned is due on the next calendar day, whatever its memory says. A learned word is due as a learned kana is: when its predicted recall would fall below 0.90 by the next session ([Memory and phases](learning.md#memory-and-phases)). An error shortens its interval as FSRS does and does not reset it.
+- **Mastered** is a learned word whose stability is at least 21 days, as for a kana.
+
+## The options of a question
+
+The three wrong meanings are taken from the whole set, so any word can be asked from the first day. The rules, in the order of their priority:
+
+1. **Never broken.** All four words are of one alphabet, since another one would give the answer away; no two of them share an exclusion group; and no wrong one is a word whose check is still to come in the session, since its meaning would be shown before it.
+2. **One part of speech** for all four: the form of a word shows it (a verb ends in an う sound, its meaning starts with "to"), so another one could be ruled out without knowing the word. ハンサム and ドキドキ, the only adjective and the only adverb in katakana, are asked among the nouns.
+3. **Not learned yet.** Two of the three are meanings the learner has not learned: first of the words being learned, then of those not met, then spare meanings.
+
+Within the rules, a meaning the learner has confused with this word comes first. The options and their places are new each time.
+
+**Spare meanings** are about 100 meanings in English and in Russian that belong to no word of the set and stand only as wrong options: at least 12 for each part of speech in hiragana, the rest nouns for katakana. Each has its part of speech and its exclusion groups, as a word has. Without them every option would be a learned word once the set is learned, and the answer could be found by ruling out the others. Their table is drafted and reviewed as the words are.
+
+## Exclusion groups
+
+- **A group** names words close in meaning (`this-that`, `very`), and a word can be in several. Two words of one group never stand in one question, however their meanings are worded: そこ "there" and あそこ "over there". They are not learned at the same time either: the second is introduced once the first is learned.
+- **The groups are the same in both languages:** an overlap in one of them is enough, and a pair in doubt is close. They hold synonyms, forms of one word, and pairs in which the meaning shown for one word is also a common meaning of the other: ついてる "to be lucky" is also said of a lamp that is on, so it is in the group of つく. A rare word with the same spelling makes no group: おごる "to treat" may stand beside "to be conceited", the meaning of 驕る.
+- **The check.** The content build fails when two words, or a word and a spare meaning, without a common group show the same meaning in English or in Russian.
+- **P13 does not ask for the difference inside a group** (それ and あれ, くれる and もらう): it needs sentences, so it is left to P15.
+
+## Hints
+
+- A word that misleads, because it sounds like a word of the learner's language or is written like another Japanese word, has a hint: one line that says what it means and what it does not, `matches to light a fire, not a sports match` / `спички, а не матч` for マッチ. The hint does not tell where the word comes from.
+- **これ, それ, あれ and the other words of the group `this-that`** share one hint, because they are learned weeks apart and their system shows only side by side: `こ is near me, そ near you, あ far from us both` / `こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих`.
+- English and Russian have hints of their own, because their traps differ. A word with no trap in a language has no hint in it.
+
+## Screens
+
+- **The home** has two actions: `continue` for the kana, with its reason and outline as before, and the words, with what their session holds: `words: 8 to review, 3 new` / `слова: 8 повторить, 3 новых`. The numbers are those of one session, so they never promise more than it does. While the kana have a task, `continue` is the main action, on `Enter`; with none, the words are. `nothing to review now` / `сейчас повторять нечего` and the reading session stand there only when neither has a task.
+- **From one to the other.** After a kana session with words waiting, the main action of the summary is the word session, so that both are done in one sitting. The end of a word session leads home.
+- **The end of a word session** shows the words introduced, the words learned and the wrong meanings: the word, the chosen meaning and the right one.
+- **The offer to start an alphabet** on the home says how many words of the set it opens.
+- **"Progress"** has the section `words in kana` / `слова каной`, with a line under it: frequent words that are usually written in kana, no words with kanji here. It shows the number learned out of the set and the words by state. `words by row` / `слова по рядам` stays the list of everything the learner can read.
+- **The word card** has the state, the date of the next check, the other spelling and the hint.
+- **The statistics:** answers about words count for the activity and the streak; the figures of the kana do not change.
