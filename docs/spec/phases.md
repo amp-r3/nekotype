@@ -55,7 +55,8 @@ Specified on Dec 21, 2026, and revised the next day. The learner sees a word wri
 
 - **The simulator** (done on Dec 22, 2026) models the memory of a meaning and runs the word session: `pnpm --filter @nekotype/sim run p13`. With 4 right checks to learn a word and the grade "hard" it meets the lines below ([research note](../research/2026-12-22-p13-word-meanings.md)).
 - **The design** of the question, `I already know it`, the hint, the section, the end of a word session and the home with two actions is drawn and approved (done on Dec 22, 2026: design decisions 226–244).
-- **The review** by the maintainer of the table of words, with the hints added on Dec 22, and of the table of spare meanings.
+- **The review** by the maintainer of the table of words with its hints and of the table of spare meanings (done on Dec 22, 2026: #369, #371 and #373).
+- **The [phase plan](../../p13-plan.md)** says how the phase is built and in which pull requests.
 
 ### Acceptance
 
