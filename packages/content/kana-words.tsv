@@ -183,7 +183,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 たばこ		hiragana	noun	cigarettes	сигареты				4	N5	now: tobacco
 つまらない		hiragana	adjective	boring	скучный			trivial	4	N5	now: dull
 どなた		hiragana	pointing	who (polite)	кто (вежливо)			who	4	N5	
-ノート		katakana	noun	notebook	тетрадь	a notebook; a short note is メモ	обычно тетрадь, а не ноутбук	notes	4	N5	
+ノート		katakana	noun	notebook	тетрадь	a notebook, not a short note	обычно тетрадь, а не ноутбук	notes	4	N5	
 まずい		hiragana	adjective	bad-tasting; awkward	невкусный; скверный			bad	4	N5	
 しっかり		hiragana	adverb	firmly, properly	крепко, как следует			good-well firm everything	4	N4	
 なかなか		hiragana	adverb	quite, rather	весьма, неплохо			very	4	N4	now: very
@@ -312,7 +312,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 いたす		hiragana	verb	to do (humble)	делать (вежливо о себе)			to-do	1	N4	
 エスカレーター		katakana	noun	escalator	эскалатор				1	N4	
 おっしゃる		hiragana	verb	to say (respectful)	говорить (почтительно)			talk	1	N4	
-ガス		katakana	noun	gas (fuel)	газ	gas for cooking and heating; gasoline is ガソリン		fuel	1	N4	
+ガス		katakana	noun	gas (fuel)	газ	gas for cooking and heating, not gasoline		fuel	1	N4	
 ガソリン		katakana	noun	gasoline	бензин			fuel	1	N4	
 コンピュータ		katakana	noun	computer	компьютер			computer	1	N4	
 サラダ		katakana	noun	salad	салат				1	N4	
