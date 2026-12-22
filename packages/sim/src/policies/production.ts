@@ -4,21 +4,26 @@ import {
   dueFrom,
   forecastRow,
   habitsOf,
+  horizonMs,
   ITEMS,
   nextRow,
   nextTask,
   SESSION_TASKS,
+  trackItems,
   trackRows,
 } from '@nekotype/model';
 import type { Fold, ModelState, RowId } from '@nekotype/model';
 import type { AnswerEvent, LearnKanaKey, LogEvent, Track } from '@nekotype/shared/types';
 import type { Item } from '../items';
 import { planWords } from '../words';
-import { placementSession, planSession } from './production-plan';
+import type { Meaning } from '../meanings';
+import { adapter, placementSession, planSession } from './production-plan';
 import type { PlanHost } from './production-plan';
+import { WordModel } from './word-rules';
+import type { WordContext, WordRules, WordTask } from './word-rules';
 import { recognitionOptions } from '../options';
 import { createRng } from '../rng';
-import type { Answer, Policy, Session, Task } from '../policy';
+import type { Answer, MeaningPolicy, Policy, Session, Task } from '../policy';
 import type { PolicyFactory } from '../run';
 
 /** The longest answer time an event holds. */
@@ -81,6 +86,8 @@ export interface ProductionOptions {
    * options above (`words`, `recheck`, `slips`, `endRound`) stay outside this path.
    */
   readonly plan?: boolean | undefined;
+  /** The word session of P13 beside the kana session, which then leaves its words alone. */
+  readonly meanings?: { readonly list: readonly Meaning[]; readonly rules: WordRules } | undefined;
 }
 
 /**
@@ -88,20 +95,22 @@ export interface ProductionOptions {
  * of `@nekotype/model`. It converts the simulator's tasks and answers to keys and events and
  * writes no rule of the fold or the planner (rule 3a). Sim items map to keys by position: the
  * simulator's items are in `ITEMS` order, hiragana first. `track`: the selected track, or a
- * function of the state that picks it (the learner who follows the katakana suggestion).
+ * function of the state and the time that picks it (the learner who follows the katakana suggestion).
  * `options.line`: the fold's line for a timed answer instead of the learner's pace (ADR 115), for
  * the research rules of the adaptive answer-time note. `options.deviceOf`: the `dev` of the events
  * at a time ('sim' without it).
  */
 export function createProductionPolicy(
-  selected: Track | ((state: ModelState) => Track) = 'hiragana',
+  selected: Track | ((state: ModelState, now: number) => Track) = 'hiragana',
   options: ProductionOptions = {},
 ): PolicyFactory {
   const { line } = options;
   const deviceOf = options.deviceOf ?? ((): string => 'sim');
-  const trackOf = (state: ModelState): Track =>
-    typeof selected === 'string' ? selected : selected(state);
   return (items, rng) => {
+    // The time of the last session asked for: what a `selected` that waits for a day reads.
+    let clock = 0;
+    const trackOf = (state: ModelState): Track =>
+      typeof selected === 'string' ? selected : selected(state, clock);
     const keys = keysOf(items);
     const ids = new Map(keys.map((key, id) => [key, id]));
     const idOf = (key: LearnKanaKey): number => {
@@ -232,11 +241,17 @@ export function createProductionPolicy(
         recall(answer.at, miss.item, false, miss.ms, miss.confusedWith);
     }
 
-    const host = (): PlanHost => ({
+    const words13 = options.meanings;
+    // A stream of its own: the kana planner draws as in a run without the words.
+    const wordModel =
+      words13 === undefined
+        ? undefined
+        : new WordModel(words13.list, createRng(0x6a09e667), words13.rules);
+    const host = (held?: ReadonlySet<string>): PlanHost => ({
       items,
       fold,
       rng,
-      words: planWords(),
+      words: held === undefined ? planWords() : planWords().filter((word) => !held.has(word.text)),
       track: () => trackOf(fold.state),
       idOf,
       keyOfId,
@@ -251,8 +266,90 @@ export function createProductionPolicy(
       return row.id;
     };
 
+    const newKana = (track: Track): boolean =>
+      trackItems(track).some((item) => ids.has(item.key) && !fold.state.items.has(item.key));
+    function meaningPolicy(model: WordModel, list: readonly Meaning[]): MeaningPolicy {
+      // The words the run can reach: a run of one track never meets those of the other.
+      const states = list
+        .filter((m) => m.word?.keys.every((key) => ids.has(key)) === true)
+        .map((m) => model.state(m.index));
+      return {
+        newKana(now) {
+          clock = now;
+          return newKana(trackOf(fold.state));
+        },
+        progress: () => ({
+          fresh: states.filter(({ phase }) => phase === 'new').length,
+          learned: states.filter(({ phase }) => phase === 'learned').length,
+        }),
+        session(now) {
+          clock = now;
+          const track = trackOf(fold.state);
+          const ctx: WordContext = {
+            track,
+            newKana: newKana(track),
+            horizonMs: horizonMs(fold.state),
+            available: (word) =>
+              word.keys.every((key) => fold.state.items.get(key)?.phase === 'learned') &&
+              word.rules.every((rule) => fold.state.rules.has(rule)),
+          };
+          const session = model.session(ctx, now);
+          const { apply, eventsOf } = adapter(host());
+          let current: WordTask | undefined;
+          return {
+            next(at) {
+              current = session.next(at);
+              if (current === undefined) return undefined;
+              if (current.kind === 'kana') return { shape: current, reads: [idOf(current.key)] };
+              const { keys: read } = current.word;
+              return { shape: current, reads: current.kind === 'ask' ? [] : read.map(idOf) };
+            },
+            record(at, reads, outcome) {
+              if (current === undefined) throw new Error('an answer to no word task');
+              const first = reads[0];
+              let wrong: readonly LearnKanaKey[] = [];
+              if (first !== undefined) {
+                const task: Task = {
+                  item: first.item,
+                  kind: current.kind === 'kana' ? 'recall' : 'word',
+                  options: [],
+                  review: false,
+                };
+                const answer: Answer = {
+                  task,
+                  at,
+                  ok: first.ok,
+                  ms: first.ms,
+                  wrong: first.confusedWith,
+                  reads,
+                  slip: first.slip === true,
+                };
+                wrong = apply(
+                  eventsOf(
+                    current.kind === 'kana'
+                      ? { kind: 'recall', key: current.key, review: false, round: true }
+                      : {
+                          kind: 'word',
+                          closing: false,
+                          word: { ...current.word, track: current.meaning.track },
+                        },
+                    answer,
+                  ),
+                );
+              }
+              session.record(outcome, wrong, at);
+              current = undefined;
+            },
+          };
+        },
+      };
+    }
+
     const policy: Policy = {
       name: 'production model',
+      ...(wordModel === undefined || words13 === undefined
+        ? {}
+        : { meanings: meaningPolicy(wordModel, words13.list) }),
       learned: (id) => fold.state.items.get(keyOfId(id))?.phase === 'learned',
       placement(track, from) {
         if (options.plan !== true) throw new Error('the placement test needs `plan`');
@@ -272,8 +369,11 @@ export function createProductionPolicy(
         }
         return due;
       },
-      session(): Session {
-        if (options.plan === true) return planSession(host());
+      session(now): Session {
+        clock = now;
+        if (options.plan === true) {
+          return planSession(host(wordModel?.held(now, horizonMs(fold.state))));
+        }
         let count = 0;
         let sinceWord = 0;
         let previous: LearnKanaKey | null = null;

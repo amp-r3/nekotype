@@ -50,7 +50,7 @@ A pnpm workspace ([ADR 027](docs/adr/027-pnpm-workspace-layout-for-the-monorepo.
 | `packages/shared/`  | `@nekotype/shared`  | Types (`Clock`, `Rng`, `Scheduler`, the log events, …), type guards, the codec of log pages and the settings merge, shared by the client and the API                                                |
 | `packages/model/`   | `@nekotype/model`   | The knowledge model of P7: FSRS-6, the kana items, the grade of each answer, the fold of the log, the planner, statistics, the forecast and the outline; pure, runs in a browser, a Worker and Node |
 | `packages/content/` | `@nekotype/content` | The content pipeline (build tool, never bundled): pinned sources, parsers, the word and phrase steps; `generate` writes the content chunks                                                          |
-| `packages/sim/`     | `@nekotype/sim`     | The learner simulation (a tool run by hand, never bundled): a reference learner and the production model through an adapter; `p9` prints the acceptance tables                                      |
+| `packages/sim/`     | `@nekotype/sim`     | The learner simulation (a tool run by hand, never bundled): a reference learner and the production model through an adapter; `p9`, `p11` and `p13` print the acceptance tables                      |
 
 Root scripts run the package scripts with `pnpm -r`; run one package directly with `pnpm --filter @nekotype/web run <script>`.
 

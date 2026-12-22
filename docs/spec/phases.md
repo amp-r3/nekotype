@@ -53,7 +53,7 @@ Specified on Dec 21, 2026, and revised the next day. The learner sees a word wri
 
 ### Before the code
 
-- **The simulator** models the memory of a meaning and runs the word session; its figures confirm the numbers of the rules or change them. It comes before the phase plan, which rests on them.
+- **The simulator** (done on Dec 22, 2026) models the memory of a meaning and runs the word session: `pnpm --filter @nekotype/sim run p13`. With 4 right checks to learn a word and the grade "hard" it meets the lines below ([research note](../research/2026-12-22-p13-word-meanings.md)).
 - **The design** of the question, `I already know it`, the hint, the section, the end of a word session and the home with two actions is drawn and approved. The session on the home also decides whether every 25 learned words are marked: if so, as a calm milestone, not as a level with a badge.
 - **The review** by the maintainer of the table of words, with the hints added on Dec 22, and of the table of spare meanings.
 
@@ -64,7 +64,7 @@ Specified on Dec 21, 2026, and revised the next day. The learner sees a word wri
 - The simulator shows, for a learner who starts katakana right after hiragana, for one who learns words alone for a month between the two, and for one placed by the test:
   - at least 90% of the reviews right, for kana and for words apart;
   - a chance of at most 40% to guess by ruling out the words learned and the other parts of speech, also once the whole set is learned;
-  - at most 5% of the words counted as learned not really known;
+  - at most 5% of the words counted as learned not really known: recalled with a chance under one half just before the check that learned them;
   - repetitions of words late by at most half a day on average;
   - never more than 6 new words a day, apart from those the learner already knew;
   - at most 3 minutes of words a day on average while there is new kana, and at most 7 after it.

@@ -15,7 +15,7 @@ nekotype/
 │   ├── model/      @nekotype/model: the knowledge model of P7 (FSRS-6, items, grades, the fold of the answer log, the planner, statistics and the learn view, the forecast); pure TypeScript for the browser, a Worker and Node; entry points: . and /testing (event builders and the synthetic log, for tests and measurements)
 │   ├── content/    @nekotype/content: dictionary build scripts → JSON chunks; not part of the runtime
 │   ├── shared/     @nekotype/shared; entry points: /types, /runtime (type guards, the codec of log pages, the settings merge, sync constants), /schemas (valibot, server only), /testing (generated test data; for tests and measurements only)
-│   └── sim/        @nekotype/sim: the learner simulation: a reference learner and the production model through an adapter; prints the acceptance tables of P9 and P11 (a tool run by hand, never bundled)
+│   └── sim/        @nekotype/sim: the learner simulation: a reference learner and the production model through an adapter; prints the acceptance tables of P9, P11 and P13 (a tool run by hand, never bundled)
 ├── docs/           the documentation; docs/README.md is its index
 ├── scripts/        check-docs.mjs, docs-rules.mjs and docs-facts.mjs, the check of the documentation (pnpm run docs:check)
 ├── wrangler.toml   the Pages project's configuration: bindings, variables, D1 databases per environment

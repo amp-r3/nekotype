@@ -2,7 +2,7 @@
 
 How the frequent words written in kana are learned with their meanings. All of it is planned (P13): the scope, what comes before the code and the acceptance items are in [Phases](phases.md#p13--words-in-kana). Until then a word is only read, as practice of its kana ([Tasks](learning-tasks.md#words)).
 
-The numbers of this file (days, words, tasks, hours) are checked on the simulator before the code, once it models the memory of a meaning.
+The numbers of this file (days, words, tasks, hours) are checked on the simulator, which models the memory of a meaning: `pnpm --filter @nekotype/sim run p13`. It gave two of them, the 4 right checks and the grade "hard" ([research note](../research/2026-12-22-p13-word-meanings.md)). The memory it assumes is a guess, so the first check of real learners is the figure to compare it with.
 
 ## The set
 
@@ -29,16 +29,16 @@ The words of the set are learned in a session of their own, `words` / `слов�
 
 - **The introduction.** The learner types the reading, and `Enter` shows the meaning, with its hint when there is one.
 - **The check.** The learner types the reading, then chooses the meaning from four with `1`–`4`, or says `I don't know` / `не знаю` with `Esc` (a button on a phone). After the right meaning the session goes on by itself. After an error the chosen and the right meaning stand side by side, with the hint, until `Enter`; after `I don't know`, the right one alone.
-- **`I already know it` / `уже знаю`.** At an introduction the learner can say so before the meaning shows, and the question comes at once. If the answer is right, the word counts in neither limit of new words and is asked again 3 or more days later; right again, it is learned. An error or `I don't know` at either question shows the meaning, and the word goes the usual way from 0 of 3, taking a place even when all are taken.
+- **`I already know it` / `уже знаю`.** At an introduction the learner can say so before the meaning shows, and the question comes at once. If the answer is right, the word counts in neither limit of new words and is asked again 3 or more days later; right again, it is learned. An error or `I don't know` at either question shows the meaning, and the word goes the usual way from 0 of 4, taking a place even when all are taken.
 - **No word skips its introduction by itself** because it sounds clear: what sounds clear depends on the languages the learner knows, not on the language of the interface.
 - **An error in the reading** (a wrong or a revealed kana, as in P12) skips the question. The last screen shows the word with its reading and says that the meaning comes later. Nothing is recorded about the meaning. The word is tried again later in the session, once at most, or in the next one. A slip, or an error in っ or ー alone, does not skip the question, and an introduction shows the meaning in any case.
-- **Learned** is 3 of 3. A right check adds 1, and a word has one check a calendar day, at least 6 hours after its introduction or its last check, so that the minutes before and after midnight are not two days. Days may be missed.
-- **After an error** a word being learned starts again from 0 of 3, and a learned or mastered one is learned again from 1 of 3. **`I don't know`** takes one step back instead, from 2 of 3 to 1 of 3, and a learned word to 2 of 3, so that saying so costs less than a wrong guess. A word learned again takes a place even when all are taken; no new word comes until one is free.
+- **Learned** is 4 of 4, one more than for a kana, because one right answer in four can be a guess: with 3, more than 5% of the words counted as learned were not known. A right check adds 1, and a word has one check a calendar day, at least 6 hours after its introduction or its last check, so that the minutes before and after midnight are not two days. Days may be missed.
+- **After an error** a word being learned starts again from 0 of 4, and a learned or mastered one is learned again from 1 of 4. **`I don't know`** takes one step back instead, from 2 of 4 to 1 of 4, and a learned word to 3 of 4, so that saying so costs less than a wrong guess. A word learned again takes a place even when all are taken; no new word comes until one is free.
 
 ## The memory of a meaning
 
 - A meaning has a memory of its own, apart from the kana of the word: FSRS-6 with the default weights, as a kana has. The first check sets it, not the introduction.
-- A right answer is "good"; an error and `I don't know` are "again". The simulator compares "good" with "hard", the grade of a right choice of a kana (A48), and the better one stays.
+- A right answer is "hard", the grade of a right choice of a kana (A48); an error and `I don't know` are "again". With "good" the intervals grew past the memory of the simulated learner, and fewer than 90% of the reviews were right.
 - A word being learned is due on the next calendar day, whatever its memory says. A learned word is due as a learned kana is: when its predicted recall would fall below 0.90 by the next session ([Memory and phases](learning.md#memory-and-phases)). An error shortens its interval as FSRS does and does not reset it.
 - **Mastered** is a learned word whose stability is at least 21 days, as for a kana.
 

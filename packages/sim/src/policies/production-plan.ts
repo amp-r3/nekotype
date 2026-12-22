@@ -35,7 +35,7 @@ export interface PlanHost {
 type AnswerBase = Pick<AnswerEvent, 't' | 'at' | 'dev' | 'n'>;
 
 /** The conversions between the plan's tasks, the harness's tasks and their answers' events. */
-function adapter(host: PlanHost): {
+export function adapter(host: PlanHost): {
   readonly convert: (task: SessionTask) => Task;
   readonly apply: (events: readonly LogEvent[]) => LearnKanaKey[];
   readonly eventsOf: (shape: SessionTask, answer: Answer) => LogEvent[];

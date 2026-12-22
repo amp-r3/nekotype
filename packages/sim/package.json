@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "p9": "tsx src/p9.ts",
-    "p11": "tsx src/p11.ts"
+    "p11": "tsx src/p11.ts",
+    "p13": "tsx src/p13.ts"
   },
   "dependencies": {
     "@nekotype/engine": "workspace:*",
