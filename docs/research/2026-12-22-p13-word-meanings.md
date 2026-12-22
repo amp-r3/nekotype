@@ -32,7 +32,7 @@ All 36 lines are met. The late words and the days with nothing to do, the faults
 
 ## Other rules
 
-The path "katakana at 46 hiragana"; each row changes one thing.
+The path "katakana at 46 hiragana"; each row changes one thing. The simulator had a copy of the rules with these numbers as options until P13 brought the rules to `packages/model`; the table can be printed again at commit `b13448d` (`PART=rules`).
 
 | case                             | reviews right | truly recalled | first check right | learned, not known | guess, before / after the last word | late, days | most new in a day | min a day, new kana / after | longest day, min | last word met / 95% learned, day | words never met |
 | -------------------------------- | ------------- | -------------- | ----------------- | ------------------ | ----------------------------------- | ---------- | ----------------- | --------------------------- | ---------------- | -------------------------------- | --------------- |

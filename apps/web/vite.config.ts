@@ -65,12 +65,12 @@ export default defineConfig({
               test: /packages[\\/]engine[\\/]src[\\/]data[\\/](tables|tracks)\.ts$|entities[\\/]learn[\\/]lib[\\/]rows\.ts$/,
             },
             // The session plan (`@nekotype/model/session`), which only a session runs: a chunk the
-            // session runtime imports, out of the model the home loads (P9 plan, D29). Its own two
+            // session runtime imports, out of the model the home loads (P9 plan, D29). Its own three
             // modules only: the planner, the fold's types and the tables it reads stay in `model`,
             // and so does `words.ts`, which the home and the word index read (P12 plan, D1).
             {
               name: 'session-plan',
-              test: /packages[\\/]model[\\/]src[\\/](session|placement)\.ts$/,
+              test: /packages[\\/]model[\\/]src[\\/](session|placement|word-plan)\.ts$/,
               includeDependenciesRecursively: false,
             },
             { name: 'model', test: /packages[\\/]model[\\/]src[\\/]/ },

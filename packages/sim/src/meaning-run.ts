@@ -1,9 +1,10 @@
+import { CHOICE_OPTIONS } from '@nekotype/model';
+import type { MeaningKey } from '@nekotype/shared/types';
 import type { Learner } from './learner';
 import { createMeaningLearner } from './meaning-learner';
 import type { MeaningParams } from './meaning-learner';
 import type { Meaning } from './meanings';
-import type { Policy } from './policy';
-import type { WordOutcome } from './policies/word-rules';
+import type { MeaningOutcome, Policy } from './policy';
 import type { Rng } from './rng';
 
 /** The word session of a run (P13). */
@@ -93,7 +94,7 @@ export function createMeaningRun(
   const words = policy.meanings;
   if (words === undefined) throw new Error(`${policy.name} has no word session`);
   const memory = createMeaningLearner(options.list, rng, options.params);
-  const checked = new Set<number>();
+  const checked = new Set<MeaningKey>();
   const days: MeaningDay[] = [];
   let day = emptyDay();
 
@@ -110,53 +111,57 @@ export function createMeaningRun(
         const at = now;
         now += PROMPT_MS + PAUSE_MS;
         day.tasks += 1;
-        if (shape.kind === 'kana') {
+        if (shape.kind === 'recall') {
           const reads = task.reads.map((item) => {
             const r = learner.recall(item, at);
             now += r.ms;
             return { item, ...r };
           });
-          session.record(at, reads, { kind: 'shown' });
+          session.record(at, reads, { kind: 'shown' }, now);
           continue;
         }
-        const { index } = shape.meaning;
+        const { key } = shape.word;
+        const { options } = shape.question;
+        if (options.length !== CHOICE_OPTIONS) {
+          throw new Error(`${key} is asked with ${options.length} options`);
+        }
         const reads = learner.read(task.reads, at);
         now += reads.reduce((sum, r) => sum + r.ms, 0);
         const misread = reads.some((r) => !r.ok);
         if (misread) now += ERROR_MS;
         const before = words.progress().learned;
-        let outcome: WordOutcome;
+        let outcome: MeaningOutcome;
         let p = 0;
-        if (shape.kind === 'introduction' && !memory.claims(index)) {
+        const shownAt = now;
+        if (shape.kind === 'new' && !memory.claims(key)) {
           outcome = { kind: 'shown' };
-          memory.study(index, now);
+          memory.study(key, now);
           now += MEANING_MS;
-        } else if (shape.kind !== 'introduction' && misread) {
+        } else if (shape.kind !== 'new' && misread) {
           outcome = { kind: 'misread' };
         } else {
-          const answer = memory.answer(index, shape.options, now);
-          ({ p } = answer);
-          now += answer.ms + (answer.outcome === 'right' ? 0 : ERROR_MS);
-          outcome = { kind: answer.outcome, chosen: answer.chosen };
+          const answer = memory.answer(key, options, now);
+          ({ p, outcome } = answer);
+          const right = outcome.kind === 'right';
+          now += answer.outcome.ms + (right ? 0 : ERROR_MS);
           if (shape.kind === 'check') {
-            const right = answer.outcome === 'right';
             day.checks += 1;
-            day.late += shape.late;
-            day.guess += shape.guess;
-            if (!checked.has(index)) {
+            day.late += task.late;
+            day.guess += task.guess;
+            if (!checked.has(key)) {
               day.firstChecks += 1;
               if (right) day.firstRight += 1;
             }
-            if (shape.review) {
+            if (task.review) {
               day.reviews += 1;
               day.reviewsRecalled += p;
               if (right) day.reviewsRight += 1;
             }
           }
-          if (shape.kind !== 'ask') checked.add(index);
+          if (shape.kind !== 'again') checked.add(key);
         }
-        if (shape.kind === 'introduction' && outcome.kind !== 'right') day.introduced += 1;
-        session.record(at, reads, outcome);
+        if (shape.kind === 'new' && outcome.kind !== 'right') day.introduced += 1;
+        session.record(at, reads, outcome, shownAt);
         if (words.progress().learned > before) {
           day.learned += 1;
           if (p < NOT_KNOWN_P) day.notKnown += 1;

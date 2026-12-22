@@ -13,3 +13,15 @@ export function seededRng(seed: number): Rng {
     },
   };
 }
+
+/** Fisher–Yates on `rng`, in place. Not part of the package's index. */
+export function shuffle(list: unknown[], rng: Rng): void {
+  for (let i = list.length - 1; i > 0; i -= 1) {
+    const j = Math.min(i, Math.floor(rng.next() * (i + 1)));
+    const a = list[i];
+    const b = list[j];
+    if (a === undefined || b === undefined) continue;
+    list[i] = b;
+    list[j] = a;
+  }
+}

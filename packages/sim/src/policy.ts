@@ -1,5 +1,6 @@
+import type { WordPlanTask } from '@nekotype/model/session';
+import type { MeaningKey } from '@nekotype/shared/types';
 import type { Track } from './items';
-import type { WordOutcome, WordTask } from './policies/word-rules';
 
 /** What a candidate model shows and asks; the harness plays the learner's side. */
 
@@ -70,15 +71,31 @@ export interface ForecastAnswer {
 
 /** A task of the word session, with the ids of the kana the learner reads for it. */
 export interface MeaningTask {
-  readonly shape: WordTask;
+  readonly shape: WordPlanTask;
   /** The kana read, in order; empty for a question of the round. */
   readonly reads: readonly number[];
+  /** A check of a learned word. */
+  readonly review: boolean;
+  /** Whole days since the day the check was due. */
+  readonly late: number;
+  /** The chance to be right by ruling out the learned words. */
+  readonly guess: number;
 }
 
-/** The word session of P13: `record` gets the kana as they were read, then the outcome. */
+/** `shown`: a new word whose meaning was shown at once. `misread`: a check with no question. */
+export type MeaningOutcome =
+  | { readonly kind: 'right' | 'unknown'; readonly ms: number }
+  | { readonly kind: 'wrong'; readonly chosen: MeaningKey; readonly ms: number }
+  | { readonly kind: 'shown' }
+  | { readonly kind: 'misread' };
+
+/**
+ * The word session of P13: `record` gets the kana as they were read at `at`, then the outcome and
+ * the time the meaning was shown or answered.
+ */
 export interface MeaningSession {
   next(now: number): MeaningTask | undefined;
-  record(at: number, reads: readonly KanaRead[], outcome: WordOutcome): void;
+  record(at: number, reads: readonly KanaRead[], outcome: MeaningOutcome, shownAt: number): void;
 }
 
 export interface MeaningPolicy {
