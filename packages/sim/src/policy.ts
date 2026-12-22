@@ -1,4 +1,5 @@
 import type { Track } from './items';
+import type { WordOutcome, WordTask } from './policies/word-rules';
 
 /** What a candidate model shows and asks; the harness plays the learner's side. */
 
@@ -67,6 +68,27 @@ export interface ForecastAnswer {
   readonly high: number;
 }
 
+/** A task of the word session, with the ids of the kana the learner reads for it. */
+export interface MeaningTask {
+  readonly shape: WordTask;
+  /** The kana read, in order; empty for a question of the round. */
+  readonly reads: readonly number[];
+}
+
+/** The word session of P13: `record` gets the kana as they were read, then the outcome. */
+export interface MeaningSession {
+  next(now: number): MeaningTask | undefined;
+  record(at: number, reads: readonly KanaRead[], outcome: WordOutcome): void;
+}
+
+export interface MeaningPolicy {
+  /** The selected track has a kana not introduced. */
+  newKana(now: number): boolean;
+  session(now: number): MeaningSession;
+  /** The words by phase: how many are not introduced, and how many are learned. */
+  progress(): { readonly fresh: number; readonly learned: number };
+}
+
 export interface Policy {
   readonly name: string;
   /** The session the learner starts now; `first` is true for the first session of a sitting. */
@@ -100,6 +122,8 @@ export interface Policy {
   continueFrom?(track: Track): string | undefined;
   /** The model's difficulty of the kana, when it is introduced. */
   difficulty?(id: number): number | undefined;
+  /** The words learned with their meanings; only the production policy with `meanings` has it. */
+  readonly meanings?: MeaningPolicy;
   /** Learned kana due at `now`. */
   due?(now: number): number;
   /** Whether the policy holds the kana as learned now; only the production policy has it (P9 research). */

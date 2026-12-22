@@ -20,6 +20,7 @@ A new note gets its row here in the pull request that adds it; `pnpm run docs:ch
 | How should the model count the task types of P9, words above all? (P9 research, part 2)                            | [2026-11-27-p9-task-types.md](2026-11-27-p9-task-types.md)                                 |
 | Where do words go in a session, when do they start, and how do the P9 task types mix? (P9 research, part 3)        | [2026-11-27-p9-planner.md](2026-11-27-p9-planner.md)                                       |
 | Where do the kana sounds come from? Commons, recordings and three synthesis engines compared (O6, P10)             | [2026-12-09-p10-sound-source.md](2026-12-09-p10-sound-source.md)                           |
+| Do the rules of the word session of P13 hold for a learner who forgets meanings?                                   | [2026-12-22-p13-word-meanings.md](2026-12-22-p13-word-meanings.md)                         |
 
 ## Cost: the sync on Cloudflare and the CI runners
 

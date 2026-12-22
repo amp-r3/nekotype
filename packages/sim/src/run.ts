@@ -5,6 +5,8 @@ import type { Learner, Profile, ReferenceParams } from './learner';
 import type { Answer, KanaRead, Policy, Task } from './policy';
 import { takePlacement } from './placement';
 import type { PlacementOptions } from './placement';
+import { createMeaningRun } from './meaning-run';
+import type { MeaningDay, MeaningOptions } from './meaning-run';
 import type { Timing } from './timing';
 import { createRng } from './rng';
 import type { Rng } from './rng';
@@ -54,6 +56,8 @@ export interface SimOptions {
    * must have `placement`.
    */
   readonly placement?: PlacementOptions;
+  /** The word session of P13 after each kana session; the policy must have `meanings`. */
+  readonly meanings?: MeaningOptions;
 }
 
 /** What the placement test did in a run (P11 plan, D4). */
@@ -138,6 +142,8 @@ export interface RunResult {
   readonly placement: PlacementRun | undefined;
   /** Each day's load (index = day − 1); `waiting` with `Policy.due` only, else 0. */
   readonly load: readonly DayLoad[];
+  /** The words of each day (index = day − 1), with `SimOptions.meanings`; else empty. */
+  readonly meaningDays: readonly MeaningDay[];
 }
 
 export interface Milestone {
@@ -270,6 +276,10 @@ export function simulate(
         );
   let knownAsNew = 0;
   const load: DayLoad[] = [];
+  const meaningRun =
+    options.meanings === undefined
+      ? undefined
+      : createMeaningRun(policy, learner, options.meanings, createRng(seed ^ 0x3c6ef372));
 
   let readsBasicDay: number | undefined;
   let readsTrackDay: number | undefined;
@@ -408,7 +418,7 @@ export function simulate(
     for (const hour of SITTING_HOURS) {
       if (routine.next() < SKIP_CHANCE) continue;
       let now = start + day * DAY_MS + hour * 3_600_000;
-      const end = now + SITTING_MS;
+      let end = now + SITTING_MS;
       let first = true;
       let firstOfDay = dayMs === 0;
       while (now < end) {
@@ -487,6 +497,10 @@ export function simulate(
           session.record(answer);
         }
         tasks += count;
+        // The words come after the kana session, as the summary leads to them.
+        const wordsMs = meaningRun?.session(now, count) ?? 0;
+        now += wordsMs;
+        if (options.meanings?.within !== true) end += wordsMs;
         if (count > 0) {
           sessions += 1;
           intros.push(sessionIntros);
@@ -498,9 +512,10 @@ export function simulate(
                 milestones.set(id, { ...m, learnedSession: sessions, learnedDay: day + 1 });
             }
           }
-        } else if (session.kind === 'learning') break;
+        } else if (session.kind === 'learning' && wordsMs === 0) break;
       }
     }
+    meaningRun?.endDay(dayMs / 60_000);
     load.push({ waiting, reviews: dayReviews, minutes: dayMs / 60_000 });
     if (dayMs > 0 && day < 14) {
       practisedMs += dayMs;
@@ -565,5 +580,6 @@ export function simulate(
             }),
           },
     load,
+    meaningDays: meaningRun?.days ?? [],
   };
 }
