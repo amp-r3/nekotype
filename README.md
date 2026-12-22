@@ -49,14 +49,14 @@ A pnpm workspace ([ADR 027](docs/adr/027-pnpm-workspace-layout-for-the-monorepo.
 | `packages/engine/`  | `@nekotype/engine`  | The NFA romaji engine and the kana tables; imports nothing, runs in a browser or a Worker                                                                                                           |
 | `packages/shared/`  | `@nekotype/shared`  | Types (`Clock`, `Rng`, `Scheduler`, the log events, …), type guards, the codec of log pages and the settings merge, shared by the client and the API                                                |
 | `packages/model/`   | `@nekotype/model`   | The knowledge model of P7: FSRS-6, the kana items, the grade of each answer, the fold of the log, the planner, statistics, the forecast and the outline; pure, runs in a browser, a Worker and Node |
-| `packages/content/` | `@nekotype/content` | The content pipeline (build tool, never bundled): pinned sources, parsers, the word and phrase steps; `generate` writes the content chunks                                                          |
+| `packages/content/` | `@nekotype/content` | The content pipeline (build tool, never bundled): pinned sources, parsers, the word, phrase, stroke and set steps; `generate` writes the content chunks                                             |
 | `packages/sim/`     | `@nekotype/sim`     | The learner simulation (a tool run by hand, never bundled): a reference learner and the production model through an adapter; `p9`, `p11` and `p13` print the acceptance tables                      |
 
 Root scripts run the package scripts with `pnpm -r`; run one package directly with `pnpm --filter @nekotype/web run <script>`.
 
 ### Content pipeline
 
-Words and phrases are generated, never edited by hand. The input files are pinned in `packages/content/sources.json` and mirrored as assets of a GitHub release ([ADR 068](docs/adr/068-content-sources-mirrored-as-release-assets.md)). `pnpm --filter @nekotype/content run fetch` downloads them and checks the sha256. `pnpm --filter @nekotype/content run generate` builds the chunks into `apps/web/src/entities/prompt/content/` and the reports into the package; it is run by hand, never in CI, and its output is committed. The requirements and the files it writes: [packages/content/README.md](packages/content/README.md); the rules: [docs/spec/content.md](docs/spec/content.md).
+Words and phrases are generated, never edited by hand. The input files are pinned in `packages/content/sources.json` and mirrored as assets of a GitHub release ([ADR 068](docs/adr/068-content-sources-mirrored-as-release-assets.md)). `pnpm --filter @nekotype/content run fetch` downloads them and checks the sha256. `pnpm --filter @nekotype/content run generate` builds the chunks into `apps/web/src/entities/prompt/content/` and the reports into the package; it is run by hand, never in CI, and its output is committed. The set of words in kana is written by hand in two tables of the package; `generate --set` rebuilds its chunk without the downloaded files. The requirements and the files it writes: [packages/content/README.md](packages/content/README.md); the rules: [docs/spec/content.md](docs/spec/content.md).
 
 ---
 

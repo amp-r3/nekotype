@@ -1,11 +1,13 @@
 {
-  "contentVersion": "9d688a7a31d0",
+  "contentVersion": "920cf46586e8",
   "counts": {
     "credits": 500,
+    "kana-words": 372,
     "origins": 30,
     "phrases-hiragana": 389,
     "phrases-katakana": 0,
     "phrases-mixed": 111,
+    "spare-meanings": 102,
     "strokes-hiragana": 74,
     "strokes-katakana": 80,
     "words-hiragana": 1070,

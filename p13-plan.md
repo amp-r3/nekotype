@@ -226,7 +226,7 @@ type KanaWordsChunk = {
 ```
 
 - **A named word** is a run of kana in the hint that is a main or other spelling of another word of the set.
-- **The build fails** on: a cell it cannot read; a main spelling, other spelling or `id` given twice; a main spelling that `wordEntry` would reject; a spelling that is in no word chunk; an `id` outside `[a-z0-9-]` or over 32 characters; two rows without a common group with the same meaning in one language (whole strings, as `meanings.test.ts` compares them); a word with fewer than 3 spare meanings of its script and class that share no group with it or with each other.
+- **The build fails** on: a cell it cannot read; a main spelling, other spelling or `id` given twice; a main spelling that `wordEntry` would reject; a spelling that is in no word chunk; an other spelling that is not the main one in the other script; an `id` outside `[a-z0-9-]` or over 32 characters; two rows of one script and class without a common group with the same meaning in one language (whole wordings, as `meanings.test.ts` compares them; そっと and `be-careful` share one and never meet in a question); a word with fewer than 3 spare meanings of its script and class that share no group with it or with each other.
 - **The manifest** counts `kana-words` and `spare-meanings`; `contentVersion` includes the chunk.
 - **A test** builds the chunk from the tables and compares it with the committed file, so CI sees a table changed without `generate --set`.
 

@@ -44,6 +44,10 @@ describe('data integrity: font glyphs sync', () => {
       }
     }
 
+    // The chunk of the set: the Japanese of its spellings and hints.
+    const set = readFileSync(join(contentDir, 'kana-words.json'), 'utf-8');
+    for (const ch of set.match(/[\u3040-\u30ff\u4e00-\u9fff]/g) ?? []) expectedSet.add(ch);
+
     const expectedSorted = Array.from(expectedSet).sort().join('');
     expect(committedGlyphs).toBe(expectedSorted);
   });

@@ -21,7 +21,7 @@ The original XML is used instead of the [jmdict-simplified](https://github.com/s
 
 JLPT has not published official vocabulary lists since 2010; Waller's lists are the community standard (used by Jisho.org) and are treated as an approximation of each level. The mapping repository is pinned by commit in `sources.json`, like the other sources.
 
-JMdict has fewer Russian glosses than English. The pipeline reads `ru` where present and outputs a coverage report for the selected set; that report, not an external figure, is the basis for O3. The application shows the English meanings in both locales, so `ru` is not written to runtime chunks and costs no download; the Russian meanings of [P13](learning-words.md#the-set) are written for the project, not taken from JMdict (planned (P13)).
+JMdict has fewer Russian glosses than English. The pipeline reads `ru` where present and outputs a coverage report for the selected set; that report, not an external figure, is the basis for O3. The application shows the English meanings in both locales, so `ru` is not written to runtime chunks and costs no download; the Russian meanings of [P13](learning-words.md#the-set) are written for the project, not taken from JMdict, and stand in the chunk of the set ([Output](#output)).
 
 ## Strokes
 
@@ -41,7 +41,7 @@ type StrokeGlyph = {
 type StrokeChunk = Record<string, StrokeGlyph>;
 ```
 
-`generate --strokes` builds the stroke chunks alone and keeps the committed word and phrase chunks; the manifest and `contentVersion` cover both.
+`generate --strokes` builds the stroke chunks alone and keeps the committed word, set and phrase chunks; the manifest and `contentVersion` cover them all.
 
 ## Mnemonics
 
@@ -74,12 +74,31 @@ The phrase chunks follow with the phase that ships phrases; until then nothing i
 | Chunk                                                   | Contents                                        |
 | ------------------------------------------------------- | ----------------------------------------------- |
 | `words-hiragana`, `words-katakana`                      | `ContentItem[]`                                 |
+| `kana-words`                                            | `KanaWordsChunk`, the set of P13                |
 | `phrases-hiragana`, `phrases-katakana`, `phrases-mixed` | `ContentItem[]`                                 |
 | `credits`                                               | `PhraseCredit[]`, for `/about` with the phrases |
 | `strokes-hiragana`, `strokes-katakana`, `origins`       | `StrokeChunk` ([Strokes](#strokes))             |
 | `manifest`                                              | `ContentManifest`                               |
 
 Each chunk is the file `<chunk>.json` (for example `words-hiragana.json`). Files are written with sorted keys, 2-space indentation and a final newline, so the build is byte-for-byte reproducible; the folder is excluded from Prettier. `credits.json` is sorted by sentence id.
+
+`kana-words` is built from the two tables of `packages/content`, `kana-words.tsv` and `spare-meanings.tsv` ([Words](learning-words.md#the-set)); nothing in the application loads it yet (planned (P13)). `generate --set` builds it alone, without the downloaded sources, and keeps the other committed chunks; a test compares the committed file with one built from the tables. The manifest counts its two lists as `kana-words` and `spare-meanings`.
+
+```ts
+type Texts = { en: string; ru: string };
+type KanaWordsChunk = {
+  words: {
+    text: string; // the main spelling
+    also?: string; // the spelling in the other script
+    class: WordClass; // every katakana word: `noun`
+    meaning: Texts;
+    hint?: Partial<Texts>;
+    names?: { en?: string[]; ru?: string[] }; // the words of the set each hint names, by main spelling
+    groups: string[];
+  }[];
+  spares: { id: string; script: Track; class: WordClass; meaning: Texts; groups: string[] }[];
+};
+```
 
 The script setting selects chunks: `hiragana` or `katakana` loads that script's chunk, and `both` loads all chunks of the content type.
 
@@ -115,6 +134,7 @@ type ContentManifest = {
 - **Exclusion threshold:** counted per source, after the [selection filters](content-selection.md), and over compile failures only. The build fails if compile failures exceed 5% of the selected items of any source.
 - The glyph set (the kana table, every character of the generated chunks, and `ーっッゃゅょャュョァィゥェォ、。`) updates `glyphs.txt` and the font subset ([ADR 071](../adr/071-glyph-set-from-generated-content.md)); the font budget is in [Budgets and quality](quality.md).
 - The manifest carries `contentVersion`.
+- **The set** fails the build on: a cell that cannot be read; a main spelling, other spelling or `id` given twice; a main spelling the app cannot ask as a word of its script; a spelling in no word chunk; an other spelling that is not the main one in the other script; an `id` outside `[a-z0-9-]` or over 32 characters; two rows of one script and class without a common group with a shared wording of a meaning in one language; a word with fewer than 3 spare meanings of its script and class that share no group with it or with each other.
 - Chunks are split by type and script; each chunk is at most 40 KB gzip.
 - Every character of every learnable kana has a KanjiVG glyph, and every part of the origins table is a group or strokes of its kanji ([Strokes](#strokes)).
 

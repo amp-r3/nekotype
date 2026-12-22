@@ -6,6 +6,7 @@ import { createTokenizer } from './kuromoji';
 import { archiveReader, buildStrokes } from './kanjivg/build';
 import {
   CHUNK_FILES,
+  STROKE_FILES,
   buildManifest,
   checkChunkSizes,
   checkCompileFailures,
@@ -30,10 +31,12 @@ import {
   russianCoverage,
   selectKanaWords,
 } from './words';
+import { SET_FILE, buildWordSet, readSetTables, setCounts } from './word-set';
 
 // The full build: pinned sources (verified by `fetch`) -> words, phrases and strokes -> chunks,
-// credits, manifest and reports. Run by hand, never in CI (it needs .cache/). `--strokes` builds
-// the stroke chunks alone and keeps the committed word and phrase chunks.
+// credits, manifest and reports, and the chunk of the set from its two tables. Run by hand, never
+// in CI (it needs .cache/). `--strokes` builds the stroke chunks alone, `--set` the chunk of the
+// set alone (without .cache/); both keep the other committed chunks.
 const CACHE = new URL('../.cache/', import.meta.url);
 const PACKAGE = new URL('../', import.meta.url);
 const CONTENT = new URL('../../../apps/web/src/entities/prompt/content/', import.meta.url);
@@ -64,24 +67,31 @@ interface Content {
   writeReports: (contentVersion: string, sizes: Record<string, unknown>) => Promise<void>;
 }
 
-/** The committed word and phrase chunks and their counts, for `--strokes`. */
-function committedContent(): Content {
-  const chunks = new Map(
-    CHUNK_FILES.map((name) => [name, readFileSync(new URL(name, CONTENT), 'utf8')]),
-  );
+/** Committed chunks and their counts in the manifest, for `--strokes` and `--set`. */
+function committed(
+  files: readonly string[],
+  keys: readonly string[],
+): { chunks: Map<string, string>; counts: Record<string, number> } {
+  const chunks = new Map(files.map((name) => [name, readFileSync(new URL(name, CONTENT), 'utf8')]));
   const manifest: unknown = JSON.parse(readFileSync(new URL('manifest.json', CONTENT), 'utf8'));
+  const all: unknown =
+    typeof manifest === 'object' && manifest !== null && 'counts' in manifest
+      ? manifest.counts
+      : null;
   const counts: Record<string, number> = {};
-  if (typeof manifest === 'object' && manifest !== null && 'counts' in manifest) {
-    const committed: unknown = manifest.counts;
-    if (typeof committed === 'object' && committed !== null) {
-      for (const name of CHUNK_FILES) {
-        const key = name.replace(/\.json$/, '');
-        const value: unknown = Reflect.get(committed, key);
-        if (typeof value !== 'number') throw new Error(`manifest.json has no count of ${key}`);
-        counts[key] = value;
-      }
-    }
+  for (const key of keys) {
+    const value: unknown =
+      typeof all === 'object' && all !== null ? Reflect.get(all, key) : undefined;
+    if (typeof value !== 'number') throw new Error(`manifest.json has no count of ${key}`);
+    counts[key] = value;
   }
+  return { chunks, counts };
+}
+
+const countKeys = (files: readonly string[]): string[] =>
+  files.map((name) => name.replace(/\.json$/, ''));
+
+function committedContent(): Content {
   // The report keeps the word and phrase step's figures; the version and the sizes follow the build.
   const writeReports = async (
     contentVersion: string,
@@ -92,7 +102,7 @@ function committedContent(): Content {
     if (typeof report !== 'object' || report === null) throw new Error('build-report.json');
     await writeFile(path, serialize({ ...report, contentVersion, sizes }));
   };
-  return { chunks, counts, writeReports };
+  return { ...committed(CHUNK_FILES, countKeys(CHUNK_FILES)), writeReports };
 }
 
 async function buildContent(sources: Sources): Promise<Content> {
@@ -163,20 +173,38 @@ async function buildContent(sources: Sources): Promise<Content> {
   };
 }
 
-async function main(): Promise<void> {
-  const sources = loadSources();
+/** The stroke step; needs .cache/. */
+function buildStrokeContent(sources: Sources) {
   const strokes = buildStrokes(archiveReader(sourceFile(sources, 'kanjivg')));
-  const strokeChunks = serializeStrokeChunks(strokes.chunks);
-  checkDeterministic(strokeChunks, serializeStrokeChunks(strokes.chunks));
+  const chunks = serializeStrokeChunks(strokes.chunks);
+  checkDeterministic(chunks, serializeStrokeChunks(strokes.chunks));
+  return { chunks, counts: strokeCounts(strokes.chunks), audit: strokes.audit };
+}
 
-  const content = process.argv.includes('--strokes')
-    ? committedContent()
-    : await buildContent(sources);
-  const chunks = new Map<string, string>([...content.chunks, ...strokeChunks]);
+/** The set step: the two tables, checked against the spellings of the word chunks. */
+function buildSetContent(words: ReadonlyMap<string, string>) {
+  const set = buildWordSet(readSetTables(words));
+  return { chunks: new Map([[SET_FILE, serialize(set)]]), counts: setCounts(set) };
+}
+
+async function main(): Promise<void> {
+  const setOnly = process.argv.includes('--set');
+  const strokesOnly = process.argv.includes('--strokes');
+  if (setOnly && strokesOnly) throw new Error('give --set or --strokes, not both');
+
+  const strokes = setOnly
+    ? { ...committed(STROKE_FILES, countKeys(STROKE_FILES)), audit: null }
+    : buildStrokeContent(loadSources());
+  const content = setOnly || strokesOnly ? committedContent() : await buildContent(loadSources());
+  const set = strokesOnly
+    ? committed([SET_FILE], ['kana-words', 'spare-meanings'])
+    : buildSetContent(content.chunks);
+
+  const chunks = new Map<string, string>([...content.chunks, ...set.chunks, ...strokes.chunks]);
   const sizes = chunkSizes(chunks);
   checkChunkSizes(sizes);
 
-  const counts = { ...content.counts, ...strokeCounts(strokes.chunks) };
+  const counts = { ...content.counts, ...set.counts, ...strokes.counts };
   const manifest = buildManifest(
     readFileSync(new URL('sources.json', PACKAGE), 'utf8'),
     chunks,
@@ -186,7 +214,9 @@ async function main(): Promise<void> {
   await mkdir(CONTENT, { recursive: true });
   for (const [name, text] of chunks) await writeFile(new URL(name, CONTENT), text);
   await writeFile(new URL('manifest.json', CONTENT), serialize(manifest));
-  await writeFile(new URL('audit-origins.svg', PACKAGE), strokes.audit);
+  if (strokes.audit !== null) {
+    await writeFile(new URL('audit-origins.svg', PACKAGE), strokes.audit);
+  }
   await content.writeReports(manifest.contentVersion, sizes);
 
   console.log(`contentVersion:   ${manifest.contentVersion}`);

@@ -1,6 +1,6 @@
 # Learning: words
 
-How the frequent words written in kana are learned with their meanings. The model computes the state of a word ("Learning a word", "The memory of a meaning") and plans its session (the tasks of "The word session", "The options of a question"); everything else is planned (P13), and nothing opens a word session or writes its events yet. The scope and the acceptance items are in [Phases](phases.md#p13--words-in-kana). Until then a word is only read, as practice of its kana ([Tasks](learning-tasks.md#words)).
+How the frequent words written in kana are learned with their meanings. The model computes the state of a word ("Learning a word", "The memory of a meaning") and plans its session (the tasks of "The word session", "The options of a question"); the content build makes the chunk of the set ([Content](content.md#output)); everything else is planned (P13), and nothing opens a word session or writes its events yet. The scope and the acceptance items are in [Phases](phases.md#p13--words-in-kana). Until then a word is only read, as practice of its kana ([Tasks](learning-tasks.md#words)).
 
 The numbers of this file (days, words, tasks, hours) are checked on the simulator, which models the memory of a meaning: `pnpm --filter @nekotype/sim run p13`. It gave two of them, the 4 right checks and the grade "hard" ([research note](../research/2026-12-22-p13-word-meanings.md)). The memory it assumes is a guess, so the first check of real learners is the figure to compare it with.
 
@@ -58,7 +58,7 @@ Within the rules, a meaning the learner has confused with this word comes first.
 
 - **A group** names words close in meaning (`this-that`, `very`), and a word can be in several. Two words of one group never stand in one question, however their meanings are worded: そこ "there" and あそこ "over there". They are not learned at the same time either: the second is introduced once the first is learned. A word said to be known does not hold back its group, because nothing is being learned there.
 - **The groups are the same in both languages:** an overlap in one of them is enough, and a pair in doubt is close. They hold synonyms, forms of one word, and pairs in which the meaning shown for one word is also a common meaning of the other: ついてる "to be lucky" is also said of a lamp that is on, so it is in the group of つく. A rare word with the same spelling makes no group: おごる "to treat" may stand beside "to be conceited", the meaning of 驕る.
-- **The check.** The content build fails when two words, or a word and a spare meaning, without a common group show the same meaning in English or in Russian.
+- **The check.** The content build fails when two words, or a word and a spare meaning, that can stand in one question (one alphabet, one part of speech) and have no common group show the same meaning in English or in Russian.
 - **P13 does not ask for the difference inside a group** (それ and あれ, くれる and もらう): it needs sentences, so it is left to P15.
 
 ## Hints

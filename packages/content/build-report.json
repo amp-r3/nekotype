@@ -1,5 +1,5 @@
 {
-  "contentVersion": "9d688a7a31d0",
+  "contentVersion": "920cf46586e8",
   "counts": {
     "credits": 500,
     "phrases-hiragana": 389,
@@ -31,6 +31,10 @@
     "credits.json": {
       "gzip": 17447,
       "raw": 133075
+    },
+    "kana-words.json": {
+      "gzip": 15712,
+      "raw": 105155
     },
     "origins.json": {
       "gzip": 5695,

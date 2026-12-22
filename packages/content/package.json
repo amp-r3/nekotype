@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@nekotype/engine": "workspace:*",
+    "@nekotype/model": "workspace:*",
     "@nekotype/shared": "workspace:*"
   },
   "devDependencies": {
