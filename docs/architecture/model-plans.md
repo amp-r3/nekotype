@@ -103,7 +103,7 @@ Internal details keep the cost down and change no result:
 - **Changes in place.** The live fold owns one `ItemState` per kana and a grade changes it in place, while `snapshot()`, `clone()` and `foldFromState` copy the items. A `KanaLog` of the statistics is changed in place too, kept in its kana's slot once looked up, and copied by `snapshot()` and `clone()`.
 - **Lists.** The lists of 200 task intervals and outcomes are not shifted on every answer but assembled when read.
 - **Event numbers.** The applied event numbers of a device are a bitmap, with a plain set for numbers that are not small non-negative integers.
-- **Keys.** An event's key is looked up in `ITEMS` once and told apart as a kana, a rule, a word item or unknown, and the answer of a kana and of a word item are applied apart.
+- **Keys.** An event's key is looked up in `ITEMS` once and told apart as a kana, a rule or unknown.
 - **Order.** `foldLog` checks the order of its list once and then applies each event without comparing it with the last one, skipping only a repeated `(dev, n)`.
 - **Device strings.** An event of the device of the event before it is given that event's `dev` string, so later comparisons find the same string rather than an equal copy.
 - **Kept values.** The zone, the event numbers of the last device and `recallsToLearn` are kept until they change, and so is the day of the last answer.

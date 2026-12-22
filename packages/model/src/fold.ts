@@ -5,7 +5,6 @@ import type {
   AnswerEvent,
   RuleKey,
   Track,
-  WordKey,
 } from '@nekotype/shared/types';
 import {
   ADAPT_RATE,
@@ -20,9 +19,9 @@ import {
 } from './constants';
 import { firstMemory, nextMemory } from './fsrs';
 import type { Grade, Memory } from './fsrs';
-import { eachKanaEffect, eachWordEffect, isAgain } from './grade';
+import { eachKanaEffect, isAgain } from './grade';
 import type { EffectSink } from './grade';
-import { ITEMS, isRuleKey, isWordKey, itemOf } from './items';
+import { ITEMS, isRuleKey, itemOf } from './items';
 import type { KanaItem } from './items';
 import { recallsToLearn, stepPassed } from './learner';
 import { compareEvents, eventKey, localDay } from './order';
@@ -594,8 +593,11 @@ class LiveFold implements Fold, EffectSink {
       // Its rows stop the clock from the first: the time since an earlier test's rows runs.
       data.task.testRow = null;
       if (data.stats !== null) noteTest(data.stats, event.track);
+    } else if (event.t === 'words' || event.t === 'meaning') {
+      // The word session of P13: planned, the fold does not read it yet (P13 plan, D3 and D4).
+      data.ignored += 1;
     } else {
-      // The key is told apart once: a kana of the table, a rule, a word item or unknown.
+      // The key is told apart once: a kana of the table, a rule or unknown.
       const kana = itemOf(event.k);
       if (event.t === 'intro') {
         if (kana !== undefined) {
@@ -622,10 +624,6 @@ class LiveFold implements Fold, EffectSink {
           noteRule(data.stats, event.k, data.task.no);
           noteAnswer(data.stats, event, null, null, this.dayOf(dev, event.at), event.ok);
         }
-      } else if (isWordKey(event.k)) {
-        this.beginTask(dev, event.at);
-        this.noteWord(event);
-        this.applyWord(event, event.k, dev);
       } else {
         data.ignored += 1;
       }
@@ -920,19 +918,6 @@ class LiveFold implements Fold, EffectSink {
     this.correctRecall = right;
     this.answerSlot = slot;
     eachKanaEffect(a, kana.key, Number.POSITIVE_INFINITY, this, kana);
-  }
-
-  /** An answer on a word item, `key` its `k`: it is never timed and has no outcome of its own. */
-  private applyWord(a: AnswerEvent, key: WordKey, dev: string): void {
-    const { data } = this;
-    const day = this.dayOf(dev, a.at);
-    // A word item's verdict is `right` when `ok`, else `wrong`.
-    if (data.stats !== null) noteAnswer(data.stats, a, null, null, day, a.ok);
-    this.answerAt = a.at;
-    this.answerDay = day;
-    this.correctRecall = (a.task === 'recall' || a.task === 'word') && a.ok;
-    this.answerSlot = undefined;
-    eachWordEffect(a, key, this);
   }
 
   private lookUpPaces(task: TimedTask, dev: string): void {

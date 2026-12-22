@@ -214,26 +214,6 @@ describe('grades by task type (ADR 100, point 4)', () => {
     });
   });
 
-  describe('word', () => {
-    it('is hard for each learned kana of the reading, in order', () => {
-      expect(
-        effectsOf(
-          answer('word:きょうと', { task: 'word' }),
-          LINE,
-          only('hiragana:きょ', 'hiragana:と'),
-        ),
-      ).toEqual([grade('hiragana:きょ', 2, false), grade('hiragana:と', 2, false)]);
-    });
-    it('has no effect when wrong', () => {
-      expect(effectsOf(answer('word:きょうと', { task: 'word', ok: false }), LINE, all)).toEqual(
-        [],
-      );
-    });
-    it('has no effect when the task is not a word', () => {
-      expect(effectsOf(answer('word:きょうと', { task: 'recall' }), LINE, all)).toEqual([]);
-    });
-  });
-
   describe('a slip of a recall (P9 plan, D6)', () => {
     const slip = answer(KYA, { ok: false, misses: 1, ms: LINE });
     it('is a correct recall with a hint: hard, with the credit', () => {

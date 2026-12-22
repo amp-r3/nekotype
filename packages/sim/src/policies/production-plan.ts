@@ -1,5 +1,5 @@
 import { readingTokens } from '@nekotype/engine';
-import { isRuleKey, isWordKey, verdictOf } from '@nekotype/model';
+import { isRuleKey, verdictOf } from '@nekotype/model';
 import type { Fold } from '@nekotype/model';
 import type { RowId } from '@nekotype/model';
 import { createPlacementPlan, createSessionPlan } from '@nekotype/model/session';
@@ -122,7 +122,7 @@ export function adapter(host: PlanHost): {
   const apply = (events: readonly LogEvent[]): LearnKanaKey[] => {
     const wrong: LearnKanaKey[] = [];
     for (const event of events) {
-      if (event.t === 'answer' && !isRuleKey(event.k) && !isWordKey(event.k)) {
+      if (event.t === 'answer' && !isRuleKey(event.k)) {
         if (verdictOf(event) === 'wrong' && !wrong.includes(event.k)) wrong.push(event.k);
       }
       host.emit(event);

@@ -4,7 +4,10 @@ import type {
   LearnKanaKey,
   LogEvent,
   LogPage,
+  MeaningEvent,
+  MeaningKey,
   RuleKey,
+  SpareKey,
   TaskKind,
   Track,
   WordKey,
@@ -21,6 +24,7 @@ export const MAX_PAGE_EVENTS = 8_192;
 
 const KANA_KEY_MAX = 24;
 const WORD_KEY_MAX = 64;
+const SPARE_KEY_MAX = 40;
 const MAX_MS = 10_000;
 /** The most rejected keys an answer counts. */
 export const MISSES_MAX = 9;
@@ -73,6 +77,23 @@ function isWordKey(value: unknown): value is WordKey {
   );
 }
 
+function isSpareKey(value: unknown): value is SpareKey {
+  return (
+    typeof value === 'string' &&
+    value.startsWith('spare:') &&
+    value.length > 6 &&
+    value.length <= SPARE_KEY_MAX
+  );
+}
+
+function isMeaningKey(value: unknown): value is MeaningKey {
+  return isWordKey(value) || isSpareKey(value);
+}
+
+function isQuestion(value: unknown): value is MeaningEvent['q'] {
+  return value === 'known' || value === 'check' || value === 'round';
+}
+
 function isRuleKey(value: unknown): value is RuleKey {
   return value === 'rule:sokuon' || value === 'rule:choon';
 }
@@ -89,9 +110,9 @@ function isInt(value: unknown, min: number, max: number): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
 }
 
-/** The `k` of an answer: a kana; for `word` also a word item or a rule. */
+/** The `k` of an answer: a kana; for `word` also a rule. */
 function isAnswerKey(task: TaskKind, value: unknown): boolean {
-  return isKanaKey(value) || (task === 'word' && (isWordKey(value) || isRuleKey(value)));
+  return isKanaKey(value) || (task === 'word' && isRuleKey(value));
 }
 
 /** The fields after `alt`, each of them optional: `misses`, then `w`. */
@@ -104,13 +125,22 @@ function isAnswerTail(event: readonly unknown[]): boolean {
   return typeof w === 'string' && w.length > 0 && w.length <= WORD_TEXT_MAX;
 }
 
+/** The fields after `q`: a meaning chosen goes with a wrong answer only, and is not the word's own. */
+function isMeaningAnswer(k: unknown, a: unknown, ms: unknown, wrong: unknown): boolean {
+  if (!isInt(ms, 0, MAX_MS)) return false;
+  if (a === 'wrong') return isMeaningKey(wrong) && wrong !== k;
+  return (a === 'right' || a === 'unknown') && wrong === '';
+}
+
 function isEncodedEvent(value: unknown): value is EncodedEvent {
   if (!Array.isArray(value)) return false;
   const event: readonly unknown[] = value;
   if (!isInt(event[0], 0, Number.MAX_SAFE_INTEGER)) return false;
   switch (event[1]) {
     case 'i':
-      return event.length === 3 && (isKanaKey(event[2]) || isRuleKey(event[2]));
+      return (
+        event.length === 3 && (isKanaKey(event[2]) || isRuleKey(event[2]) || isWordKey(event[2]))
+      );
     case 'a':
       return (
         isAnswerTail(event) &&
@@ -123,11 +153,19 @@ function isEncodedEvent(value: unknown): value is EncodedEvent {
         (event[8] === '' || isKanaKey(event[8]))
       );
     case 's':
+    case 'w':
       return event.length === 3 && isInt(event[2], MIN_TZ, MAX_TZ);
     case 'e':
       return event.length === 2;
     case 't':
       return event.length === 4 && isInt(event[2], MIN_TZ, MAX_TZ) && isTrack(event[3]);
+    case 'm':
+      return (
+        event.length === 7 &&
+        isWordKey(event[2]) &&
+        isQuestion(event[3]) &&
+        isMeaningAnswer(event[2], event[4], event[5], event[6])
+      );
     default:
       return false;
   }
@@ -191,6 +229,20 @@ export function decodePage(value: unknown): readonly LogEvent[] | null {
       case 't':
         events.push({ ...id, t: 'test', tz: event[2], track: event[3] });
         break;
+      case 'w':
+        events.push({ ...id, t: 'words', tz: event[2] });
+        break;
+      case 'm':
+        events.push({
+          ...id,
+          t: 'meaning',
+          k: event[2],
+          q: event[3],
+          a: event[4],
+          ms: event[5],
+          wrong: event[6] === '' ? null : event[6],
+        });
+        break;
     }
   });
   return events;
@@ -222,6 +274,10 @@ function encodeEvent(event: LogEvent, dt: number): EncodedEvent {
       return [dt, 'e'];
     case 'test':
       return [dt, 't', event.tz, event.track];
+    case 'words':
+      return [dt, 'w', event.tz];
+    case 'meaning':
+      return [dt, 'm', event.k, event.q, event.a, event.ms, event.wrong ?? ''];
   }
 }
 

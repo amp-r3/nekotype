@@ -71,7 +71,7 @@ The state is never stored, synced or migrated: it is `foldLog(events, { stats })
 
 Each event is applied by the rules of D5 in the [P7 plan](../archive/p7-plan.md#d5-the-fold), as later ADRs amend them:
 
-- **Unknown kana.** An event with an unknown kana is counted in `ignored` and skipped.
+- **Ignored events.** An event with an unknown kana is counted in `ignored` and skipped, and so are the events of a word session (`words`, `meaning`, the introduction of a word) until the state of a word is built, planned (P13).
 - **Zones.** A session start sets the device's zone, and so does a `test` event. The same-day formula follows the local day of the writing device (`tz` of its last session start or `test` event, 0 without one).
 - **Introductions.** An introduction of a kana that is not new is ignored; an answer on a new kana introduces it first, except a `place` answer.
 - **Placement answers.** A right `place` answer on a new kana introduces it as learned, with `firstMemory(3)` and a streak of `GRADUATE`; a wrong one leaves it new. On an introduced kana it is graded by the step rule. It moves no outcome and is in no kana's recall statistics.
@@ -80,7 +80,7 @@ Each event is applied by the rules of D5 in the [P7 plan](../archive/p7-plan.md#
 - **Rows of a placement test.** A row adds one to `tasks` and stops the clock: from the first row of a test to its last, `lastTaskAt` and the sitting's start move on by the time between rows, so that time is in no interval, gap or sitting (`task.testRow`). A `test` event starts a new stop, and an event of the clock at a row's moment runs it again.
 - **Reviews.** A review is a `recall` on a kana that is learned before the answer. Only reviews move `observed`; another task on a learned kana, a kana of a `word` included, moves no outcome (ADR 127), and `script` moves none.
 - **The streak.** The streak, the outcomes and a recall's `ok` in the statistics follow the verdict, so a slip counts as right. A right recall adds to the streak only once its step has passed from `stepAt`, which an introduction, an error and a counted recall set (ADR 131).
-- **Words.** A word item (`word:` key) has no outcome of its own and grades the learned kana of its reading. The first answer of a task with a `w` adds the word to `learner.words`.
+- **Words.** The first answer of a task with a `w` adds the word to `learner.words`.
 - **Rules.** A rule's introduction sets its errors to 0; a rule's answer introduces it, then sets 0 or adds 1.
 - **Time.** A timed answer on a kana (recall, build, fluency, dictation, a kana of a word) is graded against its line, the pace of its task on its device before it ([ADR 115](../adr/115-answer-time-graded-against-the-learners-pace.md)); a correct one without a hint then moves that pace and the pace of every device (`LearnerState.pace`, keyed `recall:<dev>` and `recall`).
 - **A fixed line.** `FoldOptions.line` replaces the line and leaves the pace to follow the answers: the forecast's plays grade every correct answer good with it, and so does the seeded log of the model-cost test.

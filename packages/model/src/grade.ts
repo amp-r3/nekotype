@@ -1,7 +1,7 @@
-import type { AnswerEvent, LearnKanaKey, WordKey } from '@nekotype/shared/types';
+import type { AnswerEvent, LearnKanaKey } from '@nekotype/shared/types';
 import { PLACE_SLIP_MISSES } from './constants';
 import type { Grade } from './fsrs';
-import { ITEMS, isRuleKey, isWordKey, itemAt, kanaOfReading } from './items';
+import { ITEMS, isRuleKey, itemAt } from './items';
 import type { KanaItem } from './items';
 
 export type { Grade } from './fsrs';
@@ -30,7 +30,7 @@ export type Effect =
 export interface EffectSink {
   /** The main grade (`main: true`), of `key`, the kana the answer asked. */
   gradeAsked(key: LearnKanaKey, grade: Grade): void;
-  /** A grade of the kana at `slot` (`main: false`): a credit, a pair, a kana of a word item. */
+  /** A grade of the kana at `slot` (`main: false`): a credit or a pair. */
   gradeOther(slot: number, grade: Grade): void;
   confusion(asked: LearnKanaKey, given: LearnKanaKey, delta: 1 | -1): void;
   /** Whether the kana at `slot` is learned. */
@@ -84,40 +84,12 @@ function credit(item: KanaItem | undefined, sink: EffectSink): void {
 }
 
 /**
- * The effects of `effectsOf`, in its order, given to `sink` one at a time: the fold applies them
- * without a list per answer. Each `sink.learned` call comes after the effects before it are applied; no
- * effect changes the answer it reads (a credit, a pair or a word's kana is never the kana asked, and
- * only the main grade moves a phase), so the result is the one of `effectsOf`. `item`: the entry
- * of `answer.k` in `ITEMS`, which the fold has already looked up. Not part of the package's index.
- */
-export function eachEffect(
-  answer: AnswerEvent,
-  line: number,
-  sink: EffectSink,
-  item: KanaItem | undefined,
-): void {
-  const { k } = answer;
-  if (isWordKey(k)) eachWordEffect(answer, k, sink);
-  // A rule has no memory (P9 plan, D8).
-  else if (!isRuleKey(k)) eachKanaEffect(answer, k, line, sink, item);
-}
-
-/**
- * `eachEffect` for a word item, `key` its `answer.k`: the fold, which has told a word item from a
- * kana and a rule once, calls it directly. Not part of the package's index.
- */
-export function eachWordEffect(answer: AnswerEvent, key: WordKey, sink: EffectSink): void {
-  // ADR 100's sketch, kept for the word items of P13.
-  if (answer.task !== 'word' || !answer.ok) return;
-  for (const part of kanaOfReading(key.slice('word:'.length))) {
-    const slot = ITEMS.get(part)?.slot;
-    if (slot !== undefined && sink.learned(slot)) sink.gradeOther(slot, 2);
-  }
-}
-
-/**
- * `eachEffect` for a kana, `k` its `answer.k` and `item` its entry in `ITEMS`: the fold, which has
- * told a word item from a kana and a rule once, calls it directly. Not part of the package's index.
+ * The effects of `effectsOf` for an answer on a kana, in its order, given to `sink` one at a time:
+ * the fold applies them without a list per answer. Each `sink.learned` call comes after the effects
+ * before it are applied; no effect changes the answer it reads (a credit or a pair is never the kana
+ * asked, and only the main grade moves a phase), so the result is the one of `effectsOf`. `k`: its
+ * `answer.k`; `item`: its entry in `ITEMS`, which the fold has already looked up. Not part of the
+ * package's index.
  */
 export function eachKanaEffect(
   answer: AnswerEvent,
@@ -251,10 +223,12 @@ export function effectsOf(
 ): readonly Effect[] {
   const effects: Effect[] = [];
   const { k } = answer;
-  const item = isWordKey(k) || isRuleKey(k) ? undefined : ITEMS.get(k);
+  // A rule has no memory (P9 plan, D8).
+  if (isRuleKey(k)) return effects;
   const keyAt = (slot: number): LearnKanaKey | undefined => itemAt(slot)?.key;
-  eachEffect(
+  eachKanaEffect(
     answer,
+    k,
     line,
     {
       gradeAsked(key, grade) {
@@ -272,7 +246,7 @@ export function effectsOf(
         return key !== undefined && learned(key);
       },
     },
-    item,
+    ITEMS.get(k),
   );
   return effects;
 }

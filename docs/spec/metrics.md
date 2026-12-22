@@ -62,9 +62,11 @@ type Track = 'hiragana' | 'katakana';
 type EventId = { at: number; dev: string; n: number };
 
 type RuleKey = 'rule:sokuon' | 'rule:choon'; // っ and ー: no memory
+type WordKey = `word:${string}`; // a word of the set by its main spelling, at most 64 characters
+type SpareKey = `spare:${string}`; // a spare meaning by its `id`, at most 40 characters
 
 type LogEvent =
-  | (EventId & { t: 'intro'; k: KanaKey | RuleKey })
+  | (EventId & { t: 'intro'; k: KanaKey | RuleKey | WordKey }) // a word: its meaning was shown
   | (EventId & {
       t: 'answer';
       task: TaskKind; // 'recall', 'recognition', …, 'place' (a kana of a placement test row)
@@ -79,10 +81,20 @@ type LogEvent =
     })
   | (EventId & { t: 'start'; tz: number }) // the device's UTC offset in minutes
   | (EventId & { t: 'end' })
-  | (EventId & { t: 'test'; tz: number; track: Track }); // a placement test: no session
+  | (EventId & { t: 'test'; tz: number; track: Track }) // a placement test: no session
+  | (EventId & { t: 'words'; tz: number }) // a word session: no `start`, and no end event
+  | (EventId & {
+      t: 'meaning';
+      k: WordKey;
+      q: 'known' | 'check' | 'round'; // `known`: after "I already know it"; `round`: moves nothing
+      a: 'right' | 'wrong' | 'unknown';
+      ms: number; // from the question shown to the answer, integer, 0–10,000; no rule reads it
+      wrong: WordKey | SpareKey | null; // the meaning chosen; null unless `a` is `wrong`
+    });
 ```
 
 - **The state is a fold.** `foldLog` of `@nekotype/model` applies the events in order (time, then device id, then `n`) to an empty state and gives the memory of each kana, the learner's values and the statistics; it is never stored or synced. The screens read `describe(state, stats)`: each kana's state, due and next review time, last 10 recall answers, median, accuracy, recognition counts and confusions; the statistics hold the per-day answers, the counts of sessions started and finished, and for each kana the number of the session that introduced it (`introducedIn`: the count of `start` events folded when the kana entered the state, so 0 before any start).
+- **The events of a word session** ([ADR 139](../adr/139-log-and-sync-format-6-and-the-meaning-event.md)). `words` is written with the first event of the session, at its `at`. The reading of a word is logged as in a kana session, one `answer` per kana, and the `meaning` event follows with an `at` of its own. Nothing writes these events yet and the fold counts them as ignored: the state of a word is planned (P13).
 - **The placement test in the statistics** ([ADR 137](../adr/137-log-and-sync-format-5-and-the-placement-answer.md)). They hold the `test` events of each track (`tested`) and the row of the last `place` answer of each track in the fold's order (`testedTo`, null before any); the view gives from it the row a new test continues from (`continueFrom`): the first later row of the track with a kana not introduced, null when there is none and while the track has no kana introduced. A `test` event sets its device's zone as `start` does and is no session. For each kana a `place` answer introduced, the statistics keep the number of its test, `tested` of its track at that answer (`placedIn`): the forecast history drops a forecast shown with fewer tests ([Learning](learning.md#forecast)).
 - **The order of introduction** (P12). For each kana and rule in the state, the statistics keep the number of the fold's task at which it first entered the state (`introOrder`): a kana by its `intro`, by an answer that finds it new or by a right `place` answer; a rule by its `intro` or its first answer, whichever the fold meets first. The kana of one task share its number, as the kana of a placement test row do. The largest number among a word's kana and rules is when the learner could first read it ([Learning](learning-session.md#the-session-plan)); the newest words on `/` and the words a session made readable come from it.
 - **The counts of P16** (#330). For each introduced kana the statistics keep its typed answers in a row not judged `wrong` (`rightInARow`): any answer on the kana judged `wrong` sets it to 0, a right choice leaves it; the right `place` answer that introduces a kana is its first. For each local day they keep its tasks by the fold's count (`dayTasks`): an introduction, a word, a run and a row of the placement test are one task each, the events of one task count once, on the day of its first event. Both stand beside `KanaLog` and `DayLog`, not in them.

@@ -1,6 +1,6 @@
 import type { AnswerEvent, TaskKind } from '@nekotype/shared/types';
 import { PACE_MIN, PACE_QUANTILE, PACE_STEP } from './constants';
-import { isRuleKey, isWordKey } from './items';
+import { isRuleKey } from './items';
 
 /**
  * The learner's pace (ADR 115): per task type graded by time and per device, a streaming
@@ -59,7 +59,7 @@ export function notePace(pace: LivePace, x: number): void {
   pace.count += 1;
 }
 
-/** Whether an answer is timed: a timed task on a kana; a word item or a rule never is. */
+/** Whether an answer is timed: a timed task on a kana; a rule never is. */
 export function isTimedAnswer(a: AnswerEvent): boolean {
-  return isTimed(a.task) && !isWordKey(a.k) && !isRuleKey(a.k);
+  return isTimed(a.task) && !isRuleKey(a.k);
 }

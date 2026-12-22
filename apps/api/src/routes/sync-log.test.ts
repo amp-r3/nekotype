@@ -7,8 +7,8 @@ import { PULL_PAGE_BYTES, PULL_PAGE_ROWS } from '../db/batches';
 import { countingDb, signedInUser } from '../test-support';
 import { testDeps } from '../test-deps';
 
-// Sync format 5 (P7 plan, D11–D15; P9 plan, D3; P11 plan, D1): the log as batches, one D1 row per batch, pulls of the rows of
-// other devices. The checks common to every request are in `sync.test.ts`.
+// Sync format 6 (P7 plan, D11–D15; P13 plan, D2): the log as batches, one D1 row per batch, pulls
+// of the rows of other devices. The checks common to every request are in `sync.test.ts`.
 
 const START = 1_700_000_000_000;
 const A = '11111111-1111-4111-8111-111111111111';
@@ -70,7 +70,7 @@ function page(dev: string, n0: number, count: number, at0 = START): LogPage {
 
 function batch(seq: number, over: Partial<SyncRequest> = {}): SyncRequest {
   return {
-    v: 5,
+    v: 6,
     deviceId: A,
     seq,
     after: 0,
@@ -109,7 +109,7 @@ async function seedRow(userId: string, id: number, dev: string, log: string): Pr
     .run();
 }
 
-describe('POST /api/sync, format 5', () => {
+describe('POST /api/sync, format 6', () => {
   it('stores a batch as one row, answers the last seq and no more', async () => {
     const { id, cookie } = await newUser();
     const body = batch(1);
@@ -377,6 +377,45 @@ describe('GET /api/sync?deviceId=&after=', () => {
     expect((await post(setup(), cookie, batch(1, { log }))).status).toBe(200);
     const rows = await batchRows(id);
     expect(rows.map((row) => row.log)).toEqual([JSON.stringify(log)]);
+  });
+
+  it('stores a page of a word session (format 6)', async () => {
+    const { id, cookie } = await newUser();
+    const events: LogEvent[] = [
+      { at: START, dev: A, n: 1, t: 'words', tz: 300 },
+      { at: START, dev: A, n: 2, t: 'intro', k: 'word:バカ' },
+      {
+        at: START + 900,
+        dev: A,
+        n: 3,
+        t: 'meaning',
+        k: 'word:これ',
+        q: 'check',
+        a: 'wrong',
+        ms: 900,
+        wrong: 'spare:red',
+      },
+    ];
+    const log = encodePage(events);
+    expect((await post(setup(), cookie, batch(1, { log }))).status).toBe(200);
+    const rows = await batchRows(id);
+    expect(rows.map((row) => row.log)).toEqual([JSON.stringify(log)]);
+  });
+
+  it('serves a row of format 5 as it was stored', async () => {
+    const { id, cookie } = await newUser();
+    const stored = JSON.stringify({
+      dev: B,
+      n0: 1,
+      at0: START,
+      e: [
+        [0, 't', 300, 'hiragana'],
+        [0, 'a', 'place', 'hiragana:き', 0, 700, 0, '', '', 2],
+      ],
+    });
+    await seedRow(id, 1, B, stored);
+    const response = await get(setup(), cookie, `deviceId=${A}&after=0`);
+    expect(await response.text()).toContain(`"log":${stored}`);
   });
 
   it('serves a row of format 4 as it was stored', async () => {

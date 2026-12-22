@@ -60,7 +60,7 @@ export {
 export type { Fsrs, Grade, Memory } from './fsrs';
 export { effectsOf } from './grade';
 export type { Effect } from './grade';
-export { ITEMS, isRuleKey, isWordKey, kanaOfReading, trackItems, trackRows } from './items';
+export { ITEMS, isRuleKey, kanaOfReading, trackItems, trackRows } from './items';
 export type { KanaItem, RowId } from './items';
 export {
   dueFrom,

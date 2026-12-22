@@ -64,12 +64,12 @@ The cookie `nt_session=verify-token` is the signed-in test user. Go through 5173
 
 ```bash
 API=http://localhost:5173/api; AUTH='Cookie: nt_session=verify-token'; ORIGIN='Origin: http://localhost:5173'
-BODY='{"v":5,"deviceId":"018f0000-0000-7000-8000-0000000000e2","seq":1,"after":0,"log":null,"settings":null}'
+BODY='{"v":6,"deviceId":"018f0000-0000-7000-8000-0000000000e2","seq":1,"after":0,"log":null,"settings":null}'
 curl -sS -w ' %{http_code}\n' -H "$AUTH" $API/me                                         # 200, the profile
 curl -sS -w ' %{http_code}\n' -H "$AUTH" -H "$ORIGIN" -d "$BODY" $API/sync               # 200 {"lastSeq":1,...}
 curl -sS -w ' %{http_code}\n' $API/me                                                    # 401 unauthenticated
 curl -sS -w ' %{http_code}\n' -H "$AUTH" -d "$BODY" $API/sync                            # 403 bad_origin
-curl -sS -w ' %{http_code}\n' -H "$AUTH" -H "$ORIGIN" -d '{"v":4}' $API/sync             # 400 invalid_body
+curl -sS -w ' %{http_code}\n' -H "$AUTH" -H "$ORIGIN" -d '{"v":5}' $API/sync             # 400 invalid_body
 ```
 
 These show the setup works; replace them with requests that reach the change. The expected codes are in `docs/spec/backend.md`. One user syncs at most once per 5 s (`429`). To see the stored rows: `pnpm exec wrangler d1 execute DB --local --command "SELECT ..."`.

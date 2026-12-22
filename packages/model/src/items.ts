@@ -141,7 +141,7 @@ export const ITEMS: ReadonlyMap<LearnKanaKey, KanaItem> = BUILT.items;
 const BY_KEY: ReadonlyMap<string, KanaItem> = BUILT.items;
 
 /**
- * The entry of an event's `k`: undefined for a word item, a rule and a key the table does not
+ * The entry of an event's `k`: undefined for a rule, a word and a key the table does not
  * have. The fold tells them apart with one lookup. Not part of the package's index.
  */
 export function itemOf(key: LearnKanaKey | WordKey | RuleKey): KanaItem | undefined {
@@ -162,11 +162,6 @@ export function trackRows(
   track: Track,
 ): readonly { readonly id: RowId; readonly keys: readonly LearnKanaKey[] }[] {
   return BUILT.rows[track];
-}
-
-/** Whether an event's `k` names a word rather than a kana. */
-export function isWordKey(key: LearnKanaKey | WordKey | RuleKey): key is WordKey {
-  return key.startsWith('word:');
 }
 
 /** Whether an event's `k` names a rule of っ or ー: not an item (P9 plan, D3). */
