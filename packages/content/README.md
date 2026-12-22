@@ -44,14 +44,14 @@ It is not named `build` on purpose: the root `pnpm run build` runs every package
 
 ## Words in kana
 
-`kana-words.tsv` is the set of words of [P13](../../docs/spec/phases.md#the-set), with the exclusion groups and the hints. No code reads it yet: the build takes it over in P13 (planned (P13)). The maintainer reviews it and edits it by hand, in a text editor or a spreadsheet: one row per word, separated by tabs, without quotes, in the order the words are learned.
+`kana-words.tsv` is the set of words of [P13](../../docs/spec/learning-words.md#the-set), with the exclusion groups and the hints. No code reads it yet: the build takes it over in P13 (planned (P13)). The maintainer reviews it and edits it by hand, in a text editor or a spreadsheet: one row per word, separated by tabs, without quotes, in the order the words are learned.
 
 | Column                     | Holds                                                                                                                                                                                       |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `word`, `also`             | the main spelling, and the spelling in the other script when the app has it as a word                                                                                                       |
 | `script`, `class`          | the alphabet; the part of speech a question goes by: `noun`, `verb`, `adjective`, `adverb` (states too: びっくり), `pointing` (and asking: これ, どこ), `phrase` (greetings, interjections) |
 | `meaning_en`, `meaning_ru` | the meaning shown: `;` stands between two meanings, `,` between two wordings of one, brackets hold a note                                                                                   |
-| `hint_en`, `hint_ru`       | the hint of each language, empty when the word has no trap in it                                                                                                                            |
+| `hint_en`, `hint_ru`       | the hint of each language, empty when the word has no trap in it; the words of `this-that` share one on こ, そ and あ                                                                       |
 | `groups`                   | the exclusion groups of the word, separated by spaces; a group is the words that carry its name                                                                                             |
 | `seen`                     | how many times the sentences written in kana, the source of P15, use the word                                                                                                               |
 | `source`                   | the JLPT list the word is in, `N5` or `N4`; `sentences` when only the sentences brought it in                                                                                               |

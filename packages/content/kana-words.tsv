@@ -1,15 +1,15 @@
 word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	note
 する		hiragana	verb	to do	делать			to-do	539	N5	
 いる		hiragana	verb	to be (living things)	быть (о живом)			to-be need	160	N5	also 要る "to need"
-これ		hiragana	pointing	this one	это (рядом со мной)			this-that	159	N5	now: this
+これ		hiragana	pointing	this one	это (рядом со мной)	こ is near me, そ near you, あ far from us both	こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих	this-that	159	N5	now: this
 ある		hiragana	verb	to be (things)	быть, иметься (о неживом)			to-be	158	N5	
-それ		hiragana	pointing	that one (near you)	то (рядом с вами)			this-that	139	N5	now: that
+それ		hiragana	pointing	that one (near you)	то (рядом с вами)	こ is near me, そ near you, あ far from us both	こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих	this-that	139	N5	now: that
 いい		hiragana	adjective	good	хороший			good-well	111	N5	
-この		hiragana	pointing	this (with a noun)	этот			this-that	105	N5	
+この		hiragana	pointing	this (with a noun)	этот	こ is near me, そ near you, あ far from us both	こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих	this-that	105	N5	
 どこ		hiragana	pointing	where	где			where	87	N5	
 どう		hiragana	pointing	how	как			how-why	79	N5	
 あなた		hiragana	pointing	you	вы			you	69	N5	
-ここ		hiragana	pointing	here	здесь			this-that	67	N5	
+ここ		hiragana	pointing	here	здесь	こ is near me, そ near you, あ far from us both	こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих	this-that	67	N5	
 なる		hiragana	verb	to become	становиться				67	N5	
 ない		hiragana	adjective	there is no	нет, не имеется			to-be no	66	sentences	now: nonexistent
 もう		hiragana	adverb	already	уже			more soon	65	N5	
@@ -19,14 +19,14 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 そう		hiragana	pointing	so, like that	так			such yes	46	N4	now: appearing that
 まだ		hiragana	adverb	still, not yet	всё ещё, пока не			more still just	45	N5	
 そんな		hiragana	pointing	that kind of	такой			such	40	N4	now: such
-そこ		hiragana	pointing	there (near you)	там (рядом с вами)			this-that	39	N5	
+そこ		hiragana	pointing	there (near you)	там (рядом с вами)	こ is near me, そ near you, あ far from us both	こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих	this-that	39	N5	
 ありがとう		hiragana	phrase	thank you	спасибо			thanks	39	sentences	
 ちょっと		hiragana	adverb	a little	немного			very a-while sorry	37	N5	also "excuse me, hey"
 わかる		hiragana	verb	to understand	понимать				35	N5	
 よく		hiragana	adverb	often; well	часто; хорошо			good-well how-often	32	N5	now: nicely
-あれ		hiragana	pointing	that one over there	вон то			this-that huh	31	N5	now: that; also "huh?"
+あれ		hiragana	pointing	that one over there	вон то	こ is near me, そ near you, あ far from us both	こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих	this-that huh	31	N5	now: that; also "huh?"
 また		hiragana	adverb	again	снова			more	31	N5	
-その		hiragana	pointing	that (with a noun)	тот (рядом с вами)			this-that	30	N5	
+その		hiragana	pointing	that (with a noun)	тот (рядом с вами)	こ is near me, そ near you, あ far from us both	こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих	this-that	30	N5	
 つける		hiragana	verb	to turn on	включать			turn-on	30	N5	now: to attach; many meanings; in these sentences mostly a TV, a light, a radio
 いかが		hiragana	pointing	how about (polite)	как вам, не хотите ли			how-why	29	N5	now: how
 コーヒー		katakana	noun	coffee	кофе				29	N5	
@@ -48,7 +48,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 いつも		hiragana	adverb	always	всегда			how-often	18	N5	
 かかる		hiragana	verb	to take (time, money)	требоваться (о времени, деньгах)			need take turn-on	18	N5	now: to take time; many meanings; time, money, an engine in these sentences
 つく		hiragana	verb	to light up, to switch on by itself	включаться, загораться			turn-on	18	sentences	now: to arrive; many meanings; in these sentences most often a TV
-こちら		hiragana	pointing	here, this direction (polite)	сюда, здесь (вежливо)			this-that	17	N5	now: this way
+こちら		hiragana	pointing	here, this direction (polite)	сюда, здесь (вежливо)	こ is near me, そ near you, あ far from us both	こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих	this-that	17	N5	now: this way
 ビール		katakana	noun	beer	пиво	beer; ビル, with a short vowel, is a building	пиво; здание — ビル, без долгого звука		17	sentences	
 こんな		hiragana	pointing	this kind of	вот такой			such	14	N5	now: this sort of
 どれ		hiragana	pointing	which one	который из них			which	14	N5	now: which
@@ -56,7 +56,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 びっくり		hiragana	adverb	surprise, fright	удивление, испуг			surprise	14	N4	now: to be surprised
 すみません		hiragana	phrase	excuse me	извините			thanks sorry	14	sentences	
 ワイン		katakana	noun	wine	вино				14	sentences	
-あの		hiragana	pointing	that over there (with a noun)	вон тот			this-that sorry	13	N5	now: that; also "um, excuse me"
+あの		hiragana	pointing	that over there (with a noun)	вон тот	こ is near me, そ near you, あ far from us both	こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих	this-that sorry	13	N5	now: that; also "um, excuse me"
 かわいい		hiragana	adjective	cute	милый			looks	13	N5	
 トイレ		katakana	noun	toilet	туалет				13	N5	
 パン		katakana	noun	bread	хлеб	bread, not a frying pan			13	N5	
@@ -84,7 +84,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 からかう		hiragana	verb	to tease	дразнить			tease	9	sentences	
 ゲーム		katakana	noun	game	игра				9	sentences	
 サッカー		katakana	noun	soccer	футбол				9	sentences	
-ついてる		hiragana	verb	to be lucky	быть везучим				9	sentences	
+ついてる		hiragana	verb	to be lucky	быть везучим			turn-on	9	sentences	also "to be on" (a light, a TV), "to be attached"
 どく		hiragana	verb	to step aside	отходить в сторону				9	sentences	now: poison; today the homonym 毒
 まあ		hiragana	phrase	I guess, I suppose	ну, пожалуй			very oh	9	sentences	now: well, just
 マスク		katakana	noun	face mask	маска				9	sentences	
@@ -174,7 +174,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 ふざける		hiragana	verb	to fool around	дурачиться			tease	5	sentences	now: to joke
 ほっと		hiragana	adverb	with relief	с облегчением			slowly	5	sentences	now: with a feeling of relief
 ボール		katakana	noun	ball	мяч				5	sentences	
-あそこ		hiragana	pointing	over there	вон там			this-that	4	N5	now: there
+あそこ		hiragana	pointing	over there	вон там	こ is near me, そ near you, あ far from us both	こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих	this-that	4	N5	now: there
 エレベーター		katakana	noun	elevator	лифт		лифт, а не элеватор для зерна		4	N5	
 カップ		katakana	noun	cup	чашка	a cup; a glass is コップ	чашка; стакан — コップ	glass-cup	4	N5	
 コップ		katakana	noun	glass, tumbler	стакан	a glass; a cup is カップ	стакан; чашка — カップ	glass-cup	4	N5	now: glass, cup
@@ -277,7 +277,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 スプーン		katakana	noun	spoon	ложка				2	N5	
 スポーツ		katakana	noun	sports	спорт				2	N5	now: sport
 セーター		katakana	noun	sweater	свитер				2	N5	
-そちら		hiragana	pointing	your side, there (polite)	там, у вас (вежливо)			this-that you	2	N5	now: that way
+そちら		hiragana	pointing	your side, there (polite)	там, у вас (вежливо)	こ is near me, そ near you, あ far from us both	こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих	this-that you	2	N5	now: that way
 そば		hiragana	noun	near, beside	рядом, возле	near; soba noodles are written the same	рядом; гречневая лапша соба пишется так же		2	N5	now: buckwheat, soba; also 蕎麦 "soba"
 だんだん		hiragana	adverb	gradually	постепенно			gradually	2	N5	
 ぬるい		hiragana	adjective	lukewarm	чуть тёплый				2	N5	
@@ -293,7 +293,7 @@ word	also	script	class	meaning_en	meaning_ru	hint_en	hint_ru	groups	seen	source	
 ピアノ		katakana	noun	piano	пианино				2	N4	
 まず		hiragana	adverb	first of all	прежде всего			anyway	2	N4	
 もし		hiragana	adverb	if	если				2	N4	
-あちら		hiragana	pointing	over there (polite)	вон там (вежливо)			this-that	1	N5	now: that way
+あちら		hiragana	pointing	over there (polite)	вон там (вежливо)	こ is near me, そ near you, あ far from us both	こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих	this-that	1	N5	now: that way
 アパート		katakana	noun	apartment building	многоквартирный дом	the whole building; a flat in it is also called this	обычный жилой дом, а не апартаменты	building	1	N5	
 かばん		hiragana	noun	bag	сумка, портфель			bag	1	N5	
 スカート		katakana	noun	skirt	юбка				1	N5	
