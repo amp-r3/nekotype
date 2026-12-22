@@ -133,13 +133,14 @@
     return api;
   }
 
-  var TASK_LABELS = { learning: 'learning', round: 'round', of: 'of', newKana: 'new kana', which: 'which kana is it?', show: "I don't know this kana", showTouch: "I don't know", showAnswer: 'show the answer', type: 'type',
+  var TASK_LABELS = { learning: 'learning', words: 'words', round: 'round', of: 'of', newKana: 'new kana', which: 'which kana is it?', show: "I don't know this kana", showTouch: "I don't know", showAnswer: 'show the answer', type: 'type',
     blur: 'return to the window to continue', focus: 'click to focus', leave: 'leave session', task: 'task', next: 'next', typed: 'you typed' };
   /* One task of a learning session (ADR 058; the frame of P9, decisions 159–162). The session line and its ticks, the task on a card
      (a caption naming the kind over the prompt, the prompt, the options), the feedback lines, one reserved notice line, the key line.
      kind: 'introduction' | 'recall' | 'recognition' | 'word' (a typed task whose stage the consumer draws: a word, a run, a build)
      | 'break' (a screen of its own in the session: the round, the closing word). The component renders once per task and once per
-     answer; every keystroke goes through createTaskController. */
+     answer; every keystroke goes through createTaskController.
+     A word session (session.kind 'words', P13) asks for a meaning as a 'recognition' whose stage is the word (decisions 226–231). */
   var KanaTask = forwardRef(function KanaTask(p, ref) {
     var narrow = useNarrow(), touch = useCoarse();
     var coarse = p.coarse != null ? p.coarse : touch;
@@ -196,8 +197,10 @@
     var progress = p.progress || (rd
       ? [h('span', { key: 'k', className: 'nk-task__kind' }, L.round, ' · '), h('span', { key: 'n', className: 'nk-task__n', 'data-slot': 'n' }, rd.n), ' ' + L.of + ' ', h('span', { key: 't', className: 'nk-task__n' }, rd.size)]
       : [s.kind && h('span', { key: 'k', className: 'nk-task__kind' }, L[s.kind], ' · '), h('span', { key: 'n', className: 'nk-task__n', 'data-slot': 'n' }, s.n), ' ' + L.of + ' ', h('span', { key: 't', className: 'nk-task__n' }, s.total)]);
-    var opts = p.options || {};
-    return h('section', { className: cx('nk-task', 'nk-task--' + kind, tall && 'is-notice-2', coarse && 'is-coarse', wrong && 'is-wrong', held && 'is-held', p.className), ref: root, 'data-kind': kind, 'aria-label': p.label },
+    var opts = p.options || {}, asks = !!opts.meaning && !p.answered;
+    /* the answer of a word, a recall or the question of a meaning can be asked for: `esc I don't know` */
+    var canShow = kind === 'recall' || kind === 'word' || asks;
+    return h('section', { className: cx('nk-task', 'nk-task--' + kind, s.kind === 'words' && 'nk-task--words', opts.meaning && 'nk-task--meaning', tall && 'is-notice-2', coarse && 'is-coarse', wrong && 'is-wrong', held && 'is-held', p.className), ref: root, 'data-kind': kind, 'aria-label': p.label },
       h('div', { className: 'nk-task__bar mono-small' },
         h('span', { className: 'nk-task__progress' }, progress),
         p.onLeave && h(Button, { variant: 'text', size: 'sm', className: 'nk-task__leave', onClick: p.onLeave }, L.leave)),
@@ -206,18 +209,19 @@
         rd && h('span', { className: 'nk-task__ticks-round', style: { flexGrow: rd.size } }, ticks(rd.n, rd.misses, rd.size))),
       h('div', { className: 'nk-task__card' },
         h('div', { className: 'nk-task__stage' },
-          !brk && h('span', { className: cx('nk-task__caption ui-caption', !caption && 'is-empty'), 'aria-hidden': !caption }, caption || ' '),
+          !brk && h('span', { className: cx('nk-task__caption ui-caption', !caption && 'is-empty', p.quietCaption && 'is-quiet'), 'aria-hidden': !caption }, caption || ' '),
           p.later || stage),
-        kind === 'recognition' && !p.later && h('div', { className: cx('nk-task__options', opts.count && 'nk-task__options--' + opts.count, opts.large && 'is-large', opts.find && 'nk-task__options--find', opts.romaji && 'nk-task__options--romaji'), role: 'group', 'aria-label': p.optionsLabel }, p.children)),
+        kind === 'recognition' && !p.later && h('div', { className: cx('nk-task__options', opts.count && 'nk-task__options--' + opts.count, opts.large && 'is-large', opts.find && 'nk-task__options--find', opts.romaji && 'nk-task__options--romaji', opts.meaning && 'nk-task__options--meaning'), role: 'group', 'aria-label': p.optionsLabel }, p.children)),
       !brk && h('div', { className: 'nk-task__blur ui-label', 'aria-hidden': true }, L.blur),
       (p.feedback || (held && p.promise)) && h('div', { className: 'nk-task__feedback', role: 'status' }, p.feedback,
         p.promise && h('p', { className: 'ui-label nk-task__promise' }, p.promise)),
       !brk && h('div', { className: 'nk-task__notice' }, p.notice || h(Notice, { reserve: true })),
       !brk && h('div', { className: 'nk-task__foot ui-caption' },
-        held && p.promise && h('span', { className: 'nk-task__foot-promise', 'aria-hidden': true }, p.promise),
+        /* below 640px the promise stands in the key line, but not beside `report a problem`: there is no room for both */
+        held && p.promise && !p.footEnd && h('span', { className: 'nk-task__foot-promise', 'aria-hidden': true }, p.promise),
         held ? (coarse ? h(Button, { variant: 'text', size: 'sm', className: 'nk-task__next', onClick: p.onNext }, L.next)
           : h('span', { className: 'nk-task__hint' }, h(Kbd, null, 'enter'), ' ', L.next))
-          : (kind === 'recall' || kind === 'word') && (p.revealed
+          : canShow && (p.revealed
             /* decision 206: after Esc the key line says what to do next; the notice line shows the mnemonic (210) */
             ? h('span', { className: 'nk-task__hint' }, L.type, ' ', h('span', { className: 'mono-inline' }, p.revealed))
             : coarse
@@ -226,6 +230,9 @@
               : p.rejected
                 ? h('span', { className: 'nk-task__hint' }, h(Kbd, null, 'enter'), ' ', L.showAnswer)
                 : h('span', { className: 'nk-task__hint' }, h(Kbd, null, 'esc'), ' ', L.show)),
+        /* decision 230: a second action beside `enter`: `1 I already know it` at the introduction of a word */
+        held && p.second && (coarse ? h(Button, { variant: 'text', size: 'sm', className: 'nk-task__second', onClick: p.second.onClick }, p.second.label)
+          : h('span', { className: 'nk-task__hint nk-task__second' }, h(Kbd, null, p.second.hint), ' ', p.second.label)),
         p.footEnd || h('span', { className: 'nk-task__focus', 'aria-live': 'polite' }, L.focus)));
   });
 
@@ -234,7 +241,8 @@
    * classes on a keystroke. */
 
   /* A word or a run: its kana by token (a merged っX is one token), the caret before the current one, the buffer under it; typed
-     tokens fur-dim; once answered the reading in the reserved line and the meaning. A run wraps and has no reading. */
+     tokens fur-dim; once answered the reading in the reserved line and the meaning. A run wraps and has no reading. The meaning of a
+     word of the set is in the interface's language (meaningLang); meaningDim: the line says that the meaning comes later. */
   function KanaWord(p) {
     var narrow = useNarrow(), tokens = p.tokens, o = p, marks = p.marks || {}, n = tokens.join('').length;
     /* a row of the placement test (decision 183): large from 640px (smaller from 7 and from 9 characters, so ext_ti stays one line),
@@ -243,7 +251,7 @@
     var caret = h('span', { className: 'nk-caret nk-word__caret', 'aria-hidden': true }, h('span', { className: 'nk-caret__reject' }));
     var ghost = p.ghost;
     return h('span', { className: 'nk-word' },
-      h('span', { className: cx('nk-word__kana', size, (p.run || p.place) && 'is-run', p.place && 'is-place', o.done && 'is-done'), lang: 'ja', 'aria-label': p.label || tokens.join(p.place ? ' ' : '') },
+      h('span', { className: cx('nk-word__kana', size, (p.run || p.place) && 'is-run', p.place && 'is-place', o.done && 'is-done', Object.keys(marks).some(function (k) { return marks[k] !== 'eye'; }) && 'is-marked'), lang: 'ja', 'aria-label': p.label || tokens.join(p.place ? ' ' : '') },
         tokens.map(function (tk, i) {
           var m = marks[i];
           var text = m === 'rule' || m === 'eye' ? [h('span', { key: 'a', className: m === 'rule' ? 'nk-word__rule' : 'nk-word__mark' }, tk.charAt(0)), tk.slice(1)] : tk;
@@ -256,7 +264,7 @@
         Array.from(ghost.text).map(function (c, i) { return h('span', { key: i, className: cx('nk-task__letter', (ghost.marks || []).indexOf(i) >= 0 && 'nk-word__ghost-mark'), 'aria-hidden': true }, c); }), caret)
         : h('span', { className: 'mono-romaji nk-word__reading', 'aria-hidden': !o.done }, o.done && o.reading ? o.reading : ' '),
       p.note && h('span', { className: 'ui-body nk-word__note' }, p.note),
-      o.done && o.meaning && h('span', { className: 'ui-body nk-word__meaning', lang: 'en' }, o.meaning));
+      o.done && o.meaning && h('span', { className: cx('ui-body nk-word__meaning', p.meaningDim && 'is-dim'), lang: p.meaningLang || 'en' }, o.meaning));
   }
 
   /* A row of kana and signs: a build (か + ゛ → が) and a transfer (加 → か カ). Items: { kana, tone: 'dim' | 'q' | 'new' },
@@ -714,12 +722,14 @@
 
   /* ================= Lesson ================= */
   function OptionCard(p) {
-    var state = p.state || 'idle';
-    return h('button', { type: 'button', className: cx('nk-opt', 'is-' + state, p.text && 'nk-opt--text'), disabled: p.disabled, onClick: p.onClick,
+    var state = p.state || 'idle', text = p.text || p.meaning;
+    var card = h('button', { type: 'button', className: cx('nk-opt', 'is-' + state, text && 'nk-opt--text', p.meaning && 'nk-opt--meaning'), disabled: p.disabled, onClick: p.onClick,
       'aria-label': p.ariaLabel, 'aria-pressed': state === 'correct' || state === 'wrong' ? true : undefined },
-      h(Kbd, null, p.n),
-      h('span', { className: cx('nk-opt__label', p.kana ? 'jp-test-sm' : p.text ? 'ui-heading' : 'mono-stat'), lang: p.kana ? 'ja' : undefined }, p.children),
+      p.n != null && h(Kbd, null, p.n),
+      h('span', { className: cx('nk-opt__label', p.kana ? 'jp-test-sm' : p.meaning ? 'ui-body' : p.text ? 'ui-heading' : 'mono-stat'), lang: p.kana ? 'ja' : undefined }, p.children),
       p.sub != null && h('span', { className: 'nk-opt__sub mono-romaji' }, p.sub));
+    /* decision 229: after a wrong meaning the chosen and the right one stand side by side, each under its name */
+    return p.caption ? h('span', { className: 'nk-optn' }, h('span', { className: 'ui-caption nk-optn__c' }, p.caption), card) : card;
   }
 
   /* ================= Nav & footer ================= */

@@ -140,7 +140,7 @@ body { margin: 0; background: var(--bg); color: var(--fur); font-family: var(--f
 .nk-tip.is-open .nk-tip__bubble { opacity: 1; transform: translate(-50%, 0); transition-timing-function: var(--ease-out); }
 
 /* ---------- Dialog ---------- */
-.nk-dialog { box-sizing: border-box; width: min(480px, calc(100vw - 2 * var(--space-4))); max-height: calc(100vh - 2 * var(--space-8)); padding: var(--space-6); border: var(--stroke-hair) solid var(--line); border-radius: var(--radius-md); background: var(--bg-raised); color: var(--fur); }
+.nk-dialog { box-sizing: border-box; width: min(480px, calc(100vw - 2 * var(--space-4))); max-width: none; max-height: calc(100vh - 2 * var(--space-8)); padding: var(--space-6); border: var(--stroke-hair) solid var(--line); border-radius: var(--radius-md); background: var(--bg-raised); color: var(--fur); }
 .nk-dialog[open] { display: flex; flex-direction: column; animation: nk-reveal var(--dur-reveal) var(--ease-out); }
 .nk-dialog::backdrop { background: var(--scrim); }
 .nk-dialog.is-inline { position: static; margin: 0; }
@@ -488,4 +488,47 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
   .nk-task.is-notice-2 .nk-task__notice { min-height: 40px; }
   .nk-task__feedback .nk-mnemo { font-size: 12px; line-height: 16px; margin-top: 0; }
   .nk-stroke-order.is-aside { gap: var(--space-4); }
+}
+
+/* ================= Words with their meanings (P13, decisions 226–233) ================= */
+/* the question: the word, then four meanings two by two, or after a wrong one the chosen and the right one under their names */
+.nk-task--meaning .nk-task__card { gap: var(--space-4); }
+.nk-task__options--meaning { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; }
+.nk-opt--meaning { flex-direction: row; justify-content: flex-start; gap: var(--space-3); width: 100%; min-height: 60px; padding: var(--space-2) var(--space-4) var(--space-3); align-items: center; }
+.nk-opt--meaning .nk-opt__label { line-height: 22px; }
+.nk-opt--meaning .nk-kbd { flex: none; }
+.nk-opt--meaning::after { bottom: 6px; }
+.nk-optn { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.nk-optn__c { color: var(--fur-dim); }
+.nk-optn > .nk-opt { flex: 1; }
+/* `the meaning comes later` in the place of a meaning; `англ.` after a meaning that has no Russian one */
+.nk-word__meaning.is-dim { color: var(--fur-dim); }
+.nk-word__eng { margin-left: var(--space-2); color: var(--fur-dim); }
+/* the round's screen: kana and words in one list; a word is never broken */
+.nk-break__list { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-6); max-width: 520px; margin: var(--space-1) 0; color: var(--fur); }
+.nk-break__list > span { white-space: nowrap; }
+@media (max-width: 639px) {
+  /* a check shows no caption: the word keeps its place from the typing to the answer; a screen reader still hears it */
+  .nk-task__caption.is-quiet { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* above the keyboard the word stands on a lower line; the mark of a wrong kana gets its room back from the reading */
+  .nk-task--words .nk-word__kana.jp-solo-sm { line-height: 50px; }
+  .nk-task--words .nk-word__kana.jp-test-sm { line-height: 44px; }
+  .nk-task--words .nk-word__kana.is-marked + .nk-word__reading { margin-top: 6px; }
+  .nk-task--words.nk-task--break .nk-task__stage { gap: var(--space-1); }
+  /* the options: 44px high, a meaning takes at most two lines; what is not needed to answer gives its room */
+  .nk-task--meaning .nk-task__card { gap: 10px; }
+  .nk-task--meaning.is-wrong .nk-task__card { gap: var(--space-1); }
+  .nk-task--meaning .nk-task__notice, .nk-task--meaning .nk-word__reading { display: none; }
+  .nk-task__options--meaning { max-width: none; }
+  .nk-opt--meaning { gap: var(--space-2); min-height: var(--touch-min); padding: var(--space-1) var(--space-2); }
+  .nk-opt--meaning .nk-opt__label { font-size: 14px; line-height: 18px; }
+  .nk-opt--meaning .nk-kbd { position: static; }
+  /* the mark of the right option stands at the top right: under two lines of text there is no room */
+  .nk-opt--meaning::after { left: auto; right: var(--space-2); top: 1px; bottom: auto; margin-left: 0; }
+  .nk-optn { gap: 0; }
+  .nk-optn__c { line-height: 18px; }
+  /* the second action on the left, `next` on the right */
+  .nk-btn.nk-task__second { order: -1; margin-left: calc(-1 * var(--space-2)); }
+  .nk-break__list { gap: 2px var(--space-4); margin: 0; }
+  .nk-break__list.jp-cell-sm { gap: 2px var(--space-3); }
 }

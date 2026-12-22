@@ -204,12 +204,14 @@ export interface KanaTaskProps {
   promptKana?: string;
   /** The kind's caption over the prompt (decision 159); default `new kana` (introduction), `which kana is it?` (recognition), none (recall). */
   caption?: React.ReactNode | null;
+  /** The check of a word: below 640px the caption takes no line, a screen reader still hears it (decision 227). */
+  quietCaption?: boolean;
   /** introduction: the kana's row under the ghost hint. */
   row?: { kana: string[]; known?: string[] };
   /** A custom stage: a word, a run, a rule's example, a build, a transfer, a break's content. */
   stage?: React.ReactNode;
   /** The session line and its ticks; `misses`: 0-based numbers of the tasks answered wrong (decision 149); `round` adds the round's ticks after a gap (162). */
-  session: { kind: 'learning'; n: number; total: number; misses?: number[]; round?: { n: number; size: number; misses?: number[] } };
+  session: { kind: 'learning' | 'words'; n: number; total: number; misses?: number[]; round?: { n: number; size: number; misses?: number[] } };
   /** The session line's text, in place of `7 of 30` (the round's screen: `round · 3 kana`). */
   progress?: React.ReactNode;
   /** The verdict once answered; `wrong` turns the card's border miss-dim (decision 160). */
@@ -218,15 +220,19 @@ export interface KanaTaskProps {
   compare?: { yours?: string | null; yoursRomaji?: string | null; romaji: string; label?: string };
   /** The lines under the card (role status): the pair as an sr-only sentence, the difference, a rule, a find-the-error line. */
   feedback?: React.ReactNode;
-  /** `ぬ comes back at the end of the session`: under the card, in the key line below 640px. */
+  /** `ぬ comes back at the end of the session`: under the card; below 640px in the key line, unless `footEnd` stands there. */
   promise?: React.ReactNode;
   /** The answer waits for Enter, Space or a click: `next` in the key line, no notice line. */
   held?: boolean;
+  /** Held: a second action beside `next`, a key and its label (`1 I already know it`); a text button on the left under pointer: coarse
+   *  (decision 230). */
+  second?: { hint: string; label: string; onClick?: () => void };
   /** The end of the key line: `report a problem` (decision 167). */
   footEnd?: React.ReactNode;
   /** recognition: the number of columns (2, 3), larger kana (contrast), find the error; `romaji` keeps the line under each kana of
-   *  recognition, contrast and transfer, beside the kana below 640px (decision 211). */
-  options?: { count?: 2 | 3; large?: boolean; find?: boolean; romaji?: boolean };
+   *  recognition, contrast and transfer, beside the kana below 640px (decision 211); `meaning`: four meanings of a word two by two,
+   *  and `esc I don't know` in the key line until the answer (decisions 226, 228). */
+  options?: { count?: 2 | 3; large?: boolean; find?: boolean; romaji?: boolean; meaning?: boolean };
   /** Content of the reserved notice line (a Notice). */
   notice?: React.ReactNode;
   /** recognition: the OptionCards. */
@@ -249,7 +255,7 @@ export interface KanaTaskProps {
   coarse?: boolean;
   label?: string;
   optionsLabel?: string;
-  labels?: Partial<Record<'learning' | 'round' | 'of' | 'newKana' | 'which' | 'show' | 'showTouch' | 'showAnswer' | 'type' | 'blur' | 'focus' | 'leave' | 'next' | 'typed', string>>;
+  labels?: Partial<Record<'learning' | 'words' | 'round' | 'of' | 'newKana' | 'which' | 'show' | 'showTouch' | 'showAnswer' | 'type' | 'blur' | 'focus' | 'leave' | 'next' | 'typed', string>>;
   onReady?: (ctl: TaskController) => void;
   onRender?: () => void;
   className?: string;
@@ -263,8 +269,8 @@ export declare function Icon(props: { name: 'reset' | 'play'; className?: string
 
 /* ================= Learning ================= */
 export interface OptionCardProps {
-  /** 1–4: the key that picks it. */
-  n: number;
+  /** 1–4: the key that picks it; without it the card shows no key (the pair after a wrong meaning). */
+  n?: number;
   children: React.ReactNode;
   /** Content is kana (jp-test-sm) rather than romaji (mono-stat). */
   kana?: boolean;
@@ -277,6 +283,10 @@ export interface OptionCardProps {
   sub?: React.ReactNode;
   /** hiragana or katakana?: a word in ui-heading instead of a kana (decision 172). */
   text?: boolean;
+  /** The meaning of a word: one line of ui-body from the left, two at most below 640px (decision 226). */
+  meaning?: boolean;
+  /** The name over the card after a wrong meaning: `you chose`, `the right meaning` (decision 229). */
+  caption?: string;
 }
 export declare function OptionCard(props: OptionCardProps): React.ReactElement;
 
@@ -293,8 +303,11 @@ export interface KanaWordProps {
   marks?: Record<number, 'wrong' | 'rule' | 'eye'>;
   done?: boolean;
   reading?: string;
-  /** English, after the answer only. */
-  meaning?: string | null;
+  /** After the answer only: English, or for a word of the set in the interface's language (meaningLang). */
+  meaning?: React.ReactNode | null;
+  meaningLang?: string;
+  /** The line stands in for the meaning: `the meaning comes later` (decision 227). */
+  meaningDim?: boolean;
   /** A fluency run: one wrapping line, jp-test-sm (22px below 640px). */
   run?: boolean;
   /** A row of the placement test: jp-solo (jp-solo-sm from 7 characters, jp-test-sm from 9), jp-cell below 640px; typed kana keep fur (decision 183). */

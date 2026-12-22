@@ -28,6 +28,22 @@ One task of a learning session on `/` (decision 41; the frame of P9, decisions 1
 - 400ms is a hold, not an animation; it is the engine's constant, not a token. **Keys pressed before the next task appears are ignored.**
 - No green, no praise. A new kana is not celebrated: the signal is the next task.
 
+**The word session** (`session.kind: 'words'`, decisions 226–232): the same frame, its line `words · 7 of 18` / `слова · 7 из 18`. The total grows by one when a word read wrong comes back, up to 30.
+
+| step | look |
+| --- | --- |
+| a new word, the reading | `kind="word"`, caption `new word` / `новое слово`; `KanaWord` typed as in any word |
+| … typed | `held`; the key line has two actions: `Kbd enter` + `show the meaning` / `показать значение` (`labels.next`) and `Kbd 1` + `I already know it` / `уже знаю` (`second`); under `pointer: coarse` two text buttons, `second` on the left. A reading typed wrong shows the meaning at once, without the second action |
+| … the meaning | the meaning under the reading, the hint in the feedback lines, `report a problem` |
+| a check, the reading | caption `word` / `слово` with `quietCaption`: below 640px it takes no line and only a screen reader hears it, so the word stands still from the typing to the answer |
+| the question | `kind="recognition"`, `options.meaning`, the word as `stage` without its reading, caption `what does it mean?` / `что это значит?`; four `OptionCard meaning` two by two, `1`–`4`; `Kbd esc` + `I don't know` / `не знаю` |
+| a right meaning | the card's mark, held 400ms, then the next task |
+| a wrong meaning | only the chosen and the right one stay, side by side, under `you chose` / `вы выбрали` and `the right meaning` / `верное значение`; the reading comes back, the hint and the promise stand under the card, `report a problem` in the key line. A screen reader hears `you chose A · it means B` |
+| `I don't know` | the right meaning alone, as at the introduction; nothing is red, the tick included |
+| a check read wrong | the word with its reading and, dim, `the meaning comes later` / `значение будет позже` |
+
+Below 640px the promise gives way to `report a problem`: the key line has no room for both. The highest state is 280px (four meanings of two lines).
+
 **Notice line** (one at a time, reserved, `control-h-sm` high; two lines of `ui-body` with `noticeLines={2}`: an introduction with a mnemonic — decision 185 — and, from the start, a recall, a build, a word and a run — decision 210): after `Esc` the mnemonic of the kana (`Mnemonic`), until the caret leaves the kana or the answer ends, with `revealed: nu` / `ответ: nu` kept for a screen reader (`sr-only`); a kana without a mnemonic — the part not loaded, っ, ー — shows `revealed: nu` (`Notice reveal`) instead; either way the kana counts as not known. A row of the test keeps one line and shows `revealed: shi`, never a mnemonic. The layout and IME notices take the line's place; `the task started over: the tab was hidden` / `задание заново: вкладка была скрыта`. While an answer is held the line is not shown: the feedback takes its place.
 
 **Key line:** recall, a word, a build, a run — `Kbd esc` + `I don't know this kana` / `не знаю эту кану` (under `pointer: coarse` the text button `I don't know` / `не знаю`, same effect; the kana counts as not known — decision 206). While a rejected key stands after the buffer it reads `Kbd enter` + `show the answer` / `показать ответ`: `Enter` then does what `Esc` does (decision 209); without one `Enter` does nothing, and `Space` never shows the answer. Under `pointer: coarse` the button stays. An introduction has no answer to show: no hint, and `Enter` does nothing. After `Esc` it reads `type nu` / `наберите nu` (`revealed`, `nu` in `mono-inline`) until the answer ends or a word's caret goes on; a second `Esc` changes nothing. A held answer — `Kbd enter` + `next` / `дальше` (a `next` button under `pointer: coarse`). At its end `footEnd` (`report a problem`) or the reserved `click to focus` / `нажмите для ввода`.
@@ -36,7 +52,7 @@ One task of a learning session on `/` (decision 41; the frame of P9, decisions 1
 
 **Focus and tabs:** when the window loses focus the prompt dims to 25% and `return to the window to continue` appears; when the hidden input loses focus while the window keeps it, `click to focus` appears. If the tab is hidden during a task, the task starts over (`reset`): input cleared, time reset; an error made before stays recorded.
 
-**Phone with the on-screen keyboard open** (360 × 640 → about 280px visible; decision 161). `continue` hands focus to the hidden input; it keeps focus for the whole session. Below 640px every state fits 280px (the highest, 277; with the two notice lines of 210 a recall takes 256, a build and a run 276): the card loses its frame and fill; recall drops the empty caption line; the romaji of a choice stands right of its kana, in the same card (211); the promise moves into the key line left of `next`; the difference line is 12px; the pair of an error stands centred as a group; `report a problem` stands left of `next`. Every target ≥ `touch-min`. See `ScreenLessonKeyboard`.
+**Phone with the on-screen keyboard open** (360 × 640 → about 280px visible; decision 161). `continue` hands focus to the hidden input; it keeps focus for the whole session. Below 640px every state fits 280px (the highest, 277; with the two notice lines of 210 a recall takes 256, a build and a run 276): the card loses its frame and fill; recall drops the empty caption line; the romaji of a choice stands under its kana, in the same card (225); the promise moves into the key line left of `next`; the difference line is 12px; the pair of an error stands centred as a group; `report a problem` stands left of `next`. Every target ≥ `touch-min`. See `ScreenLessonKeyboard`.
 
 **Controller** (`createTaskController`) — classList / textContent / transform only, positions cached after layout and on `ResizeObserver` / `document.fonts.ready`; the component renders once per task and once per answer:
 
