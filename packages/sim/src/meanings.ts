@@ -57,7 +57,7 @@ function columnsOf(cell: (column: string) => string, row: string): Columns {
   };
 }
 
-/** Reads both tables. A word that `wordEntry` rejects is left out: あっ leaves the set (P13, D1). */
+/** Reads both tables. A word that `wordEntry` rejects is left out: the content build fails on one. */
 export function readSet(): SetTable {
   const meanings: Meaning[] = [];
   const words: SetWord[] = [];

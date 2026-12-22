@@ -17,7 +17,7 @@ const sharesGroup = (a: Meaning, b: Meaning): boolean =>
   a.groups.some((group) => b.groups.includes(group));
 
 describe('the table of the words', () => {
-  it('reads every word but あっ, which the app cannot ask, and the spare meanings after them', () => {
+  it('reads every word, without あっ, which the app cannot ask, and the spare meanings after them', () => {
     expect(WORDS).toHaveLength(372);
     expect(SET.words.map(({ key }) => key)).toEqual(WORDS.map(({ key }) => key));
     expect(SET.spares.map(({ key }) => key)).toEqual(SPARES.map(({ key }) => key));

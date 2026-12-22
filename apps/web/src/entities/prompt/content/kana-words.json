@@ -1,0 +1,5238 @@
+{
+  "spares": [
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "umbrella",
+      "meaning": {
+        "en": "umbrella",
+        "ru": "зонт"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "hiccups",
+      "meaning": {
+        "en": "hiccups",
+        "ru": "икота"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "firefighter",
+      "meaning": {
+        "en": "firefighter",
+        "ru": "пожарный"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "fingernail",
+      "meaning": {
+        "en": "fingernail",
+        "ru": "ноготь"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "habit",
+      "meaning": {
+        "en": "habit",
+        "ru": "привычка"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "freckles",
+      "meaning": {
+        "en": "freckles",
+        "ru": "веснушки"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "shadow",
+      "meaning": {
+        "en": "shadow",
+        "ru": "тень"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "dream",
+      "meaning": {
+        "en": "dream",
+        "ru": "сон, мечта"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "cough",
+      "meaning": {
+        "en": "cough",
+        "ru": "кашель"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "strawberry",
+      "meaning": {
+        "en": "strawberry",
+        "ru": "клубника"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "behind",
+      "meaning": {
+        "en": "behind, at the back",
+        "ru": "сзади, позади"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "nephew",
+      "meaning": {
+        "en": "nephew",
+        "ru": "племянник"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "id": "sleep",
+      "meaning": {
+        "en": "to sleep",
+        "ru": "спать"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "id": "swim",
+      "meaning": {
+        "en": "to swim",
+        "ru": "плавать"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "id": "read",
+      "meaning": {
+        "en": "to read",
+        "ru": "читать"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "id": "dance",
+      "meaning": {
+        "en": "to dance",
+        "ru": "танцевать"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "id": "open",
+      "meaning": {
+        "en": "to open",
+        "ru": "открывать"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "id": "play-instrument",
+      "meaning": {
+        "en": "to play (an instrument)",
+        "ru": "играть (на инструменте)"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "id": "wash",
+      "meaning": {
+        "en": "to wash (dishes)",
+        "ru": "мыть (посуду)"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "id": "wait",
+      "meaning": {
+        "en": "to wait",
+        "ru": "ждать"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "id": "teach",
+      "meaning": {
+        "en": "to teach",
+        "ru": "обучать, преподавать"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "id": "believe",
+      "meaning": {
+        "en": "to believe",
+        "ru": "верить"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "id": "cry",
+      "meaning": {
+        "en": "to cry",
+        "ru": "плакать"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "id": "apologize",
+      "meaning": {
+        "en": "to apologize",
+        "ru": "извиняться, просить прощения"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "id": "expensive",
+      "meaning": {
+        "en": "expensive",
+        "ru": "дорогой (о цене)"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "id": "dark",
+      "meaning": {
+        "en": "dark",
+        "ru": "тёмный"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "id": "far",
+      "meaning": {
+        "en": "far, distant",
+        "ru": "далёкий"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "id": "new",
+      "meaning": {
+        "en": "new",
+        "ru": "новый"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "id": "sleepy",
+      "meaning": {
+        "en": "sleepy",
+        "ru": "сонный"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "id": "red",
+      "meaning": {
+        "en": "red",
+        "ru": "красный"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "id": "sharp",
+      "meaning": {
+        "en": "sharp (of a blade)",
+        "ru": "острый (о лезвии)"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "id": "lonely",
+      "meaning": {
+        "en": "lonely",
+        "ru": "одинокий"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "id": "busy",
+      "meaning": {
+        "en": "busy",
+        "ru": "занятой"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "id": "young",
+      "meaning": {
+        "en": "young",
+        "ru": "молодой"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "id": "sour",
+      "meaning": {
+        "en": "sour",
+        "ru": "кислый"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "id": "famous",
+      "meaning": {
+        "en": "famous, well-known",
+        "ru": "знаменитый, известный"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adverb",
+      "groups": [],
+      "id": "yesterday",
+      "meaning": {
+        "en": "yesterday",
+        "ru": "вчера"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adverb",
+      "groups": [],
+      "id": "tomorrow",
+      "meaning": {
+        "en": "tomorrow",
+        "ru": "завтра"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adverb",
+      "groups": [],
+      "id": "together",
+      "meaning": {
+        "en": "together",
+        "ru": "вместе"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adverb",
+      "groups": [],
+      "id": "abroad",
+      "meaning": {
+        "en": "abroad",
+        "ru": "за границей"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adverb",
+      "groups": [],
+      "id": "in-vain",
+      "meaning": {
+        "en": "in vain",
+        "ru": "напрасно, зря"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adverb",
+      "groups": [],
+      "id": "by-mistake",
+      "meaning": {
+        "en": "by mistake",
+        "ru": "по ошибке"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adverb",
+      "groups": [],
+      "id": "in-advance",
+      "meaning": {
+        "en": "in advance, beforehand",
+        "ru": "заранее"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adverb",
+      "groups": [],
+      "id": "unfortunately",
+      "meaning": {
+        "en": "unfortunately",
+        "ru": "к сожалению"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "anyway"
+      ],
+      "id": "first-time",
+      "meaning": {
+        "en": "for the first time",
+        "ru": "впервые"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adverb",
+      "groups": [],
+      "id": "smiling",
+      "meaning": {
+        "en": "smiling, with a smile",
+        "ru": "с улыбкой"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adverb",
+      "groups": [],
+      "id": "on-foot",
+      "meaning": {
+        "en": "on foot",
+        "ru": "пешком"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "adverb",
+      "groups": [],
+      "id": "separately",
+      "meaning": {
+        "en": "separately",
+        "ru": "отдельно, по отдельности"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that"
+      ],
+      "id": "i",
+      "meaning": {
+        "en": "I, me",
+        "ru": "я"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "who"
+      ],
+      "id": "someone",
+      "meaning": {
+        "en": "someone",
+        "ru": "кто-то"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "pointing",
+      "groups": [],
+      "id": "something",
+      "meaning": {
+        "en": "something",
+        "ru": "что-то"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "where"
+      ],
+      "id": "somewhere",
+      "meaning": {
+        "en": "somewhere",
+        "ru": "где-то"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "who"
+      ],
+      "id": "nobody",
+      "meaning": {
+        "en": "nobody",
+        "ru": "никто"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "pointing",
+      "groups": [],
+      "id": "nothing",
+      "meaning": {
+        "en": "nothing",
+        "ru": "ничего"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "where"
+      ],
+      "id": "everywhere",
+      "meaning": {
+        "en": "everywhere",
+        "ru": "везде, повсюду"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that"
+      ],
+      "id": "he",
+      "meaning": {
+        "en": "he, him",
+        "ru": "он"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "which"
+      ],
+      "id": "both",
+      "meaning": {
+        "en": "both",
+        "ru": "оба"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that"
+      ],
+      "id": "each",
+      "meaning": {
+        "en": "each, every",
+        "ru": "каждый"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "which"
+      ],
+      "id": "what-color",
+      "meaning": {
+        "en": "what color",
+        "ru": "какого цвета"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "pointing",
+      "groups": [],
+      "id": "another",
+      "meaning": {
+        "en": "another, a different one",
+        "ru": "другой"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "hello"
+      ],
+      "id": "good-night",
+      "meaning": {
+        "en": "good night",
+        "ru": "спокойной ночи"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "hello"
+      ],
+      "id": "phone-hello",
+      "meaning": {
+        "en": "hello? (on the phone)",
+        "ru": "алло? (по телефону)"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "hello"
+      ],
+      "id": "long-time",
+      "meaning": {
+        "en": "long time no see",
+        "ru": "давно не виделись"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "phrase",
+      "groups": [],
+      "id": "cheers",
+      "meaning": {
+        "en": "cheers! (a toast)",
+        "ru": "за здоровье! (тост)"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "phrase",
+      "groups": [],
+      "id": "help",
+      "meaning": {
+        "en": "help!",
+        "ru": "помогите!, на помощь!"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "phrase",
+      "groups": [],
+      "id": "be-careful",
+      "meaning": {
+        "en": "be careful!",
+        "ru": "осторожно!"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "phrase",
+      "groups": [],
+      "id": "wait-a-moment",
+      "meaning": {
+        "en": "wait a moment",
+        "ru": "подождите минутку"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "phrase",
+      "groups": [],
+      "id": "get-well",
+      "meaning": {
+        "en": "get well soon",
+        "ru": "выздоравливайте"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "phrase",
+      "groups": [],
+      "id": "do-your-best",
+      "meaning": {
+        "en": "do your best!",
+        "ru": "постарайтесь!"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "phrase",
+      "groups": [],
+      "id": "kidding",
+      "meaning": {
+        "en": "just kidding",
+        "ru": "шучу, это шутка"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "phrase",
+      "groups": [],
+      "id": "be-quiet",
+      "meaning": {
+        "en": "be quiet!",
+        "ru": "тихо!"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "no"
+      ],
+      "id": "stop-it",
+      "meaning": {
+        "en": "stop it!",
+        "ru": "хватит!"
+      },
+      "script": "hiragana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "hamburger",
+      "meaning": {
+        "en": "hamburger",
+        "ru": "гамбургер"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "pizza",
+      "meaning": {
+        "en": "pizza",
+        "ru": "пицца"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "tomato",
+      "meaning": {
+        "en": "tomato",
+        "ru": "помидор"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "lemon",
+      "meaning": {
+        "en": "lemon",
+        "ru": "лимон"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "cocoa",
+      "meaning": {
+        "en": "cocoa",
+        "ru": "какао"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "violin",
+      "meaning": {
+        "en": "violin",
+        "ru": "скрипка"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "scarf",
+      "meaning": {
+        "en": "scarf",
+        "ru": "шарф"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "helmet",
+      "meaning": {
+        "en": "helmet",
+        "ru": "шлем"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "boots",
+      "meaning": {
+        "en": "boots",
+        "ru": "сапоги"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "pajamas",
+      "meaning": {
+        "en": "pajamas",
+        "ru": "пижама"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "shampoo",
+      "meaning": {
+        "en": "shampoo",
+        "ru": "шампунь"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "tunnel",
+      "meaning": {
+        "en": "tunnel",
+        "ru": "туннель"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "balcony",
+      "meaning": {
+        "en": "balcony",
+        "ru": "балкон"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "tent",
+      "meaning": {
+        "en": "tent",
+        "ru": "палатка"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "robot",
+      "meaning": {
+        "en": "robot",
+        "ru": "робот"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "helicopter",
+      "meaning": {
+        "en": "helicopter",
+        "ru": "вертолёт"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "boat",
+      "meaning": {
+        "en": "boat",
+        "ru": "лодка"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "marathon",
+      "meaning": {
+        "en": "marathon",
+        "ru": "марафон"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "printer",
+      "meaning": {
+        "en": "printer",
+        "ru": "принтер"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "password",
+      "meaning": {
+        "en": "password",
+        "ru": "пароль"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "menu",
+      "meaning": {
+        "en": "menu",
+        "ru": "меню"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "waiter",
+      "meaning": {
+        "en": "waiter",
+        "ru": "официант"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "pilot",
+      "meaning": {
+        "en": "pilot",
+        "ru": "пилот"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "germany",
+      "meaning": {
+        "en": "Germany",
+        "ru": "Германия"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "easter",
+      "meaning": {
+        "en": "Easter",
+        "ru": "Пасха"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "centimeter",
+      "meaning": {
+        "en": "centimeter",
+        "ru": "сантиметр"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "penguin",
+      "meaning": {
+        "en": "penguin",
+        "ru": "пингвин"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "speed",
+      "meaning": {
+        "en": "speed",
+        "ru": "скорость"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "percent",
+      "meaning": {
+        "en": "percent",
+        "ru": "процент"
+      },
+      "script": "katakana"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "id": "allergy",
+      "meaning": {
+        "en": "allergy",
+        "ru": "аллергия"
+      },
+      "script": "katakana"
+    }
+  ],
+  "words": [
+    {
+      "class": "verb",
+      "groups": [
+        "to-do"
+      ],
+      "meaning": {
+        "en": "to do",
+        "ru": "делать"
+      },
+      "text": "する"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "to-be",
+        "need"
+      ],
+      "meaning": {
+        "en": "to be (living things)",
+        "ru": "быть (о живом)"
+      },
+      "text": "いる"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that"
+      ],
+      "hint": {
+        "en": "こ is near me, そ near you, あ far from us both",
+        "ru": "こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих"
+      },
+      "meaning": {
+        "en": "this one",
+        "ru": "это (рядом со мной)"
+      },
+      "text": "これ"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "to-be"
+      ],
+      "meaning": {
+        "en": "to be (things)",
+        "ru": "быть, иметься (о неживом)"
+      },
+      "text": "ある"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that"
+      ],
+      "hint": {
+        "en": "こ is near me, そ near you, あ far from us both",
+        "ru": "こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих"
+      },
+      "meaning": {
+        "en": "that one (near you)",
+        "ru": "то (рядом с вами)"
+      },
+      "text": "それ"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "good-well"
+      ],
+      "meaning": {
+        "en": "good",
+        "ru": "хороший"
+      },
+      "text": "いい"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that"
+      ],
+      "hint": {
+        "en": "こ is near me, そ near you, あ far from us both",
+        "ru": "こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих"
+      },
+      "meaning": {
+        "en": "this (with a noun)",
+        "ru": "этот"
+      },
+      "text": "この"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "where"
+      ],
+      "meaning": {
+        "en": "where",
+        "ru": "где"
+      },
+      "text": "どこ"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "how-why"
+      ],
+      "meaning": {
+        "en": "how",
+        "ru": "как"
+      },
+      "text": "どう"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "you"
+      ],
+      "meaning": {
+        "en": "you",
+        "ru": "вы"
+      },
+      "text": "あなた"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that"
+      ],
+      "hint": {
+        "en": "こ is near me, そ near you, あ far from us both",
+        "ru": "こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих"
+      },
+      "meaning": {
+        "en": "here",
+        "ru": "здесь"
+      },
+      "text": "ここ"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "meaning": {
+        "en": "to become",
+        "ru": "становиться"
+      },
+      "text": "なる"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "to-be",
+        "no"
+      ],
+      "meaning": {
+        "en": "there is no",
+        "ru": "нет, не имеется"
+      },
+      "text": "ない"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "more",
+        "soon"
+      ],
+      "meaning": {
+        "en": "already",
+        "ru": "уже"
+      },
+      "text": "もう"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "can",
+        "succeed"
+      ],
+      "meaning": {
+        "en": "to be able to",
+        "ru": "мочь, уметь"
+      },
+      "text": "できる"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "meaning": {
+        "en": "to stop, to quit",
+        "ru": "прекращать, бросать"
+      },
+      "text": "やめる"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "how-much"
+      ],
+      "hint": {
+        "en": "how much; salmon roe is usually written イクラ",
+        "ru": "сколько стоит; икра обычно пишется イクラ"
+      },
+      "meaning": {
+        "en": "how much",
+        "ru": "сколько стоит"
+      },
+      "text": "いくら"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "such",
+        "yes"
+      ],
+      "meaning": {
+        "en": "so, like that",
+        "ru": "так"
+      },
+      "text": "そう"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "more",
+        "still",
+        "just"
+      ],
+      "hint": {
+        "en": "still, not yet; again is また",
+        "ru": "всё ещё; снова — また"
+      },
+      "meaning": {
+        "en": "still, not yet",
+        "ru": "всё ещё, пока не"
+      },
+      "names": {
+        "en": [
+          "また"
+        ],
+        "ru": [
+          "また"
+        ]
+      },
+      "text": "まだ"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "such"
+      ],
+      "meaning": {
+        "en": "that kind of",
+        "ru": "такой"
+      },
+      "text": "そんな"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that"
+      ],
+      "hint": {
+        "en": "こ is near me, そ near you, あ far from us both",
+        "ru": "こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих"
+      },
+      "meaning": {
+        "en": "there (near you)",
+        "ru": "там (рядом с вами)"
+      },
+      "text": "そこ"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "thanks"
+      ],
+      "meaning": {
+        "en": "thank you",
+        "ru": "спасибо"
+      },
+      "text": "ありがとう"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "very",
+        "a-while",
+        "sorry"
+      ],
+      "meaning": {
+        "en": "a little",
+        "ru": "немного"
+      },
+      "text": "ちょっと"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "meaning": {
+        "en": "to understand",
+        "ru": "понимать"
+      },
+      "text": "わかる"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "good-well",
+        "how-often"
+      ],
+      "meaning": {
+        "en": "often; well",
+        "ru": "часто; хорошо"
+      },
+      "text": "よく"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that",
+        "huh"
+      ],
+      "hint": {
+        "en": "こ is near me, そ near you, あ far from us both",
+        "ru": "こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих"
+      },
+      "meaning": {
+        "en": "that one over there",
+        "ru": "вон то"
+      },
+      "text": "あれ"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "more"
+      ],
+      "hint": {
+        "en": "again; still is まだ",
+        "ru": "снова; всё ещё — まだ"
+      },
+      "meaning": {
+        "en": "again",
+        "ru": "снова"
+      },
+      "names": {
+        "en": [
+          "まだ"
+        ],
+        "ru": [
+          "まだ"
+        ]
+      },
+      "text": "また"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that"
+      ],
+      "hint": {
+        "en": "こ is near me, そ near you, あ far from us both",
+        "ru": "こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих"
+      },
+      "meaning": {
+        "en": "that (with a noun)",
+        "ru": "тот (рядом с вами)"
+      },
+      "text": "その"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "turn-on"
+      ],
+      "meaning": {
+        "en": "to turn on",
+        "ru": "включать"
+      },
+      "text": "つける"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "how-why"
+      ],
+      "meaning": {
+        "en": "how about (polite)",
+        "ru": "как вам, не хотите ли"
+      },
+      "text": "いかが"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "coffee",
+        "ru": "кофе"
+      },
+      "text": "コーヒー"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "give-receive"
+      ],
+      "meaning": {
+        "en": "to give me (polite)",
+        "ru": "давать мне (вежливо)"
+      },
+      "text": "くださる"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "tennis",
+        "ru": "теннис"
+      },
+      "text": "テニス"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "kiss",
+        "ru": "поцелуй"
+      },
+      "text": "キス"
+    },
+    {
+      "also": "ばか",
+      "class": "noun",
+      "groups": [
+        "stupid"
+      ],
+      "meaning": {
+        "en": "idiot, stupid",
+        "ru": "дурак"
+      },
+      "text": "バカ"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "welcome",
+        "please"
+      ],
+      "meaning": {
+        "en": "please, go ahead",
+        "ru": "пожалуйста, прошу"
+      },
+      "text": "どうぞ"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "good-well"
+      ],
+      "meaning": {
+        "en": "delicious",
+        "ru": "вкусный"
+      },
+      "text": "おいしい"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "how-why"
+      ],
+      "meaning": {
+        "en": "why",
+        "ru": "почему"
+      },
+      "text": "どうして"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "good-well"
+      ],
+      "meaning": {
+        "en": "skillful; tasty",
+        "ru": "умелый; вкусный"
+      },
+      "text": "うまい"
+    },
+    {
+      "also": "スゴイ",
+      "class": "adjective",
+      "groups": [
+        "bad",
+        "amazing",
+        "very"
+      ],
+      "meaning": {
+        "en": "amazing",
+        "ru": "потрясающий"
+      },
+      "text": "すごい"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "yes"
+      ],
+      "hint": {
+        "en": "yes, not hi",
+        "ru": "да, а не «хай»"
+      },
+      "meaning": {
+        "en": "yes",
+        "ru": "да"
+      },
+      "text": "はい"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "television",
+        "ru": "телевизор"
+      },
+      "text": "テレビ"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "soon",
+        "right-away",
+        "straight"
+      ],
+      "meaning": {
+        "en": "right away",
+        "ru": "сразу"
+      },
+      "text": "すぐ"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "very"
+      ],
+      "meaning": {
+        "en": "very",
+        "ru": "очень"
+      },
+      "text": "とても"
+    },
+    {
+      "class": "pointing",
+      "groups": [],
+      "meaning": {
+        "en": "when",
+        "ru": "когда"
+      },
+      "text": "いつ"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "how-why"
+      ],
+      "meaning": {
+        "en": "why (casual)",
+        "ru": "почему (разговорное)"
+      },
+      "text": "なんで"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "how-often"
+      ],
+      "meaning": {
+        "en": "always",
+        "ru": "всегда"
+      },
+      "text": "いつも"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "need",
+        "take",
+        "turn-on"
+      ],
+      "meaning": {
+        "en": "to take (time, money)",
+        "ru": "требоваться (о времени, деньгах)"
+      },
+      "text": "かかる"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "turn-on"
+      ],
+      "meaning": {
+        "en": "to light up, to switch on by itself",
+        "ru": "включаться, загораться"
+      },
+      "text": "つく"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that"
+      ],
+      "hint": {
+        "en": "こ is near me, そ near you, あ far from us both",
+        "ru": "こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих"
+      },
+      "meaning": {
+        "en": "here, this direction (polite)",
+        "ru": "сюда, здесь (вежливо)"
+      },
+      "text": "こちら"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "beer; ビル, with a short vowel, is a building",
+        "ru": "пиво; здание — ビル, без долгого звука"
+      },
+      "meaning": {
+        "en": "beer",
+        "ru": "пиво"
+      },
+      "names": {
+        "en": [
+          "ビル"
+        ],
+        "ru": [
+          "ビル"
+        ]
+      },
+      "text": "ビール"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "such"
+      ],
+      "meaning": {
+        "en": "this kind of",
+        "ru": "вот такой"
+      },
+      "text": "こんな"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "which"
+      ],
+      "meaning": {
+        "en": "which one",
+        "ru": "который из них"
+      },
+      "text": "どれ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "radio",
+        "ru": "радио"
+      },
+      "text": "ラジオ"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "surprise"
+      ],
+      "meaning": {
+        "en": "surprise, fright",
+        "ru": "удивление, испуг"
+      },
+      "text": "びっくり"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "thanks",
+        "sorry"
+      ],
+      "meaning": {
+        "en": "excuse me",
+        "ru": "извините"
+      },
+      "text": "すみません"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "wine",
+        "ru": "вино"
+      },
+      "text": "ワイン"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that",
+        "sorry"
+      ],
+      "hint": {
+        "en": "こ is near me, そ near you, あ far from us both",
+        "ru": "こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих"
+      },
+      "meaning": {
+        "en": "that over there (with a noun)",
+        "ru": "вон тот"
+      },
+      "text": "あの"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "looks"
+      ],
+      "meaning": {
+        "en": "cute",
+        "ru": "милый"
+      },
+      "text": "かわいい"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "toilet",
+        "ru": "туалет"
+      },
+      "text": "トイレ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "bread, not a frying pan"
+      },
+      "meaning": {
+        "en": "bread",
+        "ru": "хлеб"
+      },
+      "text": "パン"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "pen"
+      ],
+      "meaning": {
+        "en": "pen",
+        "ru": "ручка"
+      },
+      "text": "ペン"
+    },
+    {
+      "also": "ガッカリ",
+      "class": "adverb",
+      "groups": [],
+      "meaning": {
+        "en": "disappointment",
+        "ru": "разочарование"
+      },
+      "text": "がっかり"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "turn-on"
+      ],
+      "meaning": {
+        "en": "to hang; to put on (glasses)",
+        "ru": "вешать; надевать (очки)"
+      },
+      "text": "かける"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "please",
+        "surely"
+      ],
+      "meaning": {
+        "en": "of course",
+        "ru": "конечно"
+      },
+      "text": "もちろん"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "table",
+        "ru": "стол"
+      },
+      "text": "テーブル"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "how-why"
+      ],
+      "meaning": {
+        "en": "why (formal)",
+        "ru": "почему (книжное)"
+      },
+      "text": "なぜ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "party",
+        "ru": "вечеринка"
+      },
+      "text": "パーティー"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "hello"
+      ],
+      "meaning": {
+        "en": "hello, good afternoon",
+        "ru": "здравствуйте, добрый день"
+      },
+      "text": "こんにちは"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "welcome"
+      ],
+      "meaning": {
+        "en": "welcome",
+        "ru": "добро пожаловать"
+      },
+      "text": "ようこそ"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "how-much"
+      ],
+      "meaning": {
+        "en": "how many; how old",
+        "ru": "сколько штук; сколько лет"
+      },
+      "text": "いくつ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "camera",
+        "ru": "фотоаппарат, камера"
+      },
+      "text": "カメラ"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "shirt"
+      ],
+      "meaning": {
+        "en": "shirt",
+        "ru": "рубашка"
+      },
+      "text": "シャツ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "concert",
+        "ru": "концерт"
+      },
+      "text": "コンサート"
+    },
+    {
+      "also": "カッコイイ",
+      "class": "adjective",
+      "groups": [
+        "amazing",
+        "looks"
+      ],
+      "meaning": {
+        "en": "cool, stylish",
+        "ru": "крутой, стильный"
+      },
+      "text": "かっこいい"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "please",
+        "good-well"
+      ],
+      "meaning": {
+        "en": "please treat me well",
+        "ru": "прошу любить и жаловать"
+      },
+      "text": "よろしく"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "trousers",
+        "ru": "брюки"
+      },
+      "text": "ズボン"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "test, exam",
+        "ru": "тест, экзамен"
+      },
+      "text": "テスト"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "which"
+      ],
+      "meaning": {
+        "en": "which (with a noun)",
+        "ru": "какой, который (с существительным)"
+      },
+      "text": "どの"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "such",
+        "yes",
+        "huh",
+        "oh"
+      ],
+      "meaning": {
+        "en": "oh, ah",
+        "ru": "а!, ах"
+      },
+      "text": "ああ"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "such"
+      ],
+      "meaning": {
+        "en": "like this",
+        "ru": "вот так"
+      },
+      "text": "こう"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "engine",
+        "ru": "двигатель"
+      },
+      "text": "エンジン"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "tease"
+      ],
+      "meaning": {
+        "en": "to tease",
+        "ru": "дразнить"
+      },
+      "text": "からかう"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "game",
+        "ru": "игра"
+      },
+      "text": "ゲーム"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "soccer",
+        "ru": "футбол"
+      },
+      "text": "サッカー"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "turn-on"
+      ],
+      "meaning": {
+        "en": "to be lucky",
+        "ru": "быть везучим"
+      },
+      "text": "ついてる"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "meaning": {
+        "en": "to step aside",
+        "ru": "отходить в сторону"
+      },
+      "text": "どく"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "very",
+        "oh"
+      ],
+      "meaning": {
+        "en": "I guess, I suppose",
+        "ru": "ну, пожалуй"
+      },
+      "text": "まあ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "face mask",
+        "ru": "маска"
+      },
+      "text": "マスク"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "a mistake; the title Miss is written the same",
+        "ru": "ошибка; «мисс» пишется так же"
+      },
+      "meaning": {
+        "en": "mistake",
+        "ru": "ошибка"
+      },
+      "text": "ミス"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "intention"
+      ],
+      "meaning": {
+        "en": "on purpose",
+        "ru": "нарочно"
+      },
+      "text": "わざと"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "very",
+        "thanks",
+        "hello"
+      ],
+      "meaning": {
+        "en": "thanks",
+        "ru": "спасибо (коротко)"
+      },
+      "text": "どうも"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "necktie",
+        "ru": "галстук"
+      },
+      "text": "ネクタイ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "ru": "автобус; бас пишется так же"
+      },
+      "meaning": {
+        "en": "bus",
+        "ru": "автобус"
+      },
+      "text": "バス"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "slowly"
+      ],
+      "meaning": {
+        "en": "slowly, without hurry",
+        "ru": "медленно, не спеша"
+      },
+      "text": "ゆっくり"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "yes"
+      ],
+      "hint": {
+        "en": "yeah; ううん, with a long vowel, is no",
+        "ru": "да; нет — ううん, с долгим звуком"
+      },
+      "meaning": {
+        "en": "yeah",
+        "ru": "ага"
+      },
+      "names": {
+        "en": [
+          "ううん"
+        ],
+        "ru": [
+          "ううん"
+        ]
+      },
+      "text": "うん"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "computer"
+      ],
+      "meaning": {
+        "en": "personal computer",
+        "ru": "персональный компьютер"
+      },
+      "text": "パソコン"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "give-receive",
+        "take"
+      ],
+      "meaning": {
+        "en": "to receive",
+        "ru": "получать"
+      },
+      "text": "もらう"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "sorry"
+      ],
+      "meaning": {
+        "en": "sorry (casual)",
+        "ru": "прости"
+      },
+      "text": "ごめん"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "surprise"
+      ],
+      "meaning": {
+        "en": "shock",
+        "ru": "потрясение, шок"
+      },
+      "text": "ショック"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "such"
+      ],
+      "meaning": {
+        "en": "that sort of",
+        "ru": "такого рода"
+      },
+      "text": "そういう"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "cheese",
+        "ru": "сыр"
+      },
+      "text": "チーズ"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "which"
+      ],
+      "meaning": {
+        "en": "what kind of",
+        "ru": "какой, что за"
+      },
+      "text": "どんな"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "mom",
+        "ru": "мама"
+      },
+      "text": "ママ"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "very"
+      ],
+      "meaning": {
+        "en": "not very (with a negative)",
+        "ru": "не очень (с отрицанием)"
+      },
+      "text": "あまり"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "annoying"
+      ],
+      "meaning": {
+        "en": "noisy, annoying",
+        "ru": "шумный, надоедливый"
+      },
+      "text": "うるさい"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "a-lot"
+      ],
+      "meaning": {
+        "en": "a lot",
+        "ru": "много"
+      },
+      "text": "たくさん"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "which",
+        "where",
+        "who"
+      ],
+      "meaning": {
+        "en": "which of the two; where (polite)",
+        "ru": "который из двух; где (вежливо)"
+      },
+      "text": "どちら"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "a-lot",
+        "more"
+      ],
+      "meaning": {
+        "en": "more",
+        "ru": "больше, ещё"
+      },
+      "text": "もっと"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "ru": "торт или пирожное, не только кекс"
+      },
+      "meaning": {
+        "en": "cake",
+        "ru": "торт, пирожное"
+      },
+      "text": "ケーキ"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "yes"
+      ],
+      "meaning": {
+        "en": "I see, that makes sense",
+        "ru": "вот оно что"
+      },
+      "text": "なるほど"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "present, gift",
+        "ru": "подарок"
+      },
+      "text": "プレゼント"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "no"
+      ],
+      "meaning": {
+        "en": "impossible, can't be true",
+        "ru": "невозможно, быть не может"
+      },
+      "text": "ありえない"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "trivial",
+        "annoying"
+      ],
+      "meaning": {
+        "en": "fed up",
+        "ru": "надоело"
+      },
+      "text": "うんざり"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "hello"
+      ],
+      "meaning": {
+        "en": "good morning",
+        "ru": "доброе утро"
+      },
+      "text": "おはよう"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "Australia; Austria is オーストリア",
+        "ru": "Австралия; Австрия — オーストリア"
+      },
+      "meaning": {
+        "en": "Australia",
+        "ru": "Австралия"
+      },
+      "text": "オーストラリア"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "Christmas",
+        "ru": "Рождество"
+      },
+      "text": "クリスマス"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "sunglasses",
+        "ru": "солнечные очки"
+      },
+      "text": "サングラス"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "soup",
+        "ru": "суп"
+      },
+      "text": "スープ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "going out with someone, not a calendar date",
+        "ru": "свидание, а не дата"
+      },
+      "meaning": {
+        "en": "date (with someone)",
+        "ru": "свидание"
+      },
+      "text": "デート"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "playing cards, not a trump card",
+        "ru": "игральные карты; фамилия Трамп пишется так же"
+      },
+      "meaning": {
+        "en": "playing cards",
+        "ru": "игральные карты"
+      },
+      "text": "トランプ"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "trivial",
+        "anyway"
+      ],
+      "meaning": {
+        "en": "it doesn't matter, who cares",
+        "ru": "неважно, какая разница"
+      },
+      "text": "どうでもいい"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "how-much"
+      ],
+      "meaning": {
+        "en": "about how much, how long",
+        "ru": "сколько примерно, как долго"
+      },
+      "text": "どれくらい"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "dad",
+        "ru": "папа"
+      },
+      "text": "パパ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "milk",
+        "ru": "молоко"
+      },
+      "text": "ミルク"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "no"
+      ],
+      "meaning": {
+        "en": "no",
+        "ru": "нет (ответ)"
+      },
+      "text": "いいえ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "hotel",
+        "ru": "гостиница"
+      },
+      "text": "ホテル"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "give-receive"
+      ],
+      "meaning": {
+        "en": "to give me",
+        "ru": "давать мне"
+      },
+      "text": "くれる"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "such",
+        "very"
+      ],
+      "meaning": {
+        "en": "that much",
+        "ru": "настолько"
+      },
+      "text": "そんなに"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "bad",
+        "no"
+      ],
+      "meaning": {
+        "en": "not allowed, no good",
+        "ru": "нельзя, не годится"
+      },
+      "text": "だめ"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "lose"
+      ],
+      "meaning": {
+        "en": "to disappear, to run out",
+        "ru": "исчезать, кончаться"
+      },
+      "text": "なくなる"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "bad"
+      ],
+      "meaning": {
+        "en": "awful",
+        "ru": "ужасный"
+      },
+      "text": "ひどい"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "still",
+        "as-expected"
+      ],
+      "meaning": {
+        "en": "as I thought",
+        "ru": "так и есть, всё-таки"
+      },
+      "text": "やっぱり"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "yawn",
+        "ru": "зевок"
+      },
+      "text": "あくび"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "advice"
+      ],
+      "meaning": {
+        "en": "advice",
+        "ru": "совет"
+      },
+      "text": "アドバイス"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "my home",
+        "ru": "мой дом"
+      },
+      "text": "うち"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "more"
+      ],
+      "meaning": {
+        "en": "second helping, refill",
+        "ru": "добавка"
+      },
+      "text": "おかわり"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "slowly"
+      ],
+      "meaning": {
+        "en": "to relax, to get comfortable",
+        "ru": "расслабляться, отдыхать"
+      },
+      "text": "くつろぐ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "golf",
+        "ru": "гольф"
+      },
+      "text": "ゴルフ"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "sign"
+      ],
+      "hint": {
+        "en": "a signature, not a road sign"
+      },
+      "meaning": {
+        "en": "signature, autograph",
+        "ru": "подпись, автограф"
+      },
+      "text": "サイン"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "skiing",
+        "ru": "лыжи"
+      },
+      "text": "スキー"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "handkerchief"
+      ],
+      "meaning": {
+        "en": "tissue",
+        "ru": "бумажные платки"
+      },
+      "text": "ティッシュ"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "take"
+      ],
+      "meaning": {
+        "en": "to take",
+        "ru": "брать"
+      },
+      "text": "とる"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "which",
+        "how-why"
+      ],
+      "meaning": {
+        "en": "what sort of",
+        "ru": "какого рода"
+      },
+      "text": "どういう"
+    },
+    {
+      "also": "ワクワク",
+      "class": "adverb",
+      "groups": [
+        "excited"
+      ],
+      "meaning": {
+        "en": "excitement (looking forward)",
+        "ru": "радостное волнение"
+      },
+      "text": "わくわく"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "a coat; a tennis court is written the same",
+        "ru": "пальто; теннисный корт пишется так же"
+      },
+      "meaning": {
+        "en": "coat",
+        "ru": "пальто"
+      },
+      "text": "コート"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "door",
+        "ru": "дверь"
+      },
+      "text": "ドア"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "lose"
+      ],
+      "meaning": {
+        "en": "to lose (a thing)",
+        "ru": "терять (вещь)"
+      },
+      "text": "なくす"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "swimming pool",
+        "ru": "бассейн"
+      },
+      "text": "プール"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "ru": "пуговица или кнопка, а не бутон"
+      },
+      "meaning": {
+        "en": "button",
+        "ru": "пуговица, кнопка"
+      },
+      "text": "ボタン"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "meaning": {
+        "en": "strange; funny",
+        "ru": "странный; смешной"
+      },
+      "text": "おかしい"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "sandwich",
+        "ru": "сэндвич"
+      },
+      "text": "サンドイッチ"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "a-while"
+      ],
+      "meaning": {
+        "en": "for a while",
+        "ru": "некоторое время"
+      },
+      "text": "しばらく"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "type",
+        "ru": "тип"
+      },
+      "text": "タイプ"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "give-receive",
+        "take",
+        "can"
+      ],
+      "meaning": {
+        "en": "can have, may I have (polite)",
+        "ru": "можно получить (вежливо)"
+      },
+      "text": "いただける"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "come",
+        "welcome"
+      ],
+      "meaning": {
+        "en": "come in, welcome",
+        "ru": "входите, добро пожаловать"
+      },
+      "text": "いらっしゃい"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "no"
+      ],
+      "hint": {
+        "en": "no; うん, with a short vowel, is yes",
+        "ru": "нет; да — うん, без долгого звука"
+      },
+      "meaning": {
+        "en": "nope",
+        "ru": "не-а"
+      },
+      "names": {
+        "en": [
+          "うん"
+        ],
+        "ru": [
+          "うん"
+        ]
+      },
+      "text": "ううん"
+    },
+    {
+      "class": "phrase",
+      "groups": [],
+      "meaning": {
+        "en": "congratulations",
+        "ru": "поздравляю"
+      },
+      "text": "おめでとう"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "orange",
+        "ru": "апельсин"
+      },
+      "text": "オレンジ"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "very",
+        "a-lot"
+      ],
+      "meaning": {
+        "en": "fairly, quite",
+        "ru": "довольно, весьма"
+      },
+      "text": "かなり"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "coach",
+        "ru": "тренер"
+      },
+      "text": "コーチ"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "talk"
+      ],
+      "meaning": {
+        "en": "to chat, to talk",
+        "ru": "болтать, разговаривать"
+      },
+      "text": "しゃべる"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "juice, and any sweet soft drink",
+        "ru": "сок и любой сладкий напиток без алкоголя"
+      },
+      "meaning": {
+        "en": "juice",
+        "ru": "сок"
+      },
+      "text": "ジュース"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "everything"
+      ],
+      "meaning": {
+        "en": "everything",
+        "ru": "всё"
+      },
+      "text": "すべて"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "sofa",
+        "ru": "диван"
+      },
+      "text": "ソファー"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "just"
+      ],
+      "meaning": {
+        "en": "just, only; free of charge",
+        "ru": "просто, только; бесплатно"
+      },
+      "text": "ただ"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "chance"
+      ],
+      "meaning": {
+        "en": "opportunity, chance",
+        "ru": "шанс, возможность"
+      },
+      "text": "チャンス"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "a dress for a special occasion, not an everyday one",
+        "ru": "нарядное платье, а не повседневное"
+      },
+      "meaning": {
+        "en": "dress",
+        "ru": "платье"
+      },
+      "text": "ドレス"
+    },
+    {
+      "also": "ねずみ",
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "mouse, rat",
+        "ru": "мышь, крыса"
+      },
+      "text": "ネズミ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "banana",
+        "ru": "банан"
+      },
+      "text": "バナナ"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "advice"
+      ],
+      "meaning": {
+        "en": "hint",
+        "ru": "подсказка"
+      },
+      "text": "ヒント"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "tease"
+      ],
+      "meaning": {
+        "en": "to fool around",
+        "ru": "дурачиться"
+      },
+      "text": "ふざける"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "slowly"
+      ],
+      "meaning": {
+        "en": "with relief",
+        "ru": "с облегчением"
+      },
+      "text": "ほっと"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "ball",
+        "ru": "мяч"
+      },
+      "text": "ボール"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that"
+      ],
+      "hint": {
+        "en": "こ is near me, そ near you, あ far from us both",
+        "ru": "こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих"
+      },
+      "meaning": {
+        "en": "over there",
+        "ru": "вон там"
+      },
+      "text": "あそこ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "ru": "лифт, а не элеватор для зерна"
+      },
+      "meaning": {
+        "en": "elevator",
+        "ru": "лифт"
+      },
+      "text": "エレベーター"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "glass-cup"
+      ],
+      "hint": {
+        "en": "a cup; a glass is コップ",
+        "ru": "чашка; стакан — コップ"
+      },
+      "meaning": {
+        "en": "cup",
+        "ru": "чашка"
+      },
+      "names": {
+        "en": [
+          "コップ"
+        ],
+        "ru": [
+          "コップ"
+        ]
+      },
+      "text": "カップ"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "glass-cup"
+      ],
+      "hint": {
+        "en": "a glass; a cup is カップ",
+        "ru": "стакан; чашка — カップ"
+      },
+      "meaning": {
+        "en": "glass, tumbler",
+        "ru": "стакан"
+      },
+      "names": {
+        "en": [
+          "カップ"
+        ],
+        "ru": [
+          "カップ"
+        ]
+      },
+      "text": "コップ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "copy",
+        "ru": "копия"
+      },
+      "text": "コピー"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "shower",
+        "ru": "душ"
+      },
+      "text": "シャワー"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "cigarettes",
+        "ru": "сигареты"
+      },
+      "text": "たばこ"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "trivial"
+      ],
+      "meaning": {
+        "en": "boring",
+        "ru": "скучный"
+      },
+      "text": "つまらない"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "who"
+      ],
+      "meaning": {
+        "en": "who (polite)",
+        "ru": "кто (вежливо)"
+      },
+      "text": "どなた"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "notes"
+      ],
+      "hint": {
+        "en": "a notebook, not a short note",
+        "ru": "обычно тетрадь, а не ноутбук"
+      },
+      "meaning": {
+        "en": "notebook",
+        "ru": "тетрадь"
+      },
+      "text": "ノート"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "bad"
+      ],
+      "meaning": {
+        "en": "bad-tasting; awkward",
+        "ru": "невкусный; скверный"
+      },
+      "text": "まずい"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "good-well",
+        "firm",
+        "everything"
+      ],
+      "meaning": {
+        "en": "firmly, properly",
+        "ru": "крепко, как следует"
+      },
+      "text": "しっかり"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "very"
+      ],
+      "meaning": {
+        "en": "quite, rather",
+        "ru": "весьма, неплохо"
+      },
+      "text": "なかなか"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "to-do"
+      ],
+      "meaning": {
+        "en": "to do (respectful)",
+        "ru": "делать (почтительно)"
+      },
+      "text": "なさる"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "good-well",
+        "yes"
+      ],
+      "meaning": {
+        "en": "good, all right (polite)",
+        "ru": "хорошо, можно (вежливо)"
+      },
+      "text": "よろしい"
+    },
+    {
+      "also": "あほ",
+      "class": "noun",
+      "groups": [
+        "stupid"
+      ],
+      "meaning": {
+        "en": "fool (casual)",
+        "ru": "болван"
+      },
+      "text": "アホ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "Italy",
+        "ru": "Италия"
+      },
+      "text": "イタリア"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "no",
+        "oh"
+      ],
+      "meaning": {
+        "en": "no, I don't want to",
+        "ru": "нет, не хочу"
+      },
+      "text": "いや"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "flu",
+        "ru": "грипп"
+      },
+      "text": "インフルエンザ"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "meaning": {
+        "en": "to be conceited",
+        "ru": "зазнаваться"
+      },
+      "text": "うぬぼれる"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "succeed",
+        "good-well"
+      ],
+      "meaning": {
+        "en": "to work out, to succeed",
+        "ru": "удаваться, ладиться"
+      },
+      "text": "うまくいく"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "kitchen",
+        "ru": "кухня"
+      },
+      "text": "キッチン"
+    },
+    {
+      "class": "adverb",
+      "groups": [],
+      "meaning": {
+        "en": "worn out",
+        "ru": "без сил"
+      },
+      "text": "くたくた"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "cookie",
+        "ru": "печенье"
+      },
+      "text": "クッキー"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "thanks"
+      ],
+      "meaning": {
+        "en": "thank you for the meal",
+        "ru": "спасибо за еду"
+      },
+      "text": "ごちそうさま"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "size",
+        "ru": "размер"
+      },
+      "text": "サイズ"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "hello"
+      ],
+      "meaning": {
+        "en": "goodbye",
+        "ru": "до свидания, прощайте"
+      },
+      "text": "さようなら"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "annoying"
+      ],
+      "meaning": {
+        "en": "pushy, persistent",
+        "ru": "назойливый"
+      },
+      "text": "しつこい"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "towel",
+        "ru": "полотенце"
+      },
+      "text": "タオル"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "looks"
+      ],
+      "meaning": {
+        "en": "handsome",
+        "ru": "красивый (о мужчине)"
+      },
+      "text": "ハンサム"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "motorcycle"
+      ],
+      "hint": {
+        "en": "usually a motorcycle, not a bicycle"
+      },
+      "meaning": {
+        "en": "motorcycle",
+        "ru": "мотоцикл, байк"
+      },
+      "text": "バイク"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "passport",
+        "ru": "загранпаспорт"
+      },
+      "text": "パスポート"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "film-video"
+      ],
+      "meaning": {
+        "en": "video",
+        "ru": "видео"
+      },
+      "text": "ビデオ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "France",
+        "ru": "Франция"
+      },
+      "text": "フランス"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "oh"
+      ],
+      "meaning": {
+        "en": "look!",
+        "ru": "смотри!"
+      },
+      "text": "ほら"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "sign"
+      ],
+      "hint": {
+        "ru": "знак, а не почтовая марка"
+      },
+      "meaning": {
+        "en": "mark, symbol",
+        "ru": "знак, символ"
+      },
+      "text": "マーク"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "notes"
+      ],
+      "meaning": {
+        "en": "memo, short note",
+        "ru": "записка"
+      },
+      "text": "メモ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "a lock; rock music is written the same",
+        "ru": "замок; рок-музыка пишется так же"
+      },
+      "meaning": {
+        "en": "lock",
+        "ru": "замок (на двери)"
+      },
+      "text": "ロック"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "rope",
+        "ru": "верёвка"
+      },
+      "text": "ロープ"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "meaning": {
+        "en": "various",
+        "ru": "разный, всякий"
+      },
+      "text": "いろいろ"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "yes"
+      ],
+      "meaning": {
+        "en": "yes (soft)",
+        "ru": "да (мягкое)"
+      },
+      "text": "ええ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "calendar",
+        "ru": "календарь"
+      },
+      "text": "カレンダー"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "guitar",
+        "ru": "гитара"
+      },
+      "text": "ギター"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "come",
+        "oh"
+      ],
+      "meaning": {
+        "en": "come on!, let's see",
+        "ru": "ну!, давай!"
+      },
+      "text": "さあ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "butter",
+        "ru": "сливочное масло"
+      },
+      "text": "バター"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "bed",
+        "ru": "кровать"
+      },
+      "text": "ベッド"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "everything"
+      ],
+      "meaning": {
+        "en": "everyone",
+        "ru": "все (люди)"
+      },
+      "text": "みな"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "restaurant",
+        "ru": "ресторан"
+      },
+      "text": "レストラン"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "part-time-job"
+      ],
+      "meaning": {
+        "en": "part-time job, side job",
+        "ru": "подработка"
+      },
+      "text": "アルバイト"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "tease"
+      ],
+      "meaning": {
+        "en": "to bully",
+        "ru": "обижать, травить"
+      },
+      "text": "いじめる"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "give-receive",
+        "take"
+      ],
+      "meaning": {
+        "en": "to receive; to eat (humble)",
+        "ru": "получать; есть (вежливо о себе)"
+      },
+      "text": "いただく"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "toy",
+        "ru": "игрушка"
+      },
+      "text": "おもちゃ"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "glass-cup"
+      ],
+      "hint": {
+        "en": "glass as a material; for drinks it is グラス or コップ",
+        "ru": "стекло; бокал — グラス"
+      },
+      "meaning": {
+        "en": "glass (the material)",
+        "ru": "стекло"
+      },
+      "names": {
+        "en": [
+          "グラス",
+          "コップ"
+        ],
+        "ru": [
+          "グラス"
+        ]
+      },
+      "text": "ガラス"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "as-possible"
+      ],
+      "meaning": {
+        "en": "as much as possible",
+        "ru": "насколько возможно"
+      },
+      "text": "できるだけ"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "building"
+      ],
+      "hint": {
+        "en": "a building, not a bill; beer is ビール",
+        "ru": "здание; пиво — ビール, с долгим звуком"
+      },
+      "meaning": {
+        "en": "building",
+        "ru": "здание"
+      },
+      "names": {
+        "en": [
+          "ビール"
+        ],
+        "ru": [
+          "ビール"
+        ]
+      },
+      "text": "ビル"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "idea",
+        "ru": "идея"
+      },
+      "text": "アイデア"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "an iron for clothes, not the metal"
+      },
+      "meaning": {
+        "en": "iron (for clothes)",
+        "ru": "утюг"
+      },
+      "text": "アイロン"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "snoring",
+        "ru": "храп"
+      },
+      "text": "いびき"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "air conditioner",
+        "ru": "кондиционер"
+      },
+      "text": "エアコン"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "dimple",
+        "ru": "ямочка на щеке"
+      },
+      "text": "えくぼ"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "meaning": {
+        "en": "to treat (to a meal)",
+        "ru": "угощать, платить за другого"
+      },
+      "text": "おごる"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "talk"
+      ],
+      "meaning": {
+        "en": "chatter; a chatterbox",
+        "ru": "болтовня; болтун"
+      },
+      "text": "おしゃべり"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "quiet"
+      ],
+      "meaning": {
+        "en": "well-behaved, calm",
+        "ru": "тихий, послушный"
+      },
+      "text": "おとなしい"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "fart",
+        "ru": "пук"
+      },
+      "text": "おなら"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "grandmother"
+      ],
+      "meaning": {
+        "en": "granny",
+        "ru": "бабуля"
+      },
+      "text": "おばあちゃん"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "hint": {
+        "en": "poor thing; it does not mean \"looks cute\"",
+        "ru": "бедняжка; это не «выглядит мило»"
+      },
+      "meaning": {
+        "en": "poor thing, pitiful",
+        "ru": "бедняжка, жалко"
+      },
+      "text": "かわいそう"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "firm"
+      ],
+      "meaning": {
+        "en": "tight; tough",
+        "ru": "тесный; трудный"
+      },
+      "text": "きつい"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "cancellation",
+        "ru": "отмена"
+      },
+      "text": "キャンセル"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "sneeze",
+        "ru": "чихание"
+      },
+      "text": "くしゃみ"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "tickle"
+      ],
+      "meaning": {
+        "en": "ticklish",
+        "ru": "щекотно"
+      },
+      "text": "くすぐったい"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "tickle"
+      ],
+      "meaning": {
+        "en": "to tickle",
+        "ru": "щекотать"
+      },
+      "text": "くすぐる"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "trivial",
+        "stupid"
+      ],
+      "meaning": {
+        "en": "silly, worthless",
+        "ru": "дурацкий, ерундовый"
+      },
+      "text": "くだらない"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "glass-cup"
+      ],
+      "hint": {
+        "en": "a glass for drinks; the material is ガラス",
+        "ru": "бокал; стекло — ガラス"
+      },
+      "meaning": {
+        "en": "glass (for drinks)",
+        "ru": "бокал, стакан"
+      },
+      "names": {
+        "en": [
+          "ガラス"
+        ],
+        "ru": [
+          "ガラス"
+        ]
+      },
+      "text": "グラス"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "amazing",
+        "as-expected"
+      ],
+      "meaning": {
+        "en": "impressive, as expected of you",
+        "ru": "как и ожидалось (похвала)"
+      },
+      "text": "さすが"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "right-away"
+      ],
+      "meaning": {
+        "en": "quickly, without delay",
+        "ru": "живо, не мешкая"
+      },
+      "text": "さっさと"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "oh"
+      ],
+      "meaning": {
+        "en": "oh no!, darn!",
+        "ru": "вот чёрт!, вот досада!"
+      },
+      "text": "しまった"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "firm",
+        "quiet",
+        "as-is",
+        "still"
+      ],
+      "meaning": {
+        "en": "without moving",
+        "ru": "неподвижно"
+      },
+      "text": "じっと"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "quiet",
+        "as-is"
+      ],
+      "meaning": {
+        "en": "softly, gently",
+        "ru": "тихонько, осторожно"
+      },
+      "text": "そっと"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "as-is"
+      ],
+      "meaning": {
+        "en": "as it is",
+        "ru": "как есть, без изменений"
+      },
+      "text": "そのまま"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "chance"
+      ],
+      "meaning": {
+        "en": "timing",
+        "ru": "выбор момента"
+      },
+      "text": "タイミング"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "tire",
+        "ru": "шина"
+      },
+      "text": "タイヤ"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "hello"
+      ],
+      "meaning": {
+        "en": "I'm back! (coming home)",
+        "ru": "я дома! (вернувшись домой)"
+      },
+      "text": "ただいま"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "chocolate",
+        "ru": "шоколад"
+      },
+      "text": "チョコレート"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "team",
+        "ru": "команда"
+      },
+      "text": "チーム"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "meaning": {
+        "en": "huge (casual)",
+        "ru": "здоровенный"
+      },
+      "text": "でかい"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "anyway"
+      ],
+      "meaning": {
+        "en": "anyway",
+        "ru": "в любом случае"
+      },
+      "text": "とにかく"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "a truck; a running track is written the same",
+        "ru": "грузовик; трек в альбоме пишется так же"
+      },
+      "meaning": {
+        "en": "truck",
+        "ru": "грузовик"
+      },
+      "text": "トラック"
+    },
+    {
+      "also": "どきどき",
+      "class": "noun",
+      "groups": [
+        "excited"
+      ],
+      "meaning": {
+        "en": "pounding heart",
+        "ru": "сердце колотится"
+      },
+      "text": "ドキドキ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "knock (on a door)",
+        "ru": "стук (в дверь)"
+      },
+      "text": "ノック"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "slowly"
+      ],
+      "meaning": {
+        "en": "at leisure, carefree",
+        "ru": "беззаботно, в покое"
+      },
+      "text": "のんびり"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "Halloween",
+        "ru": "Хэллоуин"
+      },
+      "text": "ハロウィン"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "bag"
+      ],
+      "meaning": {
+        "en": "bag",
+        "ru": "сумка"
+      },
+      "text": "バッグ"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "meaning": {
+        "en": "to kneel",
+        "ru": "вставать на колени"
+      },
+      "text": "ひざまずく"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "fruit",
+        "ru": "фрукты"
+      },
+      "text": "フルーツ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "dizziness",
+        "ru": "головокружение"
+      },
+      "text": "めまい"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "succeed",
+        "yes",
+        "oh"
+      ],
+      "meaning": {
+        "en": "hooray!, I did it!",
+        "ru": "ура!, получилось!"
+      },
+      "text": "やった"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "bad",
+        "amazing"
+      ],
+      "meaning": {
+        "en": "terrible; awesome (slang)",
+        "ru": "ужас; круто (сленг)"
+      },
+      "text": "やばい"
+    },
+    {
+      "class": "phrase",
+      "groups": [
+        "oh"
+      ],
+      "meaning": {
+        "en": "phew, good grief",
+        "ru": "уф!, ну и ну"
+      },
+      "text": "やれやれ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "ru": "чек, а не рецепт"
+      },
+      "meaning": {
+        "en": "receipt",
+        "ru": "чек"
+      },
+      "text": "レシート"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "class",
+        "ru": "класс"
+      },
+      "text": "クラス"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "spoon",
+        "ru": "ложка"
+      },
+      "text": "スプーン"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "sports",
+        "ru": "спорт"
+      },
+      "text": "スポーツ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "sweater",
+        "ru": "свитер"
+      },
+      "text": "セーター"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that",
+        "you"
+      ],
+      "hint": {
+        "en": "こ is near me, そ near you, あ far from us both",
+        "ru": "こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих"
+      },
+      "meaning": {
+        "en": "your side, there (polite)",
+        "ru": "там, у вас (вежливо)"
+      },
+      "text": "そちら"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "near; soba noodles are written the same",
+        "ru": "рядом; гречневая лапша соба пишется так же"
+      },
+      "meaning": {
+        "en": "near, beside",
+        "ru": "рядом, возле"
+      },
+      "text": "そば"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "gradually"
+      ],
+      "meaning": {
+        "en": "gradually",
+        "ru": "постепенно"
+      },
+      "text": "だんだん"
+    },
+    {
+      "class": "adjective",
+      "groups": [],
+      "meaning": {
+        "en": "lukewarm",
+        "ru": "чуть тёплый"
+      },
+      "text": "ぬるい"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "fork",
+        "ru": "вилка"
+      },
+      "text": "フォーク"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "page",
+        "ru": "страница"
+      },
+      "text": "ページ"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "pen"
+      ],
+      "meaning": {
+        "en": "ballpoint pen",
+        "ru": "шариковая ручка"
+      },
+      "text": "ボールペン"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "ru": "карман, а не пакет"
+      },
+      "meaning": {
+        "en": "pocket",
+        "ru": "карман"
+      },
+      "text": "ポケット"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "a mailbox; a post on social media is written the same",
+        "ru": "почтовый ящик; пост в соцсети пишется так же"
+      },
+      "meaning": {
+        "en": "mailbox",
+        "ru": "почтовый ящик"
+      },
+      "text": "ポスト"
+    },
+    {
+      "also": "ごみ",
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "trash",
+        "ru": "мусор"
+      },
+      "text": "ゴミ"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "soon",
+        "gradually",
+        "slowly"
+      ],
+      "meaning": {
+        "en": "soon, it's about time",
+        "ru": "скоро, уже пора"
+      },
+      "text": "そろそろ"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "at-last"
+      ],
+      "meaning": {
+        "en": "finally, at long last",
+        "ru": "в конце концов"
+      },
+      "text": "とうとう"
+    },
+    {
+      "also": "ハッキリ",
+      "class": "adverb",
+      "groups": [
+        "straight"
+      ],
+      "meaning": {
+        "en": "clearly",
+        "ru": "ясно, чётко"
+      },
+      "text": "はっきり"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "piano",
+        "ru": "пианино"
+      },
+      "text": "ピアノ"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "anyway"
+      ],
+      "meaning": {
+        "en": "first of all",
+        "ru": "прежде всего"
+      },
+      "text": "まず"
+    },
+    {
+      "class": "adverb",
+      "groups": [],
+      "meaning": {
+        "en": "if",
+        "ru": "если"
+      },
+      "text": "もし"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "this-that"
+      ],
+      "hint": {
+        "en": "こ is near me, そ near you, あ far from us both",
+        "ru": "こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих"
+      },
+      "meaning": {
+        "en": "over there (polite)",
+        "ru": "вон там (вежливо)"
+      },
+      "text": "あちら"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "building"
+      ],
+      "hint": {
+        "en": "the whole building, and also one apartment in it",
+        "ru": "обычный жилой дом, а не апартаменты"
+      },
+      "meaning": {
+        "en": "apartment building",
+        "ru": "многоквартирный дом"
+      },
+      "text": "アパート"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "bag"
+      ],
+      "hint": {
+        "ru": "сумка или портфель, а не кабан"
+      },
+      "meaning": {
+        "en": "bag",
+        "ru": "сумка, портфель"
+      },
+      "text": "かばん"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "skirt",
+        "ru": "юбка"
+      },
+      "text": "スカート"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "a heater for a room, not a cooking stove"
+      },
+      "meaning": {
+        "en": "heater",
+        "ru": "обогреватель"
+      },
+      "text": "ストーブ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "slippers",
+        "ru": "тапочки"
+      },
+      "text": "スリッパ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "taxi",
+        "ru": "такси"
+      },
+      "text": "タクシー"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "just"
+      ],
+      "meaning": {
+        "en": "exactly, just",
+        "ru": "ровно, как раз"
+      },
+      "text": "ちょうど"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "knife",
+        "ru": "нож"
+      },
+      "text": "ナイフ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "news",
+        "ru": "новости"
+      },
+      "text": "ニュース"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "handkerchief"
+      ],
+      "meaning": {
+        "en": "handkerchief",
+        "ru": "носовой платок"
+      },
+      "text": "ハンカチ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "matches to light a fire, not a sports match",
+        "ru": "спички, а не матч"
+      },
+      "meaning": {
+        "en": "matches (for fire)",
+        "ru": "спички"
+      },
+      "text": "マッチ"
+    },
+    {
+      "class": "adjective",
+      "groups": [
+        "quiet"
+      ],
+      "meaning": {
+        "en": "kind; easy",
+        "ru": "добрый; нетрудный"
+      },
+      "text": "やさしい"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "shirt"
+      ],
+      "hint": {
+        "en": "a formal shirt, not a T-shirt"
+      },
+      "meaning": {
+        "en": "formal shirt",
+        "ru": "строгая рубашка, сорочка"
+      },
+      "text": "ワイシャツ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "America, the USA",
+        "ru": "Америка, США"
+      },
+      "text": "アメリカ"
+    },
+    {
+      "class": "pointing",
+      "groups": [
+        "such"
+      ],
+      "meaning": {
+        "en": "that kind of (over there)",
+        "ru": "вон такой"
+      },
+      "text": "あんな"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "to-do"
+      ],
+      "meaning": {
+        "en": "to do (humble)",
+        "ru": "делать (вежливо о себе)"
+      },
+      "text": "いたす"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "escalator",
+        "ru": "эскалатор"
+      },
+      "text": "エスカレーター"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "talk"
+      ],
+      "meaning": {
+        "en": "to say (respectful)",
+        "ru": "говорить (почтительно)"
+      },
+      "text": "おっしゃる"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "fuel"
+      ],
+      "hint": {
+        "en": "gas for cooking and heating, not gasoline"
+      },
+      "meaning": {
+        "en": "gas (fuel)",
+        "ru": "газ"
+      },
+      "text": "ガス"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "fuel"
+      ],
+      "meaning": {
+        "en": "gasoline",
+        "ru": "бензин"
+      },
+      "text": "ガソリン"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "computer"
+      ],
+      "meaning": {
+        "en": "computer",
+        "ru": "компьютер"
+      },
+      "text": "コンピュータ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "salad",
+        "ru": "салат"
+      },
+      "text": "サラダ"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "software"
+      ],
+      "hint": {
+        "en": "a program; it rarely means soft"
+      },
+      "meaning": {
+        "en": "software",
+        "ru": "программа, софт"
+      },
+      "text": "ソフト"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "how-often"
+      ],
+      "meaning": {
+        "en": "occasionally, now and then",
+        "ru": "изредка"
+      },
+      "text": "たまに"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "mostly"
+      ],
+      "meaning": {
+        "en": "roughly, for the most part",
+        "ru": "примерно, в основном"
+      },
+      "text": "だいたい"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "intention"
+      ],
+      "meaning": {
+        "en": "intention",
+        "ru": "намерение"
+      },
+      "text": "つもり"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "as-possible"
+      ],
+      "meaning": {
+        "en": "as much as possible, preferably",
+        "ru": "по возможности, желательно"
+      },
+      "text": "なるべく"
+    },
+    {
+      "class": "verb",
+      "groups": [
+        "come"
+      ],
+      "meaning": {
+        "en": "to go, to come (humble)",
+        "ru": "идти, приходить (вежливо о себе)"
+      },
+      "text": "まいる"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "just",
+        "at-last"
+      ],
+      "meaning": {
+        "en": "at last",
+        "ru": "наконец-то"
+      },
+      "text": "やっと"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "grandfather; an uncle is おじさん, with a short vowel",
+        "ru": "дедушка; дядя — おじさん, без долгого звука"
+      },
+      "meaning": {
+        "en": "grandfather, old man",
+        "ru": "дедушка, старик"
+      },
+      "text": "おじいさん"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "grandmother"
+      ],
+      "hint": {
+        "en": "grandmother; an aunt is おばさん, with a short vowel",
+        "ru": "бабушка; тётя — おばさん, без долгого звука"
+      },
+      "meaning": {
+        "en": "grandmother, old woman",
+        "ru": "бабушка, старушка"
+      },
+      "text": "おばあさん"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "police officer",
+        "ru": "полицейский"
+      },
+      "text": "おまわりさん"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "kilogram",
+        "ru": "килограмм"
+      },
+      "text": "キログラム"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "kilometer",
+        "ru": "километр"
+      },
+      "text": "キロメートル"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "gram",
+        "ru": "грамм"
+      },
+      "text": "グラム"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "right-away"
+      ],
+      "meaning": {
+        "en": "immediately",
+        "ru": "немедленно"
+      },
+      "text": "すぐに"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "film-video"
+      ],
+      "meaning": {
+        "en": "tape",
+        "ru": "лента, скотч"
+      },
+      "text": "テープ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "a department store, not a department",
+        "ru": "универмаг, а не департамент"
+      },
+      "meaning": {
+        "en": "department store",
+        "ru": "универмаг"
+      },
+      "text": "デパート"
+    },
+    {
+      "also": "ハガキ",
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "postcard",
+        "ru": "открытка"
+      },
+      "text": "はがき"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "film-video"
+      ],
+      "hint": {
+        "en": "film for a camera, not a movie",
+        "ru": "фотоплёнка, а не фильм"
+      },
+      "meaning": {
+        "en": "film (for a camera)",
+        "ru": "фотоплёнка"
+      },
+      "text": "フィルム"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "straight"
+      ],
+      "meaning": {
+        "en": "straight ahead",
+        "ru": "прямо"
+      },
+      "text": "まっすぐ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "meter",
+        "ru": "метр"
+      },
+      "text": "メートル"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "a vinyl record; a sports record is written the same",
+        "ru": "пластинка; спортивный рекорд пишется так же"
+      },
+      "meaning": {
+        "en": "vinyl record",
+        "ru": "пластинка"
+      },
+      "text": "レコード"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "earrings, rings and necklaces, rarely bags or belts",
+        "ru": "серьги, кольца, бусы, а не любые аксессуары"
+      },
+      "meaning": {
+        "en": "jewelry",
+        "ru": "украшения"
+      },
+      "text": "アクセサリー"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "announcer",
+        "ru": "диктор"
+      },
+      "text": "アナウンサー"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "Africa",
+        "ru": "Африка"
+      },
+      "text": "アフリカ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "alcohol",
+        "ru": "алкоголь, спирт"
+      },
+      "text": "アルコール"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "motorcycle"
+      ],
+      "meaning": {
+        "en": "motorcycle, motorbike",
+        "ru": "мотоцикл"
+      },
+      "text": "オートバイ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "curtain",
+        "ru": "занавеска"
+      },
+      "text": "カーテン"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "fuel"
+      ],
+      "meaning": {
+        "en": "gas station",
+        "ru": "заправка"
+      },
+      "text": "ガソリンスタンド"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "surely"
+      ],
+      "meaning": {
+        "en": "surely",
+        "ru": "наверняка"
+      },
+      "text": "きっと"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "thing, matter (abstract)",
+        "ru": "дело, вещь (абстрактная)"
+      },
+      "text": "こと"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "a-while"
+      ],
+      "meaning": {
+        "en": "a little while ago",
+        "ru": "недавно, минуту назад"
+      },
+      "text": "さっき"
+    },
+    {
+      "class": "verb",
+      "groups": [],
+      "meaning": {
+        "en": "to scold",
+        "ru": "ругать, отчитывать"
+      },
+      "text": "しかる"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "jam",
+        "ru": "варенье, джем"
+      },
+      "text": "ジャム"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "everything"
+      ],
+      "meaning": {
+        "en": "completely",
+        "ru": "полностью, совсем"
+      },
+      "text": "すっかり"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "quiet",
+        "right-away",
+        "straight"
+      ],
+      "meaning": {
+        "en": "swiftly, smoothly",
+        "ru": "быстро и легко"
+      },
+      "text": "すっと"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "stereo",
+        "ru": "стереосистема"
+      },
+      "text": "ステレオ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "pickpocket",
+        "ru": "карманник"
+      },
+      "text": "すり"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "suit",
+        "ru": "костюм"
+      },
+      "text": "スーツ"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "very"
+      ],
+      "meaning": {
+        "en": "extremely",
+        "ru": "изрядно, весьма"
+      },
+      "text": "ずいぶん"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "such",
+        "very"
+      ],
+      "meaning": {
+        "en": "not so (with a negative)",
+        "ru": "не так уж (с отрицанием)"
+      },
+      "text": "それほど"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "how-often",
+        "mostly"
+      ],
+      "meaning": {
+        "en": "usually",
+        "ru": "обычно, как правило"
+      },
+      "text": "たいてい"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "for the sake of",
+        "ru": "ради, для"
+      },
+      "text": "ため"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "very",
+        "a-lot"
+      ],
+      "meaning": {
+        "en": "considerably",
+        "ru": "заметно, порядком"
+      },
+      "text": "だいぶ"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "very"
+      ],
+      "meaning": {
+        "en": "not a bit (with a negative)",
+        "ru": "ничуть (с отрицанием)"
+      },
+      "text": "ちっとも"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "hint": {
+        "en": "a textbook; plain text is written the same",
+        "ru": "учебник; просто текст пишется так же"
+      },
+      "meaning": {
+        "en": "textbook",
+        "ru": "учебник"
+      },
+      "text": "テキスト"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "a-lot",
+        "right-away",
+        "gradually"
+      ],
+      "meaning": {
+        "en": "more and more, rapidly",
+        "ru": "всё быстрее, всё больше"
+      },
+      "text": "どんどん"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "bag"
+      ],
+      "meaning": {
+        "en": "handbag, purse",
+        "ru": "дамская сумочка"
+      },
+      "text": "ハンドバッグ"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "part-time-job"
+      ],
+      "hint": {
+        "en": "part-time work; a part in a choir is written the same",
+        "ru": "работа на неполный день; партия в хоре пишется так же"
+      },
+      "meaning": {
+        "en": "part-time work",
+        "ru": "работа на неполный день"
+      },
+      "text": "パート"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "beard, mustache",
+        "ru": "борода, усы"
+      },
+      "text": "ひげ"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "grapes",
+        "ru": "виноград"
+      },
+      "text": "ぶどう"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "bell",
+        "ru": "звонок"
+      },
+      "text": "ベル"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "mostly"
+      ],
+      "meaning": {
+        "en": "almost, nearly",
+        "ru": "почти"
+      },
+      "text": "ほとんど"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "mostly"
+      ],
+      "meaning": {
+        "en": "extent; about",
+        "ru": "степень; примерно столько"
+      },
+      "text": "ほど"
+    },
+    {
+      "class": "adverb",
+      "groups": [
+        "still",
+        "as-expected"
+      ],
+      "meaning": {
+        "en": "as expected",
+        "ru": "как и ожидалось"
+      },
+      "text": "やはり"
+    },
+    {
+      "class": "noun",
+      "groups": [],
+      "meaning": {
+        "en": "report, paper",
+        "ru": "доклад, отчёт"
+      },
+      "text": "レポート"
+    },
+    {
+      "class": "noun",
+      "groups": [
+        "computer",
+        "software"
+      ],
+      "meaning": {
+        "en": "word processor",
+        "ru": "текстовый процессор"
+      },
+      "text": "ワープロ"
+    }
+  ]
+}

@@ -50,6 +50,12 @@ for (const file of readdirSync(contentDir).filter((f) => /^(words|phrases)-.*\.j
   }
 }
 
+// The chunk of the set: the Japanese of its spellings and hints; its meanings are Latin and Cyrillic.
+const japanese = /[\u3040-\u30ff\u4e00-\u9fff]/g;
+for (const ch of readFileSync(join(contentDir, 'kana-words.json'), 'utf-8').match(japanese) ?? []) {
+  chars.add(ch);
+}
+
 const sortedGlyphs = Array.from(chars).sort().join('');
 writeFileSync(join(process.cwd(), 'glyphs.txt'), sortedGlyphs, 'utf-8');
 console.log(`Updated glyphs.txt (${chars.size} glyphs)`);
