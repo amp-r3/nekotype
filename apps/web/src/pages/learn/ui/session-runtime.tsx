@@ -17,6 +17,7 @@ import {
 import type { WordItem } from '@/entities/prompt';
 import { wordEntry } from '@nekotype/model/session';
 import type { WordEntry } from '@nekotype/model/session';
+import type { WordSet } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
 import { defaultClock, defaultRng, defaultScheduler } from '@/shared/lib';
 import { SESSION_FEATURES } from '../lib/constants';
@@ -26,6 +27,7 @@ import type { SummaryModel } from '../model/summary';
 import type { LearnSession } from '../model/session';
 import { forecastBeforeOf } from '../lib/summary';
 import { silentAudio } from '../lib/audio';
+import { heldNow } from '../lib/held-words';
 import { prefetchWordsWhenReady } from '../lib/prefetch-words';
 import { loadStylesheet } from '@/shared/ui/stylesheet';
 import strokeStyles from '@/shared/ui/strokes.css?url';
@@ -85,14 +87,28 @@ function loadWordItems(track: Track): Promise<readonly WordItem[]> {
     .catch((): readonly WordItem[] => []);
 }
 
+/** The set of words; null when it fails to load: nothing is then held back (P13 plan, D9). */
+function loadSet(): Promise<WordSet | null> {
+  return import('@/entities/prompt')
+    .then((prompt) => prompt.loadWordSet())
+    .then(
+      (loaded) => loaded.set,
+      () => null,
+    );
+}
+
 /**
  * Opens a learning session of `track` on the session plan of the model (P9 plan, D21), once the
  * track's word chunk is in: each item is read with `wordEntry` here, once, and one that is no word
- * of the track is dropped (D20).
+ * of the track is dropped (D20). The words it leaves to the word session are worked out now, once.
  */
 export async function openSession(track: Track): Promise<LearnSession> {
-  const [items, origins] = await Promise.all([loadWordItems(track), loadOrigins(track)]);
-  return sessionOf(track, items, origins);
+  const [items, origins, set] = await Promise.all([
+    loadWordItems(track),
+    loadOrigins(track),
+    loadSet(),
+  ]);
+  return sessionOf(track, items, origins, heldNow(set));
 }
 
 /**
@@ -129,25 +145,30 @@ export type Reading = { readonly session: LearnSession; readonly words: readonly
 
 /**
  * The session core for a reading session (P12 plan, D10) on the words of both tracks the learner can
- * read now. A track whose words do not load is left out; null when there is no word to read.
+ * read now, without those of the word session (P13 plan, D9). A track whose words do not load is left
+ * out; null when there is no word to read.
  */
 export async function openReading(): Promise<Reading | null> {
   const view = learnView.peek();
   if (view === null) return null;
   const tracks = (['hiragana', 'katakana'] as const).filter((track) => view.introduced[track] > 0);
-  const found = await import('@/entities/prompt')
-    .then((prompt) =>
-      Promise.all(
-        tracks.map((track) =>
-          prompt.loadWordIndex(track).then(
-            (index) => prompt.readableWords(index, view.stats),
-            () => [],
+  const [found, set] = await Promise.all([
+    import('@/entities/prompt')
+      .then((prompt) =>
+        Promise.all(
+          tracks.map((track) =>
+            prompt.loadWordIndex(track).then(
+              (index) => prompt.readableWords(index, view.stats),
+              () => [],
+            ),
           ),
         ),
-      ),
-    )
-    .catch(() => []);
-  const readable = found.flat();
+      )
+      .catch(() => []),
+    loadSet(),
+  ]);
+  const held = heldNow(set);
+  const readable = found.flat().filter((word) => !held.has(word.text));
   if (readable.length === 0) return null;
   const words = readable.map((word) => word.entry);
   // A word is of one script, so its text names it in both tracks.
@@ -155,11 +176,15 @@ export async function openReading(): Promise<Reading | null> {
   return { session: coreOf(learnTrack.peek(), words, items), words };
 }
 
-/** A learning session of `track` with the items of its word chunk and its origin kanji. */
+/**
+ * A learning session of `track` with the items of its word chunk, its origin kanji and the words it
+ * leaves to the word session.
+ */
 export function sessionOf(
   track: Track,
   items: readonly WordItem[],
   origins: Origins = NO_ORIGINS,
+  held?: ReadonlySet<string>,
 ): LearnSession {
   const words: WordEntry[] = [];
   const byText = new Map<string, WordItem>();
@@ -169,7 +194,7 @@ export function sessionOf(
     words.push(entry);
     byText.set(item.text, item);
   }
-  return coreOf(track, words, byText, origins);
+  return coreOf(track, words, byText, origins, held);
 }
 
 /** The session core on the app's store, clock and settings. */
@@ -178,10 +203,12 @@ function coreOf(
   words: readonly WordEntry[],
   items: ReadonlyMap<string, WordItem>,
   origins: Origins = NO_ORIGINS,
+  held: ReadonlySet<string> = new Set(),
 ): LearnSession {
   return createLearnSession({
     track,
     words,
+    held,
     items,
     ...origins,
     features: SESSION_FEATURES,

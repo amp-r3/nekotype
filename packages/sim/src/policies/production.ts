@@ -213,11 +213,12 @@ export function createProductionPolicy(
     }
 
     const set = options.meanings;
-    const host = (held?: ReadonlySet<string>): PlanHost => ({
+    const host = (held: ReadonlySet<string> = new Set()): PlanHost => ({
       items,
       fold,
       rng,
-      words: held === undefined ? planWords() : planWords().filter((word) => !held.has(word.text)),
+      words: planWords(),
+      held,
       track: () => trackOf(fold.state),
       idOf,
       keyOfId,

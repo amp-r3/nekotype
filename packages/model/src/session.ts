@@ -120,6 +120,12 @@ export type SessionPlanDeps = {
   readonly track: Track;
   /** The words of that track read by `wordEntry`, never the other track's (Q1). May be empty. */
   readonly words: readonly WordEntry[];
+  /**
+   * The words left to the word session, by text (`heldTexts`, P13 plan, D9): none is given in any
+   * place, because it would show a meaning before its check. They still count for `WORDS_START`, so
+   * the words do not leave the session because some are being learned. Default: none.
+   */
+  readonly held?: ReadonlySet<string>;
   readonly rng: Rng;
   /** What the screen can show; a feature left out falls back (D13, D14). Default: all. */
   readonly features?: ReadonlySet<PlanFeature>;
@@ -152,6 +158,8 @@ const RULES: readonly RuleKey[] = ['rule:sokuon', 'rule:choon'];
 
 const ALL_FEATURES: ReadonlySet<PlanFeature> = new Set(PLAN_FEATURES);
 
+const NONE_HELD: ReadonlySet<string> = new Set();
+
 /**
  * One session of the P9 plan (D13): the kana planner's tasks with a word slot after every
  * `WORD_EVERY` of them, a rule introduction in a slot when one is due, the fluency run, the
@@ -161,6 +169,7 @@ const ALL_FEATURES: ReadonlySet<PlanFeature> = new Set(PLAN_FEATURES);
 class LivePlan implements SessionPlan {
   private readonly track: Track;
   private readonly words: readonly WordEntry[];
+  private readonly held: ReadonlySet<string>;
   private readonly rng: Rng;
   private readonly features: ReadonlySet<PlanFeature>;
   private readonly tasks: number;
@@ -194,6 +203,7 @@ class LivePlan implements SessionPlan {
   constructor(deps: SessionPlanDeps) {
     this.track = deps.track;
     this.words = deps.words.filter((word) => word.track === deps.track);
+    this.held = deps.held ?? NONE_HELD;
     this.rng = deps.rng;
     this.features = deps.features ?? ALL_FEATURES;
     this.tasks = deps.tasks ?? SESSION_TASKS;
@@ -275,10 +285,10 @@ class LivePlan implements SessionPlan {
     return count;
   }
 
-  /** A word not among the learner's recent words (D9) and not given in this session. */
+  /** A word not held, not among the learner's recent words (D9) and not given in this session. */
   private fresh(state: ModelState): (word: WordEntry) => boolean {
     const recent = new Set(state.learner.words);
-    return (word) => !recent.has(word.text) && !this.wordsGiven.has(word.text);
+    return ({ text }) => !this.held.has(text) && !recent.has(text) && !this.wordsGiven.has(text);
   }
 
   private draw(pool: readonly WordEntry[]): WordEntry | null {

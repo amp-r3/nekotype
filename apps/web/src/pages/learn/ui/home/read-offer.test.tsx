@@ -7,9 +7,18 @@ import type { LearnView, LogStats } from '@nekotype/model';
 import { loadDictionaryPart } from '@/shared/i18n';
 import { loadWordIndex, readableWords } from '@/entities/prompt';
 import type { IndexedWord } from '@/entities/prompt';
+import type * as HeldWords from '../../lib/held-words';
 import { viewOfEvents } from '../../lib/test-util';
 import { HomeAction } from './home-action';
 import { ReadOffer } from './panels/read-offer';
+
+let held: ReadonlySet<string> | null = null;
+vi.mock('../../lib/held-words', async (original) => {
+  const actual = await original<typeof HeldWords>();
+  return {
+    heldNow: (...args: Parameters<typeof actual.heldNow>) => held ?? actual.heldNow(...args),
+  };
+});
 
 await loadDictionaryPart('home');
 const hiragana = await loadWordIndex('hiragana');
@@ -55,6 +64,7 @@ async function mount(node: preact.VNode): Promise<void> {
 }
 
 afterEach(() => {
+  held = null;
   render(null, container);
   container.remove();
 });
@@ -80,6 +90,15 @@ describe('home: the offer to read words (P12 plan, D10; decision 198)', () => {
     if (few === undefined) throw new Error('no view');
     expect(readable(few)).toBeGreaterThan(0);
     await mount(<ReadOffer view={few} onRead={() => undefined} />);
+    expect(buttons()).toEqual([]);
+  });
+
+  it('does not count the words left to the word session (P13 plan, D9)', async () => {
+    const view = upTo(hiragana.words, WORDS_START);
+    const read = readableWords(hiragana, view.stats).map((word) => word.text);
+    // One more than may be missing.
+    held = new Set(read.slice(0, read.length - WORDS_START + 1));
+    await mount(<ReadOffer view={view} onRead={() => undefined} />);
     expect(buttons()).toEqual([]);
   });
 

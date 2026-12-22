@@ -12,12 +12,13 @@ export {
 
 export { keyOf, trackOfKey } from './lib/keys';
 export { dependenciesOf, keysOfTrack } from './lib/tracks';
-export { dayStart, localDay } from './lib/day';
+export { dayStart, localDay, wordClock } from './lib/day';
 export type {
   AnswerInput,
   LearnStatus,
   LearnStore,
   LearnStoreDeps,
+  MeaningInput,
   TokenAnswer,
   TokensInput,
 } from './model/learn-store';
@@ -34,11 +35,13 @@ export {
   logStats,
   liveModelState,
   recordAnswer,
+  recordMeaning,
   recordTokens,
   reloadLearning,
   resetLearning,
   retryLearn,
   startSession,
+  startWords,
 } from './model/learn-store';
 
 export type {

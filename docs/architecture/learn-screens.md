@@ -38,7 +38,7 @@ These files of `ui/home/` are in the initial chunk; their words are in `lib/home
 - `home-since.tsx`: the kana of what got stronger as the chart's cells, in four groups; each opens `openKanaDetails`.
 - `home-words.tsx`: the words the learner can read of the selected track, P12: `readableWords` of the index on the view's statistics. It waits for the first "since the last session" of the track.
 - `home-suggest-words.tsx`: the words katakana opens, at the end of the suggestion, in `HomeAction`'s slot `suggestNote`.
-- `read-offer.tsx`: `read words`, in the slot `readOffer`, which `HomeAction` mounts only with nothing to do, so only then are the indexes of the tracks with a kana introduced loaded. It shows from `WORDS_START` readable words of both.
+- `read-offer.tsx`: `read words`, in the slot `readOffer`, which `HomeAction` mounts only with nothing to do, so only then are the indexes of the tracks with a kana introduced loaded. It shows from `WORDS_START` readable words of both, without those `heldNow` (`lib/held-words.ts`) leaves to the word session.
 - The panels that need the word index read it through `ui/use-word-index.ts`, which the summary uses too. The word tiles and `and N more` are `ui/word-buttons.tsx`.
 
 ### The tests

@@ -775,6 +775,183 @@ describe('a session starts with its first event (P16 plan, D2)', () => {
   });
 });
 
+describe('a word session (P13 plan, D10)', () => {
+  const KORE = 'word:これ';
+  const SORE = 'word:それ';
+  const stored = async (env: Awaited<ReturnType<typeof ready>>): Promise<LogEvent[]> => {
+    await settle(env);
+    return [...(await readLog(env.db))];
+  };
+  const typesOf = (events: readonly LogEvent[]): string[] => events.map((e) => e.t);
+  const read = (store: LearnStore): void => {
+    store.recordTokens({
+      task: 'word',
+      w: 'これ',
+      answers: [
+        {
+          key: 'hiragana:こ',
+          ok: true,
+          hint: false,
+          wrong: null,
+          misses: 0,
+          keystrokes: [{ t: 500, accepted: true }],
+        },
+      ],
+    });
+  };
+  const right = (store: LearnStore, key: 'word:これ' | 'word:それ' = KORE, ms = 900): void => {
+    store.recordMeaning({ key, q: 'check', a: 'right', ms, wrong: null });
+  };
+
+  it('writes `words` once, right before the first event, whatever it is, at its at', async () => {
+    for (const [type, first] of [
+      ['answer', read],
+      [
+        'intro',
+        (store: LearnStore): void => {
+          store.introduce(KORE);
+        },
+      ],
+      [
+        'meaning',
+        (store: LearnStore): void => {
+          right(store);
+        },
+      ],
+    ] as const) {
+      const env = await ready();
+      env.clock.time = 1_700_000_000_000;
+      env.store.startWords();
+      env.clock.advance(4000);
+      first(env.store);
+      env.clock.advance(1000);
+      right(env.store, SORE);
+      const events = await stored(env);
+      expect(typesOf(events)).toEqual(['words', type, 'meaning']);
+      expect(events[0]).toMatchObject({ t: 'words', at: 1_700_000_004_000, tz: 60, n: 1 });
+      expect(events[1]).toMatchObject({ at: 1_700_000_004_000, n: 2 });
+    }
+  });
+
+  it('writes nothing when it is left before an event', async () => {
+    const env = await ready();
+    env.store.startWords();
+    env.store.endSession();
+    // The mark is gone: what follows is of no word session.
+    env.store.introduce(A);
+    expect(typesOf(await stored(env))).toEqual(['intro']);
+  });
+
+  it('writes no start and no end, and leaves the counters and the start snapshot alone', async () => {
+    const env = await ready();
+    env.store.startSession();
+    recall(env.store, A);
+    env.store.endSession();
+    const before = env.store.startSnapshot();
+    expect(before).not.toBeNull();
+    env.clock.advance(60_000);
+    env.store.startWords();
+    read(env.store);
+    env.store.introduce(KORE);
+    env.store.endSession();
+    expect(env.store.startSnapshot()).toBe(before);
+    expect(typesOf(await stored(env))).toEqual([
+      'start',
+      'answer',
+      'end',
+      'words',
+      'answer',
+      'intro',
+    ]);
+    expect(env.store.view.value?.stats).toMatchObject({ started: 1, finished: 1 });
+    // The full fold after a reload splits at the same `start`.
+    await env.store.reload();
+    expect(env.store.startSnapshot()?.state.items).toEqual(before?.state.items);
+    expect(env.store.startSnapshot()?.state.words.size).toBe(0);
+  });
+
+  it('gives way to the session or the test marked after it, and takes the place of one', async () => {
+    const env = await ready();
+    env.store.startWords();
+    env.store.startSession();
+    recall(env.store, A);
+    env.store.endSession();
+    env.store.startSession();
+    env.store.startWords();
+    right(env.store);
+    env.store.endSession();
+    env.store.startWords();
+    env.store.recordTokens({
+      task: 'place',
+      w: null,
+      answers: [{ key: A, ok: true, hint: false, wrong: null, misses: 0, keystrokes: [] }],
+      test: 'hiragana',
+    });
+    right(env.store);
+    expect(typesOf(await stored(env))).toEqual([
+      'start',
+      'answer',
+      'end',
+      'words',
+      'meaning',
+      'test',
+      'answer',
+      'meaning',
+    ]);
+  });
+
+  it('writes a meaning whole, its time rounded and capped, and folds it back after a reload', async () => {
+    const env = await ready();
+    env.store.startWords();
+    env.store.introduce(KORE);
+    env.clock.advance(86_400_000);
+    env.store.recordMeaning({ key: KORE, q: 'check', a: 'wrong', ms: 1234.6, wrong: SORE });
+    env.store.recordMeaning({ key: SORE, q: 'known', a: 'unknown', ms: 60_000, wrong: null });
+    const events = await stored(env);
+    expect(events[2]).toMatchObject({
+      t: 'meaning',
+      k: KORE,
+      q: 'check',
+      a: 'wrong',
+      ms: 1235,
+      wrong: SORE,
+    });
+    expect(events[3]).toMatchObject({ k: SORE, q: 'known', a: 'unknown', ms: 10_000, wrong: null });
+    const words = new Map(env.store.liveModelState()?.words);
+    expect(words.get(KORE)?.confused).toEqual([SORE]);
+
+    const again = await ready({ db: env.db });
+    expect(new Map(again.store.liveModelState()?.words)).toEqual(words);
+  });
+
+  it('tells the insights to stop, and writes nothing before the store is ready', async () => {
+    const env = setup();
+    const started = vi.fn();
+    env.store.onSessionStart(started);
+    env.store.startWords();
+    expect(started).toHaveBeenCalledOnce();
+    right(env.store);
+    await env.store.init();
+    expect(await stored(env)).toEqual([]);
+  });
+
+  it('shares no n with another tab: the events of both stay', async () => {
+    const env = await ready();
+    const other = await ready({ db: env.db });
+    // The channels are apart here, so both tabs give their events the same numbers.
+    env.store.startWords();
+    right(env.store);
+    other.store.startWords();
+    right(other.store, SORE);
+    await settle(env);
+    await settle(other);
+    const events = await readLog(env.db);
+    expect(events).toHaveLength(4);
+    expect(new Set(events.map((e) => `${e.dev} ${String(e.n)}`)).size).toBe(4);
+    expect([...(other.store.liveModelState()?.words.keys() ?? [])].sort()).toEqual([KORE, SORE]);
+  });
+});
+
 function stateOfSnapshot(env: Awaited<ReturnType<typeof ready>>): readonly LearnKanaKey[] {
   return [...(env.store.startSnapshot()?.state.items.keys() ?? [])];
 }
