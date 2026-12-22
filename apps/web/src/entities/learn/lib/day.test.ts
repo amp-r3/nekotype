@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { dayStart, localDay } from './day';
+import { dayStart, localDay, wordClock } from './day';
 
 beforeAll(() => {
   process.env['TZ'] = 'America/New_York';
@@ -21,5 +21,11 @@ describe('local day', () => {
     expect(dayStart(day)).toBe(at(2026, 3, 8));
     expect(dayStart(day + 1)).toBe(at(2026, 3, 9));
     expect(dayStart(day + 1) - dayStart(day)).toBe(23 * 3_600_000);
+  });
+  it('gives the clock of the words the zone of its moment, not of today', () => {
+    const winter = at(2026, 1, 5, 12);
+    const summer = at(2026, 7, 5, 12);
+    expect(wordClock(winter)).toEqual({ now: winter, tz: -300 });
+    expect(wordClock(summer)).toEqual({ now: summer, tz: -240 });
   });
 });

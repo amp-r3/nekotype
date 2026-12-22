@@ -126,7 +126,12 @@ const kindsOf = (tasks: readonly SessionTask[]): string[] => tasks.map((task) =>
 
 function plan(
   words: readonly WordEntry[],
-  over: { features?: readonly PlanFeature[]; tasks?: number; seed?: number } = {},
+  over: {
+    features?: readonly PlanFeature[];
+    tasks?: number;
+    seed?: number;
+    held?: readonly string[];
+  } = {},
 ): SessionPlan {
   return createSessionPlan({
     track: 'hiragana',
@@ -134,6 +139,7 @@ function plan(
     rng: seededRng(over.seed ?? 1),
     ...(over.features === undefined ? {} : { features: new Set(over.features) }),
     ...(over.tasks === undefined ? {} : { tasks: over.tasks }),
+    ...(over.held === undefined ? {} : { held: new Set(over.held) }),
   });
 }
 
@@ -244,6 +250,43 @@ describe('words', () => {
       // The 15 fresh words, then the slots wait.
       expect(texts).toHaveLength(15);
     }
+  });
+});
+
+describe('the held words (P13 plan, D9)', () => {
+  const vowels = stateOf({ learning: VOWELS });
+  const textOf = (task: SessionTask): readonly string[] => {
+    if (task.kind === 'word' || task.kind === 'mismatch') return [task.word.text];
+    return task.kind === 'rule' ? [task.example.text] : [];
+  };
+
+  it('are given in no place: the slot, the closing word, the example of a rule', () => {
+    const words = [...VOWEL_WORDS, ...['あっい', 'いっう', 'あーい', 'いーう'].map(entry)];
+    const held = words.filter((_, i) => i % 2 === 0).map((word) => word.text);
+    const kinds = new Set<string>();
+    for (let seed = 1; seed <= 40; seed += 1) {
+      for (const task of run(plan(words, { seed, held }), vowels)) {
+        for (const text of textOf(task)) expect(held).not.toContain(text);
+        kinds.add(task.kind === 'word' && task.closing ? 'closing' : task.kind);
+      }
+    }
+    expect([...kinds]).toEqual(expect.arrayContaining(['word', 'closing', 'rule']));
+  });
+
+  it('leave a rule without another example for later', () => {
+    const words = [...VOWEL_WORDS, entry('あっい')];
+    const rules = (held: readonly string[]): number =>
+      run(plan(words, { held }), vowels).filter((task) => task.kind === 'rule').length;
+    expect(rules([])).toBe(1);
+    expect(rules(['あっい'])).toBe(0);
+  });
+
+  it('count for WORDS_START, so the other words stay in the session', () => {
+    // 25 readable words, 20 of them held: the 5 others are given, and then the slots wait.
+    const held = VOWEL_WORDS.slice(0, 20).map((word) => word.text);
+    const given = run(plan(VOWEL_WORDS, { held, tasks: 200 }), vowels).flatMap(textOf);
+    expect(new Set(given)).toEqual(new Set(VOWEL_WORDS.slice(20).map((word) => word.text)));
+    expect(given).toHaveLength(5);
   });
 });
 
@@ -505,12 +548,14 @@ function first(
     track?: 'hiragana' | 'katakana';
     features?: readonly PlanFeature[];
     words?: readonly WordEntry[];
+    held?: ReadonlySet<string>;
   } = {},
 ): SessionTask | null {
   const p = createSessionPlan({
     track: over.track ?? 'hiragana',
     words: over.words ?? [],
     rng: { next: () => 0 },
+    ...(over.held === undefined ? {} : { held: over.held }),
     ...(over.features === undefined ? {} : { features: new Set(over.features) }),
   });
   return p.next({ state, stats: null }, NOW);
@@ -776,6 +821,11 @@ describe('find the error', () => {
     const recent = mixState({ ...spec, recent: [WORD.text] });
     expect(first(recent, { words: [WORD] })).toEqual(recall);
     expect(first(mixState(spec), { words: [entry('ねこぬ')] })).toEqual(recall);
+  });
+
+  it('stays a recall when its only word is held (P13 plan, D9)', () => {
+    const held = new Set([WORD.text]);
+    expect(first(mixState(spec), { words: [WORD], held })).toMatchObject({ kind: 'recall' });
   });
 
   it(`takes words of at most ${String(MISMATCH_MAX_KANA)} kana`, () => {

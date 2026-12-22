@@ -23,7 +23,7 @@ An introduction takes the first new kana of the selected track whose parts are a
 
 ## The session plan
 
-`createSessionPlan({ track, words, rng, features?, tasks? })` makes one session of P9 ([ADR 126](../adr/126-the-session-plan-in-the-model.md)) over `nextTask`: the caller asks `next({ state, stats }, now)` when a task is shown and calls `record(wrong)` after it with the kana its verdicts judged `wrong`. `words` are the `WordEntry`s of the selected track (`wordEntry` gives null for a word of one kana, of two tracks or with a character that is no kana of the model); entries of the other track are dropped. The plan keeps the session's own state: the count of tasks (`count`), the planner tasks since the last word slot, the planner's `previous` kana, the words given, the wrong list in the order of first errors, `seen` and the round (`roundKana`, `roundSize`, `roundCount`). It reads `state` only during a call, so the fold's live state is enough.
+`createSessionPlan({ track, words, held?, rng, features?, tasks? })` makes one session of P9 ([ADR 126](../adr/126-the-session-plan-in-the-model.md)) over `nextTask`: the caller asks `next({ state, stats }, now)` when a task is shown and calls `record(wrong)` after it with the kana its verdicts judged `wrong`. `words` are the `WordEntry`s of the selected track (`wordEntry` gives null for a word of one kana, of two tracks or with a character that is no kana of the model); entries of the other track are dropped. The plan keeps the session's own state: the count of tasks (`count`), the planner tasks since the last word slot, the planner's `previous` kana, the words given, the wrong list in the order of first errors, `seen` and the round (`roundKana`, `roundSize`, `roundCount`). It reads `state` only during a call, so the fold's live state is enough.
 
 Each `next` takes the first of:
 
@@ -32,7 +32,7 @@ Each `next` takes the first of:
 3. a word slot after `WORD_EVERY` planner tasks, which gives a rule introduction when one is due, else a word, else waits;
 4. the planner, whose null gives the closing word, then the round.
 
-A word is readable at `now` when its rules are introduced and every kana of it is learned, or learning with its step passed (`stepPassed` of `learner.ts`, which the planner asks too; ADR 127). Words open at the first call when `WORDS_START` words are readable. A word, a rule's example and the closing word are drawn by `rng` among the fresh words (not in `learner.words`, not given in the session); `rng` is the planner's too, so a test that replays the draws of a call into `nextTask` gets the same kana (`session.test.ts`, 200 seeded sessions on a fold).
+A word is readable at `now` when its rules are introduced and every kana of it is learned, or learning with its step passed (`stepPassed` of `learner.ts`, which the planner asks too; ADR 127). Words open at the first call when `WORDS_START` words are readable, those of `held` (`heldTexts`, what a kana session leaves to the word session) included. A word, a rule's example and the closing word are drawn by `rng` among the fresh words (not in `held`, not in `learner.words`, not given in the session); `rng` is the planner's too, so a test that replays the draws of a call into `nextTask` gets the same kana (`session.test.ts`, 200 seeded sessions on a fold).
 
 `features` turns kinds off: a word, the closing word, a rule, the round or the run is then not given, and a kind of the mix gives way to the next row, down to the planner's own task.
 

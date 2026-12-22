@@ -19,6 +19,8 @@ export interface PlanHost {
   readonly fold: Fold;
   readonly rng: Rng;
   readonly words: readonly WordEntry[];
+  /** The words the kana session leaves to the word session, worked out when it opens (P13). */
+  readonly held: ReadonlySet<string>;
   /** The track selected when a session starts. */
   readonly track: () => Track;
   readonly idOf: (key: LearnKanaKey) => number;
@@ -259,7 +261,12 @@ export function adapter(host: PlanHost): {
  */
 export function planSession(host: PlanHost): Session {
   const { fold } = host;
-  const plan = createSessionPlan({ track: host.track(), words: host.words, rng: host.rng });
+  const plan = createSessionPlan({
+    track: host.track(),
+    words: host.words,
+    held: host.held,
+    rng: host.rng,
+  });
   const { convert, apply, eventsOf } = adapter(host);
   const shapes = new WeakMap<Task, SessionTask>();
   let started = false;

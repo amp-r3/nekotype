@@ -395,6 +395,8 @@ export type LearnSessionDeps = {
   readonly track: Track;
   /** The words of that track read by `wordEntry` (D20); empty when its chunk did not load. */
   readonly words: readonly WordEntry[];
+  /** Those of them left to the word session, by text (P13 plan, D9): none is given. Default: none. */
+  readonly held?: ReadonlySet<string>;
   /** The items of those words by text: a word's meaning and the id of a report. */
   readonly items: ReadonlyMap<string, WordItem>;
   /** The origin kanji of a katakana track's transfers (D27); none without the chunk. */
@@ -865,6 +867,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       plan = createSessionPlan({
         track,
         words: deps.words,
+        ...(deps.held === undefined ? {} : { held: deps.held }),
         rng,
         features: deps.features,
         tasks: total,

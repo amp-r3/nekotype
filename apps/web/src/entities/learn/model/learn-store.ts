@@ -6,11 +6,13 @@ import type {
   EventDraft,
   LearnKanaKey,
   LogEvent,
+  MeaningEvent,
   RuleKey,
   Scheduler,
   TaskKind,
   TimeoutHandle,
   Track,
+  WordKey,
 } from '@nekotype/shared/types';
 import type * as ModelModule from '@nekotype/model';
 import type * as InsightsModule from './insights';
@@ -89,6 +91,11 @@ export type TokensInput = {
   readonly test?: Track;
 };
 
+/** An answer about the meaning of a word (P13 plan, D10); `ms` is rounded and capped here. */
+export type MeaningInput = Pick<MeaningEvent, 'q' | 'a' | 'ms' | 'wrong'> & {
+  readonly key: WordKey;
+};
+
 export type LearnStoreDeps = {
   /** The database; asked for when needed, so a reset works before the store is loaded. */
   readonly db: () => Promise<Db>;
@@ -130,7 +137,10 @@ export interface LearnStore {
   loadedModel: () => Model | null;
   /** The insights module; null until ready, and after a failed load. */
   loadedInsights: () => typeof InsightsModule | null;
-  /** Called when this tab starts a session: the insights stop. Returns the way to unsubscribe. */
+  /**
+   * Called when this tab starts a session, of kana or of words: the insights stop. Returns the way to
+   * unsubscribe.
+   */
   onSessionStart: (listener: () => void) => () => void;
   /** Called when the log was emptied (reset, sign-out, another account): what is derived goes. */
   onReset: (listener: () => void) => () => void;
@@ -145,9 +155,12 @@ export interface LearnStore {
   /** Loads again after an error. Never rejects. */
   retry: () => Promise<void>;
   startSession: () => void;
+  /** Marks a word session (P13 plan, D10): its `words` event is written with its first event. */
+  startWords: () => void;
+  /** Writes the `end` of a session that has its `start`; a word session has no end event. */
   endSession: () => void;
-  /** A kana, or a rule of P9 once its example is typed. */
-  introduce: (key: LearnKanaKey | RuleKey) => void;
+  /** A kana, a rule of P9 once its example is typed, or a word once its meaning is shown. */
+  introduce: (key: LearnKanaKey | RuleKey | WordKey) => void;
   /** The verdict the answer gets, computed before it is applied (P9 plan, D7); null until ready. */
   recordAnswer: (input: AnswerInput) => Verdict | null;
   /**
@@ -155,6 +168,8 @@ export interface LearnStore {
    * in that order, a rule's left out (P9 plan, D21). Null until ready.
    */
   recordTokens: (input: TokensInput) => readonly Verdict[] | null;
+  /** An answer about the meaning of a word; its reading is recorded before it by `recordTokens`. */
+  recordMeaning: (input: MeaningInput) => void;
   /** "Reset progress" (guests): clears the log. False when the stored log could not be cleared. */
   reset: () => Promise<boolean>;
   /** Reads the log again and folds it: the sync engine calls it after a pull. */
@@ -204,11 +219,12 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
   let writing: Promise<void> = Promise.resolve();
   let loading: Promise<void> | null = null;
   /**
-   * The session of this tab (P16 plan, D2): `marked` once `startSession` is called and until its
-   * `start` is written with its first event; `written` from then until `endSession`. A session left
-   * with neither writes nothing.
+   * The session of this tab (P16 plan, D2): `start` or `words` once `startSession` or `startWords` is
+   * called and until that event is written with the session's first one; `started` from the `start`
+   * until `endSession`. A session left before its first event writes nothing, and a word session is
+   * `none` once its `words` is written, because it has no end event (P13 plan, D10).
    */
-  let session: 'none' | 'marked' | 'written' = 'none';
+  let session: 'none' | 'start' | 'words' | 'started' = 'none';
 
   const publish = (): void => {
     if (model === null || fold === null) return;
@@ -312,11 +328,20 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
     return verdict === 'none' ? null : verdict;
   };
 
-  /** Writes the `start` of a marked session right before its first event, at its `at` (D2). */
+  /** Writes the `start` or the `words` of a marked session right before its first event, at its `at`. */
   const openSession = (at: number): void => {
-    if (session !== 'marked' || status.value !== 'ready') return;
-    session = 'written';
-    add({ t: 'start', at, tz: deps.tz() });
+    if ((session !== 'start' && session !== 'words') || status.value !== 'ready') return;
+    const mark = session;
+    session = mark === 'start' ? 'started' : 'none';
+    add({ t: mark, at, tz: deps.tz() });
+  };
+
+  const markSession = (mark: 'start' | 'words'): void => {
+    // Nothing computes during a session (P8 rule 3d): the insights drop their pending steps.
+    for (const listener of startListeners) listener();
+    // The event waits for the session's first one (P16 plan, D2): a session entered and left
+    // without one is no session, and "since the last session" stays as it was.
+    session = mark;
   };
 
   /** A typed answer's time (A37) with the device's K, before the answer's own intervals join it. */
@@ -513,17 +538,17 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
     },
 
     startSession() {
-      // Nothing computes during a session (P8 rule 3d): the insights drop their pending steps.
-      for (const listener of startListeners) listener();
-      // The `start` waits for the session's first event (P16 plan, D2): a session entered and left
-      // without one is no session, and "since the last session" stays as it was.
-      session = 'marked';
+      markSession('start');
+    },
+
+    startWords() {
+      markSession('words');
     },
 
     endSession() {
-      const written = session === 'written';
+      const started = session === 'started';
       session = 'none';
-      if (written) emit({ t: 'end', at: deps.clock.now() });
+      if (started) emit({ t: 'end', at: deps.clock.now() });
     },
 
     introduce(key) {
@@ -573,7 +598,7 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
       if (input.test === undefined) {
         openSession(at);
       } else {
-        if (session === 'marked') session = 'none';
+        if (session !== 'started') session = 'none';
         add({ t: 'test', at, tz: deps.tz(), track: input.test });
       }
       for (const token of input.answers) {
@@ -601,6 +626,20 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
       publish();
       schedule();
       return verdicts;
+    },
+
+    recordMeaning({ key, q, a, ms, wrong }) {
+      const at = deps.clock.now();
+      openSession(at);
+      emit({
+        t: 'meaning',
+        at,
+        k: key,
+        q,
+        a,
+        ms: Math.min(ANSWER_TIME_CAP_MS, Math.max(0, Math.round(ms))),
+        wrong,
+      });
     },
 
     reload,
@@ -673,10 +712,12 @@ export const learnStatus: ReadonlySignal<LearnStatus> = store.status;
 export const learnReady: ReadonlySignal<boolean> = store.ready;
 export const retryLearn = store.retry;
 export const startSession = store.startSession;
+export const startWords = store.startWords;
 export const endSession = store.endSession;
 export const introduce = store.introduce;
 export const recordAnswer = store.recordAnswer;
 export const recordTokens = store.recordTokens;
+export const recordMeaning = store.recordMeaning;
 export const resetLearning = store.reset;
 export const reloadLearning = store.reload;
 export const flushLearning = store.flush;
