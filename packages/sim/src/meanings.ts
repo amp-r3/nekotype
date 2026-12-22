@@ -16,6 +16,8 @@ export interface Meaning {
   readonly groups: ReadonlySet<string>;
   /** What the option says, in English and in Russian. */
   readonly shown: readonly [string, string];
+  /** What the log names it by: the main spelling of a word, the `id` of a spare meaning. */
+  readonly id: string;
   /** Null for a spare meaning. */
   readonly word: SetWord | null;
 }
@@ -76,6 +78,7 @@ export function setMeanings(): readonly Meaning[] {
             .filter((group) => group !== ''),
         ),
         shown: [cell('meaning_en'), cell('meaning_ru')],
+        id: cell(file === WORDS ? 'word' : 'id'),
         word: file === WORDS ? setWord(cell('word')) : null,
       };
     });

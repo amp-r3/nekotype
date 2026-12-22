@@ -73,6 +73,11 @@ describe('the table of the words', () => {
     });
   });
 
+  it('names every meaning once, a spare one in lower case with hyphens', () => {
+    expect(new Set(LIST.map((m) => m.id)).size).toBe(LIST.length);
+    for (const { id, word } of LIST) if (word === null) expect(id).toMatch(/^[a-z]+(-[a-z]+)*$/);
+  });
+
   /** The wordings of a meaning, without the notes in brackets. */
   const wordings = (text: string): readonly string[] =>
     text
