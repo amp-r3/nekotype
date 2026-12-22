@@ -1,14 +1,10 @@
-# P13 plan: words in kana
+# Design brief of P13: words in kana
 
-Working file of phase P13 ([phases.md](docs/spec/phases.md#p13--words-in-kana)), written by the [phase plans guide](docs/guides/phase-plans.md). Where it and the spec disagree, the spec wins until a pull request of the phase changes the spec.
+What the design session of P13 has to draw. The session runs by the [design workflow](workflow.md), before the plan of the phase is written. The rules of the words are in [Learning: words](../spec/learning-words.md), the scope and the acceptance items in [phases.md](../spec/phases.md#p13--words-in-kana); the brief does not repeat them. Where it and the spec disagree, the spec wins. The pull request that exports the design removes this file.
 
-**So far it holds the design brief only**, with the sections the design session needs. The decisions, the rules, the pull requests and the risks (sections 3, 5, 7 and 8 of the guide) are written once the design is approved, because they name what it chose.
+The workbench is `Nekotype · P13 design`, the decisions go from 226. Every screen comes on a desktop and on a phone (below 640 px), in English and in Russian; a task also above a phone's keyboard. The proposals are not decisions: the session may draw something else, and the export decides.
 
-## 1. Goal and scope
-
-The learner sees a word written in kana and knows what it means. The rules are in [Learning: words](docs/spec/learning-words.md); the scope, what is left out and the acceptance items are in [phases.md](docs/spec/phases.md#p13--words-in-kana). The brief does not repeat them: read both first.
-
-## 2. What was checked
+## What was checked
 
 Written on 2026-12-22 against `main` at b265dac and the design system at version 1797674637-0bd2. Its decisions, tokens and components are those of the export in `docs/design/source/`; two README files of the export differ by one sentence each, which waits for the next export. The last design decision is 225.
 
@@ -42,19 +38,15 @@ Written on 2026-12-22 against `main` at b265dac and the design system at version
   - After 59% of the kana sessions no word is waiting.
   - 41% of the word sessions end with no new word, no word learned and no wrong meaning.
 
-## 4. Design brief
-
-For M1, in a workbench `Nekotype · P13 design` by the [design workflow](docs/design/workflow.md); decisions from 226. Every screen comes on a desktop and on a phone (below 640 px), in English and in Russian; a task also above a phone's keyboard. The proposals are not decisions: the session may draw something else, and the export decides.
-
-### 4.1. What holds for every round
+## What holds for every round
 
 - **The frame of a session stays:** `KanaTask`, `KanaWord`, `OptionCard` with a text, the held error, the round's screen, the word tiles, the word card. A new component only where none of them can do it.
 - **The principles stay:** no green, no praise, no badges, `eye` marks the right option, `miss` is for errors only. `I don't know` is not coloured as an error.
 - **Three things are called words** on the home, and their names must tell them apart: the words to learn (P13), `read words` (the reading session) and `words you can read now` (the list). The outline of the kana session adds a fourth: `about 30 tasks: 5 reviews, 2 new kana, 5 words`.
 - **The keyboard alone** does everything, and a screen reader hears the word, then the four options with their numbers, then what was right. The focus stays in the hidden field, so the question has to be announced.
-- **`Enter` does not change its meaning** once the learner has seen it. The numbers of the words come after the first paint, because the tables stay out of the first load ([the rules for P13](docs/research/2026-12-21-initial-js.md#7-rules-for-p13-and-p15)); the design shows what stands in their place until then.
+- **`Enter` does not change its meaning** once the learner has seen it. The numbers of the words come after the first paint, because the tables stay out of the first load ([the rules for P13](../research/2026-12-21-initial-js.md#7-rules-for-p13-and-p15)); the design shows what stands in their place until then.
 
-### 4.2. Round 1: a word in the session
+## Round 1: a word in the session
 
 The states:
 
@@ -88,7 +80,7 @@ The data, each question checked against the rules of the options (the first is r
 | これ             | the shared hint, 2 lines | this one · how much · you · what color / это (рядом со мной) · сколько стоит · вы · какого цвета                                                                                                                                          |
 | ガソリンスタンド | the longest word         | gas station · elevator · restaurant · balcony / заправка · лифт · ресторан · балкон                                                                                                                                                       |
 
-### 4.3. Round 2: the round and the end
+## Round 2: the round and the end
 
 The states of **the round's screen**, before its first task:
 
@@ -114,7 +106,7 @@ To choose:
 - **2b. A wrong meaning at the end:** a row (the word, the chosen meaning struck or dim, the right one) or a tile with two lines. Recommended: a row, since the two meanings are there to be compared.
 - **2c. Every 25 learned words:** nothing; a line at the end of the session that passed the number (`75 words learned` / `выучено 75 слов`); or marks at every 25 on the count of "Progress". The spec asks for a calm milestone if there is one. Recommended: the line at the end, with no cat and no other place, because a mark on "Progress" shows what its number already says. phases.md leaves the choice to the round of the home; it is asked here because the line belongs to the end of a session.
 
-### 4.4. Round 3: the home and the way between the sessions
+## Round 3: the home and the way between the sessions
 
 | State of the home                                  | The kana                | The words            | `Enter`           |
 | -------------------------------------------------- | ----------------------- | -------------------- | ----------------- |
@@ -138,10 +130,10 @@ To choose:
 
 - **3a. The place of the words:** a second row in the band of the action, under `continue` and its outline, or a column of its own beside it. Recommended: the second row, since the right half holds "since the last session", and on a phone both actions then stand in the first screen.
 - **3b. The words done for today:** nothing, or a dim line with the next check. Recommended: the line, `words: next check tomorrow` / `слова: проверка завтра`. This is the most common state after a session, and an action that comes and goes without a word looks broken.
-- **3c. The suggestion with words waiting.** With nothing left for the kana [the home spec](docs/spec/learning-home.md) makes `start katakana` the main action, and [Learning: words](docs/spec/learning-words.md#screens) makes the words that. Recommended: the words; `start katakana` stays a second action.
+- **3c. The suggestion with words waiting.** With nothing left for the kana [the home spec](../spec/learning-home.md) makes `start katakana` the main action, and [Learning: words](../spec/learning-words.md#screens) makes the words that. Recommended: the words; `start katakana` stays a second action.
 - **3d. The name of the action.** Recommended: a button `learn words` / `учить слова`, with the numbers beside it as the outline stands beside `continue`; the outline of the kana session then says `5 words to read` / `5 слов на чтение`.
 
-### 4.5. Round 4: "Progress", the card, the lists
+## Round 4: "Progress", the card, the lists
 
 **The section `words in kana` / `слова каной`** on "Progress", with its line, the number learned out of the set and the words by state. Its states, the numbers in them samples:
 
@@ -156,7 +148,7 @@ A word can be: not started, being learned (0 to 3 of 4), said to be known and wa
 
 **The lists in Russian:** words of the set have Russian meanings, the others English ones, with one line above the list. It concerns the home, the summary, the kana details, the end of a reading and `words by row`.
 
-**`/about`:** a row for the N5 and N4 lists, whose licence has no version and so no link ([Content](docs/spec/content.md)), and the mapping the words came through.
+**`/about`:** a row for the N5 and N4 lists, whose licence has no version and so no link ([Content](../spec/content.md)), and the mapping the words came through.
 
 To choose:
 
@@ -164,7 +156,7 @@ To choose:
 - **4b. The words by state:** rows that unfold, as `words by row`, or all tiles under captions. Recommended: rows, the words being learned unfolded, since the set has 373 words.
 - **4c. The four checks:** `2 of 4` as text, or as four ticks. Recommended: text, on the card and in the section; the question itself does not show it.
 
-### 4.6. Texts
+## Texts
 
 Those the spec fixes are not here. The rest are proposals to review with their round:
 
@@ -187,7 +179,7 @@ Those the spec fixes are not here. The rest are proposals to review with their r
 | card, second spelling       | `the same word as バカ · learned`                                                 | `то же слово, что バカ · выучено`                                    |
 | lists in Russian            | —                                                                                 | `Часть значений на английском.`                                      |
 
-### 4.7. What the spec leaves open
+## What the spec leaves open
 
 Rules, not looks. The maintainer answers each before its round is drawn; the pull request that exports the design writes the answers into the spec.
 
@@ -200,19 +192,9 @@ Rules, not looks. The maintainer answers each before its round is drawn; the pul
 | R5  | 4     | Where is a word that waits for its second check after `I already know it` counted?                                                                                                                                           | With the words being learned, its state named on the card                                                                                                  |
 | R6  | 4     | `sessions started` and `sessions finished` on "Progress" count the kana sessions only                                                                                                                                        | The labels say so: `kana sessions started` / `сессий каны начато`                                                                                          |
 
-### 4.8. What the session changes in the design system
+## What the session changes in the design system
 
 - **Previews:** new states in `ScreenLesson`, `ScreenLessonMobile`, `ScreenLessonKeyboard`, `ScreenLearn`, `ScreenSummary`, `ScreenProgress`, `ScreenAbout` and their `Mobile` ones; new `ScreenWords` and `ScreenWordsMobile` for the end of a word session. The `later` switch gets `P13 · this phase` as its default, in place of P16.
 - **Components:** the guidelines and previews of `KanaTask`, `OptionCard` and `KanaWord`, and `index.d.ts`.
 - **`README.md`:** the word session, the home with two actions, the summary, "Progress", the keyboard; "Words you can read" where a list changes.
 - **Not drawn:** the kana session, but for state 11 of round 1; the activity map and the streak, which count the words without a new look; the settings, as P13 adds none.
-
-## 6. Maintainer's manual steps
-
-### M1. The design session
-
-An agent runs it by the [design workflow](docs/design/workflow.md) and [section 4](#4-design-brief), in the four rounds of 4.2–4.5. The maintainer answers the questions of 4.7 and approves each round in the chat. It blocks the rest of this plan.
-
-### M2. The tables of words
-
-The maintainer reviews the hints added on Dec 22, 2026 to `packages/content/kana-words.tsv` ([Before the code](docs/spec/phases.md#before-the-code)). The spare meanings were reviewed with #369. It does not block M1: the design takes any wording of the same length.

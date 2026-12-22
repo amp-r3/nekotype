@@ -54,7 +54,7 @@ Specified on Dec 21, 2026, and revised the next day. The learner sees a word wri
 ### Before the code
 
 - **The simulator** (done on Dec 22, 2026) models the memory of a meaning and runs the word session: `pnpm --filter @nekotype/sim run p13`. With 4 right checks to learn a word and the grade "hard" it meets the lines below ([research note](../research/2026-12-22-p13-word-meanings.md)).
-- **The design** of the question, `I already know it`, the hint, the section, the end of a word session and the home with two actions is drawn and approved. The session on the home also decides whether every 25 learned words are marked: if so, as a calm milestone, not as a level with a badge. The brief of the design session is section 4 of [`p13-plan.md`](../../p13-plan.md#4-design-brief).
+- **The design** of the question, `I already know it`, the hint, the section, the end of a word session and the home with two actions is drawn and approved. The session on the home also decides whether every 25 learned words are marked: if so, as a calm milestone, not as a level with a badge. The [brief of the design session](../design/p13-brief.md).
 - **The review** by the maintainer of the table of words, with the hints added on Dec 22, and of the table of spare meanings.
 
 ### Acceptance

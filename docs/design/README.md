@@ -27,7 +27,7 @@ The exports up to the P9 session were recorded in ADRs ([ADR 062](../adr/062-des
 
 ## Changing the design
 
-The artifact holds only approved design. A design session is drawn in a separate workbench artifact, in rounds the maintainer reviews one at a time, then moved into the artifact and exported. The workbench is deleted after the export. The procedure: [workflow.md](workflow.md) ([ADR 106](../adr/106-design-sessions-in-a-workbench-artifact.md)).
+The artifact holds only approved design. A design session is drawn in a separate workbench artifact, in rounds the maintainer reviews one at a time, then moved into the artifact and exported. The workbench is deleted after the export. The procedure: [workflow.md](workflow.md) ([ADR 106](../adr/106-design-sessions-in-a-workbench-artifact.md)). The brief of the next session: [p13-brief.md](p13-brief.md).
 
 ## Moving a component into the app
 
