@@ -66,6 +66,8 @@ Within the rules, a meaning the learner has confused with this word comes first.
 - A word that misleads, because it sounds like a word of the learner's language or is written like another Japanese word, has a hint: one line that says what it means and what it does not, `matches to light a fire, not a sports match` / `спички, а не матч` for マッチ. The hint does not tell where the word comes from.
 - **これ, それ, あれ and the other words of the group `this-that`** share one hint, because they are learned weeks apart and their system shows only side by side: `こ is near me, そ near you, あ far from us both` / `こ — рядом со мной, そ — рядом с вами, あ — далеко от нас обоих`.
 - English and Russian have hints of their own, because their traps differ. A word with no trap in a language has no hint in it.
+- **A hint that names another word of the set** (`beer; ビル, with a short vowel, is a building`) is shown in a session only once that word has been introduced, and not while its check is still to come in the session. Before the introduction there is nothing to confuse yet; before the check the answer would come from the hint, and the memory of the word would look stronger than it is. The content build finds the words that a hint names. The hints that name a word outside the set (イクラ) and the shared one of `this-that` are always shown, and so is any hint on the word card.
+- **A trap of the learner's own language** is told without a word that comes later in the table, so that the hint is there from the introduction: `gas for cooking and heating, not gasoline`, without ガソリン.
 
 ## Screens
 
