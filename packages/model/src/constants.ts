@@ -140,3 +140,9 @@ export const WORD_GRADE = 2;
 export const WORD_GAP_MS = 21_600_000;
 /** Days before a word said to be known is asked again. */
 export const WORD_KNOWN_DAYS = 3;
+/**
+ * New words a local day, and words learned at a time: while the selected track has a kana not
+ * introduced, and after that.
+ */
+export const WORDS_NEW = [3, 6] as const;
+export const WORDS_PLACES = [10, 20] as const;

@@ -51,6 +51,8 @@ export {
   WORD_GRADE,
   WORD_GAP_MS,
   WORD_KNOWN_DAYS,
+  WORDS_NEW,
+  WORDS_PLACES,
 } from './constants';
 export {
   createFsrs,
@@ -110,5 +112,14 @@ export {
   isWordDue,
   nextCheckDay,
   wordDueAt,
+  wordOutline,
 } from './word-state';
-export type { SetWord, SpareMeaning, WordClock, WordSet, WordState } from './word-state';
+export type {
+  SetWord,
+  SpareMeaning,
+  WordClock,
+  WordContext,
+  WordOutline,
+  WordSet,
+  WordState,
+} from './word-state';

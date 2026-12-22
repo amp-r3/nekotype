@@ -11,14 +11,18 @@ import {
   DAY_MS,
   MASTERED_STABILITY_DAYS,
   RETENTION,
+  SESSION_TASKS,
   WORD_GAP_MS,
   WORD_GRADE,
   WORD_KNOWN_DAYS,
   WORD_RIGHT,
+  WORDS_NEW,
+  WORDS_PLACES,
 } from './constants';
 import type { ModelState } from './fold';
 import { firstMemory, intervalFactor, nextMemory } from './fsrs';
 import type { Memory } from './fsrs';
+import { trackItems } from './items';
 import { horizonMs } from './learner';
 import { localDay } from './order';
 import type { WordEntry } from './words';
@@ -181,4 +185,90 @@ export function heldTexts(state: ModelState, set: WordSet, clock: WordClock): Re
     if (also !== null) held.add(also);
   }
   return held;
+}
+
+/** When a word session is planned, and the selected track, whose new words come first. */
+export type WordContext = { readonly clock: WordClock; readonly track: Track };
+
+/** The words due at `now`, in table order. Not part of the package's index. */
+export function dueWords(state: ModelState, set: WordSet, clock: WordClock): SetWord[] {
+  return set.words.filter(({ key }) => isWordDue(state, key, clock));
+}
+
+/** Whether two words or meanings share an exclusion group. Not part of the package's index. */
+export function sharesGroup(a: readonly string[], b: readonly string[]): boolean {
+  return a.some((group) => b.includes(group));
+}
+
+/**
+ * The next new words, at most `room`, in the order they come: those of the selected track in table
+ * order, then those of the other one. Each is taken as being learned, so it uses up the limit of the
+ * day, a place and its groups for those after it. A word said to be known holds neither a place nor
+ * its groups. `shown`: a new word on the screen, not in the state yet. Not part of the package's
+ * index.
+ */
+export function newWords(
+  state: ModelState,
+  set: WordSet,
+  { clock, track }: WordContext,
+  room: number,
+  shown: SetWord | null = null,
+): readonly SetWord[] {
+  if (room <= 0) return [];
+  const today = localDay(clock.now, clock.tz);
+  const at = trackItems(track).some((item) => !state.items.has(item.key)) ? 0 : 1;
+  let left: number = WORDS_NEW[at];
+  let places: number = WORDS_PLACES[at];
+  const learning: string[] = [];
+  const fresh: SetWord[] = [];
+  const take = ({ groups }: SetWord): void => {
+    left -= 1;
+    places -= 1;
+    learning.push(...groups);
+  };
+  for (const { key, groups } of set.words) {
+    const word = state.words.get(key);
+    if (word === undefined) continue;
+    if (word.newDay === today) left -= 1;
+    if (word.phase !== 'learning') continue;
+    places -= 1;
+    learning.push(...groups);
+  }
+  if (shown !== null && !state.words.has(shown.key)) take(shown);
+  // One pass is enough: a word taken only closes groups, so one passed over stays closed.
+  for (const own of [true, false]) {
+    for (const word of set.words) {
+      if (left <= 0 || places <= 0 || fresh.length >= room) return fresh;
+      if ((word.entry.track === track) !== own || word.key === shown?.key) continue;
+      if (state.words.has(word.key) || sharesGroup(word.groups, learning)) continue;
+      if (!isAvailable(state, word)) continue;
+      fresh.push(word);
+      take(word);
+    }
+  }
+  return fresh;
+}
+
+/** What one word session holds now, and what waits beyond it. */
+export type WordOutline = {
+  /** The due words of the session. */
+  readonly reviews: number;
+  /** The new words that fit beside them: never more than the session gives. */
+  readonly fresh: number;
+  /** The due words that do not fit. */
+  readonly more: number;
+  /** The first check day among the words in the state; null with none. */
+  readonly nextDay: number | null;
+};
+
+export function wordOutline(state: ModelState, set: WordSet, ctx: WordContext): WordOutline {
+  const due = dueWords(state, set, ctx.clock).length;
+  const reviews = Math.min(due, SESSION_TASKS);
+  let nextDay: number | null = null;
+  for (const { key } of set.words) {
+    const day = nextCheckDay(state, key, ctx.clock.tz);
+    if (day !== null && (nextDay === null || day < nextDay)) nextDay = day;
+  }
+  const fresh = newWords(state, set, ctx, SESSION_TASKS - reviews).length;
+  return { reviews, fresh, more: due - reviews, nextDay };
 }

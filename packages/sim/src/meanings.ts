@@ -1,51 +1,30 @@
 import { readFileSync } from 'node:fs';
-import { readingTokens } from '@nekotype/engine';
-import type { LearnKanaKey, RuleKey, Track } from '@nekotype/shared/types';
+import { wordEntry } from '@nekotype/model';
+import type { SetWord, SpareMeaning, WordSet } from '@nekotype/model';
+import type { MeaningKey, Track, WordClass } from '@nekotype/shared/types';
 
 /** The parts of speech of the table; a question's options are of one. */
-const CLASSES = ['noun', 'verb', 'adjective', 'adverb', 'pointing', 'phrase'] as const;
-export type WordClass = (typeof CLASSES)[number];
+const CLASSES: readonly WordClass[] = ['noun', 'verb', 'adjective', 'adverb', 'pointing', 'phrase'];
 
 /** A meaning a question can show: that of a word of the set, or a spare one. */
 export interface Meaning {
-  /** Its place in the list of `setMeanings`: the words in table order, then the spare meanings. */
-  readonly index: number;
+  readonly key: MeaningKey;
   readonly track: Track;
-  /** The part of speech a question goes by: every katakana word counts as a noun. */
   readonly cls: WordClass;
-  readonly groups: ReadonlySet<string>;
+  readonly groups: readonly string[];
   /** What the option says, in English and in Russian. */
   readonly shown: readonly [string, string];
-  /** What the log names it by: the main spelling of a word, the `id` of a spare meaning. */
-  readonly id: string;
-  /** Null for a spare meaning. */
-  readonly word: SetWord | null;
 }
 
-/** A word of the set of P13 (docs/spec/learning-words.md). */
-export interface SetWord {
-  readonly text: string;
-  readonly keys: readonly LearnKanaKey[];
-  readonly rules: readonly RuleKey[];
+/** The two tables as the model reads them, and the meanings, which it never sees. */
+export interface SetTable {
+  readonly set: WordSet;
+  /** Those of the words in table order, then the spare ones. */
+  readonly meanings: readonly Meaning[];
 }
 
 const WORDS = 'kana-words.tsv';
 const SPARES = 'spare-meanings.tsv';
-
-/** Unlike `wordEntry`, takes a word of one kana and a rule (あっ): the set has it. */
-function setWord(text: string): SetWord {
-  const keys: LearnKanaKey[] = [];
-  const rules: RuleKey[] = [];
-  for (const token of readingTokens(text) ?? []) {
-    if (token.kind === 'kana') keys.push(`${token.script}:${token.kana}`);
-    else {
-      const rule: RuleKey = token.kind === 'sokuon' ? 'rule:sokuon' : 'rule:choon';
-      if (!rules.includes(rule)) rules.push(rule);
-    }
-  }
-  if (keys.length === 0) throw new Error(`${text} has no kana to read`);
-  return { text, keys, rules };
-}
 
 /** The rows of a table of `packages/content`: the cell of a column, empty when there is none. */
 function readTable(file: string): readonly ((column: string) => string)[] {
@@ -58,33 +37,48 @@ function readTable(file: string): readonly ((column: string) => string)[] {
   });
 }
 
-/** The words of the set in the order they are learned, then the spare meanings. */
-export function setMeanings(): readonly Meaning[] {
-  return [WORDS, SPARES]
-    .flatMap((file) => readTable(file).map((cell, row) => ({ file, cell, row })))
-    .map(({ file, cell, row }, index): Meaning => {
-      const track = cell('script');
-      const cls = CLASSES.find((c) => c === cell('class'));
-      if ((track !== 'hiragana' && track !== 'katakana') || cls === undefined) {
-        throw new Error(`row ${row + 2} of ${file} cannot be read`);
-      }
-      return {
-        index,
-        track,
-        cls: track === 'katakana' ? 'noun' : cls,
-        groups: new Set(
-          cell('groups')
-            .split(' ')
-            .filter((group) => group !== ''),
-        ),
-        shown: [cell('meaning_en'), cell('meaning_ru')],
-        id: cell(file === WORDS ? 'word' : 'id'),
-        word: file === WORDS ? setWord(cell('word')) : null,
-      };
-    });
+type Columns = Pick<Meaning, 'track' | 'cls' | 'groups' | 'shown'>;
+
+/** The columns both tables have. */
+function columnsOf(cell: (column: string) => string, row: string): Columns {
+  const track = cell('script');
+  const cls = CLASSES.find((c) => c === cell('class'));
+  if ((track !== 'hiragana' && track !== 'katakana') || cls === undefined) {
+    throw new Error(`the row of ${row} cannot be read`);
+  }
+  return {
+    track,
+    // The part of speech a question goes by: every katakana word counts as a noun.
+    cls: track === 'katakana' ? 'noun' : cls,
+    groups: cell('groups')
+      .split(' ')
+      .filter((group) => group !== ''),
+    shown: [cell('meaning_en'), cell('meaning_ru')],
+  };
 }
 
-export function sharesGroup(a: Meaning, b: Meaning): boolean {
-  for (const group of a.groups) if (b.groups.has(group)) return true;
-  return false;
+/** Reads both tables. A word that `wordEntry` rejects is left out: あっ leaves the set (P13, D1). */
+export function readSet(): SetTable {
+  const meanings: Meaning[] = [];
+  const words: SetWord[] = [];
+  const spares: SpareMeaning[] = [];
+  for (const cell of readTable(WORDS)) {
+    const text = cell('word');
+    const entry = wordEntry(text);
+    if (entry === null) continue;
+    const { shown, ...columns } = columnsOf(cell, text);
+    const key = `word:${text}` as const;
+    const also = cell('also');
+    const { cls, groups } = columns;
+    words.push({ key, entry, also: also === '' ? null : also, cls, groups });
+    meanings.push({ key, shown, ...columns });
+  }
+  for (const cell of readTable(SPARES)) {
+    const id = cell('id');
+    const { shown, ...columns } = columnsOf(cell, id);
+    const key = `spare:${id}` as const;
+    spares.push({ key, ...columns });
+    meanings.push({ key, shown, ...columns });
+  }
+  return { set: { words, spares }, meanings };
 }

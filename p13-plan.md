@@ -150,7 +150,7 @@ export type WordSet = {
 - **`wordDueAt(state, key, tz): number | null`**, null for a new word. It is the latest of `lastAt + WORD_GAP_MS`; the start of the local day `lastDay` + 1 (`lastDay` + `WORD_KNOWN_DAYS` for `known`); and, for a learned word, `lastAt` + its stability × `intervalFactor(RETENTION)` days − `horizonMs(state)`. `RETENTION` is fixed here: the pressure of the kana reviews does not raise it. `isWordDue(state, key, clock)` compares it with `now`, and `nextCheckDay(state, key, tz)` is its local day.
 - **`isAvailable(state, word)`:** every kana learned and every rule introduced. **`isMastered(word: WordState)`:** learned, with a stability of at least `MASTERED_STABILITY_DAYS`, as a kana.
 - **`heldTexts(state, set, clock): ReadonlySet<string>`:** both spellings of every word that is `known`, `learning` or due. The other spelling has the same meaning, so it would give the answer too.
-- **`wordOutline(state, set, { clock, track }): WordOutline`** = `{ reviews, fresh, more, nextDay }`: the due words, at most `SESSION_TASKS`; the new words that fit beside them; the due words beyond the session; the first check day of all words in the state, null with none. `fresh` plays the choice of D6 on a copy of the counts, each word taken as `learning`, so it never promises more than the session has.
+- **`wordOutline(state, set, { clock, track }): WordOutline`** = `{ reviews, fresh, more, nextDay }`: the due words, at most `SESSION_TASKS`; the new words that fit beside them; the due words beyond the session; the first check day of all words in the state, null with none. `fresh` is the length of `newWords`, which plays the choice of D6 on a copy of the counts, each word taken as `learning`, so it never promises more than the session has.
 
 ### D6. The plan of a word session
 
@@ -194,14 +194,15 @@ export interface WordPlan {
 
 The rules are those of the spec, and where it leaves a choice, those of `word-rules.ts`:
 
-- **The queue** is made at the first `next`: the due words by predicted recall, the lowest first (0 without a memory), at most `SESSION_TASKS`. A queued word that is no longer due when its turn comes (a pull brought its check) is dropped. A due word is asked also when a kana of it has gone back to learning.
+- **The queue** is made at the first `next`: the due words by predicted recall, the lowest first (0 without a memory), at most `SESSION_TASKS`. A queued word whose check a pull brought is dropped: its `lastAt` has changed and it is no longer due. One that has not changed stays, although the first answer of a sitting adds a gap and may shorten the look-ahead by which it was due. A due word is asked also when a kana of it has gone back to learning.
 - **New words** stand after every `step` checks, `step` = max(1, ⌈queue ÷ (limit of the day + 1)⌉), and one after another once the queue is empty, while the tasks given and queued are under `SESSION_TASKS`. The limits read `newDay` and `phase` of the set's words, so they hold over sessions and devices.
 - **The choice of a new word:** the first available one in table order, of the selected track, then of the other, that shares no group with a word in `learning`. A `known` word does not hold its group: nothing is being learned there.
-- **A misread check** goes to the end of the queue once.
+- **A misread check** goes to the end of the queue once, if a task is left for it.
+- **The size** counts the new word on the screen as introduced. Besides a misread word, a word said to be known makes it grow, and so does a check that frees a place.
 - **The options:** the pool, the ranks and the confused meanings first, as `distractors` of `word-rules.ts`.
 - **The round:** the wrong kana, at most `ROUND_MAX`; the words introduced in the session, but not those `known`; the words with a wrong or unknown answer to a check, at most `ROUND_MAX`. Its options are drawn when the question is given.
 
-**The simulator** runs this plan on the production fold: `production.ts` emits `words`, `intro` and `meaning`, `p13.ts` counts from the fold's state, and `heldTexts` goes to the kana session. `word-rules.ts`, `WordRules` and the part `rules` of `p13` go; their figures stay in the [research note](docs/research/2026-12-22-p13-word-meanings.md). The tests of `meanings.test.ts` on the rules move to the model's.
+**The simulator** runs this plan on the production fold: `policies/word-session.ts` emits `words`, `intro` and `meaning` and counts from the fold's state, and `heldTexts` goes to the kana session. `word-rules.ts`, `WordRules` and the part `rules` of `p13` go; their figures stay in the [research note](docs/research/2026-12-22-p13-word-meanings.md). The tests of `meanings.test.ts` on the rules move to the model's.
 
 ### D7. The chunk of the set
 
@@ -423,7 +424,7 @@ PRs 1 and 4 can start at once; 12 and 13 can go beside 7–11.
 - **Done when:**
   - unit tests, those of `meanings.test.ts` on the rules moved here: the queue and the places of the new words; both limits, over two sessions of a day and after a failed learned word; groups; the misread word once and within 30; the round; no option of a common group, of another class or script, or of a word still to be checked; two of three not learned; `size` and `wordOutline` against a whole session played without an error;
   - `sim run p13` meets its 36 lines on the production code (acceptance: the simulator's lines; something to do every day until the set is learned), and `p9` its own (acceptance: the kana session);
-  - the home does not load the plan: `lazy-chunks.spec.ts`.
+  - the home does not load the plan: `word-plan.ts` is in the chunk `session-plan`, which `check-budget.mjs` keeps out of the first load, the routes and the model.
 - **Spec:** learning-words.md: a `known` word does not hold its group; `docs/architecture/model-plans.md`; the README of the simulator.
 - **Size:** about 900 lines, a third of them removed.
 

@@ -1,6 +1,6 @@
 # The planner, the plans and the forecast
 
-Part of the [architecture description](README.md) of the current code. What `packages/model` computes from the state that [model.md](model.md) describes: the next task, a whole session, the placement test, the reason and the forecast of the home, and what the fold and the forecast cost.
+Part of the [architecture description](README.md) of the current code. What `packages/model` computes from the state that [model.md](model.md) describes: the next task, a whole session, the placement test, a word session, the reason and the forecast of the home, and what the fold and the forecast cost.
 
 ## The planner
 
@@ -45,6 +45,22 @@ The run takes the 15th slot before the word slot: it reads `stats` (without them
 ## The placement plan
 
 `createPlacementPlan({ track, rng, from? })` is the placement test of P11 ([Learning](../spec/learning-placement.md)) with the same `SessionPlan` interface as a session, so the application and `packages/sim` run one plan. `next` takes the rows of `trackRows(track)` in order, from `from` when it is given, and gives a `{ kind: 'place', row, keys }` task of the row's kana that are not introduced, shuffled by `rng`; a row with none is skipped, and a kana is asked whether or not its parts are learned. `record(wrong)` judges the last row: it is known when more than half of its kana were right, and `next` returns null after `PLACE_STOP_ROWS` = 2 rows in a row not known, or after the last row. `count` is the number of rows given; there is no round and no `seen`. `pnpm --filter @nekotype/sim run p11` runs it on the simulated learners and checks the lines of P11's acceptance.
+
+## The word session plan
+
+`createWordPlan({ set, track, rng, tz })` is one word session of P13 ([Learning: words](../spec/learning-words.md#the-word-session)). It has an interface of its own, because an answer has more outcomes than the wrong kana: the caller asks `next(state, now)` and calls `record(outcome, wrong)` once the events of the answer are folded, with `right`, `wrong`, `unknown`, `shown` (a new word whose meaning was shown at once) or `misread` (a check whose question was skipped). Only the simulator runs it yet. `set` holds the words and the spare meanings by key; the model never sees a meaning.
+
+- **The queue** is made at the first `next`: the due words, the lowest predicted recall first, at most `SESSION_TASKS`. A word leaves it when a pull brought its check, that is, when its `lastAt` has changed and it is no longer due. A word that has not changed stays: the first answer of a sitting adds a gap, which can shorten the look-ahead by which it was due.
+- **New words** come from `newWords` (`word-state.ts`), the one place that knows `WORDS_NEW`, `WORDS_PLACES` and the groups. It lists the next new words, each taken as being learned for those after it. The plan takes the first of them after every `step` checks and once the queue is empty.
+- **A misread check** goes to the end of the queue once, if a task is left for it.
+- **The size** is the tasks given, the queue and the new words that `newWords` still expects. The new word on the screen is not in the state yet, so it is counted by hand. The size can grow: by a misread word, by a word said to be known, which uses no limit, and by a check that makes a word learned and so frees a place.
+- **The round** is a list made after the last task: up to `ROUND_MAX` kana read wrong, the words introduced, up to `ROUND_MAX` words with a wrong or unknown answer. `record` does nothing in it.
+- **A question** is drawn when its task is given. The wrong options are taken from the shuffled meanings that may stand beside the word: two not learned yet by rank, then any word, then a spare meaning, in each step one confused with the word first.
+- **`mayName(state, key)`** tells whether a hint may name a word: it is in the state and not in the queue.
+
+`wordOutline(state, set, { clock, track })` gives the home the numbers of the session before it: the due words, the new ones by `newWords`, the due words that do not fit and the first check day. A session played without an error has at least as many.
+
+The simulator plays the plan on the production fold (`src/policies/word-session.ts`), with the events the application is to write; `pnpm --filter @nekotype/sim run p13` checks the lines of P13's acceptance.
 
 ## The reason
 

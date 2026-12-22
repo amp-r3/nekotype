@@ -49,6 +49,8 @@ describe('@nekotype/model', () => {
       WORD_GRADE: 2,
       WORD_GAP_MS: 21_600_000,
       WORD_KNOWN_DAYS: 3,
+      WORDS_NEW: [3, 6],
+      WORDS_PLACES: [10, 20],
     });
   });
 });

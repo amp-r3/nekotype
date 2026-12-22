@@ -23,6 +23,7 @@ import { ITEMS, trackItems } from './items';
 import type { KanaItem, RowId } from './items';
 import { nextTask } from './planner';
 import type { PlannedTask } from './planner';
+import { shuffle } from './rng';
 import type { LogStats } from './stats';
 import { median } from './view';
 import { isReadable, kanaReadable } from './words';
@@ -34,6 +35,15 @@ export { isReadable, wordEntry } from './words';
 export type { WordEntry } from './words';
 export { createPlacementPlan } from './placement';
 export type { PlacementPlanDeps } from './placement';
+export { createWordPlan } from './word-plan';
+export type {
+  MeaningQuestion,
+  WordOutcome,
+  WordPlan,
+  WordPlanDeps,
+  WordPlanTask,
+  WordRoundItem,
+} from './word-plan';
 
 /** What the screen can show (P9 plan, D12): each pull request turns on the kinds it draws. */
 export type PlanFeature =
@@ -372,21 +382,10 @@ class LivePlan implements SessionPlan {
       .sort((a, b) => b.ms - a.ms)
       .slice(0, FLUENCY_MAX)
       .map((kana) => kana.key);
-    this.shuffle(keys);
+    shuffle(keys, this.rng);
     for (const key of keys) this.see(key);
     this.given += 1;
     return { kind: 'fluency', keys };
-  }
-
-  private shuffle(list: LearnKanaKey[]): void {
-    for (let i = list.length - 1; i > 0; i -= 1) {
-      const j = Math.min(i, Math.floor(this.rng.next() * (i + 1)));
-      const a = list[i];
-      const b = list[j];
-      if (a === undefined || b === undefined) continue;
-      list[i] = b;
-      list[j] = a;
-    }
   }
 
   /** A task of the planner as the session's task: the first row of the mix that holds (D14). */

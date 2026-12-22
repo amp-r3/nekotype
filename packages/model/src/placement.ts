@@ -2,6 +2,7 @@ import type { LearnKanaKey, Rng, Track } from '@nekotype/shared/types';
 import { PLACE_STOP_ROWS } from './constants';
 import { trackRows } from './items';
 import type { RowId } from './items';
+import { shuffle } from './rng';
 import type { PlanInput, SessionPlan, SessionTask } from './session';
 
 export type PlacementPlanDeps = {
@@ -79,18 +80,6 @@ class PlacementPlan implements SessionPlan {
     }
     this.unknown += 1;
     if (this.unknown >= PLACE_STOP_ROWS) this.over = true;
-  }
-}
-
-/** Fisher–Yates on `rng`. */
-function shuffle(list: LearnKanaKey[], rng: Rng): void {
-  for (let i = list.length - 1; i > 0; i -= 1) {
-    const j = Math.min(i, Math.floor(rng.next() * (i + 1)));
-    const a = list[i];
-    const b = list[j];
-    if (a === undefined || b === undefined) continue;
-    list[i] = b;
-    list[j] = a;
   }
 }
 

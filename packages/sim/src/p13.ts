@@ -6,17 +6,15 @@ import type { Profile } from './learner';
 import { MEANING_REFERENCE } from './meaning-learner';
 import type { MeaningParams } from './meaning-learner';
 import type { MeaningDay } from './meaning-run';
-import { setMeanings } from './meanings';
+import { readSet } from './meanings';
 import { createProductionPolicy } from './policies/production';
-import { WORD_RULES } from './policies/word-rules';
-import type { WordRules } from './policies/word-rules';
 import { simulate } from './run';
 import type { RunResult, SimOptions } from './run';
 
 /**
  * The acceptance run of the word session of P13 (docs/spec/phases.md, "Acceptance"): the production
- * session plan for the kana, the rules of docs/spec/learning-words.md for the words, and a
- * reference memory of the meanings. `PART=main|memory|rules|kana` prints one table, so that the
+ * session plan for the kana, the production fold and `createWordPlan` for the words, and a
+ * reference memory of the meanings. `PART=main|memory|kana` prints one table, so that the
  * parts can run side by side; without it all are printed. `SEEDS` (4) and `DAYS` (200) change the sizes.
  */
 
@@ -25,7 +23,7 @@ const want = (part: string): boolean => PART === undefined || PART === part;
 const SEEDS = Number(process.env['SEEDS'] ?? 4);
 const DAYS = Number(process.env['DAYS'] ?? 200);
 const KANA = { ...REFERENCE, slip: 0.03 };
-const LIST = setMeanings();
+const { set: SET, meanings: LIST } = readSet();
 
 const keysOf = (track: Track, basic: boolean): readonly LearnKanaKey[] =>
   trackItems(track)
@@ -82,7 +80,6 @@ const PATHS: readonly Path[] = [
 ];
 
 interface Setup {
-  readonly rules?: Partial<WordRules>;
   readonly memory?: Partial<MeaningParams>;
   readonly within?: boolean;
   /** No word session at all. */
@@ -90,13 +87,12 @@ interface Setup {
 }
 
 function play(path: Path, setup: Setup = {}): readonly RunResult[] {
-  const rules = { ...WORD_RULES, ...setup.rules };
   const params = { ...MEANING_REFERENCE, ...setup.memory };
   const meanings = { list: LIST, params, within: setup.within === true };
   return Array.from({ length: SEEDS }, (_, seed) => {
     const factory = createProductionPolicy(path.track(), {
       plan: true,
-      ...(setup.off === true ? {} : { meanings: { list: LIST, rules } }),
+      ...(setup.off === true ? {} : { meanings: SET }),
     });
     const options = setup.off === true ? path.options : { ...path.options, meanings };
     return simulate(factory, path.profile, seed + 1, DAYS, KANA, options);
@@ -271,22 +267,6 @@ if (want('memory')) {
   ];
   console.log(`\n## Other memories\n\nThe path "${AT_BASIC.name}".\n`);
   report(cases.map(([name, memory]) => [name, figures(play(AT_BASIC, { memory }))]));
-}
-
-if (want('rules')) {
-  const cases: readonly (readonly [string, Partial<WordRules>])[] = [
-    ['the rules of the spec', {}],
-    ['a right answer is "good"', { grade: 3 }],
-    ['"good", due at 95% of recall', { grade: 3, retention: 0.95 }],
-    ['learned at 3 right checks', { learnedAt: 3 }],
-    ['the last check 2 days later', { lastGap: 2 }],
-    ['new words not asked in the round', { askNew: false }],
-    ['no spare meanings', { spares: false }],
-    ['2 and 6 new words a day', { newADay: [2, 6] }],
-    ['3 and 8 new words a day', { newADay: [3, 8] }],
-  ];
-  console.log(`\n## Other rules\n\nThe path "${AT_BASIC.name}".\n`);
-  report(cases.map(([name, rules]) => [name, figures(play(AT_BASIC, { rules }))]));
 }
 
 if (want('kana')) {
