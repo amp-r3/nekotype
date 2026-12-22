@@ -12,8 +12,12 @@ export type KanaWordProps = {
   // Answered: the caret leaves, and the reading and the meaning are shown.
   readonly done?: boolean;
   readonly reading?: string;
-  // English, after the answer only.
+  // After the answer only.
   readonly meaning?: string | null;
+  // The language the meaning is in: English unless the word has its own in the interface's.
+  readonly meaningLang?: string;
+  // `англ.`, after a meaning that is not in the interface's language.
+  readonly meaningMark?: string | null;
   // A fluency run: one wrapping line.
   readonly run?: boolean;
   // A row of the placement test (decision 183): a run whose kana are large from 640px and keep
@@ -56,6 +60,8 @@ export function KanaWord({
   done = false,
   reading,
   meaning,
+  meaningLang = 'en',
+  meaningMark = null,
   run = false,
   place = false,
   ghost,
@@ -147,8 +153,16 @@ export function KanaWord({
       )}
       {Boolean(note) && <span className="nk-word__note text-ui-body">{note}</span>}
       {done && typeof meaning === 'string' && meaning !== '' && (
-        <span className="nk-word__meaning text-ui-body" lang="en">
+        <span className="nk-word__meaning text-ui-body" lang={meaningLang}>
           {meaning}
+          {meaningMark !== null && (
+            <>
+              {' '}
+              <span lang="ru" className="nk-word__eng text-ui-caption">
+                {meaningMark}
+              </span>
+            </>
+          )}
         </span>
       )}
     </span>

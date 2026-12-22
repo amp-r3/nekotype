@@ -1,10 +1,10 @@
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import type { JSX } from 'preact';
 import { useEffect, useId, useState } from 'preact/hooks';
-import { t } from '@/shared/i18n';
+import { locale, t } from '@/shared/i18n';
 import { WordTiles } from '@/shared/ui/word-tiles';
 import { learnView, logStats, trackOfKey } from '@/entities/learn';
-import { loadWordIndex } from '@/entities/prompt';
+import { loadWordIndex, MeaningsNote, wordTile } from '@/entities/prompt';
 import type { WordIndex } from '@/entities/prompt';
 import { wordsWithKana } from '../lib/words';
 
@@ -25,8 +25,9 @@ export function KanaWords({ kanaKey, open, onOpenWord }: KanaWordsProps): JSX.El
   const titleId = useId();
   const loaded = index?.track === track;
 
+  // Asked at every opening: the index is cached, but one built without the set of words is not.
   useEffect(() => {
-    if (!open || loaded) return undefined;
+    if (!open) return undefined;
     let current = true;
     void loadWordIndex(track).then(
       (found) => {
@@ -37,7 +38,7 @@ export function KanaWords({ kanaKey, open, onOpenWord }: KanaWordsProps): JSX.El
     return () => {
       current = false;
     };
-  }, [open, loaded, track]);
+  }, [open, track]);
 
   // The statistics are the fold's own and no signal: the view says when they have changed.
   const stats = learnView.value === null ? null : logStats();
@@ -53,7 +54,8 @@ export function KanaWords({ kanaKey, open, onOpenWord }: KanaWordsProps): JSX.El
       <h3 id={titleId} className="text-ui-caption text-fur-dim">
         {t('details.words')}
       </h3>
-      <WordTiles words={words} onOpen={onOpenWord} />
+      <MeaningsNote words={words} />
+      <WordTiles words={words.map((word) => wordTile(word, locale.value))} onOpen={onOpenWord} />
     </section>
   );
 }

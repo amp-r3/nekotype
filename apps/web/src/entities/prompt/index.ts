@@ -3,6 +3,11 @@
 // index, its reading and the report of a problem (P12 plan, D3 and D4).
 export type { WordItem } from './model/content';
 export { loadWordItems, prefetchWords, loadContentVersion } from './model/content';
+export type { LoadedSet, SetItem, Texts } from './model/word-set';
+export { loadWordSet } from './model/word-set';
+export type { ShownMeaning } from './lib/meaning';
+export { shownMeaning, wordTile } from './lib/meaning';
+export { MeaningsNote } from './ui/meanings-note';
 export { loadStrokes, loadOrigins } from './model/strokes';
 export type { IndexedWord, WordIndex } from './model/word-index';
 export { loadWordIndex, readableWords, shownCount, WORDS_COUNT_FROM } from './model/word-index';

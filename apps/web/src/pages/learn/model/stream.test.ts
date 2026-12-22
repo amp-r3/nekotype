@@ -187,6 +187,7 @@ describe('a word in a session (P9 plan, D21, D22; decision 163)', () => {
         text: 'おいしい',
         meaning: 'meaning of おいしい',
         short: 'meaning of おいしい',
+        set: null,
       },
     });
     expect(env.session.feedback.value).toBeNull();

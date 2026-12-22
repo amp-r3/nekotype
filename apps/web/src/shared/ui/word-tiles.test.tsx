@@ -13,8 +13,8 @@ afterEach(() => {
 
 describe('WordTiles', () => {
   const words: readonly WordTile[] = [
-    { id: 'w:hiragana:いえ', text: 'いえ', short: 'house' },
-    { id: 'w:hiragana:うえ', text: 'うえ', short: 'above' },
+    { id: 'w:hiragana:いえ', text: 'いえ', short: 'house', lang: 'en' },
+    { id: 'w:hiragana:うえ', text: 'うえ', short: 'above', lang: 'en' },
   ];
 
   it('gives each word as a button with its short meaning, the word Japanese and the meaning English', () => {
@@ -26,11 +26,23 @@ describe('WordTiles', () => {
     expect(buttons[0]?.querySelector('[lang="en"]')?.textContent).toBe('house');
   });
 
+  it('gives each meaning its language, four lines for one that is never cut', () => {
+    const own: readonly WordTile[] = [
+      { id: 'a', text: 'いえ', short: 'дом', lang: 'ru', whole: true },
+      { id: 'b', text: 'うえ', short: 'above', lang: 'en', whole: false },
+    ];
+    render(<WordTiles words={own} onOpen={() => {}} />, container);
+    const meanings = [...container.querySelectorAll('button span:not([lang="ja"])')];
+    expect(meanings.map((span) => span.getAttribute('lang'))).toEqual(['ru', 'en']);
+    expect(meanings.map((span) => span.classList.contains('line-clamp-4'))).toEqual([true, false]);
+  });
+
   it('gives two tiles to a word over 5 characters, small kana counted', () => {
     const wide = ['パーティー', 'コンピュータ', 'おばあちゃん'].map((text) => ({
       id: `w:${text}`,
       text,
       short: 'x',
+      lang: 'en',
     }));
     render(<WordTiles words={wide} onOpen={() => {}} />, container);
     const items = [...container.querySelectorAll('li')];

@@ -14,7 +14,11 @@ function readWord(text: string, wrong = false): ReadWord {
   const word = wordEntry(text);
   if (word === null) throw new Error(`${text} is no word`);
   const id = `w:${word.track}:${text}`;
-  return { word, wrong, item: { id, text, meaning: `all of ${text}`, short: `short ${text}` } };
+  return {
+    word,
+    wrong,
+    item: { id, text, meaning: `all of ${text}`, short: `short ${text}`, set: null },
+  };
 }
 
 describe('the end of a reading session (P12 plan, D10; decision 201)', () => {

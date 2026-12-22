@@ -20,7 +20,7 @@ const settle = async (): Promise<void> => {
   });
 };
 
-const WORD = { id: 'w:hiragana:ねこ', text: 'ねこ', meaning: 'cat' };
+const WORD = { id: 'w:hiragana:ねこ', text: 'ねこ', meaning: 'cat', set: null };
 
 // The report dialog of a word (design decisions 115–116, 127, 167).
 describe('ReportDialog', () => {

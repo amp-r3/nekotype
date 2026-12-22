@@ -9,6 +9,8 @@ import { RadioGroup } from '@/shared/ui/radio-group';
 import { Textarea } from '@/shared/ui/textarea';
 import { sendReport } from '../api/reports';
 import type { ReportSender } from '../api/reports';
+import { shownMeaning } from '../lib/meaning';
+import type { SetItem } from '../model/word-set';
 import { loadTurnstile, siteKeyFor } from '../lib/turnstile';
 import type { TurnstileLoader } from '../lib/turnstile';
 
@@ -17,8 +19,9 @@ export type ReportItem = {
   /** `w:<script>:<reading>`: the `itemId` of the report. */
   readonly id: string;
   readonly text: string;
-  /** English. */
+  /** The dictionary's, English. */
   readonly meaning: string;
+  readonly set: SetItem | null;
 };
 
 export type ReportDialogProps = {
@@ -70,6 +73,7 @@ export function ReportDialog({
   const widget = useRef<{ reset(): void } | null>(null);
   const cancelRef = useRef<HTMLButtonElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const meaning = shownMeaning(item, locale.value);
   const sent = phase === 'sent';
   const sending = phase === 'sending';
 
@@ -221,8 +225,8 @@ export function ReportDialog({
             <span lang="ja" className="nk-report__w text-jp-body font-jp">
               {item.text}
             </span>
-            <span lang="en" className="text-fur-dim">
-              {item.meaning}
+            <span lang={meaning.lang} className="text-fur-dim">
+              {meaning.text}
             </span>
           </div>
           <RadioGroup

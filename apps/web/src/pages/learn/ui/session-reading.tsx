@@ -1,8 +1,9 @@
 import type { JSX, RefObject } from 'preact';
 import { useMemo } from 'preact/hooks';
-import { t, tPluralParts } from '@/shared/i18n';
+import { locale, t, tPluralParts } from '@/shared/i18n';
 import { Button } from '@/shared/ui';
 import { WordTiles } from '@/shared/ui/word-tiles';
+import { MeaningsNote, wordTile } from '@/entities/prompt';
 import { openWordCard } from '@/features/word-card';
 import { useEnterKey } from '../lib/use-enter-key';
 import type { ReadWord } from '../model/session';
@@ -29,7 +30,10 @@ export function ReadingEndScreen({ read, onHome, inputRef }: ReadingEndScreenPro
       id: `w:${word.track}:${word.text}`,
       track: word.track,
       text: word.text,
+      // A word read came from the index, so it has its item.
+      meaning: item?.meaning ?? '',
       short: item?.short ?? '',
+      set: item?.set ?? null,
       wrong,
     }));
     return { words: tiles, missed: new Set(tiles.filter((w) => w.wrong).map((w) => w.id)) };
@@ -60,9 +64,10 @@ export function ReadingEndScreen({ read, onHome, inputRef }: ReadingEndScreenPro
         </div>
         <p className="text-ui-body text-fur-dim max-w-[60ch]">{t('read.practice')}</p>
       </div>
+      <MeaningsNote words={words} />
       <div className="self-stretch">
         <WordTiles
-          words={words}
+          words={words.map((word) => wordTile(word, locale.value))}
           onOpen={openWordCard}
           wide
           missed={{ ids: missed, label: t('read.missed') }}

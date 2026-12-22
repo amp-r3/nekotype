@@ -216,11 +216,23 @@ describe('the word card', () => {
     expect(card()?.textContent).not.toContain(t('word.rules'));
   });
 
-  it('in Russian keeps the meaning English and marks it so', async () => {
+  it('in Russian keeps the meaning of a word outside the set English and marks it so', async () => {
     await setLocale('ru');
     await open('うがい');
     expect(button('показать чтение')).toBeDefined();
     expect(meaning()).toContain('gargling');
+    expect(card()?.textContent).toContain('англ.');
+  });
+
+  it('gives a word of the set its own meaning in the language of the interface', async () => {
+    await open('ありがとう');
+    expect(meaning()).toBe('thank you');
+    await act(async () => {
+      await setLocale('ru');
+    });
+    const russian = card()?.querySelector('[data-testid="word-card"] p [lang="ru"]');
+    expect(russian?.textContent).toBe('спасибо');
+    expect(card()?.textContent).not.toContain('англ.');
   });
 
   it('closes by ✕ and as Esc does, and gives the focus back to the opener', async () => {

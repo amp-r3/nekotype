@@ -1,8 +1,9 @@
 import type { JSX } from 'preact';
 import type { Track } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
+import { MeaningsNote } from '@/entities/prompt';
 import type { IndexedWord } from '@/entities/prompt';
-import { WordButtons } from './word-buttons';
+import { WordButtons, WORDS_LISTED } from './word-buttons';
 
 /**
  * `new words you can read` (design decision 199): a row across the summary. The words come by
@@ -22,12 +23,13 @@ export function SummaryWords({
   return (
     <section data-testid="summary-words" className="col-span-full flex min-w-0 flex-col gap-2">
       <h2 className="text-fur-dim text-ui-caption">{t('summary.words.title')}</h2>
+      <MeaningsNote words={groups.flatMap((group) => group.words.slice(0, WORDS_LISTED))} />
       {groups.map((group) => (
         <div key={group.track} className="flex flex-col gap-2" data-track={group.track}>
           {groups.length > 1 && (
             <h3 className="text-fur-dim text-ui-caption">{t(`learn.track.${group.track}`)}</h3>
           )}
-          <WordButtons words={group.words} track={group.track} />
+          <WordButtons words={group.words} track={group.track} note={false} />
         </div>
       ))}
     </section>

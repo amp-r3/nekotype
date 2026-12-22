@@ -159,6 +159,17 @@ describe('KanaWord states', () => {
     expect(one('.nk-word__meaning').getAttribute('lang')).toBe('en');
   });
 
+  it('gives the meaning in its language, and the mark after one that is not', () => {
+    word({ tokens: ['ね', 'こ'], done: true, meaning: 'кошка', meaningLang: 'ru' });
+    expect(one('.nk-word__meaning').getAttribute('lang')).toBe('ru');
+    expect(container.querySelector('.nk-word__eng')).toBeNull();
+    render(null, container);
+    container.remove();
+    word({ tokens: ['ね', 'こ'], done: true, meaning: 'cat', meaningMark: 'англ.' });
+    expect(one('.nk-word__meaning').textContent).toBe('cat англ.');
+    expect(one('.nk-word__eng').getAttribute('lang')).toBe('ru');
+  });
+
   it('marks a wrong token whole', () => {
     word({ tokens: ['ね', 'こ'], done: true, marks: { 1: 'wrong' } });
     expect(tokens().map((token) => token.classList.contains('is-wrong'))).toEqual([false, true]);

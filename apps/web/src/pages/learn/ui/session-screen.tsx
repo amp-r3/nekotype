@@ -3,7 +3,8 @@ import type { ReadonlySignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import { useComputed, useSignal, useSignalEffect } from '@preact/signals';
-import { pluralForm, t, tPlural, tPluralParts } from '@/shared/i18n';
+import { locale, pluralForm, t, tPlural, tPluralParts } from '@/shared/i18n';
+import { shownMeaning } from '@/entities/prompt';
 import { cx, setImmersive, useMediaQuery } from '@/shared/lib';
 import { Button, Notice } from '@/shared/ui';
 import { Cat } from '@/shared/ui/cat';
@@ -451,7 +452,8 @@ export function SessionScreen({
   // before it and still loading is dropped when the session goes on.
   useEffect(() => {
     if (live.current !== null && task?.kind === 'word' && word?.kind === 'word') {
-      live.current.textContent = [task.reading, word.item?.meaning ?? ''].join(' · ');
+      const meaning = word.item === null ? '' : shownMeaning(word.item, locale.peek()).text;
+      live.current.textContent = [task.reading, meaning].join(' · ');
     }
     return () => {
       reportAsked.value = null;

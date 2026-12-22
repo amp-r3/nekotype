@@ -4,12 +4,12 @@ import type { Track } from '@nekotype/shared/types';
 import { Fragment } from 'preact';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
-import { t, tParts, tPlural } from '@/shared/i18n';
+import { locale, t, tParts, tPlural } from '@/shared/i18n';
 import { cx } from '@/shared/lib';
 import { WordTiles } from '@/shared/ui/word-tiles';
 import { rowLabel } from '@/entities/learn';
 import type { RowId } from '@/entities/learn';
-import { loadWordIndex } from '@/entities/prompt';
+import { loadWordIndex, MeaningsNote, wordTile } from '@/entities/prompt';
 import type { IndexedWord, WordIndex } from '@/entities/prompt';
 import { openWordCard } from '@/features/word-card';
 import { wordRows } from '../lib/word-rows';
@@ -121,7 +121,13 @@ function Row({
       {/* A folded row renders none of its words. */}
       {open && (
         <div id={bodyId} className="flex flex-col gap-4 pt-2 pb-6">
-          {row.readable.length > 0 && <WordTiles words={row.readable} onOpen={openWord} wide />}
+          {row.readable.length > 0 && (
+            <WordTiles
+              words={row.readable.map((word) => wordTile(word, locale.value))}
+              onOpen={openWord}
+              wide
+            />
+          )}
           {row.waiting.length > 0 && <DimWords caption={needRule(track)} words={row.waiting} />}
           {row.others.length > 0 && <DimWords caption={t('stats.words.need')} words={row.others} />}
         </div>
@@ -191,6 +197,7 @@ export function WordList({ stats, track, focus, onFocused }: WordListProps): JSX
       {words.every && (
         <p className="text-ui-body text-fur-dim">{t(`stats.words.every.${track}`)}</p>
       )}
+      <MeaningsNote words={words.rows.flatMap((row) => row.readable)} />
       {/* The columns are measured in the digits of the numbers below, the captions set in their own size. */}
       <div className="nk-wl__cols text-mono-romaji text-fur-dim -mb-2 font-mono" aria-hidden="true">
         <span className="text-ui-caption font-ui">{t('stats.words.canRead')}</span>

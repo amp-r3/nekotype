@@ -12,7 +12,7 @@ const NEKO = { id: 'w:hiragana:ねこ', meaning: { en: 'cat' }, script: 'hiragan
 describe('readWordChunk', () => {
   it('reads each entry into a WordItem with its English meaning', () => {
     expect(readWordChunk([NEKO])).toEqual([
-      { id: 'w:hiragana:ねこ', text: 'ねこ', meaning: 'cat', short: 'cat' },
+      { id: 'w:hiragana:ねこ', text: 'ねこ', meaning: 'cat', short: 'cat', set: null },
     ]);
   });
 

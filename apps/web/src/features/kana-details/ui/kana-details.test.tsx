@@ -30,6 +30,7 @@ const openWord = vi.fn<(word: { readonly track: string; readonly id: string }) =
 vi.mock('@/entities/prompt', async (original) => {
   const actual = await original<typeof Prompt>();
   return {
+    ...actual,
     loadStrokes: (track: string) => {
       strokes.calls.push(track);
       return strokes.load();

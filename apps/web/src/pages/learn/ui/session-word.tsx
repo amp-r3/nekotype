@@ -1,9 +1,10 @@
 import type { ComponentChildren, JSX } from 'preact';
 import type { RuleKey } from '@nekotype/shared/types';
-import { t } from '@/shared/i18n';
+import { locale, t } from '@/shared/i18n';
 import type { TranslationKey } from '@/shared/i18n';
 import type { KanaTaskProps } from '@/shared/ui/kana-task';
 import { KanaWord } from '@/shared/ui/kana-word';
+import { shownMeaning } from '@/entities/prompt';
 import type { Feedback } from '../lib/feedback';
 import type { TaskView, WordScreen } from '../model/session';
 import { jp, kanaOfKey, mono, rich } from './session-text';
@@ -102,16 +103,20 @@ export function wordProps(
         caption: `${t('session.caption.word')} · ${t('session.caption.rule')}`,
         stage: word({ done: true, marks: screen.marks, reading: task.reading }),
       };
-    case 'word':
+    case 'word': {
+      const shown = screen.item === null ? null : shownMeaning(screen.item, locale.value);
       return {
         caption,
         stage: word({
           done: true,
           marks: screen.marks,
           reading: task.reading,
-          meaning: screen.item?.meaning ?? null,
+          meaning: shown?.text ?? null,
+          ...(shown === null ? {} : { meaningLang: shown.lang }),
+          meaningMark: shown?.foreign === true ? t('meaning.mark') : null,
         }),
       };
+    }
     // The end of a run belongs to a run task (`runProps`).
     case 'run':
       return { caption, stage: word({ done: true, marks: screen.marks, reading: task.reading }) };

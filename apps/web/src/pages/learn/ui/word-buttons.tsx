@@ -1,10 +1,11 @@
 import type { JSX } from 'preact';
 import type { Track } from '@nekotype/shared/types';
-import { t } from '@/shared/i18n';
+import { locale, t } from '@/shared/i18n';
 import { Button } from '@/shared/ui';
 import { WordTiles } from '@/shared/ui/word-tiles';
 import { navigate } from '@/shared/lib';
 import { requestWordList } from '@/entities/learn';
+import { MeaningsNote, wordTile } from '@/entities/prompt';
 import type { IndexedWord } from '@/entities/prompt';
 import { openWordCard } from '@/features/word-card';
 import { formatCount } from '../lib/format-count';
@@ -19,6 +20,8 @@ export type WordButtonsProps = {
   readonly track: Track;
   /** A line in the place of `and N more`: every word of the track can be read. */
   readonly every?: string | null;
+  /** False when the caller says over several lists which meanings are in English. */
+  readonly note?: boolean;
 };
 
 function openWord(word: IndexedWord): void {
@@ -26,13 +29,21 @@ function openWord(word: IndexedWord): void {
 }
 
 /** Words as tiles that open their cards, then `and N more` to the list of "Progress" (P12 plan, D6). */
-export function WordButtons({ words, track, every = null }: WordButtonsProps): JSX.Element {
+export function WordButtons({
+  words,
+  track,
+  every = null,
+  note = true,
+}: WordButtonsProps): JSX.Element {
   const more = words.length - WORDS_LISTED;
+  const listed = words.slice(0, WORDS_LISTED);
+  const language = locale.value;
   return (
     <div className="flex flex-col items-start gap-3">
+      {note && <MeaningsNote words={listed} />}
       {/* The tiles reach past the column by their own padding: the list takes the whole width. */}
       <div className="self-stretch">
-        <WordTiles words={words.slice(0, WORDS_LISTED)} onOpen={openWord} wide />
+        <WordTiles words={listed.map((word) => wordTile(word, language))} onOpen={openWord} wide />
       </div>
       {every !== null ? (
         <p className="text-ui-body text-fur-dim">{every}</p>
