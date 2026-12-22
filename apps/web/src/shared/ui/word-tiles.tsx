@@ -6,8 +6,12 @@ import { focusThen } from './opener';
 export type WordTile = {
   readonly id: string;
   readonly text: string;
-  /** The short meaning, English in every language of the interface. */
+  /** The short meaning. */
   readonly short: string;
+  /** The language of `short`. */
+  readonly lang: string;
+  /** A meaning that is never cut: up to four lines instead of two. */
+  readonly whole?: boolean;
 };
 
 export type WordTilesProps<W extends WordTile> = {
@@ -73,8 +77,11 @@ export function WordTiles<W extends WordTile>({
                 {word.text}
               </span>{' '}
               <span
-                lang="en"
-                className="text-ui-caption text-fur-dim line-clamp-2 min-w-0 wrap-anywhere"
+                lang={word.lang}
+                className={cx(
+                  'text-ui-caption text-fur-dim min-w-0 wrap-anywhere',
+                  word.whole === true ? 'line-clamp-4' : 'line-clamp-2',
+                )}
               >
                 {word.short}
               </span>

@@ -70,6 +70,7 @@ export function wordsOf(
         text,
         meaning: `meaning of ${text}`,
         short: `meaning of ${text}`,
+        set: null,
       },
     ]),
   );

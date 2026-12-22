@@ -10,7 +10,7 @@ import type { IndexedWord } from './word-index';
 const TRACKS = ['hiragana', 'katakana'] as const;
 
 const items = (...texts: readonly string[]): readonly WordItem[] =>
-  texts.map((text) => ({ id: `w:hiragana:${text}`, text, meaning: 'm', short: 's' }));
+  texts.map((text) => ({ id: `w:hiragana:${text}`, text, meaning: 'm', short: 's', set: null }));
 
 const texts = (words: readonly IndexedWord[] | undefined) => words?.map((word) => word.text);
 

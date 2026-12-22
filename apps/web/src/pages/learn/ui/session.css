@@ -690,6 +690,10 @@
   text-align: center;
   text-wrap: balance;
 }
+.nk-word__eng {
+  margin-left: var(--space-2);
+  color: var(--fur-dim);
+}
 .nk-word__note {
   display: block;
   margin-top: var(--space-3);

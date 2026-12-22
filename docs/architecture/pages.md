@@ -68,7 +68,7 @@ Part of the [architecture description](README.md) of the current code. The learn
 - Over the rows is the stroke order (`ui/kana-strokes.tsx`, one for each kana by `key`): when the dialog opens it asks `loadStrokes(track)` of `entities/prompt` (a dynamic import of the track's stroke chunk) and draws a glyph for each character; until then, and after a failure, the place is empty, and the next opening asks again.
 - Right of the stroke order, `StrokeOrder aside` holds the mnemonic (`mnemonicOf`, `shared/ui/mnemonic.tsx`) once its part is in; `lib/loader.ts` and the session loader ask for the part (`requestMnemonics`) and wait for neither.
 - In a session the `introduction` view and `TaskError` carry the text (P11 PR 6).
-- `ui/kana-words.tsx` (P12 PR 4, design decision 195): the words with the kana, under the rows. It asks `loadWordIndex(track)` when the dialog opens; `wordsWithKana(index, stats, key)` of `lib/words.ts` takes the first `WORDS_DETAILS` = 5 readable words of `byKana` with the statistics of `logStats()`, and the view tells the component when they have changed. The tiles are `shared/ui/word-tiles.tsx`.
+- `ui/kana-words.tsx` (P12 PR 4, design decision 195): the words with the kana, under the rows. It asks `loadWordIndex(track)` when the dialog opens; `wordsWithKana(index, stats, key)` of `lib/words.ts` takes the first `WORDS_DETAILS` = 5 readable words of `byKana` with the statistics of `logStats()`, and the view tells the component when they have changed. The tiles are `shared/ui/word-tiles.tsx`, each made by `wordTile` of `entities/prompt` under its `MeaningsNote`, as in every list of words.
 - `check-budget.mjs` fails when the dialog's chunk (`DETAILS_ENTRY`) is missing from the manifest, in the initial chunk or a static import of a route chunk.
 
 ### The strokes
@@ -83,7 +83,7 @@ Part of the [architecture description](README.md) of the current code. The learn
 - `index.ts` exports `WordCardHost`, `openWordCard({ track, id })`, `closeWordCard`, `wordCard` (a signal) and `prefetchWordCard`.
 - `model/open.ts`: the open word as a signal, a new object for each opening. `openWordCard` does nothing while `immersive` is on.
 - `ui/word-card-host.tsx` (in the initial chunk, rendered once by `App.tsx`): loads the dialog with the dictionary part `details` and the word from the index of its track (`lib/loader.ts`). Each opening is a new card by `key`, so its reading starts hidden; a closed card stays mounted until the next one, so closing gives the focus back.
-- `ui/word-card-dialog.tsx` (lazy): the shared `Dialog` with the word as its title; the meaning, and above it the reading (`wordReading`) behind a button; the kana as `KanaCellButton`s with their state from `learnView`; the rules.
+- `ui/word-card-dialog.tsx` (lazy): the shared `Dialog` with the word as its title; the meaning (`shownMeaning`, with `англ.` after a foreign one), and above it the reading (`wordReading`) behind a button; the kana as `KanaCellButton`s with their state from `learnView`; the rules.
 - `ui/use-report.ts` loads the report dialog of `entities/prompt` at the first press, and it is drawn beside the card's dialog, not in it.
 - **One dialog at a time.** `App.tsx` gives each host the function that closes its dialog and opens the other. The shared `Dialog` closes in a layout effect and opens in an effect, so the first has given the focus back to its opener before the second takes note of it. Two effects of `App.tsx` drop the pending request of one when the other is asked for, since a dialog that is loading does not block the page.
 - `check-budget.mjs` keeps the dialog's chunk (`WORD_CARD_ENTRY`) lazy, as it does `DETAILS_ENTRY`.
@@ -91,7 +91,7 @@ Part of the [architecture description](README.md) of the current code. The learn
 
 ## The report dialog
 
-- `ui/report-dialog.tsx` of `entities/prompt` (design decisions 114–117, 127, 167, ADR 092, P9 PR 9) is built apart from the session, so the word card shares it. A session opens it from a word's last screen. It takes the word (`id`, `text`, `meaning`), `contentVersion` and `onClose`. The caller gives it a new `key` for every opening and gives the keyboard back to its field in `onClose`.
+- `ui/report-dialog.tsx` of `entities/prompt` (design decisions 114–117, 127, 167, ADR 092, P9 PR 9) is built apart from the session, so the word card shares it. A session opens it from a word's last screen. It takes the word (`id`, `text`, `meaning`, `set`), `contentVersion` and `onClose`. The caller gives it a new `key` for every opening and gives the keyboard back to its field in `onClose`.
 - Its `api/reports.ts` sends `POST /api/reports`; its `lib/turnstile.ts` adds Cloudflare's script on the first opening and chooses the site key by host.
 - `ui/session-report.tsx` of `pages/learn` holds the action (`ReportAction`, disabled offline) and `SessionReport`, which loads the dialog (`loadReportDialog`) and `contentVersion` on the first press, renders it outside the task (a click in it is no click on the session), keeps it mounted once closed and focuses the session's field in `onClose`.
 - A load that fails shows a notice next to the action until the next press. A press whose load ends after the learner went on opens nothing. `use-session-input.ts` leaves Enter and Space alone while a dialog is open.

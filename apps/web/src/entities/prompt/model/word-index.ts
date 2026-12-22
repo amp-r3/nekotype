@@ -1,8 +1,10 @@
 import { ITEMS, openingKana, readableFrom, wordEntry } from '@nekotype/model';
 import type { LogStats, RowId, WordEntry } from '@nekotype/model';
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
-import { cachedPerTrack, loadWordItems } from './content';
+import { joinedPerTrack, loadWordChunk } from './content';
 import type { WordItem } from './content';
+import { loadWordSet } from './word-set';
+import type { SetItem } from './word-set';
 
 // The words of a track as the screens of P12 list them (P12 plan, D3).
 
@@ -15,6 +17,8 @@ export type IndexedWord = {
   readonly meaning: string;
   /** The short meaning, English. */
   readonly short: string;
+  /** Its item of the set of words; null outside the set. */
+  readonly set: SetItem | null;
   readonly entry: WordEntry;
   /** The row that opens the word: the row of `openingKana(entry)`. */
   readonly row: RowId;
@@ -47,12 +51,12 @@ function add<K>(map: Map<K, IndexedWord[]>, key: K, word: IndexedWord): void {
 
 export function createWordIndex(track: Track, items: readonly WordItem[]): WordIndex {
   const words: IndexedWord[] = [];
-  for (const { id, text, meaning, short } of items) {
+  for (const { id, text, meaning, short, set } of items) {
     const entry = wordEntry(text);
     if (entry === null || entry.track !== track) continue;
     const opening = ITEMS.get(openingKana(entry));
     if (opening === undefined) continue;
-    words.push({ id, track, text, meaning, short, entry, row: opening.row });
+    words.push({ id, track, text, meaning, short, set, entry, row: opening.row });
   }
   const byRow = new Map<RowId, IndexedWord[]>();
   const byKana = new Map<LearnKanaKey, IndexedWord[]>();
@@ -80,9 +84,7 @@ export function readableWords(index: WordIndex, stats: LogStats): readonly Index
   return readable.map(({ word }) => word);
 }
 
-const indexes = /* @__PURE__ */ cachedPerTrack(async (track) =>
-  createWordIndex(track, await loadWordItems(track)),
-);
+const indexes = /* @__PURE__ */ joinedPerTrack(loadWordChunk, loadWordSet, createWordIndex);
 
 /** The index of a track, built once; it rejects when the word chunk cannot be loaded. */
 export function loadWordIndex(track: Track): Promise<WordIndex> {

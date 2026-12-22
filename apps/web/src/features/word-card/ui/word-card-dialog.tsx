@@ -1,13 +1,13 @@
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { LearnKanaKey } from '@nekotype/shared/types';
-import { t } from '@/shared/i18n';
+import { locale, t } from '@/shared/i18n';
 import { useOnline } from '@/shared/lib';
 import { Button, Dialog, Notice } from '@/shared/ui';
 import { KanaCellButton } from '@/shared/ui/kana-cell-button';
 import { focusThen } from '@/shared/ui/opener';
 import { displayRomaji, learnView } from '@/entities/learn';
-import { wordReading } from '@/entities/prompt';
+import { shownMeaning, wordReading } from '@/entities/prompt';
 import type { IndexedWord } from '@/entities/prompt';
 import { learnStrictness } from '@/entities/settings';
 import { useReport } from './use-report';
@@ -104,6 +104,7 @@ export function WordCardDialog({
   const showRef = useRef<HTMLButtonElement | null>(null);
   const readingRef = useRef<HTMLParagraphElement | null>(null);
   const online = useOnline();
+  const meaning = shownMeaning(word, locale.value);
   const report = useReport(open);
 
   // The button that had the focus is gone: what it showed takes it, and a screen reader reads it.
@@ -179,7 +180,15 @@ export function WordCardDialog({
                 </Button>
               )}
             </div>
-            <p lang="en">{word.meaning}</p>
+            <p>
+              <span lang={meaning.lang}>{meaning.text}</span>
+              {meaning.foreign && (
+                <>
+                  {' '}
+                  <span className="text-ui-caption text-fur-dim ml-1">{t('meaning.mark')}</span>
+                </>
+              )}
+            </p>
           </div>
           <dl className="grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-6 gap-y-4">
             <dt className="text-ui-caption text-fur-dim">{t('word.kana')}</dt>

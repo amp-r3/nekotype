@@ -47,7 +47,7 @@ async function setup() {
   const items = new Map<string, WordItem>(
     TEXTS.map((text) => [
       text,
-      { id: `w:hiragana:${text}`, text, meaning: `meaning of ${text}`, short: text },
+      { id: `w:hiragana:${text}`, text, meaning: `meaning of ${text}`, short: text, set: null },
     ]),
   );
   const session = createLearnSession({
