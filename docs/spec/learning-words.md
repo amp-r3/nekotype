@@ -52,7 +52,7 @@ The three wrong meanings are taken from the whole set, so any word can be asked 
 
 Within the rules, a meaning the learner has confused with this word comes first. The options and their places are new each time.
 
-**Spare meanings** are about 100 meanings in English and in Russian that belong to no word of the set and stand only as wrong options: at least 12 for each part of speech in hiragana, the rest nouns for katakana. Each has its part of speech and its exclusion groups, as a word has. Without them every option would be a learned word once the set is learned, and the answer could be found by ruling out the others. Their table is drafted and reviewed as the words are.
+**Spare meanings** are about 100 meanings in English and in Russian that belong to no word of the set and stand only as wrong options: at least 12 for each part of speech in hiragana, the rest nouns for katakana. Each has its part of speech and its exclusion groups, as a word has. Without them every option would be a learned word once the set is learned, and the answer could be found by ruling out the others. Their table, [`spare-meanings.tsv`](../../packages/content/spare-meanings.tsv), is drafted and reviewed as the words are. A spare meaning is named by its `id`, which stays once it has shipped, as the main spelling of a word does.
 
 ## Exclusion groups
 

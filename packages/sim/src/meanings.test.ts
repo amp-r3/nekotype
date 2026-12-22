@@ -56,6 +56,64 @@ describe('the table of the words', () => {
     expect(LIST.every((m, i) => m.index === i)).toBe(true);
     expect(words.map((m) => m.word?.text)).toContain('あっ');
   });
+
+  it('has 12 spare meanings of each part of speech in hiragana, and 30 katakana nouns', () => {
+    const counts: Record<string, number> = {};
+    for (const { word, track, cls } of LIST) {
+      if (word === null) counts[`${track} ${cls}`] = (counts[`${track} ${cls}`] ?? 0) + 1;
+    }
+    expect(counts).toEqual({
+      'hiragana noun': 12,
+      'hiragana verb': 12,
+      'hiragana adjective': 12,
+      'hiragana adverb': 12,
+      'hiragana pointing': 12,
+      'hiragana phrase': 12,
+      'katakana noun': 30,
+    });
+  });
+
+  /** The wordings of a meaning, without the notes in brackets. */
+  const wordings = (text: string): readonly string[] =>
+    text
+      .replace(/\(.*?\)/g, '')
+      .split(/[;,]/)
+      .map((part) => part.replace(/[!?]/g, '').trim().toLowerCase())
+      .filter((part) => part !== '');
+
+  it('gives no spare meaning a wording of another meaning it can stand beside', () => {
+    const clashes: string[] = [];
+    for (const spare of LIST.filter((m) => m.word === null)) {
+      expect(spare.shown.every((text) => wordings(text).length > 0)).toBe(true);
+      for (const other of LIST) {
+        if (other === spare || other.track !== spare.track || other.cls !== spare.cls) continue;
+        if (sharesGroup(spare, other)) continue;
+        spare.shown.forEach((text, language) => {
+          const taken = wordings(other.shown[language] ?? '');
+          if (wordings(text).some((part) => taken.includes(part))) {
+            clashes.push(`${text} / ${other.shown[language] ?? ''}`);
+          }
+        });
+      }
+    }
+    expect(clashes).toEqual([]);
+  });
+
+  it('names in a spare meaning only groups that a word has', () => {
+    const known = new Set(LIST.flatMap((m) => (m.word === null ? [] : [...m.groups])));
+    const unknown = LIST.flatMap((m) => [...m.groups]).filter((group) => !known.has(group));
+    expect(unknown).toEqual([]);
+  });
+
+  it('leaves every word at least 6 spare meanings to stand beside it', () => {
+    for (const word of LIST.filter((m) => m.word !== null)) {
+      const beside = LIST.filter(
+        (m) =>
+          m.word === null && m.track === word.track && m.cls === word.cls && !sharesGroup(m, word),
+      );
+      expect(beside.length, word.word?.text).toBeGreaterThanOrEqual(6);
+    }
+  });
 });
 
 describe('the rules of the word session', () => {
