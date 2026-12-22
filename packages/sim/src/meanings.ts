@@ -14,6 +14,10 @@ export interface Meaning {
   /** The part of speech a question goes by: every katakana word counts as a noun. */
   readonly cls: WordClass;
   readonly groups: ReadonlySet<string>;
+  /** What the option says, in English and in Russian. */
+  readonly shown: readonly [string, string];
+  /** What the log names it by: the main spelling of a word, the `id` of a spare meaning. */
+  readonly id: string;
   /** Null for a spare meaning. */
   readonly word: SetWord | null;
 }
@@ -25,11 +29,8 @@ export interface SetWord {
   readonly rules: readonly RuleKey[];
 }
 
-const TABLE = new URL('../../content/kana-words.tsv', import.meta.url);
-
-/** Spare meanings of each part of speech in hiragana, and the katakana nouns. */
-const SPARE_HIRAGANA = 12;
-const SPARE_KATAKANA = 30;
+const WORDS = 'kana-words.tsv';
+const SPARES = 'spare-meanings.tsv';
 
 /** Unlike `wordEntry`, takes a word of one kana and a rule (あっ): the set has it. */
 function setWord(text: string): SetWord {
@@ -46,41 +47,41 @@ function setWord(text: string): SetWord {
   return { text, keys, rules };
 }
 
-/**
- * The words of `kana-words.tsv` in the order they are learned, then the spare meanings. Their table
- * is not drafted yet, so they are blanks: a part of speech and no exclusion group.
- */
-export function setMeanings(): readonly Meaning[] {
-  const [head = '', ...rows] = readFileSync(TABLE, 'utf8').trimEnd().split('\n');
+/** The rows of a table of `packages/content`: the cell of a column, empty when there is none. */
+function readTable(file: string): readonly ((column: string) => string)[] {
+  const url = new URL(`../../content/${file}`, import.meta.url);
+  const [head = '', ...rows] = readFileSync(url, 'utf8').trimEnd().split('\n');
   const names = head.split('\t');
-  const meanings = rows.map((row, index): Meaning => {
+  return rows.map((row) => {
     const cells = row.split('\t');
-    const cell = (name: string): string => cells[names.indexOf(name)] ?? '';
-    const track = cell('script');
-    const cls = CLASSES.find((c) => c === cell('class'));
-    if ((track !== 'hiragana' && track !== 'katakana') || cls === undefined) {
-      throw new Error(`row ${index + 2} of the table of words cannot be read`);
-    }
-    return {
-      index,
-      track,
-      cls: track === 'katakana' ? 'noun' : cls,
-      groups: new Set(
-        cell('groups')
-          .split(' ')
-          .filter((group) => group !== ''),
-      ),
-      word: setWord(cell('word')),
-    };
+    return (column) => cells[names.indexOf(column)] ?? '';
   });
-  const spare = (track: Track, cls: WordClass, count: number): void => {
-    for (let i = 0; i < count; i += 1) {
-      meanings.push({ index: meanings.length, track, cls, groups: new Set(), word: null });
-    }
-  };
-  for (const cls of CLASSES) spare('hiragana', cls, SPARE_HIRAGANA);
-  spare('katakana', 'noun', SPARE_KATAKANA);
-  return meanings;
+}
+
+/** The words of the set in the order they are learned, then the spare meanings. */
+export function setMeanings(): readonly Meaning[] {
+  return [WORDS, SPARES]
+    .flatMap((file) => readTable(file).map((cell, row) => ({ file, cell, row })))
+    .map(({ file, cell, row }, index): Meaning => {
+      const track = cell('script');
+      const cls = CLASSES.find((c) => c === cell('class'));
+      if ((track !== 'hiragana' && track !== 'katakana') || cls === undefined) {
+        throw new Error(`row ${row + 2} of ${file} cannot be read`);
+      }
+      return {
+        index,
+        track,
+        cls: track === 'katakana' ? 'noun' : cls,
+        groups: new Set(
+          cell('groups')
+            .split(' ')
+            .filter((group) => group !== ''),
+        ),
+        shown: [cell('meaning_en'), cell('meaning_ru')],
+        id: cell(file === WORDS ? 'word' : 'id'),
+        word: file === WORDS ? setWord(cell('word')) : null,
+      };
+    });
 }
 
 export function sharesGroup(a: Meaning, b: Meaning): boolean {

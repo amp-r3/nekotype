@@ -59,6 +59,8 @@ It is not named `build` on purpose: the root `pnpm run build` runs every package
 
 Two words with no group in common must not share a meaning, that is, a part of a cell between `;` and `,`, in either language. The words and the English meanings come from JMdict and the JLPT lists ([their licences](../../docs/spec/content.md)); the Russian meanings and the hints are written for the project.
 
+`spare-meanings.tsv` holds the [spare meanings](../../docs/spec/learning-words.md#the-options-of-a-question), which stand only as wrong options: `id`, a name in English in lower case with hyphens (`play-instrument`), which never changes once shipped and is never reused, then `script`, `class`, `meaning_en`, `meaning_ru`, `groups` and `note` as above. All of it is written for the project. A spare meaning must be wrong for every word it can stand beside, so a meaning that another word of that spelling has (つく "to arrive") is left out or shares a group with the word. For katakana it is a thing that Japanese names with a loanword more often than with a word of its own, so "gloves" (手袋) is out. `packages/sim/src/meanings.test.ts` checks the counts, the wordings and that every word keeps enough of them, until the content build does.
+
 ## Source formats
 
 All Tatoeba exports are UTF-8, tab-separated, without a header, and write a missing value as `\N`. Counts are from the files retrieved on 2026-11-11.
