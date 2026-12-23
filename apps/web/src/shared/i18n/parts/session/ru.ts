@@ -169,8 +169,6 @@ export const sessionRu = {
   'words.end.checked': 'проверено',
   'words.end.clean': 'ошибок нет',
   'words.end.next': 'следующая проверка: {when}',
-  'words.end.today': 'сегодня',
-  'words.end.tomorrow': 'завтра',
   'words.end.waiting.one': 'ещё {count} слово ждёт проверки',
   'words.end.waiting.few': 'ещё {count} слова ждут проверки',
   'words.end.waiting.many': 'ещё {count} слов ждут проверки',

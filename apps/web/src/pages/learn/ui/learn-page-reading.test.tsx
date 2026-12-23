@@ -2,9 +2,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { trackItems } from '@nekotype/model';
+import { trackItems, WORDS_NEW } from '@nekotype/model';
 import { getDatabase, onSyncRequest } from '@/shared/lib';
 import { learnVersion } from '@/entities/learn';
+import { loadWordSet } from '@/entities/prompt';
 import { LearnPage } from './learn-page';
 import { learnAts, seedLog } from '../lib/test-util';
 
@@ -45,7 +46,9 @@ describe('learn page: reading when nothing is due', () => {
   it('is offered, is not on Enter, ends with its own screen and leaves the log as it was', async () => {
     const db = await getDatabase();
     // Every hiragana kana learned today and reviewed every 2 hours since: the planner looks ahead by
-    // that habit, so none is due, and none is new.
+    // that habit, so none is due, and none is new. The new words of the day are taken too, or the
+    // words would be the main action (P13 plan, D14).
+    const { words } = (await loadWordSet()).set;
     await seedLog(db, Date.now() - 8 * HOUR, (store, clock) => {
       const start = clock.time;
       const keys = trackItems('hiragana').map((item) => item.key);
@@ -67,6 +70,9 @@ describe('learn page: reading when nothing is due', () => {
       for (const key of keys) store.introduce(key);
       for (const at of learnAts(start)) answerAll(at);
       for (const hours of [2, 4, 6]) answerAll(start + hours * HOUR);
+      clock.time = Date.now() - 1000;
+      store.startWords();
+      for (const { key } of words.slice(0, WORDS_NEW[1])) store.introduce(key);
     });
     const log = structuredClone(await db.getAll('log'));
     const meta = structuredClone(await db.getAll('meta'));

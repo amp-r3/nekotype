@@ -65,13 +65,26 @@ export function whenOf(at: number, now: number): string {
   return t('learn.when.later', { date, time });
 }
 
+/** A local day without an hour, as a check of a word comes: `today`, `tomorrow`, `12 Nov` later. */
+export function dayOf(day: number, now: number): string {
+  const days = day - localDay(now);
+  if (days <= 0) return t('learn.day.today');
+  if (days === 1) return t('learn.day.tomorrow');
+  // A local day is a number of days: read in UTC, it is its own date.
+  return new Intl.DateTimeFormat(locale.value, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(day * 86_400_000);
+}
+
 /** The tasks of an outline, its learning tasks and word slots included. */
 export function outlineTotal(outline: Outline): number {
   return outline.reviews + outline.learning + outline.introductions + outline.words;
 }
 
 /**
- * The outline of a session: `about 30 tasks: 6 reviews, 2 new kana, 5 words`; a part at 0 is left
+ * The outline of a session: `about 30 tasks: 6 reviews, 2 new kana, 5 words to read`; a part at 0 is left
  * out. The words' string comes with the lazy `home` part: until it is in, the words are left out.
  */
 export function outlineParts(outline: Outline): readonly TranslationPart[] {

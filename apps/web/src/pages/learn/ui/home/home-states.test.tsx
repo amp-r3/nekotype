@@ -45,6 +45,9 @@ function action(over: Partial<HomeActionProps>): preact.VNode {
       suggest={false}
       suggestNote={null}
       readOffer={null}
+      words={{ kind: 'none' }}
+      wordsRow={null}
+      wordsFirst={null}
       now={NOW}
       onStart={() => undefined}
       onSuggest={() => undefined}
@@ -213,10 +216,10 @@ describe('home: the outline (D7)', () => {
 
   it('names the words last, with their plural, and counts them in the total', async () => {
     const outline = { reviews: 5, learning: 18, introductions: 2, words: 5, rows: [] };
-    expect(show(outline)).toBe('about 30 tasks: 5 reviews, 2 new kana, 5 words');
+    expect(show(outline)).toBe('about 30 tasks: 5 reviews, 2 new kana, 5 words to read');
     render(null, container);
     expect(show({ reviews: 0, learning: 29, introductions: 0, words: 1, rows: [] })).toBe(
-      'about 30 tasks: 1 word',
+      'about 30 tasks: 1 word to read',
     );
     await act(async () => {
       await setLocale('ru');
@@ -226,9 +229,9 @@ describe('home: the outline (D7)', () => {
       container.remove();
       return show({ reviews: 0, learning: 30 - count, introductions: 0, words: count, rows: [] });
     };
-    expect(words(1)).toBe('около 30 заданий: 1 слово');
-    expect(words(3)).toBe('около 30 заданий: 3 слова');
-    expect(words(5)).toBe('около 30 заданий: 5 слов');
+    expect(words(1)).toBe('около 30 заданий: 1 слово на чтение');
+    expect(words(3)).toBe('около 30 заданий: 3 слова на чтение');
+    expect(words(5)).toBe('около 30 заданий: 5 слов на чтение');
   });
 
   it('is not shown until the insights have it', () => {

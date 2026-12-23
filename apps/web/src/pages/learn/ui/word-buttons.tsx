@@ -22,6 +22,8 @@ export type WordButtonsProps = {
   readonly every?: string | null;
   /** False when the caller says over several lists which meanings are in English. */
   readonly note?: boolean;
+  /** Words counted and not listed: their meaning would answer a check to come (P13 plan, D14). */
+  readonly held?: ReadonlySet<string>;
 };
 
 function openWord(word: IndexedWord): void {
@@ -34,9 +36,10 @@ export function WordButtons({
   track,
   every = null,
   note = true,
+  held,
 }: WordButtonsProps): JSX.Element {
-  const more = words.length - WORDS_LISTED;
-  const listed = words.slice(0, WORDS_LISTED);
+  const listed = words.filter((word) => held?.has(word.text) !== true).slice(0, WORDS_LISTED);
+  const more = words.length - listed.length;
   const language = locale.value;
   return (
     <div className="flex flex-col items-start gap-3">

@@ -309,14 +309,16 @@ export type WordsNow =
   | { readonly kind: 'done'; readonly nextDay: number };
 ```
 
-`createWordsNow` reads the live state and the set, and computes again at a publish of the view, a change of the track and each re-plan of the home; `retry()` loads the set again. It comes with the home's panels; until then the state is `loading`.
+`createWordsNow` reads the live state and the set, and computes again at a publish of the view, a change of the track and each re-plan of the home; `retry()` loads the set again. It comes with the home's panels; until then the state is `loading`, and when they fail to load it is `failed`, whose `retry` asks for the panels. Its second signal `held` has the texts the tiles leave out.
 
 - **The row** `learn words` and its states are panels (`ui/home/panels/learn-words.tsx`), given to `HomeAction` and `FirstVisit` as elements, as `readOffer` is.
 - **While loading** the row keeps its place only when the view has a word in the state. Else it appears when the set is there.
 - **The main action.** With a task for the kana, `continue`. With none and `due`, `learn words`, its numbers in place of the reason, and `start katakana` second. With none and `done`, `none` or `failed`, the sleeping cat, `nothing to review now` and `read words` as today. With none and `loading` the place is held and nothing takes the focus.
 - **The next review** without a task: the day alone when `nextDay` is not after the day of the kana's review.
-- **`failed`** goes to the notice line with `retry`, after the errors of the store and of the session code and before the sign-in notices.
-- **The tiles** of `words you can read now` leave out `heldTexts`; the number counts them.
+- **`failed`** goes to the notice line with `retry`, after the errors of the store and of the session code and before the sign-in notices; not on the very first visit, which has no words yet.
+- **The focus** goes to the main action when it is known and when it changes, but is not taken from another part of the page.
+- **The prefetch** on idle takes the word chunks of every track with an introduced kana, not of the selected one alone: a word session asks for both.
+- **The tiles** of `words you can read now` leave out `heldTexts`; the number counts them. With every word held the block is left out, and `and N more` counts every word without a tile.
 - **`onWords`** of the page focuses the hidden field inside the click, loads and starts, as `startReading` does, and goes home when the phase is still `idle` after `startWords`. A failure is `route.loadError`.
 - `words` in the outline of the kana session becomes `words to read`.
 

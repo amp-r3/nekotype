@@ -23,6 +23,8 @@ export type HomeDeps = {
   readonly requestInsights: (track: Track) => void;
   /** Plays the outline of the track again; it runs in a scheduler callback (P16 plan, D14). */
   readonly refreshOutline: (track: Track) => void;
+  /** Computes the words of the set again: a check comes due with time alone (P13 plan, D14). */
+  readonly refreshWords: () => void;
   readonly clock: Clock;
   readonly scheduler: Scheduler;
   readonly visibility: {
@@ -94,6 +96,7 @@ export function createHomeModel(deps: HomeDeps): HomeModel {
   const replan = (): void => {
     plan(deps.view.peek());
     if (deps.ready.peek()) deps.refreshOutline(deps.track.peek());
+    deps.refreshWords();
   };
   let handle: TimeoutHandle | null = null;
   const schedule = (): void => {

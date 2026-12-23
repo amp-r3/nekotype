@@ -114,13 +114,15 @@ test.describe('the learning home', () => {
     ).toBe(true);
   });
 
-  test('Tab goes the way the eye does: continue, the kana of since, the words, the blocks; the blocks are one stop', async ({
+  test('Tab goes the way the eye does: continue, learn words, the kana of since, the words, the blocks; the blocks are one stop', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await seedLog(page, '/', vowelsSession());
     await expect(page.getByTestId('home-words')).toBeVisible();
     await expect(page.getByRole('button', { name: /^continue/ })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: /^learn words/ })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByTestId('since-cell').first()).toBeFocused();
     for (let i = 0; i < 5; i += 1) await page.keyboard.press('Tab');
@@ -150,6 +152,8 @@ test.describe('the learning home', () => {
     expect(since.y).toBeGreaterThan(path.y);
     expect(words.y).toBeGreaterThan(since.y + since.height - 1);
     await expect(page.getByRole('button', { name: /^continue/ })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: /^learn words/ })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('radio', { name: /^basic: / })).toBeFocused();
     expect(

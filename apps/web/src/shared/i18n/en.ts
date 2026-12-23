@@ -38,6 +38,7 @@ export const en = {
   'learn.loadError': 'failed to load your progress. check the connection and try again.',
   'learn.retry': 'retry',
   'learn.storage': 'progress cannot be saved in this browser',
+  'learn.wordsError': 'the words did not load. check the connection.',
   'learn.authDenied': 'sign-in was cancelled',
   'learn.authFailed': 'sign-in failed. try again in your profile.',
 
@@ -62,6 +63,8 @@ export const en = {
   'learn.when.today': 'at {time}',
   'learn.when.tomorrow': 'tomorrow at {time}',
   'learn.when.later': '{date}, {time}',
+  'learn.day.today': 'today',
+  'learn.day.tomorrow': 'tomorrow',
   'learn.outline.total.one': 'about {count} task',
   'learn.outline.total.few': 'about {count} tasks',
   'learn.outline.total.many': 'about {count} tasks',

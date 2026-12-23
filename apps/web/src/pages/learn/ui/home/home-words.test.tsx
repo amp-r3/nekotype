@@ -20,6 +20,7 @@ await loadDictionaryPart('home');
 const hiragana = await loadWordIndex('hiragana');
 const katakana = await loadWordIndex('katakana');
 
+const NONE_HELD: ReadonlySet<string> = new Set();
 const READY: StrongerState = { kind: 'ready', kana: [] };
 
 /** A view whose statistics hold the kana and rules of `words`, each word later than the one before. */
@@ -71,14 +72,14 @@ describe('home: the words the learner can read', () => {
     ['while "since the last session" is pending', some, { kind: 'pending' }],
     ['with no readable word', viewWith([]), READY],
   ])('is not there %s', async (_name, view, since) => {
-    await mount(<HomeWords view={view} track="hiragana" since={since} />);
+    await mount(<HomeWords view={view} track="hiragana" since={since} held={NONE_HELD} />);
     expect(block()).toBeNull();
   });
 
   it('lists the 12 latest words, and `and N more` asks "Progress" for the track', async () => {
     const readable = readableWords(hiragana, some.stats);
     expect(readable.length).toBeGreaterThan(12);
-    await mount(<HomeWords view={some} track="hiragana" since={READY} />);
+    await mount(<HomeWords view={some} track="hiragana" since={READY} held={NONE_HELD} />);
     await vi.waitFor(() => {
       expect(block()).not.toBeNull();
     });
@@ -94,14 +95,16 @@ describe('home: the words the learner can read', () => {
   });
 
   it('shows with no session yet, as after a placement test', async () => {
-    await mount(<HomeWords view={some} track="hiragana" since={{ kind: 'first' }} />);
+    await mount(
+      <HomeWords view={some} track="hiragana" since={{ kind: 'first' }} held={NONE_HELD} />,
+    );
     await vi.waitFor(() => {
       expect(tiles()).toHaveLength(12);
     });
   });
 
   it('opens the card of a word', async () => {
-    await mount(<HomeWords view={some} track="hiragana" since={READY} />);
+    await mount(<HomeWords view={some} track="hiragana" since={READY} held={NONE_HELD} />);
     await vi.waitFor(() => {
       expect(block()).not.toBeNull();
     });
@@ -113,17 +116,23 @@ describe('home: the words the learner can read', () => {
   });
 
   it('stays while "since the last session" computes again, but not on another track', async () => {
-    await mount(<HomeWords view={some} track="hiragana" since={READY} />);
+    await mount(<HomeWords view={some} track="hiragana" since={READY} held={NONE_HELD} />);
     await vi.waitFor(() => {
       expect(block()).not.toBeNull();
     });
     const first = container.querySelector('[data-testid="word-tile"]');
     await act(() => {
-      render(<HomeWords view={some} track="hiragana" since={{ kind: 'pending' }} />, container);
+      render(
+        <HomeWords view={some} track="hiragana" since={{ kind: 'pending' }} held={NONE_HELD} />,
+        container,
+      );
     });
     expect(container.querySelector('[data-testid="word-tile"]')).toBe(first);
     await act(() => {
-      render(<HomeWords view={some} track="katakana" since={{ kind: 'pending' }} />, container);
+      render(
+        <HomeWords view={some} track="katakana" since={{ kind: 'pending' }} held={NONE_HELD} />,
+        container,
+      );
     });
     expect(block()).toBeNull();
   });
@@ -135,16 +144,35 @@ describe('home: the words the learner can read', () => {
     const count = readableWords(hiragana, few.stats).length;
     expect(count).toBeGreaterThan(0);
     expect(count).toBeLessThanOrEqual(12);
-    await mount(<HomeWords view={few} track="hiragana" since={READY} />);
+    await mount(<HomeWords view={few} track="hiragana" since={READY} held={NONE_HELD} />);
     await vi.waitFor(() => {
       expect(tiles()).toHaveLength(count);
     });
     expect(moreButton()).toBeUndefined();
   });
 
+  it('leaves the words being learned or due out of the tiles, and counts them (decision 237)', async () => {
+    const readable = readableWords(hiragana, some.stats);
+    const held = new Set(readable.slice(0, 3).map((word) => word.text));
+    await mount(<HomeWords view={some} track="hiragana" since={READY} held={held} />);
+    await vi.waitFor(() => {
+      expect(block()).not.toBeNull();
+    });
+    expect(tiles()).toEqual(readable.slice(3, 15).map((word) => word.text));
+    expect(container.querySelector('h2 span')?.textContent).toBe(String(readable.length));
+    expect(moreButton()?.textContent).toBe(`and ${String(readable.length - 12)} more`);
+    // Until it is known which they are, and with no tile left, there is no block.
+    for (const each of [null, new Set(readable.map((word) => word.text))]) {
+      await act(() => {
+        render(<HomeWords view={some} track="hiragana" since={READY} held={each} />, container);
+      });
+      expect(block()).toBeNull();
+    }
+  });
+
   it('says so when every word of the track can be read, with the number grouped', async () => {
     const all = viewWith(hiragana.words);
-    await mount(<HomeWords view={all} track="hiragana" since={READY} />);
+    await mount(<HomeWords view={all} track="hiragana" since={READY} held={NONE_HELD} />);
     await vi.waitFor(() => {
       expect(block()).not.toBeNull();
     });

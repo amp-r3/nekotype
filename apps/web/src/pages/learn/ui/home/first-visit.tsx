@@ -15,6 +15,8 @@ export type FirstVisitProps = {
   readonly cat: number | null;
   /** The line that offers to sign in. */
   readonly signIn: boolean;
+  /** The words of the set, on the first visit of a second track (design decision 237). */
+  readonly words: JSX.Element | null;
   readonly onStart: () => void;
   readonly onTest: () => void;
   /** `start from zero` takes the focus as `continue` does. */
@@ -29,6 +31,7 @@ export function FirstVisit({
   canStart,
   cat,
   signIn,
+  words,
   onStart,
   onTest,
   startRef,
@@ -69,6 +72,7 @@ export function FirstVisit({
       <p id="home-first-caption" className="text-ui-body text-fur-dim max-w-[60ch]">
         {reviews ?? t('learn.first.about')}
       </p>
+      {words}
       {signIn && (
         <p className="text-ui-body text-fur-dim max-w-[60ch]" data-testid="home-first-signin">
           {tParts('learn.first.signIn', { link: t('learn.first.signInLink') }).map((part, at) =>

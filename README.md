@@ -21,6 +21,7 @@
 - **🧩 Varied tasks:** recall by typing, recognition, words written in kana, contrast between similar kana, "hiragana or katakana?", building a kana from its parts, "find the error" and a fluency run. After a wrong answer the learner's kana is shown next to the right one.
 - **🧭 Start where you are:** a placement test, row by row, marks the kana you already know as learned.
 - **🧠 Mnemonics and stroke order:** a mnemonic for the shape of a kana, and its strokes drawn one by one in the kana's details.
+- **🈁 Words in kana:** `learn words` teaches the meanings of frequent words that are usually written in kana, such as これ and テレビ: read the word, then pick its meaning; the checks come back over days. The rules: [Learning: words](docs/spec/learning-words.md).
 - **📖 Words you can read:** the common words made of the kana you know, each with a card: read it first, then see the reading and the meaning.
 - **🗃️ Progress on `/progress`:** the kana table, the streak and the activity map, the answer time and the words by row.
 - **☁️ Works without an account:** progress is kept on the device. Signing in with Google or GitHub syncs it between devices.

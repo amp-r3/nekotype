@@ -184,8 +184,6 @@ export const sessionEn = {
   'words.end.checked': 'checked',
   'words.end.clean': 'no errors',
   'words.end.next': 'next check: {when}',
-  'words.end.today': 'today',
-  'words.end.tomorrow': 'tomorrow',
   'words.end.waiting.one': '{count} more word is waiting to be checked',
   'words.end.waiting.few': '{count} more words are waiting to be checked',
   'words.end.waiting.many': '{count} more words are waiting to be checked',

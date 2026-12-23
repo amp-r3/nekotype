@@ -4,6 +4,8 @@ import type { HomePath } from './ui/home/panels/home-path';
 import type { HomeSince } from './ui/home/panels/home-since';
 import type { HomeSuggestWords } from './ui/home/panels/home-suggest-words';
 import type { HomeWords } from './ui/home/panels/home-words';
+import type { homeWordsNow } from './ui/home/panels/home-words-now';
+import type { LearnWords, WordsFirst } from './ui/home/panels/learn-words';
 import type { ReadOffer } from './ui/home/panels/read-offer';
 
 export type HomePanels = {
@@ -13,6 +15,9 @@ export type HomePanels = {
   readonly HomeSuggestWords: typeof HomeSuggestWords;
   readonly HomeWords: typeof HomeWords;
   readonly ReadOffer: typeof ReadOffer;
+  readonly LearnWords: typeof LearnWords;
+  readonly WordsFirst: typeof WordsFirst;
+  readonly homeWordsNow: typeof homeWordsNow;
 };
 
 // The path, the forecast, "what got stronger" and the words are a chunk of their own with their

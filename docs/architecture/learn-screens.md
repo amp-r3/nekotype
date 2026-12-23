@@ -6,7 +6,7 @@ Part of the [architecture description](README.md) of the current code. What `pag
 
 ### The page
 
-- `pages/learn` is the learning screen: the home, the learning session and its summary, the placement test and its result, the reading session and its end (`ui/learn-page.tsx` switches between them; the hidden input field stays mounted through all of them, so "continue" can focus it inside its click).
+- `pages/learn` is the learning screen: the home, the learning session and its summary, the word session and its end, the placement test and its result, the reading session and its end (`ui/learn-page.tsx` switches between them; the hidden input field stays mounted through all of them, so "continue" and `learn words` can focus it inside their click).
 - The home (`ui/home/home-screen.tsx`, P8, design decisions 140–145) is shown only while the learner is on it: when a session starts it unmounts and its page model stops, so nothing of the home runs during a session.
 
 ### The page model
@@ -16,7 +16,14 @@ Part of the [architecture description](README.md) of the current code. What `pag
 - `canStart` is `ready && reason.kind !== 'none'`; `HomeScreen` checks it before it calls `onStart`, so neither a click nor Enter starts an empty session.
 - `streak`, `first` (no answer yet), `asks` (ready, and the selected track has no kana introduced and no test) and `suggestKatakana` (hiragana selected, `view.suggestKatakana`, no katakana introduced) are derived from the view.
 - The model asks `requestInsights(track)` for the outline, what got stronger and the forecast; they run in scheduler callbacks of the store ([entities](entities.md)), never in a render.
+- `refreshWords` is called with each re-plan of the timer and of the tab, so the words follow the same moment.
 - `dispose()` ends the effect, the timer and the visibility listener.
+
+### The words of the set
+
+- `createWordsNow(deps)` of `model/words-now.ts` (P13 PR 10) gives `now`, the `WordsNow` of the selected track (`loading`, `failed`, `none`, `due` with the two numbers, `done` with the day of the next check), and `held`, the texts the tiles leave out (`heldTexts` of the model; null until the set is in, empty after a failure). It works them out from `wordOutline` on the live state and the set, at a publish of the view, a change of the track and `refresh()`; the same result keeps its object.
+- It is in the chunk of the panels (`homeWordsNow`), so `HomeScreen` creates it when they come and reads `loading` until then. Panels that fail to load read as `failed`, and `retry` asks for them again; else it is `retry()` of the model, which loads the set again.
+- `HomeScreen` works out the main action from the reason and `WordsNow` in one place (`main`) and gives it the focus when it changes, unless the focus is in another part of the page.
 
 ### The initial chunk
 
@@ -28,7 +35,7 @@ These files of `ui/home/` are in the initial chunk; their words are in `lib/home
   - The `Notice` has a reserved place.
 - `home-action.tsx`: the sleeping `Cat` over the reason when there is nothing to do, the reason with its weak kana in a `lang="ja"` span, "continue" with `Kbd enter` hidden on a phone, the outline, the next review time, the katakana suggestion.
 - `first-visit.tsx`: in the action's place while the model `asks`: the question, `start from zero`, which always starts a session even after a test that failed to load, `take the test`, which calls `requestPlacement`, and on the very first visit the cat and, for a guest on a host with sign-in, the line that offers it. The path is then a map, `HomePath map`, with no forecast line, and `.nk-home--first` gives the question the width.
-- `continue` (or `start from zero`) takes the focus when the screen is ready; with nothing to do and the suggestion shown the suggestion's button does (a ref, not "the first button").
+- `continue` (or `start from zero`) takes the focus when the screen is ready; with nothing for the kana `learn words` does, else the button of the suggestion when it is shown (a ref, not "the first button").
 
 ### The lazy panels
 
@@ -36,7 +43,8 @@ These files of `ui/home/` are in the initial chunk; their words are in `lib/home
 - `home-forecast.tsx`: one line under the path's title: a range, "about n" when low equals high, a rough-estimate note for the `model` and `habits` basis, no forecast, complete. A pending forecast keeps its height and has no `data-testid`, so the latency probe waits for the forecast itself. It counts from the word index the words of its row that the view's statistics cannot read yet.
 - `home-path.tsx`: the blocks of `pathOf(view, track)` as the app's `Segmented` radiogroup, each option a node, the first kana over the name and the count, with the string label as its name, and the arrows drawn by `.nk-blocks` in `index.css`. Only the open block's rows are rendered, as columns of the table's slots (`PathRow.cells`, a gap an empty hidden place), with no caret, `aria-current="step"` on the current row.
 - `home-since.tsx`: the kana of what got stronger as the chart's cells, in four groups; each opens `openKanaDetails`.
-- `home-words.tsx`: the words the learner can read of the selected track, P12: `readableWords` of the index on the view's statistics. It waits for the first "since the last session" of the track.
+- `learn-words.tsx`: `LearnWords`, the row under `continue`, in the slot `wordsRow` of `HomeAction` and `words` of `FirstVisit`; `WordsFirst`, the whole action when only words wait, in the slot `wordsFirst`. Their numbers are written by `lib/words-copy.ts`.
+- `home-words.tsx`: the words the learner can read of the selected track, P12: `readableWords` of the index on the view's statistics; the tiles leave out `held`. It waits for the first "since the last session" of the track.
 - `home-suggest-words.tsx`: the words katakana opens, at the end of the suggestion, in `HomeAction`'s slot `suggestNote`.
 - `read-offer.tsx`: `read words`, in the slot `readOffer`, which `HomeAction` mounts only with nothing to do, so only then are the indexes of the tracks with a kana introduced loaded. It shows from `WORDS_START` readable words of both, without those `heldNow` (`lib/held-words.ts`) leaves to the word session.
 - The panels that need the word index read it through `ui/use-word-index.ts`, which the summary uses too. The word tiles and `and N more` are `ui/word-buttons.tsx`.
@@ -44,8 +52,9 @@ These files of `ui/home/` are in the initial chunk; their words are in `lib/home
 ### The tests
 
 - `home-states.test.tsx` draws every state of the home from plain props (the reason per kind, the outline, nothing to do, the suggestion, the forecast, the path, since the last session, in both languages).
-- `model/home.test.ts` tests the page model with fake signals and a held scheduler, `learn-page*.test.tsx` the page on the real store.
-- `e2e/home.spec.ts` tests the home by keyboard, `e2e/home-cost.spec.ts` the budget of 300 ms (a report until P14, ADR 135).
+- `home-learn.test.tsx` draws the home for every pair of the reason and `WordsNow`, with both models given: what stands, what Enter starts, where the focus is.
+- `model/home.test.ts` tests the page model with fake signals and a held scheduler, `model/words-now.test.ts` the words on a real store, `learn-page*.test.tsx` the page on the real store.
+- `e2e/words.spec.ts` takes a word session from the home and back by keyboard alone, and offline; `e2e/home.spec.ts` tests the home by keyboard, `e2e/home-cost.spec.ts` the budget of 300 ms (a report until P14, ADR 135).
 
 ## The session screen
 

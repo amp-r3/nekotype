@@ -132,6 +132,9 @@ describe('home: the offer to read words (P12 plan, D10; decision 198)', () => {
       suggest={suggest}
       suggestNote={null}
       readOffer={<button type="button">read words</button>}
+      words={{ kind: 'none' }}
+      wordsRow={null}
+      wordsFirst={null}
       now={Date.now()}
       onStart={() => undefined}
       onSuggest={() => undefined}

@@ -125,6 +125,30 @@ export function LearnPage(): JSX.Element {
     opened.session.startReading(opened.words);
   }, []);
 
+  // A word session (P13 plan, D11, D14). One that finds nothing to ask, because a pull has brought the
+  // answers of another device since the home counted them, stays idle: the home stays too.
+  const startWords = useCallback(async () => {
+    inputRef.current?.focus();
+    setLoadFailed(false);
+    setFailedTest(null);
+    setView('loading');
+    const loaded = await loadSessionRuntime();
+    const opened = loaded === null ? null : await loaded.openWords();
+    if (opened === null) {
+      setLoadFailed(true);
+      setView('home');
+      return;
+    }
+    opened.session.startWords(opened.kit);
+    if (opened.session.phase.peek() === 'idle') {
+      setView('home');
+      return;
+    }
+    setRuntime(loaded);
+    setSession(opened.session);
+    setView('session');
+  }, []);
+
   // A test asked for (`requestPlacement`) starts once the store is ready, never over a session or
   // a load: it waits for the session's end. The request is taken.
   const request = placementRequest.value;
@@ -292,6 +316,9 @@ export function LearnPage(): JSX.Element {
         }}
         onRead={() => {
           void startReading();
+        }}
+        onWords={() => {
+          void startWords();
         }}
       />
     </>
