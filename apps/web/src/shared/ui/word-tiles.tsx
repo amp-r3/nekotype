@@ -1,4 +1,4 @@
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useId } from 'preact/hooks';
 import { cx } from '../lib';
 import { focusThen } from './opener';
@@ -12,6 +12,8 @@ export type WordTile = {
   readonly lang: string;
   /** A meaning that is never cut: up to four lines instead of two. */
   readonly whole?: boolean;
+  /** A line under the meaning: what is known of the word. */
+  readonly note?: ComponentChildren;
 };
 
 export type WordTilesProps<W extends WordTile> = {
@@ -87,6 +89,12 @@ export function WordTiles<W extends WordTile>({
               >
                 {word.short}
               </span>
+              {word.note !== undefined && (
+                <>
+                  {' '}
+                  <span className="text-ui-caption text-fur">{word.note}</span>
+                </>
+              )}
             </button>
             {miss !== null && (
               <span

@@ -61,6 +61,10 @@ describe('learning section: the answer-time periods and tracks', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     render(<ProgressPage />, container);
+    // The statistics wait for the words in kana above them.
+    await vi.waitFor(() => {
+      expect(container.querySelector('[data-testid="stats-median-chart"]')).not.toBeNull();
+    });
     await act(settle);
 
     // Both tracks have answers: the switch is there; the default period is 30 days.

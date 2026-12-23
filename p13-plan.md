@@ -335,6 +335,7 @@ export type WordsNow =
 - It stands between the table's test entry and the statistics. What follows the table waits until the chunk and the set have loaded or failed, so nothing jumps; after a failure the section is left out.
 - **`being learned`:** `known` first, then by `right` from 3 to 0, then by the next check, then table order. **`learned`:** by the next check, then table order. **`not started`:** the words the learner can read (`readableFrom`), then `need more kana`, each in table order. A folded row renders no word.
 - `model/memory.ts` remembers the folds per state while the tab lives.
+- The word indexes of both tracks load with the set, so that the switch of the track moves nothing.
 - A tile opens the card of the word.
 
 ### D17. The word card

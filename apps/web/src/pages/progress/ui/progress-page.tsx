@@ -11,9 +11,11 @@ import {
   initLearn,
   learnStatus,
   learnView,
+  liveModelState,
   localDay,
   retryLearn,
   takeWordListRequest,
+  wordClock,
   wordListRequest,
 } from '@/entities/learn';
 import { LearningSection } from './learning-section';
@@ -21,6 +23,7 @@ import { TrackSwitch } from './track-switch';
 import { TestEntry } from './test-entry';
 import { KanaTable } from '@/widgets/kana-table';
 import type { WordListProps } from './word-list';
+import type * as WordSetChunk from './word-set';
 import { rememberedTrack, rememberTrack } from '../model/memory';
 
 /**
@@ -40,8 +43,34 @@ function useWordList(): ComponentType<WordListProps> | null {
   return list?.List ?? null;
 }
 
-// Progress: the kana table of the shown track, the statistics, then the words by row (design
-// decisions 130, 137, 146, 202, 216).
+type WordSetSection =
+  | {
+      readonly Section: typeof WordSetChunk.WordSetSection;
+      readonly data: WordSetChunk.WordSetData;
+    }
+  | 'failed'
+  | null;
+
+/**
+ * The words in kana: a chunk with the set and the words of both tracks, so that a change of the track
+ * waits for nothing. A failed load leaves the section out until the next visit.
+ */
+function useWordSet(): WordSetSection {
+  const [section, setSection] = useState<WordSetSection>(null);
+  useEffect(() => {
+    void import('./word-set')
+      .then(async ({ WordSetSection, loadWordSetData }) => {
+        setSection({ Section: WordSetSection, data: await loadWordSetData() });
+      })
+      .catch(() => {
+        setSection('failed');
+      });
+  }, []);
+  return section;
+}
+
+// Progress: the kana table of the shown track, the words in kana, the statistics, then the words by
+// row (design decisions 130, 137, 146, 202, 216, 239).
 export function ProgressPage(): JSX.Element {
   useEffect(() => {
     void initLearn();
@@ -59,6 +88,7 @@ export function ProgressPage(): JSX.Element {
     setFocusList(false);
   }, []);
   const WordList = useWordList();
+  const wordSet = useWordSet();
 
   // The switch only chooses what this page shows and never writes the learning track of `/` (P8
   // plan, Q4). The page starts at the track it was left on, while `/` has the same track, else at
@@ -69,6 +99,10 @@ export function ProgressPage(): JSX.Element {
   const status = learnStatus.value;
   const view = learnView.value;
   const has = view !== null && (view.stats.days.size > 0 || view.stats.started > 0);
+  const answered = view !== null && view.stats.days.size > 0;
+  // What follows the table waits for the section above it, so that nothing jumps.
+  const settled = !answered || wordSet !== null;
+  const state = liveModelState();
 
   return (
     <section className="max-w-layout-max mx-auto flex w-full flex-col gap-8 sm:gap-12">
@@ -108,26 +142,44 @@ export function ProgressPage(): JSX.Element {
             <KanaTable view={view} track={track} now={defaultClock.now()} />
             <TestEntry view={view} track={track} />
           </div>
-          {has ? (
-            <LearningSection view={view} today={localDay(defaultClock.now())} track={track} />
-          ) : (
-            <EmptyState
-              title={t('stats.empty.title')}
-              text={t('stats.empty.text')}
-              action={
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    navigate('/');
-                  }}
-                >
-                  {t('stats.empty.action')}
-                </Button>
-              }
-            />
-          )}
-          {WordList !== null && (
-            <WordList stats={view.stats} track={track} focus={focusList} onFocused={listFocused} />
+          {settled && (
+            <>
+              {answered && wordSet !== null && wordSet !== 'failed' && state !== null && (
+                <wordSet.Section
+                  data={wordSet.data}
+                  state={state}
+                  stats={view.stats}
+                  clock={wordClock(defaultClock.now())}
+                  track={track}
+                />
+              )}
+              {has ? (
+                <LearningSection view={view} today={localDay(defaultClock.now())} track={track} />
+              ) : (
+                <EmptyState
+                  title={t('stats.empty.title')}
+                  text={t('stats.empty.text')}
+                  action={
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        navigate('/');
+                      }}
+                    >
+                      {t('stats.empty.action')}
+                    </Button>
+                  }
+                />
+              )}
+              {WordList !== null && (
+                <WordList
+                  stats={view.stats}
+                  track={track}
+                  focus={focusList}
+                  onFocused={listFocused}
+                />
+              )}
+            </>
           )}
         </>
       )}

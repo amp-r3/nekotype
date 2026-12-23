@@ -62,9 +62,22 @@ describe('learning section: with answers', () => {
     render(<ProgressPage />, container);
     await act(settle);
 
-    const stats = Array.from(container.querySelectorAll('.text-mono-stat')).map(
-      (el) => el.parentElement?.parentElement?.textContent,
-    );
+    // The words in kana stand between the table and the statistics (design decision 239).
+    const words = await vi.waitFor(() => {
+      const found = container.querySelector('[data-testid="word-set"]');
+      if (found === null) throw new Error('no words in kana');
+      return found;
+    });
+    const after = Node.DOCUMENT_POSITION_FOLLOWING;
+    const table = container.querySelector('[data-testid="kana-chart"]');
+    const streak = container.querySelector('[data-testid="stats-streak"]');
+    if (table === null || streak === null) throw new Error('no block');
+    expect(table.compareDocumentPosition(words) & after).not.toBe(0);
+    expect(words.compareDocumentPosition(streak) & after).not.toBe(0);
+
+    const stats = Array.from(container.querySelectorAll('.text-mono-stat'))
+      .filter((el) => !words.contains(el))
+      .map((el) => el.parentElement?.parentElement?.textContent);
     expect(stats).toEqual([
       `${t('stats.learn.masteredTrack', { track: t('learn.track.hiragana') })}0of 104`,
       `${t('stats.learn.masteredTrack', { track: t('learn.track.katakana') })}0of 125`,
