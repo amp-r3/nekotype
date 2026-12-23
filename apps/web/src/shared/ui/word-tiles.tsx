@@ -16,12 +16,18 @@ export type WordTile = {
   readonly note?: ComponentChildren;
 };
 
+const COLUMNS = {
+  narrow: 'grid-cols-[repeat(auto-fill,minmax(120px,1fr))]',
+  page: 'grid-cols-[repeat(auto-fill,minmax(128px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(136px,1fr))]',
+  wide: 'grid-cols-[repeat(auto-fill,minmax(152px,1fr))]',
+} as const;
+
 export type WordTilesProps<W extends WordTile> = {
   readonly words: readonly W[];
   /** Opens the card of a word. */
   readonly onOpen: (word: W) => void;
-  /** Columns from 136px (128px below 640px), for a list across the page; 120px without it. */
-  readonly wide?: boolean;
+  /** The narrowest column: `narrow` 120px, `page` 136px (128px below 640px), `wide` 152px. */
+  readonly column?: keyof typeof COLUMNS;
   /**
    * The ids of the words to mark with a `miss` bar, and what the bar means, as a tooltip (design
    * decision 201). The styles of both (`nk-tile-miss`) are the session's, whose end marks words.
@@ -36,25 +42,18 @@ export const isWideWord = (text: string): boolean => Array.from(text).length >= 
 
 /**
  * Words in a list (design decision 192): tiles of the word over its short meaning, each a button to
- * its card, in equal columns from 120px, or wider ones (`wide`). The list is as much wider than its place as the tiles'
+ * its card, in equal columns (`column`). The list is as much wider than its place as the tiles'
  * padding, so the words stand on the edge of the text.
  */
 export function WordTiles<W extends WordTile>({
   words,
   onOpen,
-  wide = false,
+  column = 'narrow',
   missed,
 }: WordTilesProps<W>): JSX.Element {
   const tip = useId();
   return (
-    <ul
-      className={cx(
-        '-mx-3 grid grid-flow-row-dense gap-x-2 gap-y-1',
-        wide
-          ? 'grid-cols-[repeat(auto-fill,minmax(128px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(136px,1fr))]'
-          : 'grid-cols-[repeat(auto-fill,minmax(120px,1fr))]',
-      )}
-    >
+    <ul className={cx('-mx-3 grid grid-flow-row-dense gap-x-2 gap-y-1', COLUMNS[column])}>
       {words.map((word, i) => {
         const miss = missed?.ids.has(word.id) === true ? missed.label : null;
         return (

@@ -44,8 +44,8 @@ export function ReadingEndScreen({ read, onHome, inputRef }: ReadingEndScreenPro
       className="flex w-full max-w-[880px] flex-col items-start gap-8 pb-12"
       data-testid="reading-end"
     >
-      <h1 className="text-ui-heading text-fur">{t('read.name')}</h1>
       <div className="flex flex-col gap-4">
+        <h1 className="text-ui-heading text-fur">{t('read.name')}</h1>
         <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
           <Figure
             lead={t('read.count')}
@@ -64,12 +64,12 @@ export function ReadingEndScreen({ read, onHome, inputRef }: ReadingEndScreenPro
         </div>
         <p className="text-ui-body text-fur-dim max-w-[60ch]">{t('read.practice')}</p>
       </div>
-      <MeaningsNote words={words} />
-      <div className="self-stretch">
+      <div className="flex flex-col gap-2 self-stretch">
+        <MeaningsNote words={words} />
         <WordTiles
           words={words.map((word) => wordTile(word, locale.value))}
           onOpen={openWordCard}
-          wide
+          column="page"
           missed={{ ids: missed, label: t('read.missed') }}
         />
       </div>

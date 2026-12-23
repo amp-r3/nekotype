@@ -100,7 +100,7 @@ function Row({
             <WordTiles
               words={row.readable.map((word) => wordTile(word, locale.value))}
               onOpen={openWord}
-              wide
+              column="page"
             />
           )}
           {row.waiting.length > 0 && <DimWords caption={needRule(track)} words={row.waiting} />}
@@ -169,10 +169,11 @@ export function WordList({ stats, track, focus, onFocused }: WordListProps): JSX
       >
         {t('stats.words.title')}
       </h2>
+      {/* 4px under the heading. */}
+      <MeaningsNote words={words.rows.flatMap((row) => row.readable)} className="-mt-3" />
       {words.every && (
         <p className="text-ui-body text-fur-dim">{t(`stats.words.every.${track}`)}</p>
       )}
-      <MeaningsNote words={words.rows.flatMap((row) => row.readable)} />
       {/* The columns are measured in the digits of the numbers below, the captions set in their own size. */}
       <div className="nk-wl__cols text-mono-romaji text-fur-dim -mb-2 font-mono" aria-hidden="true">
         <span className="text-ui-caption font-ui">{t('stats.words.canRead')}</span>

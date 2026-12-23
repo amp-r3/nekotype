@@ -43,7 +43,7 @@ export function Button({
   buttonRef,
 }: ButtonProps): JSX.Element {
   const base =
-    'font-ui text-ui-label pointer-coarse:min-h-touch-min inline-flex items-center justify-center gap-2 rounded-sm border transition-colors cursor-pointer disabled:cursor-default disabled:text-fur-faint select-none';
+    'font-ui text-ui-label pointer-coarse:min-h-touch-min inline-flex items-center justify-center gap-2 rounded-sm border transition-colors cursor-pointer disabled:cursor-default disabled:text-fur-faint select-none whitespace-nowrap';
 
   // The `text` variant has its own padding at every size (design `.nk-btn--text`).
   const sizeClasses = cx(

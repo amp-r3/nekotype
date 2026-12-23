@@ -225,7 +225,7 @@ export function WordCardDialog({
         }
       >
         <div className="text-ui-body text-fur flex flex-col gap-6 py-1" data-testid="word-card">
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             {/* The place keeps the button's height, so the meaning never moves. */}
             <div className="min-h-control pointer-coarse:min-h-touch-min flex items-center">
               {shown ? (

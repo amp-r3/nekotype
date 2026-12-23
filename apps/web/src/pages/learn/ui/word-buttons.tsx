@@ -43,10 +43,15 @@ export function WordButtons({
   const language = locale.value;
   return (
     <div className="flex flex-col items-start gap-3">
-      {note && <MeaningsNote words={listed} />}
+      {/* 4px under the section's heading, 16px over the tiles, whatever the gaps around it. */}
+      {note && <MeaningsNote words={listed} className="-mt-3 mb-1" />}
       {/* The tiles reach past the column by their own padding: the list takes the whole width. */}
       <div className="self-stretch">
-        <WordTiles words={listed.map((word) => wordTile(word, language))} onOpen={openWord} wide />
+        <WordTiles
+          words={listed.map((word) => wordTile(word, language))}
+          onOpen={openWord}
+          column="page"
+        />
       </div>
       {every !== null ? (
         <p className="text-ui-body text-fur-dim">{every}</p>

@@ -126,8 +126,8 @@ export function WordsEndScreen({ end, onHome, inputRef }: WordsEndScreenProps): 
       className="flex w-full max-w-[880px] flex-col items-start gap-8 pb-12"
       data-testid="words-end"
     >
-      <h1 className="text-ui-heading text-fur">{t('words.name')}</h1>
       <div className="flex flex-col gap-4">
+        <h1 className="text-ui-heading text-fur">{t('words.name')}</h1>
         {checked > 0 && (
           <Figure
             lead={t('words.end.checked')}
@@ -164,7 +164,7 @@ export function WordsEndScreen({ end, onHome, inputRef }: WordsEndScreenProps): 
         ({ title, words }) =>
           words.length > 0 && (
             <Section key={title} title={title}>
-              <WordTiles words={words} onOpen={openWordCard} wide />
+              <WordTiles words={words} onOpen={openWordCard} column="wide" />
             </Section>
           ),
       )}

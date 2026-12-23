@@ -54,7 +54,7 @@ export function KanaWords({ kanaKey, open, onOpenWord }: KanaWordsProps): JSX.El
       <h3 id={titleId} className="text-ui-caption text-fur-dim">
         {t('details.words')}
       </h3>
-      <MeaningsNote words={words} />
+      <MeaningsNote words={words} small />
       <WordTiles words={words.map((word) => wordTile(word, locale.value))} onOpen={onOpenWord} />
     </section>
   );
