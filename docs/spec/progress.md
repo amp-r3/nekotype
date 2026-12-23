@@ -52,9 +52,10 @@ Around the rows:
 
 ## The word card
 
-A dialog (P12, design decisions 193, 194, 215; the state of a word of the set on it is planned (P13), design decision 241) whose title is the word. It logs and grades nothing. It opens from the kana details, and from every list of words the phase adds, never during a session.
+A dialog (P12, design decisions 193, 194, 215; P13, design decision 241) whose title is the word. It logs and grades nothing. It opens from the kana details, and from every list of words the phase adds, never during a session.
 
 - Its full meaning shows from the start: the tile that opens the card has shown the meaning already. A word of the set has [its own meaning](learning-words.md#the-set) in the language of the interface; any other word's is English and in the Russian interface is marked `англ.`.
+- A [word of the set](learning-words.md#the-set) has under its meaning its hint, in the language of the interface, and its other spelling, `also written ばか` / `также пишут ばか`; the card of that spelling says `the same word as バカ` / `то же слово, что バカ` and has the state of the main one. Its first row, `state` / `состояние`, is `not started`, `learning` with the four ticks of the checks, `learned`, `mastered` or, after a right `I already know it`, `you know it`; under it `next check: tomorrow` (`today`, a day and a month), `one more check: …` for a word said to be known, or `check due`. A word outside the set has none of this.
 - Its reading (the romaji a word task shows, at the learner's strictness) is hidden at every opening, also of the same word, so that the learner reads the word first. In its place, whose height is kept, stands `show the reading` / `показать чтение`, which has the focus when the card opens: a click, `Enter`, or `Space` anywhere in the card shows it, also after a click beside its controls, and it takes the focus. It stays until the card closes.
 - The word's kana, each once and in reading order, are cells with the fill of their state; each opens its details. The name of a cell gives its romaji only once the reading is shown. Under them the rules the word needs (っ / ッ, ー), each with what it does.
 - `report a problem` / `сообщить об ошибке` opens the report dialog of this word over the card ([Frontend](frontend.md#loading)); closing it returns to the card.

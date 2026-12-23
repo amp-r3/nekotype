@@ -40,14 +40,6 @@ export function rich(
     });
 }
 
-/** The kana of a line written in the Japanese face: the difference of a similar pair. */
-export function withKana(text: string): ComponentChildren[] {
-  return text
-    .split(/([ぁ-ヿ]+)/)
-    .filter((piece) => piece !== '')
-    .map((piece) => (/^[ぁ-ヿ]+$/.test(piece) ? jp(piece) : piece));
-}
-
 export function kanaOfKey(key: LearnKanaKey): string {
   return key.slice(key.indexOf(':') + 1);
 }

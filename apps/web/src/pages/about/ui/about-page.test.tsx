@@ -22,7 +22,7 @@ describe('about page', () => {
     });
     const headings = [...container.querySelectorAll('h2')].map((h) => h.textContent);
     expect(headings).toEqual([t('about.sources.title'), t('about.terms.title')]);
-    // JMdict for the words, then KanjiVG for the stroke order (decision 175).
+    // JMdict for the words, the lists of the set and their mapping (243), KanjiVG for the strokes.
     const rows = [...container.querySelectorAll('#about-sources ~ ul > li')].map((row) => [
       row.querySelector('span')?.textContent,
       row.querySelector('a')?.textContent,
@@ -35,6 +35,19 @@ describe('about page', () => {
         'CC BY-SA 4.0',
         'https://creativecommons.org/licenses/by-sa/4.0/',
         `Electronic Dictionary Research and Development Group (EDRDG) · ${t('about.sources.jmdict')}`,
+      ],
+      [
+        t('about.sources.lists'),
+        // A licence without a version has no link.
+        undefined,
+        undefined,
+        `Jonathan Waller · ${t('about.sources.listsBy')}`,
+      ],
+      [
+        'yomitan-jlpt-vocab',
+        'CC BY-SA 4.0',
+        'https://creativecommons.org/licenses/by-sa/4.0/',
+        `stephenmk · ${t('about.sources.mapping')}`,
       ],
       [
         'KanjiVG',

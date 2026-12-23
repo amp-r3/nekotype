@@ -3,6 +3,10 @@
 export const aboutEn = {
   'about.sources.title': 'Sources',
   'about.sources.jmdict': 'words and their meanings',
+  'about.sources.lists': 'JLPT N5 and N4 word lists',
+  'about.sources.listsBy': 'the words to learn',
+  'about.sources.listsLicence': 'CC BY, version not stated',
+  'about.sources.mapping': 'the dictionary entry of each word in the lists',
   'about.sources.kanjivg': 'stroke order and origin kanji',
   'about.terms.title': 'Nekotype',
   'about.terms.code': 'code',

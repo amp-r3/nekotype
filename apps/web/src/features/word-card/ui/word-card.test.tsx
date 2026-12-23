@@ -36,10 +36,15 @@ vi.mock('@/entities/learn', async (original) => {
   const { describe: describeState, foldLog } = await import('@nekotype/model');
   const { intro } = await import('@nekotype/model/testing');
   const kana = ['い', 'え', 'う', 'が', 'か', 'こ'] as const;
-  const snapshot = foldLog(
-    kana.map((k, n) => intro(`hiragana:${k}`, { at: n * 1000, n: n + 1 })),
+  const fold = foldLog(
+    [
+      ...kana.map((k, n) => intro(`hiragana:${k}`, { at: n * 1000, n: n + 1 })),
+      intro('word:ありがとう', { at: 10_000, n: 10 }),
+      intro('word:バカ', { at: 11_000, n: 11 }),
+    ],
     { stats: true },
-  ).snapshot();
+  );
+  const snapshot = fold.snapshot();
   if (snapshot.stats === null) throw new Error('no statistics');
   const write = (name: string) => () => {
     store.writes.push(name);
@@ -51,6 +56,7 @@ vi.mock('@/entities/learn', async (original) => {
     recordTokens: write('tokens'),
     introduce: write('introduce'),
     startSession: write('start'),
+    liveModelState: () => fold.state,
     endSession: write('end'),
   };
 });
@@ -233,6 +239,51 @@ describe('the word card', () => {
     const russian = card()?.querySelector('[data-testid="word-card"] p [lang="ru"]');
     expect(russian?.textContent).toBe('спасибо');
     expect(card()?.textContent).not.toContain('англ.');
+  });
+
+  const stateRow = (): string | null | undefined =>
+    container.querySelector('[data-testid="word-card-state"]')?.textContent;
+
+  it('gives a word of the set its state, and says when it is due', async () => {
+    await open('ありがとう');
+    expect(stateRow()).toBe(`${t('word.state.learning')} · ${t('word.due')}`);
+    expect(card()?.querySelector('[aria-label="0 of 4"]')).not.toBeNull();
+  });
+
+  it('says of a word of the set not started only that, and nothing of one outside it', async () => {
+    await open('いいえ');
+    expect(stateRow()).toBe(t('word.state.todo'));
+    await act(() => {
+      closeWordCard();
+    });
+    await open('うがい');
+    expect(stateRow()).toBeUndefined();
+  });
+
+  it('gives a word of the set its hint in the language of the interface', async () => {
+    await open('これ');
+    expect(card()?.textContent).toContain('こ is near me, そ near you, あ far from us both');
+    await act(async () => {
+      await setLocale('ru');
+    });
+    expect(card()?.textContent).toContain('こ — рядом со мной');
+  });
+
+  it('names the other spelling, and on its card the main one with the same state', async () => {
+    await open('ばか');
+    expect(card()?.textContent).toContain(t('word.same', { word: 'バカ' }));
+    const state = stateRow();
+    await act(() => {
+      closeWordCard();
+    });
+    await act(() => {
+      openWordCard({ track: 'katakana', id: 'w:katakana:バカ' });
+    });
+    await vi.waitFor(() => {
+      expect(card()?.querySelector('h2')?.textContent).toBe('バカ');
+    });
+    expect(card()?.textContent).toContain(t('word.also', { word: 'ばか' }));
+    expect(stateRow()).toBe(state);
   });
 
   it('closes by ✕ and as Esc does, and gives the focus back to the opener', async () => {

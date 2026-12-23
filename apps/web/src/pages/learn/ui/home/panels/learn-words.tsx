@@ -1,7 +1,8 @@
 import type { JSX, Ref } from 'preact';
 import { t } from '@/shared/i18n';
 import { Button, Parts } from '@/shared/ui';
-import { dayOf, whenOf } from '../../../lib/home-copy';
+import { dayOf } from '@/entities/learn';
+import { whenOf } from '../../../lib/home-copy';
 import { wordsHeld, wordsTitle } from '../../../lib/words-copy';
 import type { WordsNow } from '../../../model/words-now';
 

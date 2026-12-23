@@ -4,31 +4,48 @@ import type { TranslationKey } from '@/shared/i18n';
 import { LINK } from './link-class';
 
 type Source = {
-  // Data, not translated: the source, its licence and its author.
+  // Data, not translated but for the lists: the source, its licence and its author.
   readonly name: string;
   readonly licence: string;
-  readonly href: string;
+  /** Null for a licence without a version, which has no text to link. */
+  readonly href: string | null;
   readonly author: string;
   /** What the application shows of it. */
   readonly what: TranslationKey;
 };
 
-const SOURCES: readonly Source[] = [
-  {
-    name: 'JMdict',
-    licence: 'CC BY-SA 4.0',
-    href: 'https://creativecommons.org/licenses/by-sa/4.0/',
-    author: 'Electronic Dictionary Research and Development Group (EDRDG)',
-    what: 'about.sources.jmdict',
-  },
-  {
-    name: 'KanjiVG',
-    licence: 'CC BY-SA 3.0',
-    href: 'https://creativecommons.org/licenses/by-sa/3.0/',
-    author: 'Ulrich Apel',
-    what: 'about.sources.kanjivg',
-  },
-];
+function sources(): readonly Source[] {
+  return [
+    {
+      name: 'JMdict',
+      licence: 'CC BY-SA 4.0',
+      href: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      author: 'Electronic Dictionary Research and Development Group (EDRDG)',
+      what: 'about.sources.jmdict',
+    },
+    {
+      name: t('about.sources.lists'),
+      licence: t('about.sources.listsLicence'),
+      href: null,
+      author: 'Jonathan Waller',
+      what: 'about.sources.listsBy',
+    },
+    {
+      name: 'yomitan-jlpt-vocab',
+      licence: 'CC BY-SA 4.0',
+      href: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      author: 'stephenmk',
+      what: 'about.sources.mapping',
+    },
+    {
+      name: 'KanjiVG',
+      licence: 'CC BY-SA 3.0',
+      href: 'https://creativecommons.org/licenses/by-sa/3.0/',
+      author: 'Ulrich Apel',
+      what: 'about.sources.kanjivg',
+    },
+  ];
+}
 
 /**
  * The sources of the shipped data (design decision 175): a row comes with the first screen that
@@ -41,18 +58,22 @@ export function SourcesSection(): JSX.Element {
         {t('about.sources.title')}
       </h2>
       <ul className="flex flex-col">
-        {SOURCES.map((source) => (
+        {sources().map((source) => (
           <li key={source.name} className="border-line flex flex-col gap-1 border-t py-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6">
               <span className="text-ui-label text-fur">{source.name}</span>
-              <a
-                className={`${LINK} text-ui-label`}
-                href={source.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {source.licence}
-              </a>
+              {source.href === null ? (
+                <span className="text-ui-label text-fur-dim">{source.licence}</span>
+              ) : (
+                <a
+                  className={`${LINK} text-ui-label`}
+                  href={source.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {source.licence}
+                </a>
+              )}
             </div>
             <div className="text-ui-caption text-fur-dim">
               {source.author} · {t(source.what)}

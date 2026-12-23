@@ -340,7 +340,7 @@ export type WordsNow =
 
 ### D17. The word card
 
-Design decision 241. `lib/word-state-lines.ts` of `features/word-card` gives the lines from `IndexedWord.set`, `LearnView.words` and `wordClock`:
+Design decision 241. `lib/word-state-lines.ts` of `features/word-card` gives the lines from `IndexedWord.set`, the live model state (the date of a check needs more than `LearnView.words`) and `wordClock`:
 
 - the hint, always; else the other spelling; both on two lines when there are both;
 - the card of the other spelling has the state of the main one and the line `the same word as バカ`;
