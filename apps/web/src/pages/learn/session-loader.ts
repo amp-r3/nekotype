@@ -91,7 +91,7 @@ export async function loadTestRuntime(): Promise<TestRuntime | null> {
 /**
  * Fetches the session code, its strings and its stylesheet ahead of time, and then the result of a
  * test and the code of a word session, so that both can be taken without the network, and the word
- * chunk of the selected track once it has an introduced kana (P9 plan, D20); a failure is ignored.
+ * chunks of the tracks with an introduced kana (P9 plan, D20); a failure is ignored.
  */
 export async function prefetchSessionRuntime(): Promise<void> {
   const runtime = await fetchRuntime();

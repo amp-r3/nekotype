@@ -40,6 +40,7 @@ export const ru = {
   'learn.loadError': 'не удалось загрузить прогресс. проверьте соединение.',
   'learn.retry': 'ещё раз',
   'learn.storage': 'прогресс не сохраняется в этом браузере',
+  'learn.wordsError': 'слова не загрузились. проверьте соединение.',
   'learn.authDenied': 'вход отменён',
   'learn.authFailed': 'вход не удался. повторите в профиле.',
 
@@ -64,6 +65,8 @@ export const ru = {
   'learn.when.today': 'в {time}',
   'learn.when.tomorrow': 'завтра в {time}',
   'learn.when.later': '{date}, {time}',
+  'learn.day.today': 'сегодня',
+  'learn.day.tomorrow': 'завтра',
   'learn.outline.total.one': 'около {count} задания',
   'learn.outline.total.few': 'около {count} заданий',
   'learn.outline.total.many': 'около {count} заданий',

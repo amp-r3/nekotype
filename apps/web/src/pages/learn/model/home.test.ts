@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { signal } from '@preact/signals';
 import type { LearnView, Reason } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
@@ -19,6 +19,7 @@ function setup(options: { view?: LearnView | null; track?: Track; ready?: boolea
   const calls: number[] = [];
   const asked: Track[] = [];
   const refreshed: Track[] = [];
+  const refreshWords = vi.fn();
   const visible: (() => void)[] = [];
   const model = createHomeModel({
     track,
@@ -35,6 +36,7 @@ function setup(options: { view?: LearnView | null; track?: Track; ready?: boolea
     refreshOutline: (value) => {
       refreshed.push(value);
     },
+    refreshWords,
     clock,
     scheduler,
     visibility: {
@@ -57,6 +59,7 @@ function setup(options: { view?: LearnView | null; track?: Track; ready?: boolea
     calls,
     asked,
     refreshed,
+    refreshWords,
     visible,
   };
 }
@@ -142,6 +145,15 @@ describe('home page model', () => {
     ready.value = false;
     visible[0]?.();
     expect(refreshed).toHaveLength(2);
+    model.dispose();
+  });
+
+  it('computes the words of the set again with each re-plan of the tick and of the tab', () => {
+    const { model, scheduler, visible, refreshWords } = setup();
+    expect(refreshWords).not.toHaveBeenCalled();
+    scheduler.flush();
+    visible[0]?.();
+    expect(refreshWords).toHaveBeenCalledTimes(2);
     model.dispose();
   });
 

@@ -1,5 +1,4 @@
 import type { JSX, RefObject } from 'preact';
-import { DAY_MS } from '@nekotype/model';
 import { wordEntry } from '@nekotype/model/session';
 import { locale, t, tPluralParts } from '@/shared/i18n';
 import type { TranslationPart } from '@/shared/i18n';
@@ -8,9 +7,9 @@ import { Button } from '@/shared/ui';
 import { focusThen } from '@/shared/ui/opener';
 import { isWideWord, WordTiles } from '@/shared/ui/word-tiles';
 import type { WordTile } from '@/shared/ui/word-tiles';
-import { localDay } from '@/entities/learn';
 import type { SetItem } from '@/entities/prompt';
 import { openWordCard } from '@/features/word-card';
+import { dayOf } from '../lib/home-copy';
 import { useEnterKey } from '../lib/use-enter-key';
 import type { WordsEnd } from '../lib/words-end';
 import { Figure } from './session-figure';
@@ -46,19 +45,6 @@ function counted(parts: readonly TranslationPart[]): JSX.Element[] {
       <span key={i}>{part.text}</span>
     ),
   );
-}
-
-/** The day of the next check: `today`, `tomorrow`, then a day and a month. */
-function dayOf(day: number): string {
-  const today = localDay(defaultClock.now());
-  if (day <= today) return t('words.end.today');
-  if (day === today + 1) return t('words.end.tomorrow');
-  // A local day is a number of days: read in UTC, it is its own date.
-  return new Intl.DateTimeFormat(locale.value, {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  }).format(day * DAY_MS);
 }
 
 function Section({ title, children }: { readonly title: string; readonly children: JSX.Element }) {
@@ -127,7 +113,7 @@ export function WordsEndScreen({ end, onHome, inputRef }: WordsEndScreenProps): 
       ? counted(tPluralParts('words.end.waiting', waiting))
       : nextDay === null
         ? null
-        : t('words.end.next', { when: dayOf(nextDay) });
+        : t('words.end.next', { when: dayOf(nextDay, defaultClock.now()) });
   // A session of new words alone has checked nothing to be without errors.
   const noErrors = clean && checked > 0;
   const lists = [

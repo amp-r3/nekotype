@@ -4,7 +4,16 @@ import type { Track } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
 import { Button, Parts } from '@/shared/ui';
 import { Cat } from '@/shared/ui/cat';
-import { outlineParts, outlineTotal, reasonParts, weakKana, whenOf } from '../../lib/home-copy';
+import { localDay } from '@/entities/learn';
+import {
+  dayOf,
+  outlineParts,
+  outlineTotal,
+  reasonParts,
+  weakKana,
+  whenOf,
+} from '../../lib/home-copy';
+import type { WordsNow } from '../../model/words-now';
 
 const NUMBERS = 'text-mono-romaji text-fur font-mono';
 
@@ -21,6 +30,12 @@ export type HomeActionProps = {
   readonly suggestNote: JSX.Element | null;
   /** `read words`, shown only with nothing to do; comes with the lazy panels (P12 plan, D10). */
   readonly readOffer: JSX.Element | null;
+  /** The words of the set (P13 plan, D14): what stands here with nothing to do waits for them. */
+  readonly words: WordsNow;
+  /** Their row under the outline, or its place. */
+  readonly wordsRow: JSX.Element | null;
+  /** With nothing left for the kana and words `due`: they are the whole action. */
+  readonly wordsFirst: JSX.Element | null;
   readonly now: number;
   readonly onStart: () => void;
   readonly onSuggest: () => void;
@@ -39,6 +54,9 @@ export function HomeAction({
   suggest,
   suggestNote,
   readOffer,
+  words,
+  wordsRow,
+  wordsFirst,
   now,
   onStart,
   onSuggest,
@@ -46,6 +64,18 @@ export function HomeAction({
   suggestRef,
 }: HomeActionProps): JSX.Element {
   const none = reason?.kind === 'none';
+  if (none && wordsFirst !== null) return wordsFirst;
+  // Which action is the main one is not known yet: nothing stands here that would change.
+  if (none && words.kind === 'loading') {
+    return <div aria-hidden="true" className="min-h-24" data-testid="home-wait" />;
+  }
+  // A check of a word is due by the day: when it comes first the hour is left out.
+  const next =
+    reason?.kind !== 'none'
+      ? null
+      : words.kind === 'done' && words.nextDay <= localDay(reason.nextAt)
+        ? dayOf(words.nextDay, now)
+        : whenOf(reason.nextAt, now);
   const outlineLine =
     outline !== null && reason !== null && !none && outlineTotal(outline) > 0
       ? outlineParts(outline)
@@ -97,9 +127,9 @@ export function HomeAction({
                 .join('')}
         </p>
       )}
-      {reason?.kind === 'none' && (
+      {next !== null && (
         <p className="text-ui-body text-fur-dim -mt-2" data-testid="home-next-review">
-          {t('learn.nextReview', { when: whenOf(reason.nextAt, now) })}
+          {t('learn.nextReview', { when: next })}
         </p>
       )}
       {!none && (
@@ -122,6 +152,7 @@ export function HomeAction({
           )}
         </div>
       )}
+      {!none && wordsRow}
       {none && (suggest ? suggestion : readOffer)}
     </div>
   );

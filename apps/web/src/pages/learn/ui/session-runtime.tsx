@@ -81,16 +81,15 @@ export async function loadSessionStyles(): Promise<void> {
 let watchingWords = false;
 
 /**
- * Fetches the word chunk of the selected track ahead of time when the learn store is ready, if the
- * track has an introduced kana then (P9 plan, D20). It comes with the session runtime, so none of
- * it is in the first load; a second call does nothing.
+ * Fetches the word chunks of the tracks with an introduced kana ahead of time when the learn store is
+ * ready (P9 plan, D20). It comes with the session runtime, so none of it is in the first load; a
+ * second call does nothing.
  */
 export function prefetchWords(): void {
   if (watchingWords) return;
   watchingWords = true;
   prefetchWordsWhenReady({
     ready: learnReady,
-    track: learnTrack,
     view: learnView,
     // The content slice is a chunk of its own, which the kana details share.
     prefetch: (track) => import('@/entities/prompt').then((prompt) => prompt.prefetchWords(track)),

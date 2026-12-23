@@ -4,12 +4,12 @@ The routes of the app, what the profile shows, the navigation, "Back" and the si
 
 ## Screens
 
-| Route       | Basic content                                                                                                                                                                                                                                                                                             |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`         | Learning home (the reason for Continue, the forecast, the path, since the last session, the words, the streak), learning sessions, session summary ([Learning](learning-home.md)); the placement test ([Placement test](learning-placement.md)) and the reading session ([Learning](learning-session.md)) |
-| `/progress` | The kana table of the shown track, then the statistics and the words by row; a kana opens its details in a dialog, a word its card; see [Progress](progress.md). `/stats`, its address until P8, is redirected here                                                                                       |
-| `/profile`  | The person, learning settings, the account: [The profile](#the-profile). `/settings`, its address until the profile, is redirected here                                                                                                                                                                   |
-| `/about`    | Sources and licences of what is shipped, Nekotype's terms; once phrases ship, their credits in pages of 25 ([ADR 066](../adr/066-about-page-design.md)); see [Content pipeline](content.md); kana audio credit in P10, stored data in P14                                                                 |
+| Route       | Basic content                                                                                                                                                                                                                                                                                                                                                   |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`         | Learning home (the reason for Continue, the forecast, the path, since the last session, the words, the streak), learning sessions, session summary, word sessions ([Learning: words](learning-words.md)) ([Learning](learning-home.md)); the placement test ([Placement test](learning-placement.md)) and the reading session ([Learning](learning-session.md)) |
+| `/progress` | The kana table of the shown track, then the statistics and the words by row; a kana opens its details in a dialog, a word its card; see [Progress](progress.md). `/stats`, its address until P8, is redirected here                                                                                                                                             |
+| `/profile`  | The person, learning settings, the account: [The profile](#the-profile). `/settings`, its address until the profile, is redirected here                                                                                                                                                                                                                         |
+| `/about`    | Sources and licences of what is shipped, Nekotype's terms; once phrases ship, their credits in pages of 25 ([ADR 066](../adr/066-about-page-design.md)); see [Content pipeline](content.md); kana audio credit in P10, stored data in P14                                                                                                                       |
 
 A redirect is a 301 at the edge, and the router makes the same replacement.
 
@@ -37,8 +37,8 @@ Sign-out is disabled without a connection, unless the session has expired. Delet
 "Back" closes what is on top and never leaves the site from there (#331):
 
 - an open dialog closes as with `Esc`; one whose request runs stays;
-- a session, a placement test or a reading session is left as its leave button leaves it: the answers stay, a test with a recorded row shows its result, a reading with a word read its end;
-- an end screen (the summary, the test result, the end of reading) gives way to the home. The link `learn` and the logo do the same, since its path is `/` already.
+- a session, a word session, a placement test or a reading session is left as its leave button leaves it: the answers stay, a word session gives way to the home, a test with a recorded row shows its result, a reading with a word read its end;
+- an end screen (the summary, the end of a word session, the test result, the end of reading) gives way to the home. The link `learn` and the logo do the same, since its path is `/` already.
 
 The router numbers every entry it writes and marks those a layer holds (`{ at, layer }` in `history.state`):
 

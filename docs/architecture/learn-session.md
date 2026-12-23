@@ -101,7 +101,7 @@ A recall and a build carry the `mnemonic` a reveal shows, a word and a run their
 
 ## The word session
 
-A word session (P13 PR 7) runs on the same core: `startWords(kit)`. Nothing opens one yet. Its screens are in [learn-screens.md](learn-screens.md#the-word-session), which `session.ofWords` tells that a word session runs.
+A word session (P13 PR 7) runs on the same core: `startWords(kit)`. `startWords` of `ui/learn-page.tsx` opens one, from `onWords` of the home. Its screens are in [learn-screens.md](learn-screens.md#the-word-session), which `session.ofWords` tells that a word session runs.
 
 - **The kit** (`WordKit`) is what only a word session needs: the plan (`createWordPlan` of the model), `build`, which makes a `BuiltTask` of each of its tasks, and `end`. `createWordKit` of `model/meaning.ts` makes one for each session, in the chunk `session-words`; the core imports types only. `openWords()` of the runtime gives `{ session, kit }` once that chunk, the set and the word chunks of the tracks with a kana introduced are in, or null.
 - **One number, two steps.** A word is read (`wordTask` of `model/stream.ts`, a `word` view with its `use`: `new` or `check`), then asked (a `meaning` view, a pick of four on `pickRun` of `model/choice.ts`). `Judged` links them: `then` follows the screens of the reading, or comes at once without them; `second` is what `session.second()` shows on the screen `new` (the key `1`). The two share a tick.
@@ -111,7 +111,7 @@ A word session (P13 PR 7) runs on the same core: `startWords(kit)`. Nothing open
 - **The guard.** A question takes nothing in its first `MEANING_GUARD_MS`; `reveal()` there is `I don't know` and shows no notice.
 - **The promise** names the word (`HeldScreen.comesBack`) after a check answered wrong or with `I don't know`, while the round has a place for it.
 - **The round** opens with a `break` view of `of: 'words'`, which holds the plan's `round`.
-- **The end.** The kit keeps the words checked and the errors; `wordsEnd` (`lib/words-end.ts`) makes the `WordsEnd` of the signal `words` from them and from the words of the state at the start and at the end. The phase is `words`. With no first task the phase stays `idle`, and the page must go home.
+- **The end.** The kit keeps the words checked and the errors; `wordsEnd` (`lib/words-end.ts`) makes the `WordsEnd` of the signal `words` from them and from the words of the state at the start and at the end. The phase is `words`. With no first task, as after a pull that brought the day's words, the phase stays `idle`, and the page goes home.
 
 ## The kana table and the engine binding
 
@@ -124,7 +124,7 @@ The kana table and the binding of `packages/engine` to it live in `pages/learn/l
 - `session-loader.ts` gives the runtime only once its dictionary part `session` and its stylesheet are in too (ADR 121).
 - The runtime's `openSession(track)` then loads the word chunk of the track (`entities/prompt`, by a dynamic import of the runtime) and reads each item with `wordEntry` once, dropping one that is no word of the track; a chunk that fails to load gives a session without words.
 - It loads the set of words (P13) too and hands the core `held`, the words this session leaves to the word session: `heldNow(set)` of `lib/held-words.ts` is `heldTexts` of the model on the live state, worked out once, when the session opens. Without the set nothing is held.
-- The idle prefetch of `session-loader.ts` then calls the runtime's `prefetchWords()`, which waits for the learn store (`lib/prefetch-words.ts`) and, when it is ready, fetches the word chunk of the selected track if the track has an introduced kana then (decided once: a kana introduced during a session reads no chunk while the learner types).
+- The idle prefetch of `session-loader.ts` then calls the runtime's `prefetchWords()`, which waits for the learn store (`lib/prefetch-words.ts`) and, when it is ready, fetches the word chunk of every track with an introduced kana then, since `openWords` needs those of both (decided once: a kana introduced during a session reads no chunk while the learner types).
 - `ui/session.css` holds the styles of the tasks and options (`nk-task`, `nk-opt`; `nk-caret` stays in `app/styles/index.css`, the home draws it). The runtime imports its address and `loadSessionStyles` adds the link through `shared/ui/stylesheet.ts`, which removes a failed one so a retry asks again; a plain CSS import would not be retried by Vite. A component only a session draws puts its styles in this file.
 - The `session` part holds the strings of a session, its end and its summary (keys `session.*`), and `summary-loader.ts` loads it with the summary; `learn.session.input`, which the page itself draws, stays in the core. `dictionary-parts.test.ts` fails on a key of the core that only the screens of one part use.
 

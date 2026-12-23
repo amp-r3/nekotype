@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { allKanaRows } from '@nekotype/engine';
+import { WORDS_NEW } from '@nekotype/model';
+import type { EventDraft } from '@nekotype/shared/types';
+import set from '../src/entities/prompt/content/kana-words.json' with { type: 'json' };
 import { seedLog } from './lib/app';
 import { learnedLog, romajiOfWord } from './lib/kana';
 import { answer, FIELD } from './lib/learn';
@@ -50,7 +53,15 @@ test('with nothing due, reading words leaves the log as it was (P12 plan, D10)',
   const habit = [2, 4, 6].flatMap((hours) =>
     last.map((event) => ({ ...event, at: event.at + hours * HOUR_MS })),
   );
-  await seedLog(page, '/', [...base, ...habit]);
+  // The new words of the day are taken too, or the words would be the main action (P13 plan, D14).
+  const at = Date.now() - 60_000;
+  const words: EventDraft[] = [
+    { t: 'words', at, tz: -new Date().getTimezoneOffset() },
+    ...set.words
+      .slice(0, WORDS_NEW[1])
+      .map(({ text }): EventDraft => ({ t: 'intro', at, k: `word:${text}` })),
+  ];
+  await seedLog(page, '/', [...base, ...habit, ...words]);
 
   await expect(page.getByTestId('home-reason')).toHaveText('nothing to review now');
   const offer = page.getByRole('button', { name: 'read words' });
