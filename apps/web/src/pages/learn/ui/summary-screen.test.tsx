@@ -23,6 +23,8 @@ const summary: SessionSummary = {
   stats: null,
 };
 
+const refresh = vi.fn();
+
 function fakeModel(reason: Reason | null, words: WordsNow): SummaryModel {
   const change = signal<ForecastChange>({ before: null, after: { kind: 'pending' } });
   const current = signal(reason);
@@ -31,6 +33,7 @@ function fakeModel(reason: Reason | null, words: WordsNow): SummaryModel {
     reason: current,
     canStart: signal(reason !== null && reason.kind !== 'none'),
     words: signal(words),
+    refresh,
     dispose: () => undefined,
   };
 }
@@ -195,5 +198,12 @@ describe('summary screen', () => {
     enter(inputRef.current);
     expect(onContinue).toHaveBeenCalledTimes(1);
     expect(onWords).not.toHaveBeenCalled();
+  });
+
+  it('plans again when the page is visible again', async () => {
+    await mount();
+    refresh.mockClear();
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 });

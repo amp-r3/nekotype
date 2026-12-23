@@ -62,6 +62,17 @@ export function SummaryScreen({
     void loadSummaryPanel();
   }, []);
 
+  // A summary left open: what has come due meanwhile shows on the return, as on the home.
+  useEffect(() => {
+    const onChange = (): void => {
+      if (document.visibilityState === 'visible') model.refresh();
+    };
+    document.addEventListener('visibilitychange', onChange);
+    return () => {
+      document.removeEventListener('visibilitychange', onChange);
+    };
+  }, [model]);
+
   useEnterKey(inputRef, () => {
     // What the screen shows: the words only once their button is there.
     if (summaryPanel.peek() !== null && model.words.peek().kind === 'due') onWords();

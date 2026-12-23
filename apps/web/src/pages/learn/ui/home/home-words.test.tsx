@@ -7,7 +7,7 @@ import type { LearnView, LogStats, RowId } from '@nekotype/model';
 import { loadDictionaryPart, setLocale } from '@/shared/i18n';
 import { wordListRequest, takeWordListRequest } from '@/entities/learn';
 import type { StrongerState } from '@/entities/learn';
-import { loadWordIndex, readableWords, WORDS_COUNT_FROM } from '@/entities/prompt';
+import { loadWordIndex, loadWordSet, readableWords, WORDS_COUNT_FROM } from '@/entities/prompt';
 import type { IndexedWord, WordIndex } from '@/entities/prompt';
 import { wordCard, closeWordCard } from '@/features/word-card';
 import { viewOfEvents } from '../../lib/test-util';
@@ -271,12 +271,12 @@ describe('home: what a row or katakana opens', () => {
   });
 
   it('the katakana suggestion ends with the words katakana opens', async () => {
+    const { set } = await loadWordSet();
+    const learn = set.words.filter((word) => word.entry.track === 'katakana').length;
     await mount(<HomeSuggestWords />);
     await vi.waitFor(() => {
-      expect(container.textContent).toMatch(
-        new RegExp(
-          `^ Katakana opens ${String(katakana.words.length)} words, \\d+ of them to learn\\.$`,
-        ),
+      expect(container.textContent).toBe(
+        ` Katakana opens ${String(katakana.words.length)} words, ${String(learn)} of them to learn.`,
       );
     });
   });

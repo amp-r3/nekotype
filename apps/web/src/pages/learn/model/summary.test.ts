@@ -30,7 +30,7 @@ function setup(options: { before?: ShownForecast | null; reason?: Reason | null 
   const reasonAt = vi.fn<() => Reason | null>(
     () => options.reason ?? { kind: 'learning', learning: 2 },
   );
-  const words = { now: signal<WordsNow>({ kind: 'none' }), dispose: vi.fn() };
+  const words = { now: signal<WordsNow>({ kind: 'none' }), refresh: vi.fn(), dispose: vi.fn() };
   const model = createSummaryModel({
     words,
     track: 'hiragana',
@@ -98,5 +98,14 @@ describe('summary model', () => {
     env.reasonAt.mockReturnValue(null);
     env.version.value = 2;
     expect(env.model.canStart.value).toBe(false);
+  });
+
+  it('plans the reason and the words again on `refresh`', () => {
+    const env = setup();
+    env.reasonAt.mockReturnValue({ kind: 'none', nextAt: 2000 });
+    env.model.refresh();
+    expect(env.model.reason.value).toEqual({ kind: 'none', nextAt: 2000 });
+    expect(env.words.refresh).toHaveBeenCalledTimes(1);
+    env.model.dispose();
   });
 });

@@ -24,7 +24,7 @@ export type SummaryDeps = {
   readonly reasonAt: (now: number, track: Track) => Reason | null;
   readonly clock: Clock;
   /** The words of the set on the same store; the summary model disposes it. */
-  readonly words: Pick<WordsNowModel, 'now' | 'dispose'>;
+  readonly words: Pick<WordsNowModel, 'now' | 'refresh' | 'dispose'>;
 };
 
 export type SummaryModel = {
@@ -35,6 +35,8 @@ export type SummaryModel = {
   readonly canStart: ReadonlySignal<boolean>;
   /** With `due`, the word session is the main action (design decision 236). */
   readonly words: ReadonlySignal<WordsNow>;
+  /** Plans again: a review or a check comes due with time alone. */
+  readonly refresh: () => void;
   readonly dispose: () => void;
 };
 
@@ -44,8 +46,11 @@ export function createSummaryModel(deps: SummaryDeps): SummaryModel {
   // At every publish of the learn view, now included: plan again (a session that ended early
   // reads its end) and ask for the insights of the new version.
   const reason = signal<Reason | null>(null);
-  const stop = deps.version.subscribe(() => {
+  const plan = (): void => {
     reason.value = deps.reasonAt(deps.clock.now(), deps.track);
+  };
+  const stop = deps.version.subscribe(() => {
+    plan();
     deps.requestInsights(deps.track);
   });
 
@@ -67,6 +72,10 @@ export function createSummaryModel(deps: SummaryDeps): SummaryModel {
     reason,
     canStart,
     words: deps.words.now,
+    refresh() {
+      plan();
+      deps.words.refresh();
+    },
     dispose() {
       stop();
       deps.words.dispose();
