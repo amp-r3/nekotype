@@ -7,6 +7,7 @@ import { KanaWord } from '@/shared/ui/kana-word';
 import { shownMeaning } from '@/entities/prompt';
 import type { Feedback } from '../lib/feedback';
 import type { TaskView, WordScreen } from '../model/session';
+import { setWordProps } from './session-meaning';
 import { jp, kanaOfKey, mono, rich } from './session-text';
 
 // What a word and a rule introduction give `KanaTask` (design decisions 163–166).
@@ -73,36 +74,51 @@ export function ruleErrorLines(task: WordTask, rules: readonly RuleKey[]): JSX.E
   ));
 }
 
+/** What a word is here: practice of its kana, the closing word, a new word of the set or a check. */
+function captionOf(task: WordTask): string {
+  if (task.closing) return t('session.caption.closing');
+  return t(task.use === 'new' ? 'words.caption.new' : 'session.caption.word');
+}
+
 /**
  * A word, typed or answered. Its first wrong kana is drawn as a recall's error (`kind: 'recall'`);
- * the meaning comes with the last screen only, never before the answer.
+ * the meaning comes with the last screen only, never before the answer. `second` is what
+ * `I already know it` does. The caption of a check is quiet (decision 227): the word stands still
+ * from the typing to the answer.
  */
 export function wordProps(
   task: WordTask,
   screen: WordScreen | null,
   feedback: Feedback | null,
+  second: () => void,
 ): Partial<KanaTaskProps> {
   const word = (props: Omit<Parameters<typeof KanaWord>[0], 'tokens'>): ComponentChildren => (
     <KanaWord tokens={task.tokens} {...props} />
   );
-  const caption = t(task.closing ? 'session.caption.closing' : 'session.caption.word');
+  const quiet = task.use === 'check' ? { quietCaption: true } : {};
+  const caption = captionOf(task);
+  // The screens of an error name the word, the closing one too.
+  const name = t(task.use === 'new' ? 'words.caption.new' : 'session.caption.word');
   switch (screen?.kind) {
-    // The screens of a word of the set are drawn by P13 PR 8; nothing opens a word session yet.
-    case 'new':
     case undefined:
-      return { caption, stage: word({}) };
+      return { caption, ...quiet, stage: word({}) };
+    case 'new':
+    case 'later':
+    case 'meaning':
+      return { caption, ...quiet, ...setWordProps(task, screen, second) };
     case 'kana': {
       const compare = feedback?.compare ?? null;
       return {
         kind: 'recall',
         kana: kanaOfKey(screen.key),
-        caption: [`${t('session.caption.word')} · `, jp(task.text)],
+        caption: [`${name} · `, jp(task.text)],
         ...(compare === null ? {} : { compare: compareProps(compare) }),
       };
     }
     case 'rule':
       return {
-        caption: `${t('session.caption.word')} · ${t('session.caption.rule')}`,
+        caption: `${name} · ${t('session.caption.rule')}`,
+        ...quiet,
         stage: word({ done: true, marks: screen.marks, reading: task.reading }),
       };
     case 'word': {
@@ -121,8 +137,6 @@ export function wordProps(
     }
     // The end of a run belongs to a run task (`runProps`).
     case 'run':
-    case 'later':
-    case 'meaning':
       return { caption, stage: word({ done: true, marks: screen.marks, reading: task.reading }) };
   }
 }

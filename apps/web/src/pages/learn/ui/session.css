@@ -970,6 +970,159 @@
   }
 }
 
+/* ---- A word session (design decisions 226–232) -----------------------------------------------
+   The question: the word, then four meanings two by two, or after a wrong one the chosen and the
+   right one under their names; the screen of the round. */
+.nk-task--meaning .nk-task__card {
+  gap: var(--space-4);
+}
+
+.nk-task__options--meaning {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 520px;
+}
+
+.nk-opt--meaning {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+}
+
+.nk-opt--meaning .nk-opt__label {
+  margin-top: 0;
+  line-height: 22px;
+}
+
+.nk-opt--meaning .nk-opt__key {
+  flex: none;
+}
+
+.nk-opt--meaning::after {
+  bottom: 6px;
+}
+
+.nk-optn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.nk-optn__c {
+  color: var(--fur-dim);
+}
+
+.nk-optn > .nk-opt {
+  flex: 1;
+}
+
+/* `the meaning comes later` in the place of a meaning. */
+.nk-word__meaning.is-dim {
+  color: var(--fur-dim);
+}
+
+/* Kana and words in one list; a word is never broken. */
+.nk-break__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  max-width: 520px;
+  margin: var(--space-1) 0;
+  color: var(--fur);
+}
+
+.nk-break__list > span {
+  white-space: nowrap;
+}
+
+/* The second action stands on the left of `next` (decision 230). */
+.nk-task.is-coarse .nk-task__second {
+  order: -1;
+  min-height: var(--touch-min);
+  margin-left: calc(-1 * var(--space-2));
+}
+
+/* Every state fits 280px above a phone's keyboard. */
+@media (max-width: 639px) {
+  /* The caption of a check takes no line, so the word keeps its place from the typing to the answer;
+     a screen reader still hears it (decision 227). */
+  .nk-task__caption.is-quiet {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* The word stands on a lower line; the mark of a wrong kana gets its room back from the reading. */
+  .nk-task--words .nk-word__kana {
+    line-height: 44px;
+  }
+  .nk-task--words .nk-word__kana.is-short {
+    line-height: 50px;
+  }
+  .nk-task--words .nk-word__kana.is-marked + .nk-word__reading {
+    margin-top: 6px;
+  }
+  .nk-task--words.nk-task--break .nk-task__stage {
+    gap: var(--space-1);
+  }
+  /* The options: 44px high, a meaning of two lines at most; what an answer does not need goes. */
+  .nk-task--meaning .nk-task__card {
+    gap: 10px;
+  }
+  .nk-task--meaning.is-wrong .nk-task__card {
+    gap: var(--space-1);
+  }
+  .nk-task--meaning .nk-task__notice,
+  .nk-task--meaning .nk-word__reading {
+    display: none;
+  }
+  .nk-task__options--meaning {
+    max-width: none;
+  }
+  .nk-opt--meaning {
+    gap: var(--space-2);
+    min-height: var(--touch-min);
+    /* 7px, not 8: the widest line of the set's meanings takes 142px at 360px. */
+    padding: var(--space-1) 7px;
+  }
+  .nk-opt--meaning .nk-opt__label {
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .nk-opt--meaning .nk-opt__key {
+    position: static;
+  }
+  /* The mark of the right option stands at the top right: two lines of text leave no room below. */
+  .nk-opt--meaning::after {
+    top: 1px;
+    right: var(--space-2);
+    bottom: auto;
+    left: auto;
+    margin-left: 0;
+  }
+  .nk-optn {
+    gap: 0;
+  }
+  .nk-optn__c {
+    line-height: 18px;
+  }
+  .nk-break__list {
+    gap: 2px var(--space-4);
+    margin: 0;
+  }
+  .nk-break__list.is-long {
+    gap: 2px var(--space-3);
+  }
+}
+
 /* ---- The end of a reading session (design decision 201) ----------------------------------------
    A word read wrong has a `miss` bar at the left edge of its tile, which its tooltip names; the same
    bar beside the number of the words read wrong is its key. */

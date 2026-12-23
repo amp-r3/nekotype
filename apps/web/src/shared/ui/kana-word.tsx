@@ -18,6 +18,8 @@ export type KanaWordProps = {
   readonly meaningLang?: string;
   // `англ.`, after a meaning that is not in the interface's language.
   readonly meaningMark?: string | null;
+  // The line stands in for the meaning: `the meaning comes later` (decision 227).
+  readonly meaningDim?: boolean;
   // A fluency run: one wrapping line.
   readonly run?: boolean;
   // A row of the placement test (decision 183): a run whose kana are large from 640px and keep
@@ -62,6 +64,7 @@ export function KanaWord({
   meaning,
   meaningLang = 'en',
   meaningMark = null,
+  meaningDim = false,
   run = false,
   place = false,
   ghost,
@@ -75,6 +78,7 @@ export function KanaWord({
       <span data-task-flash className="nk-caret__reject" />
     </span>
   );
+  const marked = Object.values(marks ?? {}).some((mark) => mark !== 'eye');
   const typing = !done && ghost === undefined;
 
   return (
@@ -87,6 +91,9 @@ export function KanaWord({
           sizeOf(characters, run, place),
           (run || place) && 'is-run',
           place && 'is-place',
+          // `jp-solo-sm` below 640px: a word session gives it a line of its own there.
+          characters <= 5 && 'is-short',
+          marked && 'is-marked',
         )}
         lang="ja"
         aria-label={label ?? (place ? tokens.join(' ') : text)}
@@ -153,7 +160,10 @@ export function KanaWord({
       )}
       {Boolean(note) && <span className="nk-word__note text-ui-body">{note}</span>}
       {done && typeof meaning === 'string' && meaning !== '' && (
-        <span className="nk-word__meaning text-ui-body" lang={meaningLang}>
+        <span
+          className={cx('nk-word__meaning text-ui-body', meaningDim && 'is-dim')}
+          lang={meaningLang}
+        >
           {meaning}
           {meaningMark !== null && (
             <>

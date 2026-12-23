@@ -86,6 +86,14 @@ These files of `ui/home/` are in the initial chunk; their words are in `lib/home
 - The introductions of both are the plan's `introduction` with `via`: the view carries the parts, or the hiragana and the origin kanji with its glyph.
 - The origins (`origins.json` of `entities/prompt`, `loadOrigins`) and the table of `originOf` (`lib/origins.ts`, a chunk of its own) are loaded by `openSession` only for the katakana track, and a failure of either leaves the pair without its kanji; the session's loader links `shared/ui/strokes.css` beside `session.css`.
 
+## The word session
+
+- The states of a word session (P13 PR 8, design decisions 226–232) are props of the same `KanaTask`, made in `ui/session-meaning.tsx`, a part of the session runtime. `session.ofWords` gives the name of the line and `session.kind: 'words'`, whose class sets the heights below 640px.
+- **A word:** `wordProps` gives the caption (`new word`, or `word` with `quietCaption` for a check) and hands the screens `new`, `later` and `meaning` to `setWordProps`. The screen `new` has `second`, the action of the key `1`, beside `next`, which reads `show the meaning`.
+- **The question** is a `recognition` with `options.meaning` and the word as its `stage`. `MeaningCards` draws four cards, or after a wrong one the chosen and the right one under their names (`OptionCard`'s `caption`). `I don't know` turns the task into a `word` with its meaning, and `answered` stays null: nothing is red.
+- **The lines under the card** are `meaningLines`: the pair as a sentence (`sr-only`) and the hint in the language of the interface. The polite live region says the rest (`wordSentence`): the reading with the meaning, with the two actions, or with `the meaning comes later`.
+- **The round's screen** is `wordsBreakProps`: the title by what comes back, the unit of the line (kana, words or tasks), and the list. `roundListSize` works out its size for both widths from the number of characters, so a resize renders nothing.
+
 ## A held answer
 
 - `session.feedback` (null, or the `Feedback` of a task answered wrong) and a wrong `choice` set `KanaTask`'s `answered="wrong"` and `held` (design decision 160): the key line reads `enter next` (a `next` button under `pointer: coarse`) and the notice line is hidden.

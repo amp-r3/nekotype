@@ -544,6 +544,8 @@ export interface LearnSession {
   readonly words: ReadonlySignal<WordsEnd | null>;
   /** A reading session runs, or has ended. */
   readonly reading: boolean;
+  /** A word session runs, or has ended. */
+  readonly ofWords: boolean;
   /**
    * The 0-based numbers of the session's tasks with a `wrong` verdict: their ticks are `miss`
    * (design 149). It grows when the answer is recorded, never in a key handler.
@@ -1067,6 +1069,9 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     words,
     get reading() {
       return readTotal !== null;
+    },
+    get ofWords() {
+      return kit !== null;
     },
     get track() {
       return testTrack ?? track;
