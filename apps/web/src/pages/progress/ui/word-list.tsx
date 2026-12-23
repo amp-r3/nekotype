@@ -1,7 +1,6 @@
 import './word-list.css';
 import type { LogStats } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
-import { Fragment } from 'preact';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 import { locale, t, tParts, tPlural } from '@/shared/i18n';
@@ -15,6 +14,7 @@ import { openWordCard } from '@/features/word-card';
 import { wordRows } from '../lib/word-rows';
 import type { WordRow } from '../lib/word-rows';
 import { rememberedFolds, rememberFold } from '../model/memory';
+import { DimWords } from './dim-words';
 
 export type WordListProps = {
   readonly stats: LogStats;
@@ -29,31 +29,6 @@ function rowName(row: WordRow): string {
   const words = tPlural('stats.words.count', row.total);
   const readable = t('stats.words.readable', { count: row.readable.length });
   return `${rowLabel(row.id)}: ${words}, ${readable}`;
-}
-
-/** Words the learner cannot read yet: a caption and a line of dim words, not buttons. */
-function DimWords({
-  caption,
-  words,
-}: {
-  readonly caption: ComponentChildren;
-  readonly words: readonly IndexedWord[];
-}): JSX.Element {
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-ui-caption text-fur-dim">{caption}</p>
-      <p className="text-fur-faint flex flex-wrap items-baseline gap-x-6 gap-y-2">
-        {/* The space parts the words in a copy of the line; the gap draws it. */}
-        {words.map((word) => (
-          <Fragment key={word.id}>
-            <span lang="ja" className="font-jp text-jp-body">
-              {word.text}
-            </span>{' '}
-          </Fragment>
-        ))}
-      </p>
-    </div>
-  );
 }
 
 /** `need the rule of っ or ー`, the marks in the Japanese face. */

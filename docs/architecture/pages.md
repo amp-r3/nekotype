@@ -4,14 +4,14 @@ Part of the [architecture description](README.md) of the current code. The learn
 
 ## The progress screen (`pages/progress`)
 
-- `pages/progress` (a lazy route at `/progress`, P8; before it `pages/stats` at `/stats`, which is redirected here; ADR 076, ADR 111, design decisions 130, 137, 146 and 216) is the learning progress, all of the screen: the kana table of the shown track, then the statistics, then the words by row; no section switch, no URL hash.
+- `pages/progress` (a lazy route at `/progress`, P8; before it `pages/stats` at `/stats`, which is redirected here; ADR 076, ADR 111, design decisions 130, 137, 146 and 216) is the learning progress, all of the screen: the kana table of the shown track, the words in kana, the statistics, then the words by row; no section switch, no URL hash.
 - It reads `learnView` of the learn store (the fold of the log: `LearnView.mastered` and `LogStats`, P7), shapes the data in `lib/` (pure functions with tests) and draws it in `ui/`.
 
 ### The page
 
 - `ui/progress-page.tsx` draws the `h1` with the track switch on its right, then the status of the learn store.
-- The switch is the page's local state (`useState`, never written back): it decides the track of the table, of the answer-time chart and of the words. It starts at the track of a waiting `wordListRequest`, else at the one `model/memory.ts` remembers, else at `settings.learn.track`. That module is plain state of the tab, never stored: the chosen track, given while the learning track is the one it was chosen beside, and the rows the learner folded or unfolded.
-- Once the store is ready: the table (`KanaTable` of `widgets/kana-table`; its styles ship with the route chunk, while the cell and its four states stay in the initial stylesheet because the home draws them too), the entry to the placement test (`ui/test-entry.tsx`: `requestPlacement` and `navigate('/')`), then the statistics.
+- The switch is the page's local state (`useState`, never written back): it decides the track of the table, of the words in kana, of the answer-time chart and of the words by row. It starts at the track of a waiting `wordListRequest`, else at the one `model/memory.ts` remembers, else at `settings.learn.track`. That module is plain state of the tab, never stored: the chosen track, given while the learning track is the one it was chosen beside, and the rows of the two lists of words that the learner folded or unfolded.
+- Once the store is ready: the table (`KanaTable` of `widgets/kana-table`; its styles ship with the route chunk, while the cell and its four states stay in the initial stylesheet because the home draws them too), the entry to the placement test (`ui/test-entry.tsx`: `requestPlacement` and `navigate('/')`), then, from the first answer on, the words in kana and the statistics.
 - Loading shows `loading…`, an error the message with `retry` (`retryLearn`); with no answer and no started session the table stays (every kana locked) and one `EmptyState` with an action to `/` stands under it instead of the blocks.
 - Only the page reads the clock (`defaultClock`); the section gets `today` as a prop.
 
@@ -19,12 +19,18 @@ Part of the [architecture description](README.md) of the current code. The learn
 
 - `ui/learning-section.tsx` is a grid of four equal columns, two below 640 px.
 - `streak and activity`: column 1 is the current streak in the large mono face, the best streak (`streaks` of `entities/learn`, from the keys of `LogStats.days`) and the active days of the last 30 (`activeDaysIn`, a fixed window), columns 2–4 the activity map.
-- Then four `Stat`s: mastered kana of both tracks, sessions started, sessions finished.
+- Then four `Stat`s: mastered kana of both tracks, kana sessions started and finished.
 - Then `answer time` across the page for the shown track (its caption starts with the track's name; a track without recall answers shows `no {track} answers yet` instead of the chart and the period switch). The period `Segmented` is 7 / 30 days or all, 30 by default.
 - `lib/answer-time.ts` holds:
   - `dayBars` (one bar per day from the exact times of `DayLog.recall` through `quartilesOf`: the ⌈n/4⌉-th and ⌈3n/4⌉-th shortest time and the exact median; one bar per Monday-to-Sunday week above 45 days on the axis; no day is dropped);
   - `msAxis` (covers the bars, and never goes above `ANSWER_TIME_CAP_MS`, so a bar at the cap touches the top: design decision 204).
 - A period without answers shows a notice with `show all time`.
+
+### The words in kana
+
+- `ui/word-set.tsx` (P13 PR 12, design decisions 238–240) is a chunk of its own: it reads `@nekotype/model` and the chunk of the set. `loadWordSetData` loads the set and the word indexes of both tracks together, so that the switch of the track waits for nothing. The page draws the statistics and the words by row once that has settled; after a failure it leaves the section out.
+- `lib/word-states.ts` (`wordStates`) places the words of a track by the fold's live state (`liveModelState`) and the clock: being learned, learned, mastered, and the two parts of those not started.
+- The ticks of a word being learned are `CheckTicks` of `shared/ui`, a `note` of its tile in `WordTiles`. `ui/dim-words.tsx` is shared with the words by row.
 
 ### The chart
 
@@ -55,7 +61,7 @@ Part of the [architecture description](README.md) of the current code. The learn
 ### The tests
 
 - `lib/*.test.ts` cover the pure functions.
-- `ui/*.test.tsx` are per widget and page (`progress-page`, `progress-page-error`, `learning-section`, `learning-section-data`, `stats-chart`, `activity-map`).
+- `ui/*.test.tsx` are per widget and page (`progress-page`, `progress-page-error`, `learning-section`, `learning-section-data`, `stats-chart`, `activity-map`, `word-set`, `word-list`).
 - `e2e/progress.spec.ts` seeds a log and checks the map on a phone and on a desktop, the streak, totals and chart, and the table: a cell opens the details by mouse, `Enter` and `Space`, `Esc` and `✕` give the focus back, and the switch leaves the learning track alone.
 
 ## The kana details (`features/kana-details`)

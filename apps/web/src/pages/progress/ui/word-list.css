@@ -23,6 +23,11 @@
   transition: background-color var(--dur-hover) var(--ease-out);
 }
 
+/* A row of the words in kana (design decision 238): its name takes the room it needs. */
+.nk-wl__btn.nk-wl__btn--state {
+  grid-template-columns: 10px auto minmax(0, 1fr) auto;
+}
+
 .nk-wl__btn:hover {
   background: var(--bg-hover);
 }

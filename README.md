@@ -23,7 +23,7 @@
 - **🧠 Mnemonics and stroke order:** a mnemonic for the shape of a kana, and its strokes drawn one by one in the kana's details.
 - **🈁 Words in kana:** `learn words` teaches the meanings of frequent words that are usually written in kana, such as これ and テレビ: read the word, then pick its meaning; the checks come back over days. The rules: [Learning: words](docs/spec/learning-words.md).
 - **📖 Words you can read:** the common words made of the kana you know, each with a card: read it first, then see the reading and the meaning.
-- **🗃️ Progress on `/progress`:** the kana table, the streak and the activity map, the answer time and the words by row.
+- **🗃️ Progress on `/progress`:** the kana table, the words in kana, the streak and the activity map, the answer time and the words by row.
 - **☁️ Works without an account:** progress is kept on the device. Signing in with Google or GitHub syncs it between devices.
 - **⚡ Zero-Latency Input:** Driven by an immutable Non-deterministic Finite Automaton (NFA) engine and fine-grained Preact signals. Keystrokes of recall update without component tree re-renders.
 - **🎯 Two-Tier Romaji Matching:**
