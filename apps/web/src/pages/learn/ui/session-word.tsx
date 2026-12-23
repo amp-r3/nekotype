@@ -87,6 +87,8 @@ export function wordProps(
   );
   const caption = t(task.closing ? 'session.caption.closing' : 'session.caption.word');
   switch (screen?.kind) {
+    // The screens of a word of the set are drawn by P13 PR 8; nothing opens a word session yet.
+    case 'new':
     case undefined:
       return { caption, stage: word({}) };
     case 'kana': {
@@ -119,6 +121,8 @@ export function wordProps(
     }
     // The end of a run belongs to a run task (`runProps`).
     case 'run':
+    case 'later':
+    case 'meaning':
       return { caption, stage: word({ done: true, marks: screen.marks, reading: task.reading }) };
   }
 }

@@ -51,6 +51,7 @@ describe('@nekotype/model', () => {
       WORD_KNOWN_DAYS: 3,
       WORDS_NEW: [3, 6],
       WORDS_PLACES: [10, 20],
+      WORDS_MILESTONE: 25,
     });
   });
 });

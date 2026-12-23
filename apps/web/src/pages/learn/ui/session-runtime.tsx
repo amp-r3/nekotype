@@ -10,9 +10,12 @@ import {
   logStats,
   reasonAt,
   recordAnswer,
+  recordMeaning,
   recordTokens,
   requestInsights,
   startSession,
+  startWords,
+  wordClock,
 } from '@/entities/learn';
 import type { WordItem } from '@/entities/prompt';
 import { wordEntry } from '@nekotype/model/session';
@@ -24,7 +27,7 @@ import { SESSION_FEATURES } from '../lib/constants';
 import { createLearnSession } from '../model/session';
 import { createSummaryModel } from '../model/summary';
 import type { SummaryModel } from '../model/summary';
-import type { LearnSession } from '../model/session';
+import type { LearnSession, WordKit } from '../model/session';
 import { forecastBeforeOf } from '../lib/summary';
 import { silentAudio } from '../lib/audio';
 import { heldNow } from '../lib/held-words';
@@ -33,6 +36,7 @@ import { loadStylesheet } from '@/shared/ui/stylesheet';
 import strokeStyles from '@/shared/ui/strokes.css?url';
 import type { StrokeChunk } from '@/shared/ui/strokes';
 import type * as TestResult from './session-test-result';
+import type * as Words from './session-words';
 import sessionStyles from './session.css?url';
 
 export { SessionScreen } from './session-screen';
@@ -48,6 +52,11 @@ export { ReadingEndScreen } from './session-reading';
  */
 export function loadTestResult(): Promise<typeof TestResult> {
   return import('./session-test-result');
+}
+
+/** What only a word session needs (P13 plan, D11), a chunk of its own for the same reason. */
+export function loadWords(): Promise<typeof Words> {
+  return import('./session-words');
 }
 
 /**
@@ -176,6 +185,39 @@ export async function openReading(): Promise<Reading | null> {
   return { session: coreOf(learnTrack.peek(), words, items), words };
 }
 
+/** A word session to start: the page calls `session.startWords(kit)`. */
+export type WordSession = { readonly session: LearnSession; readonly kit: WordKit };
+
+/**
+ * The session core for a word session (P13 plan, D11), once its chunk, the set and the word chunks
+ * are in: those of the tracks with a kana introduced, as no other word can be asked. A word of the
+ * set is reported by its item there. Null when one of them fails to load.
+ */
+export async function openWords(): Promise<WordSession | null> {
+  const view = learnView.peek();
+  if (view === null) return null;
+  const track = learnTrack.peek();
+  const tracks = (['hiragana', 'katakana'] as const).filter((each) => view.introduced[each] > 0);
+  // The slice by `then`, as everywhere here: the bundler sees which exports are used, and the rest
+  // stays out of the chunk that the home loads too.
+  const loading = Promise.all([
+    loadWords(),
+    import('@/entities/prompt').then((prompt) => prompt.loadWordSet()),
+    import('@/entities/prompt').then((prompt) =>
+      Promise.all(tracks.map((each) => prompt.loadWordItems(each))),
+    ),
+  ]);
+  const loaded = await loading.catch(() => null);
+  if (loaded === null) return null;
+  const [{ createWordKit }, set, items] = loaded;
+  const byText = new Map(items.flat().map((item) => [item.text, item]));
+  const { tz } = wordClock(defaultClock.now());
+  return {
+    session: coreOf(track, [], byText),
+    kit: createWordKit({ loaded: set, track, rng: defaultRng, tz }),
+  };
+}
+
 /**
  * A learning session of `track` with the items of its word chunk, its origin kanji and the words it
  * leaves to the word session.
@@ -218,10 +260,12 @@ function coreOf(
       liveModelState,
       stats: logStats,
       startSession,
+      startWords,
       endSession,
       introduce,
       recordAnswer,
       recordTokens,
+      recordMeaning,
     },
     clock: defaultClock,
     scheduler: defaultScheduler,

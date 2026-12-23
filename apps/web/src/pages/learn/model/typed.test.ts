@@ -4,7 +4,7 @@ import { signal } from '@preact/signals';
 import { createSessionPlan } from '@nekotype/model/session';
 import type { SessionTask } from '@nekotype/model/session';
 import type { LearnView, Verdict } from '@nekotype/model';
-import type { LearnKanaKey, RuleKey } from '@nekotype/shared/types';
+import type { LearnKanaKey } from '@nekotype/shared/types';
 import type { AnswerInput } from '@/entities/learn';
 import type { StrokeChunk } from '@/shared/ui/strokes';
 import {
@@ -40,10 +40,10 @@ function portOf(): Port {
 
 function fakeStore(verdict: Verdict): SessionStore & {
   readonly inputs: AnswerInput[];
-  readonly introduced: (LearnKanaKey | RuleKey)[];
+  readonly introduced: Parameters<SessionStore['introduce']>[0][];
 } {
   const inputs: AnswerInput[] = [];
-  const introduced: (LearnKanaKey | RuleKey)[] = [];
+  const introduced: Parameters<SessionStore['introduce']>[0][] = [];
   return {
     inputs,
     introduced,
@@ -51,6 +51,7 @@ function fakeStore(verdict: Verdict): SessionStore & {
     liveModelState: () => null,
     stats: () => null,
     startSession: () => undefined,
+    startWords: () => undefined,
     endSession: () => undefined,
     introduce: (each) => introduced.push(each),
     recordAnswer: (input) => {
@@ -58,6 +59,7 @@ function fakeStore(verdict: Verdict): SessionStore & {
       return input.ok ? 'right' : verdict;
     },
     recordTokens: () => null,
+    recordMeaning: () => undefined,
   };
 }
 

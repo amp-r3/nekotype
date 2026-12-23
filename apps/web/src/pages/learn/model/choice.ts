@@ -41,13 +41,13 @@ type Settle = (
 ) => Omit<Judged, 'choice'>;
 
 /**
- * A task of `count` options whose right one is at `right`. `key` is the kana the sound plays;
+ * A task of `count` options whose right one is at `right`. `key` is the kana the sound plays, if any;
  * `settle` is the kind's own part: its event and what it shows after a wrong pick.
  */
-function pickRun(
+export function pickRun(
   count: number,
   right: number,
-  key: LearnKanaKey,
+  key: LearnKanaKey | null,
   ctx: TaskContext,
   settle: Settle,
 ): TaskRun {

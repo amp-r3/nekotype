@@ -87,6 +87,7 @@ function keyOf(task: TaskView | null): LearnKanaKey | null {
     task.kind === 'word' ||
     task.kind === 'rule' ||
     task.kind === 'run' ||
+    task.kind === 'meaning' ||
     task.kind === 'place'
     ? null
     : task.key;
@@ -110,7 +111,8 @@ function answerRight({ session, scheduler, clock }: Env, ms = 600): void {
   else if (task.kind === 'rule') typeRomaji(session, task.romaji);
   else if (task.kind === 'run' || task.kind === 'place') {
     typeRomaji(session, task.keys.map(canonicalFor).join(''));
-  } else typeRomaji(session, canonicalFor(task.key));
+  } else if (task.kind === 'meaning') throw new Error('a learning session asks no meaning');
+  else typeRomaji(session, canonicalFor(task.key));
   scheduler.drain();
   // A word and a run wait for Enter.
   if (task.kind === 'word' || task.kind === 'run') session.advance();
@@ -304,10 +306,12 @@ describe('learning session: flow', () => {
       liveModelState: () => null,
       stats: () => null,
       startSession: vi.fn(),
+      startWords: vi.fn(),
       endSession,
       introduce: vi.fn(),
       recordAnswer: vi.fn(),
       recordTokens: vi.fn(),
+      recordMeaning: vi.fn(),
     };
     const clock = new Clock0();
     const session = createLearnSession({

@@ -23,7 +23,7 @@ The types are in `model/session.ts`. A mechanic imports only types from it, so t
 
 ### Building a task
 
-- The core gives the plan's task to each mechanic's builder in turn, `typedTask(task, ctx)`, `streamTask(task, ctx)`, then `choiceTask(task, ctx)`; the first that draws the kind returns a `BuiltTask`, the `TaskView` the screen shows and the `TaskRun` that takes its input, and the others return null.
+- The core gives the plan's task to each mechanic's builder in turn, `typedTask(task, ctx)`, `streamTask(task, ctx)`, then `choiceTask(task, ctx)` (a word session asks its kit, below); the first that draws the kind returns a `BuiltTask`, the `TaskView` the screen shows and the `TaskRun` that takes its input, and the others return null.
 - `ctx` (`TaskContext`) holds the task's place in the session line (`n`, `round`), the clock, the rng, the strictness and the learn view when the task is shown, the words' `items`, `clearReveal` (the caret of a stream went on, so the romaji shown is not the next token's) and `answered`.
 - A later kind adds its case to its mechanic's builder, its view to `TaskView` and its feature to `SESSION_FEATURES`; a new mechanic adds its builder to the core's chain.
 - `streamRun` of `model/stream.ts` takes the matcher and a `record` of the token answers, so the fluency run (PR 20) is one more `record` (`recordRun`) on the same stream: one prompt per kana (`compile` of the kana, so a ん before a vowel kana stays `n`), a `run` view (`tokens`, `keys`), one `fluency` event per kana through `recordTokens({ task: 'fluency', w: null, … })`, and one held screen (`WordScreen` `run`, with the wrong kana marked) whose feedback is the `run` line of `TaskLine` (`done`, or the pair of the first wrong kana) with the promise naming every wrong kana. The screen draws it as a card of kind `word` with `KanaWord run` (`ui/session-word.tsx`, `runProps`).
@@ -99,6 +99,20 @@ A recall and a build carry the `mnemonic` a reveal shows, a word and a run their
 - **The end.** The plan's end, or Leave once a word is read (one being judged settles first), sets the phase `read` with `read`: the words in the order read, each with its item and whether a kana of it was read wrong. Leave before the first word is a return to `idle`. `ui/session-reading.tsx` (`ReadingEndScreen`, in the session runtime chunk) draws it, never the summary. `lib/use-enter-key.ts` (Enter as the primary action) and `ui/session-figure.tsx` are shared by the end screens.
 - **The start.** `openReading()` of the runtime loads the index of each track with a kana introduced, leaves out one that fails and the words of `heldNow` (below), and gives `{ session, words }`, or null with no word to read: the home then says the load failed. `session.reading` gives the screen the name of its line and the line of the round.
 
+## The word session
+
+A word session (P13 PR 7) runs on the same core: `startWords(kit)`. Nothing opens one yet.
+
+- **The kit** (`WordKit`) is what only a word session needs: the plan (`createWordPlan` of the model), `build`, which makes a `BuiltTask` of each of its tasks, and `end`. `createWordKit` of `model/meaning.ts` makes one for each session, in the chunk `session-words`; the core imports types only. `openWords()` of the runtime gives `{ session, kit }` once that chunk, the set and the word chunks of the tracks with a kana introduced are in, or null.
+- **One number, two steps.** A word is read (`wordTask` of `model/stream.ts`, a `word` view with its `use`: `new` or `check`), then asked (a `meaning` view, a pick of four on `pickRun` of `model/choice.ts`). `Judged` links them: `then` follows the screens of the reading, or comes at once without them; `second` is what `session.second()` shows on the screen `new` (the key `1`). The two share a tick.
+- **The outcome.** `Judged.outcome` goes to `plan.record` with the kana read wrong under the number, and `session.total` is `plan.size` at each task shown and each outcome.
+- **The screens of a word** (`WordScreen`): `new` (read right, two actions), `later` (a kana of a check read wrong, no question) and `meaning` (the meaning, the one chosen instead, and the hints that `plan.mayName` allows, by language).
+- **An introduction.** The screen with the meaning has `introduces`: the core writes `introduce` and tells the plan `shown` in a deferred callback, then shows it. `leave()` stops the callback, so the word stays new.
+- **The guard.** A question takes nothing in its first `MEANING_GUARD_MS`; `reveal()` there is `I don't know` and shows no notice.
+- **The promise** names the word (`HeldScreen.comesBack`) after a check answered wrong or with `I don't know`, while the round has a place for it.
+- **The round** opens with a `break` view of `of: 'words'`, which holds the plan's `round`.
+- **The end.** The kit keeps the words checked and the errors; `wordsEnd` (`lib/words-end.ts`) makes the `WordsEnd` of the signal `words` from them and from the words of the state at the start and at the end. The phase is `words`. With no first task the phase stays `idle`, and the page must go home.
+
 ## The kana table and the engine binding
 
 The kana table and the binding of `packages/engine` to it live in `pages/learn/lib/prompt` ([ADR 096](../adr/096-learning-only-data-and-sync-format-2.md)): the table (`data`: `basicRows`, `dakutenRows`, `yoonRows`, `extendedRows`, `allKanaRows`), the binding (`engine.ts`: `compile`, `start`, `step`, `isComplete`, `spellingsFor`, `canonical` and the rest of the matcher API) and `canonicalFor` (`canonical.ts`). A recall task and an introduction compile their kana with it. The generated chunks are in `entities/prompt/content/`, read through the `entities/prompt` slice ([entities](entities.md#entitiesprompt)): the stroke chunks (the kana details) and the word chunks (prefetched with the session runtime; P9 PR 13); no phrase chunk is in the build.
@@ -121,4 +135,5 @@ The kana table and the binding of `packages/engine` to it live in `pages/learn/l
 - The session plan (`@nekotype/model/session`: `session.ts` and `placement.ts` of the model; `words.ts` is in `model` from P12, which the home reads) is the chunk `session-plan`, which only the session runtime imports; its group takes those two modules alone (`includeDependenciesRecursively: false`), so the planner and the rest stay in `model`, and `check-budget.mjs` fails a build in which the model or a route imports it.
 - The stream mechanic and `KanaWord` are in the session runtime ([ADR 129](../adr/129-the-stream-mechanic-in-the-session-runtime.md)).
 - `shared/api`, which the sync engine and the report dialog share, is in the chunk `sync-request`: a chunk of its own would be one more file in the preload lists of the initial chunk.
+- `session-words` (`ui/session-words.tsx`) is what only a word session needs. The runtime imports it (`loadWords`), so what the two share stays in the runtime, and `prefetchSessionRuntime` fetches it.
 - `lib/constants.ts` holds the session's constants alone, so it is in the session runtime (`REPLAN_MS` is the home's, in `model/home.ts`).

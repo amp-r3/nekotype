@@ -53,6 +53,7 @@ export {
   WORD_KNOWN_DAYS,
   WORDS_NEW,
   WORDS_PLACES,
+  WORDS_MILESTONE,
 } from './constants';
 export {
   createFsrs,

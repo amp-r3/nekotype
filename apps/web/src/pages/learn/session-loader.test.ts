@@ -1,21 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type * as Loader from './session-loader';
 
-const { loadPart, loadStyles, loadTestResult, prefetchWords, requestMnemonics } = vi.hoisted(
-  () => ({
+const { loadPart, loadStyles, loadTestResult, loadWords, prefetchWords, requestMnemonics } =
+  vi.hoisted(() => ({
     requestMnemonics: vi.fn<() => void>(),
     loadPart: vi.fn<(part: string) => Promise<void>>(),
     loadStyles: vi.fn<() => Promise<void>>(),
     loadTestResult: vi.fn<() => Promise<{ TestResultScreen: () => null }>>(),
+    loadWords: vi.fn<() => Promise<object>>(),
     prefetchWords: vi.fn<() => void>(),
-  }),
-);
+  }));
 
 vi.mock('@/shared/i18n', () => ({ loadDictionaryPart: loadPart }));
 vi.mock('@/entities/learn', () => ({ requestMnemonics }));
 vi.mock('./ui/session-runtime', () => ({
   loadSessionStyles: loadStyles,
   loadTestResult,
+  loadWords,
   prefetchWords,
 }));
 
@@ -32,6 +33,8 @@ beforeEach(() => {
   loadStyles.mockResolvedValue(undefined);
   loadTestResult.mockReset();
   loadTestResult.mockResolvedValue({ TestResultScreen: () => null });
+  loadWords.mockReset();
+  loadWords.mockResolvedValue({});
   prefetchWords.mockReset();
   requestMnemonics.mockReset();
 });
@@ -102,6 +105,16 @@ describe('loadSessionRuntime', () => {
     expect(prefetchWords).not.toHaveBeenCalled();
     await prefetchSessionRuntime();
     expect(prefetchWords).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the code of a word session to the prefetch, which ignores its failure', async () => {
+    loadWords.mockRejectedValueOnce(new Error('offline'));
+    const { loadSessionRuntime, prefetchSessionRuntime } = await freshLoader();
+    await loadSessionRuntime();
+    expect(loadWords).not.toHaveBeenCalled();
+    await expect(prefetchSessionRuntime()).resolves.toBeUndefined();
+    expect(loadWords).toHaveBeenCalledTimes(1);
+    expect(loadTestResult).toHaveBeenCalledTimes(1);
   });
 });
 

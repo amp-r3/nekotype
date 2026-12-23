@@ -23,6 +23,8 @@ import type {
   TaskContext,
   TaskPort,
   TaskRun,
+  TokenMarks,
+  WordUse,
 } from './session';
 
 // The stream mechanic of a session (P9 plan, D21, D22): a word typed as one stream, token by token,
@@ -223,15 +225,26 @@ function streamRun({ matcher, record }: Stream, ctx: TaskContext): TaskRun {
   };
 }
 
-/**
- * A finished word: its events, and the screens of its answer (decisions 163, 164; D23): its first
- * wrong kana as a recall's error, the rules it broke, then the word with every error marked, its
- * reading and its meaning. A right word and a slip have the last one alone.
- */
+/** A word read: what its recorded answers were judged to be. */
+export type ReadingDone = {
+  /** The kana judged `wrong`, each once. */
+  readonly wrong: readonly LearnKanaKey[];
+  /** A kana was wrong or a rule was broken; a slip is neither. */
+  readonly missed: boolean;
+  /** Every error, by token. */
+  readonly marks: TokenMarks;
+  /** The screens of the errors: the first wrong kana as a recall's error, then the rules broken. */
+  readonly screens: readonly HeldScreen[];
+};
+
+/** What follows a word read, once its events are written: its last screens, or a question. */
+export type AfterReading = (done: ReadingDone, store: SessionStore) => Judged;
+
+/** A finished word: its events, then the screens of its errors and what `after` puts behind them. */
 function recordWord(
   word: WordEntry,
-  item: WordItem | null,
   matcher: Matcher,
+  after: AfterReading,
 ): (answers: readonly TokenAnswer[], store: SessionStore) => Judged {
   return (answers, store) => {
     const verdicts = store.recordTokens({ task: 'word', w: word.text, answers }) ?? [];
@@ -265,7 +278,6 @@ function recordWord(
     });
 
     const wrong = [...errors.keys()];
-    const missed = wrong.length > 0 || rules.length > 0;
     const screens: HeldScreen[] = [];
     for (const [key, { token, named }] of [...errors].slice(0, 1)) {
       // ん as this word is typed: `nn` where one `n` does not complete it (ADR 128).
@@ -283,13 +295,28 @@ function recordWord(
         promise: [],
       });
     }
-    screens.push({
-      word: { kind: 'word', marks, item },
-      error: missed ? MARKED_ERROR : null,
-      promise: wrong,
-    });
-    return { wrong, miss: missed, held: true, error: null, choice: null, mixup: null, screens };
+    return after({ wrong, missed: screens.length > 0, marks, screens }, store);
   };
+}
+
+/** A word that ends with itself: every error marked, its reading and its meaning (decision 163). */
+function withItsMeaning(item: WordItem | null): AfterReading {
+  return ({ wrong, missed, marks, screens }) => ({
+    wrong,
+    miss: missed,
+    held: true,
+    error: null,
+    choice: null,
+    mixup: null,
+    screens: [
+      ...screens,
+      {
+        word: { kind: 'word', marks, item },
+        error: missed ? MARKED_ERROR : null,
+        promise: wrong,
+      },
+    ],
+  });
 }
 
 /**
@@ -388,6 +415,44 @@ function mnemonicsOf(matcher: Matcher): readonly (string | null)[] {
   );
 }
 
+/** A word as a stream takes it, its kana by token and its romaji. */
+export function wordLine(
+  text: string,
+  strictness: TaskContext['strictness'],
+): { readonly matcher: Matcher; readonly tokens: readonly string[]; readonly reading: string } {
+  const matcher = compile([{ key: text, text }], strictness);
+  return {
+    matcher,
+    tokens: matcher.tokens.map((token) => token.glyph),
+    reading: wordRomaji(matcher),
+  };
+}
+
+/** A word to type: `use` is what for, `after` what its answer leads to. */
+export function wordTask(
+  word: WordEntry,
+  { use, closing = false }: { readonly use: WordUse; readonly closing?: boolean },
+  ctx: TaskContext,
+  after: AfterReading,
+): BuiltTask {
+  const { text } = word;
+  const { matcher, tokens, reading } = wordLine(text, ctx.strictness);
+  return {
+    view: {
+      kind: 'word',
+      n: ctx.n,
+      round: ctx.round,
+      use,
+      text,
+      tokens,
+      reading,
+      closing,
+      mnemonics: mnemonicsOf(matcher),
+    },
+    run: streamRun({ matcher, record: recordWord(word, matcher, after) }, ctx),
+  };
+}
+
 /** A word, a rule introduction or a fluency run of the plan, built for the screen; else null. */
 export function streamTask(task: SessionTask, ctx: TaskContext): BuiltTask | null {
   if (task.kind === 'fluency') {
@@ -422,33 +487,19 @@ export function streamTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
       run: streamRun({ matcher, record: recordPlace(keys) }, ctx),
     };
   }
-  if (task.kind !== 'word' && task.kind !== 'rule') return null;
-  const { n, round, strictness } = ctx;
-  const word = task.kind === 'word' ? task.word : task.example;
-  const { text } = word;
-  const matcher = compile([{ key: text, text }], strictness);
-  const tokens = matcher.tokens.map((token) => token.glyph);
-  const romaji = wordRomaji(matcher);
-  if (task.kind === 'rule') {
-    const { key, again } = task;
-    const { marks, letters } = marksOfRule(matcher, key);
-    return {
-      view: { kind: 'rule', n, round, key, again, text, tokens, marks, romaji, letters },
-      run: introductionRun({ key, romaji, sound: null }, ctx),
-    };
+  if (task.kind === 'word') {
+    const { word, closing } = task;
+    const item = ctx.items.get(word.text) ?? null;
+    return wordTask(word, { use: 'read', closing }, ctx, withItsMeaning(item));
   }
-  const item = ctx.items.get(text) ?? null;
+  if (task.kind !== 'rule') return null;
+  const { n, round } = ctx;
+  const { key, again, example } = task;
+  const { text } = example;
+  const { matcher, tokens, reading: romaji } = wordLine(text, ctx.strictness);
+  const { marks, letters } = marksOfRule(matcher, key);
   return {
-    view: {
-      kind: 'word',
-      n,
-      round,
-      text,
-      tokens,
-      reading: romaji,
-      closing: task.closing,
-      mnemonics: mnemonicsOf(matcher),
-    },
-    run: streamRun({ matcher, record: recordWord(word, item, matcher) }, ctx),
+    view: { kind: 'rule', n, round, key, again, text, tokens, marks, romaji, letters },
+    run: introductionRun({ key, romaji, sound: null }, ctx),
   };
 }

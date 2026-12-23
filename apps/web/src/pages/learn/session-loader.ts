@@ -2,10 +2,12 @@ import { loadDictionaryPart } from '@/shared/i18n';
 import { requestMnemonics } from '@/entities/learn';
 import type {
   loadTestResult,
+  loadWords,
   openReading,
   openSession,
   openSummaryModel,
   openTest,
+  openWords,
   prefetchWords,
   ReadingEndScreen,
   SessionScreen,
@@ -17,9 +19,11 @@ type SessionRuntime = {
   readonly openSession: typeof openSession;
   readonly openTest: typeof openTest;
   readonly openReading: typeof openReading;
+  readonly openWords: typeof openWords;
   readonly openSummaryModel: typeof openSummaryModel;
   readonly prefetchWords: typeof prefetchWords;
   readonly loadTestResult: typeof loadTestResult;
+  readonly loadWords: typeof loadWords;
   readonly SessionScreen: typeof SessionScreen;
   readonly SummaryScreen: typeof SummaryScreen;
   readonly ReadingEndScreen: typeof ReadingEndScreen;
@@ -84,11 +88,11 @@ export async function loadTestRuntime(): Promise<TestRuntime | null> {
 
 /**
  * Fetches the session code, its strings and its stylesheet ahead of time, and then the result of a
- * test, so that a test can be taken without the network, and the word chunk of the selected track
- * once it has an introduced kana (P9 plan, D20); a failure is ignored.
+ * test and the code of a word session, so that both can be taken without the network, and the word
+ * chunk of the selected track once it has an introduced kana (P9 plan, D20); a failure is ignored.
  */
 export async function prefetchSessionRuntime(): Promise<void> {
   const runtime = await fetchRuntime();
   runtime?.prefetchWords();
-  await runtime?.loadTestResult().catch(() => undefined);
+  await Promise.allSettled([runtime?.loadTestResult(), runtime?.loadWords()]);
 }
