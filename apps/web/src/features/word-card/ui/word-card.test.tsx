@@ -40,6 +40,7 @@ vi.mock('@/entities/learn', async (original) => {
     [
       ...kana.map((k, n) => intro(`hiragana:${k}`, { at: n * 1000, n: n + 1 })),
       intro('word:ありがとう', { at: 10_000, n: 10 }),
+      intro('word:バカ', { at: 11_000, n: 11 }),
     ],
     { stats: true },
   );
@@ -257,6 +258,32 @@ describe('the word card', () => {
     });
     await open('うがい');
     expect(stateRow()).toBeUndefined();
+  });
+
+  it('gives a word of the set its hint in the language of the interface', async () => {
+    await open('これ');
+    expect(card()?.textContent).toContain('こ is near me, そ near you, あ far from us both');
+    await act(async () => {
+      await setLocale('ru');
+    });
+    expect(card()?.textContent).toContain('こ — рядом со мной');
+  });
+
+  it('names the other spelling, and on its card the main one with the same state', async () => {
+    await open('ばか');
+    expect(card()?.textContent).toContain(t('word.same', { word: 'バカ' }));
+    const state = stateRow();
+    await act(() => {
+      closeWordCard();
+    });
+    await act(() => {
+      openWordCard({ track: 'katakana', id: 'w:katakana:バカ' });
+    });
+    await vi.waitFor(() => {
+      expect(card()?.querySelector('h2')?.textContent).toBe('バカ');
+    });
+    expect(card()?.textContent).toContain(t('word.also', { word: 'ばか' }));
+    expect(stateRow()).toBe(state);
   });
 
   it('closes by ✕ and as Esc does, and gives the focus back to the opener', async () => {
