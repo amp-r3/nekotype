@@ -3,7 +3,7 @@ import type { ReadonlySignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import { useComputed, useSignal, useSignalEffect } from '@preact/signals';
-import { locale, pluralForm, t, tPlural, tPluralParts } from '@/shared/i18n';
+import { locale, pluralForm, t, tPlural } from '@/shared/i18n';
 import { shownMeaning } from '@/entities/prompt';
 import { cx, setImmersive, useMediaQuery } from '@/shared/lib';
 import { Button, Notice } from '@/shared/ui';
@@ -17,6 +17,16 @@ import { displayRomaji, rowLabel } from '@/entities/learn';
 import type { Feedback, FeedbackPair, TaskLine } from '../lib/feedback';
 import { useSessionInput } from '../lib/use-session-input';
 import type { LearnSession, Notice as SessionNotice, TaskView } from '../model/session';
+import {
+  MeaningCards,
+  meaningLabels,
+  meaningLines,
+  meaningProps,
+  roundProgress,
+  wordSentence,
+  wordsBreakProps,
+  wordsRoundTitle,
+} from './session-meaning';
 import { ReportAction, SessionReport } from './session-report';
 import type { ReportRequested } from './session-report';
 import { jp, kanaOfKey, mono, rich, withKana } from './session-text';
@@ -73,17 +83,18 @@ function announce(task: TaskView, session: LearnSession): string {
     case 'mismatch':
       return t('session.ask.mismatch', { word: task.text, count: task.keys.length });
     case 'word':
-      return t('session.ask.recall', { kana: task.text });
+      return task.use === 'new'
+        ? t('words.ask.new', { word: task.text })
+        : t('session.ask.recall', { kana: task.text });
     case 'run':
     case 'place':
       return tPlural('session.ask.run', task.tokens.length);
     case 'rule':
       return ruleSentence(task);
-    // The states of a word session have no text yet: P13 PR 8 draws them, and nothing opens one.
     case 'meaning':
-      return '';
+      return t('words.ask.meaning', { word: task.text, count: task.options.length });
     case 'break':
-      if (task.of === 'words') return '';
+      if (task.of === 'words') return wordsRoundTitle(task.items);
       if (task.of === 'test') {
         return t('test.open.title', { track: t(`learn.track.${session.track}`) });
       }
@@ -141,15 +152,17 @@ function mismatchSub(
 }
 
 // A test names its own way to leave (decision 182); Esc says `I don't know this kana` in both
-// (decision 206). The line of a reading session says `reading · 12 of 20` (decision 201).
-function labels(test: boolean, reading: boolean): TaskLabels {
+// (decision 206). The line of a reading session says `reading · 12 of 20` (decision 201), of a word
+// session `words · 7 of 18`.
+function labels(session: LearnSession, test: boolean): TaskLabels {
+  const name = session.ofWords ? 'words.name' : session.reading ? 'read.name' : 'session.learning';
   return {
     leave: t(test ? 'test.leave' : 'session.leave'),
     show: t('session.show'),
     showTouch: t('session.showTouch'),
     showAnswer: t('session.showAnswer'),
     type: t('session.type'),
-    learning: t(reading ? 'read.name' : 'session.learning'),
+    learning: t(name),
     of: t('session.of'),
     round: t('session.round'),
     newKana: t('session.newKana'),
@@ -358,24 +371,6 @@ function breakStage(
   );
 }
 
-// The session line on the round's screen: `round · 3 kana`.
-function roundProgress(count: number): JSX.Element {
-  return (
-    <>
-      <span className="nk-task__kind">{t('session.round')} · </span>
-      {tPluralParts('session.round.kana', count).map((part, i) =>
-        part.param ? (
-          <span key={i} className="nk-task__n">
-            {part.text}
-          </span>
-        ) : (
-          part.text
-        ),
-      )}
-    </>
-  );
-}
-
 /**
  * One learning session on screen. It renders once per task and once per answer it shows; a
  * keystroke goes through the controller of the task and the notice is a text node bound to a
@@ -454,24 +449,28 @@ export function SessionScreen({
     if (live.current !== null && task !== null) live.current.textContent = announce(task, session);
   }, [task, session]);
 
-  // The last screen of a word: a screen reader hears its reading and its meaning. A report asked for
+  // The last screen of a word: a screen reader hears its reading and its meaning; in a word session
+  // what it can do next, too. A report asked for
   // before it and still loading is dropped when the session goes on.
   useEffect(() => {
     if (live.current !== null && task?.kind === 'word' && word?.kind === 'word') {
       const meaning = word.item === null ? '' : shownMeaning(word.item, locale.peek()).text;
       live.current.textContent = [task.reading, meaning].join(' · ');
+    } else if (live.current !== null && task !== null && word !== null) {
+      const sentence = wordSentence(task, word, coarse);
+      if (sentence !== null) live.current.textContent = sentence;
     }
     return () => {
       reportAsked.value = null;
       reportFailed.value = false;
     };
-  }, [task, word, reportAsked, reportFailed]);
+  }, [task, word, coarse, reportAsked, reportFailed]);
 
   if (task === null) return null;
   const test = task.kind === 'place' || (task.kind === 'break' && task.of === 'test');
 
   const line: TaskSession = {
-    kind: 'learning',
+    kind: session.ofWords ? 'words' : 'learning',
     n: task.n,
     total: session.total,
     misses,
@@ -503,7 +502,9 @@ export function SessionScreen({
 
   // A held answer waits for Enter, Space or a click (decision 160): an error, a wrong choice, a word.
   const held = feedback !== null || choice?.correct === false || word !== null;
-  const wrong = feedback !== null;
+  // `I don't know` at a question leaves nothing red (decision 231).
+  const wrong = feedback !== null && !(task.kind === 'meaning' && choice === null);
+  const right = task.kind === 'meaning' && choice?.correct === true;
 
   const shown = (): Partial<KanaTaskProps> => {
     switch (task.kind) {
@@ -559,7 +560,7 @@ export function SessionScreen({
         };
       }
       case 'word':
-        return wordProps(task, word, feedback);
+        return wordProps(task, word, feedback, session.second);
       case 'rule':
         return ruleProps(task);
       case 'run':
@@ -567,9 +568,9 @@ export function SessionScreen({
       case 'place':
         return placeProps(task, session.track, session.total);
       case 'meaning':
-        return {};
+        return meaningProps(task, word, choice);
       case 'break':
-        if (task.of === 'words') return {};
+        if (task.of === 'words') return wordsBreakProps(task.items, session.advance);
         if (task.of === 'test') {
           return {
             progress: testLine(session.track, 0, session.total),
@@ -578,19 +579,23 @@ export function SessionScreen({
         }
         return {
           // `round · 3 kana`; before the closing word the line is the session's own.
-          ...(task.of === 'round' ? { progress: roundProgress(task.keys.length) } : {}),
+          ...(task.of === 'round'
+            ? { progress: roundProgress('session.round.kana', task.keys.length) }
+            : {}),
           stage: breakStage(task, session.reading, session.advance),
         };
     }
   };
 
   const lines =
-    feedback === null
-      ? null
-      : word?.kind === 'rule' && task.kind === 'word'
-        ? ruleErrorLines(task, word.rules)
-        : feedbackLines(feedback);
-  const reported = word?.kind === 'word' ? word.item : null;
+    word?.kind === 'meaning'
+      ? meaningLines(word)
+      : feedback === null
+        ? null
+        : word?.kind === 'rule' && task.kind === 'word'
+          ? ruleErrorLines(task, word.rules)
+          : feedbackLines(feedback);
+  const reported = word?.kind === 'word' || word?.kind === 'meaning' ? word.item : null;
   // A kana's introduction keeps two lines for its mnemonic, shown or not, and reveals nothing.
   const intro = task.kind === 'introduction' ? task : null;
   const mnemonic = intro?.mnemonic ?? null;
@@ -694,17 +699,13 @@ export function SessionScreen({
         kind={taskKind(task)}
         {...shown()}
         session={line}
-        labels={labels(test, session.reading)}
-        answered={wrong ? 'wrong' : null}
+        labels={{ ...labels(session, test), ...meaningLabels(task, word) }}
+        answered={wrong ? 'wrong' : right ? 'right' : null}
         held={held}
-        {...(feedback === null
+        {...(lines === null ? {} : { feedback: lines })}
+        {...(feedback === null || feedback.promise.length === 0
           ? {}
-          : {
-              feedback: lines,
-              ...(feedback.promise.length > 0
-                ? { promise: promiseLine(feedback.promise, session.reading) }
-                : {}),
-            })}
+          : { promise: promiseLine(feedback.promise, session.reading) })}
         {...(reported === null
           ? {}
           : {
@@ -743,6 +744,16 @@ export function SessionScreen({
               {kanaOfKey(option)}
             </OptionCard>
           ))}
+        {task.kind === 'meaning' && (
+          <MeaningCards
+            task={task}
+            screen={word}
+            answered={choice !== null}
+            stateOf={optionState}
+            labelOf={labelProp}
+            onChoose={session.choose}
+          />
+        )}
         {task.kind === 'script' &&
           SCRIPT_NAMES.map((name, index) => (
             <OptionCard

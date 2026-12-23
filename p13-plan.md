@@ -279,8 +279,9 @@ The key `1` calls `second()` in the phase `waiting` on the screen `new` (`use-se
 
 By design decisions 226–232 and the README of `KanaTask` in the design export; the API is that of 244 (`session.kind: 'words'`, `options.meaning`, `quietCaption`, `second`; `OptionCard` `meaning` and `caption`; `KanaWord` `meaningLang` and `meaningDim`).
 
-- The props of the new states stand in `ui/session-meaning.tsx`, in the runtime; the strings in the part `session`.
-- **The round's screen** is a `break` with `of: 'words'` and the plan's `round` in `items`. Its title: only new words, only kana, only missed words, kana and missed words, or, for new words with anything else, `new words and errors`.
+- The props of the new states stand in `ui/session-meaning.tsx`, in the runtime; the strings in the part `session`, as `words.*` (`words.count` is `14 words`, which the end page can use). `session.ofWords` tells the screen that a word session runs.
+- The page's `onEnd` does not know the phase `words` yet: PR 9 adds it with the end page.
+- **The round's screen** is a `break` with `of: 'words'` and the plan's `round` in `items`. Its title: only new words, only kana, only missed words, kana and missed words, or, for new words with anything else, `new words and errors`; one word alone has the singular.
 - **`report a problem`** names the item of the word chunk, `w:<script>:<reading>`, as today.
 - A keystroke renders nothing: the question and its marks are drawn at the answer's one render, as a choice.
 

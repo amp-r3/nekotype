@@ -101,7 +101,7 @@ A recall and a build carry the `mnemonic` a reveal shows, a word and a run their
 
 ## The word session
 
-A word session (P13 PR 7) runs on the same core: `startWords(kit)`. Nothing opens one yet.
+A word session (P13 PR 7) runs on the same core: `startWords(kit)`. Nothing opens one yet. Its screens are in [learn-screens.md](learn-screens.md#the-word-session), which `session.ofWords` tells that a word session runs.
 
 - **The kit** (`WordKit`) is what only a word session needs: the plan (`createWordPlan` of the model), `build`, which makes a `BuiltTask` of each of its tasks, and `end`. `createWordKit` of `model/meaning.ts` makes one for each session, in the chunk `session-words`; the core imports types only. `openWords()` of the runtime gives `{ session, kit }` once that chunk, the set and the word chunks of the tracks with a kana introduced are in, or null.
 - **One number, two steps.** A word is read (`wordTask` of `model/stream.ts`, a `word` view with its `use`: `new` or `check`), then asked (a `meaning` view, a pick of four on `pickRun` of `model/choice.ts`). `Judged` links them: `then` follows the screens of the reading, or comes at once without them; `second` is what `session.second()` shows on the screen `new` (the key `1`). The two share a tick.

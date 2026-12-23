@@ -9,7 +9,8 @@ import { createTaskController } from './task-controller';
 import type { TaskController, TaskKind } from './task-controller';
 
 export type TaskSession = {
-  readonly kind: 'learning';
+  // `words`: a word session, whose heights below 640px are its own (decisions 226, 227).
+  readonly kind: 'learning' | 'words';
   // The task on display, from 1; it grows after every task, introductions included.
   readonly n: number;
   readonly total: number;
@@ -80,6 +81,8 @@ export type KanaTaskProps = {
   // The line over the prompt that names the kind; its place is held when it is empty. By default
   // `labels.newKana` for an introduction, `labels.which` for a recognition, none for the rest.
   readonly caption?: ComponentChildren;
+  // The check of a word: below 640px the caption takes no line, a screen reader still hears it (227).
+  readonly quietCaption?: boolean;
   // Introduction: the kana's row under the hint.
   readonly row?: TaskRow;
   // A stage the caller draws in place of the built one: a word's, a break's.
@@ -97,6 +100,13 @@ export type KanaTaskProps = {
   readonly promise?: ComponentChildren;
   // The answer waits for Enter, Space or a click: `next` takes the key line, the notice is hidden.
   readonly held?: boolean;
+  // Held: a second action beside `next`, a key and its name; a text button on a touch screen, on the
+  // left (decision 230).
+  readonly second?: {
+    readonly hint: string;
+    readonly label: string;
+    readonly onClick: () => void;
+  };
   // What stands at the end of the key line in place of `click to focus`.
   readonly footEnd?: ComponentChildren;
   // The content of the reserved notice line.
@@ -107,18 +117,20 @@ export type KanaTaskProps = {
   readonly noticeLines?: 1 | 2;
   // Recognition: the options, as many columns as `count` (2 or 3; four by default), `large` kana
   // (contrast), `find` the error (a card per kana of a word), `romaji` the line under each kana
-  // that gives the romaji after a wrong choice (decision 211).
+  // that gives the romaji after a wrong choice (decision 211), `meaning` the four meanings of a word
+  // two by two, with `labels.show` in the key line until the answer (decisions 226, 228).
   readonly options?: {
     readonly count?: 2 | 3;
     readonly large?: boolean;
     readonly find?: boolean;
     readonly romaji?: boolean;
+    readonly meaning?: boolean;
   };
   // Recognition: the OptionCards.
   readonly children?: ComponentChildren;
   readonly labels: TaskLabels;
   readonly onLeave?: () => void;
-  // Recall under a touch screen, which has no Esc: the "I don't know" button.
+  // Under a touch screen, which has no Esc: the "I don't know" button.
   readonly onShow?: () => void;
   // The romaji Esc showed, '' before: the key line then reads `type nu` in place of the Esc hint
   // (decision 206). A signal bound to the DOM, so a reveal renders nothing.
@@ -161,6 +173,7 @@ export function KanaTask({
   romaji,
   promptKana,
   caption,
+  quietCaption = false,
   row,
   stage,
   session,
@@ -170,6 +183,7 @@ export function KanaTask({
   feedback,
   promise,
   held = false,
+  second,
   footEnd,
   notice,
   noticeLines = 1,
@@ -224,6 +238,8 @@ export function KanaTask({
           ? labels.which
           : null;
   const captioned = heading !== null && heading !== false && heading !== '';
+  const ofWords = session.kind === 'words';
+  const meanings = options?.meaning === true;
   const hasPromise = promise !== undefined && promise !== null && promise !== false;
   const rowUp =
     noticeLines === 2 && kind === 'introduction' && stage === undefined && row !== undefined;
@@ -365,7 +381,9 @@ export function KanaTask({
         </span>
       );
     }
-    if (kind !== 'recall' && kind !== 'word') return null;
+    // The question about a meaning asks until it is answered.
+    const asks = meanings && (answered ?? null) === null;
+    if (kind !== 'recall' && kind !== 'word' && !asks) return null;
     const ask = isCoarse ? (
       <Button
         variant="text"
@@ -382,7 +400,7 @@ export function KanaTask({
         <Kbd>{labels.esc}</Kbd> {labels.show}
       </span>
     );
-    if (revealed === undefined) return ask;
+    if (revealed === undefined || asks) return ask;
     // Every hint is in the markup and a signal picks one, so a key or a reveal renders nothing. A
     // touch screen keeps its button with a rejected key.
     const withAnswer = rejected !== undefined && !isCoarse;
@@ -403,6 +421,19 @@ export function KanaTask({
     );
   };
 
+  const secondHint = (): ComponentChildren => {
+    if (!held || second === undefined) return null;
+    return isCoarse ? (
+      <Button variant="text" size="sm" className="nk-task__second" onClick={second.onClick}>
+        {second.label}
+      </Button>
+    ) : (
+      <span className="nk-task__hint">
+        <Kbd>{second.hint}</Kbd> {second.label}
+      </span>
+    );
+  };
+
   return (
     <section
       ref={root}
@@ -411,6 +442,8 @@ export function KanaTask({
       className={cx(
         'nk-task',
         `nk-task--${kind}`,
+        ofWords && 'nk-task--words',
+        meanings && 'nk-task--meaning',
         noticeLines === 2 && 'is-notice-2',
         isCoarse && 'is-coarse',
         isWrong && 'is-wrong',
@@ -455,7 +488,11 @@ export function KanaTask({
         <div data-task-stage className="nk-task__stage">
           {!isBreak && (
             <span
-              className={cx('nk-task__caption text-ui-caption', !captioned && 'is-empty')}
+              className={cx(
+                'nk-task__caption text-ui-caption',
+                !captioned && 'is-empty',
+                quietCaption && 'is-quiet',
+              )}
               aria-hidden={captioned ? undefined : 'true'}
             >
               {rowUp ? (
@@ -487,6 +524,7 @@ export function KanaTask({
               options?.large === true && 'is-large',
               options?.find === true && 'nk-task__options--find',
               options?.romaji === true && 'nk-task__options--romaji',
+              meanings && 'nk-task__options--meaning',
             )}
             role="group"
             aria-label={labels.options}
@@ -509,13 +547,15 @@ export function KanaTask({
       {!isBreak && <div className="nk-task__notice">{notice}</div>}
       {!isBreak && (
         <div className="nk-task__foot text-ui-caption">
-          {held && hasPromise && (
-            // Below 640px the promise stands here, left of `next`; the status above reads it out.
+          {held && hasPromise && !(ofWords && footEnd !== undefined) && (
+            // Below 640px the promise stands here, left of `next`; the status above reads it out. In a
+            // word session it gives way to `report a problem` (decision 231).
             <span className="nk-task__foot-promise" aria-hidden="true">
               {promise}
             </span>
           )}
           {keyHint()}
+          {secondHint()}
           {footEnd ?? (
             <span className="nk-task__focus" aria-live="polite">
               {labels.focus}
