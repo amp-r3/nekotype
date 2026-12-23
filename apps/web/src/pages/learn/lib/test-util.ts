@@ -1,17 +1,18 @@
 import { describe, foldLog } from '@nekotype/model';
-import type { LearnView } from '@nekotype/model';
+import type { LearnView, SetWord, SpareMeaning } from '@nekotype/model';
 import { LEARN_GAPS, answer, intro, learnAts } from '@nekotype/model/testing';
 import type {
   Clock,
   LearnKanaKey,
   LogEvent,
+  MeaningKey,
   Rng,
   Scheduler,
   TimeoutHandle,
 } from '@nekotype/shared/types';
 import { createLearnStore, keyOf } from '@/entities/learn';
 import type { LearnStore } from '@/entities/learn';
-import type { WordItem } from '@/entities/prompt';
+import type { LoadedSet, SetItem, WordItem } from '@/entities/prompt';
 import { wordEntry } from '@nekotype/model/session';
 import type { WordEntry } from '@nekotype/model/session';
 import { createMemoryDb } from '@/shared/lib';
@@ -79,6 +80,43 @@ export function wordsOf(
     items,
     features: SESSION_FEATURES,
   };
+}
+
+/** A word of the set in a test: a noun without a group or a hint unless it says otherwise. */
+export type SetRow = Partial<Pick<SetWord, 'cls' | 'groups'>> &
+  Partial<Pick<SetItem, 'hint' | 'names'>> & { readonly text: string };
+
+/** A set of words for a word session, each with a meaning, and 4 spare nouns of each track. */
+export function loadedSetOf(rows: readonly SetRow[]): LoadedSet {
+  const words: SetWord[] = [];
+  const spares: SpareMeaning[] = [];
+  const byKey = new Map<MeaningKey, SetItem>();
+  const item = (key: MeaningKey, name: string, text: string | null): SetItem => ({
+    key,
+    text,
+    also: null,
+    meaning: { en: `meaning of ${name}`, ru: `значение ${name}` },
+    hint: {},
+    names: {},
+  });
+  for (const { text, cls = 'noun', groups = [], hint = {}, names = {} } of rows) {
+    const entry = wordEntry(text);
+    if (entry === null) throw new Error(`${text} is no word`);
+    const key = `word:${text}` as const;
+    words.push({ key, entry, also: null, cls, groups });
+    byKey.set(key, { ...item(key, text, text), hint, names });
+  }
+  for (const track of ['hiragana', 'katakana'] as const) {
+    for (let i = 1; i <= 4; i++) {
+      const key = `spare:${track}-${i}` as const;
+      spares.push({ key, track, cls: 'noun', groups: [] });
+      byKey.set(key, item(key, `${track} ${i}`, null));
+    }
+  }
+  const byText = new Map(
+    [...byKey.values()].flatMap((each) => (each.text === null ? [] : [[each.text, each] as const])),
+  );
+  return { set: { words, spares }, byText, byKey };
 }
 
 /** Tests only: numbers the events of one device and folds them into a view. */

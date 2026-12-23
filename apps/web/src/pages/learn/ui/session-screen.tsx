@@ -79,7 +79,11 @@ function announce(task: TaskView, session: LearnSession): string {
       return tPlural('session.ask.run', task.tokens.length);
     case 'rule':
       return ruleSentence(task);
+    // The states of a word session have no text yet: P13 PR 8 draws them, and nothing opens one.
+    case 'meaning':
+      return '';
     case 'break':
+      if (task.of === 'words') return '';
       if (task.of === 'test') {
         return t('test.open.title', { track: t(`learn.track.${session.track}`) });
       }
@@ -104,6 +108,7 @@ function taskKind(task: TaskView): KanaTaskProps['kind'] {
     case 'contrast':
     case 'script':
     case 'mismatch':
+    case 'meaning':
       return 'recognition';
     // A build is typed like a word: a stage of its own, the caret in it.
     case 'build':
@@ -178,6 +183,7 @@ function mnemonicsOf(task: TaskView): readonly (string | null)[] | null {
     case 'transfer':
     case 'script':
     case 'mismatch':
+    case 'meaning':
     case 'place':
     case 'break':
       return null;
@@ -315,7 +321,7 @@ function promiseLine(kana: readonly string[], reading: boolean): ComponentChildr
 // The closing word's screen and the round's (decisions 162, 165): the cat, a title, the kana, one
 // line and `start`. After the round of a reading session comes its end, not a summary (201).
 function breakStage(
-  task: Extract<TaskView, { kind: 'break' }>,
+  task: Extract<TaskView, { kind: 'break'; keys: unknown }>,
   reading: boolean,
   onStart: () => void,
 ): ComponentChildren {
@@ -560,7 +566,10 @@ export function SessionScreen({
         return runProps(task, word);
       case 'place':
         return placeProps(task, session.track, session.total);
+      case 'meaning':
+        return {};
       case 'break':
+        if (task.of === 'words') return {};
         if (task.of === 'test') {
           return {
             progress: testLine(session.track, 0, session.total),

@@ -28,7 +28,7 @@ function isLinkOrControl(target: EventTarget | null): boolean {
 /**
  * Binds a learning session to the keyboard: letters through the input source (also Esc and
  * Backspace), the numbers 1–9 and Enter or Space for the choice and the pause after a wrong one,
- * Enter for the answer while a rejected key stands (P16 plan, D7),
+ * Enter for the answer while a rejected key stands (P16 plan, D7), 1 for `I already know it`,
  * and the markers of a task that lost the window or the field. The hidden field belongs to the page and keeps the
  * focus through the session. Nothing here sets component state, so a key renders nothing.
  */
@@ -72,6 +72,12 @@ export function useSessionInput(
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
       const index = optionIndex(event);
+      // `I already know it`, once a new word is read (design decision 230).
+      if (index === 0 && session.phase.value === 'waiting' && session.word.value?.kind === 'new') {
+        event.preventDefault();
+        if (!event.repeat) session.second();
+        return;
+      }
       if (index >= 0 && session.phase.value === 'task') {
         event.preventDefault();
         if (!event.repeat) session.choose(index);

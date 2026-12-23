@@ -22,10 +22,12 @@ export function sandboxStore(
     liveModelState: store.liveModelState,
     stats: store.stats,
     startSession: () => undefined,
+    startWords: () => undefined,
     endSession: () => undefined,
     introduce: () => undefined,
     recordAnswer: ({ task, key, ok, hint, wrong, alt, misses }) =>
       verdict({ task, k: key, ok, hint, wrong, alt, misses, w: null }),
+    recordMeaning: () => undefined,
     recordTokens: ({ task, w, answers }) =>
       answers
         .filter((token) => !isRuleKey(token.key))

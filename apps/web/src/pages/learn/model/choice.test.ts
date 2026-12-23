@@ -32,6 +32,7 @@ function fakeStore(verdict: Verdict): SessionStore & { readonly inputs: AnswerIn
     liveModelState: () => null,
     stats: () => null,
     startSession: () => undefined,
+    startWords: () => undefined,
     endSession: () => undefined,
     introduce: () => undefined,
     recordAnswer: (input) => {
@@ -39,6 +40,7 @@ function fakeStore(verdict: Verdict): SessionStore & { readonly inputs: AnswerIn
       return input.ok ? 'right' : verdict;
     },
     recordTokens: () => null,
+    recordMeaning: () => undefined,
   };
 }
 

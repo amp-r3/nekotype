@@ -157,6 +157,7 @@ describe('learning session screen', () => {
         task.kind === 'word' ||
         task.kind === 'rule' ||
         task.kind === 'run' ||
+        task.kind === 'meaning' ||
         task.kind === 'place'
       ) {
         throw new Error('a word');
@@ -1278,6 +1279,7 @@ describe('learning session screen', () => {
           task.kind === 'rule' ||
           task.kind === 'run' ||
           task.kind === 'place' ||
+          task.kind === 'meaning' ||
           task.kind === 'mismatch'
         ) {
           throw new Error(`a ${task.kind}`);
@@ -1423,6 +1425,7 @@ describe('learning session screen', () => {
           task === null ||
           task.kind === 'break' ||
           task.kind === 'word' ||
+          task.kind === 'meaning' ||
           task.kind === 'place'
         ) {
           throw new Error('task');

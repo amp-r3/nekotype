@@ -146,3 +146,5 @@ export const WORD_KNOWN_DAYS = 3;
  */
 export const WORDS_NEW = [3, 6] as const;
 export const WORDS_PLACES = [10, 20] as const;
+/** Every so many learned words are marked once, at the end of a word session. */
+export const WORDS_MILESTONE = 25;

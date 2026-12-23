@@ -258,20 +258,20 @@ In `entities/prompt`, on no path of the first load:
 
 ### D11. The core of a word session
 
-`createLearnSession` gains a fourth mode, `startWords(kit: WordKit)`. What only a word session needs is a chunk of its own, `session-words` (`ui/session-words.tsx`, which exports the kit and the end page): the runtime loads it by `loadWords()`, as `loadTestResult` is loaded, and `prefetchSessionRuntime` fetches it. `openWords(): Promise<LearnSession | null>` waits for the chunk, the set and the word items; null when one of them fails.
+`createLearnSession` gains a fourth mode, `startWords(kit: WordKit)`. What only a word session needs is a chunk of its own, `session-words` (`ui/session-words.tsx`, which exports the kit and the end page): the runtime loads it by `loadWords()`, as `loadTestResult` is loaded, and `prefetchSessionRuntime` fetches it. `openWords(): Promise<{ session: LearnSession; kit: WordKit } | null>` waits for the chunk, the set and the word items of the tracks with a kana introduced; null when one of them fails. The page then calls `session.startWords(kit)`.
 
-- **`WordKit`** = `{ plan: WordPlan; build(task, ctx): BuiltTask; end(input): WordsEnd }`; the core imports its types only. `build` stands in `model/meaning.ts`: the reading is a stream of `stream.ts` with a record of its own, the question a pick of four.
+- **`WordKit`** = `{ plan: WordPlan; build(task, ctx): BuiltTask; end(input): WordsEnd }`, made anew for each session; the core imports its types only. `build` stands in `model/meaning.ts`: the reading is a stream of `stream.ts` with a record of its own, the question a pick of four.
 - **One number, two steps.** `Judged` gains `then?: BuiltTask`, shown under the same number after the screens of the answer, at once when there are none. `second?: BuiltTask` is what `session.second()` shows. `outcome?: WordOutcome` goes to `plan.record` with the kana read wrong in the task.
-- **`TaskView`:** `word` gains `use: 'read' | 'new' | 'check'`, its caption; `meaning` is new: `{ kind: 'meaning', n, round, word, tokens, question }`.
-- **`WordScreen`** gains `new` (read right, two actions), `later` (a check read wrong) and `meaning` (`{ chosen: MeaningKey | null }`: the word with its meaning and hint, beside the meaning chosen when there is one).
+- **`TaskView`:** `word` gains `use: 'read' | 'new' | 'check'`, its caption; `meaning` is new: `{ kind: 'meaning', n, round, text, tokens, reading, options, right }`, the options as `SetItem`s, so that the screen looks nothing up in the set.
+- **`WordScreen`** gains `new` (read right, two actions), `later` (a check read wrong) and `meaning` (`{ marks, word: SetItem, chosen: SetItem | null, hint, item }`: the word with its meaning, beside the meaning chosen when there is one; `item` is what a report names).
 - **A new word.** Read without an error, the screen `new` waits: `advance()` shows `meaning`, `second()` the question with `q` `known`. A slip is no error. Read with a wrong kana or a rule error, the screens of the errors come first, then `meaning`, and `known` is not offered. The `intro` event is written when `meaning` shows, in the deferred callback: a word left before that stays new.
 - **A check.** With a kana read wrong, its screens and `later`, outcome `misread`. With an error in っ or ー alone, the screen of the rule, then the question. Else the question at once, without `ANSWER_PAUSE_MS`.
 - **The question** takes `1`–`4`, a click or Esc (`unknown`), and nothing in its first `MEANING_GUARD_MS` = 400 ms: a double tap or a held key belongs to the screen before. Right is held `ANSWER_PAUSE_MS`; wrong and unknown wait. The event is written in the deferred callback, as every answer.
 - **The tick** is `miss` after a reading with an error or a wrong meaning, not after `unknown`.
 - **`session.total`** is `plan.size` when a task is shown and when an answer is recorded: it grows when a misread word comes back, and it may drop when a failed word takes the place of a new one.
 - **The promise** of the round stands after a wrong or unknown answer to a check that has a place in it: `session.promise` with the word.
-- **The hint** is `hint` of the interface's language, when `plan.mayName` allows every word it names.
-- **Leaving** goes home, as from a kana session; what is recorded stays. A session that has no first task goes home too: a pull may have taken it between the home and the start. After the last question: `endSession`, `requestSync`, the phase `words` and the signal `words: ReadonlySignal<WordsEnd | null>`.
+- **The hint:** `hint` of the screen holds, by language, the hints whose named words `plan.mayName` all allows; the screen takes that of the interface.
+- **Leaving** goes home, as from a kana session; what is recorded stays. A session that has no first task stays in the phase `idle`, without a change of it, so the page goes home itself after `startWords`: a pull may have taken the task between the home and the start. After the last question: `endSession`, `requestSync`, the phase `words` and the signal `words: ReadonlySignal<WordsEnd | null>`.
 
 The key `1` calls `second()` in the phase `waiting` on the screen `new` (`use-session-input.ts`), a repeat never.
 
@@ -280,7 +280,7 @@ The key `1` calls `second()` in the phase `waiting` on the screen `new` (`use-se
 By design decisions 226–232 and the README of `KanaTask` in the design export; the API is that of 244 (`session.kind: 'words'`, `options.meaning`, `quietCaption`, `second`; `OptionCard` `meaning` and `caption`; `KanaWord` `meaningLang` and `meaningDim`).
 
 - The props of the new states stand in `ui/session-meaning.tsx`, in the runtime; the strings in the part `session`.
-- **The round's screen** is a `break` with `of: 'words'` and the plan's `round`. Its title: only new words, only kana, only missed words, kana and missed words, or, for new words with anything else, `new words and errors`.
+- **The round's screen** is a `break` with `of: 'words'` and the plan's `round` in `items`. Its title: only new words, only kana, only missed words, kana and missed words, or, for new words with anything else, `new words and errors`.
 - **`report a problem`** names the item of the word chunk, `w:<script>:<reading>`, as today.
 - A keystroke renders nothing: the question and its marks are drawn at the answer's one render, as a choice.
 
@@ -289,7 +289,7 @@ By design decisions 226–232 and the README of `KanaTask` in the design export;
 `lib/words-end.ts` makes `WordsEnd`, `ui/session-words-end.tsx` draws it (design decisions 233, 234), both in `session-words`. It is kept in memory only.
 
 - **`checked`:** the words whose meaning was asked in a check, each once. A word only misread, an introduction and the round do not count.
-- **`errors`:** each word once, with the meaning chosen last or null after `I don't know`, from the checks, `I already know it` and the round, in the order of the first error.
+- **`errors`:** each word once, with the meaning chosen at its last error, null when that was `I don't know`, from the checks, `I already know it` and the round, in the order of the first error.
 - **`introduced`:** new at the start of the session and in the state at its end. **`learned`:** not learned at the start, learned at the end.
 - **`waiting`:** `reviews + more` of `wordOutline` after the session; with 0, the next check from `nextDay`. `no errors` only with no kana and no meaning wrong and no `I don't know`.
 - **The milestone:** with `learned` words of the set at the end, `n` = the greatest multiple of `WORDS_MILESTONE` in it, shown when `n` > `wordsBest`; the whole set when every word is learned and `wordsBest` is below its size, in place of the number.
@@ -316,7 +316,7 @@ export type WordsNow =
 - **The next review** without a task: the day alone when `nextDay` is not after the day of the kana's review.
 - **`failed`** goes to the notice line with `retry`, after the errors of the store and of the session code and before the sign-in notices.
 - **The tiles** of `words you can read now` leave out `heldTexts`; the number counts them.
-- **`onWords`** of the page focuses the hidden field inside the click, loads and starts, as `startReading` does. A failure is `route.loadError`.
+- **`onWords`** of the page focuses the hidden field inside the click, loads and starts, as `startReading` does, and goes home when the phase is still `idle` after `startWords`. A failure is `route.loadError`.
 - `words` in the outline of the kana session becomes `words to read`.
 
 ### D15. The summary and the katakana suggestion
