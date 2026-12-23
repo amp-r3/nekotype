@@ -2,14 +2,18 @@ import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import { locale, t } from '@/shared/i18n';
-import { useOnline } from '@/shared/lib';
+import { defaultClock, useOnline } from '@/shared/lib';
 import { Button, Dialog, Notice } from '@/shared/ui';
 import { KanaCellButton } from '@/shared/ui/kana-cell-button';
+import { CheckTicks } from '@/shared/ui/check-ticks';
 import { focusThen } from '@/shared/ui/opener';
-import { displayRomaji, learnView } from '@/entities/learn';
+import { withKana } from '@/shared/ui/with-kana';
+import { dayOf, displayRomaji, learnView, liveModelState, wordClock } from '@/entities/learn';
 import { shownMeaning, wordReading } from '@/entities/prompt';
 import type { IndexedWord } from '@/entities/prompt';
 import { learnStrictness } from '@/entities/settings';
+import { wordStateLines } from '../lib/word-state-lines';
+import type { WordStateLines } from '../lib/word-state-lines';
 import { useReport } from './use-report';
 
 export type WordCardDialogProps = {
@@ -89,9 +93,69 @@ function WordRules({ word }: { readonly word: IndexedWord }): JSX.Element {
   );
 }
 
+/** The hint of a word of the set, and its other spelling (design decision 241). */
+function WordNotes({ word }: { readonly word: IndexedWord }): JSX.Element | null {
+  const { set } = word;
+  if (set === null || set.text === null) return null;
+  const hint = set.hint[locale.value];
+  const other =
+    word.text !== set.text
+      ? t('word.same', { word: set.text })
+      : set.also === null
+        ? null
+        : t('word.also', { word: set.also });
+  return (
+    <>
+      {[hint, other].map(
+        (line) =>
+          line !== undefined &&
+          line !== null && (
+            <p key={line} className="text-fur-dim">
+              {withKana(line)}
+            </p>
+          ),
+      )}
+    </>
+  );
+}
+
+/** The state of a word of the set and, under it, when it is checked next. */
+function WordStateLine({
+  lines,
+  now,
+}: {
+  readonly lines: WordStateLines;
+  readonly now: number;
+}): JSX.Element {
+  const { name, checks, check } = lines;
+  return (
+    <>
+      <span className="block">
+        {t(`word.state.${name}`)}
+        {checks !== null && (
+          <>
+            {' · '}
+            <CheckTicks done={checks} label={t('word.checks', { count: checks })} />
+          </>
+        )}
+      </span>
+      {check !== null && (
+        <span className="text-fur-dim block">
+          {check.kind === 'due'
+            ? t('word.due')
+            : t(check.kind === 'next' ? 'word.next' : 'word.nextKnown', {
+                when: dayOf(check.day, now),
+              })}
+        </span>
+      )}
+    </>
+  );
+}
+
 /**
  * The card of a word (design decisions 193, 194, 215): the word; its reading, hidden until the
- * learner shows it, and its meaning; its kana and rules; `report a problem`. It writes nothing and grades
+ * learner shows it, and its meaning; for a word of the set its hint, other spelling and state (241);
+ * its kana and rules; `report a problem`. It writes nothing and grades
  * nothing. The host gives it a new `key` for every opening, so each one starts hidden.
  */
 export function WordCardDialog({
@@ -106,6 +170,10 @@ export function WordCardDialog({
   const online = useOnline();
   const meaning = shownMeaning(word, locale.value);
   const report = useReport(open);
+  // Read for the subscription: the fold's state is changed in place.
+  const state = learnView.value === null ? null : liveModelState();
+  const now = defaultClock.now();
+  const lines = state === null ? null : wordStateLines(word, state, wordClock(now));
 
   // The button that had the focus is gone: what it showed takes it, and a screen reader reads it.
   useLayoutEffect(() => {
@@ -189,8 +257,17 @@ export function WordCardDialog({
                 </>
               )}
             </p>
+            <WordNotes word={word} />
           </div>
           <dl className="grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-6 gap-y-4">
+            {lines !== null && (
+              <>
+                <dt className="text-ui-caption text-fur-dim">{t('word.state')}</dt>
+                <dd data-testid="word-card-state">
+                  <WordStateLine lines={lines} now={now} />
+                </dd>
+              </>
+            )}
             <dt className="text-ui-caption text-fur-dim">{t('word.kana')}</dt>
             <dd>
               <WordKana word={word} shown={shown} onOpen={onOpenKana} />

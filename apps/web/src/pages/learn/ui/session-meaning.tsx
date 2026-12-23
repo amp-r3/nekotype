@@ -11,7 +11,8 @@ import { OptionCard } from '@/shared/ui/option-card';
 import type { OptionState } from '@/shared/ui/option-card';
 import type { SetItem } from '@/entities/prompt';
 import type { Choice, LearnSession, TaskView, WordScreen } from '../model/session';
-import { kanaOfKey, withKana } from './session-text';
+import { withKana } from '@/shared/ui/with-kana';
+import { kanaOfKey } from './session-text';
 
 // What the states of a word session give `KanaTask` (P13 plan, D12; design decisions 226–232): a new
 // word and a check once read, the question about a meaning, the meaning, the screen of the round.

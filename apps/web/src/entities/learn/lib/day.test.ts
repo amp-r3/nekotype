@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { dayStart, localDay, wordClock } from './day';
+import { dayOf, dayStart, localDay, wordClock } from './day';
 
 beforeAll(() => {
   process.env['TZ'] = 'America/New_York';
@@ -27,5 +27,18 @@ describe('local day', () => {
     const summer = at(2026, 7, 5, 12);
     expect(wordClock(winter)).toEqual({ now: winter, tz: -300 });
     expect(wordClock(summer)).toEqual({ now: summer, tz: -240 });
+  });
+});
+
+describe('a day without an hour', () => {
+  const now = new Date(2026, 11, 23, 22, 30).getTime();
+  const day = localDay(now);
+
+  it.each<[string, number, string]>([
+    ['today', 0, 'today'],
+    ['tomorrow', 1, 'tomorrow'],
+    ['a later day', 9, 'Jan 1'],
+  ])('is %s', (_name, days, expected) => {
+    expect(dayOf(day + days, now)).toBe(expected);
   });
 });

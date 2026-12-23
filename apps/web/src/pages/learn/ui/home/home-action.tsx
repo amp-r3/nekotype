@@ -4,15 +4,8 @@ import type { Track } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
 import { Button, Parts } from '@/shared/ui';
 import { Cat } from '@/shared/ui/cat';
-import { localDay } from '@/entities/learn';
-import {
-  dayOf,
-  outlineParts,
-  outlineTotal,
-  reasonParts,
-  weakKana,
-  whenOf,
-} from '../../lib/home-copy';
+import { dayOf, localDay } from '@/entities/learn';
+import { outlineParts, outlineTotal, reasonParts, weakKana, whenOf } from '../../lib/home-copy';
 import type { WordsNow } from '../../model/words-now';
 
 const NUMBERS = 'text-mono-romaji text-fur font-mono';

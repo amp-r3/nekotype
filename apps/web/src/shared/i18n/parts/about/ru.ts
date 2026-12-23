@@ -3,6 +3,10 @@ import type { aboutEn } from './en';
 export const aboutRu = {
   'about.sources.title': 'Источники',
   'about.sources.jmdict': 'слова и их значения',
+  'about.sources.lists': 'Списки слов JLPT N5 и N4',
+  'about.sources.listsBy': 'слова для изучения',
+  'about.sources.listsLicence': 'CC BY, версия не указана',
+  'about.sources.mapping': 'статья словаря для каждого слова из списков',
   'about.sources.kanjivg': 'порядок черт и иероглифы-предки',
   'about.terms.title': 'Nekotype',
   'about.terms.code': 'код',

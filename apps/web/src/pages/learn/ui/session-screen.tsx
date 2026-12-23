@@ -29,7 +29,8 @@ import {
 } from './session-meaning';
 import { ReportAction, SessionReport } from './session-report';
 import type { ReportRequested } from './session-report';
-import { jp, kanaOfKey, mono, rich, withKana } from './session-text';
+import { withKana } from '@/shared/ui/with-kana';
+import { jp, kanaOfKey, mono, rich } from './session-text';
 import { buildStage, introductionStage } from './session-parts';
 import { placeProps, testLine, testOpenStage } from './session-test';
 import {

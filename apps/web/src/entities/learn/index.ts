@@ -12,7 +12,7 @@ export {
 
 export { keyOf, trackOfKey } from './lib/keys';
 export { dependenciesOf, keysOfTrack } from './lib/tracks';
-export { dayStart, localDay, wordClock } from './lib/day';
+export { dayOf, dayStart, localDay, wordClock } from './lib/day';
 export type {
   AnswerInput,
   LearnStatus,

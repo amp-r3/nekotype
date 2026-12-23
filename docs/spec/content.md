@@ -82,7 +82,7 @@ The phrase chunks follow with the phase that ships phrases; until then nothing i
 
 Each chunk is the file `<chunk>.json` (for example `words-hiragana.json`). Files are written with sorted keys, 2-space indentation and a final newline, so the build is byte-for-byte reproducible; the folder is excluded from Prettier. `credits.json` is sorted by sentence id.
 
-`kana-words` is built from the two tables of `packages/content`, `kana-words.tsv` and `spare-meanings.tsv` ([Words](learning-words.md#the-set)); nothing in the application loads it yet (planned (P13)). `generate --set` builds it alone, without the downloaded sources, and keeps the other committed chunks; a test compares the committed file with one built from the tables. The manifest counts its two lists as `kana-words` and `spare-meanings`.
+`kana-words` is built from the two tables of `packages/content`, `kana-words.tsv` and `spare-meanings.tsv` ([Words](learning-words.md#the-set)). `generate --set` builds it alone, without the downloaded sources, and keeps the other committed chunks; a test compares the committed file with one built from the tables. The manifest counts its two lists as `kana-words` and `spare-meanings`.
 
 ```ts
 type Texts = { en: string; ru: string };

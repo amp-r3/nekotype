@@ -89,7 +89,7 @@ Part of the [architecture description](README.md) of the current code. The learn
 - `index.ts` exports `WordCardHost`, `openWordCard({ track, id })`, `closeWordCard`, `wordCard` (a signal) and `prefetchWordCard`.
 - `model/open.ts`: the open word as a signal, a new object for each opening. `openWordCard` does nothing while `immersive` is on.
 - `ui/word-card-host.tsx` (in the initial chunk, rendered once by `App.tsx`): loads the dialog with the dictionary part `details` and the word from the index of its track (`lib/loader.ts`). Each opening is a new card by `key`, so its reading starts hidden; a closed card stays mounted until the next one, so closing gives the focus back.
-- `ui/word-card-dialog.tsx` (lazy): the shared `Dialog` with the word as its title; the meaning (`shownMeaning`, with `англ.` after a foreign one), and above it the reading (`wordReading`) behind a button; the kana as `KanaCellButton`s with their state from `learnView`; the rules.
+- `ui/word-card-dialog.tsx` (lazy): the shared `Dialog` with the word as its title; the meaning (`shownMeaning`, with `англ.` after a foreign one), and above it the reading (`wordReading`) behind a button; the kana as `KanaCellButton`s with their state from `learnView`; the rules. A word of the set has its hint, its other spelling and its state too: `lib/word-state-lines.ts` reads the live model state (`liveModelState`, with `learnView` for the subscription).
 - `ui/use-report.ts` loads the report dialog of `entities/prompt` at the first press, and it is drawn beside the card's dialog, not in it.
 - **One dialog at a time.** `App.tsx` gives each host the function that closes its dialog and opens the other. The shared `Dialog` closes in a layout effect and opens in an effect, so the first has given the focus back to its opener before the second takes note of it. Two effects of `App.tsx` drop the pending request of one when the other is asked for, since a dialog that is loading does not block the page.
 - `check-budget.mjs` keeps the dialog's chunk (`WORD_CARD_ENTRY`) lazy, as it does `DETAILS_ENTRY`.
@@ -107,7 +107,7 @@ Part of the [architecture description](README.md) of the current code. The learn
 
 ## The about screen (`pages/about`)
 
-- `pages/about` (a lazy route; ADR 066) shows the sources of the shipped data (`ui/sources-section.tsx`: JMdict and KanjiVG) and the terms of Nekotype (`ui/terms-section.tsx`: code, name and cat, fonts): no phrase authors, no lazy chunk beyond the route, because no phrase is shipped.
+- `pages/about` (a lazy route; ADR 066) shows the sources of the shipped data (`ui/sources-section.tsx`: JMdict, the JLPT lists and their mapping, KanjiVG) and the terms of Nekotype (`ui/terms-section.tsx`: code, name and cat, fonts): no phrase authors, no lazy chunk beyond the route, because no phrase is shipped.
 - The kana audio (P10) and stored data (P14) sections are not rendered yet.
 
 ## The profile screen (`pages/profile`)
