@@ -12,6 +12,7 @@ import type {
   ReadingEndScreen,
   SessionScreen,
   SummaryScreen,
+  wordsEndScreen,
 } from './ui/session-runtime';
 import type { TestResultScreen } from './ui/session-test-result';
 
@@ -24,6 +25,7 @@ type SessionRuntime = {
   readonly prefetchWords: typeof prefetchWords;
   readonly loadTestResult: typeof loadTestResult;
   readonly loadWords: typeof loadWords;
+  readonly wordsEndScreen: typeof wordsEndScreen;
   readonly SessionScreen: typeof SessionScreen;
   readonly SummaryScreen: typeof SummaryScreen;
   readonly ReadingEndScreen: typeof ReadingEndScreen;

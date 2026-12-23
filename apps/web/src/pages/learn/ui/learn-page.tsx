@@ -19,10 +19,11 @@ import { loadSessionRuntime, loadTestRuntime } from '../session-loader';
 import type { SessionRuntime, TestRuntime } from '../session-loader';
 import { HomeScreen } from './home/home-screen';
 
-type View = 'home' | 'loading' | 'session' | 'summary' | 'result' | 'read';
+type View = 'home' | 'loading' | 'session' | 'summary' | 'result' | 'read' | 'words';
 
 // The learning screen: the home, the learning session and its summary, the placement test and its
-// result, the reading session and its end (docs/spec/learning-home.md, "`/` screen"). The hidden input
+// result, the reading session and its end, the word session and its end (docs/spec/learning-home.md,
+// "`/` screen"). The hidden input
 // field belongs to the page and keeps the focus through a session, so "Continue" can focus it inside
 // its click (a phone keeps its keyboard).
 export function LearnPage(): JSX.Element {
@@ -197,7 +198,7 @@ export function LearnPage(): JSX.Element {
               toHome();
               return;
             }
-            if (phase === 'result' || phase === 'read') {
+            if (phase === 'result' || phase === 'read' || phase === 'words') {
               setView(phase);
               return;
             }
@@ -235,6 +236,17 @@ export function LearnPage(): JSX.Element {
       <>
         {hiddenInput}
         <runtime.ReadingEndScreen read={read} onHome={toHome} inputRef={inputRef} />
+      </>
+    );
+  }
+
+  const words = session?.words.value ?? null;
+  const WordsEndScreen = view === 'words' ? (runtime?.wordsEndScreen() ?? null) : null;
+  if (words !== null && WordsEndScreen !== null) {
+    return (
+      <>
+        {hiddenInput}
+        <WordsEndScreen end={words} onHome={toHome} inputRef={inputRef} />
       </>
     );
   }

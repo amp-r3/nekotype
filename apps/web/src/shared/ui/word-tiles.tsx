@@ -30,6 +30,8 @@ export type WordTilesProps<W extends WordTile> = {
 /** A word of more characters takes two tiles: a word is never broken, and a small kana is as wide as a full one. */
 const WIDE_FROM = 6;
 
+export const isWideWord = (text: string): boolean => Array.from(text).length >= WIDE_FROM;
+
 /**
  * Words in a list (design decision 192): tiles of the word over its short meaning, each a button to
  * its card, in equal columns from 120px, or wider ones (`wide`). The list is as much wider than its place as the tiles'
@@ -59,7 +61,7 @@ export function WordTiles<W extends WordTile>({
             className={cx(
               'flex min-w-0',
               miss !== null && 'nk-tile-miss',
-              Array.from(word.text).length >= WIDE_FROM && 'col-span-2',
+              isWideWord(word.text) && 'col-span-2',
             )}
           >
             <button

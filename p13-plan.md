@@ -280,7 +280,7 @@ The key `1` calls `second()` in the phase `waiting` on the screen `new` (`use-se
 By design decisions 226–232 and the README of `KanaTask` in the design export; the API is that of 244 (`session.kind: 'words'`, `options.meaning`, `quietCaption`, `second`; `OptionCard` `meaning` and `caption`; `KanaWord` `meaningLang` and `meaningDim`).
 
 - The props of the new states stand in `ui/session-meaning.tsx`, in the runtime; the strings in the part `session`, as `words.*` (`words.count` is `14 words`, which the end page can use). `session.ofWords` tells the screen that a word session runs.
-- The page's `onEnd` does not know the phase `words` yet: PR 9 adds it with the end page.
+- The page gets the end page by `wordsEndScreen()` of the runtime, set when `loadWords` brings the chunk.
 - **The round's screen** is a `break` with `of: 'words'` and the plan's `round` in `items`. Its title: only new words, only kana, only missed words, kana and missed words, or, for new words with anything else, `new words and errors`; one word alone has the singular.
 - **`report a problem`** names the item of the word chunk, `w:<script>:<reading>`, as today.
 - A keystroke renders nothing: the question and its marks are drawn at the answer's one render, as a choice.
@@ -292,7 +292,7 @@ By design decisions 226–232 and the README of `KanaTask` in the design export;
 - **`checked`:** the words whose meaning was asked in a check, each once. A word only misread, an introduction and the round do not count.
 - **`errors`:** each word once, with the meaning chosen at its last error, null when that was `I don't know`, from the checks, `I already know it` and the round, in the order of the first error.
 - **`introduced`:** new at the start of the session and in the state at its end. **`learned`:** not learned at the start, learned at the end.
-- **`waiting`:** `reviews + more` of `wordOutline` after the session; with 0, the next check from `nextDay`. `no errors` only with no kana and no meaning wrong and no `I don't know`.
+- **`waiting`:** `reviews + more` of `wordOutline` after the session; with 0, the next check from `nextDay`: `today` (a check the 6 hours still hold back), `tomorrow`, or a day and a month. `no errors` only with a word checked, no kana and no meaning wrong and no `I don't know`.
 - **The milestone:** with `learned` words of the set at the end, `n` = the greatest multiple of `WORDS_MILESTONE` in it, shown when `n` > `wordsBest`; the whole set when every word is learned and `wordsBest` is below its size, in place of the number.
 - The only action is `go home`, on Enter.
 

@@ -416,14 +416,15 @@ export function SessionScreen({
   const reportFailed = useSignal(false);
 
   // The page changes view for the end of the session or the test only, not for each of its phases:
-  // the summary, the result, the end of a reading session, or the core going back to idle (Leave, or
-  // a test that cannot go on).
+  // the summary, the result, the end of a reading or a word session, or the core going back to idle
+  // (Leave, or a test that cannot go on).
   const lastPhase = useRef(session.phase.peek());
   useSignalEffect(() => {
     const phase = session.phase.value;
     const was = lastPhase.current;
     lastPhase.current = phase;
-    const ended = phase === 'summary' || phase === 'result' || phase === 'read';
+    const ended =
+      phase === 'summary' || phase === 'result' || phase === 'read' || phase === 'words';
     if (ended || (phase === 'idle' && was !== 'idle')) onEnd();
   });
 
