@@ -129,6 +129,7 @@ export function LearnPage(): JSX.Element {
   // answers of another device since the home counted them, stays idle: the home stays too.
   const startWords = useCallback(async () => {
     inputRef.current?.focus();
+    endSummary();
     setLoadFailed(false);
     setFailedTest(null);
     setView('loading');
@@ -147,7 +148,7 @@ export function LearnPage(): JSX.Element {
     setRuntime(loaded);
     setSession(opened.session);
     setView('session');
-  }, []);
+  }, [endSummary]);
 
   // A test asked for (`requestPlacement`) starts once the store is ready, never over a session or
   // a load: it waits for the session's end. The request is taken.
@@ -293,6 +294,9 @@ export function LearnPage(): JSX.Element {
           onContinue={() => {
             // Nothing to do: the model offers no task, so a session would end empty (D2).
             if (summaryModel.canStart.peek()) void startSession();
+          }}
+          onWords={() => {
+            void startWords();
           }}
           onHome={toHome}
           inputRef={inputRef}

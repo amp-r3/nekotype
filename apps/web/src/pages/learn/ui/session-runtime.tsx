@@ -26,6 +26,7 @@ import { defaultClock, defaultRng, defaultScheduler } from '@/shared/lib';
 import { SESSION_FEATURES } from '../lib/constants';
 import { createLearnSession } from '../model/session';
 import { createSummaryModel } from '../model/summary';
+import { createWordsNow } from '../model/words-now';
 import type { SummaryModel } from '../model/summary';
 import type { LearnSession, WordKit } from '../model/session';
 import { forecastBeforeOf } from '../lib/summary';
@@ -285,7 +286,7 @@ function coreOf(
   });
 }
 
-/** The page model of the summary of `session`: the forecast change and whether to continue. */
+/** The page model of the summary of `session`: the forecast change, the actions and the words. */
 export function openSummaryModel(session: LearnSession): SummaryModel {
   return createSummaryModel({
     track: session.track,
@@ -295,5 +296,17 @@ export function openSummaryModel(session: LearnSession): SummaryModel {
     requestInsights,
     reasonAt,
     clock: defaultClock,
+    // As the home counts them, so the numbers equal the tasks of the word session.
+    words: createWordsNow({
+      load: () =>
+        import('@/entities/prompt')
+          .then((prompt) => prompt.loadWordSet())
+          .then((loaded) => loaded.set),
+      view: learnView,
+      track: learnTrack,
+      ready: learnReady,
+      state: liveModelState,
+      clock: () => wordClock(defaultClock.now()),
+    }),
   });
 }

@@ -4,9 +4,10 @@ import type { Reason } from '@nekotype/model';
 import type { Clock, Track } from '@nekotype/shared/types';
 import type { ForecastState, Insights, ShownForecast } from '@/entities/learn';
 import type { ForecastChange } from '../lib/summary';
+import type { WordsNow, WordsNowModel } from './words-now';
 
-// The page model of the session summary (P8 plan, D2, D9): the forecast change and whether
-// Continue may start another session. The summary owns it only while it is shown. It asks for the
+// The page model of the session summary (P8 plan, D2, D9; P13 plan, D15): the forecast change,
+// whether Continue may start another session, and the words waiting. The summary owns it only while it is shown. It asks for the
 // insights when it is shown and again when the learn view changes (the end of a session and a
 // pull publish after the summary is up); the session itself never asks (rule 3d).
 
@@ -22,6 +23,8 @@ export type SummaryDeps = {
   /** `reasonOf` on the live state; null until the store is ready. */
   readonly reasonAt: (now: number, track: Track) => Reason | null;
   readonly clock: Clock;
+  /** The words of the set on the same store; the summary model disposes it. */
+  readonly words: Pick<WordsNowModel, 'now' | 'dispose'>;
 };
 
 export type SummaryModel = {
@@ -30,6 +33,8 @@ export type SummaryModel = {
   readonly reason: ReadonlySignal<Reason | null>;
   /** Something to do: neither a click nor Enter starts a session otherwise. */
   readonly canStart: ReadonlySignal<boolean>;
+  /** With `due`, the word session is the main action (design decision 236). */
+  readonly words: ReadonlySignal<WordsNow>;
   readonly dispose: () => void;
 };
 
@@ -57,5 +62,14 @@ export function createSummaryModel(deps: SummaryDeps): SummaryModel {
 
   const canStart = computed(() => reason.value !== null && reason.value.kind !== 'none');
 
-  return { change, reason, canStart, dispose: stop };
+  return {
+    change,
+    reason,
+    canStart,
+    words: deps.words.now,
+    dispose() {
+      stop();
+      deps.words.dispose();
+    },
+  };
 }

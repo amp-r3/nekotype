@@ -273,7 +273,11 @@ describe('home: what a row or katakana opens', () => {
   it('the katakana suggestion ends with the words katakana opens', async () => {
     await mount(<HomeSuggestWords />);
     await vi.waitFor(() => {
-      expect(container.textContent).toBe(` Katakana opens ${String(katakana.words.length)} words.`);
+      expect(container.textContent).toMatch(
+        new RegExp(
+          `^ Katakana opens ${String(katakana.words.length)} words, \\d+ of them to learn\\.$`,
+        ),
+      );
     });
   });
 

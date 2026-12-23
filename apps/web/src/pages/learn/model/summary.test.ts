@@ -4,6 +4,7 @@ import type { Reason } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
 import type { Insights, ShownForecast } from '@/entities/learn';
 import { createSummaryModel } from './summary';
+import type { WordsNow } from './words-now';
 
 const forecast = (median: number): ShownForecast => ({
   row: 'hiragana:k',
@@ -29,7 +30,9 @@ function setup(options: { before?: ShownForecast | null; reason?: Reason | null 
   const reasonAt = vi.fn<() => Reason | null>(
     () => options.reason ?? { kind: 'learning', learning: 2 },
   );
+  const words = { now: signal<WordsNow>({ kind: 'none' }), dispose: vi.fn() };
   const model = createSummaryModel({
+    words,
     track: 'hiragana',
     before: options.before ?? null,
     version,
@@ -38,7 +41,7 @@ function setup(options: { before?: ShownForecast | null; reason?: Reason | null 
     reasonAt,
     clock: { now: () => 1000 },
   });
-  return { model, version, insights, requestInsights, reasonAt };
+  return { model, version, insights, requestInsights, reasonAt, words };
 }
 
 describe('summary model', () => {
@@ -51,6 +54,7 @@ describe('summary model', () => {
     env.model.dispose();
     env.version.value = 3;
     expect(env.requestInsights).toHaveBeenCalledTimes(2);
+    expect(env.words.dispose).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the forecast pending until the insights of this version and track are there', () => {
