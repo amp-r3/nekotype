@@ -325,6 +325,7 @@ export type WordsNow =
 ### D15. The summary and the katakana suggestion
 
 - `SummaryModel` gains `words: ReadonlySignal<WordsNow>`. With `due`, `learn words` is the main action, on Enter, with its numbers; `continue` and `home` follow. With nothing for the kana there is no `continue`, and the next review stands under the buttons (design decision 236). In any other state the summary is as today.
+- The words are a `createWordsNow` of the summary's own, which `refresh` computes again when the page is visible again, with the reason. `learn words` appears once the chunk of the summary panel, which brings the part `home`, is in: until then, and after its failure, the summary is as without words.
 - The suggestion says how many words katakana opens and how many of them are of the set (the set's katakana words), both or, without the set, the first alone.
 
 ### D16. "Progress"

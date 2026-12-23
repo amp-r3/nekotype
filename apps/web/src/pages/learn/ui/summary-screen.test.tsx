@@ -7,9 +7,11 @@ import type { Reason } from '@nekotype/model';
 import { t } from '@/shared/i18n';
 import type { ForecastChange, SessionSummary } from '../lib/summary';
 import type { SummaryModel } from '../model/summary';
+import type { WordsNow } from '../model/words-now';
+import { loadSummaryPanel } from '../summary-loader';
 import { SummaryScreen } from './summary-screen';
 
-// The panel is a chunk of its own; the actions under test do not depend on it.
+// The panel is a chunk of its own; of the actions under test only `learn words` waits for it.
 const summary: SessionSummary = {
   introduced: [],
   learned: [],
@@ -21,13 +23,17 @@ const summary: SessionSummary = {
   stats: null,
 };
 
-function fakeModel(reason: Reason | null): SummaryModel {
+const refresh = vi.fn();
+
+function fakeModel(reason: Reason | null, words: WordsNow): SummaryModel {
   const change = signal<ForecastChange>({ before: null, after: { kind: 'pending' } });
   const current = signal(reason);
   return {
     change,
     reason: current,
     canStart: signal(reason !== null && reason.kind !== 'none'),
+    words: signal(words),
+    refresh,
     dispose: () => undefined,
   };
 }
@@ -40,21 +46,26 @@ describe('summary screen', () => {
     container.remove();
   });
 
-  async function mount(reason: Reason | null = { kind: 'learning', learning: 2 }) {
+  async function mount(
+    reason: Reason | null = { kind: 'learning', learning: 2 },
+    words: WordsNow = { kind: 'none' },
+  ) {
     container = document.createElement('div');
     document.body.appendChild(container);
     const inputRef = createRef<HTMLInputElement>();
     const onContinue = vi.fn();
     const onHome = vi.fn();
+    const onWords = vi.fn();
     await act(() => {
       render(
         <>
           <input ref={inputRef} />
           <SummaryScreen
             summary={summary}
-            model={fakeModel(reason)}
+            model={fakeModel(reason, words)}
             track="hiragana"
             onContinue={onContinue}
+            onWords={onWords}
             onHome={onHome}
             inputRef={inputRef}
           />
@@ -62,7 +73,7 @@ describe('summary screen', () => {
         container,
       );
     });
-    return { inputRef, onContinue, onHome };
+    return { inputRef, onContinue, onHome, onWords };
   }
 
   const enter = (target: Element): void => {
@@ -132,5 +143,67 @@ describe('summary screen', () => {
     enter(inputRef.current);
     expect(onContinue).not.toHaveBeenCalled();
     expect(onHome).not.toHaveBeenCalled();
+  });
+
+  const due: WordsNow = { kind: 'due', reviews: 8, fresh: 3 };
+  const names = (): (string | null)[] =>
+    Array.from(container.querySelectorAll('button')).map((b) => b.textContent);
+
+  it('with words waiting: `learn words` first with its numbers and Enter', async () => {
+    await loadSummaryPanel();
+    const { inputRef, onContinue, onHome, onWords } = await mount(undefined, due);
+    expect(names().slice(-3)).toEqual([
+      `${t('home.learn')}${t('key.enter')}`,
+      t('session.summary.continue'),
+      t('session.summary.home'),
+    ]);
+    const numbers = container.querySelector('[data-testid="summary-learn-numbers"]');
+    expect(numbers?.textContent).toBe('8 to review, 3 new');
+    if (inputRef.current === null) throw new Error('no input');
+    enter(inputRef.current);
+    expect(onWords).toHaveBeenCalledTimes(1);
+    expect(onContinue).not.toHaveBeenCalled();
+    expect(onHome).not.toHaveBeenCalled();
+    button(t('home.learn'))?.click();
+    expect(onWords).toHaveBeenCalledTimes(2);
+  });
+
+  it('with words waiting and nothing for the kana: no continue, its next review below', async () => {
+    await loadSummaryPanel();
+    const { inputRef, onHome, onWords } = await mount(
+      { kind: 'none', nextAt: Date.now() + 3_600_000 },
+      due,
+    );
+    expect(button(t('session.summary.continue'))).toBeUndefined();
+    expect(container.querySelector('[data-testid="summary-nothing"]')).toBeNull();
+    expect(names().at(-1)).toBe(t('session.summary.home'));
+    const line = container.querySelector('[data-testid="summary-next-review"]')?.textContent ?? '';
+    expect(line.startsWith(t('home.learn.kana', { when: '' }).trimEnd())).toBe(true);
+    if (inputRef.current === null) throw new Error('no input');
+    enter(inputRef.current);
+    expect(onWords).toHaveBeenCalledTimes(1);
+    expect(onHome).not.toHaveBeenCalled();
+  });
+
+  it.each<WordsNow>([
+    { kind: 'loading' },
+    { kind: 'failed' },
+    { kind: 'none' },
+    { kind: 'done', nextDay: 20_000 },
+  ])('words $kind: the summary as without words', async (words) => {
+    await loadSummaryPanel();
+    const { inputRef, onContinue, onWords } = await mount(undefined, words);
+    expect(button(t('home.learn'))).toBeUndefined();
+    if (inputRef.current === null) throw new Error('no input');
+    enter(inputRef.current);
+    expect(onContinue).toHaveBeenCalledTimes(1);
+    expect(onWords).not.toHaveBeenCalled();
+  });
+
+  it('plans again when the page is visible again', async () => {
+    await mount();
+    refresh.mockClear();
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 });

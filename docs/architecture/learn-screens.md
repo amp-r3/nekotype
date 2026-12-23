@@ -45,7 +45,7 @@ These files of `ui/home/` are in the initial chunk; their words are in `lib/home
 - `home-since.tsx`: the kana of what got stronger as the chart's cells, in four groups; each opens `openKanaDetails`.
 - `learn-words.tsx`: `LearnWords`, the row under `continue`, in the slot `wordsRow` of `HomeAction` and `words` of `FirstVisit`; `WordsFirst`, the whole action when only words wait, in the slot `wordsFirst`. Their numbers are written by `lib/words-copy.ts`.
 - `home-words.tsx`: the words the learner can read of the selected track, P12: `readableWords` of the index on the view's statistics; the tiles leave out `held`. It waits for the first "since the last session" of the track.
-- `home-suggest-words.tsx`: the words katakana opens, at the end of the suggestion, in `HomeAction`'s slot `suggestNote`.
+- `home-suggest-words.tsx`: the words katakana opens and how many of them are of the set (the set through `useWordSet`; without it the first number alone), at the end of the suggestion, in `HomeAction`'s slot `suggestNote`.
 - `read-offer.tsx`: `read words`, in the slot `readOffer`, which `HomeAction` mounts only with nothing to do, so only then are the indexes of the tracks with a kana introduced loaded. It shows from `WORDS_START` readable words of both, without those `heldNow` (`lib/held-words.ts`) leaves to the word session.
 - The panels that need the word index read it through `ui/use-word-index.ts`, which the summary uses too. The word tiles and `and N more` are `ui/word-buttons.tsx`.
 
@@ -114,8 +114,8 @@ These files of `ui/home/` are in the initial chunk; their words are in `lib/home
 
 ## The summary
 
-- The model `model/summary.ts` (P8, design decision 148; `createSummaryModel`, wired in `session-runtime.tsx`, owned by `LearnPage` while the summary shows) asks `requestInsights(track)` on creation and at every publish of the learn view, plans `reason` again at the same moments, and gives `change` (the forecast of the same version and track, else pending) and `canStart`.
-- `ui/summary-screen.tsx` (the actions: `continue`, or `home` as the primary action with nothing to do; Enter is the primary action) is in the session runtime chunk.
+- The model `model/summary.ts` (P8, design decision 148; `createSummaryModel`, wired in `session-runtime.tsx`, owned by `LearnPage` while the summary shows) asks `requestInsights(track)` on creation and at every publish of the learn view, plans `reason` again at the same moments, and gives `change` (the forecast of the same version and track, else pending), `canStart` and `words` (P13, design decision 236: the `now` of a `createWordsNow` of its own, on the store and set the home reads, disposed with the summary's model). `refresh`, which `SummaryScreen` calls when the page is visible again, plans both again.
+- `ui/summary-screen.tsx` (the actions: `learn words` with its numbers while words are waiting and the panel, which brings their strings, is in; else `continue`, or `home` as the primary action with nothing to do; Enter is the primary action) is in the session runtime chunk.
 - `ui/summary-panel.tsx` and `summary-forecast.tsx` are the lazy chunk with the dictionary part `home`. The panel joins the ordered `mixups` of the summary into one line a pair.
 - `ui/kana-buttons.tsx` (the cell button and the bare kana button, which open `openKanaDetails`) is shared with `home-since.tsx`.
 

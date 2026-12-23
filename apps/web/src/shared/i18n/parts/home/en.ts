@@ -44,6 +44,10 @@ export const homeEn = {
   'home.suggest.words.few': 'Katakana opens {count} words.',
   'home.suggest.words.many': 'Katakana opens {count} words.',
   'home.suggest.words.other': 'Katakana opens {count} words.',
+  'home.suggest.learn.one': 'Katakana opens {count} word, {learn} of them to learn.',
+  'home.suggest.learn.few': 'Katakana opens {count} words, {learn} of them to learn.',
+  'home.suggest.learn.many': 'Katakana opens {count} words, {learn} of them to learn.',
+  'home.suggest.learn.other': 'Katakana opens {count} words, {learn} of them to learn.',
   // The words of the set, the second action (decisions 235–237).
   'home.learn': 'learn words',
   'home.learn.title': 'words: {what}',

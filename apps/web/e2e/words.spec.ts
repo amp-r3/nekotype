@@ -4,7 +4,7 @@ import type { EventDraft, WordKey } from '@nekotype/shared/types';
 import set from '../src/entities/prompt/content/kana-words.json' with { type: 'json' };
 import { seedLog } from './lib/app';
 import { learnedLog, romajiOfWord } from './lib/kana';
-import { FIELD } from './lib/learn';
+import { answer, FIELD } from './lib/learn';
 import { BASIC_HIRAGANA, rulesLog } from './lib/words';
 
 // The word session from the home (P13 plan, D14; docs/spec/learning-words.md), by keyboard alone.
@@ -161,4 +161,22 @@ test('a learner of both tracks takes a word session offline, once the prefetch i
   await expect(line(page)).toHaveText(/^words · 2 of /);
   await page.getByRole('button', { name: 'leave session' }).click();
   await expect(learnWords(page)).toBeVisible();
+});
+
+test('a kana session leads into the words with one Enter', async ({ page }) => {
+  // Thirty tasks with their pauses take 25–27 s in CI.
+  test.setTimeout(60_000);
+  await seedLog(page, '/', learnedLog(['あ', 'い', 'う', 'え', 'お'], MONTH_MS));
+  await expect(page.getByRole('button', { name: /^continue/ })).toBeFocused();
+  await page.keyboard.press('Enter');
+  for (let n = 1; n <= 30; n++) {
+    await expect(line(page)).toHaveText(`learning · ${String(n)} of 30`);
+    await answer(page, false);
+  }
+
+  await expect(page.getByRole('heading', { name: 'session summary' })).toBeVisible();
+  await expect(page.getByTestId('summary-learn-numbers')).toContainText('new');
+  await expect(learnWords(page)).toContainText('enter');
+  await page.keyboard.press('Enter');
+  await expect(line(page)).toHaveText(/^words · 1 of /);
 });
