@@ -113,16 +113,12 @@ async function open({ rows, due = [], rules = [] }: Setup) {
     strictness: () => 'learner',
   });
   const ref = createRef<HTMLInputElement>();
+  const onEnd = vi.fn<() => void>();
   await act(() => {
     render(
       <>
         <input ref={ref} />
-        <SessionScreen
-          session={session}
-          inputRef={ref}
-          onLeave={() => undefined}
-          onEnd={() => undefined}
-        />
+        <SessionScreen session={session} inputRef={ref} onLeave={() => undefined} onEnd={onEnd} />
       </>,
       container,
     );
@@ -164,7 +160,7 @@ async function open({ rows, due = [], rules = [] }: Setup) {
     press(n, `Digit${n}`);
     await flush();
   };
-  return { clock, session, press, type, enter, flush, question, choose };
+  return { clock, session, onEnd, press, type, enter, flush, question, choose };
 }
 
 const AO: SetRow = { text: 'あお', hint: { en: 'blue, not いえ', ru: 'синий' } };
@@ -266,6 +262,27 @@ describe('a new word (decision 230)', () => {
     expect(text('.nk-word__meaning')).toBe('значение あお');
     expect(one('.nk-word__meaning').getAttribute('lang')).toBe('ru');
     expect(text('.nk-task__feedback')).toBe('синий');
+  });
+});
+
+describe('the end of a word session', () => {
+  it('is reported to the page once', async () => {
+    const { type, question, choose, flush, session, onEnd } = await open({
+      rows: [AO, { text: 'いえ' }],
+      due: ['あお', 'いえ'],
+    });
+    // Both checks right: there is no round, and the session ends with the last answer.
+    for (let asked = 0; asked < 2; asked += 1) {
+      const task = session.task.value;
+      await type(task?.kind === 'word' && task.text === 'いえ' ? 'ie' : 'ao');
+      expect(question().kind).toBe('meaning');
+      expect(onEnd).not.toHaveBeenCalled();
+      await choose(0);
+      // The pause after a right answer.
+      await flush();
+    }
+    expect(session.phase.value).toBe('words');
+    expect(onEnd).toHaveBeenCalledOnce();
   });
 });
 

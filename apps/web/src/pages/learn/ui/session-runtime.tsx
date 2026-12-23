@@ -55,8 +55,19 @@ export function loadTestResult(): Promise<typeof TestResult> {
 }
 
 /** What only a word session needs (P13 plan, D11), a chunk of its own for the same reason. */
-export function loadWords(): Promise<typeof Words> {
-  return import('./session-words');
+export async function loadWords(): Promise<typeof Words> {
+  words = await import('./session-words');
+  return words;
+}
+
+let words: typeof Words | null = null;
+
+/**
+ * The screen a word session ends on, of the chunk `session-words`; null before `openWords` or the
+ * prefetch has brought it, so never at the end of a word session.
+ */
+export function wordsEndScreen(): typeof Words.WordsEndScreen | null {
+  return words?.WordsEndScreen ?? null;
 }
 
 /**

@@ -93,6 +93,7 @@ These files of `ui/home/` are in the initial chunk; their words are in `lib/home
 - **The question** is a `recognition` with `options.meaning` and the word as its `stage`. `MeaningCards` draws four cards, or after a wrong one the chosen and the right one under their names (`OptionCard`'s `caption`). `I don't know` turns the task into a `word` with its meaning, and `answered` stays null: nothing is red.
 - **The lines under the card** are `meaningLines`: the pair as a sentence (`sr-only`) and the hint in the language of the interface. The polite live region says the rest (`wordSentence`): the reading with the meaning, with the two actions, or with `the meaning comes later`.
 - **The round's screen** is `wordsBreakProps`: the title by what comes back, the unit of the line (kana, words or tasks), and the list. `roundListSize` works out its size for both widths from the number of characters, so a resize renders nothing.
+- **The end page** (P13 PR 9, design decisions 233, 234) is `ui/session-words-end.tsx`, in the chunk `session-words`, which draws the `WordsEnd` of the signal `words`. `LearnPage` gets it by `wordsEndScreen()` of the runtime, which holds it once `loadWords` has brought the chunk, so it is there before a word session starts. The error tiles are its own; the new and learned words are `WordTiles`.
 
 ## A held answer
 
