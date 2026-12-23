@@ -465,6 +465,8 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
 }
 .nk-task.is-coarse .nk-task__bar { min-height: var(--touch-min); }
 .nk-task.is-coarse .nk-btn { min-height: var(--touch-min); }   /* touch targets ≥ touch-min, also when the coarse layout is forced */
+/* the second action as a button (touch, at every width): on the left, `next` on the right (decisions 230, 245) */
+.nk-btn.nk-task__second { order: -1; margin-left: calc(-1 * var(--space-2)); }
 
 /* ---------- P11 (decisions 179–187) ---------- */
 /* the row of the placement test (KanaWord place, decision 183): typed kana keep fur; space-8 between kana from 640px */
@@ -520,15 +522,14 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
   .nk-task--meaning.is-wrong .nk-task__card { gap: var(--space-1); }
   .nk-task--meaning .nk-task__notice, .nk-task--meaning .nk-word__reading { display: none; }
   .nk-task__options--meaning { max-width: none; }
-  .nk-opt--meaning { gap: var(--space-2); min-height: var(--touch-min); padding: var(--space-1) var(--space-2); }
+  /* 7px, not 8 (decision 245): the widest line of the set's meanings takes 142px at 360px */
+  .nk-opt--meaning { gap: var(--space-2); min-height: var(--touch-min); padding: var(--space-1) 7px; }
   .nk-opt--meaning .nk-opt__label { font-size: 14px; line-height: 18px; }
   .nk-opt--meaning .nk-kbd { position: static; }
   /* the mark of the right option stands at the top right: under two lines of text there is no room */
   .nk-opt--meaning::after { left: auto; right: var(--space-2); top: 1px; bottom: auto; margin-left: 0; }
   .nk-optn { gap: 0; }
   .nk-optn__c { line-height: 18px; }
-  /* the second action on the left, `next` on the right */
-  .nk-btn.nk-task__second { order: -1; margin-left: calc(-1 * var(--space-2)); }
   .nk-break__list { gap: 2px var(--space-4); margin: 0; }
   .nk-break__list.jp-cell-sm { gap: 2px var(--space-3); }
 }

@@ -60,7 +60,11 @@ function openWord(word: IndexedWord): void {
 
 function Tiles({ words }: { readonly words: readonly (Word & { note?: ComponentChildren })[] }) {
   return (
-    <WordTiles words={words.map((word) => wordTile(word, locale.value))} onOpen={openWord} wide />
+    <WordTiles
+      words={words.map((word) => wordTile(word, locale.value))}
+      onOpen={openWord}
+      column="page"
+    />
   );
 }
 
@@ -179,7 +183,7 @@ export function WordSetSection({
         {t('stats.set.title')}
       </h2>
       <p className="text-ui-body text-fur-dim -mt-3">{t('stats.set.about')}</p>
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
+      <div className="flex flex-wrap items-baseline-last gap-x-6 gap-y-1">
         <Stat
           label={t('stats.set.learnedTrack', { track: t(`learn.track.${track}`) })}
           value={states.learned.length + states.mastered.length}
@@ -192,7 +196,7 @@ export function WordSetSection({
               learned: learned.length,
               total: data.set.words.length,
             })}
-            valueClass={MONO}
+            valueClass="text-mono-romaji font-mono"
           />
         </p>
       </div>

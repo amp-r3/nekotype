@@ -23,7 +23,7 @@ export function SummaryWords({
   return (
     <section data-testid="summary-words" className="col-span-full flex min-w-0 flex-col gap-2">
       <h2 className="text-fur-dim text-ui-caption">{t('summary.words.title')}</h2>
-      <MeaningsNote words={groups.flatMap((group) => group.words.slice(0, WORDS_LISTED))} />
+      <MeaningsNote words={groups.flatMap((group) => group.words.slice(0, WORDS_LISTED))} small />
       {groups.map((group) => (
         <div key={group.track} className="flex flex-col gap-2" data-track={group.track}>
           {groups.length > 1 && (
