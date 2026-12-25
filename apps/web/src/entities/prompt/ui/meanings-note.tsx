@@ -2,18 +2,18 @@ import type { JSX } from 'preact';
 import { locale, t } from '@/shared/i18n';
 import { cx } from '@/shared/lib';
 import { shownMeaning } from '../lib/meaning';
-import type { SetItem } from '../model/word-set';
+import type { MeaningOf } from '../lib/meaning';
 
 /**
  * The line over a list of words that says once which meanings are not in the language of the
- * interface (design decision 242); nothing when all of them are.
+ * interface (design decision 242): the Russian ones did not load. Nothing when all of them are.
  */
 export function MeaningsNote({
   words,
   small = false,
   className,
 }: {
-  readonly words: readonly { readonly meaning: string; readonly set: SetItem | null }[];
+  readonly words: readonly MeaningOf[];
   /** In the caption's size, under a title of that size. */
   readonly small?: boolean;
   readonly className?: string;

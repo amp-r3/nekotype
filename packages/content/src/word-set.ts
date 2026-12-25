@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { wordEntry } from '@nekotype/model';
 import type { Track, WordClass } from '@nekotype/shared/types';
+import { readTable, type Cell } from './table';
 
 // The chunk of the set of words (P13, D7): `kana-words.tsv` and `spare-meanings.tsv` -> the words
 // with their meanings in both languages, and the spare meanings.
@@ -49,24 +50,6 @@ export interface SetTables {
   spares: string;
   /** Every spelling of the word chunks. */
   spellings: ReadonlySet<string>;
-}
-
-type Cell = (column: string) => string;
-
-/** The rows of a table: the cell of a column by its name in the first line. */
-function readTable(file: string, text: string, columns: readonly string[]): Cell[] {
-  const [head = '', ...rows] = text.replace(/\n+$/, '').split('\n');
-  const names = head.split('\t');
-  for (const column of columns) {
-    if (!names.includes(column)) throw new Error(`${file} has no column ${column}`);
-  }
-  return rows.map((row, index) => {
-    const cells = row.split('\t');
-    if (cells.length !== names.length) {
-      throw new Error(`${file}, line ${index + 2}: ${cells.length} cells of ${names.length}`);
-    }
-    return (column) => cells[names.indexOf(column)] ?? '';
-  });
 }
 
 const toHiragana = (text: string): string =>

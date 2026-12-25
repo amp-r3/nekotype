@@ -19,6 +19,7 @@ import {
   strokeCounts,
 } from './output';
 import { auditSample, buildPhrases, buildVocabulary, splitPhrases } from './phrases';
+import { RUSSIAN_FILES, buildRussian, readRussianTable, russianCounts } from './russian-meanings';
 import { loadPhraseSources } from './tatoeba/load';
 import { loadSources, type Sources } from './sources';
 import {
@@ -34,9 +35,10 @@ import {
 import { SET_FILE, buildWordSet, readSetTables, setCounts } from './word-set';
 
 // The full build: pinned sources (verified by `fetch`) -> words, phrases and strokes -> chunks,
-// credits, manifest and reports, and the chunk of the set from its two tables. Run by hand, never
-// in CI (it needs .cache/). `--strokes` builds the stroke chunks alone, `--set` the chunk of the
-// set alone (without .cache/); both keep the other committed chunks.
+// credits, manifest and reports, and the chunks of the hand-written tables: the set of words and the
+// Russian meanings of the other words. Run by hand, never in CI (it needs .cache/). `--strokes`
+// builds the stroke chunks alone, `--set` the chunks of the tables alone (without .cache/); both
+// keep the other committed chunks.
 const CACHE = new URL('../.cache/', import.meta.url);
 const PACKAGE = new URL('../', import.meta.url);
 const CONTENT = new URL('../../../apps/web/src/entities/prompt/content/', import.meta.url);
@@ -181,10 +183,17 @@ function buildStrokeContent(sources: Sources) {
   return { chunks, counts: strokeCounts(strokes.chunks), audit: strokes.audit };
 }
 
-/** The set step: the two tables, checked against the spellings of the word chunks. */
+/** The step of the hand-written tables, checked against the word chunks. */
 function buildSetContent(words: ReadonlyMap<string, string>) {
   const set = buildWordSet(readSetTables(words));
-  return { chunks: new Map([[SET_FILE, serialize(set)]]), counts: setCounts(set) };
+  const russian = buildRussian(readRussianTable(), words, set);
+  return {
+    chunks: new Map([
+      [SET_FILE, serialize(set)],
+      ...RUSSIAN_FILES.map((file) => [file, serialize(russian[file])] as const),
+    ]),
+    counts: { ...setCounts(set), ...russianCounts(russian) },
+  };
 }
 
 async function main(): Promise<void> {
@@ -197,7 +206,10 @@ async function main(): Promise<void> {
     : buildStrokeContent(loadSources());
   const content = setOnly || strokesOnly ? committedContent() : await buildContent(loadSources());
   const set = strokesOnly
-    ? committed([SET_FILE], ['kana-words', 'spare-meanings'])
+    ? committed(
+        [SET_FILE, ...RUSSIAN_FILES],
+        ['kana-words', 'spare-meanings', ...countKeys(RUSSIAN_FILES)],
+      )
     : buildSetContent(content.chunks);
 
   const chunks = new Map<string, string>([...content.chunks, ...set.chunks, ...strokes.chunks]);
@@ -223,7 +235,7 @@ async function main(): Promise<void> {
   for (const [name, size] of Object.entries(sizes)) {
     const n = counts[name.replace(/\.json$/, '')] ?? 0;
     console.log(
-      `${name.padEnd(24)} ${String(n).padStart(4)} items  ${size.raw} B  ${size.gzip} B gzip`,
+      `${name.padEnd(26)} ${String(n).padStart(4)} items  ${size.raw} B  ${size.gzip} B gzip`,
     );
   }
 }

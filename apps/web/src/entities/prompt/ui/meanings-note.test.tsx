@@ -15,8 +15,9 @@ const item: SetItem = {
   hint: {},
   names: {},
 };
-const own = { meaning: 'feline', set: item };
-const other = { meaning: 'gargling', set: null };
+const own = { text: 'ねこ', meaning: 'feline', set: item };
+// No chunk of Russian meanings is loaded here, as after a failure.
+const other = { text: 'うがい', meaning: 'gargling', set: null };
 
 function noteOf(words: readonly (typeof own | typeof other)[]): string {
   render(null, container);

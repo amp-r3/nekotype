@@ -23,7 +23,7 @@ Refreshing the mirror: `fetch --upstream` downloads every file from its upstream
 ```bash
 pnpm --filter @nekotype/content run generate   # the full build on .cache/; prints counts and chunk sizes
 pnpm --filter @nekotype/content run generate --strokes  # the stroke chunks alone (seconds); keeps the others
-pnpm --filter @nekotype/content run generate --set      # the chunk of the set alone, without .cache/; keeps the others
+pnpm --filter @nekotype/content run generate --set      # the chunks of the tables alone, without .cache/; keeps the others
 pnpm --filter @nekotype/web run fonts          # then: rebuild glyphs.txt and the Noto subset (ADR 071)
 ```
 
@@ -33,7 +33,7 @@ pnpm --filter @nekotype/web run fonts          # then: rebuild glyphs.txt and th
 - `audit-meanings.md` into this folder: the short meanings with a bracket or over 40 characters, and the words with homophones ([content-selection.md](../../docs/spec/content-selection.md) "Words"). A decision is an entry in `word-meanings.json` (`id`, `reason`, and `short`, `meaning` or `homophones`; `homophones` closes the word in the list), then the build runs again;
 - the chunks `words-hiragana`, `words-katakana`, `phrases-hiragana`, `phrases-katakana`, `phrases-mixed`, `credits` and `manifest.json` into `apps/web/src/entities/prompt/content/` (commit them; `apps/web` imports the word chunks from the word tasks of P9 on, with dynamic `import()`, and never imports this package). Keys are sorted, indentation is 2 spaces, the folder is excluded from Prettier. `contentVersion` is defined in [content.md](../../docs/spec/content.md) and checked by `src/output.test.ts` against the committed files;
 - the stroke chunks `strokes-hiragana`, `strokes-katakana` and `origins` from KanjiVG ([content.md](../../docs/spec/content.md) "Strokes", [ADR 122](../../docs/adr/122-stroke-data-and-origin-kanji-from-kanjivg.md)), and `audit-origins.svg` into this folder: one cell per entry of the origins table `kanaOrigins` of `@nekotype/engine`, the kanji with the strokes the katakana kept drawn dark. Look at it after any change of the table. `apps/web` loads the stroke chunks in the kana details;
-- the chunk `kana-words` from the two tables below ([Words in kana](#words-in-kana)); run `generate --set` after a change of a table, or the test fails;
+- the chunk `kana-words` from the two tables below ([Words in kana](#words-in-kana)), and `meanings-ru-hiragana` and `meanings-ru-katakana` from `word-meanings-ru.tsv` ([Russian meanings](#russian-meanings)); run `generate --set` after a change of a table, or the test fails;
 - `build-report.json` (counts, raw and gzip size of every chunk, the selection reports with the compile failures), `ru-coverage.json` (words with a Russian gloss) and `audit-sample.md` (50 phrases for the manual reading check) into this folder. Commit them: the maintainer reads them in review.
 
 The word step (`src/words.ts`) selects the common words written in kana (`selectKanaWords`), leaves out what the engine cannot read and the exclusion list, and merges homonyms ([ADR 123](../../docs/adr/123-words-written-in-kana-in-the-pipeline.md)).
@@ -62,6 +62,19 @@ It is not named `build` on purpose: the root `pnpm run build` runs every package
 Two words with no group in common must not share a meaning, that is, a part of a cell between `;` and `,`, in either language. The words and the English meanings come from JMdict and the JLPT lists ([their licences](../../docs/spec/content.md)); the Russian meanings and the hints are written for the project.
 
 `spare-meanings.tsv` holds the [spare meanings](../../docs/spec/learning-words.md#the-options-of-a-question), which stand only as wrong options: `id`, a name in English in lower case with hyphens (`play-instrument`), which never changes once shipped and is never reused, then `script`, `class`, `meaning_en`, `meaning_ru`, `groups` and `note` as above. All of it is written for the project. A spare meaning must be wrong for every word it can stand beside, so a meaning that another word of that spelling has (つく "to arrive") is left out or shares a group with the word. For katakana it is a thing that Japanese names with a loanword more often than with a word of its own, so "gloves" (手袋) is out. The build checks the wordings and that every word keeps enough of them; `packages/sim/src/meanings.test.ts` checks the counts.
+
+## Russian meanings
+
+`word-meanings-ru.tsv` holds the Russian meaning of every word outside the set, in the order of the word chunks. It is edited as the tables above are: one row per word, separated by tabs, without quotes.
+
+| Column       | Holds                                                                                                                                                           |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `word`       | the word, as in the word chunk                                                                                                                                  |
+| `meaning_en` | its English meaning in the word chunk, copied: when a build changes that meaning, it fails until the translation has been checked and the copy updated          |
+| `meaning_ru` | the meaning shown: `;` stands between two meanings, `,` between two wordings of one, brackets hold a note. A list shows the part before the first `;`           |
+| `check`      | for the review: why the translation is in doubt, what the English leaves unclear, or another word of that spelling that it does not name; empty when nothing is |
+
+The meanings are translated from the English ones of JMdict and keep [its licence](../../docs/spec/content.md); its Russian glosses, which not every word has, only helped to tell the senses apart. A word that joins the set leaves this table, and a word that leaves the set needs a row here; the build names the word in both cases. The rows in doubt: `awk -F'\t' '$4 != ""' word-meanings-ru.tsv`.
 
 ## Source formats
 
