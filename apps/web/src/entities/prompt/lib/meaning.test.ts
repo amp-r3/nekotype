@@ -43,13 +43,13 @@ describe('shownMeaning', () => {
     const item = (await loadWordItems('hiragana')).find(({ text }) => text === 'あざ');
     if (item === undefined) throw new Error('あざ is not in the chunk');
     expect(shownMeaning(item, 'ru')).toEqual({
-      text: 'родимое пятно; синяк',
-      short: 'родимое пятно',
+      text: 'синяк; родимое пятно',
+      short: 'синяк',
       lang: 'ru',
       foreign: false,
     });
     expect(wordTile(item, 'ru')).toMatchObject({
-      short: 'родимое пятно',
+      short: 'синяк',
       lang: 'ru',
       whole: false,
     });

@@ -67,14 +67,16 @@ Two words with no group in common must not share a meaning, that is, a part of a
 
 `word-meanings-ru.tsv` holds the Russian meaning of every word outside the set, in the order of the word chunks. It is edited as the tables above are: one row per word, separated by tabs, without quotes.
 
-| Column       | Holds                                                                                                                                                           |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `word`       | the word, as in the word chunk                                                                                                                                  |
-| `meaning_en` | its English meaning in the word chunk, copied: when a build changes that meaning, it fails until the translation has been checked and the copy updated          |
-| `meaning_ru` | the meaning shown: `;` stands between two meanings, `,` between two wordings of one, brackets hold a note. A list shows the part before the first `;`           |
-| `check`      | for the review: why the translation is in doubt, what the English leaves unclear, or another word of that spelling that it does not name; empty when nothing is |
+| Column       | Holds                                                                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `word`       | the word, as in the word chunk                                                                                                                         |
+| `meaning_en` | its English meaning in the word chunk, copied: when a build changes that meaning, it fails until the translation has been checked and the copy updated |
+| `meaning_ru` | the meaning shown: `;` stands between two meanings, `,` between two wordings of one, brackets hold a note. A list shows the part before the first `;`  |
+| `check`      | for the review: how the Russian departs from the English and why, or what the English leaves unclear; empty when nothing is                            |
 
-The meanings are translated from the English ones of JMdict and keep [its licence](../../docs/spec/content.md); its Russian glosses, which not every word has, only helped to tell the senses apart. A word that joins the set leaves this table, and a word that leaves the set needs a row here; the build names the word in both cases. The rows in doubt: `awk -F'\t' '$4 != ""' word-meanings-ru.tsv`.
+The meanings are made from the entries of JMdict and keep [its licence](../../docs/spec/content.md); its Russian glosses, which not every word has, only helped to tell the senses apart. `meaning_en` is no more than the first gloss of up to three senses, so it can begin with a rare sense, give an archaic one or lack the usual one. The Russian then follows the whole entry, the other words of that spelling and the Tatoeba sentences, and `check` says so. Where `word-meanings.json` sets the first sense by hand, the Russian keeps it.
+
+A word that joins the set leaves this table, and a word that leaves the set needs a row here; the build names the word in both cases. The rows with a note: `awk -F'\t' '$4 != ""' word-meanings-ru.tsv`.
 
 ## Source formats
 
