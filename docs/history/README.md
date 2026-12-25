@@ -19,4 +19,5 @@ Append-only: the closing pull request of a phase adds its column to [budgets.md]
 | [p9.md](p9.md)           | P9, learning methods and words: closed on 2026-12-04     |
 | [p11.md](p11.md)         | P11, the start: closed on 2026-12-08                     |
 | [p12.md](p12.md)         | P12, words you can read: closed on 2026-12-12            |
+| [p13.md](p13.md)         | P13, words in kana: closed on 2026-12-25                 |
 | [p16.md](p16.md)         | P16, fixes from the UX audit: closed on 2026-12-19       |

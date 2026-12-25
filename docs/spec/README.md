@@ -28,7 +28,7 @@ This document specifies the Nekotype MVP: required behaviour, data models, inter
 | [learning-tasks.md](learning-tasks.md)         | Each kind of task: what it shows, how it is answered, its feedback      |
 | [learning-placement.md](learning-placement.md) | The placement test                                                      |
 | [learning-home.md](learning-home.md)           | The `/` screen and the session summary                                  |
-| [learning-words.md](learning-words.md)         | The words learned with their meanings, planned (P13)                    |
+| [learning-words.md](learning-words.md)         | The words learned with their meanings                                   |
 | [progress.md](progress.md)                     | The `/progress` screen, the kana details, the word card                 |
 | [content.md](content.md)                       | Content pipeline: sources, strokes, mnemonics, chunks, checks, credit   |
 | [content-selection.md](content-selection.md)   | Which words and phrases are selected, their readings and meanings       |
