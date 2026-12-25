@@ -58,7 +58,7 @@ Words read like an entry the chunks do not hold, one with `news1` or `ichi1`. No
 | 27 | かつ | to win; and | 勝つ (1346150): to win | meaning set |
 | 28 | かつら | wig | 桂 (1250890): katsura (Cercidiphyllum japonicum) | kept |
 | 29 | かむ | to bite; to blow one's nose | 噛む (1209240): to bite | meaning set |
-| 30 | かり | wild goose; glans | 仮 (1187290): temporary<br>借り (1323540): borrowing<br>狩り (1328710): hunting | kept |
+| 30 | かり | wild goose | 仮 (1187290): temporary<br>借り (1323540): borrowing<br>狩り (1328710): hunting | meaning set |
 | 31 | がん | cancer | 雁 (1577700): wild goose<br>願 (1956020): prayer | kept |
 | 32 | きり | end; bound; delivery date (of a futures contract) | 桐 (1240710): paulownia (Paulownia tomentosa)<br>霧 (1531110): fog | kept |
 | 33 | くず | waste; scum | 葛 (1208770): kudzu (Pueraria montana) | kept |

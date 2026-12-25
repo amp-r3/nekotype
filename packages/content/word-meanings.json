@@ -349,8 +349,10 @@
   },
   {
     "id": "w:hiragana:かり",
+    "short": "wild goose",
+    "meaning": "wild goose",
     "homophones": [1187290, 1323540, 1328710],
-    "reason": "M2: reviewed, kept"
+    "reason": "the 2nd sense is bodily slang (\"glans\")"
   },
   {
     "id": "w:hiragana:がぶがぶ",
@@ -2154,6 +2156,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:katakana:ビラ",
+    "short": "leaflet",
+    "meaning": "leaflet; villa",
+    "reason": "the meaning a reader expects of the kana comes first"
+  },
+  {
     "id": "w:katakana:ビリビリ",
     "short": "ripping to pieces",
     "reason": "M2: the gloss has a bracket"
@@ -2297,6 +2305,12 @@
     "id": "w:katakana:モテ",
     "short": "being popular",
     "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:モノ",
+    "short": "thing",
+    "meaning": "thing; mono",
+    "reason": "the meaning a reader expects of the kana comes first"
   },
   {
     "id": "w:katakana:ヤクザ",

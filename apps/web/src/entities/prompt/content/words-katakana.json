@@ -5548,9 +5548,12 @@
   {
     "id": "w:katakana:ビラ",
     "meaning": {
-      "en": "villa"
+      "en": "leaflet; villa"
     },
     "script": "katakana",
+    "short": {
+      "en": "leaflet"
+    },
     "text": "ビラ"
   },
   {
@@ -5804,14 +5807,6 @@
     },
     "script": "katakana",
     "text": "フェアウェイ"
-  },
-  {
-    "id": "w:katakana:フェラチオ",
-    "meaning": {
-      "en": "fellatio"
-    },
-    "script": "katakana",
-    "text": "フェラチオ"
   },
   {
     "id": "w:katakana:フォーク",
@@ -7076,9 +7071,12 @@
   {
     "id": "w:katakana:モノ",
     "meaning": {
-      "en": "mono"
+      "en": "thing; mono"
     },
     "script": "katakana",
+    "short": {
+      "en": "thing"
+    },
     "text": "モノ"
   },
   {

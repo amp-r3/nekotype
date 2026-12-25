@@ -2262,12 +2262,9 @@
   {
     "id": "w:hiragana:かり",
     "meaning": {
-      "en": "wild goose; glans"
-    },
-    "script": "hiragana",
-    "short": {
       "en": "wild goose"
     },
+    "script": "hiragana",
     "text": "かり"
   },
   {
