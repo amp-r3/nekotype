@@ -4,9 +4,9 @@ word	meaning_en	meaning_ru	check
 あえて	purposely (of something needless, unexpected or seemingly counterproductive, etc.)	намеренно, нарочно	also "to dare to"
 あくまでも	to the end; after all	до конца, упорно; всё-таки	
 あくる	next (day, morning, etc.)	следующий (день, утро)	
-あぐら	sitting cross-legged	сидение со скрещёнными ногами	
+あぐら	sitting cross-legged	сидение по-турецки	
 あざ	birthmark; bruise	родимое пятно; синяк	
-あしからず	don't get me wrong, but ...	не поймите неправильно, не обессудьте	
+あしからず	don't get me wrong, but ...	не обессудьте	
 あじ	flavor; horse mackerel	вкус; ставрида	
 あじさい	bigleaf hydrangea (Hydrangea macrophylla)	гортензия	
 あたかも	as if; right then	словно, как будто; как раз тогда	
@@ -15,13 +15,13 @@ word	meaning_en	meaning_ru	check
 あっ	ah; hey!	ах; эй!	
 あっけ	being taken aback	изумление, оторопь	used only in あっけにとられる
 あっさり	easily; lightly (seasoned food, applied make-up, etc.)	легко, просто; слегка (о приправе, макияже)	
-あっての	which can exist solely due to the presence of	возможный только благодаря (чему-то)	grammar; the English is a description
+あっての	which can exist solely due to the presence of	немыслимый без (чего-то)	grammar; the English is a description
 あつあつ	piping hot; madly in love	с пылу с жару; по уши влюблённые	
 あてはまる	to apply (of a rule)	подходить, быть применимым	
 あながち	(not) necessarily	(не) обязательно	
 あのね	look here	слушай, знаешь	
-あふれる	to overflow	переливаться через край, переполняться	
-あべこべ	contrary	наоборот, шиворот-навыворот	
+あふれる	to overflow	переливаться через край	
+あべこべ	contrary	наоборот, навыворот	
 あまりに	too (much)	слишком, чересчур	
 あやふや	uncertain	неопределённый, неясный	
 あゆ	ayu (Plecoglossus altivelis)	аю (речная рыба)	
@@ -31,7 +31,7 @@ word	meaning_en	meaning_ru	check
 あらゆる	all	все, всевозможные	
 あり	ant	муравей	
 ありあわせ	on hand	что есть под рукой	
-ありがたい	grateful	благодарный; отрадный	JMdict ru: "that calls for thanks"; the English has "grateful" only
+ありがたい	grateful	вызывающий благодарность; отрадный	said of the thing, not of the person: the English has "grateful" only
 ありがち	common	частый, обычный	
 ありそう	probable	вероятный, правдоподобный	
 ありとあらゆる	every conceivable	все возможные, все до единого	
@@ -82,13 +82,13 @@ word	meaning_en	meaning_ru	check
 いわば	so to speak	так сказать, можно сказать	
 いわゆる	what is called	так называемый	
 うがい	gargling	полоскание горла	
-うきうき	cheerfully	весело, в приподнятом настроении	
+うきうき	cheerfully	весело, радостно	
 うさぎ	rabbit	кролик, заяц	
 うずうず	itching to do something	сгорая от нетерпения	
-うずくまる	to crouch	сидеть на корточках, съёжиться	
+うずくまる	to crouch	присесть на корточки	
 うたう	to sing; to extol	петь; воспевать	
 うちわ	uchiwa	круглый веер	
-うっかり	carelessly	по рассеянности, нечаянно	
+うっかり	carelessly	нечаянно, по рассеянности	
 うっとうしい	gloomy (e.g. mood); irritating; heavy (weather)	мрачный; назойливый; пасмурный	
 うつ	to hit; depression	бить; депрессия	two words: 打つ and 鬱
 うつむく	to hang one's head	опустить голову, потупиться	
@@ -109,19 +109,19 @@ word	meaning_en	meaning_ru	check
 おおい	many; hey!	много; эй!	
 おかしな	funny; strange; wrong	смешной; странный; неправильный	
 おしっこ	wee-wee	пи-пи	child's word
-おしぼり	wet towel (supplied at table)	влажное полотенце (для рук)	
+おしぼり	wet towel (supplied at table)	влажное полотенце	
 おしまい	the end; that's it	конец; на этом всё	
 おしゃれ	stylish; dressing (oneself) up; fashionable dresser	стильный; умение одеваться; модник	
 おす	to push; male	толкать, нажимать; самец	
-おせち	osechi	осэти (новогодние блюда)	
+おせち	osechi	новогодние блюда осэти	
 おせっかい	meddling; meddler	навязчивое вмешательство; назойливый человек	
 おそらく	probably	вероятно, пожалуй	
 おっきい	big	большой	
 おっと	uh-oh	ой, упс	
 おでこ	brow; prominent forehead; not catching anything	лоб; выпуклый лоб; без улова	"not catching anything" is a slang of anglers
-おでん	oden	одэн (рагу из дайкона, яиц и тофу)	the ingredients are the project's words
+おでん	oden	одэн (рагу в бульоне)	the ingredients are the project's words
 おなじみ	familiar; old acquaintance	хорошо знакомый; старый знакомый	
-おにぎり	onigiri	онигири (рисовый колобок)	
+おにぎり	onigiri	онигири (из риса)	
 おのずから	naturally	само собой, естественно	
 おはようございます	good morning	доброе утро	
 おばけ	ghost; goblin; something unusually large	привидение; чудище; нечто огромное	
@@ -137,7 +137,7 @@ word	meaning_en	meaning_ru	check
 おる	to be (animate); to be ...-ing; to have ...-ed	быть, находиться; (быть в процессе); (уже сделать)	the 2nd and 3rd are grammar
 おろおろ	in confusion; sobbing	в растерянности; всхлипывая	
 おろそか	negligent	небрежный, невнимательный	
-おんぶ	carrying (someone) on one's back (esp. a child)	носить (ребёнка) на спине	
+おんぶ	carrying (someone) on one's back (esp. a child)	ношение на спине	
 かえって	on the contrary	наоборот, напротив	
 かえる	to return; frog	возвращаться; лягушка	
 かかと	heel (of foot, shoe, stocking, etc.)	пятка, каблук	
@@ -164,7 +164,7 @@ word	meaning_en	meaning_ru	check
 かぶる	to put on (one's head)	надевать (на голову)	
 かぶれ	rash; influence; crazy about	сыпь; чужое влияние; помешанный на (чём-то)	
 かぼちゃ	pumpkin (Cucurbita sp.)	тыква	
-かまくら	mid-January festival in northern Japan, with snow huts in which children play house	камакура (праздник снежных хижин)	
+かまくら	mid-January festival in northern Japan, with snow huts in which children play house	праздник снежных хижин	
 かみそり	razor	бритва	
 かむ	to bite; to blow one's nose	кусать, жевать; сморкаться	
 かも	duck; easy mark	утка; лёгкая добыча	
@@ -179,12 +179,12 @@ word	meaning_en	meaning_ru	check
 がっくり	heartbroken; feeling exhausted	убитый горем; без сил	
 がっしり	firmly	крепко, прочно	
 がっちり	solid; tight; shrewd	прочный; плотный; расчётливый	
-がぶがぶ	gulping down (a drink)	большими глотками, залпом	
+がぶがぶ	gulping down (a drink)	большими глотками	
 がやがや	noisily (crowd of people talking)	шумно, галдя	
 がらん	clanging; empty	с лязгом; пустой	"empty" is the usual sense (がらんとした)
 がる	to show signs of being; to behave as if one were	проявлять признаки; строить из себя	suffix
 がん	cancer	рак (болезнь)	
-がんばって	do your best	держись!, удачи!, старайся!	
+がんばって	do your best	держись!, старайся!	
 きざ	affected	манерный, вычурный	
 きちっと	exactly	точно, как следует	
 きちんと	properly; neatly	как следует; аккуратно	
@@ -255,7 +255,7 @@ word	meaning_en	meaning_ru	check
 ことごとく	altogether	все до одного, полностью	
 ことにする	to decide to; to pretend that; to make a practice of doing	решить (сделать); сделать вид; взять за правило	
 ことになる	to have been decided (so) that; to be the result (of)	решено, что; получается, что	
-ことによる	depending on the circumstances; due to (with modifying verb)	в зависимости от обстоятельств; из-за (чего-то)	
+ことによる	depending on the circumstances; due to (with modifying verb)	смотря по ситуации; из-за (чего-то)	
 ことわざ	proverb	пословица, поговорка	
 こなす	to digest; to break down; to be able to use	переваривать; размельчать; справляться (с чем-то)	
 こぶ	bump	шишка, нарост	
@@ -303,11 +303,11 @@ word	meaning_en	meaning_ru	check
 ざらざら	rough (touch, voice, etc.); rattling (of beans, beads, etc.)	шершавый; с сухим стуком (о бобах)	
 ざわざわ	noisily (from many people talking)	гулко, шумно (о толпе)	
 ざわめく	to be noisy	шуметь, гудеть	
-しいたけ	shiitake mushroom (Lentinula edodes)	шиитакэ (гриб)	
+しいたけ	shiitake mushroom (Lentinula edodes)	шиитаке (гриб)	
 しおれる	to wither; to be dejected	вянуть; падать духом	
 しきりに	frequently; eagerly; hard	часто; настойчиво; сильно	
 しくじる	to fail; to be dismissed	оплошать, провалить; вылететь с работы	
-しすぎる	to overdo	перестараться, делать слишком много	
+しすぎる	to overdo	перестараться	
 したい	want to do	хотеть сделать	
 しつけ	discipline	воспитание, дисциплина	
 しとしと	gently (raining); moist	тихо (о дожде); влажный	
@@ -332,7 +332,7 @@ word	meaning_en	meaning_ru	check
 しわ	wrinkle; ripple	морщина, складка; рябь	
 しんどい	tired; tiresome	уставший; утомительный	
 じいさん	grandfather; male senior-citizen	дедушка; старик	
-じかに	directly	прямо, непосредственно	
+じかに	directly	прямо, лично	
 じっくり	(slowly and) carefully	не спеша, тщательно	
 じめじめ	damp; gloomy	сырой, промозглый; мрачный	
 じゃがいも	potato (Solanum tuberosum)	картофель	
@@ -369,9 +369,9 @@ word	meaning_en	meaning_ru	check
 せい	consequence	вина, причина	
 せいぜい	at the most; to the utmost	самое большее; по мере сил	
 せかせか	restlessly	суетливо, беспокойно	
-せがむ	to badger	клянчить, приставать с просьбой	
+せがむ	to badger	клянчить, приставать	
 せずに	without (doing)	не делая, без (этого)	
-せっかく	with trouble; rare; kind	с трудом, старание (зря); редкий; любезный	no one Russian word: "since we have gone to the trouble"
+せっかく	with trouble; rare; kind	раз уж, с таким трудом; редкий; любезный	no one Russian word: "since we have gone to the trouble"
 せっかち	hasty	нетерпеливый, торопливый	
 せっせと	diligently	усердно, старательно	
 せめて	at least	хотя бы, по крайней мере	
@@ -384,7 +384,7 @@ word	meaning_en	meaning_ru	check
 そこらへん	hereabouts	где-то там, поблизости	
 そそっかしい	careless	невнимательный, опрометчивый	
 そそのかす	to instigate	подстрекать, подбивать	
-そそられる	to be interesting	быть заинтригованным, увлечься	the English: "to be interesting"
+そそられる	to be interesting	быть увлечённым	the English: "to be interesting"
 そっか	oh	а, понятно	
 そっくり	all; exactly alike (e.g. in appearance)	целиком; точь-в-точь, вылитый	
 そのうち	before very long; of the previously mentioned	скоро, со временем; из них	"of the previously mentioned" given as "из них"
@@ -392,14 +392,14 @@ word	meaning_en	meaning_ru	check
 そのもの	the very thing	само по себе, то самое	
 そのよう	that kind of	такой, подобный	
 そびえる	to rise (of a building, mountain, etc.)	возвышаться, выситься	
-そぼろ	minced meat or fish that is seasoned and fried (usu. served on top of rice)	соборо (жареный фарш к рису)	
+そぼろ	minced meat or fish that is seasoned and fried (usu. served on top of rice)	жареный фарш к рису	
 そもそも	in the first place; after all; beginning	прежде всего; в конце концов; начало	
 そらす	to turn away (one's eyes, face, etc.); to displease	отводить (взгляд); вызвать недовольство	the 2nd is rare
 それぞれ	each	каждый, соответственно	
 それら	those	те	
 それらしい	(something) like that; seemingly authentic	похожий на то; правдоподобный	
 それる	to turn away; to deviate (e.g. of a conversation)	отклоняться; уходить от темы	
-そろばん	abacus; calculation (esp. of profit and loss)	соробан (японские счёты); расчёт	
+そろばん	abacus; calculation (esp. of profit and loss)	японские счёты; расчёт	
 そわそわ	restlessly	беспокойно, нервно	
 ぞくぞく	shivering; shuddering (with fear); thrilled	дрожа от холода; содрогаясь; в восторге	
 ぞろぞろ	in a crowd; crawling (of insects)	толпой, вереницей; кишмя (о насекомых)	
@@ -421,7 +421,7 @@ word	meaning_en	meaning_ru	check
 たっぷり	plentifully; loosely	вдоволь, полно; свободно (об одежде)	
 たとえ	even if	даже если, пусть	
 たどる	to follow (a road, path, etc.)	следовать (по дороге, следу)	
-たぬき	tanuki (Nyctereutes procyonoides); sly dog	тануки (енотовидная собака); хитрец	
+たぬき	tanuki (Nyctereutes procyonoides); sly dog	енотовидная собака; хитрец	
 たびたび	often	часто, не раз	
 たびに	each time	каждый раз, когда	
 たまたま	by chance; occasionally	случайно; изредка	
@@ -435,7 +435,7 @@ word	meaning_en	meaning_ru	check
 たんぽぽ	dandelion (esp. species Taraxacum platycarpum)	одуванчик	
 だし	dashi	даси (японский бульон)	
 だて	elegance; affectation	щегольство; показное	
-だてらに	in a way that is uncharacteristic of ...	вопреки тому, что положено (кому-то)	suffix, as in 女だてらに; the English is a description
+だてらに	in a way that is uncharacteristic of ...	не как подобает (кому-то)	suffix, as in 女だてらに; the English is a description
 だぶだぶ	loose (of clothing); flabby; sloshing	мешковатый; дряблый; плещась	
 だらだら	in drops; gently (sloping); sluggishly	каплями; полого; вяло, лениво	
 だるい	sluggish; bothersome	вялый, разбитый; нудный	the 2nd: "bothersome"
@@ -444,7 +444,7 @@ word	meaning_en	meaning_ru	check
 ちくり	prickling; tale-telling	кольнув; ябедничество	
 ちぐはぐ	mismatched; inconsistent	непарный, разрозненный; нестыкующийся	
 ちどり	plover	зуёк, ржанка (птица)	
-ちゃう	to do completely; no	(сделать) совсем, до конца; нет	contraction of てしまう, and Kansai "no"
+ちゃう	to do completely; no	(сделать) до конца; нет	contraction of てしまう, and Kansai "no"
 ちゃんと	diligently; perfectly; sufficiently	старательно; как следует; достаточно	
 ちょくちょく	often	часто, то и дело	
 ちょっぴり	a tiny bit	чуточку, капельку	
@@ -485,7 +485,7 @@ word	meaning_en	meaning_ru	check
 つるつる	smooth; slippery; slurping (noodles)	гладкий; скользкий; хлюпая (лапшой)	
 つわり	morning sickness	токсикоз (у беременных)	
 てくてく	(walking a long distance) at a steady pace	размеренным шагом	
-てっきり	surely	в полной уверенности, наверняка	of a belief that turned out wrong
+てっきり	surely	наверняка (ошибочно)	of a belief that turned out wrong
 てっぺん	top; twelve o'clock (usu. midnight); top of one's head	вершина; полночь; макушка	
 である	be	быть, являться	
 でしかない	is nothing but	всего лишь, не более чем	
@@ -588,7 +588,7 @@ word	meaning_en	meaning_ru	check
 のびのび	comfortably; (growing) quickly	свободно, непринуждённо; быстро (расти)	
 のぼせる	to feel dizzy; to lose one's cool; to be obsessed	чувствовать головокружение; потерять голову; увлечься	
 のり	nori	нори (сушёные водоросли)	also 糊 "glue"
-のれん	(short) curtain hung at shop entrance	норэн (занавеска у входа в магазин)	
+のれん	(short) curtain hung at shop entrance	занавеска у входа в лавку	
 のろい	thickheaded; slow; indulgent (esp. to the opposite sex)	медленный; тупой; мягкий (с женщинами)	the order differs from the English: "slow" is the usual sense
 のろのろ	slowly	медленно, еле-еле	
 のろま	blockhead	тугодум, болван	
@@ -600,7 +600,7 @@ word	meaning_en	meaning_ru	check
 はぐれる	to lose sight of (one's companions)	отбиться (от спутников)	
 はげる	to lose hair; to peel off	лысеть; облезать	
 はさみ	scissors; hole punch	ножницы; дырокол	
-はしご	ladder; stairs	лестница (приставная); лестница	"stairs" is given by the same word
+はしご	ladder; stairs	приставная лестница; ступени	
 はしたない	improper	неприличный, вульгарный	
 はしゃぐ	to make merry	резвиться, веселиться	
 はじく	to flip; to repel; to use (an abacus)	щёлкать; отталкивать (воду); считать на счётах	
@@ -626,7 +626,7 @@ word	meaning_en	meaning_ru	check
 ばれる	to leak out (of a secret); to get away (of a fish)	раскрыться (о тайне); сорваться (о рыбе)	
 ぱっと	suddenly; conspicuously	вдруг, мигом; броско	
 ぱらぱら	sprinkling (of rain, salt, etc.)	накрапывая; посыпая	
-ひがむ	to have a warped view	чувствовать себя обиженным, завидовать	the English: "to have a warped view"
+ひがむ	to have a warped view	обижаться, завидовать	the English: "to have a warped view"
 ひく	to pull; to run over	тянуть; переехать (машиной)	
 ひしひし	acutely (feel); tightly	остро (чувствовать); крепко	
 ひそひそ	in a whisper; in secret	шёпотом; тайком	
@@ -662,14 +662,14 @@ word	meaning_en	meaning_ru	check
 ふさわしい	appropriate	подходящий, достойный	
 ふと	suddenly	вдруг, невзначай	
 ふらふら	unsteadily (e.g. on one's feet); wavering (in one's mind)	шатаясь, нетвёрдо; колеблясь	
-ふりがな	furigana	фуригана (чтение над кандзи)	
+ふりがな	furigana	чтение каной над кандзи	
 ふるさと	hometown; ruins	родные места, родина; руины	
-ふれあい	contact	общение, соприкосновение	
+ふれあい	contact	общение, контакт	
 ふわふわ	lightly (floating, drifting, etc.); soft; unsteadily	плавно (паря); мягкий, пушистый; неустойчиво	
 ふわり	softly	мягко, легко	
 ふん	hmm; roughly	хм; примерно	also 糞 "droppings"
 ふんわり	gently	мягко, нежно	
-ぶかぶか	too large (clothing); bulging; parp	слишком большой (об одежде); вздутый; ту-ту	"parp" is the sound of a wind instrument
+ぶかぶか	too large (clothing); bulging; parp	великоватый (об одежде); вздутый; ту-ту	"parp" is the sound of a wind instrument
 ぶっきらぼう	curt	резкий, грубоватый	
 ぶつ	to hit (someone); to make (a speech); to gamble	бить; произносить (речь); играть на деньги	
 ぶつかる	to bump into; to encounter	сталкиваться, ударяться; встретиться (с чем-то)	
@@ -747,7 +747,7 @@ word	meaning_en	meaning_ru	check
 みずみずしい	fresh and youthful	свежий, сочный	the English adds "youthful"
 みたい	-like	похожий на, как будто	
 みっともない	shameful	постыдный, неприглядный	
-みなす	to regard (as)	считать (кем-то), рассматривать как	
+みなす	to regard (as)	считать, принимать за	
 みるみる	very fast	прямо на глазах, стремительно	
 むく	to face; to peel	быть обращённым к; чистить (кожуру)	
 むくみ	swelling	отёк	
@@ -776,13 +776,13 @@ word	meaning_en	meaning_ru	check
 もしかすると	perhaps	может быть, возможно	
 もしも	if; worst (case)	если, если вдруг; худший (случай)	
 もしもし	hello (e.g. on phone)	алло	
-もたらす	to bring (news, knowledge, etc.); to bring about	приносить (новости, знания); вызывать	
+もたらす	to bring (news, knowledge, etc.); to bring about	приносить (новости); вызывать	
 もたれる	to lean against; to lie heavy (on the stomach)	прислоняться; тяжело лежать (в желудке)	
 もったいない	wasteful; too good; impious	жалко (тратить), расточительный; слишком хороший	the 3rd sense, "impious", is left out: rare and over 60
 もっともらしい	plausible; solemn	правдоподобный; важный (о виде)	
 もっぱら	wholly; principally	исключительно, всецело; главным образом	
 もつれる	to tangle	запутываться	
-もてない	unwelcome	непопулярный (у противоположного пола)	the English: "unwelcome"
+もてない	unwelcome	непопулярный (в любви)	the English: "unwelcome"
 もてなし	hospitality; (light) refreshment	гостеприимство; угощение	
 もてなす	to treat (a guest)	принимать, угощать (гостя)	
 もともと	originally; none the worse (for)	изначально; ничего не теряя	
@@ -810,7 +810,7 @@ word	meaning_en	meaning_ru	check
 やりとり	giving and taking	обмен	
 ゆず	yuzu (Citrus ichangensis x C. reticulata)	юдзу (цитрус)	
 ゆったり	comfortable; loose	удобно, спокойно; свободный (об одежде)	
-ゆとり	elbowroom	запас, простор (места, времени, денег)	
+ゆとり	elbowroom	запас, простор	
 ゆらゆら	swaying	покачиваясь, колыхаясь	
 ゆり	lily (Lilium spp.); yuri	лилия; юри (жанр о любви девушек)	the 2nd: the genre of manga
 ゆりかご	cradle	колыбель	
@@ -839,10 +839,10 @@ word	meaning_en	meaning_ru	check
 ろくな	satisfactory	приличный, стоящий	used with a negative: ろくな…ない
 ろくに	(not) well	(не) толком, (не) как следует	
 わいわい	noisily; incessantly (complaining, pestering, etc.)	шумно; без умолку	
-わかめ	wakame (species of edible brown seaweed, Undaria pinnatifida)	вакамэ (морская водоросль)	
+わかめ	wakame (species of edible brown seaweed, Undaria pinnatifida)	водоросль вакамэ	
 わかりにくい	hard to understand	непонятный, трудный для понимания	
 わがまま	selfish; self-indulgent	эгоистичный, капризный; потакающий себе	
-わきまえる	to discern (e.g. right from wrong)	различать (хорошее и дурное)	
+わきまえる	to discern (e.g. right from wrong)	различать (добро и зло)	
 わさび	wasabi (Wasabia japonica)	васаби	
 わざわざ	expressly; intentionally	специально; намеренно	
 わし	eagle (Accipitridae family)	орёл	
@@ -856,7 +856,7 @@ word	meaning_en	meaning_ru	check
 アイス	ice; ice cream; ice pop	лёд; мороженое; фруктовый лёд	
 アイスクリーム	ice cream	мороженое	
 アイスコーヒー	iced coffee	холодный кофе	
-アイドル	performer (usu. in a boy band or girl group) with an image cultivated to foster a dedicated fan following	айдол (молодая звезда поп-культуры)	
+アイドル	performer (usu. in a boy band or girl group) with an image cultivated to foster a dedicated fan following	айдол (поп-звезда)	
 アウトドア	outdoors	отдых на природе	
 アクセント	accent (on a syllable, word); intonation	ударение, акцент; интонация	
 アスファルト	asphalt	асфальт	
@@ -867,7 +867,7 @@ word	meaning_en	meaning_ru	check
 アピール	appeal (e.g. for peace); appeal (of something)	призыв; привлекательность	also "to show oneself off"
 アフィリエイト	affiliate	партнёрская программа	the English: "affiliate"
 アマチュア	amateur	любитель, непрофессионал	
-アラート	alert	сигнал тревоги, оповещение	
+アラート	alert	оповещение, тревога	
 アリバイ	alibi	алиби	
 アルカリ	alkali	щёлочь	
 アルバム	album	альбом	
@@ -889,7 +889,7 @@ word	meaning_en	meaning_ru	check
 イルカ	dolphin (or other small toothed whales, incl. porpoises, belugas, etc.)	дельфин	
 インキ	ink	чернила	
 インク	ink	чернила	
-インスタント	instant	быстрого приготовления, растворимый	
+インスタント	instant	быстрого приготовления	
 インスリン	insulin	инсулин	
 インタビュー	interview (on television, in a newspaper, etc.)	интервью	
 インターネット	Internet	интернет	
@@ -965,7 +965,7 @@ word	meaning_en	meaning_ru	check
 カラオケ	karaoke	караоке	
 カラス	crow (Corvus spp.)	ворона, ворон	
 カラー	color; collar	цвет; воротник	
-カルタ	karuta	карута (японские карты)	
+カルタ	karuta	японские карты (карута)	
 カルチャー	culture	культура	
 カレーライス	curry and rice	рис с карри	
 カロリー	calorie	калория	
@@ -1005,7 +1005,7 @@ word	meaning_en	meaning_ru	check
 クラブ	club	клуб	
 クリエイター	creator; creative	создатель, автор; творческий	
 クリエイティブ	creative	творческий, креативный	
-クリスマスイブ	Christmas Eve	сочельник, канун Рождества	
+クリスマスイブ	Christmas Eve	канун Рождества	
 クリーニング	cleaning	чистка, химчистка	
 クリーム	cream; ice cream	сливки, крем; мороженое	
 クレイジー	crazy	сумасшедший	
@@ -1017,7 +1017,7 @@ word	meaning_en	meaning_ru	check
 グラフィック	graphics; graphic magazine	графика; иллюстрированный журнал	
 グリーン	green (colour); green (energy, car, etc.); greenland	зелёный; экологичный; газон, зелёная зона	the 3rd: "green space, lawn" in JMdict
 グループ	group (usu. of people)	группа	
-グループホーム	group home	групповой дом (для пожилых, инвалидов)	
+グループホーム	group home	групповой дом (с уходом)	
 グー	rock (in rock-paper-scissors); ungh	камень (в «камень, ножницы, бумага»); ух	
 ケース	case (container); case (instance, situation); case	футляр, чехол; случай	the English writes "case" three times; the 3rd is left out
 コイン	coin; token	монета; жетон	
@@ -1027,7 +1027,7 @@ word	meaning_en	meaning_ru	check
 コック	cook	повар	
 コットン	cotton; cotton pads (usu. in amenity set)	хлопок; ватные диски	
 コツコツ	steadily; knocking	упорно, размеренно; тук-тук	
-コピペ	copy-and-paste	копипаст, копировать и вставить	
+コピペ	copy-and-paste	копипаст	
 コピーライト	copyright	авторское право	
 コマーシャル	commercial (TV or radio advertisement); commercial	реклама, рекламный ролик; коммерческий	
 コミュニケーション	communication	общение, коммуникация	
@@ -1055,7 +1055,7 @@ word	meaning_en	meaning_ru	check
 ゴム	gum; eraser; condom	резина; ластик; презерватив	
 ゴロゴロ	rumbling (of thunder, one's stomach, etc.)	громыхая, урча	also "to laze about"
 ゴール	goal (in soccer, hockey, etc.); finish line	ворота, гол; финиш	
-ゴールデンウィーク	Golden Week	Золотая неделя (майские праздники)	
+ゴールデンウィーク	Golden Week	Золотая неделя (праздники)	
 サイレン	siren	сирена (сигнал)	
 サバ	mackerel (esp. the chub mackerel, Scomber japonicus)	скумбрия	
 サプライズ	surprise	сюрприз	
@@ -1071,7 +1071,7 @@ word	meaning_en	meaning_ru	check
 システム	system	система	
 シナリオ	script; scenario	сценарий; вариант развития	
 シャッター	(camera) shutter; shutter (for a door, window, etc.)	затвор (камеры); жалюзи, рольставни	
-シャンソン	chanson	шансон (французская песня)	
+シャンソン	chanson	французская песня, шансон	
 シャープペンシル	mechanical pencil	механический карандаш	
 シュルレアリスム	surrealism	сюрреализм	
 シューズ	shoes	обувь	
@@ -1096,7 +1096,7 @@ word	meaning_en	meaning_ru	check
 ジュゴン	dugong (Dugong dugon)	дюгонь	
 ジョギング	jogging	бег трусцой	
 ジワジワ	slowly (but steadily); slowly soaking in	медленно, но верно; понемногу впитываясь	
-ジンギスカン	jingisukan	дзингисукан (жареная баранина)	the name is that of Genghis Khan
+ジンギスカン	jingisukan	дзингисукан (баранина)	the name is that of Genghis Khan
 ジーパン	jeans	джинсы	
 スイカ	watermelon (Citrullus lanatus)	арбуз	
 スイス	Switzerland	Швейцария	
@@ -1126,14 +1126,14 @@ word	meaning_en	meaning_ru	check
 スピーカー	speaker	динамик, колонка	the English: "speaker"
 スピーチ	speech	речь, выступление	
 スピード	speed	скорость	
-スピードウェイ	speedway	спидвей (гоночная трасса)	
+スピードウェイ	speedway	гоночная трасса	
 スプレー	spray; sprayer; sprinkles (confectionery)	спрей; распылитель; посыпка (кондитерская)	
 スペイン	Spain	Испания	
 スペシャル	special; TV special	особый; телевизионный спецвыпуск	
 スポーティ	sporty (esp. garments, accessories, etc.)	спортивный (об одежде)	
 スマホ	smartphone	смартфон	
 スマート	smart (clothing, etc.); slim; skilful	элегантный; стройный; ловкий, толковый	
-スムーズ	smooth (i.e. without problems)	гладкий, беспрепятственный	
+スムーズ	smooth (i.e. without problems)	гладкий, плавный	
 スモッグ	smog	смог	
 スライド	slide (for projection); (microscope) slide; to slide	слайд; предметное стекло; скользить	
 スラスラ	smoothly	гладко, без запинки	
@@ -1160,24 +1160,24 @@ word	meaning_en	meaning_ru	check
 タウン	town	город, городок	
 タッチ	touch; being involved in	прикосновение; причастность (к делу)	
 タトゥー	tattoo (esp. one in a style other than traditional Japanese)	татуировка	
-タヌキ	tanuki (Nyctereutes procyonoides); sly dog	тануки (енотовидная собака); хитрец	
+タヌキ	tanuki (Nyctereutes procyonoides); sly dog	енотовидная собака; хитрец	
 タブ	tab (character, key); tab (in a window)	табуляция; вкладка (в окне)	
 タレント	(TV or radio) entertainer; talent	телезвезда, артист; талант	
 タワー	tower	башня	
 タンカー	tanker	танкер	
 タンポポ	dandelion (esp. species Taraxacum platycarpum)	одуванчик	
-ターミナル	terminal	терминал, конечная станция	
+ターミナル	terminal	терминал, вокзал	
 ダイナマイト	dynamite	динамит	
 ダイヤ	diamond; (railway) schedule	алмаз; расписание поездов	
 ダイヤモンド	diamond; diamond; diamonds (suit)	алмаз, бриллиант; ромб (в бейсболе); бубны	
-ダイヤル	dial (e.g. telephone, radio, clock, gauge)	диск, шкала (телефона, приёмника)	
+ダイヤル	dial (e.g. telephone, radio, clock, gauge)	диск, шкала (прибора)	
 ダウン	fall; knocking down	падение; нокдаун	also "down" feathers
 ダウンロード	download	скачивание	
 ダブル	double; double bed; double-breasted	двойной; двуспальная кровать; двубортный	
 ダム	dam	плотина, дамба	
 ダラダラ	in drops; gently (sloping); sluggishly	каплями; полого; вяло, лениво	
 ダンス	dance	танец	
-ダントツ	far and away the best	вне конкуренции, с большим отрывом	
+ダントツ	far and away the best	вне конкуренции	
 ダンボール	(corrugated) cardboard; cardboard box	гофрокартон; картонная коробка	
 ダース	dozen	дюжина	
 チェンジ	change; exchange (e.g. of goods)	смена, перемена; обмен (товара)	
@@ -1187,7 +1187,7 @@ word	meaning_en	meaning_ru	check
 チャック	zip fastener	застёжка-молния	
 チャンネル	channel	канал	
 チャンピオン	champion	чемпион	
-チューハイ	chūhai	тюхай (коктейль с сётю)	
+チューハイ	chūhai	коктейль тюхай с сётю	
 チューリップ	tulip	тюльпан	
 チョキ	scissors (in rock-paper-scissors)	ножницы (в «камень, ножницы, бумага»)	
 チョーク	chalk	мел	
@@ -1218,7 +1218,7 @@ word	meaning_en	meaning_ru	check
 トレーニング	training (for a skill, job, sport, etc.); working out	обучение, подготовка; тренировка	
 トン	ton (esp. a metric ton, i.e. 1000 kg)	тонна	
 トンネル	tunnel; to tunnel (through a potential barrier)	туннель; туннелировать (в физике)	
-トースト	toast	тост, поджаренный хлеб	
+トースト	toast	поджаренный хлеб, тост	
 ドイツ	Germany	Германия	
 ドキュメント	document; document; documentation	документ; документация	the English writes "document" twice
 ドクター	doctor	доктор	
@@ -1235,7 +1235,7 @@ word	meaning_en	meaning_ru	check
 ドル	dollar; money	доллар; деньги	
 ドロドロ	viscous; muddy	густой, вязкий; грязный	
 ドーナツ	doughnut	пончик	
-ナイスバディ	attractive body	красивое тело, отличная фигура	
+ナイスバディ	attractive body	отличная фигура	
 ナイロン	nylon	нейлон	
 ナンバー	number; number plate	номер; номерной знак	
 ニコニコ	with a friendly grin	приветливо улыбаясь	
@@ -1257,7 +1257,7 @@ word	meaning_en	meaning_ru	check
 ノイローゼ	neurosis	невроз	
 ノルマ	(one's) quota	норма, план (выработки)	
 ノンアルコール	non-alcoholic	безалкогольный	
-ノンフィクション	nonfiction	документальная проза, нон-фикшн	
+ノンフィクション	nonfiction	документальная проза	
 ハイ	high (spirits); high	приподнятое настроение; высокий	
 ハイウェイ	highway	автомагистраль	
 ハイキング	hiking	пеший поход	
@@ -1295,11 +1295,11 @@ word	meaning_en	meaning_ru	check
 パスケース	commuter pass container	чехол для проездного	
 パターン	pattern; behavioural pattern	узор, образец; модель поведения	
 パチパチ	crackling; clapping; incessantly (blinking)	треща; хлопая; часто (моргая)	
-パチンコ	pachinko; slingshot; pistol	патинко (игровой автомат); рогатка; пистолет	
+パチンコ	pachinko; slingshot; pistol	патинко (автомат); рогатка; пистолет	
 パトカー	patrol car	патрульная машина	
 パパイヤ	papaya (Carica papaya)	папайя	
 パラパラ	para para	парапара (танец)	the sound ぱらぱら is the usual sense: see the hiragana row
-パリーグ	Pacific League (Japanese baseball league)	Тихоокеанская лига (японский бейсбол)	
+パリーグ	Pacific League (Japanese baseball league)	Тихоокеанская лига (бейсбол)	
 パンク	puncture; bursting	прокол (шины); разрыв	also "punk"
 パンダ	panda	панда	
 パンツ	underpants; trousers (esp. women's)	трусы; брюки (женские)	
@@ -1340,7 +1340,7 @@ word	meaning_en	meaning_ru	check
 ファン	fan; (electric) fan	фанат, поклонник; вентилятор	
 ファンサイト	fan site (website run by fans of a celebrity, TV show, etc.)	фан-сайт	
 ファースト	first; fast	первый; быстрый	
-フィクション	fiction	вымысел, художественная литература	
+フィクション	fiction	вымысел; художественная литература	
 フィリピン	Philippines	Филиппины	
 フェアウェイ	fairway	фервей (в гольфе)	the English: "fairway"
 フェラチオ	fellatio	оральный секс	
@@ -1368,7 +1368,7 @@ word	meaning_en	meaning_ru	check
 プレイヤー	player	игрок	also "player", the device
 プレイリスト	playlist	плейлист	
 プロ	professional; program; production	профессионал; программа; производство	
-プログラム	program (of events, music, etc.); program (booklet)	программа (концерта, вечера); программка	also "computer program"
+プログラム	program (of events, music, etc.); program (booklet)	программа (концерта); программка	also "computer program"
 プロテスタント	Protestant	протестант	
 プロポーズ	(marriage) proposal	предложение руки и сердца	
 プンプン	(smelling) strongly; angrily	сильно (пахнуть); сердито	
@@ -1376,7 +1376,7 @@ word	meaning_en	meaning_ru	check
 ヘリコプター	helicopter	вертолёт	
 ベスト	best	лучший	also "vest"
 ベタベタ	sticky; thickly (e.g. painted)	липкий; густо (намазать)	
-ベテラン	veteran (in a particular field)	ветеран, опытный работник	
+ベテラン	veteran (in a particular field)	ветеран (своего дела)	
 ベビーフード	baby food	детское питание	
 ベランダ	balcony; veranda	балкон; веранда	
 ベルギー	Belgium	Бельгия	
@@ -1418,8 +1418,8 @@ word	meaning_en	meaning_ru	check
 マフラー	(thick) scarf; muffler (for a vehicle exhaust)	шарф; глушитель	
 マヨネーズ	mayonnaise	майонез	
 マラソン	marathon	марафон	
-マンション	condominium (usu. mid or high-rise)	квартира в многоэтажном доме	also the building itself
-マンホール	manhole	люк (канализационный)	
+マンション	condominium (usu. mid or high-rise)	квартира в высотном доме	also the building itself
+マンホール	manhole	канализационный люк	
 マーケット	market	рынок	
 ミクロ	micro	микро-	
 ミサイル	missile	ракета (боевая)	
@@ -1454,7 +1454,7 @@ word	meaning_en	meaning_ru	check
 メーカー	manufacturer (esp. a major company)	производитель, фирма	
 メーター	meter; metre (unit of length)	счётчик; метр	
 モダン	modern; lug arm tips (on glasses)	современный; кончик дужки (очков)	
-モテ	being popular (esp. with the opposite sex)	популярность (у противоположного пола)	
+モテ	being popular (esp. with the opposite sex)	популярность (в любви)	
 モデル	model; model (profession)	модель, образец; модель (профессия)	
 モノ	mono	моно	
 モーター	motor	мотор	
@@ -1494,7 +1494,7 @@ word	meaning_en	meaning_ru	check
 レンズ	lens	линза, объектив	
 レンタル	rental	прокат, аренда	
 レントゲン	X-ray; roentgen (unit of ionizing radiation)	рентген; рентген (единица излучения)	
-ロイヤリティ	royalty (payment)	роялти, авторские отчисления	
+ロイヤリティ	royalty (payment)	роялти, отчисления	
 ロケット	rocket	ракета	
 ロシア	Russia	Россия	
 ロッカー	locker	шкафчик (для вещей)	
@@ -1506,7 +1506,7 @@ word	meaning_en	meaning_ru	check
 ローン	loan	кредит, заём	
 ワット	watt	ватт	
 ワンコ	dog	собачка	child's or tender word
-ワンセグ	1seg (Japanese terrestrial digital broadcasting service for mobile devices)	1seg (цифровое ТВ для телефонов)	
+ワンセグ	1seg (Japanese terrestrial digital broadcasting service for mobile devices)	1seg (ТВ в телефоне)	
 ワンダフル	wonderful	чудесный	
 ワンピース	dress; one-piece (e.g. swimsuit)	платье; слитный (о купальнике)	
 ヴァイオリニスト	violinist	скрипач	
