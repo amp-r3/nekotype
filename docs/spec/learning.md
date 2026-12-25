@@ -10,7 +10,7 @@ This file holds what the model decides: tracks, unlocking, memory and the foreca
 | [learning-tasks.md](learning-tasks.md)         | Each kind of task: what it shows, how it is answered, its feedback         |
 | [learning-placement.md](learning-placement.md) | The placement test                                                         |
 | [learning-home.md](learning-home.md)           | The `/` screen and the session summary                                     |
-| [learning-words.md](learning-words.md)         | The words learned with their meanings: in part planned (P13)               |
+| [learning-words.md](learning-words.md)         | The words learned with their meanings, and their session                   |
 
 ## Tracks
 

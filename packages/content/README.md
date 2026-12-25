@@ -46,7 +46,7 @@ It is not named `build` on purpose: the root `pnpm run build` runs every package
 
 ## Words in kana
 
-`kana-words.tsv` is the set of words of [P13](../../docs/spec/learning-words.md#the-set), with the exclusion groups and the hints. The build turns it and `spare-meanings.tsv` into the chunk `kana-words` ([content.md](../../docs/spec/content.md#output)), which the application does not load yet (planned (P13)). The maintainer reviews it and edits it by hand, in a text editor or a spreadsheet: one row per word, separated by tabs, without quotes, in the order the words are learned.
+`kana-words.tsv` is the set of words of [P13](../../docs/spec/learning-words.md#the-set), with the exclusion groups and the hints. The build turns it and `spare-meanings.tsv` into the chunk `kana-words` ([content.md](../../docs/spec/content.md#output)), which the application loads for the word session and the meanings it shows. The maintainer reviews it and edits it by hand, in a text editor or a spreadsheet: one row per word, separated by tabs, without quotes, in the order the words are learned.
 
 | Column                     | Holds                                                                                                                                                                                       |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

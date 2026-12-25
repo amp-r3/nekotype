@@ -31,8 +31,8 @@ In the order they are built. The entries of the open phases are below; the scope
 | P11                             | Start                      | Closed on 2026-12-08: [p11.md](../history/p11.md) |
 | P12                             | Words you can read         | Closed on 2026-12-12: [p12.md](../history/p12.md) |
 | P16                             | Fixes from the UX audit    | Closed on 2026-12-19: [p16.md](../history/p16.md) |
-| [P13](#p13--words-in-kana)      | Words in kana              | Next                                              |
-| [P15](#p15--sentences)          | Sentences                  | After P13                                         |
+| P13                             | Words in kana              | Closed on 2026-12-25: [p13.md](../history/p13.md) |
+| [P15](#p15--sentences)          | Sentences                  | Next                                              |
 | [P14](#p14--polish-and-release) | Polish and release         | After P15: the release                            |
 | [P10](#p10--audio)              | Audio                      | Waits for recordings (O6)                         |
 
@@ -41,37 +41,6 @@ In the order they are built. The entries of the open phases are below; the scope
 - The sound of every learnable kana is part of learning from its introduction ([ADR 093](../adr/093-learning-only-words-in-learning.md)): the source of the recordings (O6), the `sound` field of every learnable kana, the recordings, the file-based `AudioProvider`, the `learn.sound` setting, licence and credit on `/about`, and the task types of the model that use sound: listening (the sound is played, the learner picks the kana from 4), dictation (the learner types the romaji) and minimal pairs (か/が, は/ば/ぱ), all with one voice ([ADR 099](../adr/099-learning-home-methods-and-phases-after-p6.md)).
 - The source is open (O6) and its search runs alongside P7–P9. If O6 is not resolved when P9 closes, P11 goes first and P10 follows it. Synthesis rendered once into files was tried on 2026-12-09 and rejected by the maintainer by ear ([research note](../research/2026-12-09-p10-sound-source.md)); P10 waits for recordings, and P12 comes next.
 - **Acceptance:** every learnable kana of both scripts has a sound, and entries with the same pronunciation share a file; a learning session calls the provider after every task and on every task that uses sound, and never while `learn.sound` is off (fake provider); a sound that fails to load never delays the next task; no sound is part of the first load, and each file is at most 10 KB (`check-budget.mjs`); the sound plays after a key press in iOS Safari and Android Chrome (manual check recorded in the PR).
-
-## P13 — Words in kana
-
-Specified on Dec 21, 2026, and revised the next day. The learner sees a word written in kana and knows what it means. The phase gives daily work after the last kana and brings the learner to P15 with the words its sentences are made of. Its rules are in [Learning: words](learning-words.md): the set, the session of the words, how a word is learned, the options of a question and the screens.
-
-### Not in P13
-
-- Put off: families of similar words, such as それ and あれ, to [P15](#p15--sentences); the question from the meaning to the word, until this one has been in use ([backlog](backlog.md)).
-- Left out: words with kanji, own sets of words, audio, sentences and examples, a separate test of the words, daily goals.
-
-### Before the code
-
-- **The simulator** (done on Dec 22, 2026) models the memory of a meaning and runs the word session: `pnpm --filter @nekotype/sim run p13`. With 4 right checks to learn a word and the grade "hard" it meets the lines below ([research note](../research/2026-12-22-p13-word-meanings.md)).
-- **The design** of the question, `I already know it`, the hint, the section, the end of a word session and the home with two actions is drawn and approved (done on Dec 22, 2026: design decisions 226–244).
-- **The review** by the maintainer of the table of words with its hints and of the table of spare meanings (done on Dec 22, 2026: #369, #371 and #373).
-- **The [phase plan](../../p13-plan.md)** says how the phase is built and in which pull requests.
-
-### Acceptance
-
-- No question has two right options in either language.
-- The kana session is the one before P13 but for the words it leaves to their own session, and `pnpm --filter @nekotype/sim run p9` meets its lines.
-- The simulator shows, for a learner who starts katakana right after hiragana, for one who learns words alone for a month between the two, and for one placed by the test:
-  - at least 90% of the reviews right, for kana and for words apart;
-  - a chance of at most 40% to guess by ruling out the words learned and the other parts of speech, also once the whole set is learned;
-  - at most 5% of the words counted as learned not really known: recalled with a chance under one half just before the check that learned them;
-  - repetitions of words late by at most half a day on average;
-  - never more than 6 new words a day, apart from those the learner already knew;
-  - at most 3 minutes of words a day on average while there is new kana, and at most 7 after it.
-- There is something to do every day after the last kana until the set is learned.
-- Everything works from the keyboard alone and with a screen reader.
-- `/about` credits the source of the N5 and N4 lists.
 
 ## P14 — Polish and release
 
@@ -84,6 +53,6 @@ Specified on Dec 21, 2026, and revised the next day. The learner sees a word wri
 
 - Scope: short sentences written in kana by their authors in Tatoeba, read as a word is, with their translation after the answer, the rules of the particles and the credit of each sentence ([Content](content-selection.md#phrases), A19).
 - They come in place of the 500 phrases the pipeline selects today ([ADR 070](../adr/070-phrase-selection.md)), which this phase replaces or removes: 95% of them are kana readings of sentences written with kanji, which [ADR 116](../adr/116-words-written-in-kana-and-varied-tasks-in-p9.md) rules out for words (point 2). Tatoeba has about 3,200 sentences of 2 to 15 kana written in kana alone, with an English translation and an author, before the filters of the pipeline.
-- The difference between similar words (それ and あれ, くれる and もらう), put off from [P13](#p13--words-in-kana) on 2026-12-21: P13 does not ask for it, because it shows only in a sentence.
+- The difference between similar words (それ and あれ, くれる and もらう), put off from [P13](../history/p13.md#not-in-p13) on 2026-12-21: P13 does not ask for it, because it shows only in a sentence.
 - Taken out of P12 on 2026-12-11. It comes after P13 and before P14 (chosen on 2026-12-19); the number is new so that P13 and P14 keep theirs.
 - Open before the phase is specified: the spaces between the words of a sentence in hiragana alone (O17); how を is read and typed, and how the learner goes on after a typo in a line of up to 15 kana (O18); the language of the translations in the Russian interface (O19).

@@ -1,10 +1,12 @@
+> **Archived.** The working plan of phase P13 (words in kana), moved here by its last pull request, PR 14, when the phase was closed. It is no longer maintained. What it decided now lives in the [specification](../spec/learning-words.md), the [design export](../design/source/README.md) and the [architecture description](../architecture/README.md); how the phase closed is in its [history](../history/p13.md). Paths in the text are relative to the repository root, where the file lived.
+
 # P13 plan: words in kana
 
-Working file of phase P13 ([phases.md](docs/spec/phases.md#p13--words-in-kana)), written by the [phase plans guide](docs/guides/phase-plans.md). Where it and the spec disagree, the spec wins until the pull request named here changes the spec. The last pull request of the phase moves it to `docs/archive/`.
+Working file of phase P13 ([phases.md](../history/p13.md#scope-and-acceptance)), written by the [phase plans guide](../guides/phase-plans.md). Where it and the spec disagree, the spec wins until the pull request named here changes the spec. The last pull request of the phase moves it to `docs/archive/`.
 
 ## 1. Goal and scope
 
-P13 teaches the meanings of about 370 frequent words written in kana, in a session of their own. The rules are in [Learning: words](docs/spec/learning-words.md), the acceptance items in [phases.md](docs/spec/phases.md#p13--words-in-kana), the screens in design decisions 226–244. The plan says how they are built:
+P13 teaches the meanings of about 370 frequent words written in kana, in a session of their own. The rules are in [Learning: words](../spec/learning-words.md), the acceptance items in [phases.md](../history/p13.md#scope-and-acceptance), the screens in design decisions 226–244. The plan says how they are built:
 
 - **The log** gets two events: a word session and an answer about a meaning (D2).
 - **The model** folds them into the state of each word (D3, D4) and plans the word session (D5, D6). The simulator runs that code instead of its own copy.
@@ -12,7 +14,7 @@ P13 teaches the meanings of about 370 frequent words written in kana, in a sessi
 - **The kana session** leaves the words being learned to the word session (D9).
 - **The screens:** the session with its round and its end (D11–D13), two actions on the home (D14), the summary (D15), "Progress" (D16), the word card (D17) and the texts (D18).
 
-Not in the phase: what [phases.md](docs/spec/phases.md#not-in-p13) leaves out, any D1 migration, any new token, icon or component of the design system.
+Not in the phase: what [phases.md](../history/p13.md#not-in-p13) leaves out, any D1 migration, any new token, icon or component of the design system.
 
 ## 2. What was checked
 
@@ -37,7 +39,7 @@ The row of あっ goes from `packages/content/kana-words.tsv`, with its other sp
 
 ### D2. Log format 6
 
-[ADR 139](docs/adr/README.md) (written by PR 1) amends [ADR 137](docs/adr/137-log-and-sync-format-5-and-the-placement-answer.md). In `packages/shared/src/types.ts`:
+[ADR 139](../adr/README.md) (written by PR 1) amends [ADR 137](../adr/137-log-and-sync-format-5-and-the-placement-answer.md). In `packages/shared/src/types.ts`:
 
 ```ts
 /** A word of the set of P13 by its main spelling. */
@@ -66,7 +68,7 @@ export type MeaningEvent = EventId & {
 - **`intro`** also takes a `WordKey`: the meaning was shown at an introduction.
 - **The reading** of a word is logged as today (`answer`, task `word`, with `w`), at one `at`. The fold leaves its `w` out of `learner.words`, the recent words of the kana session. The meaning event follows with an `at` of its own. A check read wrong writes no meaning event.
 - **An answer has no `WordKey` any more:** `AnswerEvent.k` is `LearnKanaKey | RuleKey`. `eachWordEffect`, `applyWord` and the word branches of `verdict.ts` and `pace.ts` go, and with them the modes `credit` and `again` of the simulator, the only code that made such answers.
-- **Versions:** `SYNC_FORMAT_VERSION` = 6 and `SCHEMA_VERSION` = 10. The server answers 400 to any other `v`. A page of format 5 is a valid page of format 6, so the rows of D1 stay as they are. The schema is a reset ([ADR 061](docs/adr/061-schema-reset-before-release.md)), so PR 1 stays a draft until M1 is done.
+- **Versions:** `SYNC_FORMAT_VERSION` = 6 and `SCHEMA_VERSION` = 10. The server answers 400 to any other `v`. A page of format 5 is a valid page of format 6, so the rows of D1 stay as they are. The schema is a reset ([ADR 061](../adr/061-schema-reset-before-release.md)), so PR 1 stays a draft until M1 is done.
 
 ### D3. The learner's clock in a word session
 
@@ -202,7 +204,7 @@ The rules are those of the spec, and where it leaves a choice, those of `word-ru
 - **The options:** the pool, the ranks and the confused meanings first, as `distractors` of `word-rules.ts`.
 - **The round:** the wrong kana, at most `ROUND_MAX`; the words introduced in the session, but not those `known`; the words with a wrong or unknown answer to a check, at most `ROUND_MAX`. Its options are drawn when the question is given.
 
-**The simulator** runs this plan on the production fold: `policies/word-session.ts` emits `words`, `intro` and `meaning` and counts from the fold's state, and `heldTexts` goes to the kana session. `word-rules.ts`, `WordRules` and the part `rules` of `p13` go; their figures stay in the [research note](docs/research/2026-12-22-p13-word-meanings.md). The tests of `meanings.test.ts` on the rules move to the model's.
+**The simulator** runs this plan on the production fold: `policies/word-session.ts` emits `words`, `intro` and `meaning` and counts from the fold's state, and `heldTexts` goes to the kana session. `word-rules.ts`, `WordRules` and the part `rules` of `p13` go; their figures stay in the [research note](../research/2026-12-22-p13-word-meanings.md). The tests of `meanings.test.ts` on the rules move to the model's.
 
 ### D7. The chunk of the set
 
@@ -353,15 +355,15 @@ Design decisions 242 and 243: `kana sessions started` and `finished` in the tota
 
 ## 4. Design
 
-Approved and exported (#372): decisions 226–244 in [`decisions.md`](docs/design/source/decisions.md), with the session in [`README.md`](docs/design/source/README.md) and the components beside it. The cards name the decisions of their screens. Texts in both languages are copied from there exactly.
+Approved and exported (#372): decisions 226–244 in [`decisions.md`](../design/source/decisions.md), with the session in [`README.md`](../design/source/README.md) and the components beside it. The cards name the decisions of their screens. Texts in both languages are copied from there exactly.
 
 ## 5. Rules of the phase
 
 - **Who builds what.** A strong model takes PRs 1–3 and 6–8, where a mistake reaches stored data, the model or the hot path, PR 10, where the main action and the focus change, and PR 14. A weaker model takes 4, 5, 9 and 11–13, whose decisions the plan holds in full.
-- **Reviews** before the push are in the table of §7, each in a fresh context ([`AGENTS.md`](AGENTS.md), "Git workflow").
+- **Reviews** before the push are in the table of §7, each in a fresh context ([`AGENTS.md`](../../AGENTS.md), "Git workflow").
 - **Nothing of P13 is on `/` before PR 10:** every merge deploys to production, and a word session logs events that stay. PRs 1–9 leave the app as it is, but for the meanings of PR 5.
 - **The simulator.** PRs 2, 3 and 6 put the output of `p9`, `p11` and `p13` into the description, before and after. A line that is no longer met stops the pull request.
-- **The first load** gets nothing of P13 but the places of the home and their wiring; the rules for chunks are in the [research note](docs/research/2026-12-21-initial-js.md#7-rules-for-p13-and-p15). Every pull request that touches `apps/web` gives the budgets before and after.
+- **The first load** gets nothing of P13 but the places of the home and their wiring; the rules for chunks are in the [research note](../research/2026-12-21-initial-js.md#7-rules-for-p13-and-p15). Every pull request that touches `apps/web` gives the budgets before and after.
 - **Spec:** `learning-words.md` says "All of it is planned (P13)". Each pull request takes "planned" from what it built, and its card names the other files it changes.
 
 ## 6. Maintainer's manual steps
@@ -536,7 +538,7 @@ PRs 1 and 4 can start at once; 12 and 13 can go beside 7–11.
 ### PR 14 — Close P13
 
 - **Branch:** `p13-14-close`. **Depends on:** PRs 11, 12 and 13, M3.
-- **Goal:** the [closing list](docs/guides/phase-plans.md#the-closing-pull-request), and what M3 found.
+- **Goal:** the [closing list](../guides/phase-plans.md#the-closing-pull-request), and what M3 found.
 - **Done when:**
   - every acceptance item has its test or check in the description: `p9` and `p13` run once more, the screen reader by M3;
   - the design system is compared with the code, and what differs is listed;
