@@ -34,6 +34,7 @@ export {
   learnView,
   logStats,
   liveModelState,
+  onLearnReset,
   recordAnswer,
   recordMeaning,
   recordTokens,
