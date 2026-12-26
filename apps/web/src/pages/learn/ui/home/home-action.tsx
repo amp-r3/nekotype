@@ -21,7 +21,7 @@ export type HomeActionProps = {
   readonly suggest: boolean;
   /** The words katakana opens, at the end of the suggestion; comes with the lazy panels. */
   readonly suggestNote: JSX.Element | null;
-  /** `read words`, shown only with nothing to do; comes with the lazy panels (P12 plan, D10). */
+  /** `read`, shown only with nothing to do; comes with the lazy panels (P12 plan, D10). */
   readonly readOffer: JSX.Element | null;
   /** The words of the set (P13 plan, D14): what stands here with nothing to do waits for them. */
   readonly words: WordsNow;

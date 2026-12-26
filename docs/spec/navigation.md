@@ -37,7 +37,7 @@ Sign-out is disabled without a connection, unless the session has expired. Delet
 "Back" closes what is on top and never leaves the site from there (#331):
 
 - an open dialog closes as with `Esc`; one whose request runs stays;
-- a session, a word session, a placement test or a reading session is left as its leave button leaves it: the answers stay, a word session gives way to the home, a test with a recorded row shows its result, a reading with a word read its end;
+- a session, a word session, a placement test or a reading session is left as its leave button leaves it: the answers stay, a word session gives way to the home, a test with a recorded row shows its result, a reading with a word read or a translation shown its end;
 - an end screen (the summary, the end of a word session, the test result, the end of reading) gives way to the home. The link `learn` and the logo do the same, since its path is `/` already.
 
 The router numbers every entry it writes and marks those a layer holds (`{ at, layer }` in `history.state`):

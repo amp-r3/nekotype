@@ -20,6 +20,11 @@ vi.mock('../../lib/held-words', async (original) => {
   };
 });
 
+const prefetchReading = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('../../session-loader', () => ({
+  loadSessionRuntime: () => Promise.resolve({ prefetchReading }),
+}));
+
 await loadDictionaryPart('home');
 const hiragana = await loadWordIndex('hiragana');
 const katakana = await loadWordIndex('katakana');
@@ -65,6 +70,7 @@ async function mount(node: preact.VNode): Promise<void> {
 
 afterEach(() => {
   held = null;
+  prefetchReading.mockClear();
   render(null, container);
   container.remove();
 });
@@ -72,14 +78,18 @@ afterEach(() => {
 const buttons = (): string[] =>
   Array.from(container.querySelectorAll('button')).map((button) => button.textContent);
 
-describe('home: the offer to read words (P12 plan, D10; decision 198)', () => {
+describe('home: the offer to read (P12 plan, D10; decisions 198, 255)', () => {
   it('shows from WORDS_START readable words and starts the reading', async () => {
     const view = upTo(hiragana.words, WORDS_START);
     const onRead = vi.fn();
     await mount(<ReadOffer view={view} onRead={onRead} />);
-    expect(buttons()).toEqual(['read words']);
+    expect(buttons()).toEqual(['read']);
     await act(() => container.querySelector('button')?.click());
     expect(onRead).toHaveBeenCalledOnce();
+    // What the sentences need is asked for once it stands (P15 plan, D15).
+    await vi.waitFor(() => {
+      expect(prefetchReading).toHaveBeenCalledOnce();
+    });
   });
 
   it('does not show below it', async () => {
@@ -91,6 +101,7 @@ describe('home: the offer to read words (P12 plan, D10; decision 198)', () => {
     expect(readable(few)).toBeGreaterThan(0);
     await mount(<ReadOffer view={few} onRead={() => undefined} />);
     expect(buttons()).toEqual([]);
+    expect(prefetchReading).not.toHaveBeenCalled();
   });
 
   it('does not count the words left to the word session (P13 plan, D9)', async () => {
@@ -120,7 +131,7 @@ describe('home: the offer to read words (P12 plan, D10; decision 198)', () => {
       },
     };
     await mount(<ReadOffer view={both} onRead={() => undefined} />);
-    expect(buttons()).toEqual(['read words']);
+    expect(buttons()).toEqual(['read']);
   });
 
   const action = (kind: 'none' | 'review', suggest: boolean): preact.VNode => (
@@ -131,7 +142,7 @@ describe('home: the offer to read words (P12 plan, D10; decision 198)', () => {
       canStart={kind !== 'none'}
       suggest={suggest}
       suggestNote={null}
-      readOffer={<button type="button">read words</button>}
+      readOffer={<button type="button">read</button>}
       words={{ kind: 'none' }}
       wordsRow={null}
       wordsFirst={null}
@@ -145,9 +156,9 @@ describe('home: the offer to read words (P12 plan, D10; decision 198)', () => {
 
   it('stands in the place of continue only with nothing to do, after `start katakana`', async () => {
     await mount(action('none', false));
-    expect(buttons()).toEqual(['read words']);
+    expect(buttons()).toEqual(['read']);
     render(action('none', true), container);
-    expect(buttons()).toEqual(['start katakana', 'read words']);
+    expect(buttons()).toEqual(['start katakana', 'read']);
     render(action('review', true), container);
     expect(buttons()).toEqual(['start katakana', 'continueenter']);
   });

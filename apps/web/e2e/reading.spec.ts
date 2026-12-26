@@ -1,70 +1,16 @@
 import { test, expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
-import { allKanaRows } from '@nekotype/engine';
-import { WORDS_NEW } from '@nekotype/model';
-import type { EventDraft } from '@nekotype/shared/types';
-import set from '../src/entities/prompt/content/kana-words.json' with { type: 'json' };
 import { seedLog } from './lib/app';
-import { learnedLog, romajiOfWord } from './lib/kana';
+import { romajiOfWord } from './lib/kana';
 import { answer, FIELD } from './lib/learn';
-import { rulesLog } from './lib/words';
-
-const HOUR_MS = 3_600_000;
-
-/** Every hiragana kana of the table: with all of them learned none is new. */
-const HIRAGANA = allKanaRows.flatMap((row) =>
-  row.entries.flatMap((entry) => (entry.hiragana === undefined ? [] : [entry.hiragana])),
-);
-
-/** Every record of the learning log and of `meta`, as IndexedDB holds them. */
-function stored(page: Page): Promise<unknown> {
-  return page.evaluate(async () => {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('nekotype');
-      request.onsuccess = () => {
-        resolve(request.result);
-      };
-      request.onerror = () => {
-        reject(request.error);
-      };
-    });
-    const all = (store: string): Promise<unknown[]> =>
-      new Promise((resolve, reject) => {
-        const request = db.transaction(store).objectStore(store).getAll();
-        request.onsuccess = () => {
-          resolve(request.result);
-        };
-        request.onerror = () => {
-          reject(request.error);
-        };
-      });
-    const records = { log: await all('log'), meta: await all('meta') };
-    db.close();
-    return records;
-  });
-}
+import { nothingDueLog, readOffer, stored } from './lib/reading';
 
 test('with nothing due, reading words leaves the log as it was (P12 plan, D10)', async ({
   page,
 }) => {
-  // Learned today and reviewed every 2 hours since: by that habit nothing is due before the evening.
-  const base = [...rulesLog(9 * HOUR_MS), ...learnedLog(HIRAGANA, 8 * HOUR_MS)];
-  const last = base.slice(-HIRAGANA.length);
-  const habit = [2, 4, 6].flatMap((hours) =>
-    last.map((event) => ({ ...event, at: event.at + hours * HOUR_MS })),
-  );
-  // The new words of the day are taken too, or the words would be the main action (P13 plan, D14).
-  const at = Date.now() - 60_000;
-  const words: EventDraft[] = [
-    { t: 'words', at, tz: -new Date().getTimezoneOffset() },
-    ...set.words
-      .slice(0, WORDS_NEW[1])
-      .map(({ text }): EventDraft => ({ t: 'intro', at, k: `word:${text}` })),
-  ];
-  await seedLog(page, '/', [...base, ...habit, ...words]);
+  await seedLog(page, '/', nothingDueLog());
 
   await expect(page.getByTestId('home-reason')).toHaveText('nothing to review now');
-  const offer = page.getByRole('button', { name: 'read words' });
+  const offer = readOffer(page);
   await expect(offer).toBeVisible();
   await expect(offer).not.toBeFocused();
   const before = await stored(page);

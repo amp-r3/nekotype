@@ -333,6 +333,67 @@ describe('a sentence of a reading on the screen', () => {
     expect(session.task.value).toMatchObject({ kind: 'sentence', n: 2 });
   });
 
+  /** Types a line and answers its translation with a digit. */
+  const answerLine = async (keys: string, digit: string): Promise<void> => {
+    await typeLine(keys);
+    await toAnswer();
+    press(digit);
+    await settle();
+  };
+  const round = () => ({
+    line: text('[data-testid="task-session"]'),
+    title: text('.nk-break__t'),
+    kana: text('.nk-break__k'),
+    back: text('.nk-break__s'),
+    last: text('.nk-break__d'),
+  });
+
+  it('names the sentences that come back under the kana of the round (decision 250)', async () => {
+    await mount([MASK, COOL]);
+    await answerLine('maqqsukuoshiteimasuka', '1');
+    await answerLine('kakkoii', '1');
+    expect(round()).toEqual({
+      line: 'round · 3 tasks',
+      title: 'once more',
+      kana: 'ス',
+      back: 'sentences that come back: 2',
+      last: 'each comes back once, then the end',
+    });
+    expect(live()).toBe('once more · sentences that come back: 2');
+    // On a phone the cat gives way to the kana.
+    expect(
+      container.querySelector('.nk-task__stage svg')?.classList.contains('max-sm:hidden'),
+    ).toBe(true);
+  });
+
+  it('has no line of kana in a round of sentences alone, and is in Russian too', async () => {
+    await setLocale('ru');
+    await mount([COOL]);
+    await answerLine('kakkoii', '1');
+    expect(round()).toEqual({
+      line: 'повтор · 1 задание',
+      title: 'ещё раз',
+      kana: undefined,
+      back: 'вернутся предложения: 1',
+      last: 'всё вернётся по одному разу, затем конец',
+    });
+    expect(
+      container.querySelector('.nk-task__stage svg')?.classList.contains('max-sm:hidden'),
+    ).toBe(false);
+  });
+
+  it('keeps the screen of the kana when no sentence comes back', async () => {
+    await mount([MASK]);
+    await answerLine('maqqsukuoshiteimasuka', '2');
+    expect(round()).toEqual({
+      line: 'round · 1 kana',
+      title: 'once more: the kana you missed',
+      kana: 'ス',
+      back: undefined,
+      last: 'each comes back once, then the end',
+    });
+  });
+
   it('reports the sentence; a digit in the dialog, or on the page under it, answers nothing', async () => {
     // Turnstile's script is outside the test.
     vi.spyOn(document.head, 'appendChild').mockImplementation((node) => node);

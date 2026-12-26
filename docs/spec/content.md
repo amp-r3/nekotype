@@ -87,7 +87,7 @@ Each chunk is the file `<chunk>.json` (for example `words-hiragana.json`). Files
 
 `meanings-ru-hiragana` and `meanings-ru-katakana` hold the Russian meaning of every word of that script outside the set, by its text, from the table `word-meanings-ru.tsv`; `;` stands between two meanings, and the part before the first is the short meaning. `generate --set` builds them too.
 
-`kana-sentences` holds the sentences in the order of the table `kana-sentences.tsv` ([The table](p15-spec.md#the-table)). `generate --set` builds it too; the full `generate` also compares its texts and authors with Tatoeba. `/about` loads the chunk for its credits. The screens of a sentence are built; a reading with sentences is planned (P15).
+`kana-sentences` holds the sentences in the order of the table `kana-sentences.tsv` ([The table](p15-spec.md#the-table)). `generate --set` builds it too; the full `generate` also compares its texts and authors with Tatoeba. `/about` loads the chunk for its credits, a reading for its sentences.
 
 ```ts
 type Texts = { en: string; ru: string };

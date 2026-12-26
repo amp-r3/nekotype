@@ -46,7 +46,7 @@ These files of `ui/home/` are in the initial chunk; their words are in `lib/home
 - `learn-words.tsx`: `LearnWords`, the row under `continue`, in the slot `wordsRow` of `HomeAction` and `words` of `FirstVisit`; `WordsFirst`, the whole action when only words wait, in the slot `wordsFirst`. Their numbers are written by `lib/words-copy.ts`.
 - `home-words.tsx`: the words the learner can read of the selected track, P12: `readableWords` of the index on the view's statistics; the tiles leave out `held`. It waits for the first "since the last session" of the track.
 - `home-suggest-words.tsx`: the words katakana opens and how many of them are of the set (the set through `useWordSet`; without it the first number alone), at the end of the suggestion, in `HomeAction`'s slot `suggestNote`.
-- `read-offer.tsx`: `read words`, in the slot `readOffer`, which `HomeAction` mounts only with nothing to do, so only then are the indexes of the tracks with a kana introduced loaded. It shows from `WORDS_START` readable words of both, without those `heldNow` (`lib/held-words.ts`) leaves to the word session.
+- `read-offer.tsx`: `read`, in the slot `readOffer`, which `HomeAction` mounts only with nothing to do, so only then are the indexes of the tracks with a kana introduced loaded. It shows from `WORDS_START` readable words of both, without those `heldNow` (`lib/held-words.ts`) leaves to the word session. Once it stands it calls `prefetchReading()` of the session runtime.
 - The panels that need the word index read it through `ui/use-word-index.ts`, which the summary uses too. The word tiles and `and N more` are `ui/word-buttons.tsx`.
 
 ### The tests
@@ -59,7 +59,7 @@ These files of `ui/home/` are in the initial chunk; their words are in `lib/home
 ## The session screen
 
 - `KanaTask` draws a tick per task under the session line (P8, design decision 149; P9, design decision 162): `session.misses` (a signal of the 0-based numbers of the tasks with a `wrong` verdict; a slip keeps its tick) turns them, and in the round its ticks follow after a gap, turned by `session.roundMisses`; both grow in the deferred record callback, with the rest of what the answer shows, so a keystroke renders nothing and an answer at most once.
-- The round's screen is a `KanaTask` of kind `break`: the session line `round · 3 kana` (`progress`), and as its `stage` the cat (`neutral`), the title, the round's kana, one line and `start` (`Kbd enter`, hidden below 640px), which goes on as Enter does.
+- The round's screen is a `KanaTask` of kind `break`: the session line `round · 3 kana` (`progress`), and as its `stage` the cat (`neutral`), the title, the round's kana, one line and `start` (`Kbd enter`, hidden below 640px), which goes on as Enter does. With sentences it is another ([learn-reading.md](learn-reading.md#the-round-and-the-end-with-sentences)).
 - `forecastBefore` is read in `start()` before `store.startSession()`, which drops the insights request; the session never calls `requestInsights`.
 
 ## The task frame

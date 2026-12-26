@@ -57,7 +57,7 @@ export const homeRu = {
   'home.learn.new.other': '{count} новых',
   'home.learn.done': 'слова: проверка {when}',
   'home.learn.kana': 'каны: повторение {when}',
-  'home.read': 'читать слова',
+  'home.read': 'читать',
   'home.words.title': 'слова, которые уже можно прочитать',
   'home.words.more': 'и ещё {count}',
   'home.words.every.hiragana': 'можно прочитать все слова на хирагане',

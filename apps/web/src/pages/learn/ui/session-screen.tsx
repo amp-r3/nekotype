@@ -34,6 +34,7 @@ import { jp, kanaOfKey, mono, particleSentence, rich } from './session-text';
 import { buildStage, introductionStage } from './session-parts';
 import { placeProps, testLine, testOpenStage } from './session-test';
 import { sentencesUi } from './sentences-loader';
+import type { RoundText } from './session-sentences';
 import {
   compareProps,
   ruleErrorLines,
@@ -97,12 +98,15 @@ function announce(task: TaskView, session: LearnSession, coarse: boolean): strin
       return sentencesUi()?.sentenceView(task, null, coarse).speech ?? '';
     case 'meaning':
       return t('words.ask.meaning', { word: task.text, count: task.options.length });
-    case 'break':
+    case 'break': {
       if (task.of === 'words') return wordsRoundTitle(task.items);
       if (task.of === 'test') {
         return t('test.open.title', { track: t(`learn.track.${session.track}`) });
       }
-      return t(task.of === 'round' ? 'session.round.title' : 'session.closing.title');
+      if (task.of === 'closing') return t('session.closing.title');
+      const back = sentencesBack(task);
+      return back === null ? t('session.round.title') : `${back.title} · ${back.back}`;
+    }
   }
 }
 
@@ -337,32 +341,50 @@ function promiseLine(kana: readonly string[], reading: boolean): ComponentChildr
   });
 }
 
+type KanaBreak = Extract<TaskView, { kind: 'break'; keys: unknown }>;
+
+/** What the round's screen says when sentences come back too, the tasks that are no kana; else null. */
+function sentencesBack({ of, round, keys }: KanaBreak): RoundText | null {
+  const count = of === 'round' && round !== null ? round.size - keys.length : 0;
+  return count > 0 ? (sentencesUi()?.roundText(count) ?? null) : null;
+}
+
 // The closing word's screen and the round's (decisions 162, 165): the cat, a title, the kana, one
-// line and `start`. After the round of a reading session comes its end, not a summary (201).
+// line and `start`. After the round of a reading session comes its end, not a summary (201). With
+// sentences (250) their number stands under the kana, and on a phone the cat gives way to the kana.
 function breakStage(
-  task: Extract<TaskView, { kind: 'break'; keys: unknown }>,
+  task: KanaBreak,
+  back: RoundText | null,
   reading: boolean,
   onStart: () => void,
 ): ComponentChildren {
   const round = task.of === 'round';
   return (
     <>
-      <Cat mood={round ? 'neutral' : 'content'} size={72} className="max-sm:size-14" />
+      <Cat
+        mood={round ? 'neutral' : 'content'}
+        size={72}
+        className={back !== null && task.keys.length > 0 ? 'max-sm:hidden' : 'max-sm:size-14'}
+      />
       <h2 className="nk-break__t text-ui-heading">
-        {t(round ? 'session.round.title' : 'session.closing.title')}
+        {back?.title ?? t(round ? 'session.round.title' : 'session.closing.title')}
       </h2>
       {/* A session has met 10 to 30 kana: below 640px they are smaller, so `start` stays in view. */}
-      <p
-        className={cx(
-          'nk-break__k text-jp-test-sm font-jp',
-          !round && 'is-seen max-sm:text-jp-cell',
-        )}
-        lang="ja"
-      >
-        {task.keys.map(kanaOfKey).join(' ')}
-      </p>
+      {task.keys.length > 0 && (
+        <p
+          className={cx(
+            'nk-break__k text-jp-test-sm font-jp',
+            !round && 'is-seen max-sm:text-jp-cell',
+          )}
+          lang="ja"
+        >
+          {task.keys.map(kanaOfKey).join(' ')}
+        </p>
+      )}
+      {back !== null && <p className="nk-break__s text-ui-label">{back.back}</p>}
       <p className="nk-break__d text-ui-label">
-        {t(round ? (reading ? 'read.round.line' : 'session.round.line') : 'session.closing.line')}
+        {back?.line ??
+          t(round ? (reading ? 'read.round.line' : 'session.round.line') : 'session.closing.line')}
       </p>
       <Button
         variant="primary"
@@ -595,7 +617,7 @@ export function SessionScreen({
         return placeProps(task, session.track, session.total);
       case 'meaning':
         return meaningProps(task, word, choice);
-      case 'break':
+      case 'break': {
         if (task.of === 'words') return wordsBreakProps(task.items, session.advance);
         if (task.of === 'test') {
           return {
@@ -603,13 +625,18 @@ export function SessionScreen({
             stage: testOpenStage(session.track, task.from, coarse, session.advance),
           };
         }
+        const back = sentencesBack(task);
+        // `round · 3 kana`, with sentences `round · 5 tasks`.
+        const progress =
+          back === null
+            ? roundProgress('session.round.kana', task.keys.length)
+            : roundProgress('words.tasks', task.round?.size ?? 0);
         return {
-          // `round · 3 kana`; before the closing word the line is the session's own.
-          ...(task.of === 'round'
-            ? { progress: roundProgress('session.round.kana', task.keys.length) }
-            : {}),
-          stage: breakStage(task, session.reading, session.advance),
+          // Before the closing word the line is the session's own.
+          ...(task.of === 'round' ? { progress } : {}),
+          stage: breakStage(task, back, session.reading, session.advance),
         };
+      }
     }
   };
 

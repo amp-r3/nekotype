@@ -29,7 +29,7 @@ This document specifies the Nekotype MVP: required behaviour, data models, inter
 | [learning-placement.md](learning-placement.md) | The placement test                                                      |
 | [learning-home.md](learning-home.md)           | The `/` screen and the session summary                                  |
 | [learning-words.md](learning-words.md)         | The words learned with their meanings                                   |
-| [p15-spec.md](p15-spec.md)                     | Sentences in the reading session, planned (P15)                         |
+| [p15-spec.md](p15-spec.md)                     | Sentences in the reading session (P15)                                  |
 | [progress.md](progress.md)                     | The `/progress` screen, the kana details, the word card                 |
 | [content.md](content.md)                       | Content pipeline: sources, strokes, mnemonics, chunks, checks, credit   |
 | [content-selection.md](content-selection.md)   | Which words are selected, their readings and meanings                   |

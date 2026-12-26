@@ -26,6 +26,7 @@ The words of the set are learned in a session of their own, `words` / `слов�
 - **The kana session stays as it was,** its places for words included. Only one thing changes: neither it, in any of its places (the word slot, the closing word, the example of a rule, "find the error"), nor the reading session takes a word of the set that is being learned, said to be known or due, because they would show its meaning before its check. Its other spelling is left out too, because it has the same meaning. Which words these are is settled when the session opens. They still count toward the `WORDS_START` words that open the places for words, so that the words do not leave the session because some are being learned. When the set does not load, nothing is left out.
 - **What a word session counts for.** The kana read in it are recorded as in any word, and its day is active. The forecast in sessions, "since the last session" and the counters of sessions stay those of the kana sessions.
 - **Leaving** goes home and keeps every answer. A session that finds nothing to ask, because another device has asked it meanwhile, goes home too.
+- **The sentences** of a [reading](p15-spec.md#when-a-sentence-is-open) open with the words learned here. A word said to be known opens its sentences at once, from the right answer that follows, though the words of the reading leave it out until its second check.
 - **An alphabet the learner has not started** is never opened or selected for them.
 
 ## Learning a word

@@ -5,10 +5,12 @@ import { act } from 'preact/test-utils';
 import { wordEntry } from '@nekotype/model/session';
 import { loadDictionaryPart, setLocale } from '@/shared/i18n';
 import { closeWordCard, wordCard } from '@/features/word-card';
-import type { ReadWord } from '../model/session';
+import type { ReadSentence, ReadWord } from '../model/session';
+import { loadSentencesUi } from './sentences-loader';
 import { ReadingEndScreen } from './session-reading';
 
 await loadDictionaryPart('session');
+await loadSentencesUi();
 
 function readWord(text: string, wrong = false): ReadWord {
   const word = wordEntry(text);
@@ -21,7 +23,22 @@ function readWord(text: string, wrong = false): ReadWord {
   };
 }
 
-describe('the end of a reading session (P12 plan, D10; decision 201)', () => {
+const readSentence = (id: number, text: string, unclear = false): ReadSentence => ({
+  unclear,
+  sentence: {
+    id,
+    text,
+    words: [],
+    readingHints: [],
+    forms: [],
+    translation: { en: `translation ${String(id)}`, ru: `перевод ${String(id)}` },
+    note: null,
+    author: 'someone',
+    translators: {},
+  },
+});
+
+describe('the end of a reading session (P12 plan, D10; decisions 201, 251)', () => {
   let container: HTMLDivElement;
 
   afterEach(async () => {
@@ -31,7 +48,7 @@ describe('the end of a reading session (P12 plan, D10; decision 201)', () => {
     await setLocale('en');
   });
 
-  async function mount(read: readonly ReadWord[]) {
+  async function mount(read: readonly ReadWord[], sentences: readonly ReadSentence[] = []) {
     const onHome = vi.fn();
     const ref = createRef<HTMLInputElement>();
     container = document.createElement('div');
@@ -40,7 +57,7 @@ describe('the end of a reading session (P12 plan, D10; decision 201)', () => {
       render(
         <>
           <input ref={ref} />
-          <ReadingEndScreen read={{ words: read, sentences: [] }} onHome={onHome} inputRef={ref} />
+          <ReadingEndScreen read={{ words: read, sentences }} onHome={onHome} inputRef={ref} />
         </>,
         container,
       );
@@ -64,7 +81,8 @@ describe('the end of a reading session (P12 plan, D10; decision 201)', () => {
     expect(container.querySelector('h1')?.textContent).toBe('reading');
     expect(figure('reading-count')).toBe('3 words');
     expect(figure('reading-wrong')).toBe('1 word');
-    expect(container.textContent).toContain('nothing is recorded');
+    expect(container.textContent).toContain('For practice: the schedule stays as it was.');
+    expect(container.querySelector('[data-testid="reading-sentences"]')).toBeNull();
     expect(tiles().map((tile) => tile.textContent)).toEqual([
       'いえ short いえ',
       'アイス short アイス',
@@ -105,6 +123,49 @@ describe('the end of a reading session (P12 plan, D10; decision 201)', () => {
     expect(home?.textContent).toBe('go homeenter');
     await act(() => home?.click());
     expect(onHome).toHaveBeenCalledTimes(2);
+  });
+
+  const list = (): Element | null => container.querySelector('[data-testid="reading-sentences"]');
+  const rows = (): (string | null)[] =>
+    [...(list()?.querySelectorAll('li') ?? [])].map((row) => row.textContent);
+
+  it('has the sentences over the words, each with its translation, one not clear with its bar', async () => {
+    await mount(
+      [readWord('いえ', true), readWord('あお')],
+      [readSentence(7, 'いい？'), readSentence(3, 'かっこいい！', true)],
+    );
+    expect(figure('reading-count')).toBe('2 sentences, 2 words');
+    // The words alone.
+    expect(figure('reading-wrong')).toBe('1 word');
+    expect(list()?.getAttribute('aria-label')).toBe('Sentences');
+    expect(rows()).toEqual(['いい？ translation 7', 'かっこいい！ translation 3 not clear yet']);
+    expect(list()?.querySelectorAll('.nk-read__key')).toHaveLength(1);
+    expect(list()?.querySelector('button')).toBeNull();
+    expect(tiles()).toHaveLength(2);
+    const first = tiles()[0];
+    if (first === undefined) throw new Error('no tile');
+    expect(list()?.compareDocumentPosition(first)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('leaves out the words and their number when only sentences were read', async () => {
+    const { onHome, input } = await mount([], [readSentence(7, 'いい？')]);
+    expect(figure('reading-count')).toBe('1 sentence');
+    expect(figure('reading-wrong')).toBeUndefined();
+    expect(tiles()).toEqual([]);
+    enter(input);
+    expect(onHome).toHaveBeenCalledTimes(1);
+  });
+
+  it('names the sentences in Russian', async () => {
+    await setLocale('ru');
+    await mount(
+      ['いえ', 'あお'].map((text) => readWord(text)),
+      [1, 2, 3, 4, 5].map((id) => readSentence(id, 'いい？', id === 2)),
+    );
+    expect(figure('reading-count')).toBe('5 предложений, 2 слова');
+    expect(list()?.getAttribute('aria-label')).toBe('Предложения');
+    expect(rows()[1]).toBe('いい？ перевод 2 пока неясно');
+    expect(container.textContent).toContain('Для практики: расписание не изменилось.');
   });
 
   it('counts in Russian', async () => {

@@ -1,12 +1,13 @@
 import type { ComponentChildren, JSX } from 'preact';
 import type { ReportItem, SentenceForm } from '@/entities/prompt';
-import { locale, t } from '@/shared/i18n';
+import { locale, t, tPluralParts } from '@/shared/i18n';
+import type { TranslationPart } from '@/shared/i18n';
 import { cx } from '@/shared/lib';
 import { Button } from '@/shared/ui';
 import type { KanaTaskProps, TaskLabels } from '@/shared/ui/kana-task';
 import { WordToken } from '@/shared/ui/kana-word';
 import { withKana } from '@/shared/ui/with-kana';
-import type { ReadLine, TaskView, TokenMarks, WordScreen } from '../model/session';
+import type { ReadLine, ReadSentence, TaskView, TokenMarks, WordScreen } from '../model/session';
 import { particleLine, particleSentence } from './session-text';
 
 // What only the sentences of a reading need (P15 plan, D11, D12), a chunk of its own: the session
@@ -198,5 +199,52 @@ export function SentenceAnswers({
         </Button>
       ))}
     </span>
+  );
+}
+
+/** What the screen before the round says when `count` sentences come back (250). */
+export type RoundText = { readonly title: string; readonly back: string; readonly line: string };
+
+export const roundText = (count: number): RoundText => ({
+  title: t('sentence.round.title'),
+  back: t('sentence.round.back', { count }),
+  line: t('sentence.round.line'),
+});
+
+/** Their number at the end, `5 sentences`. */
+export const sentenceCount = (count: number): readonly TranslationPart[] =>
+  tPluralParts('sentence.count', count);
+
+/**
+ * The sentences read, in their order, each with its translation (251). They are no buttons, so one
+ * whose last answer was `not yet` says so beside its bar: a tooltip would not open from the keyboard.
+ */
+export function SentenceList({
+  sentences,
+}: {
+  readonly sentences: readonly ReadSentence[];
+}): JSX.Element {
+  const language = locale.value;
+  return (
+    <ul className="nk-read__list" aria-label={t('sentence.list')} data-testid="reading-sentences">
+      {sentences.map(({ sentence: { id, text, translation }, unclear }) => (
+        <li key={id} className={cx(unclear && 'nk-read__key')}>
+          <span lang="ja" className="font-jp text-jp-body text-fur">
+            {text}
+          </span>{' '}
+          <span className="text-ui-body text-fur-dim">
+            <span lang={language}>{translation[language]}</span>
+            {unclear && (
+              <>
+                {' '}
+                <span className="text-ui-caption ml-3 whitespace-nowrap">
+                  {t('sentence.missed')}
+                </span>
+              </>
+            )}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

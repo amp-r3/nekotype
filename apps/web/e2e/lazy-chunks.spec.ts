@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { seedLog } from './lib/app';
+import { learnedLog } from './lib/kana';
+import { nothingDueLog, readOffer } from './lib/reading';
 import { playLearningSession } from './lib/sync';
 
 const RU_CHUNK = '**/assets/ru-*.js';
@@ -53,5 +57,42 @@ test.describe('the sync engine is for signed-in users', () => {
     expect(
       paths.filter((path) => /\/assets\/(sync-(?!request-)|account-panel-)/.test(path)),
     ).toEqual([]);
+  });
+});
+
+test.describe('the sentences are for a reading and the credits', () => {
+  const sentenceChunks = (page: Page): string[] => {
+    const names: string[] = [];
+    page.on('request', (request) => {
+      const name = /\/assets\/(session-sentences|kana-sentences)-/.exec(request.url())?.[1];
+      if (name !== undefined) names.push(name);
+    });
+    return names;
+  };
+
+  test('neither chunk is asked for before `/` offers a reading (P15, acceptance 9)', async ({
+    page,
+  }) => {
+    const asked = sentenceChunks(page);
+    await seedLog(page, '/', learnedLog(['あ', 'い', 'う', 'え', 'お'], 30 * 864e5));
+    await expect(page.getByRole('button', { name: /^continue/ })).toBeVisible();
+    // Past the idle prefetch.
+    await page.waitForTimeout(3000);
+    expect(asked).toEqual([]);
+
+    await seedLog(page, '/', nothingDueLog());
+    await expect(readOffer(page)).toBeVisible();
+    await expect.poll(() => [...asked].sort()).toEqual(['kana-sentences', 'session-sentences']);
+  });
+
+  test('`/about` asks for the data alone, once its list is opened', async ({ page }) => {
+    const asked = sentenceChunks(page);
+    await page.goto('/about');
+    const show = page.getByRole('button', { name: 'show the list' });
+    await expect(show).toBeVisible();
+    await page.waitForTimeout(3000);
+    expect(asked).toEqual([]);
+    await show.click();
+    await expect.poll(() => asked).toEqual(['kana-sentences']);
   });
 });
