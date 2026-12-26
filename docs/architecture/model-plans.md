@@ -1,6 +1,6 @@
 # The planner, the plans and the forecast
 
-Part of the [architecture description](README.md) of the current code. What `packages/model` computes from the state that [model.md](model.md) describes: the next task, a whole session, the placement test, a word session, the reason and the forecast of the home, and what the fold and the forecast cost.
+Part of the [architecture description](README.md) of the current code. What `packages/model` computes from the state that [model.md](model.md) describes: the next task, a whole session, the placement test, a word session, when a sentence is open, the reason and the forecast of the home, and what the fold and the forecast cost.
 
 ## The planner
 

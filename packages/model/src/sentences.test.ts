@@ -84,9 +84,13 @@ describe('isSentenceOpen', () => {
     expect(open([...kana, ...learning(0)])).toBe(false);
     expect(open([...kana, ...learning(WORD_RIGHT - 1)])).toBe(false);
     expect(open([...kana, ...learning(WORD_RIGHT)])).toBe(true);
-    expect(
-      open([...kana, ...learning(WORD_RIGHT)], entry('いいね、 そうね。', ['いい', 'そう'])),
-    ).toBe(false);
+    // Every kana of the second is readable: only its second word keeps it closed.
+    const both = [
+      ...introduced(['hiragana:い', 'hiragana:ね', 'hiragana:そ', 'hiragana:う']),
+      ...learning(WORD_RIGHT),
+    ];
+    expect(open(both)).toBe(true);
+    expect(open(both, entry('いいね、 そうね。', ['いい', 'そう']))).toBe(false);
   });
 
   it('counts a word said to be known from its right answer', () => {

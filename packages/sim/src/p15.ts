@@ -33,11 +33,8 @@ function readSentences(): readonly SentenceEntry[] {
     const text = isObject(row) ? row['text'] : undefined;
     const words = isObject(row) ? row['words'] : undefined;
     const entry =
-      typeof text === 'string' && Array.isArray(words)
-        ? sentenceEntry(
-            text,
-            words.filter((word) => typeof word === 'string'),
-          )
+      typeof text === 'string' && Array.isArray(words) && words.every((w) => typeof w === 'string')
+        ? sentenceEntry(text, words)
         : null;
     if (entry === null) throw new Error(`a row cannot be read: ${JSON.stringify(row)}`);
     return entry;
