@@ -61,7 +61,7 @@ Three families, set up as tokens — a font changes in one place (`type.families
 
 | family | weights | subset | size |
 | --- | --- | --- | --- |
-| `jp` — Noto Sans JP | 400 | every kana of the table, every glyph of the words and phrases, plus `ーっッゃゅょャュョァィゥェォ、。・０–９`; no kanji | 20.77 KB |
+| `jp` — Noto Sans JP | 400 | every kana of the table, every glyph of the words and phrases, plus `ーっッゃゅょャュョァィゥェォ、。・？！０–９`; no kanji | 20.93 KB |
 | `mono` — JetBrains Mono | 400, 500 | U+0020–007E, Cyrillic А–я, Ёё, `← → ✕` | 10.66 + 10.69 KB |
 | `ui` — Golos Text | 400, 500 | the same Latin and Cyrillic, plus `ū ō é ← → · … — – « » × №` | 9.38 + 9.55 KB |
 
@@ -154,15 +154,17 @@ While the session is expired the navigation shows `sign in again` / `войти 
 
 ## About (`/about`, lazy route)
 
-Reached only from the `Footer` link `about` / `о проекте`. Title `About` / `О проекте`, then two sections (decisions 132, 175):
+Reached only from the `Footer` link `about` / `о проекте`. Title `About` / `О проекте`, then three sections (decisions 132, 175, 254):
 
-**Sources** / **Источники**: `JMdict` — CC BY-SA 4.0, under it `Electronic Dictionary Research and Development Group (EDRDG) · words and their meanings` / `· слова и их значения`; `JLPT N5 and N4 word lists` / `Списки слов JLPT N5 и N4` — `CC BY, version not stated` / `CC BY, версия не указана` (plain text, no link), under it `Jonathan Waller · the words to learn` / `· слова для изучения`; `yomitan-jlpt-vocab` — CC BY-SA 4.0, under it `stephenmk · the dictionary entry of each word in the lists` / `· статья словаря для каждого слова из списков` (decision 243); `KanjiVG` — CC BY-SA 3.0, under it `Ulrich Apel · stroke order and origin kanji` / `· порядок черт и иероглифы-предки`. Each row comes with the first screen that shows its data.
+**Sources** / **Источники**: `JMdict` — CC BY-SA 4.0, under it `Electronic Dictionary Research and Development Group (EDRDG) · words and their meanings` / `· слова и их значения`; `JLPT N5 and N4 word lists` / `Списки слов JLPT N5 и N4` — `CC BY, version not stated` / `CC BY, версия не указана` (plain text, no link), under it `Jonathan Waller · the words to learn` / `· слова для изучения`; `yomitan-jlpt-vocab` — CC BY-SA 4.0, under it `stephenmk · the dictionary entry of each word in the lists` / `· статья словаря для каждого слова из списков` (decision 243); `KanjiVG` — CC BY-SA 3.0, under it `Ulrich Apel · stroke order and origin kanji` / `· порядок черт и иероглифы-предки`; `Tatoeba` — CC BY 2.0 FR, under it `the authors in the list below · we added the spaces between words; a translation without a name is ours` / `авторы — в списке ниже · пробелы между словами добавили мы; перевод без имени — наш` (decision 254). Each row comes with the first screen that shows its data.
 
 **Nekotype**, rows separated by `line`: `code` / `код` — AGPL-3.0-only, under it `Copyright (C) 2026 amp-r3 · source code: github.com/amp-r3/nekotype` (the link is the offer of the source, AGPL section 13); `name, logos and cat` / `название, логотипы и кошка` — `all rights reserved` / `все права защищены` (plain text, `fur-dim`); `fonts` / `шрифты` — OFL-1.1, under it Golos Text, JetBrains Mono, Noto Sans JP. A row: the name (`ui-label`) on the left, the licence as a link to its text on the right, the holder under both (`ui-caption`, `fur-dim`).
 
-Reserved, not rendered: *Kana audio* / *Звук каны* — P10 (the recordings, their author and licence); *Data on this device* / *Данные на устройстве* — P14 (what is stored in the browser and, after sign-in, on the server; how to erase it). Phrases and their authors come back with the phase that ships them; they use the same rows.
+**Sentences and their authors** / **Предложения и их авторы** (decision 254), the last section: `show the list` / `показать список` (`secondary`, `sm`) loads and opens it; `loading…` and the error with `retry` stand in its place alone. Then, over the list, `51–75 of 120` / `51–75 из 120` (`ui-label`, `fur-dim`) with `previous` / `предыдущие` and `next` / `следующие` (`secondary`, `sm`; disabled at the ends): the pager stays under the pointer while the page of 25 changes below it. An entry is a row as above: the sentence (`jp-body`), its number in Tatoeba as a link on the right (`mono-small`), under both `author tommy_san` / `автор tommy_san` and, where a translation is Tatoeba's, `English CK` / `английский CK`, `Russian marafon` / `русский marafon` (`ui-caption`, the name `fur`).
 
-No lazy content chunk, no cat, no primary button, no global keys. Keyboard: `Tab` goes through the licence links, the source code link and the footer.
+Reserved, not rendered: *Kana audio* / *Звук каны* — P10 (the recordings, their author and licence); *Data on this device* / *Данные на устройстве* — P14 (what is stored in the browser and, after sign-in, on the server; how to erase it).
+
+The list of sentences is the only lazy content chunk of the page. No cat, no primary button, no global keys. Keyboard: `Tab` goes through the licence links, the source code link, the list of sentences and the footer.
 
 ## Loading and errors
 
@@ -228,7 +230,19 @@ A reading typed wrong in a check shows `the meaning comes later` / `значен
 
 **The end of a word session** (`ScreenWords`, decisions 233, 234), a page as the summary: `words` / `слова`; `checked` / `проверено` over `14 words`; `next check: tomorrow` / `следующая проверка: завтра`, `today` / `сегодня` for a check due later the same day (with at least one word checked and nothing wrong `no errors · …` / `ошибок нет · …`; with more due `8 more words are waiting to be checked` / `ещё 8 слов ждут проверки`); at every 25 learned words, once, `75 words learned` / `выучено 75 слов` over it. Then `errors` / `ошибки`, `new` / `новые`, `learned` / `выучены`, an empty one left out. An error is a tile: the word, its meaning in `ui-label` `fur`, under it `your answer: to wait` / `ваш ответ: ждать` with the answer in `miss` (dim after `I don't know`). `go home` / `на главную` (`primary`, `Kbd enter`).
 
-**Report a problem** (decision 167): after a word's answer, `report a problem` / `сообщить об ошибке` at the end of the key line opens the report dialog; the session waits.
+**The reading session** (decisions 201, 223, 247–252) — practice, offered on `/` when nothing is due: up to five sentences made of learned words, then words, 20 tasks in all; `reading · 3 of 20` / `чтение · 3 из 20`. Nothing in it moves the schedule.
+
+| step of a sentence | what is there | then |
+| --- | --- | --- |
+| type | the line, its kana grouped by word, typed in one stream; the caption `sentence` / `предложение` (below 640px for a screen reader only) | the last kana |
+| recall | the reading under each word and, dim, `recall what it means` / `вспомните, что это значит`; a kana typed wrong is marked, with its promise | `show the translation` / `показать перевод` (`Enter`) |
+| answer | the translation in the interface's language; under it, dim, the changed form (`しています from する: polite "-ing"` / `しています от する: вежливое «сейчас»`), a note, how a particle is read | `not yet` / `неясно` (`1`) or `got it` / `ясно` (`2`), and the next task at once; `Enter` does nothing |
+
+**A particle** は, へ or を is read as it is said, in both input modes, and one line says so under the translation: `は is a particle here: read wa` / `は здесь частица: читается wa`; in strict mode, where the keys differ, `は is a particle: read wa, typed ha` / `は — частица: читается wa, вводится ha`. A word with a particle inside has the line under its meaning (こんにちは, decision 252).
+
+**The round** of a reading brings back the kana read wrong, then each sentence answered `not yet`, with all its steps. With sentences in it the title is `once more` / `ещё раз`, under the kana `sentences that come back: 2` / `вернутся предложения: 2` (`ui-label`, `fur`), then `each comes back once, then the end` / `всё вернётся по одному разу, затем конец`; the session line counts `round · 5 tasks` / `повтор · 5 заданий`. Below 640px the cat gives way to the kana (decision 250).
+
+**Report a problem** (decisions 167, 253): after a word's answer, and with the translation of a sentence, `report a problem` / `сообщить об ошибке` at the end of the key line opens the report dialog; the session waits.
 
 **Mnemonics** (decision 185, `Mnemonic`): one or two lines of `ui-body`, `fur-dim`, centred, no caption; a kana in the text in its own font and `fur`. An introduction (plain, transfer, build) shows its kana's mnemonic in the notice line, reserved two lines high; a recall, a build, a word and a run reserve the same two lines from the start and show the mnemonic of the kana after `Esc`, `revealed: nu` kept for a screen reader (decision 210): a layout or IME notice takes the line instead, and while the part loads the line stays empty. Below 640px the introduction's row moves into the caption line (`new kana · ま み む め も`), so the mnemonic stays above the keyboard. The held error of a typed kana whose keys named no kana, or that was revealed, shows the right kana's mnemonic under the compare; an error that named another kana shows its pair's line and no mnemonic. A rule introduction, a reveal of っ or ー and a test row show none. Texts of the previews are samples: the project writes them, the maintainer checks them.
 
@@ -270,6 +284,7 @@ Every screen can be completed with the keyboard alone.
 - `Tab` is never intercepted.
 - `Esc` in recall, a word, a build and a run — shows the answer of the current kana (its mnemonic, decision 210); counts as an error. `Enter` does the same while a rejected key stands after the buffer (decision 209). In a row of the test — the same, and the kana counts as not known (`I don't know this kana`).
 - `1`–`4` — the option in recognition, contrast and transfer, from the number row and from the numeric keypad (`Digit1`–`4`, `Numpad1`–`4`); `1`–`4` for the meaning of a word; `1`–`2` in hiragana or katakana?; `1`–`9` in find the error.
+- In a sentence of a reading `Enter` shows the translation; then `1` — `not yet`, `2` — `got it`, and `Enter`, `Space` and `Esc` do nothing (decision 249).
 - In the word session `Esc` in the question — `I don't know` (decision 228); `1` after the reading of a new word — `I already know it`, `Enter` there shows the meaning (230). `Enter` on its end — `go home`.
 - `Enter` or `Space` after a wrong answer of any kind, after a word's meaning and at the end of a run — on to the next task; `Enter` on the screens of the round, of the closing word and of the test — `start`.
 - `Enter` on the test's result — `go home`, wherever focus is, except a link, a control or a dialog.
@@ -283,7 +298,7 @@ The interface labels every key in this list with `Kbd` or `hint`.
 
 ## Later phases
 
-A state of a later phase is drawn only when a brief asks for it, switched off and named with its phase (decision 152). Every screen preview has a `later` select in its preview strip: `P13 · this phase` (the default: what the app does after P13) or P10. The phase then turns its element on without redrawing the screen. Small elements of existing screens are sketched in their place and size; a new task type is only a place — a dashed box (`line-strong`, `radius-sm`) with its phase, its name and one line. Texts of mnemonics and words in the previews are samples.
+A state of a later phase is drawn only when a brief asks for it, switched off and named with its phase (decision 152). Every screen preview has a `later` select in its preview strip: `P15 · this phase` (the default: what the app does after P15) or P10. The phase then turns its element on without redrawing the screen. Small elements of existing screens are sketched in their place and size; a new task type is only a place — a dashed box (`line-strong`, `radius-sm`) with its phase, its name and one line. Texts of mnemonics and words in the previews are samples.
 
 | phase | where | what |
 | --- | --- | --- |
@@ -296,11 +311,11 @@ Shipped in P12 (decisions 192–203) and on in every preview since decision 224;
 
 | where | what |
 | --- | --- |
-| every list of words | a tile, the word over its short meaning, a button to its card: the word, its meaning, for a word of the set its hint or other spelling and its `state` / `состояние` (decision 241), `show the reading` / `показать чтение` (`space`) in the reading's place (decision 215), its kana as table cells, its rules, `report a problem` (decisions 192–194). A word of the set shows its own meaning in the interface's language, up to four lines, never cut; the others are in English, and in Russian the list says so: `Часть значений на английском.` / `Значения на английском.` (242) |
+| every list of words | a tile, the word over its short meaning, a button to its card: the word, its meaning, for a word of the set its hint or other spelling and its `state` / `состояние` (decision 241), `show the reading` / `показать чтение` (`space`) in the reading's place (decision 215), its kana as table cells, its rules, `report a problem` (decisions 192–194). A word of the set shows its own meaning in the interface's language, up to four lines, never cut; the others have theirs at two lines; when the Russian meanings did not load, they are in English and the list says so: `Часть значений на английском.` / `Значения на английском.` (242, 246) |
 | kana details | `words you can read` / `слова, которые можно прочитать`: up to 5 readable words with the kana (decision 195) |
-| `/` | `words you can read now` / `слова, которые уже можно прочитать`, a band between the top and the path, 12 tiles and `and 182 more` (196), without the words whose check is due or to come (237); the forecast line names the new words its row opens, the katakana suggestion the words of katakana (197, 213); `read words` / `читать слова` when neither the kana nor the words have a task (198, 235) |
+| `/` | `words you can read now` / `слова, которые уже можно прочитать`, a band between the top and the path, 12 tiles and `and 182 more` (196), without the words whose check is due or to come (237); the forecast line names the new words its row opens, the katakana suggestion the words of katakana (197, 213); `read` / `читать` when neither the kana nor the words have a task (198, 235, 255) |
 | summary, test result | `new words you can read` across the grid after `new · learned`, and the words a row that opened made readable (199, 213); the figure `you can read · 106 words` (200) |
-| session, `ScreenReading` | the reading session `reading · 12 of 20` and its round, `ぬ comes back at the end of the reading` / `ぬ вернётся в конце чтения` (223); its end: `read` and `read wrong` with their key, the words in the order read, a read-wrong word marked with a `miss` bar and a tooltip (201) |
+| session, `ScreenReading` | the reading session `reading · 12 of 20` and its round, `ぬ comes back at the end of the reading` / `ぬ вернётся в конце чтения` (223); its end: `read` — `5 sentences, 15 words` — and `read wrong` with their key, `For practice: the schedule stays as it was.` / `Для практики: расписание не изменилось.`, the sentences with their translations, one whose last answer was `not yet` with a `miss` bar and `not clear yet` / `пока неясно` (251), then the words in the order read, a read-wrong word marked with a `miss` bar and a tooltip (201) |
 | `/progress` | `words by row` / `слова по рядам` after the statistics (216): a row of a table per row of the track with both numbers, `0 / 24` for a row not started; unfolded, the readable words, then `need the rule of っ or ー` / `нужно правило っ или ー` (ッ for katakana) and `need more kana` / `нужны ещё каны` as lines of words (202, 218) |
 
 ## Cat

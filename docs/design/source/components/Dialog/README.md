@@ -1,6 +1,6 @@
 # Dialog
 
-A modal dialog: reset progress, sign out with unsent data, delete account, signing in to another account, report a problem with a word.
+A modal dialog: reset progress, sign out with unsent data, delete account, signing in to another account, report a problem with a word or a sentence.
 
 - Native `<dialog>` with `showModal()`: focus is trapped inside, `Esc` closes (`onClose`), the page underneath is inert. Backdrop — `scrim`.
 - `bg-raised`, `line` border, `radius-md`, no shadow. Appears with `nk-reveal` over `dur-reveal`.
@@ -14,6 +14,7 @@ A modal dialog: reset progress, sign out with unsent data, delete account, signi
 | sign out with unsent data (decisions 126, 133) | `Sign out?` / `Выйти?` | always the same line: `Some progress has not been sent yet. If you sign out now, it will be lost.` / `Часть прогресса ещё не отправлена. Если выйти сейчас, она пропадёт.` | `cancel`, `sign out` (danger) |
 | delete account | `Delete account?` / `Удалить аккаунт?` | `Your account and learning progress will be deleted on every device.` / `Аккаунт и прогресс обучения будут удалены на всех устройствах.` + `Input` `Type "delete" to confirm` / `Введите «удалить»` | `cancel`, `delete forever` / `удалить` — disabled until the word is typed |
 | report a problem with a word (decision 167) | `Report a problem with this word` / `Ошибка в слове` | the word (`jp-body`) and its meaning; `What is wrong` / `Что не так` — a `RadioGroup` of `wrong reading`, `wrong translation`, `other` with none chosen; `Comment (optional)` — a `Textarea`; the Turnstile slot, 65px, full width | `cancel`, `send` — enabled once a reason is chosen and the check passed; `sending…`; then `Report sent.` and `close` |
+| report a problem with a sentence (decision 253) | `Report a problem with this sentence` / `Ошибка в предложении` | the sentence (`jp-body`) and its translation in the interface's language; the rest as for a word | as for a word |
 | another account (decision 118) | `Sign in to another account?` / `Войти в другой аккаунт?` | `This browser holds data of another account that has not been sent. If you continue, it will be lost.` / `В этом браузере есть неотправленные данные другого аккаунта. Если продолжить, они пропадут.` | `cancel`, `discard and continue` / `удалить и продолжить` (danger) |
 
 Sign out without unsent data needs no dialog. The another-account dialog opens on `/`, where the sign-in returns; its `cancel`, `Esc` and `✕` all cancel the new sign-in.
