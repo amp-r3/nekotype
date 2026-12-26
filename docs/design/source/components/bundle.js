@@ -200,7 +200,7 @@
     var opts = p.options || {}, asks = !!opts.meaning && !p.answered;
     /* the answer of a word, a recall or the question of a meaning can be asked for: `esc I don't know` */
     var canShow = kind === 'recall' || kind === 'word' || asks;
-    return h('section', { className: cx('nk-task', 'nk-task--' + kind, s.kind === 'words' && 'nk-task--words', opts.meaning && 'nk-task--meaning', tall && 'is-notice-2', coarse && 'is-coarse', wrong && 'is-wrong', held && 'is-held', p.className), ref: root, 'data-kind': kind, 'aria-label': p.label },
+    return h('section', { className: cx('nk-task', 'nk-task--' + kind, s.kind === 'words' && 'nk-task--words', opts.meaning && 'nk-task--meaning', opts.answers && 'nk-task--answers', tall && 'is-notice-2', coarse && 'is-coarse', wrong && 'is-wrong', held && 'is-held', p.className), ref: root, 'data-kind': kind, 'aria-label': p.label },
       h('div', { className: 'nk-task__bar mono-small' },
         h('span', { className: 'nk-task__progress' }, progress),
         p.onLeave && h(Button, { variant: 'text', size: 'sm', className: 'nk-task__leave', onClick: p.onLeave }, L.leave)),
@@ -211,12 +211,13 @@
         h('div', { className: 'nk-task__stage' },
           !brk && h('span', { className: cx('nk-task__caption ui-caption', !caption && 'is-empty', p.quietCaption && 'is-quiet'), 'aria-hidden': !caption }, caption || ' '),
           p.later || stage),
-        kind === 'recognition' && !p.later && h('div', { className: cx('nk-task__options', opts.count && 'nk-task__options--' + opts.count, opts.large && 'is-large', opts.find && 'nk-task__options--find', opts.romaji && 'nk-task__options--romaji', opts.meaning && 'nk-task__options--meaning'), role: 'group', 'aria-label': p.optionsLabel }, p.children)),
+        /* decision 257: the two answers of a sentence are a choice too, though the task stays a word: its line does not move */
+        (kind === 'recognition' || opts.answers) && !p.later && h('div', { className: cx('nk-task__options', opts.count && 'nk-task__options--' + opts.count, opts.large && 'is-large', opts.find && 'nk-task__options--find', opts.romaji && 'nk-task__options--romaji', (opts.meaning || opts.answers) && 'nk-task__options--meaning'), role: 'group', 'aria-label': p.optionsLabel }, p.children)),
       !brk && h('div', { className: 'nk-task__blur ui-label', 'aria-hidden': true }, L.blur),
       (p.feedback || (held && p.promise)) && h('div', { className: 'nk-task__feedback', role: 'status' }, p.feedback,
         p.promise && h('p', { className: 'ui-label nk-task__promise' }, p.promise)),
       !brk && h('div', { className: 'nk-task__notice' }, p.notice || h(Notice, { reserve: true })),
-      /* decision 249: `foot` is the whole key line, in place of the hints and footEnd: the two answers of a sentence and the report */
+      /* decision 257: `foot` is the whole key line, in place of the hints and footEnd: under the answers of a sentence only the report */
       !brk && (p.foot ? h('div', { className: 'nk-task__foot ui-caption' }, p.foot) : h('div', { className: 'nk-task__foot ui-caption' },
         /* below 640px the promise stands in the key line, but not beside `report a problem`: there is no room for both */
         held && p.promise && !p.footEnd && h('span', { className: 'nk-task__foot-promise', 'aria-hidden': true }, p.promise),

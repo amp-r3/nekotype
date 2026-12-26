@@ -3,9 +3,9 @@ import type { ReportItem, SentenceForm } from '@/entities/prompt';
 import { locale, t, tPluralParts } from '@/shared/i18n';
 import type { TranslationPart } from '@/shared/i18n';
 import { cx } from '@/shared/lib';
-import { Button } from '@/shared/ui';
 import type { KanaTaskProps, TaskLabels } from '@/shared/ui/kana-task';
 import { WordToken } from '@/shared/ui/kana-word';
+import { OptionCard } from '@/shared/ui/option-card';
 import { withKana } from '@/shared/ui/with-kana';
 import type { ReadLine, ReadSentence, TaskView, TokenMarks, WordScreen } from '../model/session';
 import { particleLine, particleSentence } from './session-text';
@@ -100,7 +100,7 @@ export type SentenceView = {
 };
 
 /**
- * A step of a sentence (design decisions 247–249): its line to type, `screen` the recall, or its
+ * A step of a sentence (design decisions 247–249, 257): its line to type, `screen` the recall, or its
  * translation. On a touch screen (`coarse`) no key is read out.
  */
 export function sentenceView(
@@ -122,6 +122,7 @@ export function sentenceView(
       caption: t('sentence.caption'),
       quietCaption: true,
       step: task.step,
+      options: { answers: task.step === 'answer' },
       stage: (
         <span className="nk-word">
           <KanaLine line={line} text={text} marks={marks} />
@@ -176,29 +177,27 @@ export function sentenceView(
 /** The answers in the order of their keys and of `choose`. */
 const ANSWERS = ['sentence.unclear', 'sentence.clear'] as const;
 
-/** The two answers under a translation (249): buttons on every device, their keys with a keyboard. */
+/** The two answers under a translation: a choice as of a meaning, which marks no card (257). */
 export function SentenceAnswers({
   onChoose,
 }: {
   readonly onChoose: (index: number) => void;
 }): JSX.Element {
   return (
-    <span className="nk-task__answers">
+    <>
       {ANSWERS.map((key, index) => (
-        <Button
+        <OptionCard
           key={key}
-          variant="text"
-          size="sm"
-          hint={index + 1}
-          hintClassName="pointer-coarse:hidden"
+          n={index + 1}
+          meaning
           onClick={() => {
             onChoose(index);
           }}
         >
           {t(key)}
-        </Button>
+        </OptionCard>
       ))}
-    </span>
+    </>
   );
 }
 

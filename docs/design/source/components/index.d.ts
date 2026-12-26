@@ -229,15 +229,16 @@ export interface KanaTaskProps {
   second?: { hint: string; label: string; onClick?: () => void };
   /** The end of the key line: `report a problem` (decision 167). */
   footEnd?: React.ReactNode;
-  /** The whole key line, in place of the hints and `footEnd`: the two answers of a sentence in `nk-task__answers`, then `report a problem` (decision 249). */
+  /** The whole key line, in place of the hints and `footEnd`: under the two answers of a sentence `report a problem` alone (decision 257). */
   foot?: React.ReactNode;
   /** recognition: the number of columns (2, 3), larger kana (contrast), find the error; `romaji` keeps the line under each kana of
    *  recognition, contrast and transfer, beside the kana below 640px (decision 211); `meaning`: four meanings of a word two by two,
-   *  and `esc I don't know` in the key line until the answer (decisions 226, 228). */
-  options?: { count?: 2 | 3; large?: boolean; find?: boolean; romaji?: boolean; meaning?: boolean };
+   *  and `esc I don't know` in the key line until the answer (decisions 226, 228). `answers`, with the kind `word`: the two answers of a
+   *  sentence under its translation (decision 257). */
+  options?: { count?: 2 | 3; large?: boolean; find?: boolean; romaji?: boolean; meaning?: boolean; answers?: boolean };
   /** Content of the reserved notice line (a Notice). */
   notice?: React.ReactNode;
-  /** recognition: the OptionCards. */
+  /** recognition, and a sentence with `options.answers`: the OptionCards. */
   children?: React.ReactNode;
   /** Previews: the place of a later phase's task type (decision 152). */
   later?: React.ReactNode;
@@ -285,7 +286,7 @@ export interface OptionCardProps {
   sub?: React.ReactNode;
   /** hiragana or katakana?: a word in ui-heading instead of a kana (decision 172). */
   text?: boolean;
-  /** The meaning of a word: one line of ui-body from the left, two at most below 640px (decision 226). */
+  /** The meaning of a word: one line of ui-body from the left, two at most below 640px (decision 226); an answer of a sentence (257). */
   meaning?: boolean;
   /** The name over the card after a wrong meaning: `you chose`, `the right meaning` (decision 229). */
   caption?: string;

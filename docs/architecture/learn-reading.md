@@ -19,14 +19,14 @@ Part of the [architecture description](README.md) of the current code. A reading
 
 ## The screens of a sentence
 
-The three steps are props of the same `KanaTask`, kind `word` (P15 PR 6, design decisions 247–249, 253). `sentenceView(task, screen, coarse)` of `ui/session-sentences.tsx` gives them with the labels, what the live region says and the item of the report; `ui/session-screen.tsx` asks for it through `sentencesUi()`, since the chunk is not of the runtime.
+The three steps are props of the same `KanaTask`, kind `word` (P15 PR 6, design decisions 247–249, 253, 257). `sentenceView(task, screen, coarse)` of `ui/session-sentences.tsx` gives them with the labels, what the live region says and the item of the report; `ui/session-screen.tsx` asks for it through `sentencesUi()`, since the chunk is not of the runtime.
 
 - **The line** is `KanaLine`: one group per word, split at the spaces, each with its kana over its reading. A token is `WordToken` of `shared/ui/kana-word.tsx`, as in a word, and keeps its number in the stream, the space too, so the controller moves the caret and the buffer as it does there. A line is one row at every width, and the place of the readings is kept while it is typed.
 - **The recall** has a dim line in place of the translation. A wrong kana is marked here and with the translation, with no comparison under the card; its promise stands in the recall alone.
-- **The translation** has its lines in the order forms, note, particles, and `SentenceAnswers` in `foot`, before the report. The task counts as `held`, but Enter, Space, Esc and a click on the card do nothing.
-- **The answers** are the digits 1 and 2 or the buttons. After a digit `use-session-input.ts` gives the field the focus back, since it may be on the page after a selection of the text.
+- **The translation** has its lines in the order forms, note, particles, `SentenceAnswers` as the options of the task (`options.answers`) and the report alone in `foot`. The task counts as `held`, but Enter, Space, Esc and a click on the card do nothing.
+- **The answers** are the digits 1 and 2 or the two cards (`OptionCard`, `meaning`), always `idle`, since neither is right or wrong. After a digit `use-session-input.ts` gives the field the focus back, since it may be on the page after a selection of the text.
 - **The live region** says the step: the ask with the line, the reading by word with the recall and its key, then the translation, its lines and the two answers. On a touch screen it names no keys.
-- **The heights.** In `session.css` the stage of a line has one height through the three steps from 640px; below it the readings and the gaps are smaller, so that a line fits 360px and the step with three lines the 280px above a keyboard.
+- **The heights.** In `session.css` the stage of a line has one height through the three steps from 640px, so the cards under it stand in one place; below it the readings and the gaps are smaller, so that a line fits 360px and the step with three lines the 280px above a keyboard. There the task of the answers (`nk-task--answers`) is a grid whose last row holds the report and the cards: `nk-task__card` and `nk-task__foot` are `display: contents` and have no box to measure.
 
 ## The round and the end with sentences
 

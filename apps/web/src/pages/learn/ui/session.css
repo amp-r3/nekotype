@@ -451,14 +451,6 @@
   display: none;
 }
 
-/* The two answers of a sentence stand where `show the translation` did (249): at the start of the key
-   line, below 640px at its end. */
-.nk-task__answers {
-  display: inline-flex;
-  gap: var(--space-4);
-  margin-left: calc(-1 * var(--space-2));
-}
-
 /* `report a problem` at the end of the key line of an answered word (167). */
 .nk-task__foot .nk-task__report {
   margin-left: auto;
@@ -586,10 +578,6 @@
   .nk-task .nk-task__next {
     margin-left: auto;
   }
-  .nk-task__answers {
-    gap: var(--space-2);
-    margin: 0 calc(-1 * var(--space-2)) 0 auto;
-  }
   .nk-task.is-held .nk-task__focus {
     display: none;
   }
@@ -626,7 +614,6 @@
 .nk-task.is-coarse .nk-task__leave,
 .nk-task.is-coarse .nk-task__show,
 .nk-task.is-coarse .nk-task__next,
-.nk-task.is-coarse .nk-task__answers > button,
 .nk-task.is-coarse .nk-task__report {
   min-height: var(--touch-min);
 }
@@ -746,7 +733,8 @@
 .nk-line.is-marked .nk-word__reading {
   margin-top: var(--space-1);
 }
-/* The card keeps one height through the three steps, with room for three lines (249). */
+/* The stage keeps one height through the three steps, with room for three lines; the answers follow
+   it (249, 257). */
 @media (min-width: 640px) {
   .nk-task__card .nk-task__stage:has(.nk-line) {
     min-height: 200px;
@@ -1184,6 +1172,50 @@
   }
   .nk-break__list.is-long {
     gap: 2px var(--space-3);
+  }
+}
+
+/* ---- The two answers of a sentence (design decision 257) ----------------------------------------
+   Two cards of a meaning under the translation. */
+.nk-task--answers .nk-task__card {
+  gap: var(--space-4);
+}
+
+/* A row of their own would end below the 280px above a phone's keyboard: the cards share the last one
+   with `report a problem`. The card has no frame here, so it and the key line hand their children to
+   the grid of the task. */
+@media (max-width: 639px) {
+  .nk-task--answers {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+  .nk-task--answers > *,
+  .nk-task--answers .nk-task__stage {
+    grid-column: 1 / -1;
+  }
+  .nk-task--answers .nk-task__card,
+  .nk-task--answers .nk-task__foot {
+    display: contents;
+  }
+  .nk-task--answers .nk-task__options {
+    grid-column: 2;
+    order: 1;
+  }
+  /* The margin holds also after the line of a dialog that did not load: nothing moves under a tap.
+     With a mouse the button is lower than the cards. */
+  .nk-task--answers .nk-task__foot .nk-task__report {
+    grid-column: 1;
+    order: 0;
+    align-self: center;
+    margin-left: calc(-1 * var(--space-2));
+  }
+  .nk-task--answers .nk-task__report-failed {
+    grid-column: 1 / -1;
+    order: 2;
+    margin-left: 0;
+  }
+  .nk-task--answers .nk-opt--meaning {
+    justify-content: center;
   }
 }
 

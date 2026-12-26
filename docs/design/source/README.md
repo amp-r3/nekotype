@@ -230,13 +230,13 @@ A reading typed wrong in a check shows `the meaning comes later` / `значен
 
 **The end of a word session** (`ScreenWords`, decisions 233, 234), a page as the summary: `words` / `слова`; `checked` / `проверено` over `14 words`; `next check: tomorrow` / `следующая проверка: завтра`, `today` / `сегодня` for a check due later the same day (with at least one word checked and nothing wrong `no errors · …` / `ошибок нет · …`; with more due `8 more words are waiting to be checked` / `ещё 8 слов ждут проверки`); at every 25 learned words, once, `75 words learned` / `выучено 75 слов` over it. Then `errors` / `ошибки`, `new` / `новые`, `learned` / `выучены`, an empty one left out. An error is a tile: the word, its meaning in `ui-label` `fur`, under it `your answer: to wait` / `ваш ответ: ждать` with the answer in `miss` (dim after `I don't know`). `go home` / `на главную` (`primary`, `Kbd enter`).
 
-**The reading session** (decisions 201, 223, 247–252) — practice, offered on `/` when nothing is due: up to five sentences made of learned words, then words, 20 tasks in all; `reading · 3 of 20` / `чтение · 3 из 20`. Nothing in it moves the schedule.
+**The reading session** (decisions 201, 223, 247–252, 257) — practice, offered on `/` when nothing is due: up to five sentences made of learned words, then words, 20 tasks in all; `reading · 3 of 20` / `чтение · 3 из 20`. Nothing in it moves the schedule.
 
 | step of a sentence | what is there | then |
 | --- | --- | --- |
 | type | the line, its kana grouped by word, typed in one stream; the caption `sentence` / `предложение` (below 640px for a screen reader only) | the last kana |
 | recall | the reading under each word and, dim, `recall what it means` / `вспомните, что это значит`; a kana typed wrong is marked, with its promise | `show the translation` / `показать перевод` (`Enter`) |
-| answer | the translation in the interface's language; under it, dim, the changed form (`しています from する: polite "-ing"` / `しています от する: вежливое «сейчас»`), a note, how a particle is read | `not yet` / `неясно` (`1`) or `got it` / `ясно` (`2`), and the next task at once; `Enter` does nothing |
+| answer | the translation in the interface's language; under it, dim, the changed form (`しています from する: polite "-ing"` / `しています от する: вежливое «сейчас»`), a note, how a particle is read; then two cards, as the meanings of a word (decision 257) | `not yet` / `неясно` (`1`) or `got it` / `ясно` (`2`), and the next task at once; `Enter` does nothing |
 
 **A particle** は, へ or を is read as it is said, in both input modes, and one line says so under the translation: `は is a particle here: read wa` / `は здесь частица: читается wa`; in strict mode, where the keys differ, `は is a particle: read wa, typed ha` / `は — частица: читается wa, вводится ha`. A word with a particle inside has the line under its meaning (こんにちは, decision 252).
 
@@ -284,7 +284,7 @@ Every screen can be completed with the keyboard alone.
 - `Tab` is never intercepted.
 - `Esc` in recall, a word, a build and a run — shows the answer of the current kana (its mnemonic, decision 210); counts as an error. `Enter` does the same while a rejected key stands after the buffer (decision 209). In a row of the test — the same, and the kana counts as not known (`I don't know this kana`).
 - `1`–`4` — the option in recognition, contrast and transfer, from the number row and from the numeric keypad (`Digit1`–`4`, `Numpad1`–`4`); `1`–`4` for the meaning of a word; `1`–`2` in hiragana or katakana?; `1`–`9` in find the error.
-- In a sentence of a reading `Enter` shows the translation; then `1` — `not yet`, `2` — `got it`, and `Enter`, `Space` and `Esc` do nothing (decision 249).
+- In a sentence of a reading `Enter` shows the translation; then `1` — `not yet`, `2` — `got it`, and `Enter`, `Space` and `Esc` do nothing (decisions 249, 257).
 - In the word session `Esc` in the question — `I don't know` (decision 228); `1` after the reading of a new word — `I already know it`, `Enter` there shows the meaning (230). `Enter` on its end — `go home`.
 - `Enter` or `Space` after a wrong answer of any kind, after a word's meaning and at the end of a run — on to the next task; `Enter` on the screens of the round, of the closing word and of the test — `start`.
 - `Enter` on the test's result — `go home`, wherever focus is, except a link, a control or a dialog.
