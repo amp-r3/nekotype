@@ -11,6 +11,7 @@ import {
   serialize,
 } from './output';
 import { RUSSIAN_FILES } from './russian-meanings';
+import { SENTENCES_FILE } from './sentences';
 import { SET_FILE } from './word-set';
 
 const OUT = new URL('../../../apps/web/src/entities/prompt/content/', import.meta.url);
@@ -72,7 +73,7 @@ describe('contentVersion (C11)', () => {
 
   it('matches manifest.json recomputed from the committed files', () => {
     const chunks = new Map(
-      [...WORD_FILES, SET_FILE, ...RUSSIAN_FILES, ...STROKE_FILES].map((f) => [
+      [...WORD_FILES, SET_FILE, SENTENCES_FILE, ...RUSSIAN_FILES, ...STROKE_FILES].map((f) => [
         f,
         readFileSync(new URL(f, OUT), 'utf8'),
       ]),
@@ -86,6 +87,7 @@ describe('contentVersion (C11)', () => {
     for (const name of [
       ...WORD_FILES,
       SET_FILE,
+      SENTENCES_FILE,
       ...RUSSIAN_FILES,
       ...STROKE_FILES,
       'manifest.json',

@@ -18,7 +18,9 @@ import {
 } from './output';
 import { hintParticles, parseWordParticles } from './particles';
 import { RUSSIAN_FILES, buildRussian, readRussianTable, russianCounts } from './russian-meanings';
+import { SENTENCES_FILE, buildSentences, readSentenceTable, type SentenceRow } from './sentences';
 import { loadSources, type Sources } from './sources';
+import { bzip2Lines, checkAgainstExport } from './tatoeba';
 import {
   auditMeanings,
   auditWords,
@@ -32,10 +34,10 @@ import {
 import { SET_FILE, buildWordSet, readSetTables, setCounts } from './word-set';
 
 // The full build: pinned sources (verified by `fetch`) -> words and strokes -> chunks, manifest and
-// reports, and the chunks of the hand-written tables: the set of words and the Russian meanings of
-// the other words. Run by hand, never in CI (it needs .cache/). `--strokes` builds the stroke chunks
-// alone, `--set` the chunks of the tables alone (without .cache/); both keep the other committed
-// chunks.
+// reports, and the chunks of the hand-written tables: the set of words, the sentences and the
+// Russian meanings of the other words. Run by hand, never in CI (it needs .cache/). `--strokes`
+// builds the stroke chunks alone, `--set` the chunks of the tables alone (without .cache/); both
+// keep the other committed chunks. The full build alone compares the sentences with Tatoeba.
 const CACHE = new URL('../.cache/', import.meta.url);
 const PACKAGE = new URL('../', import.meta.url);
 const CONTENT = new URL('../../../apps/web/src/entities/prompt/content/', import.meta.url);
@@ -155,16 +157,30 @@ function buildStrokeContent(sources: Sources) {
   return { chunks, counts: strokeCounts(strokes.chunks), audit: strokes.audit };
 }
 
+interface SetContent {
+  chunks: ReadonlyMap<string, string>;
+  counts: Record<string, number>;
+  /** Null when the committed chunk is kept. */
+  sentences: readonly SentenceRow[] | null;
+}
+
 /** The step of the hand-written tables, checked against the word chunks. */
-function buildSetContent(words: ReadonlyMap<string, string>) {
+function buildSetContent(words: ReadonlyMap<string, string>): SetContent {
   const set = buildWordSet(readSetTables(words));
   const russian = buildRussian(readRussianTable(), words, set);
+  const sentences = buildSentences(readSentenceTable(), set, words);
   return {
     chunks: new Map([
       [SET_FILE, serialize(set)],
+      [SENTENCES_FILE, serialize(sentences)],
       ...RUSSIAN_FILES.map((file) => [file, serialize(russian[file])] as const),
     ]),
-    counts: { ...setCounts(set), ...russianCounts(russian) },
+    counts: {
+      ...setCounts(set),
+      'kana-sentences': sentences.length,
+      ...russianCounts(russian),
+    },
+    sentences,
   };
 }
 
@@ -177,12 +193,20 @@ async function main(): Promise<void> {
     ? { ...committed(STROKE_FILES, countKeys(STROKE_FILES)), audit: null }
     : buildStrokeContent(loadSources());
   const words = setOnly || strokesOnly ? committedWords() : await buildWordContent(loadSources());
-  const set = strokesOnly
-    ? committed(
-        [SET_FILE, ...RUSSIAN_FILES],
-        ['kana-words', 'spare-meanings', ...countKeys(RUSSIAN_FILES)],
-      )
+  const set: SetContent = strokesOnly
+    ? {
+        ...committed(
+          [SET_FILE, SENTENCES_FILE, ...RUSSIAN_FILES],
+          ['kana-words', 'spare-meanings', ...countKeys([SENTENCES_FILE, ...RUSSIAN_FILES])],
+        ),
+        sentences: null,
+      }
     : buildSetContent(words.chunks);
+  if (!setOnly && set.sentences !== null) {
+    const path = sourceFile(loadSources(), 'tatoeba-jpn');
+    await checkAgainstExport(set.sentences, bzip2Lines(path));
+    console.log(`sentences found in Tatoeba: ${set.sentences.length}`);
+  }
 
   const chunks = new Map<string, string>([...words.chunks, ...set.chunks, ...strokes.chunks]);
   const sizes = chunkSizes(chunks);

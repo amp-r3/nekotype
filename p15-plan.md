@@ -274,9 +274,13 @@ The texts the spec does not have:
 
 ### M1. The states in the design system
 
+Done on 2026-12-26: design decisions 247–256.
+
 Ask an agent to draw the states of §4 in the design system. Look at each one there, in both languages, and approve it or say what to change. Blocks PR 1, and with it PRs 5–8.
 
 ### M2. The table of the sentences
+
+Done on 2026-12-26: nothing to correct or remove.
 
 Read the 120 rows of the [draft](docs/research/2026-12-26-p15-sentences.tsv): the sentence, both translations and the notes. Write into the chat what to correct or remove; at least 100 must stay. The rows stand in the order they open, and the 10th opens on the last day it may (§2), so for a row removed from the first ten another early one is needed. This can be done at any time. Blocks the merge of PR 2.
 

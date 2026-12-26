@@ -57,6 +57,11 @@ for (const ch of readFileSync(join(contentDir, 'kana-words.json'), 'utf-8').matc
   chars.add(ch);
 }
 
+// The sentences: their texts with the marks, and the Japanese of their forms and notes.
+const sentences = readFileSync(join(contentDir, 'kana-sentences.json'), 'utf-8');
+for (const { text } of JSON.parse(sentences)) for (const ch of text) chars.add(ch);
+for (const ch of sentences.match(japanese) ?? []) chars.add(ch);
+
 const sortedGlyphs = Array.from(chars).sort().join('');
 writeFileSync(join(process.cwd(), 'glyphs.txt'), sortedGlyphs, 'utf-8');
 console.log(`Updated glyphs.txt (${chars.size} glyphs)`);

@@ -13,6 +13,16 @@
       "note": "ftp.edrdg.org did not answer on 2026-11-11. The file is the Wayback Machine capture of 2026-07-05 (https://web.archive.org/web/20260705053913id_/http://ftp.edrdg.org/pub/Nihongo/JMdict.gz), JMdict created 2026-07-05."
     },
     {
+      "id": "tatoeba-jpn",
+      "file": "jpn_sentences_detailed.tsv.bz2",
+      "upstream": "https://downloads.tatoeba.org/exports/per_language/jpn/jpn_sentences_detailed.tsv.bz2",
+      "mirror": "https://github.com/amp-r3/nekotype/releases/download/content-sources-2026-11-11/jpn_sentences_detailed.tsv.bz2",
+      "sha256": "14e7b047fca3721291bc16c4e9a3b5f967ebdb9b34f704aff9a8b50d0d1d1501",
+      "bytes": 4462852,
+      "retrieved": "2026-11-11",
+      "licence": "CC BY 2.0 FR (Tatoeba contributors)"
+    },
+    {
       "id": "kanjivg",
       "file": "kanjivg-20260714-main.zip",
       "upstream": "https://github.com/KanjiVG/kanjivg/releases/download/r20260714/kanjivg-20260714-main.zip",
