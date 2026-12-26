@@ -1,0 +1,2437 @@
+[
+  {
+    "author": "Ishao",
+    "id": 4772253,
+    "text": "いい？",
+    "translation": {
+      "en": "Is it OK?",
+      "ru": "Можно?"
+    },
+    "words": [
+      "いい"
+    ]
+  },
+  {
+    "author": "kamojun",
+    "id": 8504258,
+    "text": "いいね。",
+    "translation": {
+      "en": "Nice.",
+      "ru": "Здорово."
+    },
+    "words": [
+      "いい"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "おかしくない",
+        "kind": "not",
+        "word": "おかしい"
+      }
+    ],
+    "id": 2304852,
+    "text": "おかしくない？",
+    "translation": {
+      "en": "Isn't it strange?",
+      "ru": "Это не странно?"
+    },
+    "words": [
+      "おかしい"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "おかしかった",
+        "kind": "past",
+        "word": "おかしい"
+      }
+    ],
+    "id": 8689690,
+    "text": "おかしかった？",
+    "translation": {
+      "en": "Was it funny?",
+      "ru": "Было смешно?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "おかしい"
+    ]
+  },
+  {
+    "author": "rul",
+    "id": 13804126,
+    "text": "かっこいい！",
+    "translation": {
+      "en": "Cool!",
+      "ru": "Круто!"
+    },
+    "translators": {
+      "en": "megamanenm"
+    },
+    "words": [
+      "かっこいい"
+    ]
+  },
+  {
+    "author": "arnab",
+    "id": 3506558,
+    "text": "かっこいいな。",
+    "translation": {
+      "en": "How cool.",
+      "ru": "Как круто."
+    },
+    "words": [
+      "かっこいい"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 9499960,
+    "text": "いいよ。",
+    "translation": {
+      "en": "Sure.",
+      "ru": "Хорошо, давай."
+    },
+    "words": [
+      "いい"
+    ]
+  },
+  {
+    "author": "arnab",
+    "id": 3576139,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "ここには ないか。",
+    "translation": {
+      "en": "So it isn't here.",
+      "ru": "Значит, здесь этого нет."
+    },
+    "words": [
+      "ここ",
+      "ない"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "おいしかった",
+        "kind": "past",
+        "word": "おいしい"
+      }
+    ],
+    "id": 11058387,
+    "text": "おいしかった！",
+    "translation": {
+      "en": "That was delicious!",
+      "ru": "Было вкусно!"
+    },
+    "translators": {
+      "en": "Ricardo14"
+    },
+    "words": [
+      "おいしい"
+    ]
+  },
+  {
+    "author": "Sethlang",
+    "id": 6089612,
+    "text": "そうか？",
+    "translation": {
+      "en": "You think so?",
+      "ru": "Думаешь?"
+    },
+    "words": [
+      "そう"
+    ]
+  },
+  {
+    "author": "tommy_san",
+    "id": 2744757,
+    "text": "そうなの？",
+    "translation": {
+      "en": "Is that so?",
+      "ru": "Правда?"
+    },
+    "translators": {
+      "en": "cntrational"
+    },
+    "words": [
+      "そう"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 9865704,
+    "text": "そうなのかな？",
+    "translation": {
+      "en": "I wonder if that's so.",
+      "ru": "Так ли это?"
+    },
+    "words": [
+      "そう"
+    ]
+  },
+  {
+    "author": "Rainnye",
+    "forms": [
+      {
+        "form": "やめて",
+        "kind": "ask",
+        "word": "やめる"
+      }
+    ],
+    "id": 4913828,
+    "text": "やめて！",
+    "translation": {
+      "en": "Stop it!",
+      "ru": "Перестань!"
+    },
+    "translators": {
+      "en": "yessoos"
+    },
+    "words": [
+      "やめる"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "したい",
+        "kind": "want",
+        "word": "する"
+      }
+    ],
+    "id": 11053934,
+    "text": "いつ したい？",
+    "translation": {
+      "en": "When do you want to do it?",
+      "ru": "Когда хочешь это сделать?"
+    },
+    "words": [
+      "いつ",
+      "する"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 2304979,
+    "text": "ここに いるよ。",
+    "translation": {
+      "en": "I'm here.",
+      "ru": "Я здесь."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "ここ",
+      "いる"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "いよう",
+        "kind": "lets",
+        "word": "いる"
+      }
+    ],
+    "id": 10624299,
+    "text": "ここに いようよ。",
+    "translation": {
+      "en": "Let's stay here.",
+      "ru": "Давай останемся здесь."
+    },
+    "translators": {
+      "en": "AlanF_US"
+    },
+    "words": [
+      "ここ",
+      "いる"
+    ]
+  },
+  {
+    "author": "tommy_san",
+    "id": 2363900,
+    "text": "いつから ここに いるの？",
+    "translation": {
+      "en": "How long have you been here?",
+      "ru": "Давно ты здесь?"
+    },
+    "words": [
+      "いつ",
+      "ここ",
+      "いる"
+    ]
+  },
+  {
+    "author": "moxy",
+    "id": 9697575,
+    "note": {
+      "en": "もう いい: \"enough\"",
+      "ru": "もう いい: «хватит»"
+    },
+    "text": "もう いいよ。",
+    "translation": {
+      "en": "That's enough.",
+      "ru": "Всё, хватит."
+    },
+    "words": [
+      "もう",
+      "いい"
+    ]
+  },
+  {
+    "author": "zipangu",
+    "forms": [
+      {
+        "form": "います",
+        "kind": "polite",
+        "word": "いる"
+      }
+    ],
+    "id": 404045,
+    "text": "うちに います。",
+    "translation": {
+      "en": "I'm at home.",
+      "ru": "Я дома."
+    },
+    "translators": {
+      "en": "zipangu"
+    },
+    "words": [
+      "うち",
+      "いる"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "やめて",
+        "kind": "ask",
+        "word": "やめる"
+      }
+    ],
+    "id": 9991685,
+    "text": "もう やめてよ！",
+    "translation": {
+      "en": "Stop it already!",
+      "ru": "Да хватит уже!"
+    },
+    "words": [
+      "もう",
+      "やめる"
+    ]
+  },
+  {
+    "author": "Kazune",
+    "id": 360557,
+    "note": {
+      "en": "またね: \"again\", a casual goodbye",
+      "ru": "またね: «ещё увидимся»"
+    },
+    "text": "またね！",
+    "translation": {
+      "en": "See you!",
+      "ru": "Пока!"
+    },
+    "translators": {
+      "en": "Roggy"
+    },
+    "words": [
+      "また"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 8689103,
+    "text": "これ、 かっこいい？",
+    "translation": {
+      "en": "Is this cool?",
+      "ru": "Это круто?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "これ",
+      "かっこいい"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 10811080,
+    "note": {
+      "en": "って: a casual は",
+      "ru": "って: разговорное は"
+    },
+    "text": "これって、 あなた？",
+    "translation": {
+      "en": "Is this you?",
+      "ru": "Это ты?"
+    },
+    "translators": {
+      "en": "Ricardo14"
+    },
+    "words": [
+      "これ",
+      "あなた"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 11871076,
+    "text": "これも あなたの？",
+    "translation": {
+      "en": "Is this yours too?",
+      "ru": "Это тоже твоё?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "これ",
+      "あなた"
+    ]
+  },
+  {
+    "author": "Ianagisacos",
+    "forms": [
+      {
+        "form": "します",
+        "kind": "polite",
+        "word": "する"
+      }
+    ],
+    "id": 2265662,
+    "note": {
+      "en": "に する: to choose",
+      "ru": "に する: выбрать"
+    },
+    "text": "これに します。",
+    "translation": {
+      "en": "I'll take this one.",
+      "ru": "Я возьму это."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "これ",
+      "する"
+    ]
+  },
+  {
+    "author": "tatoebane",
+    "forms": [
+      {
+        "form": "わかりました",
+        "kind": "polite-past",
+        "word": "わかる"
+      }
+    ],
+    "id": 5955914,
+    "text": "わかりました。",
+    "translation": {
+      "en": "I understand.",
+      "ru": "Понятно."
+    },
+    "translators": {
+      "ru": "marafon"
+    },
+    "words": [
+      "わかる"
+    ]
+  },
+  {
+    "author": "riccioberto",
+    "forms": [
+      {
+        "form": "わかります",
+        "kind": "polite",
+        "word": "わかる"
+      }
+    ],
+    "id": 989892,
+    "text": "わかりますか。",
+    "translation": {
+      "en": "Do you understand?",
+      "ru": "Понимаете?"
+    },
+    "translators": {
+      "en": "Ramses"
+    },
+    "words": [
+      "わかる"
+    ]
+  },
+  {
+    "author": "Ianagisacos",
+    "forms": [
+      {
+        "form": "わかりません",
+        "kind": "polite-not",
+        "word": "わかる"
+      }
+    ],
+    "id": 2270779,
+    "text": "わかりません。",
+    "translation": {
+      "en": "I don't understand.",
+      "ru": "Не понимаю."
+    },
+    "words": [
+      "わかる"
+    ]
+  },
+  {
+    "author": "tatoebane",
+    "id": 5955920,
+    "text": "そうなんだ。",
+    "translation": {
+      "en": "I see.",
+      "ru": "Вот как."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "そう"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 10012776,
+    "note": {
+      "en": "と: here \"if\"",
+      "ru": "と: здесь «если»"
+    },
+    "text": "そうだと いいね！",
+    "translation": {
+      "en": "Let's hope so!",
+      "ru": "Хорошо бы!"
+    },
+    "words": [
+      "そう",
+      "いい"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 11294942,
+    "text": "ここだよ。",
+    "translation": {
+      "en": "It's here.",
+      "ru": "Это здесь."
+    },
+    "words": [
+      "ここ"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "わかった",
+        "kind": "past",
+        "word": "わかる"
+      }
+    ],
+    "id": 9475685,
+    "text": "わかった！ ありがとう。",
+    "translation": {
+      "en": "Got it! Thanks.",
+      "ru": "Ясно! Спасибо."
+    },
+    "words": [
+      "わかる",
+      "ありがとう"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 2171510,
+    "text": "そうです。",
+    "translation": {
+      "en": "That's right.",
+      "ru": "Да, это так."
+    },
+    "translators": {
+      "en": "AlanRominger"
+    },
+    "words": [
+      "そう"
+    ]
+  },
+  {
+    "author": "tatoebane",
+    "id": 5955917,
+    "text": "そうですか。",
+    "translation": {
+      "en": "Is that so.",
+      "ru": "Вот оно что."
+    },
+    "words": [
+      "そう"
+    ]
+  },
+  {
+    "author": "megamanenm",
+    "forms": [
+      {
+        "form": "やめてください",
+        "kind": "polite-ask",
+        "word": "やめる"
+      }
+    ],
+    "id": 10734040,
+    "text": "やめてください！",
+    "translation": {
+      "en": "Please stop!",
+      "ru": "Прекратите, пожалуйста!"
+    },
+    "words": [
+      "やめる"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "なった",
+        "kind": "past",
+        "word": "なる"
+      }
+    ],
+    "id": 8691512,
+    "note": {
+      "en": "よく なる: to get better",
+      "ru": "よく なる: стать лучше"
+    },
+    "text": "よく なった？",
+    "translation": {
+      "en": "Is it better now?",
+      "ru": "Стало лучше?"
+    },
+    "words": [
+      "よく",
+      "なる"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "なっています",
+        "kind": "polite-now",
+        "word": "なる"
+      }
+    ],
+    "id": 10952564,
+    "note": {
+      "en": "よく なる: to get better",
+      "ru": "よく なる: стать лучше"
+    },
+    "text": "よく なっていますよ。",
+    "translation": {
+      "en": "It's getting better.",
+      "ru": "Становится лучше."
+    },
+    "translators": {
+      "en": "CK",
+      "ru": "marafon"
+    },
+    "words": [
+      "よく",
+      "なる"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "いたい",
+        "kind": "want",
+        "word": "いる"
+      }
+    ],
+    "id": 2125720,
+    "note": {
+      "en": "んです: gives an explanation",
+      "ru": "んです: пояснение"
+    },
+    "text": "ここに いたいんです。",
+    "translation": {
+      "en": "I want to stay here.",
+      "ru": "Я хочу остаться здесь."
+    },
+    "words": [
+      "ここ",
+      "いる"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 5332,
+    "text": "いくらですか？",
+    "translation": {
+      "en": "How much is it?",
+      "ru": "Сколько это стоит?"
+    },
+    "translators": {
+      "en": "brauliobezerra",
+      "ru": "Hellerick"
+    },
+    "words": [
+      "いくら"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 2154942,
+    "text": "これだよ。",
+    "translation": {
+      "en": "This is it.",
+      "ru": "Вот это."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "これ"
+    ]
+  },
+  {
+    "author": "arnab",
+    "id": 3496709,
+    "text": "これ、 あなたのですか？",
+    "translation": {
+      "en": "Is this yours?",
+      "ru": "Это ваше?"
+    },
+    "translators": {
+      "en": "marcelostockle"
+    },
+    "words": [
+      "これ",
+      "あなた"
+    ]
+  },
+  {
+    "author": "aliene",
+    "id": 432825,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 2
+      }
+    ],
+    "text": "これは いくらですか。",
+    "translation": {
+      "en": "How much is this?",
+      "ru": "Сколько это стоит?"
+    },
+    "words": [
+      "これ",
+      "いくら"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 12593260,
+    "text": "これが うちです。",
+    "translation": {
+      "en": "This is my home.",
+      "ru": "Это мой дом."
+    },
+    "words": [
+      "これ",
+      "うち"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 9471582,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "テニスは するの？",
+    "translation": {
+      "en": "Do you play tennis?",
+      "ru": "Ты играешь в теннис?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "テニス",
+      "する"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "しません",
+        "kind": "polite-not",
+        "word": "する"
+      }
+    ],
+    "id": 202178,
+    "note": {
+      "en": "ませんか: an invitation",
+      "ru": "ませんか: приглашение"
+    },
+    "readingHints": [
+      {
+        "learner": [
+          "o"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "テニスを しませんか。",
+    "translation": {
+      "en": "Would you like to play tennis?",
+      "ru": "Не хотите сыграть в теннис?"
+    },
+    "words": [
+      "テニス",
+      "する"
+    ]
+  },
+  {
+    "author": "Kaede",
+    "forms": [
+      {
+        "form": "します",
+        "kind": "polite",
+        "word": "する"
+      }
+    ],
+    "id": 228861,
+    "readingHints": [
+      {
+        "learner": [
+          "o"
+        ],
+        "tokenIndex": 6
+      }
+    ],
+    "text": "いつ テニスを しますか。",
+    "translation": {
+      "en": "When do you play tennis?",
+      "ru": "Когда вы играете в теннис?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "いつ",
+      "テニス",
+      "する"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 12300728,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 4
+      }
+    ],
+    "text": "ネクタイは？",
+    "translation": {
+      "en": "What about the tie?",
+      "ru": "А галстук?"
+    },
+    "words": [
+      "ネクタイ"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "しません",
+        "kind": "polite-not",
+        "word": "する"
+      }
+    ],
+    "id": 10177604,
+    "note": {
+      "en": "ネクタイを する: to wear a tie",
+      "ru": "ネクタイを する: носить галстук"
+    },
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 4
+      }
+    ],
+    "text": "ネクタイは しません。",
+    "translation": {
+      "en": "I don't wear ties.",
+      "ru": "Я не ношу галстуки."
+    },
+    "words": [
+      "ネクタイ",
+      "する"
+    ]
+  },
+  {
+    "author": "Ninja",
+    "id": 7930640,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 7
+      }
+    ],
+    "text": "この コーヒーは おいしい。",
+    "translation": {
+      "en": "This coffee is good.",
+      "ru": "Этот кофе вкусный."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "この",
+      "コーヒー",
+      "おいしい"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "しなさい",
+        "kind": "order",
+        "word": "する"
+      }
+    ],
+    "id": 9101508,
+    "note": {
+      "en": "マスクを する: to wear a mask",
+      "ru": "マスクを する: носить маску"
+    },
+    "readingHints": [
+      {
+        "learner": [
+          "o"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "マスクを しなさい。",
+    "translation": {
+      "en": "Put on a mask.",
+      "ru": "Надень маску."
+    },
+    "words": [
+      "マスク",
+      "する"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "しています",
+        "kind": "polite-now",
+        "word": "する"
+      }
+    ],
+    "id": 8671035,
+    "note": {
+      "en": "マスクを する: to wear a mask",
+      "ru": "マスクを する: носить маску"
+    },
+    "readingHints": [
+      {
+        "learner": [
+          "o"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "マスクを していますか？",
+    "translation": {
+      "en": "Are you wearing a mask?",
+      "ru": "Вы в маске?"
+    },
+    "words": [
+      "マスク",
+      "する"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 9640814,
+    "readingHints": [
+      {
+        "learner": [
+          "o"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "クッキーを ありがとう。",
+    "translation": {
+      "en": "Thanks for the cookies.",
+      "ru": "Спасибо за печенье."
+    },
+    "translators": {
+      "en": "Hybrid"
+    },
+    "words": [
+      "クッキー",
+      "ありがとう"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "したい",
+        "kind": "want",
+        "word": "する"
+      }
+    ],
+    "id": 202215,
+    "note": {
+      "en": "が at the end: softens the request",
+      "ru": "が в конце: смягчает просьбу"
+    },
+    "text": "テニスが したいのですが。",
+    "translation": {
+      "en": "I'd like to play tennis.",
+      "ru": "Мне бы хотелось сыграть в теннис."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "テニス",
+      "する"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 10645781,
+    "note": {
+      "en": "んだ: gives an explanation",
+      "ru": "んだ: пояснение"
+    },
+    "text": "よく スキーするんだ。",
+    "translation": {
+      "en": "I often ski.",
+      "ru": "Я часто катаюсь на лыжах."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "よく",
+      "スキー",
+      "する"
+    ]
+  },
+  {
+    "author": "pekerappo",
+    "forms": [
+      {
+        "form": "あります",
+        "kind": "polite",
+        "word": "ある"
+      }
+    ],
+    "id": 5348268,
+    "text": "ここに あります。",
+    "translation": {
+      "en": "Here it is.",
+      "ru": "Вот здесь."
+    },
+    "words": [
+      "ここ",
+      "ある"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 10230451,
+    "note": {
+      "en": "んだ: gives an explanation",
+      "ru": "んだ: пояснение"
+    },
+    "text": "そうじゃないんだよ。",
+    "translation": {
+      "en": "No, that's not it.",
+      "ru": "Нет, это не так."
+    },
+    "words": [
+      "そう"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 12055984,
+    "text": "ミスでした。",
+    "translation": {
+      "en": "It was a mistake.",
+      "ru": "Это была ошибка."
+    },
+    "translators": {
+      "en": "Spamster"
+    },
+    "words": [
+      "ミス"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "あります",
+        "kind": "polite",
+        "word": "ある"
+      }
+    ],
+    "id": 10917180,
+    "text": "いくつ ありますか。",
+    "translation": {
+      "en": "How many are there?",
+      "ru": "Сколько их?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "いくつ",
+      "ある"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 9949490,
+    "text": "いい カメラだね。",
+    "translation": {
+      "en": "That's a nice camera.",
+      "ru": "Хорошая камера."
+    },
+    "words": [
+      "いい",
+      "カメラ"
+    ]
+  },
+  {
+    "author": "arnab",
+    "id": 3553339,
+    "text": "ここが トイレです。",
+    "translation": {
+      "en": "The toilet is here.",
+      "ru": "Туалет здесь."
+    },
+    "words": [
+      "ここ",
+      "トイレ"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 12143096,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 2
+      }
+    ],
+    "text": "これは ワインだよ。",
+    "translation": {
+      "en": "This is wine.",
+      "ru": "Это вино."
+    },
+    "translators": {
+      "en": "ddnktr",
+      "ru": "odexed"
+    },
+    "words": [
+      "これ",
+      "ワイン"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "しよう",
+        "kind": "lets",
+        "word": "する"
+      }
+    ],
+    "id": 9001470,
+    "text": "ゲームしようよ。",
+    "translation": {
+      "en": "Let's play a game.",
+      "ru": "Давай поиграем."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "ゲーム",
+      "する"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 9551807,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "チーズは もう ないよ。",
+    "translation": {
+      "en": "There's no more cheese.",
+      "ru": "Сыра больше нет."
+    },
+    "translators": {
+      "en": "Objectivesea"
+    },
+    "words": [
+      "チーズ",
+      "もう",
+      "ない"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 11065664,
+    "text": "テレビが ないの？",
+    "translation": {
+      "en": "Don't you have a TV?",
+      "ru": "У тебя нет телевизора?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "テレビ",
+      "ない"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "つかない",
+        "kind": "not",
+        "word": "つく"
+      }
+    ],
+    "id": 202059,
+    "text": "テレビが つかないよ。",
+    "translation": {
+      "en": "The TV won't turn on.",
+      "ru": "Телевизор не включается."
+    },
+    "words": [
+      "テレビ",
+      "つく"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 9524585,
+    "note": {
+      "en": "んです: gives an explanation",
+      "ru": "んです: пояснение"
+    },
+    "text": "もう パンが ないんですよ。",
+    "translation": {
+      "en": "We're out of bread.",
+      "ru": "У нас кончился хлеб."
+    },
+    "words": [
+      "もう",
+      "パン",
+      "ない"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "してください",
+        "kind": "polite-ask",
+        "word": "する"
+      }
+    ],
+    "id": 224485,
+    "text": "ここに サインしてください。",
+    "translation": {
+      "en": "Please sign here.",
+      "ru": "Распишитесь здесь, пожалуйста."
+    },
+    "translators": {
+      "en": "minshirui"
+    },
+    "words": [
+      "ここ",
+      "サイン",
+      "する"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 231480,
+    "readingHints": [
+      {
+        "learner": [
+          "e"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "あなたへの プレゼントです。",
+    "translation": {
+      "en": "It's a present for you.",
+      "ru": "Это подарок для вас."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "あなた",
+      "プレゼント"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 2097677,
+    "text": "あなたの シャツ、 いいですね。",
+    "translation": {
+      "en": "I like your shirt.",
+      "ru": "Хорошая у вас рубашка."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "あなた",
+      "シャツ",
+      "いい"
+    ]
+  },
+  {
+    "author": "tommy_san",
+    "id": 3491573,
+    "note": {
+      "en": "literally \"where is here?\"",
+      "ru": "дословно «здесь — это где?»"
+    },
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 2
+      }
+    ],
+    "text": "ここは どこ？",
+    "translation": {
+      "en": "Where am I?",
+      "ru": "Где я?"
+    },
+    "translators": {
+      "en": "adjusting"
+    },
+    "words": [
+      "ここ",
+      "どこ"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "います",
+        "kind": "polite",
+        "word": "いる"
+      }
+    ],
+    "id": 5319,
+    "text": "どこに いますか？",
+    "translation": {
+      "en": "Where are you?",
+      "ru": "Где вы?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "どこ",
+      "いる"
+    ]
+  },
+  {
+    "author": "Fukuko",
+    "forms": [
+      {
+        "form": "いた",
+        "kind": "past",
+        "word": "いる"
+      }
+    ],
+    "id": 2972360,
+    "text": "どこに いたの？",
+    "translation": {
+      "en": "Where have you been?",
+      "ru": "Где вы были?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "どこ",
+      "いる"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "なかった",
+        "kind": "past",
+        "word": "ない"
+      }
+    ],
+    "id": 12287118,
+    "note": {
+      "en": "どこにも … ない: nowhere",
+      "ru": "どこにも … ない: нигде"
+    },
+    "text": "どこにも なかった。",
+    "translation": {
+      "en": "It was nowhere.",
+      "ru": "Нигде не было."
+    },
+    "words": [
+      "どこ",
+      "ない"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "した",
+        "kind": "past",
+        "word": "する"
+      }
+    ],
+    "id": 2196376,
+    "note": {
+      "en": "どうした: \"what happened\"",
+      "ru": "どうした: «что случилось»"
+    },
+    "text": "どうしたの。",
+    "translation": {
+      "en": "What's wrong?",
+      "ru": "Что случилось?"
+    },
+    "translators": {
+      "ru": "Dorenda"
+    },
+    "words": [
+      "どう",
+      "する"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 9946616,
+    "text": "どうだった？",
+    "translation": {
+      "en": "How was it?",
+      "ru": "Как прошло?"
+    },
+    "words": [
+      "どう"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 8608622,
+    "note": {
+      "en": "どうでも いい: \"any way will do\"",
+      "ru": "どうでも いい: «всё равно»"
+    },
+    "text": "どうでも いいよ。",
+    "translation": {
+      "en": "It doesn't matter.",
+      "ru": "Неважно."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "どう",
+      "いい"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 1110588,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "あなたは どう？",
+    "translation": {
+      "en": "How about you?",
+      "ru": "А ты как?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "あなた",
+      "どう"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 11038521,
+    "note": {
+      "en": "なら: \"if it is\"",
+      "ru": "なら: «если»"
+    },
+    "text": "あなたなら、 どうする？",
+    "translation": {
+      "en": "What would you do?",
+      "ru": "Как бы вы поступили?"
+    },
+    "translators": {
+      "en": "sacredceltic"
+    },
+    "words": [
+      "あなた",
+      "どう",
+      "する"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 4810,
+    "text": "できるよ！",
+    "translation": {
+      "en": "You can do it!",
+      "ru": "У тебя получится!"
+    },
+    "translators": {
+      "en": "brauliobezerra"
+    },
+    "words": [
+      "できる"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 8599183,
+    "note": {
+      "en": "なら: \"if it is\"",
+      "ru": "なら: «если»"
+    },
+    "text": "いつなら できる？",
+    "translation": {
+      "en": "When can you do it?",
+      "ru": "Когда сможешь?"
+    },
+    "translators": {
+      "en": "CM"
+    },
+    "words": [
+      "いつ",
+      "できる"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "できません",
+        "kind": "polite-not",
+        "word": "できる"
+      }
+    ],
+    "id": 10985080,
+    "text": "いいえ、 できません。",
+    "translation": {
+      "en": "No, I can't.",
+      "ru": "Нет, не могу."
+    },
+    "translators": {
+      "en": "DJ_Saidez"
+    },
+    "words": [
+      "いいえ",
+      "できる"
+    ]
+  },
+  {
+    "author": "kino",
+    "forms": [
+      {
+        "form": "いたい",
+        "kind": "want",
+        "word": "いる"
+      }
+    ],
+    "id": 1751998,
+    "text": "まだ ここに いたい。",
+    "translation": {
+      "en": "I still want to stay here.",
+      "ru": "Я ещё хочу побыть здесь."
+    },
+    "words": [
+      "まだ",
+      "ここ",
+      "いる"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "できません",
+        "kind": "polite-not",
+        "word": "できる"
+      }
+    ],
+    "id": 2040859,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 2
+      }
+    ],
+    "text": "これは できません。",
+    "translation": {
+      "en": "I can't do this.",
+      "ru": "Этого я не могу."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "これ",
+      "できる"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 10901730,
+    "text": "はい、 そうです。",
+    "translation": {
+      "en": "Yes, that's right.",
+      "ru": "Да, верно."
+    },
+    "words": [
+      "はい",
+      "そう"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 10914852,
+    "text": "はい、 いいですよ。",
+    "translation": {
+      "en": "Yes, sure.",
+      "ru": "Да, конечно."
+    },
+    "words": [
+      "はい",
+      "いい"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 202862,
+    "note": {
+      "en": "ちょっと いい: \"is now a good time?\"",
+      "ru": "ちょっと いい: «есть минутка?»"
+    },
+    "text": "ちょっと いいですか。",
+    "translation": {
+      "en": "Do you have a minute?",
+      "ru": "Можно вас на минутку?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "ちょっと",
+      "いい"
+    ]
+  },
+  {
+    "author": "KK_kaku_",
+    "forms": [
+      {
+        "form": "わかりました",
+        "kind": "polite-past",
+        "word": "わかる"
+      }
+    ],
+    "id": 10899753,
+    "text": "はい、 わかりました。",
+    "translation": {
+      "en": "Yes, I understand.",
+      "ru": "Да, понятно."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "はい",
+      "わかる"
+    ]
+  },
+  {
+    "author": "arnab",
+    "forms": [
+      {
+        "form": "いて",
+        "kind": "ask",
+        "word": "いる"
+      }
+    ],
+    "id": 3488748,
+    "text": "そこに いて。",
+    "translation": {
+      "en": "Stay there.",
+      "ru": "Оставайся там."
+    },
+    "translators": {
+      "en": "lukaszpp"
+    },
+    "words": [
+      "そこ",
+      "いる"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "いた",
+        "kind": "past",
+        "word": "いる"
+      }
+    ],
+    "id": 8689110,
+    "text": "そこに いたの？",
+    "translation": {
+      "en": "Were you there?",
+      "ru": "Вы были там?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "そこ",
+      "いる"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "ください",
+        "kind": "polite-ask",
+        "word": "くださる"
+      }
+    ],
+    "id": 8583430,
+    "text": "これ ください。",
+    "translation": {
+      "en": "This one, please.",
+      "ru": "Это, пожалуйста."
+    },
+    "words": [
+      "これ",
+      "くださる"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 8692017,
+    "text": "そこに まだ ある？",
+    "translation": {
+      "en": "Is it still there?",
+      "ru": "Оно ещё там?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "そこ",
+      "まだ",
+      "ある"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 195521,
+    "note": {
+      "en": "いつでも: any time",
+      "ru": "いつでも: в любое время"
+    },
+    "text": "また いつでも どうぞ。",
+    "translation": {
+      "en": "Come again any time.",
+      "ru": "Приходите ещё в любое время."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "また",
+      "いつ",
+      "どうぞ"
+    ]
+  },
+  {
+    "author": "arnab",
+    "id": 3491507,
+    "note": {
+      "en": "そこまで: \"up to there\"",
+      "ru": "そこまで: «до этого места»"
+    },
+    "text": "はい、 そこまで。",
+    "translation": {
+      "en": "All right, stop there.",
+      "ru": "Так, на этом всё."
+    },
+    "words": [
+      "はい",
+      "そこ"
+    ]
+  },
+  {
+    "author": "arnab",
+    "id": 198337,
+    "text": "はい どうぞ。",
+    "translation": {
+      "en": "Here you are.",
+      "ru": "Вот, пожалуйста."
+    },
+    "words": [
+      "はい",
+      "どうぞ"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "した",
+        "kind": "past",
+        "word": "する"
+      }
+    ],
+    "id": 8688962,
+    "note": {
+      "en": "びっくり する: to be surprised",
+      "ru": "びっくり する: удивиться"
+    },
+    "text": "びっくりした？",
+    "translation": {
+      "en": "Were you surprised?",
+      "ru": "Удивились?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "びっくり",
+      "する"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "なります",
+        "kind": "polite",
+        "word": "なる"
+      }
+    ],
+    "id": 214927,
+    "note": {
+      "en": "よく なる: to get better",
+      "ru": "よく なる: стать лучше"
+    },
+    "text": "すぐに よく なりますよ。",
+    "translation": {
+      "en": "You'll get better soon.",
+      "ru": "Скоро поправитесь."
+    },
+    "words": [
+      "すぐ",
+      "よく",
+      "なる"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 10298469,
+    "note": {
+      "en": "に する: to choose",
+      "ru": "に する: выбрать"
+    },
+    "text": "どれに する？",
+    "translation": {
+      "en": "Which one will you take?",
+      "ru": "Что выберешь?"
+    },
+    "words": [
+      "どれ",
+      "する"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 11574172,
+    "note": {
+      "en": "どれも: every one of them",
+      "ru": "どれも: каждое из них"
+    },
+    "text": "どれも おいしいよ。",
+    "translation": {
+      "en": "They're all delicious.",
+      "ru": "Всё вкусное."
+    },
+    "words": [
+      "どれ",
+      "おいしい"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 9165894,
+    "note": {
+      "en": "なら: \"if it is\"",
+      "ru": "なら: «если»"
+    },
+    "text": "サッカーなら できるよ。",
+    "translation": {
+      "en": "If it's soccer, I can play.",
+      "ru": "В футбол я играть умею."
+    },
+    "words": [
+      "サッカー",
+      "できる"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 9466572,
+    "text": "いつも ありがとう。",
+    "translation": {
+      "en": "Thanks, as always.",
+      "ru": "Спасибо, как всегда."
+    },
+    "translators": {
+      "en": "DJ_Saidez"
+    },
+    "words": [
+      "いつも",
+      "ありがとう"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 225312,
+    "readingHints": [
+      {
+        "learner": [
+          "o"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "ケーキを どうぞ。",
+    "translation": {
+      "en": "Have some cake.",
+      "ru": "Угощайтесь тортом."
+    },
+    "words": [
+      "ケーキ",
+      "どうぞ"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 8729058,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "ケーキは いかがですか？",
+    "translation": {
+      "en": "Would you like some cake?",
+      "ru": "Хотите торта?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "ケーキ",
+      "いかが"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "しないで",
+        "kind": "ask-not",
+        "word": "する"
+      }
+    ],
+    "id": 226355,
+    "note": {
+      "en": "がっかり する: to be disappointed",
+      "ru": "がっかり する: расстроиться"
+    },
+    "text": "がっかりしないで。",
+    "translation": {
+      "en": "Don't be disappointed.",
+      "ru": "Не расстраивайся."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "がっかり",
+      "する"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 202237,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "テストは どうだった？",
+    "translation": {
+      "en": "How was the test?",
+      "ru": "Как прошёл тест?"
+    },
+    "words": [
+      "テスト",
+      "どう"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "ください",
+        "kind": "polite-ask",
+        "word": "くださる"
+      }
+    ],
+    "id": 224884,
+    "readingHints": [
+      {
+        "learner": [
+          "o"
+        ],
+        "tokenIndex": 4
+      }
+    ],
+    "text": "コーヒーを ください。",
+    "translation": {
+      "en": "Coffee, please.",
+      "ru": "Кофе, пожалуйста."
+    },
+    "translators": {
+      "en": "CK",
+      "ru": "sharptoothed"
+    },
+    "words": [
+      "コーヒー",
+      "くださる"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 10157623,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 2
+      }
+    ],
+    "text": "ママは どこ？",
+    "translation": {
+      "en": "Where's Mom?",
+      "ru": "Где мама?"
+    },
+    "words": [
+      "ママ",
+      "どこ"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 201726,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "トイレは どこですか。",
+    "translation": {
+      "en": "Where is the toilet?",
+      "ru": "Где туалет?"
+    },
+    "translators": {
+      "en": "CK",
+      "ru": "ae5s"
+    },
+    "words": [
+      "トイレ",
+      "どこ"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 214726,
+    "text": "すごいですね。",
+    "translation": {
+      "en": "That's amazing.",
+      "ru": "Потрясающе."
+    },
+    "words": [
+      "すごい"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "forms": [
+      {
+        "form": "つけてください",
+        "kind": "polite-ask",
+        "word": "つける"
+      }
+    ],
+    "id": 192600,
+    "readingHints": [
+      {
+        "learner": [
+          "o"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "ラジオを つけてください。",
+    "translation": {
+      "en": "Please turn on the radio.",
+      "ru": "Включите радио, пожалуйста."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "ラジオ",
+      "つける"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "forms": [
+      {
+        "form": "つけて",
+        "kind": "ask",
+        "word": "つける"
+      }
+    ],
+    "id": 201970,
+    "readingHints": [
+      {
+        "learner": [
+          "o"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "テレビを つけて。",
+    "translation": {
+      "en": "Turn on the TV.",
+      "ru": "Включи телевизор."
+    },
+    "translators": {
+      "en": "treskro3",
+      "ru": "Balamax"
+    },
+    "words": [
+      "テレビ",
+      "つける"
+    ]
+  },
+  {
+    "author": "tommy_san",
+    "id": 205547,
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 2
+      }
+    ],
+    "text": "それは いい アイデアだ。",
+    "translation": {
+      "en": "That's a good idea.",
+      "ru": "Это хорошая идея."
+    },
+    "translators": {
+      "en": "CK",
+      "ru": "kotoenok15"
+    },
+    "words": [
+      "それ",
+      "いい",
+      "アイデア"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 10985082,
+    "text": "ちょっと すみません。",
+    "translation": {
+      "en": "Excuse me a moment.",
+      "ru": "Извините, на минутку."
+    },
+    "words": [
+      "ちょっと",
+      "すみません"
+    ]
+  },
+  {
+    "author": "tommy_san",
+    "id": 2522589,
+    "note": {
+      "en": "んです: gives an explanation",
+      "ru": "んです: пояснение"
+    },
+    "text": "わざとじゃないんです。",
+    "translation": {
+      "en": "I didn't do it on purpose.",
+      "ru": "Я не нарочно."
+    },
+    "translators": {
+      "en": "lukaszpp",
+      "ru": "sharptoothed"
+    },
+    "words": [
+      "わざと"
+    ]
+  },
+  {
+    "author": "small_snow",
+    "id": 193393,
+    "text": "もちろん、 いいよ。",
+    "translation": {
+      "en": "Of course you can.",
+      "ru": "Конечно, можно."
+    },
+    "words": [
+      "もちろん",
+      "いい"
+    ]
+  },
+  {
+    "author": "tommy_san",
+    "id": 2794517,
+    "readingHints": [
+      {
+        "learner": [
+          "e"
+        ],
+        "tokenIndex": 7
+      }
+    ],
+    "text": "オーストラリアへ ようこそ。",
+    "translation": {
+      "en": "Welcome to Australia.",
+      "ru": "Добро пожаловать в Австралию."
+    },
+    "translators": {
+      "en": "CK",
+      "ru": "sharptoothed"
+    },
+    "words": [
+      "オーストラリア",
+      "ようこそ"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 8730580,
+    "text": "いつも こうなの？",
+    "translation": {
+      "en": "Is it always like this?",
+      "ru": "Всегда так?"
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "いつも",
+      "こう"
+    ]
+  },
+  {
+    "author": "marshmallowcat",
+    "id": 1483688,
+    "readingHints": [
+      {
+        "learner": [
+          "e"
+        ],
+        "tokenIndex": 3
+      }
+    ],
+    "text": "こちらへ どうぞ。",
+    "translation": {
+      "en": "This way, please.",
+      "ru": "Сюда, пожалуйста."
+    },
+    "translators": {
+      "en": "CK",
+      "ru": "marafon"
+    },
+    "words": [
+      "こちら",
+      "どうぞ"
+    ]
+  },
+  {
+    "author": "verbum",
+    "forms": [
+      {
+        "form": "した",
+        "kind": "past",
+        "word": "する"
+      }
+    ],
+    "id": 2261687,
+    "note": {
+      "en": "ほっと する: to feel relieved",
+      "ru": "ほっと する: вздохнуть с облегчением"
+    },
+    "text": "ああ、 ほっとした。",
+    "translation": {
+      "en": "What a relief.",
+      "ru": "Уф, отлегло."
+    },
+    "translators": {
+      "en": "CK"
+    },
+    "words": [
+      "ああ",
+      "ほっと",
+      "する"
+    ]
+  },
+  {
+    "author": "bunbuku",
+    "id": 9672957,
+    "text": "どうも ありがとう。",
+    "translation": {
+      "en": "Thank you very much.",
+      "ru": "Большое спасибо."
+    },
+    "words": [
+      "どうも",
+      "ありがとう"
+    ]
+  },
+  {
+    "author": "verbum",
+    "id": 2263370,
+    "text": "いつも そばに いるよ。",
+    "translation": {
+      "en": "I'm always by your side.",
+      "ru": "Я всегда рядом."
+    },
+    "words": [
+      "いつも",
+      "そば",
+      "いる"
+    ]
+  }
+]

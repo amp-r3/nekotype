@@ -6,14 +6,14 @@ This file holds the sources, the strokes, the mnemonics, the chunks and their ch
 
 ## Sources
 
-| Source                                                                                                                                                                                       | Used for                                                                                                                      | Licence                                                                                           |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [JMdict](https://www.edrdg.org/edrdg/licence.html), original multilingual XML (`JMdict.gz`)                                                                                                  | Words: kana reading, priority tags (`re_pri`), `misc` and `pos` of each sense, English glosses, Russian glosses where present | CC BY-SA 4.0, EDRDG attribution                                                                   |
-| [Tatoeba](https://tatoeba.org/en/downloads) "Detailed Sentences" (with author username)                                                                                                      | The sentences of P15 and their authors (planned); the build reads nothing of it yet                                           | [CC BY 2.0 FR](https://tatoeba.org/en/terms_of_use); the author of each sentence MUST be credited |
-| [Jonathan Waller's JLPT lists](http://www.tanos.co.uk/jlpt/) via [stephenmk/yomitan-jlpt-vocab](https://github.com/stephenmk/yomitan-jlpt-vocab), which maps every word to a JMdict entry id | Words of [the set](learning-words.md#the-set), read when its table was made and not by the build                              | Waller's lists: CC BY; mapping repository: CC BY-SA 4.0                                           |
-| [KanjiVG](https://kanjivg.tagaini.net/), the release archive of the main SVG files (`kanjivg-YYYYMMDD-main.zip`, one file per character, named by its code point)                            | Stroke order of every learnable kana; the strokes of the kanji a pair of kana comes from                                      | CC BY-SA 3.0, Ulrich Apel (KanjiVG)                                                               |
+| Source                                                                                                                                                                                       | Used for                                                                                                                                                | Licence                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [JMdict](https://www.edrdg.org/edrdg/licence.html), original multilingual XML (`JMdict.gz`)                                                                                                  | Words: kana reading, priority tags (`re_pri`), `misc` and `pos` of each sense, English glosses, Russian glosses where present                           | CC BY-SA 4.0, EDRDG attribution                                                                   |
+| [Tatoeba](https://tatoeba.org/en/downloads) "Detailed Sentences" (with author username)                                                                                                      | The [sentences](p15-spec.md#the-sentences) and their authors: the table was made from the Japanese export, and the full build compares each row with it | [CC BY 2.0 FR](https://tatoeba.org/en/terms_of_use); the author of each sentence MUST be credited |
+| [Jonathan Waller's JLPT lists](http://www.tanos.co.uk/jlpt/) via [stephenmk/yomitan-jlpt-vocab](https://github.com/stephenmk/yomitan-jlpt-vocab), which maps every word to a JMdict entry id | Words of [the set](learning-words.md#the-set), read when its table was made and not by the build                                                        | Waller's lists: CC BY; mapping repository: CC BY-SA 4.0                                           |
+| [KanjiVG](https://kanjivg.tagaini.net/), the release archive of the main SVG files (`kanjivg-YYYYMMDD-main.zip`, one file per character, named by its code point)                            | Stroke order of every learnable kana; the strokes of the kanji a pair of kana comes from                                                                | CC BY-SA 3.0, Ulrich Apel (KanjiVG)                                                               |
 
-**Mirror.** JMdict is published as "latest only", every day a new file, so a pinned checksum could not be fetched again. The files are downloaded once from upstream and uploaded unchanged as assets of a GitHub release (`content-sources-YYYY-MM-DD`) of the project repository, and the build downloads from there and checks the sha256 ([ADR 068](../adr/068-content-sources-mirrored-as-release-assets.md)). The licences allow redistribution; the release notes state them and the attribution. The release of 2026-11-11 also keeps the Tatoeba exports and the JLPT lists, which `sources.json` no longer names.
+**Mirror.** JMdict is published as "latest only", every day a new file, so a pinned checksum could not be fetched again. The files are downloaded once from upstream and uploaded unchanged as assets of a GitHub release (`content-sources-YYYY-MM-DD`) of the project repository, and the build downloads from there and checks the sha256 ([ADR 068](../adr/068-content-sources-mirrored-as-release-assets.md)). The licences allow redistribution; the release notes state them and the attribution. The release of 2026-11-11 also keeps the other Tatoeba exports and the JLPT lists, which `sources.json` does not name: the build reads the Japanese sentences alone.
 
 **Waller's licence.** The site states "Creative Commons BY" without a version (checked in the Wayback Machine snapshot of `tanos.co.uk/jlpt/sharing/` of 2026-09-04; the live site did not answer on 2026-11-11), so the licence is recorded as `CC BY, version not stated` and `/about` shows it without a link.
 
@@ -76,6 +76,7 @@ A chunk that the application ships is loaded with dynamic `import()`, so Vite ha
 | ------------------------------------------------- | -------------------------------------- |
 | `words-hiragana`, `words-katakana`                | `ContentItem[]`                        |
 | `kana-words`                                      | `KanaWordsChunk`, the set of P13       |
+| `kana-sentences`                                  | `SentenceRow[]`, the sentences of P15  |
 | `meanings-ru-hiragana`, `meanings-ru-katakana`    | `{ meanings: Record<string, string> }` |
 | `strokes-hiragana`, `strokes-katakana`, `origins` | `StrokeChunk` ([Strokes](#strokes))    |
 | `manifest`                                        | `ContentManifest`                      |
@@ -85,6 +86,8 @@ Each chunk is the file `<chunk>.json` (for example `words-hiragana.json`). Files
 `kana-words` is built from the two tables of `packages/content`, `kana-words.tsv` and `spare-meanings.tsv` ([Words](learning-words.md#the-set)). `generate --set` builds it alone, without the downloaded sources, and keeps the other committed chunks; a test compares the committed file with one built from the tables. The manifest counts its two lists as `kana-words` and `spare-meanings`.
 
 `meanings-ru-hiragana` and `meanings-ru-katakana` hold the Russian meaning of every word of that script outside the set, by its text, from the table `word-meanings-ru.tsv`; `;` stands between two meanings, and the part before the first is the short meaning. `generate --set` builds them too.
+
+`kana-sentences` holds the sentences in the order of the table `kana-sentences.tsv` ([The table](p15-spec.md#the-table)). `generate --set` builds it too; the full `generate` also compares its texts and authors with Tatoeba. No screen loads it yet: a reading with sentences is planned (P15).
 
 ```ts
 type Texts = { en: string; ru: string };
@@ -99,6 +102,20 @@ type KanaWordsChunk = {
     groups: string[];
   }[];
   spares: { id: string; script: Track; class: WordClass; meaning: Texts; groups: string[] }[];
+};
+```
+
+```ts
+type SentenceRow = {
+  id: number; // in Tatoeba
+  text: string; // with the spaces between words
+  words: string[]; // of the set, by main spelling
+  readingHints?: ReadingHint[]; // the particles は, へ and を, read `wa`, `e` and `o`
+  forms?: { form: string; word: string; kind: FormKind }[]; // the twelve kinds of p15-spec.md, "Forms"
+  translation: Texts;
+  note?: Texts;
+  author: string;
+  translators?: Partial<Texts>; // the authors of the translations that are Tatoeba's
 };
 ```
 
@@ -125,10 +142,11 @@ type ContentManifest = {
 - **Short meanings:** the short meaning of every word (`short.en`, else `meaning.en`) is not empty, and a written `short.en` differs from `meaning.en`. An entry of `word-meanings.json` fails the build when its id names no word of the chunks or appears twice, a text of it is empty, it has a `meaning` without a `short`, or it has neither `short` nor `homophones`.
 - **Particles:** the build fails when a word with は or へ after its first kana has no entry in `word-particles.json`, or an entry names another word or a kana that is not は or へ.
 - **Exclusion threshold:** the build fails if compile failures exceed 5% of the selected words; what the [selection](content-selection.md) leaves out does not count.
-- The glyph set (the kana table, every character of the generated chunks, the space, and `ーっッゃゅょャュョァィゥェォ、。゛゜`) updates `glyphs.txt` and the font subset ([ADR 071](../adr/071-glyph-set-from-generated-content.md)); the font budget is in [Budgets and quality](quality.md).
+- The glyph set (the kana table, every character of the words and the sentences, the space, and `ーっッゃゅょャュョァィゥェォ、。゛゜`) updates `glyphs.txt` and the font subset ([ADR 071](../adr/071-glyph-set-from-generated-content.md)); the font budget is in [Budgets and quality](quality.md).
 - The manifest carries `contentVersion`.
 - **The set** fails the build on: a cell that cannot be read; a main spelling, other spelling or `id` given twice; a main spelling the app cannot ask as a word of its script; a spelling in no word chunk; an other spelling that is not the main one in the other script; an `id` outside `[a-z0-9-]` or over 32 characters; two rows of one script and class without a common group with a shared wording of a meaning in one language; a word with fewer than 3 spare meanings of its script and class that share no group with it or with each other.
 - **The Russian meanings** fail the build when a word outside the set has no row or two, a row names a word of the set or of no chunk, its `meaning_en` is not the word's present meaning (the translation is to be checked again), a meaning is empty, has an empty part or is over `MEANING_LIMIT` = 60 characters, or its first part is over `SHORT_FLAG` = 40.
+- **The sentences** fail the build, which names the row, on each point of the [checks of P15](p15-spec.md#build-checks), and also on: a space at an end, doubled or before a mark, none after `、`, or a mark inside a part; a part whose particles stand in different places depending on how it is read; a particle that a っ before it takes into one token; a word that has a particle of its own (こんにちは); a form that the line does not have, of a word not in the row or of another kind; curly quotes, which the interface font does not have.
 - Chunks are split by type and script; each chunk is at most 40 KB gzip.
 - Every character of every learnable kana has a KanjiVG glyph, and every part of the origins table is a group or strokes of its kanji ([Strokes](#strokes)).
 

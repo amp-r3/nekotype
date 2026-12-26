@@ -57,6 +57,7 @@ In short (the licence text decides): if you modify this program and let people u
 Data generated from third-party sources (dictionaries, sentence corpora, recordings) keeps the licence of its source; [docs/spec/content.md](docs/spec/content.md) lists them.
 
 - **KanjiVG** (CC BY-SA 3.0, © Ulrich Apel and the KanjiVG contributors, <https://kanjivg.tagaini.net/>): the stroke data converted from it, shipped as separate files under that licence: `apps/web/src/entities/prompt/content/strokes-hiragana.json`, `strokes-katakana.json` and `origins.json`, `packages/content/audit-origins.svg`, and the source files copied as test fixtures in `packages/content/fixtures/kanjivg/`.
+- **Tatoeba** (CC BY 2.0 FR, <https://creativecommons.org/licenses/by/2.0/fr/>, © the contributors of <https://tatoeba.org>): the Japanese sentences in `packages/content/kana-sentences.tsv`, in its draft `docs/research/2026-12-26-p15-sentences.tsv` and in the chunk made from the table, `apps/web/src/entities/prompt/content/kana-sentences.json`. Each row names the author of the sentence and, where a translation is Tatoeba's, the author of the translation; the sentence stands at `https://tatoeba.org/sentences/show/{id}`. We added the spaces between words. A translation without an author, the notes and the forms are written for the project.
 
 ## Contributions
 

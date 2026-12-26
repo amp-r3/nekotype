@@ -5,7 +5,7 @@ The content pipeline: reads the pinned source files and generates the words, the
 ## Requirements
 
 - Node ≥ 24, pnpm ≥ 10.
-- `unzip` on the `PATH` (the KanjiVG archive is a `.zip`, read by `unzip -p`; no dependency). The build runs by hand on Linux and never in CI.
+- `unzip` on the `PATH` (the KanjiVG archive is a `.zip`, read by `unzip -p`; no dependency) and `bzip2` (the Tatoeba export, read by `bzip2 -dc`). The build runs by hand on Linux and never in CI.
 
 ## Sources
 
@@ -33,7 +33,8 @@ pnpm --filter @nekotype/web run fonts          # then: rebuild glyphs.txt and th
 - `audit-meanings.md` into this folder: the short meanings with a bracket or over 40 characters, and the words with homophones ([content-selection.md](../../docs/spec/content-selection.md) "Words"). A decision is an entry in `word-meanings.json` (`id`, `reason`, and `short`, `meaning` or `homophones`; `homophones` closes the word in the list), then the build runs again;
 - the chunks `words-hiragana`, `words-katakana` and `manifest.json` into `apps/web/src/entities/prompt/content/` (commit them; `apps/web` imports the chunks with dynamic `import()` and never imports this package). Keys are sorted, indentation is 2 spaces, the folder is excluded from Prettier. `contentVersion` is defined in [content.md](../../docs/spec/content.md) and checked by `src/output.test.ts` against the committed files;
 - the stroke chunks `strokes-hiragana`, `strokes-katakana` and `origins` from KanjiVG ([content.md](../../docs/spec/content.md) "Strokes", [ADR 122](../../docs/adr/122-stroke-data-and-origin-kanji-from-kanjivg.md)), and `audit-origins.svg` into this folder: one cell per entry of the origins table `kanaOrigins` of `@nekotype/engine`, the kanji with the strokes the katakana kept drawn dark. Look at it after any change of the table. `apps/web` loads the stroke chunks in the kana details;
-- the chunk `kana-words` from the two tables below ([Words in kana](#words-in-kana)), and `meanings-ru-hiragana` and `meanings-ru-katakana` from `word-meanings-ru.tsv` ([Russian meanings](#russian-meanings)); run `generate --set` after a change of a table, or the test fails;
+- the chunk `kana-words` from the two tables below ([Words in kana](#words-in-kana)), and `meanings-ru-hiragana` and `meanings-ru-katakana` from `word-meanings-ru.tsv` ([Russian meanings](#russian-meanings));
+- the chunk `kana-sentences` from `kana-sentences.tsv` ([Sentences](#sentences)). For this chunk and the two above run `generate --set` after a change of a table, or the test fails;
 - `build-report.json` (counts, raw and gzip size of every chunk, the selection report with the compile failures) and `ru-coverage.json` (words with a Russian gloss) into this folder. Commit them: the maintainer reads them in review.
 
 The word step (`src/words.ts`) selects the common words written in kana (`selectKanaWords`), leaves out what the engine cannot read and the exclusion list, and merges homonyms ([ADR 123](../../docs/adr/123-words-written-in-kana-in-the-pipeline.md)). `src/particles.ts` then adds the readings of `word-particles.json`, which says of every word with は or へ after its first kana whether it is the particle; the build stops and names a word without an entry ([content-selection.md](../../docs/spec/content-selection.md) "Words", step 11).
@@ -60,6 +61,12 @@ It is not named `build` on purpose: the root `pnpm run build` runs every package
 Two words with no group in common must not share a meaning, that is, a part of a cell between `;` and `,`, in either language. The words and the English meanings come from JMdict and the JLPT lists ([their licences](../../docs/spec/content.md)); the Russian meanings and the hints are written for the project.
 
 `spare-meanings.tsv` holds the [spare meanings](../../docs/spec/learning-words.md#the-options-of-a-question), which stand only as wrong options: `id`, a name in English in lower case with hyphens (`play-instrument`), which never changes once shipped and is never reused, then `script`, `class`, `meaning_en`, `meaning_ru`, `groups` and `note` as above. All of it is written for the project. A spare meaning must be wrong for every word it can stand beside, so a meaning that another word of that spelling has (つく "to arrive") is left out or shares a group with the word. For katakana it is a thing that Japanese names with a loanword more often than with a word of its own, so "gloves" (手袋) is out. The build checks the wordings and that every word keeps enough of them; `packages/sim/src/meanings.test.ts` checks the counts.
+
+## Sentences
+
+`kana-sentences.tsv` is the table of the [sentences of P15](../../docs/spec/p15-spec.md#the-table), which describes its columns, the kinds of forms and the service words. It is edited as the table of the words is, with straight quotes only; the items of `words` and `forms` are separated by a space. The rows stand in the order the sentences open and are shown.
+
+`src/sentences.ts` builds the chunk and stops on a row that a reading could not show, naming its id and text ([Build checks](../../docs/spec/content.md#build-checks)). It finds the particles は, へ and を itself, so nobody marks them. The full `generate` also compares every text without its spaces, and every author, with the pinned export of Tatoeba (`src/tatoeba.ts`): run it, and not only `--set`, after a change of `id`, `author` or `text`.
 
 ## Russian meanings
 

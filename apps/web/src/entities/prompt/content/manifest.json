@@ -1,6 +1,7 @@
 {
-  "contentVersion": "00903fdb03d5",
+  "contentVersion": "64029316b419",
   "counts": {
+    "kana-sentences": 120,
     "kana-words": 372,
     "meanings-ru-hiragana": 852,
     "meanings-ru-katakana": 659,

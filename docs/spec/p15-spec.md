@@ -1,6 +1,6 @@
 # P15: Sentences
 
-The specification of P15, fixed on 2026-12-26. The release ([P14](phases.md#p14--polish-and-release)) comes after P15. **Everything here is planned (P15); none of it is built.** The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
+The specification of P15, fixed on 2026-12-26. The release ([P14](phases.md#p14--polish-and-release)) comes after P15. **Everything here is planned (P15), except what is built: the reading of the particles inside words ([Particles](#particles)), and the table of the sentences with its chunk, which no screen loads yet ([The sentences](#the-sentences)).** The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
 
 A learner of [P13](learning-words.md) knows words but never meets two of them together. P15 puts short real sentences into the reading session, each made only of words the learner has learned. The learner types the line, recalls what it means, sees the translation and says whether it was clear. It is practice: it teaches no grammar and moves no schedule.
 
@@ -27,7 +27,7 @@ A learner of [P13](learning-words.md) knows words but never meets two of them to
 
 ### The table
 
-The sentences stand in `packages/content/kana-sentences.tsv`, planned (P15), a source table like [`kana-words.tsv`](../../packages/content/kana-words.tsv): Claude drafts it, the maintainer reviews it whole. The [draft](../research/2026-12-26-p15-sentences.tsv) has 120 rows in this form, each with the days it opens.
+The sentences stand in [`kana-sentences.tsv`](../../packages/content/kana-sentences.tsv), a source table like [`kana-words.tsv`](../../packages/content/kana-words.tsv): Claude drafted it, the maintainer reviewed it whole on 2026-12-26. The [draft](../research/2026-12-26-p15-sentences.tsv) also has the days each row opens.
 
 | Column                             | Holds                                                                                       |
 | ---------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -83,7 +83,7 @@ A word in a changed form has a line that the build makes: `わかりました fr
 - more than three lines under the translation, that of the particles included;
 - a line that does not compile in both strictness modes, with its hints and without them.
 
-The full `generate` also compares each text without its spaces, and each author, with the Japanese export of Tatoeba, which `sources.json` pins again: the mirror release of 2026-11-11 has the file.
+The full `generate` also compares each text without its spaces, and each author, with the Japanese export of Tatoeba, which [`sources.json`](../../packages/content/sources.json) pins.
 
 ## A reading
 

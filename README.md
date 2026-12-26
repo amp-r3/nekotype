@@ -57,7 +57,7 @@ Root scripts run the package scripts with `pnpm -r`; run one package directly wi
 
 ### Content pipeline
 
-Words are generated, never edited by hand. The input files are pinned in `packages/content/sources.json` and mirrored as assets of a GitHub release ([ADR 068](docs/adr/068-content-sources-mirrored-as-release-assets.md)). `pnpm --filter @nekotype/content run fetch` downloads them and checks the sha256. `pnpm --filter @nekotype/content run generate` builds the chunks into `apps/web/src/entities/prompt/content/` and the reports into the package; it is run by hand, never in CI, and its output is committed. The set of words in kana is written by hand in two tables of the package; `generate --set` rebuilds its chunk without the downloaded files. The requirements and the files it writes: [packages/content/README.md](packages/content/README.md); the rules: [docs/spec/content.md](docs/spec/content.md).
+Words are generated, never edited by hand. The input files are pinned in `packages/content/sources.json` and mirrored as assets of a GitHub release ([ADR 068](docs/adr/068-content-sources-mirrored-as-release-assets.md)). `pnpm --filter @nekotype/content run fetch` downloads them and checks the sha256. `pnpm --filter @nekotype/content run generate` builds the chunks into `apps/web/src/entities/prompt/content/` and the reports into the package; it is run by hand, never in CI, and its output is committed. The set of words in kana and the sentences are written by hand in tables of the package; `generate --set` rebuilds their chunks without the downloaded files. The requirements and the files it writes: [packages/content/README.md](packages/content/README.md); the rules: [docs/spec/content.md](docs/spec/content.md).
 
 ---
 

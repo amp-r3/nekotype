@@ -22,11 +22,11 @@ describe('data integrity: font glyphs sync', () => {
       }
     }
 
-    // C12: the glyphs of the word chunks are in the font subset.
+    // C12: the glyphs of the words and the sentences are in the font subset.
     const contentDir = join(process.cwd(), 'src/entities/prompt/content');
     const chunkFiles = readdirSync(contentDir).filter((f) => /^words-.*\.json$/.test(f));
     expect(chunkFiles).toHaveLength(2);
-    for (const file of chunkFiles) {
+    for (const file of [...chunkFiles, 'kana-sentences.json']) {
       const parsed: unknown = JSON.parse(readFileSync(join(contentDir, file), 'utf-8'));
       if (!Array.isArray(parsed)) throw new Error(`${file} is not an array`);
       const items: unknown[] = parsed;
@@ -43,9 +43,11 @@ describe('data integrity: font glyphs sync', () => {
       }
     }
 
-    // The chunk of the set: the Japanese of its spellings and hints.
-    const set = readFileSync(join(contentDir, 'kana-words.json'), 'utf-8');
-    for (const ch of set.match(/[\u3040-\u30ff\u4e00-\u9fff]/g) ?? []) expectedSet.add(ch);
+    // The Japanese of the set's spellings and hints, and of the sentences' forms and notes.
+    for (const file of ['kana-words.json', 'kana-sentences.json']) {
+      const chunk = readFileSync(join(contentDir, file), 'utf-8');
+      for (const ch of chunk.match(/[\u3040-\u30ff\u4e00-\u9fff]/g) ?? []) expectedSet.add(ch);
+    }
 
     const expectedSorted = Array.from(expectedSet).sort().join('');
     expect(committedGlyphs).toBe(expectedSorted);

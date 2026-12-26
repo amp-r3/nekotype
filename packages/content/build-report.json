@@ -1,10 +1,14 @@
 {
-  "contentVersion": "00903fdb03d5",
+  "contentVersion": "64029316b419",
   "counts": {
     "words-hiragana": 1070,
     "words-katakana": 824
   },
   "sizes": {
+    "kana-sentences.json": {
+      "gzip": 7614,
+      "raw": 46460
+    },
     "kana-words.json": {
       "gzip": 15712,
       "raw": 105155
