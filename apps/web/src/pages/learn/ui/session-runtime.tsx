@@ -17,7 +17,7 @@ import {
   startWords,
   wordClock,
 } from '@/entities/learn';
-import type { WordItem } from '@/entities/prompt';
+import type { Sentence, WordItem } from '@/entities/prompt';
 import { wordEntry } from '@nekotype/model/session';
 import type { WordEntry } from '@nekotype/model/session';
 import type { WordSet } from '@nekotype/model';
@@ -36,6 +36,7 @@ import { prefetchWordsWhenReady } from '../lib/prefetch-words';
 import { loadStylesheet } from '@/shared/ui/stylesheet';
 import strokeStyles from '@/shared/ui/strokes.css?url';
 import type { StrokeChunk } from '@/shared/ui/strokes';
+import type * as SentencesUi from './session-sentences';
 import type * as TestResult from './session-test-result';
 import type * as Words from './session-words';
 import { loadSentencesUi } from './sentences-loader';
@@ -170,26 +171,33 @@ export type Reading = {
 };
 
 /**
- * Fetches ahead of time what the sentences of a reading need, their code and their data (P15 plan,
- * D11); a failure is ignored. The home is to call it once it offers a reading (planned, P15 PR 8).
+ * What the sentences of a reading need, their code with its strings and their data (P15 plan, D11);
+ * null when one of them does not load: the reading then has words alone, and the next asks again.
  */
-export async function prefetchReading(): Promise<void> {
-  await Promise.allSettled([
+function loadReadingSentences(): Promise<
+  readonly [ui: typeof SentencesUi, sentences: readonly Sentence[]] | null
+> {
+  return Promise.all([
     loadSentencesUi(),
     import('@/entities/prompt').then((prompt) => prompt.loadSentences()),
-  ]);
+  ]).catch(() => null);
+}
+
+/** Fetches it ahead of time, once the home offers a reading; a failure is ignored. */
+export async function prefetchReading(): Promise<void> {
+  await loadReadingSentences();
 }
 
 /**
  * The session core for a reading session (P12 plan, D10) on the words of both tracks the learner can
- * read now, without those of the word session (P13 plan, D9). A track whose words do not load is left
- * out; null when there is no word to read. It gives no sentences yet (planned, P15 PR 8).
+ * read now, without those of the word session (P13 plan, D9), and on the open sentences not read yet
+ * (P15 plan, D11). A track whose words do not load is left out; null when there is no word to read.
  */
 export async function openReading(): Promise<Reading | null> {
   const view = learnView.peek();
   if (view === null) return null;
   const tracks = (['hiragana', 'katakana'] as const).filter((track) => view.introduced[track] > 0);
-  const [found, set] = await Promise.all([
+  const [found, set, ofSentences] = await Promise.all([
     import('@/entities/prompt')
       .then((prompt) =>
         Promise.all(
@@ -203,6 +211,7 @@ export async function openReading(): Promise<Reading | null> {
       )
       .catch(() => []),
     loadSet(),
+    loadReadingSentences(),
   ]);
   const held = heldNow(set);
   const readable = found.flat().filter((word) => !held.has(word.text));
@@ -210,7 +219,13 @@ export async function openReading(): Promise<Reading | null> {
   const words = readable.map((word) => word.entry);
   // A word is of one script, so its text names it in both tracks.
   const items = new Map(readable.map((word) => [word.text, word]));
-  return { session: coreOf(learnTrack.peek(), words, items), words, sentences: null };
+  // Picked last: a reading that does not start must not start the list of those read over.
+  let sentences: SentenceKit | null = null;
+  if (ofSentences !== null) {
+    const [ui, rows] = ofSentences;
+    sentences = ui.openSentenceKit(rows, liveModelState(), defaultClock.now());
+  }
+  return { session: coreOf(learnTrack.peek(), words, items), words, sentences };
 }
 
 /** A word session to start: the page calls `session.startWords(kit)`. */

@@ -151,7 +151,7 @@ export const sessionEn = {
   'read.words.few': '{count} words',
   'read.words.many': '{count} words',
   'read.words.other': '{count} words',
-  'read.practice': 'For practice: nothing is recorded, the schedule stays as it was.',
+  'read.practice': 'For practice: the schedule stays as it was.',
   // The bar of a tile, to a pointer and to a screen reader.
   'read.missed': 'read wrong',
   'read.home': 'go home',

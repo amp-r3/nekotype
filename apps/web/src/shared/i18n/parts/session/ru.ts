@@ -138,7 +138,7 @@ export const sessionRu = {
   'read.words.few': '{count} слова',
   'read.words.many': '{count} слов',
   'read.words.other': '{count} слова',
-  'read.practice': 'Для практики: ничего не записано, расписание не изменилось.',
+  'read.practice': 'Для практики: расписание не изменилось.',
   'read.missed': 'прочитано с ошибкой',
   'read.home': 'на главную',
   'words.name': 'слова',

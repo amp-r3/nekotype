@@ -81,14 +81,14 @@ describe('learn page: reading when nothing is due', () => {
 
     document.body.appendChild(container);
     render(<LearnPage />, container);
-    await until(() => button('read words'), 'offer');
+    await until(() => button('read'), 'offer');
     expect(container.querySelector('[data-testid="home-reason"]')?.getAttribute('data-kind')).toBe(
       'none',
     );
-    expect(document.activeElement).not.toBe(button('read words'));
+    expect(document.activeElement).not.toBe(button('read'));
     const version = learnVersion.value;
 
-    await act(() => button('read words')?.click());
+    await act(() => button('read')?.click());
     const line = await until(
       () => container.querySelector('[data-testid="task-session"]'),
       'session',
@@ -124,7 +124,7 @@ describe('learn page: reading when nothing is due', () => {
     await act(() => {
       press('Enter');
     });
-    await until(() => button('read words'), 'offer');
+    await until(() => button('read'), 'offer');
     await act(settle);
     stop();
     expect(sync).not.toHaveBeenCalled();

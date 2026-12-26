@@ -7,10 +7,11 @@ import { MeaningsNote, wordTile } from '@/entities/prompt';
 import { openWordCard } from '@/features/word-card';
 import { useEnterKey } from '../lib/use-enter-key';
 import type { Read } from '../model/session';
+import { sentencesUi } from './sentences-loader';
 import { Figure } from './session-figure';
 
 export type ReadingEndScreenProps = {
-  /** What was read; its sentences are not drawn yet (planned, P15 PR 8). */
+  /** What was read: words, sentences or both. */
   readonly read: Read;
   /** Back to `/`, the home. */
   readonly onHome: () => void;
@@ -19,9 +20,10 @@ export type ReadingEndScreenProps = {
 };
 
 /**
- * The end of a reading session (P12 plan, D10; design decision 201), never the session summary: how
- * many words were read and how many of them wrong, that nothing was recorded, and the words, each a
- * button to its card, those read wrong with the bar that stands beside their number too.
+ * The end of a reading session (P12 plan, D10; design decisions 201, 251), never the session summary:
+ * how many sentences and words were read and how many of the words wrong, that the schedule did not
+ * move, the sentences, and the words, each a button to its card, those read wrong with the bar that
+ * stands beside their number too. A kind of which nothing was read is left out.
  */
 export function ReadingEndScreen({ read, onHome, inputRef }: ReadingEndScreenProps): JSX.Element {
   useEnterKey(inputRef, onHome);
@@ -38,6 +40,15 @@ export function ReadingEndScreen({ read, onHome, inputRef }: ReadingEndScreenPro
     }));
     return { words: tiles, missed: new Set(tiles.filter((w) => w.wrong).map((w) => w.id)) };
   }, [read]);
+  const { sentences } = read;
+  // The chunk of the sentences is in before a reading that has one starts.
+  const ui = sentences.length > 0 ? sentencesUi() : null;
+  const count = [
+    ui?.sentenceCount(sentences.length) ?? [],
+    words.length > 0 ? tPluralParts('read.words', words.length) : [],
+  ]
+    .filter((parts) => parts.length > 0)
+    .flatMap((parts, i) => (i === 0 ? parts : [{ text: ', ', param: false }, ...parts]));
 
   return (
     <section
@@ -47,11 +58,7 @@ export function ReadingEndScreen({ read, onHome, inputRef }: ReadingEndScreenPro
       <div className="flex flex-col gap-4">
         <h1 className="text-ui-heading text-fur">{t('read.name')}</h1>
         <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
-          <Figure
-            lead={t('read.count')}
-            parts={tPluralParts('read.words', words.length)}
-            testId="reading-count"
-          />
+          <Figure lead={t('read.count')} parts={count} testId="reading-count" />
           {missed.size > 0 && (
             // The same bar as on the tiles: the figure is its key.
             <Figure
@@ -64,15 +71,18 @@ export function ReadingEndScreen({ read, onHome, inputRef }: ReadingEndScreenPro
         </div>
         <p className="text-ui-body text-fur-dim max-w-[60ch]">{t('read.practice')}</p>
       </div>
-      <div className="flex flex-col gap-2 self-stretch">
-        <MeaningsNote words={words} />
-        <WordTiles
-          words={words.map((word) => wordTile(word, locale.value))}
-          onOpen={openWordCard}
-          column="page"
-          missed={{ ids: missed, label: t('read.missed') }}
-        />
-      </div>
+      {ui !== null && <ui.SentenceList sentences={sentences} />}
+      {words.length > 0 && (
+        <div className="flex flex-col gap-2 self-stretch">
+          <MeaningsNote words={words} />
+          <WordTiles
+            words={words.map((word) => wordTile(word, locale.value))}
+            onOpen={openWordCard}
+            column="page"
+            missed={{ ids: missed, label: t('read.missed') }}
+          />
+        </div>
+      )}
       <Button
         variant="primary"
         size="lg"

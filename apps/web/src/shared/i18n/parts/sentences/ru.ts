@@ -20,4 +20,13 @@ export const sentencesRu: Readonly<Record<keyof typeof sentencesEn, string>> = {
   'sentence.form.polite-ask': 'вежливая просьба',
   'sentence.form.ask-not': '«не надо»',
   'sentence.form.order': 'строгая просьба',
+  'sentence.round.title': 'ещё раз',
+  'sentence.round.back': 'вернутся предложения: {count}',
+  'sentence.round.line': 'всё вернётся по одному разу, затем конец',
+  'sentence.count.one': '{count} предложение',
+  'sentence.count.few': '{count} предложения',
+  'sentence.count.many': '{count} предложений',
+  'sentence.count.other': '{count} предложения',
+  'sentence.list': 'Предложения',
+  'sentence.missed': 'пока неясно',
 };

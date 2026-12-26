@@ -64,7 +64,7 @@ export type HomeScreenProps = {
   readonly onStart: () => void;
   /** `start from zero` of the first visit: always a learning session. */
   readonly onStartSession: () => void;
-  /** `read words`: a reading session, with nothing to do. */
+  /** `read`: a reading session, with nothing to do. */
   readonly onRead: () => void;
   /** `learn words`: a word session (P13 plan, D14). */
   readonly onWords: () => void;

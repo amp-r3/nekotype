@@ -58,7 +58,7 @@ export const homeEn = {
   'home.learn.new.other': '{count} new',
   'home.learn.done': 'words: next check {when}',
   'home.learn.kana': 'kana: next review {when}',
-  'home.read': 'read words',
+  'home.read': 'read',
   'home.words.title': 'words you can read now',
   'home.words.more': 'and {count} more',
   'home.words.every.hiragana': 'you can read every hiragana word',

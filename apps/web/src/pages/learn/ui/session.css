@@ -497,6 +497,12 @@
   color: var(--fur-dim);
 }
 
+/* How many sentences come back, over the line of the round (250). */
+.nk-break__s {
+  margin: 0;
+  color: var(--fur);
+}
+
 /* The test's opening screen (decision 181): three lines under the title. */
 .nk-break__lines {
   display: flex;
@@ -602,6 +608,9 @@
   }
   .nk-task--break .nk-task__card {
     padding: 0;
+  }
+  .nk-task--break .nk-task__stage:has(.nk-break__s) {
+    gap: var(--space-2);
   }
   .nk-break__k.is-seen {
     line-height: 24px;
@@ -1180,7 +1189,8 @@
 
 /* ---- The end of a reading session (design decision 201) ----------------------------------------
    A word read wrong has a `miss` bar at the left edge of its tile, which its tooltip names; the same
-   bar beside the number of the words read wrong is its key. */
+   bar beside the number of the words read wrong is its key, and it marks a sentence that is not clear
+   yet (251). */
 
 .nk-tile-miss,
 .nk-read__key {
@@ -1228,4 +1238,26 @@
 .nk-tile-miss > button:hover + .nk-tile-miss__tip,
 .nk-tile-miss > button:focus-visible + .nk-tile-miss__tip {
   opacity: 1;
+}
+
+/* The sentences read (251), their translations in a column of their own; below 640px under them. */
+.nk-read__list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-6);
+  align-self: stretch;
+}
+
+.nk-read__list > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
+@media (max-width: 639px) {
+  .nk-read__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
 }
