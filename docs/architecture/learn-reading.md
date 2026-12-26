@@ -11,10 +11,21 @@ Part of the [architecture description](README.md) of the current code. A reading
 
 ## The sentences
 
-Built without a way in: no reading has a kit yet, and no screen draws a sentence, planned (P15).
+Built without a way in: no reading has a kit yet, planned (P15).
 
 - **The kit** (`SentenceKit`) is what only the sentences need, as `WordKit` is for a word session: `plan`, `build` and `end`. `openSentenceKit(sentences, state, now)` of `model/sentences.ts` picks the sentences (`pickSentences`) and makes it, null with none; it is good for one reading. The core imports its types only.
 - **The plan** gives the sentences, then the words of `createReadingPlan`, fewer by as many. After the last word it settles the round once: the kana read wrong, then the sentences answered `not yet`. `roundSize` and `roundCount` count both, `roundKana` the kana alone, so the screen of the round knows how many sentences come back.
 - **The steps** stand under one number. `build` gives a `sentence` view of the `step` `type`, on the stream of a word (`readingRun`); its `Judged` holds one screen, `recall`, with the marks of every error, and `then` the view of the step `answer`, whose run takes `choose(0)`, `not yet`, and `choose(1)`, `got it`, and nothing else. A line needs no key for a mark at its end: the engine passes over it.
 - **The guards.** `HeldScreen.guarded` makes `advance()` do nothing in the first `MEANING_GUARD_MS` of the recall; the run of the answer has its own. `Judged.now` brings the next task without `ANSWER_PAUSE_MS`.
 - **What is kept.** A sentence is in `end()` once its translation is attached, `unclear` while its last answer is `not yet`. It is read (`addReadId` of `lib/read-sentences.ts`) after `got it`, or after either answer in the round, written in the deferred record.
+
+## The screens of a sentence
+
+The three steps are props of the same `KanaTask`, kind `word` (P15 PR 6, design decisions 247–249, 253). `sentenceView(task, screen, coarse)` of `ui/session-sentences.tsx` gives them with the labels, what the live region says and the item of the report; `ui/session-screen.tsx` asks for it through `sentencesUi()`, since the chunk is not of the runtime.
+
+- **The line** is `KanaLine`: one group per word, split at the spaces, each with its kana over its reading. A token is `WordToken` of `shared/ui/kana-word.tsx`, as in a word, and keeps its number in the stream, the space too, so the controller moves the caret and the buffer as it does there. A line is one row at every width, and the place of the readings is kept while it is typed.
+- **The recall** has a dim line in place of the translation. A wrong kana is marked here and with the translation, with no comparison under the card; its promise stands in the recall alone.
+- **The translation** has its lines in the order forms, note, particles, and `SentenceAnswers` in `foot`, before the report. The task counts as `held`, but Enter, Space, Esc and a click on the card do nothing.
+- **The answers** are the digits 1 and 2 or the buttons. After a digit `use-session-input.ts` gives the field the focus back, since it may be on the page after a selection of the text.
+- **The live region** says the step: the ask with the line, the reading by word with the recall and its key, then the translation, its lines and the two answers. On a touch screen it names no keys.
+- **The heights.** In `session.css` the stage of a line has one height through the three steps from 640px; below it the readings and the gaps are smaller, so that a line fits 360px and the step with three lines the 280px above a keyboard.

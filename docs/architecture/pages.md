@@ -97,10 +97,10 @@ Part of the [architecture description](README.md) of the current code. The learn
 
 ## The report dialog
 
-- `ui/report-dialog.tsx` of `entities/prompt` (design decisions 114–117, 127, 167, ADR 092, P9 PR 9) is built apart from the session, so the word card shares it. A session opens it from a word's last screen. It takes the word (`id`, `text`, `meaning`, `set`), `contentVersion` and `onClose`. The caller gives it a new `key` for every opening and gives the keyboard back to its field in `onClose`.
+- `ui/report-dialog.tsx` of `entities/prompt` (design decisions 114–117, 127, 167, ADR 092, P9 PR 9) is built apart from the session, so the word card shares it. A session opens it from a word's last screen and from the translation of a sentence. It takes the item (`ReportItem`: `id` and `text`, with the `meaning` and `set` of a word or the `translation` of a sentence, which also has a title of its own), `contentVersion` and `onClose`. The caller gives it a new `key` for every opening and gives the keyboard back to its field in `onClose`.
 - Its `api/reports.ts` sends `POST /api/reports`; its `lib/turnstile.ts` adds Cloudflare's script on the first opening and chooses the site key by host.
 - `ui/session-report.tsx` of `pages/learn` holds the action (`ReportAction`, disabled offline) and `SessionReport`, which loads the dialog (`loadReportDialog`) and `contentVersion` on the first press, renders it outside the task (a click in it is no click on the session), keeps it mounted once closed and focuses the session's field in `onClose`.
-- A load that fails shows a notice next to the action until the next press. A press whose load ends after the learner went on opens nothing. `use-session-input.ts` leaves Enter and Space alone while a dialog is open.
+- A load that fails shows a notice next to the action until the next press. A press whose load ends after the learner went on opens nothing. `use-session-input.ts` leaves every key alone while a dialog is open, the digits too.
 - The dialog's strings are `session.report.*` of the part `session`, and its styles, with those of the radio group and the textarea, are `ui/report-dialog.css` of the slice; `loadReportDialog` loads both with the dialog.
 - `shared/ui/radio-group.tsx` and `textarea.tsx` are imported from their own files.
 - The `.nk-dialog` class on this dialog gives it what the shared `Dialog` lacks of the design's, in `ui/report-dialog.css`: the body alone scrolls (`nk-dialog__body`), a field is filled with `bg`, and a notice's action wraps under its text.

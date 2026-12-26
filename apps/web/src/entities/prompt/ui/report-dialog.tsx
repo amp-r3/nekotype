@@ -10,19 +10,23 @@ import { Textarea } from '@/shared/ui/textarea';
 import { sendReport } from '../api/reports';
 import type { ReportSender } from '../api/reports';
 import { shownMeaning } from '../lib/meaning';
-import type { SetItem } from '../model/word-set';
+import type { SetItem, Texts } from '../model/word-set';
 import { loadTurnstile, siteKeyFor } from '../lib/turnstile';
 import type { TurnstileLoader } from '../lib/turnstile';
 
-/** The word the dialog was opened for. */
+/** The word or the sentence the dialog was opened for. */
 export type ReportItem = {
-  /** `w:<script>:<reading>`: the `itemId` of the report. */
+  /** The `itemId` of the report: `w:<script>:<reading>`, or `s:<number in Tatoeba>`. */
   readonly id: string;
   readonly text: string;
-  /** The dictionary's, English. */
-  readonly meaning: string;
-  readonly set: SetItem | null;
-};
+} & (
+  | {
+      /** The dictionary's, English. */
+      readonly meaning: string;
+      readonly set: SetItem | null;
+    }
+  | { readonly translation: Texts }
+);
 
 export type ReportDialogProps = {
   readonly open: boolean;
@@ -49,7 +53,7 @@ const REASONS: readonly { readonly value: Reason; readonly label: TranslationKey
 const COMMENT_MAX = 500;
 
 /**
- * The report dialog of a word (design decisions 115–116, 127, 167; ADR 092). It is loaded by a
+ * The report dialog of a word or a sentence (design decisions 115–116, 127, 167, 253; ADR 092). It is loaded by a
  * dynamic import of its own, and the Turnstile script is added to the page only while it is open.
  * The caller gives it a new `key` for every opening, so each one starts from an empty form.
  */
@@ -73,7 +77,10 @@ export function ReportDialog({
   const widget = useRef<{ reset(): void } | null>(null);
   const cancelRef = useRef<HTMLButtonElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
-  const meaning = shownMeaning(item, locale.value);
+  const ofSentence = 'translation' in item;
+  const meaning = ofSentence
+    ? { text: item.translation[locale.value], lang: locale.value }
+    : shownMeaning(item, locale.value);
   const sent = phase === 'sent';
   const sending = phase === 'sending';
 
@@ -189,7 +196,7 @@ export function ReportDialog({
     <Dialog
       open={open}
       onClose={sending ? undefined : onClose}
-      title={t('session.report.title')}
+      title={t(ofSentence ? 'session.report.titleSentence' : 'session.report.title')}
       closeLabel={t('session.report.close')}
       initialFocusRef={cancelRef}
       note={sent ? undefined : note}

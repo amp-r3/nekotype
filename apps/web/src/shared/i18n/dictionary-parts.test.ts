@@ -8,6 +8,7 @@ import { detailsEn } from './parts/details/en';
 import { profileEn } from './parts/profile/en';
 import { aboutEn } from './parts/about/en';
 import { mnemonicsEn } from './parts/mnemonics/en';
+import { sentencesEn } from './parts/sentences/en';
 import { en } from './en';
 
 // A part of the dictionary is loaded with its route (`app/routes.tsx`), so only that screen may use
@@ -42,6 +43,8 @@ const PARTS: readonly (readonly [string, Record<string, string>, RegExp])[] = [
   ['about', aboutEn, /^pages\/about\//],
   // Optional: `mnemonicOf` reads it and gives null until it is in (P11 plan, D8).
   ['mnemonics', mnemonicsEn, /^entities\/learn\/lib\/mnemonic(-part)?\.ts$/],
+  // Loaded with the chunk that draws the sentences (`loadSentencesUi`).
+  ['sentences', sentencesEn, /^pages\/learn\/ui\/session-sentences\.tsx$/],
 ];
 
 function sources(dir: string): string[] {

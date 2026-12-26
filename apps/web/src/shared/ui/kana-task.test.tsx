@@ -443,6 +443,35 @@ describe('the frame of a task (design decisions 159–162)', () => {
     expect(container.querySelector('.nk-task__focus')).toBeNull();
   });
 
+  it('gives the whole key line to `foot` (decision 249)', () => {
+    mount({
+      kind: 'word',
+      held: true,
+      promise: 'ぬ comes back',
+      footEnd: <button>report a problem</button>,
+      foot: <span className="answers">not yet, got it</span>,
+    });
+    expect(one('.nk-task__foot').children).toHaveLength(1);
+    expect(one('.nk-task__foot').textContent).toBe('not yet, got it');
+  });
+
+  it('hands over a new controller for each step of a task, on the same card', () => {
+    const onReady = vi.fn<(controller: TaskController) => void>();
+    const props = {
+      kind: 'word',
+      labels,
+      onReady,
+      session: { kind: 'learning', n: 7, total: 30 },
+    } as const;
+    mount({ ...props, step: 'type' });
+    const card = one('.nk-task__card');
+    render(<KanaTask {...props} step="type" held />, container);
+    expect(onReady).toHaveBeenCalledTimes(1);
+    render(<KanaTask {...props} step="answer" held />, container);
+    expect(onReady).toHaveBeenCalledTimes(2);
+    expect(one('.nk-task__card')).toBe(card);
+  });
+
   it("gives the round's ticks their own group after the session's", () => {
     mount({
       kind: 'recall',

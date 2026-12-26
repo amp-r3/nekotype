@@ -109,6 +109,11 @@ export type KanaTaskProps = {
   };
   // What stands at the end of the key line in place of `click to focus`.
   readonly footEnd?: ComponentChildren;
+  // The whole key line, in place of the hints, the promise and `footEnd`: the two answers of a
+  // sentence (decision 249).
+  readonly foot?: ComponentChildren;
+  // The step of a task that has several under one number: each gets a controller of its own.
+  readonly step?: string;
   // The content of the reserved notice line.
   readonly notice?: ComponentChildren;
   // 2: the introduction of a kana with a mnemonic (decision 185), and a recall, a build, a word and
@@ -185,6 +190,8 @@ export function KanaTask({
   held = false,
   second,
   footEnd,
+  foot,
+  step,
   notice,
   noticeLines = 1,
   options,
@@ -217,7 +224,7 @@ export function KanaTask({
     return () => {
       controller.destroy();
     };
-  }, [kind, kana, romaji, session.n, session.round?.n]);
+  }, [kind, kana, romaji, step, session.n, session.round?.n]);
 
   // The size follows the width through CSS: a resize never rebuilds the controller.
   const solo = 'text-jp-solo max-sm:text-jp-solo-sm';
@@ -547,19 +554,23 @@ export function KanaTask({
       {!isBreak && <div className="nk-task__notice">{notice}</div>}
       {!isBreak && (
         <div className="nk-task__foot text-ui-caption">
-          {held && hasPromise && !(ofWords && footEnd !== undefined) && (
-            // Below 640px the promise stands here, left of `next`; the status above reads it out. In a
-            // word session it gives way to `report a problem` (decision 231).
-            <span className="nk-task__foot-promise" aria-hidden="true">
-              {promise}
-            </span>
-          )}
-          {keyHint()}
-          {secondHint()}
-          {footEnd ?? (
-            <span className="nk-task__focus" aria-live="polite">
-              {labels.focus}
-            </span>
+          {foot ?? (
+            <>
+              {held && hasPromise && !(ofWords && footEnd !== undefined) && (
+                // Below 640px the promise stands here, left of `next`; the status above reads it out. In a
+                // word session it gives way to `report a problem` (decision 231).
+                <span className="nk-task__foot-promise" aria-hidden="true">
+                  {promise}
+                </span>
+              )}
+              {keyHint()}
+              {secondHint()}
+              {footEnd ?? (
+                <span className="nk-task__focus" aria-live="polite">
+                  {labels.focus}
+                </span>
+              )}
+            </>
           )}
         </div>
       )}

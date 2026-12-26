@@ -1,16 +1,17 @@
 import type { JSX, RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { ReadonlySignal, Signal } from '@preact/signals';
-import type { ReportDialog, WordItem } from '@/entities/prompt';
+import type { ReportDialog, ReportItem } from '@/entities/prompt';
 import { t } from '@/shared/i18n';
 import { useOnline } from '@/shared/lib';
 import { Button, Notice } from '@/shared/ui';
 
-// `report a problem` of a word task (design decision 167). The dialog is a chunk of its own, asked
-// for when the action is first pressed, with the content version of the report.
+// `report a problem` of a word task and of a sentence (design decisions 167, 253). The dialog is a
+// chunk of its own, asked for when the action is first pressed, with the content version of the
+// report.
 
 /** A press of the action: a new object each time, so each opening is a new form. */
-export type ReportRequested = { readonly item: WordItem };
+export type ReportRequested = { readonly item: ReportItem };
 
 type Loaded = {
   readonly asked: ReportRequested;

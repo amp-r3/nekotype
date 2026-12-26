@@ -52,6 +52,54 @@ function sizeOf(characters: number, run: boolean, place: boolean): string {
   return 'text-jp-test-sm';
 }
 
+const CARET = (
+  <span data-task-caret className="nk-caret nk-word__caret" aria-hidden="true">
+    <span data-task-flash className="nk-caret__reject" />
+  </span>
+);
+
+/**
+ * One token of a word or of a sentence, with its mark. `typing` is token 0 of a line being typed: the
+ * caret and the buffer stand in it, and the task's controller moves them.
+ */
+export function WordToken({
+  text,
+  mark,
+  typing = false,
+}: {
+  readonly text: string;
+  readonly mark?: KanaWordMark | undefined;
+  readonly typing?: boolean;
+}): JSX.Element {
+  const [first = '', ...rest] = Array.from(text);
+  return (
+    <span
+      data-task-token
+      className={cx('nk-word__t', mark === 'wrong' && 'is-wrong')}
+      aria-hidden="true"
+    >
+      {typing && CARET}
+      {mark === 'rule' || mark === 'eye' ? (
+        <>
+          <span className={mark === 'rule' ? 'nk-word__rule' : 'nk-word__mark'}>{first}</span>
+          {rest.join('')}
+        </>
+      ) : (
+        text
+      )}
+      {typing && (
+        <span
+          data-task-buffer
+          className="nk-word__buf text-mono-romaji max-sm:text-mono-small font-mono"
+        >
+          <span data-task-typed />
+          <span data-task-missed className="nk-task__miss" />
+        </span>
+      )}
+    </span>
+  );
+}
+
 /**
  * The stage of a word, a fluency run and a rule's example inside `KanaTask` (design decisions 163,
  * 166, 173). Static markup: it renders once per task and once per answer. While a word is typed its
@@ -76,11 +124,6 @@ export function KanaWord({
 }: KanaWordProps): JSX.Element {
   const text = tokens.join('');
   const characters = Array.from(text).length;
-  const caret = (
-    <span data-task-caret className="nk-caret nk-word__caret" aria-hidden="true">
-      <span data-task-flash className="nk-caret__reject" />
-    </span>
-  );
   const marked = Object.values(marks ?? {}).some((mark) => mark !== 'eye');
   const typing = !done && ghost === undefined;
 
@@ -101,39 +144,9 @@ export function KanaWord({
         lang="ja"
         aria-label={label ?? (place ? tokens.join(' ') : text)}
       >
-        {tokens.map((token, i) => {
-          const mark = marks?.[i];
-          const [first = '', ...rest] = Array.from(token);
-          return (
-            <span
-              key={i}
-              data-task-token
-              className={cx('nk-word__t', mark === 'wrong' && 'is-wrong')}
-              aria-hidden="true"
-            >
-              {typing && i === 0 && caret}
-              {mark === 'rule' || mark === 'eye' ? (
-                <>
-                  <span className={mark === 'rule' ? 'nk-word__rule' : 'nk-word__mark'}>
-                    {first}
-                  </span>
-                  {rest.join('')}
-                </>
-              ) : (
-                token
-              )}
-              {typing && i === 0 && (
-                <span
-                  data-task-buffer
-                  className="nk-word__buf text-mono-romaji max-sm:text-mono-small font-mono"
-                >
-                  <span data-task-typed />
-                  <span data-task-missed className="nk-task__miss" />
-                </span>
-              )}
-            </span>
-          );
-        })}
+        {tokens.map((token, i) => (
+          <WordToken key={i} text={token} mark={marks?.[i]} typing={typing && i === 0} />
+        ))}
       </span>
       {ghost !== undefined ? (
         <span className="nk-task__ghost text-mono-counter font-mono" aria-label={ghost.text}>
@@ -150,7 +163,7 @@ export function KanaWord({
               {letter}
             </span>
           ))}
-          {caret}
+          {CARET}
         </span>
       ) : (
         // The line is reserved: nothing moves when the reading comes.
