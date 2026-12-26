@@ -32,11 +32,12 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | API, D1 schema, auth, free-tier limits                                                              | [spec/backend.md](spec/backend.md)                                           |
 | Size and latency budgets, tests, CI                                                                 | [spec/quality.md](spec/quality.md)                                           |
 | What is built in which phase? What must the open ones meet?                                         | [spec/phases.md](spec/phases.md)                                             |
-| What are the sentences of P15, the first update after the release?                                  | [spec/p15-spec.md](spec/p15-spec.md)                                         |
+| What are the sentences of P15?                                                                      | [spec/p15-spec.md](spec/p15-spec.md)                                         |
 | What comes after the MVP?                                                                           | [spec/backlog.md](spec/backlog.md)                                           |
 | What did a closed phase have to meet, how did it close, what did the budgets measure?               | [history/README.md](history/README.md)                                       |
 | What did a benchmark, a simulation or an investigation find? Did a phase meet its acceptance items? | [research/README.md](research/README.md)                                     |
 | What did an audit find?                                                                             | [reports/README.md](reports/README.md)                                       |
+| How is P15 split into pull requests, and which decisions does it take for them?                     | [../p15-plan.md](../p15-plan.md)                                             |
 | What was the plan of a closed phase?                                                                | [archive/README.md](archive/README.md)                                       |
 | What does the interface look like? Tokens, components, logo                                         | [design/README.md](design/README.md)                                         |
 | How is the design changed? Design sessions, the workbench artifact, the export                      | [design/workflow.md](design/workflow.md)                                     |

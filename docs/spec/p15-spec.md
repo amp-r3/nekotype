@@ -1,6 +1,6 @@
 # P15: Sentences
 
-The specification of P15, fixed on 2026-12-26. P15 is the first update after the release ([P14](phases.md#p14--polish-and-release)). **Everything here is planned (P15); none of it is built.** The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
+The specification of P15, fixed on 2026-12-26. The release ([P14](phases.md#p14--polish-and-release)) comes after P15. **Everything here is planned (P15); none of it is built.** The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
 
 A learner of [P13](learning-words.md) knows words but never meets two of them together. P15 puts short real sentences into the reading session, each made only of words the learner has learned. The learner types the line, recalls what it means, sees the translation and says whether it was clear. It is practice: it teaches no grammar and moves no schedule.
 
@@ -153,7 +153,7 @@ Steps 2 and 3 take no key and no tap in their first 0.4 seconds (`MEANING_GUARD_
 - The numbers of the sentences read are a list in `localStorage`, key `nekotype:read-sentences`, about 1 KB. The log, the model, the settings and the sync are not touched and no schema changes, so P15 needs no migration.
 - It is written when a sentence counts as read, never on a keystroke, and read when a reading opens. The numbers of a second tab are joined; unknown numbers and an unreadable value are dropped; without `localStorage` the list lasts until the page is closed.
 - It is deleted whenever the local log is: "Reset progress", sign-out, another account, account deletion. Another device starts from the first sentence.
-- `/about` names it among the stored data.
+- The description of the stored data on `/about`, planned (P14), names it.
 
 ## Credits
 
