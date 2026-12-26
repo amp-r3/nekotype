@@ -21,11 +21,19 @@ describe('readWordChunk', () => {
     expect(word).toMatchObject({ meaning: 'cat; puss', short: 'cat' });
   });
 
+  it('reads the particles of a word, and gives most words none', () => {
+    const readingHints = [{ tokenIndex: 1, learner: ['wa'] }];
+    expect(readWordChunk([{ ...NEKO, readingHints }])[0]?.readingHints).toEqual(readingHints);
+    expect(readWordChunk([NEKO])[0]).not.toHaveProperty('readingHints');
+  });
+
   it('rejects a chunk of another shape', () => {
     expect(() => readWordChunk({})).toThrow();
     expect(() => readWordChunk([{ ...NEKO, meaning: 'cat' }])).toThrow();
     expect(() => readWordChunk([{ ...NEKO, text: 1 }])).toThrow();
     expect(() => readWordChunk([{ ...NEKO, short: 'cat' }])).toThrow();
+    expect(() => readWordChunk([{ ...NEKO, readingHints: 'wa' }])).toThrow();
+    expect(() => readWordChunk([{ ...NEKO, readingHints: [{ tokenIndex: 1 }] }])).toThrow();
   });
 });
 

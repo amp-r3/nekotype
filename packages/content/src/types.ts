@@ -11,6 +11,7 @@ export interface ContentItem {
   meaning: { en: string };
   /** Words only, written when it differs from `meaning`: the gloss a list shows. */
   short?: { en: string };
+  /** The particles は and へ, read `wa` and `e`; not written when the text has none. */
   readingHints?: ReadingHint[];
   tatoebaId?: number;
 }

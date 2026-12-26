@@ -153,6 +153,14 @@ describe('readingHints', () => {
     expect(acceptsItems(strict, 'ime', 'wa')).toBe(false);
   });
 
+  it('come before the other spellings, so the reading is what is shown', () => {
+    const items = [
+      { key: 'd', text: 'こんにちは', readingHints: [{ tokenIndex: 4, learner: ['wa'] }] },
+    ];
+    expect(engine.canonical(engine.compile(items, 'learner'), 0)).toBe('konnnichiwa');
+    expect(engine.canonical(engine.compile(items, 'ime'), 0)).toBe('konnnichiha');
+  });
+
   it('feed into the constraint of the preceding ん', () => {
     const items = [
       { key: 'c', text: 'ほんは', readingHints: [{ tokenIndex: 2, learner: ['wa'] }] },

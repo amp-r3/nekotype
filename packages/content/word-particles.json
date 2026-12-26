@@ -1,0 +1,19 @@
+[
+  { "id": "w:hiragana:あてはまる", "particles": [], "reason": "当てはまる, one verb" },
+  { "id": "w:hiragana:いろは", "particles": [], "reason": "the first kana of the poem" },
+  { "id": "w:hiragana:おはよう", "particles": [], "reason": "from 早い, hayai" },
+  { "id": "w:hiragana:おはようございます", "particles": [], "reason": "from 早い, hayai" },
+  { "id": "w:hiragana:こんにちは", "particles": [4], "reason": "今日は ends in the particle" },
+  { "id": "w:hiragana:こんばんは", "particles": [4], "reason": "今晩は ends in the particle" },
+  { "id": "w:hiragana:そこらへん", "particles": [], "reason": "the noun 辺, hen" },
+  { "id": "w:hiragana:ちぐはぐ", "particles": [], "reason": "one word" },
+  { "id": "w:hiragana:ってことは", "particles": [3], "reason": "って, こと and the particle" },
+  { "id": "w:hiragana:つぎはぎ", "particles": [], "reason": "継ぎ接ぎ, from 接ぐ, hagu" },
+  {
+    "id": "w:hiragana:なくてはならない",
+    "particles": [3],
+    "reason": "なくて, the particle and ならない"
+  },
+  { "id": "w:hiragana:もはや", "particles": [], "reason": "最早, one adverb" },
+  { "id": "w:hiragana:やはり", "particles": [], "reason": "矢張り, one adverb" }
+]

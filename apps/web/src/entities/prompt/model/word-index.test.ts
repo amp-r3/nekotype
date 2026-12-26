@@ -95,6 +95,14 @@ describe('the word index', () => {
     expect(texts(readableWords(index, stats))).toEqual(['かい', 'きって', 'あい']);
   });
 
+  it('keeps the readings of the particles of a word', async () => {
+    const { byId } = await loadWordIndex('hiragana');
+    expect(byId.get('w:hiragana:こんにちは')?.readingHints).toEqual([
+      { tokenIndex: 4, learner: ['wa'] },
+    ]);
+    expect(byId.get('w:hiragana:おはよう')?.readingHints).toBeUndefined();
+  });
+
   it('is built once for a track', async () => {
     expect(await loadWordIndex('katakana')).toBe(await loadWordIndex('katakana'));
   });
