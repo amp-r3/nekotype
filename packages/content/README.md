@@ -74,7 +74,7 @@ Two words with no group in common must not share a meaning, that is, a part of a
 | `meaning_ru` | the meaning shown: `;` stands between two meanings, `,` between two wordings of one, brackets hold a note. A list shows the part before the first `;`  |
 | `check`      | for the review: how the Russian departs from the English and why, or what the English leaves unclear; empty when nothing is                            |
 
-The meanings are made from the entries of JMdict and keep [its licence](../../docs/spec/content.md); its Russian glosses, which not every word has, only helped to tell the senses apart. `meaning_en` is no more than the first gloss of up to three senses, so it can begin with a rare sense, give an archaic one or lack the usual one. The Russian then follows the whole entry, the other words of that spelling and the Tatoeba sentences, and `check` says so. Where `word-meanings.json` sets the first sense by hand, the Russian keeps it.
+The meanings are made from the entries of JMdict and keep [its licence](../../docs/spec/content.md); its Russian glosses, which not every word has, only helped to tell the senses apart. Unless `word-meanings.json` sets it, `meaning_en` is no more than the first gloss of up to three senses, so it can begin with a rare sense, give an archaic one or lack the usual one. The Russian then follows the whole entry, the other words of that spelling and the Tatoeba sentences, and `check` says so. Where `word-meanings.json` sets the first sense by hand, the Russian keeps it.
 
 A word that joins the set leaves this table, and a word that leaves the set needs a row here; the build names the word in both cases. The rows with a note: `awk -F'\t' '$4 != ""' word-meanings-ru.tsv`.
 

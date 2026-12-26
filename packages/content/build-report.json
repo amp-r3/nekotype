@@ -1,5 +1,5 @@
 {
-  "contentVersion": "8b461af31270",
+  "contentVersion": "495395341b0c",
   "counts": {
     "credits": 500,
     "phrases-hiragana": 389,
@@ -37,8 +37,8 @@
       "raw": 105155
     },
     "meanings-ru-hiragana.json": {
-      "gzip": 17793,
-      "raw": 59904
+      "gzip": 17801,
+      "raw": 59937
     },
     "meanings-ru-katakana.json": {
       "gzip": 12751,
@@ -69,12 +69,12 @@
       "raw": 32361
     },
     "words-hiragana.json": {
-      "gzip": 28131,
-      "raw": 201119
+      "gzip": 28834,
+      "raw": 203041
     },
     "words-katakana.json": {
-      "gzip": 19681,
-      "raw": 146011
+      "gzip": 20091,
+      "raw": 147094
     }
   },
   "words": {

@@ -53,6 +53,6 @@ describe('shownMeaning', () => {
       lang: 'ru',
       whole: false,
     });
-    expect(shownMeaning(item, 'en')).toMatchObject({ text: 'birthmark; bruise', lang: 'en' });
+    expect(shownMeaning(item, 'en')).toMatchObject({ text: 'bruise; birthmark', lang: 'en' });
   });
 });
