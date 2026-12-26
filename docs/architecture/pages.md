@@ -107,7 +107,7 @@ Part of the [architecture description](README.md) of the current code. The learn
 
 ## The about screen (`pages/about`)
 
-- `pages/about` (a lazy route; ADR 066) shows the sources of the shipped data (`ui/sources-section.tsx`: JMdict, the JLPT lists and their mapping, KanjiVG) and the terms of Nekotype (`ui/terms-section.tsx`: code, name and cat, fonts): no phrase authors, no lazy chunk beyond the route, because no phrase is shipped.
+- `pages/about` (a lazy route; ADR 066) shows the sources of the shipped data (`ui/sources-section.tsx`: JMdict, the JLPT lists and their mapping, KanjiVG) and the terms of Nekotype (`ui/terms-section.tsx`: code, name and cat, fonts), with no lazy chunk beyond the route.
 - The kana audio (P10) and stored data (P14) sections are not rendered yet.
 
 ## The profile screen (`pages/profile`)

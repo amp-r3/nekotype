@@ -10,7 +10,7 @@ describe('data integrity: font glyphs sync', () => {
     const committedGlyphs = readFileSync(glyphsPath, 'utf-8');
 
     const expectedSet = new Set<string>();
-    const mandatoryChars = 'ーっッゃゅょャュョァィゥェォ、。゛゜';
+    const mandatoryChars = ' ーっッゃゅょャュョァィゥェォ、。゛゜';
     for (const ch of mandatoryChars) expectedSet.add(ch);
 
     for (const row of allKanaRows) {
@@ -22,11 +22,10 @@ describe('data integrity: font glyphs sync', () => {
       }
     }
 
-    // C12: the glyphs of the generated chunks (the words a session shows; the phrases are not shipped)
-    // are in the font subset.
+    // C12: the glyphs of the word chunks are in the font subset.
     const contentDir = join(process.cwd(), 'src/entities/prompt/content');
-    const chunkFiles = readdirSync(contentDir).filter((f) => /^(words|phrases)-.*\.json$/.test(f));
-    expect(chunkFiles).toHaveLength(5);
+    const chunkFiles = readdirSync(contentDir).filter((f) => /^words-.*\.json$/.test(f));
+    expect(chunkFiles).toHaveLength(2);
     for (const file of chunkFiles) {
       const parsed: unknown = JSON.parse(readFileSync(join(contentDir, file), 'utf-8'));
       if (!Array.isArray(parsed)) throw new Error(`${file} is not an array`);

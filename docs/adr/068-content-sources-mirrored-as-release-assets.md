@@ -1,6 +1,6 @@
 # ADR 068: Content Sources Mirrored as Release Assets
 
-- **Status:** In force.
+- **Status:** In force. Amended by [Content pipeline](../spec/content.md#sources) on 2026-12-26: the build reads only JMdict and KanjiVG; the exports of Tatoeba and the JLPT lists stay in the release of 2026-11-11.
 - **Context:** The [content pipeline](../spec/content.md) must be reproducible: the same pinned inputs give the same words and phrases. Tatoeba exports are regenerated weekly and JMdict daily, and both servers publish only the latest file, so a sha256 recorded today could not be fetched next month. The JLPT lists are already pinned by commit.
 - **Decision:**
   1. The input files are downloaded once from upstream (`fetch --upstream`) and uploaded unchanged as assets of a GitHub release `content-sources-YYYY-MM-DD` in the `nekotype` repository. `users_sentences.csv` (≈ 99 MB) is mirrored gzip-compressed.

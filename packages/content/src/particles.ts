@@ -3,7 +3,7 @@ import type { ReadingHint } from '@nekotype/engine';
 import { isObject } from '@nekotype/shared/runtime';
 
 /** How は and へ are read as particles (docs/spec/engine.md, "Accepted input"). */
-export const PARTICLE_READINGS: Readonly<Record<string, string>> = { は: 'wa', へ: 'e' };
+const PARTICLE_READINGS: Readonly<Record<string, string>> = { は: 'wa', へ: 'e' };
 
 /**
  * は or へ after the first kana of a word. It may be the particle (こんにちは) or not (おはよう), and

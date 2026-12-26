@@ -7,8 +7,9 @@ import { allKanaRows } from '@nekotype/engine';
 
 // The Noto subset (glyphs.txt) is the kana table, the generated content chunks and the characters
 // below (C12, ADR 071); the other sets are fixed here.
-// data.test.ts keeps the mandatory list below in sync with this script.
-const mandatoryChars = 'ーっッゃゅょャュョァィゥェォ、。゛゜';
+// data.test.ts keeps the mandatory list below in sync with this script. The space stands between the
+// kana of a list.
+const mandatoryChars = ' ーっッゃゅょャュョァィゥェォ、。゛゜';
 
 const range = (from, to) =>
   Array.from({ length: to - from + 1 }, (_, i) => String.fromCodePoint(from + i)).join('');
@@ -44,7 +45,7 @@ for (const row of allKanaRows) {
   }
 }
 const contentDir = join(process.cwd(), 'src/entities/prompt/content');
-for (const file of readdirSync(contentDir).filter((f) => /^(words|phrases)-.*\.json$/.test(f))) {
+for (const file of readdirSync(contentDir).filter((f) => /^words-.*\.json$/.test(f))) {
   for (const item of JSON.parse(readFileSync(join(contentDir, file), 'utf-8'))) {
     for (const ch of item.text) chars.add(ch);
   }

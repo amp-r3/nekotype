@@ -4,7 +4,7 @@ import type { WordEntry } from '@nekotype/model/session';
 import { isObject } from '@nekotype/shared/runtime';
 import type { Item } from './items';
 
-/** A word or phrase of the generated content, or of a pool of `scripts/p9-jmdict.py`. */
+/** A word of the generated content, or of a pool of `scripts/p9-jmdict.py`. */
 export interface Text {
   readonly id: string;
   readonly text: string;
