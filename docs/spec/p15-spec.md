@@ -1,6 +1,6 @@
 # P15: Sentences
 
-The specification of P15, fixed on 2026-12-26. The release ([P14](phases.md#p14--polish-and-release)) comes after P15. **Everything here is planned (P15), except what is built: the reading of the particles inside words ([Particles](#particles)), the rule that opens a sentence ([When a sentence is open](#when-a-sentence-is-open)), which only the simulator asks yet, and the table of the sentences with its chunk, which no screen loads yet ([The sentences](#the-sentences)).** The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
+The specification of P15, fixed on 2026-12-26. The release ([P14](phases.md#p14--polish-and-release)) comes after P15. **Everything here is planned (P15), except what is built: the reading of the particles inside words ([Particles](#particles)), the rule that opens a sentence ([When a sentence is open](#when-a-sentence-is-open)), which only the simulator asks yet, the table of the sentences with its chunk ([The sentences](#the-sentences)), and the list of the sentences read with the choice of those of a reading ([Storage](#storage)). No screen loads or asks either yet.** The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
 
 A learner of [P13](learning-words.md) knows words but never meets two of them together. P15 puts short real sentences into the reading session, each made only of words the learner has learned. The learner types the line, recalls what it means, sees the translation and says whether it was clear. It is practice: it teaches no grammar and moves no schedule.
 
@@ -152,7 +152,7 @@ Steps 2 and 3 take no key and no tap in their first 0.4 seconds (`MEANING_GUARD_
 
 - The numbers of the sentences read are a list in `localStorage`, key `nekotype:read-sentences`, about 1 KB. The log, the model, the settings and the sync are not touched and no schema changes, so P15 needs no migration.
 - It is written when a sentence counts as read, never on a keystroke, and read when a reading opens. The numbers of a second tab are joined; unknown numbers and an unreadable value are dropped; without `localStorage` the list lasts until the page is closed.
-- It is deleted whenever the local log is: "Reset progress", sign-out, another account, account deletion. Another device starts from the first sentence.
+- It is deleted whenever the local log is: "Reset progress", sign-out, another account, account deletion. Another device starts from the first sentence. One exception: a reset of the local data for a new schema version, which happens only before [P14](phases.md#p14--polish-and-release) ([ADR 061](../adr/061-schema-reset-before-release.md)), leaves the list.
 - The description of the stored data on `/about`, planned (P14), names it.
 
 ## Credits
@@ -173,7 +173,7 @@ The sentences are under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2
 - **`apps/web`:** the plan of a reading (`model/reading-plan.ts`) takes sentences too. Every session loads the session chunk, which is almost at its line, so P15 adds to it only the call that loads two chunks of their own:
   - `session-sentences`, the code with its part of the dictionary, loaded when a reading opens with a sentence to show;
   - `kana-sentences`, the data, fetched when `/` offers a reading, so that the button opens at once, and by the list on `/about`.
-- **Budgets** ([Budgets and quality](quality.md)): the first load does not grow and the session chunk stays under its line; the code is a lazy route chunk, the data a content chunk far under its limit.
+- **Budgets** ([Budgets and quality](quality.md)): the first load gets only the glyphs `？` and `！`, the loader of the dictionary part `sentences`, the storage key and its deletion; the session chunk stays under its line; the code is a lazy route chunk, the data a content chunk far under its limit.
 - **The hot path** stays: a keystroke in a line renders no component.
 - **Documents** that change with the code: [learning-session.md](learning-session.md#the-reading-session), [learning-words.md](learning-words.md#the-word-session), [learning-tasks.md](learning-tasks.md) ("What a word shows can always be typed" no longer holds in strict mode), [learning-home.md](learning-home.md), [content.md](content.md), [storage-sync.md](storage-sync.md), [navigation.md](navigation.md), `docs/architecture/`.
 
@@ -206,5 +206,5 @@ The sentences are under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2
 6. In the browser, at 360×280 and in both languages, every sentence stands in one line, and the row with the most lines under its translation fits with its three actions; Enter alone does not pass a sentence.
 7. The list of sentences read survives a reload, goes with "Reset progress" and sign-out, and a broken value breaks nothing.
 8. `/about` shows the licence with its link, what was changed, and every sentence with its authors and a link that opens without signing in; the author of a sentence is that of the pinned export.
-9. The first load has not grown, the session chunk is under its line, and neither new chunk is requested before `/` offers a reading or the list on `/about` is opened.
+9. The first load has grown only by the glyphs `？` and `！`, the loader of the dictionary part `sentences`, the storage key and its deletion, the session chunk is under its line, and neither new chunk is requested before `/` offers a reading or the list on `/about` is opened.
 10. Every text exists in English and in Russian, and a screen reader hears the step, the reading, the translation and the two answers.

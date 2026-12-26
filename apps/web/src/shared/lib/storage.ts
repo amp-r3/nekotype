@@ -62,6 +62,7 @@ export class LocalStorageStore implements KeyValueStore {
 export const STORAGE_KEYS = {
   SETTINGS: 'kanaflow:settings:v1',
   LOCALE: 'nekotype:locale',
+  READ_SENTENCES: 'nekotype:read-sentences',
 } as const;
 
 /**

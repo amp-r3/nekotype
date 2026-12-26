@@ -1,13 +1,13 @@
 import { wordEntry } from '@nekotype/model';
 import type { SetWord, SpareMeaning, WordSet } from '@nekotype/model';
-import { isObject } from '@nekotype/shared/runtime';
 import type { MeaningKey, Track, WordClass } from '@nekotype/shared/types';
+import { broken, list, object, perLanguage, string, strings, texts } from './read-chunk';
+import type { Texts } from './read-chunk';
 
 // The chunk of the set of words as the app reads it (P13 plan, D7 and D8): the words the model
 // plans a session from, and the meanings it never sees.
 
-/** A meaning or a hint in the languages of the interface. */
-export type Texts = { readonly en: string; readonly ru: string };
+export type { Texts };
 
 /** What the screens show of a word of the set or of a spare meaning. */
 export type SetItem = {
@@ -30,43 +30,6 @@ export type LoadedSet = {
 };
 
 const CLASSES: readonly WordClass[] = ['noun', 'verb', 'adjective', 'adverb', 'pointing', 'phrase'];
-
-function broken(): never {
-  throw new Error('The chunk of the set of words has another shape');
-}
-
-function object(value: unknown): Record<string, unknown> {
-  return isObject(value) ? value : broken();
-}
-
-function list(value: unknown): readonly unknown[] {
-  return Array.isArray(value) ? value : broken();
-}
-
-function string(value: unknown): string {
-  return typeof value === 'string' ? value : broken();
-}
-
-const strings = (value: unknown): readonly string[] => list(value).map(string);
-
-function texts(value: unknown): Texts {
-  const { en, ru } = object(value);
-  return { en: string(en), ru: string(ru) };
-}
-
-/** The languages `value` writes, each read by `read`; a chunk leaves out an empty field. */
-function perLanguage<T>(
-  value: unknown,
-  read: (written: unknown) => T,
-): Partial<Record<keyof Texts, T>> {
-  const out: Partial<Record<keyof Texts, T>> = {};
-  if (value === undefined) return out;
-  const written = object(value);
-  for (const language of ['en', 'ru'] as const) {
-    if (written[language] !== undefined) out[language] = read(written[language]);
-  }
-  return out;
-}
 
 const wordClass = (value: unknown): WordClass => CLASSES.find((c) => c === value) ?? broken();
 

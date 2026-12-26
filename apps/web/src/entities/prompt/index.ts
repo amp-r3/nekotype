@@ -5,6 +5,8 @@ export type { WordItem } from './model/content';
 export { loadWordItems, prefetchWords, loadContentVersion } from './model/content';
 export type { LoadedSet, SetItem, Texts } from './model/word-set';
 export { loadWordSet } from './model/word-set';
+export type { FormKind, Sentence, SentenceForm } from './model/sentences';
+export { loadSentences } from './model/sentences';
 export type { ShownMeaning } from './lib/meaning';
 export { shownMeaning, wordTile } from './lib/meaning';
 export { MeaningsNote } from './ui/meanings-note';

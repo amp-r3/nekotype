@@ -1,5 +1,12 @@
 import { effect } from '@preact/signals';
-import { LocalStorageStore, databaseMode, getDatabase, removeLegacyKeys } from '@/shared/lib';
+import {
+  LocalStorageStore,
+  STORAGE_KEYS,
+  databaseMode,
+  getDatabase,
+  removeLegacyKeys,
+} from '@/shared/lib';
+import { onLearnReset } from '@/entities/learn';
 import { initLocale, locale, t } from '@/shared/i18n';
 import { currentPath } from '@/shared/lib';
 import { initSettings } from '@/entities/settings';
@@ -23,6 +30,10 @@ function routeTitle(path: string): string {
 export function initApp(): Promise<void> {
   const store = new LocalStorageStore();
   const localeReady = initLocale(store);
+  // The sentences read go with the log (P15).
+  onLearnReset(() => {
+    store.remove(STORAGE_KEYS.READ_SENTENCES);
+  });
 
   // Opens the database (and resets it if the schema changed), then loads the settings. The shell
   // does not wait for it: a screen that needs the settings shows the loading line until they are in.
