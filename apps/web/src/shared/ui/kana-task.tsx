@@ -112,7 +112,8 @@ export type KanaTaskProps = {
   // The whole key line, in place of the hints, the promise and `footEnd`: the two answers of a
   // sentence (decision 249).
   readonly foot?: ComponentChildren;
-  // The step of a task that has several under one number: each gets a controller of its own.
+  // The step of a task that takes keys more than once under one number: a new one makes a new
+  // controller.
   readonly step?: string;
   // The content of the reserved notice line.
   readonly notice?: ComponentChildren;
