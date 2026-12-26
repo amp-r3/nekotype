@@ -6,7 +6,7 @@ import type { SessionTask } from '@nekotype/model/session';
 import type { LearnView, Verdict } from '@nekotype/model';
 import { loadDictionaryPart } from '@/shared/i18n';
 import type { AnswerInput } from '@/entities/learn';
-import { Clock0, intro, key, seededRng, viewOfEvents } from '../lib/test-util';
+import { Clock0, intro, key, seededRng, viewOfEvents, wordsOf } from '../lib/test-util';
 import { choiceTask } from './choice';
 import type { Answered, BuiltTask, Judged, SessionStore, TaskContext, TaskPort } from './session';
 
@@ -48,6 +48,7 @@ function fakeStore(verdict: Verdict): SessionStore & { readonly inputs: AnswerIn
 function built(
   task: SessionTask,
   view: LearnView | null = null,
+  items: TaskContext['items'] = new Map(),
 ): {
   readonly task: BuiltTask;
   readonly clock: Clock0;
@@ -62,7 +63,7 @@ function built(
     rng: seededRng(5),
     strictness: 'learner',
     view,
-    items: new Map(),
+    items,
     origins: {},
     originOf,
     clearReveal: () => undefined,
@@ -228,6 +229,14 @@ describe('find the error (decision 171)', () => {
       index: 0,
       romaji: ['chi', 'n', 'bu', 'n'],
     });
+  });
+
+  it('is asked as a recall in a word with a particle, whose は may be `ha` or `wa`', () => {
+    const { items, words } = wordsOf(['こんにちは']);
+    const [hello] = words;
+    if (hello === undefined) throw new Error('no word');
+    const task: SessionTask = { ...plan, key: CHI, alt: SHI, word: hello, index: 3 };
+    expect(built(task, null, items).task.view).toMatchObject({ kind: 'recall', key: CHI });
   });
 
   it('is right at `index` only, and logs `alt` with no kana picked', () => {

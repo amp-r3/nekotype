@@ -297,6 +297,48 @@ describe('a word in a session (P9 plan, D21, D22; decision 163)', () => {
     },
   );
 
+  it.each([
+    ['learner', 'konnichiwa', 'konnichi', 'wa'],
+    ['learner', 'konnichiha', 'konnichi', 'wa'],
+    ['ime', 'konnnichiha', 'konnnichi', 'ha'],
+  ] as const)(
+    'takes the particle は in %s mode typed as %s, a right recall of は',
+    async (strictness, typed, before, romaji) => {
+      const env = await atWord('こんにちは', ['こ', 'ん', 'に', 'ち', 'は'], { strictness });
+      const task = env.session.task.value;
+      if (task?.kind !== 'word') throw new Error('not a word');
+      expect(task.reading).toBe(before + romaji);
+      const recordTokens = vi.spyOn(env.store, 'recordTokens');
+      type(env.session, typed);
+      expect(env.calls).not.toContain('reject');
+      expect(env.calls.at(-1)).toBe('finish:correct');
+      env.scheduler.drain();
+      expect(recordTokens.mock.calls[0]?.[0].answers.at(-1)).toMatchObject({
+        key: key('は'),
+        ok: true,
+        misses: 0,
+      });
+    },
+  );
+
+  it.each([
+    ['learner', 'konnichi', 'wa'],
+    ['ime', 'konnnichi', 'ha'],
+  ] as const)(
+    'reveals the particle は in %s mode as it can be typed',
+    async (strictness, before, answer) => {
+      const env = await atWord('こんにちは', ['こ', 'ん', 'に', 'ち', 'は'], { strictness });
+      type(env.session, before);
+      env.session.reveal();
+      expect(env.session.notice.value).toEqual({ kind: 'revealed', answer, token: 4 });
+      type(env.session, answer);
+      expect(env.calls.at(-1)).toBe('finish:correct');
+      env.scheduler.drain();
+      // The kana that comes back in the round is は, which alone is `ha`.
+      expect(env.session.feedback.value?.compare?.right).toEqual({ kana: 'は', romaji: 'ha' });
+    },
+  );
+
   it('takes a missing n after ん for a slip in strict mode, not for another kana', async () => {
     const env = await atWord('こんな', ['こ', 'ん', 'な', 'い', 'か'], { strictness: 'ime' });
     // `konna`: `nn` is ん and な still needs its own `n`.

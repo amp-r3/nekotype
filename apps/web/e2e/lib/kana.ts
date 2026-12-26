@@ -1,7 +1,8 @@
 import { allKanaRows, createEngine, engineTable } from '@nekotype/engine';
 import { LEARN_GAPS } from '@nekotype/model/testing';
 import type { EventDraft } from '@nekotype/shared/types';
-import { wordRomaji } from '../../src/entities/prompt/lib/word-romaji';
+import words from '../../src/entities/prompt/content/words-hiragana.json' with { type: 'json' };
+import { wordPrompt, wordRomaji } from '../../src/entities/prompt/lib/word-romaji';
 
 // The romaji the page asks for or accepts, worked out from what the page shows (ADR 045): the kana
 // on screen, through the kana table.
@@ -17,9 +18,16 @@ for (const row of allKanaRows) {
 
 const engine = createEngine(engineTable);
 
+// The shipped words with a particle: こんにちは is shown and typed `konnichiwa`.
+const withParticle = new Map(
+  words.flatMap(({ text, readingHints }) =>
+    readingHints === undefined ? [] : [[text, { text, readingHints }] as const],
+  ),
+);
+
 /** The romaji of a word as the session shows it, which can always be typed. */
 export function romajiOfWord(text: string): string {
-  return wordRomaji(engine.compile([{ key: text, text }], 'learner'));
+  return wordRomaji(engine.compile([wordPrompt(withParticle.get(text) ?? { text })], 'learner'));
 }
 
 /**

@@ -2,9 +2,9 @@ import { isRuleKey } from '@nekotype/model';
 import type { SessionTask, WordEntry } from '@nekotype/model/session';
 import type { LearnKanaKey, RuleKey } from '@nekotype/shared/types';
 import { isLearnKanaKey } from '@nekotype/shared/runtime';
-import { tokenRomaji, wordRomaji } from '@/entities/prompt';
+import { tokenRomaji, wordPrompt, wordRomaji } from '@/entities/prompt';
 import type { WordItem } from '@/entities/prompt';
-import { canonicalFor, mnemonicOf } from '@/entities/learn';
+import { canonicalFor, displayRomaji, mnemonicOf } from '@/entities/learn';
 import type { TokenAnswer } from '@/entities/learn';
 import type { KanaWordMark } from '@/shared/ui/kana-word';
 import { MISSED_SHOWN } from '../lib/constants';
@@ -407,20 +407,25 @@ function marksOfRule(
 
 /**
  * The mnemonic a reveal shows for each token, taken when the task is shown (P16 plan, D9): a merged
- * っX has that of X; っ, ー and a kana without one have none.
+ * っX has that of X; っ, ー and a kana without one have none, nor has the particle は shown as `wa`:
+ * the mnemonic says `ha`.
  */
 function mnemonicsOf(matcher: Matcher): readonly (string | null)[] {
-  return matcher.tokens.map(({ kanaKey }) =>
-    kanaKey !== null && isLearnKanaKey(kanaKey) ? mnemonicOf(kanaKey) : null,
+  return matcher.tokens.map(({ kanaKey }, index) =>
+    kanaKey !== null &&
+    isLearnKanaKey(kanaKey) &&
+    tokenRomaji(matcher, index).endsWith(displayRomaji(kanaKey))
+      ? mnemonicOf(kanaKey)
+      : null,
   );
 }
 
 /** A word as a stream takes it, its kana by token and its romaji. */
 export function wordLine(
   text: string,
-  strictness: TaskContext['strictness'],
+  { items, strictness }: TaskContext,
 ): { readonly matcher: Matcher; readonly tokens: readonly string[]; readonly reading: string } {
-  const matcher = compile([{ key: text, text }], strictness);
+  const matcher = compile([wordPrompt(items.get(text) ?? { text })], strictness);
   return {
     matcher,
     tokens: matcher.tokens.map((token) => token.glyph),
@@ -436,7 +441,7 @@ export function wordTask(
   after: AfterReading,
 ): BuiltTask {
   const { text } = word;
-  const { matcher, tokens, reading } = wordLine(text, ctx.strictness);
+  const { matcher, tokens, reading } = wordLine(text, ctx);
   return {
     view: {
       kind: 'word',
@@ -496,7 +501,7 @@ export function streamTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
   const { n, round } = ctx;
   const { key, again, example } = task;
   const { text } = example;
-  const { matcher, tokens, reading: romaji } = wordLine(text, ctx.strictness);
+  const { matcher, tokens, reading: romaji } = wordLine(text, ctx);
   const { marks, letters } = marksOfRule(matcher, key);
   return {
     view: { kind: 'rule', n, round, key, again, text, tokens, marks, romaji, letters },

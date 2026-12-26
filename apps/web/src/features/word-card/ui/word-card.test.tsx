@@ -149,6 +149,14 @@ describe('the word card', () => {
     expect(document.activeElement).toBe(answer());
   });
 
+  it('reads the particle at the end of こんにちは as it is said', async () => {
+    await open('こんにちは');
+    await act(() => {
+      button(t('word.show'))?.click();
+    });
+    expect(answer()?.textContent).toBe('konnichiwa');
+  });
+
   it('shows it on Space anywhere in the card, and Space is then the page’s again', async () => {
     await open('うがい');
     const event = await press(cells()[0], ' ');

@@ -113,7 +113,7 @@ type ContentItem = {
   script: 'hiragana' | 'katakana' | 'mixed'; // mixed: phrases only
   meaning: { en: string };
   short?: { en: string }; // words: written when it differs from `meaning` (content-selection.md, "Words", step 10)
-  readingHints?: ReadingHint[];
+  readingHints?: ReadingHint[]; // the particles は and へ (content-selection.md, "Words", step 11; "Phrases", step 5)
   tatoebaId?: number; // phrases: target of the "Source" link
 };
 type PhraseCredit = {
@@ -135,6 +135,7 @@ type ContentManifest = {
 
 - Every item MUST compile with the engine in both strictness modes. An item that fails (for example, an unknown character) is excluded and listed in `packages/content/build-report.json`. The build also writes `ru-coverage.json` and `audit-sample.md` next to it.
 - **Short meanings:** the short meaning of every word (`short.en`, else `meaning.en`) is not empty, and a written `short.en` differs from `meaning.en`. An entry of `word-meanings.json` fails the build when its id names no word of the chunks or appears twice, a text of it is empty, it has a `meaning` without a `short`, or it has neither `short` nor `homophones`.
+- **Particles:** the build fails when a word with は or へ after its first kana has no entry in `word-particles.json`, or an entry names another word or a kana that is not は or へ.
 - **Exclusion threshold:** counted per source, after the [selection filters](content-selection.md), and over compile failures only. The build fails if compile failures exceed 5% of the selected items of any source.
 - The glyph set (the kana table, every character of the generated chunks, and `ーっッゃゅょャュョァィゥェォ、。`) updates `glyphs.txt` and the font subset ([ADR 071](../adr/071-glyph-set-from-generated-content.md)); the font budget is in [Budgets and quality](quality.md).
 - The manifest carries `contentVersion`.

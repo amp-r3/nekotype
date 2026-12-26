@@ -52,5 +52,5 @@ Punctuation and spaces (`SKIP_CHARACTERS`) are tokens that need no input; the ma
 In vocabulary words, certain particles and irregular kanji readings deviate from base kana tables. For example, the topic marker `は` in `こんにちは` is pronounced `wa`.
 
 - `compile()` inspects `prompt.readingHints`.
-- In `learner` mode, the specified token index receives the hint spelling (e.g. `wa` for `は` in `こんにちは`).
+- In `learner` mode, the specified token index receives the hint spelling (e.g. `wa` for `は` in `こんにちは`), before the spellings of the table: the first spelling is the one that is shown.
 - Without a hint, `は` strictly requires `ha` in both modes (e.g. `はな` rejects `wana`).

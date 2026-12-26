@@ -52,7 +52,7 @@ const COPIES = 25;
 
 /**
  * The words of a session in a test, with a meaning each: as many copies of them as open the words.
- * `rest` is there once, as a word that is not readable yet.
+ * `rest` is there once, as a word that is not readable yet. In こんにちは the last は is the particle.
  */
 export function wordsOf(
   texts: readonly string[],
@@ -72,6 +72,7 @@ export function wordsOf(
         meaning: `meaning of ${text}`,
         short: `meaning of ${text}`,
         set: null,
+        ...(text === 'こんにちは' ? { readingHints: [{ tokenIndex: 4, learner: ['wa'] }] } : {}),
       },
     ]),
   );

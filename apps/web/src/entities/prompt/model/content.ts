@@ -1,3 +1,4 @@
+import type { ReadingHint } from '@nekotype/engine';
 import type { Track } from '@nekotype/shared/types';
 import { isObject } from '@nekotype/shared/runtime';
 import { withRussian } from './russian';
@@ -9,6 +10,8 @@ export type WordItem = {
   /** `w:<script>:<reading>`: the `itemId` of a report. */
   readonly id: string;
   readonly text: string;
+  /** The particles in `text`: は is read `wa`, へ is read `e`. Most words have none. */
+  readonly readingHints?: readonly ReadingHint[];
   /** English, shown after the answer only. */
   readonly meaning: string;
   /** English, one gloss for a list; the meaning itself when the chunk writes none. */
@@ -20,6 +23,12 @@ export type WordItem = {
 /** A chunk of the pipeline, by dynamic import: its JSON is the module's default export. */
 type ChunkImport = () => Promise<{ readonly default: unknown }>;
 
+function isReadingHint(value: unknown): value is ReadingHint {
+  if (!isObject(value) || typeof value['tokenIndex'] !== 'number') return false;
+  const { learner } = value;
+  return Array.isArray(learner) && learner.every((romaji) => typeof romaji === 'string');
+}
+
 function readWord(value: unknown): WordItem | null {
   if (!isObject(value) || !isObject(value['meaning'])) return null;
   const { id, text } = value;
@@ -29,7 +38,13 @@ function readWord(value: unknown): WordItem | null {
   }
   const written = value['short'];
   const short = written === undefined ? meaning : isObject(written) ? written['en'] : null;
-  return typeof short === 'string' ? { id, text, meaning, short, set: null } : null;
+  if (typeof short !== 'string') return null;
+  const word = { id, text, meaning, short, set: null };
+  const { readingHints } = value;
+  if (readingHints === undefined) return word;
+  return Array.isArray(readingHints) && readingHints.every(isReadingHint)
+    ? { ...word, readingHints }
+    : null;
 }
 
 /** The items of a word chunk; a chunk of another shape is an error of the build. */

@@ -4,6 +4,7 @@ import type { ReadingHint } from '@nekotype/engine';
 import { compiles } from './compile';
 import type { JlptRow } from './jlpt';
 import type { MorphToken, Tokenizer } from './kuromoji';
+import { PARTICLE_READINGS } from './particles';
 import { parseTranscription } from './tatoeba/transcription';
 import type { ContentItem, ContentScript, PhraseCredit } from './types';
 
@@ -141,8 +142,6 @@ function tokenReading(token: MorphToken): string | null {
   return reading === null ? null : normalise(reading);
 }
 
-const PARTICLE_HINTS: Readonly<Record<string, string>> = { は: 'wa', へ: 'e' };
-
 /**
  * Hints for は/へ that kuromoji tags as particles (content-selection.md, "Phrases" step 5): the kana offset of
  * the particle in the normalised reading becomes the engine's token index of the prompt. Returns
@@ -156,7 +155,7 @@ export function placeHints(
   const offsets = new Map<number, string>();
   let offset = 0;
   tokens.forEach((token, i) => {
-    const hint = PARTICLE_HINTS[token.surface];
+    const hint = PARTICLE_READINGS[token.surface];
     if (token.pos === '助詞' && hint !== undefined) offsets.set(offset, hint);
     offset += readings[i]?.length ?? 0;
   });

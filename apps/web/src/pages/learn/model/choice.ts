@@ -175,9 +175,11 @@ function mismatchRun(task: Extract<SessionTask, { kind: 'mismatch' }>, ctx: Task
 }
 
 /**
- * A recall of the kana, for a recognition or a transfer the view cannot fill: the plan gives a
- * choice only when three introduced kana can stand beside the answer (`CHOICE_OPTIONS`), so this
- * is for a view that lags the plan, never a choice of one or two cards.
+ * A recall of the kana in place of a choice the screen cannot ask:
+ * - a recognition or a transfer the view cannot fill: the plan gives a choice only when three
+ *   introduced kana can stand beside the answer (`CHOICE_OPTIONS`), so this is for a view that lags
+ *   the plan, never a choice of one or two cards;
+ * - "find the error" in a word with a particle, whose は could be `ha` or `wa`.
  */
 function asRecall(key: LearnKanaKey, ctx: TaskContext): BuiltTask | null {
   return typedTask({ kind: 'recall', key, review: false, round: false }, ctx);
@@ -234,11 +236,13 @@ export function choiceTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
       return { view, run: scriptRun(task.key, ctx) };
     }
     case 'mismatch': {
-      const { word, alt, index } = task;
+      const { key, word, alt, index } = task;
+      // は of a particle has two romaji, `ha` and `wa`: either one looks like the error.
+      if (ctx.items.get(word.text)?.readingHints !== undefined) return asRecall(key, ctx);
       const view: TaskView = {
         kind: 'mismatch',
         ...base,
-        key: task.key,
+        key,
         text: word.text,
         keys: word.keys,
         romaji: word.keys.map((each, i) => displayRomaji(i === index ? alt : each)),

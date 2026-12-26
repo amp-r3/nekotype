@@ -235,7 +235,7 @@ export function WordCardDialog({
                   className="text-mono-romaji text-fur-dim font-mono"
                   data-testid="word-card-answer"
                 >
-                  {wordReading(word.text, learnStrictness.value)}
+                  {wordReading(word, learnStrictness.value)}
                 </p>
               ) : (
                 <Button

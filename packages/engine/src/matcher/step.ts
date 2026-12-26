@@ -39,7 +39,8 @@ export function start(): MatchState {
   return { positions: [START], keys: 0 };
 }
 
-// When two paths reach the same position the one that arrived first, in table order, is kept.
+// When two paths reach the same position the one that arrived first, in the order of the spellings,
+// is kept.
 export function step(m: Matcher, s: MatchState, key: string): MatchState | null {
   const ch = key.toLowerCase();
   const index = s.keys;

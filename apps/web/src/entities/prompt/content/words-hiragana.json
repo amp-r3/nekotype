@@ -3430,6 +3430,14 @@
     "meaning": {
       "en": "hello"
     },
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 4
+      }
+    ],
     "script": "hiragana",
     "text": "こんにちは"
   },
@@ -3438,6 +3446,14 @@
     "meaning": {
       "en": "good evening"
     },
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 4
+      }
+    ],
     "script": "hiragana",
     "text": "こんばんは"
   },
@@ -5794,6 +5810,14 @@
     "meaning": {
       "en": "that is to say"
     },
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 3
+      }
+    ],
     "script": "hiragana",
     "text": "ってことは"
   },
@@ -6994,6 +7018,14 @@
     "meaning": {
       "en": "must, to have to; indispensable"
     },
+    "readingHints": [
+      {
+        "learner": [
+          "wa"
+        ],
+        "tokenIndex": 3
+      }
+    ],
     "script": "hiragana",
     "short": {
       "en": "must, to have to"
