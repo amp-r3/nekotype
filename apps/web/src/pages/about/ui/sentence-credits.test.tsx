@@ -107,6 +107,29 @@ describe('credits of the sentences', () => {
     expect(container.textContent).toContain(range((last - 1) * 25 + 1, last * 25));
   });
 
+  it('keeps the focus when the pressed button goes away or turns off', async () => {
+    const focused = (): string | null | undefined => document.activeElement?.textContent;
+    const blur = (): void => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    };
+    load.mockRejectedValueOnce(new Error('offline'));
+    await press(t('about.credits.show'));
+    expect(focused()).toBe(t('about.credits.title'));
+    blur();
+    await press(t('route.retry'));
+    expect(focused()).toBe(t('about.credits.title'));
+
+    const last = Math.ceil(real.length / 25) - 1;
+    for (let page = 0; page < last; page += 1) await press(t('about.credits.next'));
+    await vi.waitFor(() => {
+      expect(focused()).toBe(range(last * 25 + 1, real.length));
+    });
+    blur();
+    // A page in the middle turns nothing off, so the focus is not moved.
+    await press(t('about.credits.previous'));
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it('shows a failure in its place and tries again', async () => {
     load.mockRejectedValueOnce(new Error('offline'));
     await press(t('about.credits.show'));

@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Sentence } from '@/entities/prompt';
 import { t } from '@/shared/i18n';
 import { Button, Notice } from '@/shared/ui';
@@ -54,10 +54,25 @@ function Pages({ sentences }: { readonly sentences: readonly Sentence[] }): JSX.
   const from = page * PAGE_SIZE;
   const shown = sentences.slice(from, from + PAGE_SIZE);
   const to = from + shown.length;
+  const range = useRef<HTMLSpanElement>(null);
+  const last = Math.ceil(sentences.length / PAGE_SIZE) - 1;
+  const atEnd = useRef(false);
+
+  // The button that led to an end is disabled and would drop the focus: the range takes it, once it
+  // names the new page. Not the other button, where the next `enter` would turn back.
+  useEffect(() => {
+    if (atEnd.current) range.current?.focus();
+  }, [page]);
+
+  const turn = (next: number): void => {
+    atEnd.current = next === 0 || next === last;
+    setPage(next);
+  };
+
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <span className="text-ui-label text-fur-dim">
+        <span ref={range} tabIndex={-1} className="text-ui-label text-fur-dim rounded-xs">
           {t('about.credits.range', { from: from + 1, to, total: sentences.length })}
         </span>
         <div className="flex gap-2">
@@ -65,7 +80,7 @@ function Pages({ sentences }: { readonly sentences: readonly Sentence[] }): JSX.
             size="sm"
             disabled={page === 0}
             onClick={() => {
-              setPage(page - 1);
+              turn(page - 1);
             }}
           >
             {t('about.credits.previous')}
@@ -74,7 +89,7 @@ function Pages({ sentences }: { readonly sentences: readonly Sentence[] }): JSX.
             size="sm"
             disabled={to >= sentences.length}
             onClick={() => {
-              setPage(page + 1);
+              turn(page + 1);
             }}
           >
             {t('about.credits.next')}
@@ -97,8 +112,11 @@ function Pages({ sentences }: { readonly sentences: readonly Sentence[] }): JSX.
  */
 export function SentenceCredits(): JSX.Element {
   const [state, setState] = useState<State>('closed');
+  const heading = useRef<HTMLHeadingElement>(null);
 
   const open = (): void => {
+    // The button pressed, `show the list` or `retry`, goes away: the heading keeps the focus.
+    heading.current?.focus();
     setState('loading');
     import('@/entities/prompt')
       .then((prompt) => prompt.loadSentences())
@@ -114,7 +132,12 @@ export function SentenceCredits(): JSX.Element {
 
   return (
     <section aria-labelledby="about-credits" className="flex max-w-[720px] flex-col gap-4">
-      <h2 id="about-credits" className="text-ui-heading text-fur">
+      <h2
+        id="about-credits"
+        ref={heading}
+        tabIndex={-1}
+        className="text-ui-heading text-fur self-start rounded-xs"
+      >
         {t('about.credits.title')}
       </h2>
       {state === 'closed' && (
