@@ -21,7 +21,7 @@ Against commit 54f55f9, on 2026-12-26:
 - **The draft of the table** (120 rows) passes every check of D3. Its texts and authors are those of the Japanese export that P4 pinned. A line has at most three parts, and no line has two different particle kana.
 - **The days** (D5) meet the five lines of acceptance item 2, the second with nothing to spare: the 10th sentence opens on day 14, the last day it may.
 - **A prototype** of all but D16 played a reading to its end in Chromium: by keys on a desktop, and by taps at 360 × 280 in both languages. There every line of the draft takes one row, and the sentence with three lines under its translation ends at 265px. The contracts below are its contracts.
-- **A particle inside a word** is in four words only: こんにちは, こんばんは, ってことは and なくてはならない. None of them is of the set, so a word session never shows one.
+- **A particle inside a word** is in four words only: こんにちは, こんばんは, ってことは and なくてはならない. こんにちは is of the set, so a word session shows it; the other three are not.
 - **Budgets** (KB gzip): initial JavaScript 31.08 of 35, first load 100.76 of 160, `session-runtime` 23.82 of 25. The prototype adds 0.3 to the first load.
 - **The bundler:** once a third chunk uses the stream mechanic, it takes that mechanic out of the runtime into a chunk of its own, which does not import the runtime, so there is no cycle ([ADR 129](docs/adr/129-the-stream-mechanic-in-the-session-runtime.md)).
 - **The fonts:** the subset of Noto has no `？` and `！`, that of Golos no `“ ”`.
@@ -53,7 +53,8 @@ export type Particle = {
 ```
 
 - Each kana is there once, in the order of the line.
-- **The line** of the spec stands under the meaning, on the last screen of a word read as practice, and the live region says it after the meaning. `KanaWord` takes it as `lines?: ComponentChildren`, drawn once the word is done. The word card shows the reading alone.
+- **The line** of the spec stands under the meaning, on the last screen of a word read as practice, and the live region says it after the meaning. `KanaWord` takes it as `lines?: readonly ComponentChildren[]`, drawn once the word is done. The word card shows the reading alone.
+- **In a word session** (こんにちは) the line stands under the meaning of a new word and after `I don't know`, and after a wrong meaning under the card, where a hint stands (design decision 252): the `meaning` view has `particles` too.
 - **Its strings** are `session.particle.here` and `session.particle.typed` of the part `session`. A sentence uses them too.
 - Strict こんにちは is `konnnichiwa`, not `konnichiwa` as the spec says: ん before に stays `nn` ([ADR 128](docs/adr/128-errors-and-romaji-inside-a-word.md)). PR 1 corrects the spec.
 

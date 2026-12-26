@@ -8,7 +8,7 @@ import { shownMeaning } from '@/entities/prompt';
 import type { Feedback } from '../lib/feedback';
 import type { TaskView, WordScreen } from '../model/session';
 import { setWordProps } from './session-meaning';
-import { jp, kanaOfKey, mono, rich } from './session-text';
+import { jp, kanaOfKey, mono, particleLine, rich } from './session-text';
 
 // What a word and a rule introduction give `KanaTask` (design decisions 163–166).
 
@@ -132,6 +132,7 @@ export function wordProps(
           meaning: shown?.text ?? null,
           ...(shown === null ? {} : { meaningLang: shown.lang }),
           meaningMark: shown?.foreign === true ? t('meaning.mark') : null,
+          lines: task.particles.map(particleLine),
         }),
       };
     }

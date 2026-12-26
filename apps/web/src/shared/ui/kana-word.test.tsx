@@ -159,6 +159,18 @@ describe('KanaWord states', () => {
     expect(one('.nk-word__meaning').getAttribute('lang')).toBe('en');
   });
 
+  it('has its lines under the meaning, only once done (decision 252)', () => {
+    const lines = ['は is a particle here: read wa', 'へ is a particle here: read e'];
+    word({ tokens: ['ね', 'こ'], reading: 'neko', meaning: 'cat', lines });
+    expect(container.querySelector('.nk-word__line')).toBeNull();
+    render(null, container);
+    container.remove();
+    word({ tokens: ['ね', 'こ'], done: true, reading: 'neko', meaning: 'cat', lines });
+    const shown = [...container.querySelectorAll('.nk-word__line')];
+    expect(shown.map((line) => line.textContent)).toEqual(lines);
+    expect(one('.nk-word__meaning').nextElementSibling).toBe(shown[0]);
+  });
+
   it('gives the meaning in its language, and the mark after one that is not', () => {
     word({ tokens: ['ね', 'こ'], done: true, meaning: 'кошка', meaningLang: 'ru' });
     expect(one('.nk-word__meaning').getAttribute('lang')).toBe('ru');

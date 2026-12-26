@@ -216,7 +216,8 @@
       (p.feedback || (held && p.promise)) && h('div', { className: 'nk-task__feedback', role: 'status' }, p.feedback,
         p.promise && h('p', { className: 'ui-label nk-task__promise' }, p.promise)),
       !brk && h('div', { className: 'nk-task__notice' }, p.notice || h(Notice, { reserve: true })),
-      !brk && h('div', { className: 'nk-task__foot ui-caption' },
+      /* decision 249: `foot` is the whole key line, in place of the hints and footEnd: the two answers of a sentence and the report */
+      !brk && (p.foot ? h('div', { className: 'nk-task__foot ui-caption' }, p.foot) : h('div', { className: 'nk-task__foot ui-caption' },
         /* below 640px the promise stands in the key line, but not beside `report a problem`: there is no room for both */
         held && p.promise && !p.footEnd && h('span', { className: 'nk-task__foot-promise', 'aria-hidden': true }, p.promise),
         held ? (coarse ? h(Button, { variant: 'text', size: 'sm', className: 'nk-task__next', onClick: p.onNext }, L.next)
@@ -233,12 +234,28 @@
         /* decision 230: a second action beside `enter`: `1 I already know it` at the introduction of a word */
         held && p.second && (coarse ? h(Button, { variant: 'text', size: 'sm', className: 'nk-task__second', onClick: p.second.onClick }, p.second.label)
           : h('span', { className: 'nk-task__hint nk-task__second' }, h(Kbd, null, p.second.hint), ' ', p.second.label)),
-        p.footEnd || h('span', { className: 'nk-task__focus', 'aria-live': 'polite' }, L.focus)));
+        p.footEnd || h('span', { className: 'nk-task__focus', 'aria-live': 'polite' }, L.focus))));
   });
 
   /* ================= Task stages of P9 (decisions 163–172) =================
    * Drawn inside KanaTask's card through `stage`; static markup, the controller of the code writes the caret, the buffer and the
    * classes on a keystroke. */
+
+  function taskCaret() { return h('span', { className: 'nk-caret nk-word__caret', 'aria-hidden': true }, h('span', { className: 'nk-caret__reject' })); }
+  /* one token of a word or of a sentence: its mark and, while it is the current one, the caret and the buffer */
+  function wordToken(tk, i, o, narrow) {
+    var m = (o.marks || {})[i], here = !o.done && i === o.cur;
+    var text = m === 'rule' || m === 'eye' ? [h('span', { key: 'a', className: m === 'rule' ? 'nk-word__rule' : 'nk-word__mark' }, tk.charAt(0)), tk.slice(1)] : tk;
+    return h('span', { key: i, 'aria-hidden': true, className: cx('nk-word__t', !o.done && o.cur != null && i < o.cur && 'is-typed', m === 'wrong' && 'is-wrong') },
+      here && taskCaret(), text,
+      here && h('span', { className: cx('nk-word__buf', narrow ? 'mono-small' : 'mono-romaji') }, o.buffer || '',
+        o.missed && h('span', { className: 'nk-task__miss' }, o.missed)));
+  }
+  /* what stands under the kana once answered: the meaning, or a dim line in its place, then the lines (decisions 249, 252) */
+  function underWord(p) {
+    return [p.meaning && h('span', { key: 'm', className: cx('ui-body nk-word__meaning', p.meaningDim && 'is-dim'), lang: p.meaningLang || 'en' }, p.meaning)]
+      .concat((p.lines || []).map(function (l, i) { return h('span', { key: i, className: 'ui-body nk-word__line' }, l); }));
+  }
 
   /* A word or a run: its kana by token (a merged っX is one token), the caret before the current one, the buffer under it; typed
      tokens fur-dim; once answered the reading in the reserved line and the meaning. A run wraps and has no reading. The meaning of a
@@ -248,23 +265,30 @@
     /* a row of the placement test (decision 183): large from 640px (smaller from 7 and from 9 characters, so ext_ti stays one line),
        at the run's size below it; typed kana keep their colour */
     var size = p.place ? (narrow ? 'jp-cell' : n <= 6 ? 'jp-solo' : n <= 8 ? 'jp-solo-sm' : 'jp-test-sm') : p.run ? (narrow ? 'jp-cell' : 'jp-test-sm') : narrow ? (n <= 5 ? 'jp-solo-sm' : 'jp-test-sm') : (n <= 4 ? 'jp-solo' : n <= 7 ? 'jp-solo-sm' : 'jp-test-sm');
-    var caret = h('span', { className: 'nk-caret nk-word__caret', 'aria-hidden': true }, h('span', { className: 'nk-caret__reject' }));
     var ghost = p.ghost;
     return h('span', { className: 'nk-word' },
       h('span', { className: cx('nk-word__kana', size, (p.run || p.place) && 'is-run', p.place && 'is-place', o.done && 'is-done', Object.keys(marks).some(function (k) { return marks[k] !== 'eye'; }) && 'is-marked'), lang: 'ja', 'aria-label': p.label || tokens.join(p.place ? ' ' : '') },
-        tokens.map(function (tk, i) {
-          var m = marks[i];
-          var text = m === 'rule' || m === 'eye' ? [h('span', { key: 'a', className: m === 'rule' ? 'nk-word__rule' : 'nk-word__mark' }, tk.charAt(0)), tk.slice(1)] : tk;
-          return h('span', { key: i, 'aria-hidden': true, className: cx('nk-word__t', !o.done && o.cur != null && i < o.cur && 'is-typed', m === 'wrong' && 'is-wrong') },
-            !o.done && i === o.cur && caret, text,
-            !o.done && i === o.cur && h('span', { className: cx('nk-word__buf', narrow ? 'mono-small' : 'mono-romaji') }, o.buffer || '',
-              o.missed && h('span', { className: 'nk-task__miss' }, o.missed)));
-        })),
+        tokens.map(function (tk, i) { return wordToken(tk, i, o, narrow); })),
       ghost ? h('span', { className: 'nk-task__ghost mono-counter', 'aria-label': ghost.text },
-        Array.from(ghost.text).map(function (c, i) { return h('span', { key: i, className: cx('nk-task__letter', (ghost.marks || []).indexOf(i) >= 0 && 'nk-word__ghost-mark'), 'aria-hidden': true }, c); }), caret)
+        Array.from(ghost.text).map(function (c, i) { return h('span', { key: i, className: cx('nk-task__letter', (ghost.marks || []).indexOf(i) >= 0 && 'nk-word__ghost-mark'), 'aria-hidden': true }, c); }), taskCaret())
         : h('span', { className: 'mono-romaji nk-word__reading', 'aria-hidden': !o.done }, o.done && o.reading ? o.reading : ' '),
       p.note && h('span', { className: 'ui-body nk-word__note' }, p.note),
-      o.done && o.meaning && h('span', { className: cx('ui-body nk-word__meaning', p.meaningDim && 'is-dim'), lang: p.meaningLang || 'en' }, o.meaning));
+      o.done && underWord(p));
+  }
+
+  /* A sentence of a reading (decision 247): its kana by word, each word with its particles and endings a group over its own reading,
+     whose place is kept from the start. It breaks between groups only. `cur` and `marks` count the tokens of the whole line. */
+  function KanaLine(p) {
+    var narrow = useNarrow(), marks = p.marks || {}, n = 0;
+    return h('span', { className: 'nk-word' },
+      h('span', { className: cx('nk-line', narrow ? 'jp-cell' : 'jp-test-sm', Object.keys(marks).length > 0 && 'is-marked'), lang: 'ja', role: 'group',
+        'aria-label': p.label || p.groups.map(function (g) { return g.tokens.join(''); }).join(' ') },
+        p.groups.map(function (g, gi) {
+          return h('span', { key: gi, className: 'nk-line__group' },
+            h('span', { className: 'nk-word__kana' }, g.tokens.map(function (tk) { return wordToken(tk, n++, p, narrow); })),
+            h('span', { className: cx(narrow ? 'mono-small' : 'mono-romaji', 'nk-word__reading'), 'aria-hidden': !p.done }, p.done ? g.reading : '\u00a0'));
+        })),
+      p.done && underWord(p));
   }
 
   /* A row of kana and signs: a build (か + ゛ → が) and a transfer (加 → か カ). Items: { kana, tone: 'dim' | 'q' | 'new' },
@@ -781,7 +805,7 @@
     Button: Button, Segmented: Segmented, Switch: Switch, Input: Input, Tooltip: Tooltip,
     Stat: Stat, ResultChart: ResultChart, ActivityMap: ActivityMap, KanaChart: KanaChart,
     OptionCard: OptionCard, Nav: Nav, Footer: Footer,
-    Cat: Cat, EmptyState: EmptyState, Icon: Icon, KanaTask: KanaTask, KanaWord: KanaWord, KanaParts: KanaParts, Strokes: Strokes, StrokeOrder: StrokeOrder,
+    Cat: Cat, EmptyState: EmptyState, Icon: Icon, KanaTask: KanaTask, KanaWord: KanaWord, KanaLine: KanaLine, KanaParts: KanaParts, Strokes: Strokes, StrokeOrder: StrokeOrder,
     RadioGroup: RadioGroup, Textarea: Textarea, Mnemonic: Mnemonic, kanaStateLines: kanaStateLines, isDue: isDue, KC_LABELS: KC_LABELS,
     /* not components: */ PEN: { speed: PEN_SPEED, min: PEN_MIN, lift: PEN_LIFT }, createTaskController: createTaskController, useNarrow: useNarrow, useCoarse: useCoarse, TASK_LABELS: TASK_LABELS, KANA_ROWS: ROWS, kanaRows: rowsFor, kanaOf: kanaOf
   });

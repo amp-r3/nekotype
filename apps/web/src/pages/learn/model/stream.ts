@@ -2,7 +2,7 @@ import { isRuleKey } from '@nekotype/model';
 import type { SessionTask, WordEntry } from '@nekotype/model/session';
 import type { LearnKanaKey, RuleKey } from '@nekotype/shared/types';
 import { isLearnKanaKey } from '@nekotype/shared/runtime';
-import { tokenRomaji, wordPrompt, wordRomaji } from '@/entities/prompt';
+import { tokenReading, tokenRomaji, wordPrompt, wordRomaji } from '@/entities/prompt';
 import type { WordItem } from '@/entities/prompt';
 import { canonicalFor, displayRomaji, mnemonicOf } from '@/entities/learn';
 import type { TokenAnswer } from '@/entities/learn';
@@ -19,6 +19,7 @@ import type {
   BuiltTask,
   HeldScreen,
   Judged,
+  Particle,
   SessionStore,
   TaskContext,
   TaskPort,
@@ -420,16 +421,41 @@ function mnemonicsOf(matcher: Matcher): readonly (string | null)[] {
   );
 }
 
-/** A word as a stream takes it, its kana by token and its romaji. */
+/** A word as a stream takes it, with its kana and its reading. */
+export type WordLine = {
+  readonly matcher: Matcher;
+  /** The kana by token. */
+  readonly tokens: readonly string[];
+  /** The romaji by token and joined, a particle as it is said. */
+  readonly readings: readonly string[];
+  readonly reading: string;
+  /** Each kana read as a particle once, in the order of the line. */
+  readonly particles: readonly Particle[];
+};
+
 export function wordLine(
   text: string,
-  { items, strictness }: TaskContext,
-): { readonly matcher: Matcher; readonly tokens: readonly string[]; readonly reading: string } {
-  const matcher = compile([wordPrompt(items.get(text) ?? { text })], strictness);
+  { items, strictness }: Pick<TaskContext, 'items' | 'strictness'>,
+): WordLine {
+  const word: Pick<WordItem, 'text' | 'readingHints'> = items.get(text) ?? { text };
+  const { readingHints = [] } = word;
+  const matcher = compile([wordPrompt(word)], strictness);
+  const tokens = matcher.tokens.map((token) => token.glyph);
+  const readings = tokens.map((_, index) => tokenReading(matcher, index, readingHints));
+  const particles = new Map<string, Particle>();
+  tokens.forEach((kana, index) => {
+    const said = readings[index];
+    if (said === undefined || particles.has(kana)) return;
+    if (!readingHints.some(({ tokenIndex }) => tokenIndex === index)) return;
+    const typed = tokenRomaji(matcher, index);
+    particles.set(kana, { kana, said, typed: typed === said ? null : typed });
+  });
   return {
     matcher,
-    tokens: matcher.tokens.map((token) => token.glyph),
-    reading: wordRomaji(matcher),
+    tokens,
+    readings,
+    reading: readings.join(''),
+    particles: [...particles.values()],
   };
 }
 
@@ -441,7 +467,7 @@ export function wordTask(
   after: AfterReading,
 ): BuiltTask {
   const { text } = word;
-  const { matcher, tokens, reading } = wordLine(text, ctx);
+  const { matcher, tokens, reading, particles } = wordLine(text, ctx);
   return {
     view: {
       kind: 'word',
@@ -451,6 +477,7 @@ export function wordTask(
       text,
       tokens,
       reading,
+      particles,
       closing,
       mnemonics: mnemonicsOf(matcher),
     },
@@ -501,7 +528,9 @@ export function streamTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
   const { n, round } = ctx;
   const { key, again, example } = task;
   const { text } = example;
-  const { matcher, tokens, reading: romaji } = wordLine(text, ctx);
+  const { matcher, tokens } = wordLine(text, ctx);
+  // An introduction takes only the romaji it shows, so it is the one that is typed.
+  const romaji = wordRomaji(matcher);
   const { marks, letters } = marksOfRule(matcher, key);
   return {
     view: { kind: 'rule', n, round, key, again, text, tokens, marks, romaji, letters },

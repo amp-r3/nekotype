@@ -30,7 +30,7 @@ import {
 import { ReportAction, SessionReport } from './session-report';
 import type { ReportRequested } from './session-report';
 import { withKana } from '@/shared/ui/with-kana';
-import { jp, kanaOfKey, mono, rich } from './session-text';
+import { jp, kanaOfKey, mono, particleSentence, rich } from './session-text';
 import { buildStage, introductionStage } from './session-parts';
 import { placeProps, testLine, testOpenStage } from './session-test';
 import {
@@ -451,13 +451,18 @@ export function SessionScreen({
     if (live.current !== null && task !== null) live.current.textContent = announce(task, session);
   }, [task, session]);
 
-  // The last screen of a word: a screen reader hears its reading and its meaning; in a word session
+  // The last screen of a word: a screen reader hears its reading, its meaning and its
+  // particles; in a word session
   // what it can do next, too. A report asked for
   // before it and still loading is dropped when the session goes on.
   useEffect(() => {
     if (live.current !== null && task?.kind === 'word' && word?.kind === 'word') {
       const meaning = word.item === null ? '' : shownMeaning(word.item, locale.peek()).text;
-      live.current.textContent = [task.reading, meaning].join(' · ');
+      live.current.textContent = [
+        task.reading,
+        meaning,
+        ...task.particles.map(particleSentence),
+      ].join(' · ');
     } else if (live.current !== null && task !== null && word !== null) {
       const sentence = wordSentence(task, word, coarse);
       if (sentence !== null) live.current.textContent = sentence;
@@ -591,7 +596,7 @@ export function SessionScreen({
 
   const lines =
     word?.kind === 'meaning'
-      ? meaningLines(word)
+      ? meaningLines(word, task.kind === 'word' || task.kind === 'meaning' ? task.particles : [])
       : feedback === null
         ? null
         : word?.kind === 'rule' && task.kind === 'word'

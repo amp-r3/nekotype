@@ -12,6 +12,7 @@ import { MEANING_GUARD_MS } from '../lib/constants';
 import {
   Clock0,
   Timers,
+  hintsOf,
   key as kanaKey,
   learnKana,
   loadedSetOf,
@@ -20,6 +21,7 @@ import {
   seededRng,
 } from '../lib/test-util';
 import type { SetRow } from '../lib/test-util';
+import type { Strictness } from '../lib/prompt';
 import { createWordKit } from '../model/meaning';
 import { createLearnSession } from '../model/session';
 import type { LearnSession, TaskView } from '../model/session';
@@ -78,15 +80,18 @@ type Setup = {
   /** Introduced the day before: their checks are due. */
   readonly due?: readonly string[];
   readonly rules?: readonly RuleKey[];
+  /** Kana learned besides あ–こ. */
+  readonly kana?: string;
+  readonly strictness?: Strictness;
 };
 
 /** A word session on screen, at its first task. */
-async function open({ rows, due = [], rules = [] }: Setup) {
+async function open({ rows, due = [], rules = [], kana = '', strictness = 'learner' }: Setup) {
   const clock = new Clock0();
   const timers = new Timers();
   const store = await readyStore(clock, timers);
   store.startSession();
-  for (const kana of 'あいうえおかきくけこ') learnKana(store, clock, kana);
+  for (const each of 'あいうえおかきくけこ' + kana) learnKana(store, clock, each);
   for (const rule of rules) store.introduce(rule);
   store.endSession();
   store.startWords();
@@ -97,7 +102,14 @@ async function open({ rows, due = [], rules = [] }: Setup) {
   const items = new Map<string, WordItem>(
     [...loaded.byText].map(([each, set]) => [
       each,
-      { id: `w:hiragana:${each}`, text: each, meaning: 'dictionary', short: 'dictionary', set },
+      {
+        id: `w:hiragana:${each}`,
+        text: each,
+        meaning: 'dictionary',
+        short: 'dictionary',
+        set,
+        ...hintsOf(each),
+      },
     ]),
   );
   const rng = seededRng(3);
@@ -110,7 +122,7 @@ async function open({ rows, due = [], rules = [] }: Setup) {
     scheduler: timers,
     rng,
     audio: { play: () => undefined },
-    strictness: () => 'learner',
+    strictness: () => strictness,
   });
   const ref = createRef<HTMLInputElement>();
   const onEnd = vi.fn<() => void>();
@@ -262,6 +274,59 @@ describe('a new word (decision 230)', () => {
     expect(text('.nk-word__meaning')).toBe('значение あお');
     expect(one('.nk-word__meaning').getAttribute('lang')).toBe('ru');
     expect(text('.nk-task__feedback')).toBe('синий');
+  });
+});
+
+describe('a particle inside a word (decision 252)', () => {
+  const rows = [{ text: 'こんにちは' }];
+  const kana = 'んにちは';
+
+  it('has its line under the meaning of a new word, and a screen reader hears it after', async () => {
+    const { type, enter } = await open({ rows, kana });
+    await type('konnichiha');
+    expect(text('.nk-word__reading')).toBe('konnichiwa');
+    expect(text('.nk-word__line')).toBeNull();
+    await enter();
+    expect(text('.nk-word__line')).toBe('は is a particle here: read wa');
+    expect(text('.nk-task__feedback')).toBeNull();
+    expect(live()).toBe('konnichiwa · meaning of こんにちは · は is a particle here: read wa');
+  });
+
+  it('names the keys in strict mode, where they differ, in the language of the interface', async () => {
+    const { type, enter } = await open({ rows, kana, strictness: 'ime' });
+    await type('konnnichiha');
+    await enter();
+    expect(text('.nk-word__reading')).toBe('konnnichiwa');
+    expect(text('.nk-word__line')).toBe('は is a particle: read wa, typed ha');
+    await act(async () => {
+      await setLocale('ru');
+    });
+    expect(text('.nk-word__line')).toBe('は — частица: читается wa, вводится ha');
+  });
+
+  it('after a wrong meaning stands under the card; after a right one nowhere', async () => {
+    const wrong = await open({ rows, kana, due: ['こんにちは'] });
+    await wrong.type('konnichiwa');
+    expect(text('.nk-word__line')).toBeNull();
+    await wrong.choose(1);
+    expect(text('.nk-word__line')).toBeNull();
+    expect(text('.nk-task__feedback .nk-task__fb-line')).toBe('は is a particle here: read wa');
+
+    render(null, container);
+    const right = await open({ rows, kana, due: ['こんにちは'] });
+    await right.type('konnichiwa');
+    await right.choose(0);
+    expect(container.textContent).not.toContain('particle');
+  });
+
+  it('after `I don’t know` stands under the meaning', async () => {
+    const { type, press, flush, clock } = await open({ rows, kana, due: ['こんにちは'] });
+    await type('konnichiwa');
+    clock.time += MEANING_GUARD_MS;
+    press('Escape');
+    await flush();
+    expect(text('.nk-word__line')).toBe('は is a particle here: read wa');
+    expect(live()).toBe('konnichiwa · meaning of こんにちは · は is a particle here: read wa');
   });
 });
 

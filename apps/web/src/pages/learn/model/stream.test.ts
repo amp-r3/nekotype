@@ -15,6 +15,7 @@ import {
 } from '../lib/test-util';
 import { createLearnSession } from './session';
 import type { LearnSession, TaskPort, TaskView } from './session';
+import { wordLine } from './stream';
 
 // The lines of the similar pairs are in the session's part of the dictionary.
 await loadDictionaryPart('session');
@@ -135,6 +136,7 @@ describe('a word in a session (P9 plan, D21, D22; decision 163)', () => {
       text: 'おいしい',
       tokens: ['お', 'い', 'し', 'い'],
       reading: 'oishii',
+      particles: [],
       closing: false,
       // The mnemonics part is not loaded here (P16 plan, D9).
       mnemonics: [null, null, null, null],
@@ -298,16 +300,17 @@ describe('a word in a session (P9 plan, D21, D22; decision 163)', () => {
   );
 
   it.each([
-    ['learner', 'konnichiwa', 'konnichi', 'wa'],
-    ['learner', 'konnichiha', 'konnichi', 'wa'],
-    ['ime', 'konnnichiha', 'konnnichi', 'ha'],
+    ['learner', 'konnichiwa', 'konnichiwa', null],
+    ['learner', 'konnichiha', 'konnichiwa', null],
+    ['ime', 'konnnichiha', 'konnnichiwa', 'ha'],
   ] as const)(
     'takes the particle は in %s mode typed as %s, a right recall of は',
-    async (strictness, typed, before, romaji) => {
+    async (strictness, typed, reading, keys) => {
       const env = await atWord('こんにちは', ['こ', 'ん', 'に', 'ち', 'は'], { strictness });
       const task = env.session.task.value;
       if (task?.kind !== 'word') throw new Error('not a word');
-      expect(task.reading).toBe(before + romaji);
+      expect(task.reading).toBe(reading);
+      expect(task.particles).toEqual([{ kana: 'は', said: 'wa', typed: keys }]);
       const recordTokens = vi.spyOn(env.store, 'recordTokens');
       type(env.session, typed);
       expect(env.calls).not.toContain('reject');
@@ -338,6 +341,32 @@ describe('a word in a session (P9 plan, D21, D22; decision 163)', () => {
       expect(env.session.feedback.value?.compare?.right).toEqual({ kana: 'は', romaji: 'ha' });
     },
   );
+
+  it('names a particle once however often it stands in the line, and each kana apart', () => {
+    const text = 'ははへは';
+    const readingHints = [1, 2, 3].map((tokenIndex) => ({
+      tokenIndex,
+      learner: [tokenIndex === 2 ? 'e' : 'wa'],
+    }));
+    const item = { id: 'w', text, meaning: '', short: '', set: null, readingHints };
+    const line = (strictness: Strictness) =>
+      wordLine(text, { items: new Map([[text, item]]), strictness });
+    expect(line('learner')).toMatchObject({
+      readings: ['ha', 'wa', 'e', 'wa'],
+      reading: 'hawaewa',
+      particles: [
+        { kana: 'は', said: 'wa', typed: null },
+        { kana: 'へ', said: 'e', typed: null },
+      ],
+    });
+    expect(line('ime')).toMatchObject({
+      reading: 'hawaewa',
+      particles: [
+        { kana: 'は', said: 'wa', typed: 'ha' },
+        { kana: 'へ', said: 'e', typed: 'he' },
+      ],
+    });
+  });
 
   it('takes a missing n after ん for a slip in strict mode, not for another kana', async () => {
     const env = await atWord('こんな', ['こ', 'ん', 'な', 'い', 'か'], { strictness: 'ime' });
@@ -561,6 +590,21 @@ describe('a rule introduction (D15, decision 166)', () => {
     // It is an introduction: it moves on by itself.
     env.scheduler.flush();
     expect(env.session.task.value?.n).toBe(7);
+  });
+
+  it('has the romaji its keys take, not the reading of a particle (p15-spec.md, "Particles")', async () => {
+    const env = await setup({
+      kana: ['て', 'こ', 'と', 'は', 'い', 'か', 'き'],
+      words: ['いか'],
+      rest: ['ってことは'],
+      strictness: 'ime',
+    });
+    env.session.start();
+    expect(until(env, 'rule')).toMatchObject({ text: 'ってことは', romaji: 'ttekotoha' });
+    const calls = show(env.session);
+    type(env.session, 'ttekotoha');
+    expect(calls).not.toContain('reject');
+    expect(calls.at(-1)).toBe('finish:correct');
   });
 
   it('marks each ー and the letter it gives', async () => {

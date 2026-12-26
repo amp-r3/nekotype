@@ -211,7 +211,7 @@ export interface KanaTaskProps {
   /** A custom stage: a word, a run, a rule's example, a build, a transfer, a break's content. */
   stage?: React.ReactNode;
   /** The session line and its ticks; `misses`: 0-based numbers of the tasks answered wrong (decision 149); `round` adds the round's ticks after a gap (162). */
-  session: { kind: 'learning' | 'words'; n: number; total: number; misses?: number[]; round?: { n: number; size: number; misses?: number[] } };
+  session: { kind: 'learning' | 'words' | 'reading'; n: number; total: number; misses?: number[]; round?: { n: number; size: number; misses?: number[] } };
   /** The session line's text, in place of `7 of 30` (the round's screen: `round · 3 kana`). */
   progress?: React.ReactNode;
   /** The verdict once answered; `wrong` turns the card's border miss-dim (decision 160). */
@@ -229,6 +229,8 @@ export interface KanaTaskProps {
   second?: { hint: string; label: string; onClick?: () => void };
   /** The end of the key line: `report a problem` (decision 167). */
   footEnd?: React.ReactNode;
+  /** The whole key line, in place of the hints and `footEnd`: the two answers of a sentence in `nk-task__answers`, then `report a problem` (decision 249). */
+  foot?: React.ReactNode;
   /** recognition: the number of columns (2, 3), larger kana (contrast), find the error; `romaji` keeps the line under each kana of
    *  recognition, contrast and transfer, beside the kana below 640px (decision 211); `meaning`: four meanings of a word two by two,
    *  and `esc I don't know` in the key line until the answer (decisions 226, 228). */
@@ -308,6 +310,8 @@ export interface KanaWordProps {
   meaningLang?: string;
   /** The line stands in for the meaning: `the meaning comes later` (decision 227). */
   meaningDim?: boolean;
+  /** After the answer: lines under the meaning, fur-dim: how a particle is read (decision 252). */
+  lines?: React.ReactNode[];
   /** A fluency run: one wrapping line, jp-test-sm (22px below 640px). */
   run?: boolean;
   /** A row of the placement test: jp-solo (jp-solo-sm from 7 characters, jp-test-sm from 9), jp-cell below 640px; typed kana keep fur (decision 183). */
@@ -319,6 +323,25 @@ export interface KanaWordProps {
   label?: string;
 }
 export declare function KanaWord(props: KanaWordProps): React.ReactElement;
+export interface KanaLineProps {
+  /** The line by word: the kana of a word with its particles, endings and mark, by reading token, and the reading of the group. */
+  groups: { tokens: string[]; reading: string }[];
+  /** The token being typed, counted over the whole line. */
+  cur?: number;
+  buffer?: string;
+  missed?: string;
+  /** Per token, counted over the whole line. */
+  marks?: Record<number, 'wrong'>;
+  done?: boolean;
+  /** The translation, or with meaningDim `recall what it means` in its place (decision 248). */
+  meaning?: React.ReactNode | null;
+  meaningLang?: string;
+  meaningDim?: boolean;
+  /** Under the translation: the forms, the note, the particles; at most three (decision 249). */
+  lines?: React.ReactNode[];
+  label?: string;
+}
+export declare function KanaLine(props: KanaLineProps): React.ReactElement;
 export interface KanaPartsProps {
   items: ({ kana: string; tone?: 'dim' | 'q' | 'new' } | { op: '+' | '→' } | { node: React.ReactNode })[];
   typing?: boolean;

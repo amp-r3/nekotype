@@ -1,9 +1,10 @@
 import { createEngine, engineTable } from '@nekotype/engine';
-import type { Engine, Matcher, PromptItem, Strictness } from '@nekotype/engine';
+import type { Engine, Matcher, PromptItem, ReadingHint, Strictness } from '@nekotype/engine';
 import type { WordItem } from '../model/content';
 
-// The romaji a word shows: the reading of an answered word, the hint of a rule's example and what
-// Esc reveals. It is the displayed romaji of learning (learning-tasks.md), and it can always be typed.
+// The romaji of a word (learning-tasks.md, "Displayed romaji"). What is typed: the hint of a rule's
+// example and what Esc reveals, `tokenRomaji`, which the engine always takes. What is said: the
+// reading of an answered word, `tokenReading`; it differs at a particle in strict mode.
 
 /** A word as the engine compiles it, with the readings of its particles. */
 export function wordPrompt({
@@ -29,15 +30,25 @@ export function tokenRomaji(matcher: Matcher, index: number): string {
   return enough ? 'n' : first.text;
 }
 
-/** The romaji of a whole word, token by token. */
-export function wordRomaji(matcher: Matcher): string {
-  return matcher.tokens.map((_, index) => tokenRomaji(matcher, index)).join('');
+/** The romaji a token is read as: a particle as it is said, in both modes; else what is typed. */
+export function tokenReading(
+  matcher: Matcher,
+  index: number,
+  hints: readonly ReadingHint[] = [],
+): string {
+  const hint = hints.find(({ tokenIndex }) => tokenIndex === index);
+  return hint?.learner[0] ?? tokenRomaji(matcher, index);
+}
+
+/** The romaji of a whole word: as it is typed or, with its `hints`, as it is read. */
+export function wordRomaji(matcher: Matcher, hints: readonly ReadingHint[] = []): string {
+  return matcher.tokens.map((_, index) => tokenReading(matcher, index, hints)).join('');
 }
 
 let engine: Engine | null = null;
 
 /**
- * The romaji a word task shows for a word outside a session. The engine is created on the first
+ * The reading a word task shows, for a word outside a session. The engine is created on the first
  * call, so a consumer of the slice that reads no word pays nothing for it.
  */
 export function wordReading(
@@ -45,5 +56,5 @@ export function wordReading(
   strictness: Strictness,
 ): string {
   engine ??= createEngine(engineTable);
-  return wordRomaji(engine.compile([wordPrompt(word)], strictness));
+  return wordRomaji(engine.compile([wordPrompt(word)], strictness), word.readingHints);
 }

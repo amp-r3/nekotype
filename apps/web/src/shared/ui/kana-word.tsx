@@ -20,6 +20,8 @@ export type KanaWordProps = {
   readonly meaningMark?: string | null;
   // The line stands in for the meaning: `the meaning comes later` (decision 227).
   readonly meaningDim?: boolean;
+  // After the answer: lines under the meaning, such as how a particle is read (decision 252).
+  readonly lines?: readonly ComponentChildren[];
   // A fluency run: one wrapping line.
   readonly run?: boolean;
   // A row of the placement test (decision 183): a run whose kana are large from 640px and keep
@@ -65,6 +67,7 @@ export function KanaWord({
   meaningLang = 'en',
   meaningMark = null,
   meaningDim = false,
+  lines = [],
   run = false,
   place = false,
   ghost,
@@ -175,6 +178,12 @@ export function KanaWord({
           )}
         </span>
       )}
+      {done &&
+        lines.map((line, i) => (
+          <span key={`line ${String(i)}`} className="nk-word__line text-ui-body">
+            {line}
+          </span>
+        ))}
     </span>
   );
 }

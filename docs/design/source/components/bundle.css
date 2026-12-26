@@ -363,6 +363,14 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
 .nk-word__reading { display: block; min-height: 20px; color: var(--fur-dim); }
 .nk-word__meaning { display: block; max-width: 40ch; margin-top: var(--space-2); color: var(--fur); text-align: center; text-wrap: balance; }
 .nk-word__note { display: block; margin-top: var(--space-3); color: var(--fur-dim); text-align: center; text-wrap: balance; }
+/* a line under a meaning or a translation: a changed form, a note, how a particle is read (249, 252) */
+.nk-word__line { display: block; max-width: 52ch; color: var(--fur-dim); text-align: center; text-wrap: balance; }
+/* a sentence (247): its kana by word, each group over its reading; the line breaks between groups only */
+.nk-line { display: inline-flex; flex-wrap: wrap; justify-content: center; column-gap: var(--space-3); }
+.nk-line__group { display: inline-flex; flex-direction: column; align-items: center; }
+.nk-line.is-marked .nk-word__reading { margin-top: var(--space-1); }
+/* the card keeps one height through the three steps, with room for three lines under the translation */
+@media (min-width: 640px) { .nk-task__card .nk-task__stage:has(.nk-line) { min-height: 200px; } }
 /* a build and a transfer: kana and signs in a row */
 .nk-parts { display: inline-flex; align-items: center; gap: var(--space-4); }
 .nk-parts__k { position: relative; }
@@ -448,6 +456,10 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
   .nk-task__options--romaji .nk-opt.is-wrong .nk-opt__sub { text-decoration: underline var(--stroke-mark) var(--miss-dim); text-underline-offset: 2px; }
   .nk-task__options--romaji .nk-opt.is-reveal::after { top: 1px; bottom: auto; }
   .nk-word__meaning { margin-top: 0; }
+  .nk-line { column-gap: var(--space-2); }
+  .nk-word__line { font-size: 14px; line-height: 20px; }   /* a form with its kind stays one line in Russian too */
+  /* `show the translation` leaves no room for the promise beside it: it takes a line of its own over the key line (248) */
+  .nk-task:has(.nk-line) .nk-task__foot-promise { flex: 1 0 100%; text-align: center; }
   .nk-word__note { margin-top: var(--space-1); font-size: 14px; line-height: 20px; }
   .nk-word__kana.is-run { gap: var(--space-4) var(--space-3); }
   .nk-parts { gap: var(--space-2); }
@@ -467,6 +479,9 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
 .nk-task.is-coarse .nk-btn { min-height: var(--touch-min); }   /* touch targets ≥ touch-min, also when the coarse layout is forced */
 /* the second action as a button (touch, at every width): on the left, `next` on the right (decisions 230, 245) */
 .nk-btn.nk-task__second { order: -1; margin-left: calc(-1 * var(--space-2)); }
+/* the two answers of a sentence (249): at the start of the key line; below 640px at its end, `report a problem` before them */
+.nk-task__answers { display: inline-flex; gap: var(--space-4); margin-left: calc(-1 * var(--space-2)); }
+@media (max-width: 639px) { .nk-task__answers { gap: var(--space-2); margin: 0 calc(-1 * var(--space-2)) 0 auto; } }
 
 /* ---------- P11 (decisions 179–187) ---------- */
 /* the row of the placement test (KanaWord place, decision 183): typed kana keep fur; space-8 between kana from 640px */

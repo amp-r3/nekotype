@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 import { signal } from '@preact/signals';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import { loadDictionaryPart, setLocale, t } from '@/shared/i18n';
 import { navigate, setImmersive } from '@/shared/lib';
 import type * as Prompt from '@/entities/prompt';
+import { setLearnStrictness } from '@/entities/settings';
 import { closeWordCard, openWordCard, wordCard } from '../model/open';
 import { WordCardHost } from './word-card-host';
 
@@ -155,6 +156,19 @@ describe('the word card', () => {
       button(t('word.show'))?.click();
     });
     expect(answer()?.textContent).toBe('konnichiwa');
+  });
+
+  it('reads it the same in strict mode, and has no line about the keys', async () => {
+    setLearnStrictness('ime');
+    onTestFinished(() => {
+      setLearnStrictness('learner');
+    });
+    await open('こんにちは');
+    await act(() => {
+      button(t('word.show'))?.click();
+    });
+    expect(answer()?.textContent).toBe('konnnichiwa');
+    expect(card()?.textContent).not.toContain('particle');
   });
 
   it('shows it on Space anywhere in the card, and Space is then the page’s again', async () => {
