@@ -107,7 +107,8 @@ Part of the [architecture description](README.md) of the current code. The learn
 
 ## The about screen (`pages/about`)
 
-- `pages/about` (a lazy route; ADR 066) shows the sources of the shipped data (`ui/sources-section.tsx`: JMdict, the JLPT lists and their mapping, KanjiVG) and the terms of Nekotype (`ui/terms-section.tsx`: code, name and cat, fonts), with no lazy chunk beyond the route.
+- `pages/about` (a lazy route; ADR 066) shows the sources of the shipped data (`ui/sources-section.tsx`: JMdict, the JLPT lists and their mapping, KanjiVG, Tatoeba), the terms of Nekotype (`ui/terms-section.tsx`: code, name and cat, fonts) and, last, the credit of each sentence (`ui/sentence-credits.tsx`, design decision 254).
+- The list of credits is closed at first. Its button imports `entities/prompt` and calls `loadSentences()`, so the route has no lazy chunk until then. A button that goes away or turns off under the focus hands it on: `show the list` and `retry` to the section's heading, `previous` and `next` at an end to the range. The import is dynamic because the slice's chunk imports the model, which `check-budget.mjs` keeps out of a route's static imports.
 - The kana audio (P10) and stored data (P14) sections are not rendered yet.
 
 ## The profile screen (`pages/profile`)

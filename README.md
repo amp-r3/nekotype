@@ -30,7 +30,7 @@
   - **Strict IME Mode:** Strictly enforces official Microsoft IME / Google Japanese Input romaji keystrokes (e.g. `ti` → ち, `thi` → ティ, `who` → ウォ, `wo` → を).
   - **Learner Mode:** Accommodates intuitive learner habits (Hepburn, Kunrei, Nihon-shiki, vowel lengthening like `koohii`, and reading hints like `wa` for particle は in こんにちは).
 - **🔤 Kana coverage:** gojūon, dakuten and handakuten, yōon, and extended katakana.
-- **📚 Open content:** words come from JMdict (CC BY-SA 4.0, EDRDG) and stroke order from KanjiVG (CC BY-SA 3.0, Ulrich Apel), both credited on `/about`. How they are built: [Content pipeline](#content-pipeline); the counts: [`build-report.json`](packages/content/build-report.json).
+- **📚 Open content:** words come from JMdict (CC BY-SA 4.0, EDRDG), stroke order from KanjiVG (CC BY-SA 3.0, Ulrich Apel) and sentences from Tatoeba (CC BY 2.0 FR), all credited on `/about`, each sentence with its author. How they are built: [Content pipeline](#content-pipeline); the counts: [`build-report.json`](packages/content/build-report.json).
 - **⌨️ Keyboard first, phones too:** typing works without clicking a field, and a phone keyboard types as well. A non-Latin keyboard layout counts no mistakes: a notice asks to switch it, as it does for an active Japanese IME ([Frontend](docs/spec/frontend.md)).
 - **🎨 Design system:** a muted dark palette with one eye-blue accent, and a cat ([design](docs/design/README.md)).
 - **🌐 English and Russian** interface.

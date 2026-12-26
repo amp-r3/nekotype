@@ -21,8 +21,13 @@ describe('about page', () => {
       render(<AboutPage />, container);
     });
     const headings = [...container.querySelectorAll('h2')].map((h) => h.textContent);
-    expect(headings).toEqual([t('about.sources.title'), t('about.terms.title')]);
-    // JMdict for the words, the lists of the set and their mapping (243), KanjiVG for the strokes.
+    expect(headings).toEqual([
+      t('about.sources.title'),
+      t('about.terms.title'),
+      t('about.credits.title'),
+    ]);
+    // JMdict for the words, the lists of the set and their mapping (243), KanjiVG for the strokes, Tatoeba for the
+    // sentences (254).
     const rows = [...container.querySelectorAll('#about-sources ~ ul > li')].map((row) => [
       row.querySelector('span')?.textContent,
       row.querySelector('a')?.textContent,
@@ -54,6 +59,12 @@ describe('about page', () => {
         'CC BY-SA 3.0',
         'https://creativecommons.org/licenses/by-sa/3.0/',
         `Ulrich Apel · ${t('about.sources.kanjivg')}`,
+      ],
+      [
+        'Tatoeba',
+        'CC BY 2.0 FR',
+        'https://creativecommons.org/licenses/by/2.0/fr/',
+        `${t('about.sources.tatoebaAuthors')} · ${t('about.sources.tatoeba')}`,
       ],
     ]);
     expect(container.textContent).toContain('AGPL-3.0-only');

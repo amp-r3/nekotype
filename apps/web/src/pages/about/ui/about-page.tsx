@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
 import { t } from '@/shared/i18n';
+import { SentenceCredits } from './sentence-credits';
 import { SourcesSection } from './sources-section';
 import { TermsSection } from './terms-section';
 
@@ -10,6 +11,7 @@ export function AboutPage(): JSX.Element {
       <h1 className="text-ui-title text-fur">{t('page.about')}</h1>
       <SourcesSection />
       <TermsSection />
+      <SentenceCredits />
     </section>
   );
 }

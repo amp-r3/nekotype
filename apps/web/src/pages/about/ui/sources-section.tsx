@@ -44,12 +44,20 @@ function sources(): readonly Source[] {
       author: 'Ulrich Apel',
       what: 'about.sources.kanjivg',
     },
+    {
+      name: 'Tatoeba',
+      licence: 'CC BY 2.0 FR',
+      href: 'https://creativecommons.org/licenses/by/2.0/fr/',
+      author: t('about.sources.tatoebaAuthors'),
+      what: 'about.sources.tatoeba',
+    },
   ];
 }
 
 /**
  * The sources of the shipped data (design decision 175): a row comes with the first screen that
- * shows its data. KanjiVG came with the stroke order, JMdict with the words.
+ * shows its data. KanjiVG came with the stroke order, JMdict with the words. Tatoeba's credit per sentence is
+ * `SentenceCredits`, out before the first sentence is shown (design decision 254).
  */
 export function SourcesSection(): JSX.Element {
   return (
