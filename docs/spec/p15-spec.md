@@ -152,7 +152,7 @@ Steps 2 and 3 take no key and no tap in their first 0.4 seconds (`MEANING_GUARD_
 
 - The numbers of the sentences read are a list in `localStorage`, key `nekotype:read-sentences`, about 1 KB. The log, the model, the settings and the sync are not touched and no schema changes, so P15 needs no migration.
 - It is written when a sentence counts as read, never on a keystroke, and read when a reading opens. The numbers of a second tab are joined; unknown numbers and an unreadable value are dropped; without `localStorage` the list lasts until the page is closed.
-- It is deleted whenever the local log is: "Reset progress", sign-out, another account, account deletion. Another device starts from the first sentence.
+- It is deleted whenever the local log is: "Reset progress", sign-out, another account, account deletion. Another device starts from the first sentence. One exception: a reset of the local data for a new schema version, which happens only before [P14](phases.md#p14--polish-and-release) ([ADR 061](../adr/061-schema-reset-before-release.md)), leaves the list.
 - The description of the stored data on `/about`, planned (P14), names it.
 
 ## Credits
