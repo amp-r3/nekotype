@@ -53,6 +53,7 @@ In the order they are built. The entries of the open phases are below; the scope
 ## P15 — Sentences
 
 - **Specified in full:** [P15: Sentences](p15-spec.md), with its scope, what is left out, the scenarios and the acceptance items. In short: 100 to 120 real sentences in kana, chosen by hand and made only of learned words, open the reading session; the learner types the line, recalls what it means, sees the translation and says whether it was clear.
+- **The [phase plan](../../p15-plan.md)** says how the phase is built and in which pull requests.
 - **After the release** (chosen on 2026-12-26). The number is that of 2026-12-11, when the sentences were taken out of P12, so P13 and P14 keep theirs.
 - **Not the phrases of P4.** 95% of the 500 phrases the content pipeline selected until 2026-12-26 were kana readings of sentences written with kanji, which [ADR 116](../adr/116-words-written-in-kana-and-varied-tasks-in-p9.md) rules out for words (point 2).
 - **Left out:** the difference between similar words (それ and あれ, くれる and もらう), put off from [P13](../history/p13.md#not-in-p13), went to the [backlog](backlog.md).

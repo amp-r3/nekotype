@@ -21,7 +21,8 @@ Not in the phase: what the spec leaves [out of scope](docs/spec/p15-spec.md#out-
 Against commit 54f55f9, on 2026-12-26:
 
 - **The draft of the table** (120 rows) passes every check of D3. Its texts and authors are those of the Japanese export that P4 pinned. A line has at most three parts, and no line has two different particle kana.
-- **A prototype** of D1 and D4–D14 played a reading to its end in Chromium: by keys on a desktop, and by taps at 360 × 280 in both languages, where the row with three lines ends at 265px. The contracts below are its contracts.
+- **The days** (D5) meet the five lines of acceptance item 2, the second with nothing to spare: the 10th sentence opens on day 14, the last day it may.
+- **A prototype** of all but D16 played a reading to its end in Chromium: by keys on a desktop, and by taps at 360 × 280 in both languages. There every line of the draft takes one row, and the sentence with three lines under its translation ends at 265px. The contracts below are its contracts.
 - **A particle inside a word** is in four words only: こんにちは, こんばんは, ってことは and なくてはならない. None of them is of the set, so a word session never shows one.
 - **Budgets** (KB gzip): initial JavaScript 31.08 of 35, first load 100.76 of 160, `session-runtime` 23.82 of 25. The prototype adds 0.3 to the first load.
 - **The bundler:** once a third chunk uses the stream mechanic, it takes that mechanic out of the runtime into a chunk of its own, which does not import the runtime, so there is no cycle ([ADR 129](docs/adr/129-the-stream-mechanic-in-the-session-runtime.md)).
@@ -44,7 +45,7 @@ In `entities/prompt/lib/word-romaji.ts`:
 - `tokenReading(matcher, index, hints = [])` is new: `learner[0]` of the hint at that token, else `tokenRomaji`. `wordRomaji(matcher, hints = [])` joins it, and `wordReading` passes the `readingHints` of the word. So the task, the word card and a line show the same reading in both modes.
 - `tokenRomaji` stays what is typed: Esc, the mnemonic beside it and the letters of a rule's introduction keep it.
 
-In `pages/learn/model/stream.ts`, `wordLine` gives `readings` by token and `particles` beside `tokens` and `reading`, and the `word` view gains `particles`:
+In `pages/learn/model/stream.ts`, `wordLine` gives `readings` by token and `particles` beside `tokens` and `reading`. The `word` view of `model/session.ts` gains `particles`, of a type that stands there:
 
 ```ts
 /** A kana read otherwise than it is written; `typed` is null where the keys of the mode are the same. */
@@ -122,8 +123,9 @@ export function isSentenceOpen(state: ModelState, sentence: SentenceEntry, now: 
 
 `entities/prompt/model/sentences.ts`, exported by the slice:
 
-- **The types:** `FormKind`, the twelve kinds; `SentenceForm` = `{ form, word, kind }`; `Sentence`, the row of D2 with `readingHints: []`, `forms: []`, `note: null` and `translators: {}` where a field is absent. Its texts are the `Texts` of `word-set.ts`.
-- **`loadSentences(): Promise<readonly Sentence[]>`** makes one request and does not keep a failure. It rejects a chunk that is not a list of rows with a number `id` and a string `text`; the build has checked the rest.
+- **The types:** `FormKind`, the twelve kinds; `SentenceForm` = `{ form, word, kind }`; `Sentence`, the row of D2 with `readingHints: []`, `forms: []`, `note: null` and `translators: {}` where a field is absent.
+- **`loadSentences(): Promise<readonly Sentence[]>`** makes one request and does not keep a failure. It narrows every field, because lint allows no type assertion.
+- **`model/read-chunk.ts`** takes the helpers of `word-set.ts` for that (`object`, `list`, `string`, `strings`, `texts`, `perLanguage` and the type `Texts`) and gains `number`; both readers use them.
 
 ### D7. The sentences read
 
@@ -176,7 +178,7 @@ export type Read = {
 - **`HeldScreen.guarded?: true`:** `advance()` does nothing in the first `MEANING_GUARD_MS` of that screen.
 - **`Judged.now?: true`:** the next task comes at once, without `ANSWER_PAUSE_MS`.
 - **The round** begins with the first task that has `round: true`, a kana or a sentence, behind the round's screen.
-- **The total** of a reading is `plan.size`, and the signal `read` holds a `Read`. Leaving before a word is read and a translation shown goes home; after that it shows the end.
+- **The total** of a reading is `plan.size`, and the signal `read` holds a `Read`. Leaving with no word read and no translation shown goes home; any other time it shows the end.
 
 ### D10. The plan and the steps of a sentence
 
@@ -199,14 +201,14 @@ export type Read = {
 - **`ui/sentences-loader.ts`**, in the runtime, has `loadSentencesUi()` and `sentencesUi()`, the module once it is in, else null. The session screen and the end draw through it: a sentence is on screen only after the load.
 - **The part `sentences`** of the dictionary holds its strings, the keys `sentence.*`.
 - **`openReading()`** asks for the code, the part and the data together, beside the words, and gives `{ session, words, sentences }`. When one of them fails, `sentences` is null, the reading has words alone, and the next one asks again. The page hands `sentences` to `startReading`.
-- **`prefetchReading()`** of the runtime asks for the same ahead of time; the home calls it (D15). It is no part of the idle prefetch, because most visits offer no reading. The part is, as is every part of the dictionary.
+- **`prefetchReading()`** of the runtime asks for the same ahead of time; the home calls it (D15). It is no part of the idle prefetch: most visits offer no reading, and offline a reading without it holds words alone. The part `sentences` is, as is every part of the dictionary.
 - **The code comes with every reading,** not only with "a sentence to show" as the spec says: the rule that knows is in it. PR 5 corrects the spec.
 
 ### D12. The steps on the screen
 
 - **The task frame** (`KanaTask`) gains two props. `step?: string` joins what makes a new controller, so that each step is attached as a new task. `foot?: ComponentChildren` is the whole key line, in place of the hints and `footEnd`.
 - **`WordToken`** (`{ text, mark, first }`) leaves `KanaWord` and is exported beside it: one markup of a token with its mark, the caret and the buffer. The controller moves the caret over a line as over a word, and a keystroke renders no component.
-- **The line** is groups of tokens, each its kana over its reading. A group ends with the token of its space, drawn empty, so that the numbers of the tokens stay the engine's. The line breaks between groups only, and the place of the reading is kept from the start.
+- **The line** is groups of tokens, each its kana over its reading. A group ends with the token of its space, drawn empty, so that the numbers of the tokens stay the engine's. The line breaks between groups only, and the place of the reading is kept from the start. `quietCaption` leaves the caption to the screen reader on a phone.
 - **`sentenceView(task, screen)`** gives the screen `{ props, labels, speech, report }`. Under the translation stand the forms, the note and the particles, in this order. `speech` is what the live region says: the line to type; its reading and `recall what it means`; the translation, the lines and the two answers with their keys.
 - **`SentenceAnswers({ onChoose })`** is two buttons on every device, with the hints `1` and `2` where there is a keyboard. Enter presses the one in focus, as anywhere; from the field it does nothing.
 - **The step of the answer counts as held:** the notice line is hidden, and the text can be selected and copied by the click rules of a held answer.
@@ -237,7 +239,7 @@ export type Read = {
 
 ## 4. Design brief
 
-The spec has no design session, so the states are a [small change](docs/design/workflow.md#a-small-change), drawn in the design system before PR 1. The decisions are numbered on from the last one there (246 on 2026-12-26). PR 1 copies the export, removes this section and writes the decision numbers into the cards. Every state is drawn in both languages; those with "phone" also at 360 × 280, by the [rules of the spec](docs/spec/p15-spec.md#screens).
+The spec has no design session, so the states are a [small change](docs/design/workflow.md#a-small-change), drawn in the design system before PR 1. The decisions are numbered on from the last one there (246 on 2026-12-26). PR 1 copies the export, leaves of this section only the numbers of the decisions, and writes them into the cards. Every state is drawn in both languages; those with "phone" also at 360px of width, a session screen in the 280px above the keyboard, by the [rules of the spec](docs/spec/p15-spec.md#screens).
 
 1. **A line being typed:** with a buffer, and with a rejected key; phone.
 2. **The recall:** without an error, and with a kana marked and the promise; phone.
@@ -267,7 +269,7 @@ The texts the spec does not have:
 
 - **Who builds what.** A strong model takes PRs 2, 5, 6, 8 and 9: the content with its licence, the session core, the keys and the hot path, and the pull request that turns the sentences on. A weaker model takes 1, 3, 4 and 7, whose decisions the plan holds in full.
 - **Reviews** before the push are in the table of §7, each in a fresh context ([`AGENTS.md`](AGENTS.md), "Git workflow").
-- **No sentence is on `/` before PR 8:** every merge deploys to production, which has learners after the release. Until then `openReading()` gives no kit. The one change they meet earlier is the reading of four words (PR 1) and the credits on `/about` (PR 7).
+- **No sentence is on `/` before PR 8:** every merge deploys to production, which has learners after the release. Until then `openReading()` gives no kit. What they meet earlier is the reading of four words (PR 1) and the credits on `/about` (PR 7).
 - **Nothing is logged.** A pull request that seems to need an event, a field of the state or a change of a schema stops and asks.
 - **The first load** gets nothing of the sentences but the glyphs `？` and `！`, the loader of the part `sentences`, the storage key and its deletion. Every pull request that touches `apps/web` gives the budgets before and after.
 - **The texts** come from the export and the spec, exactly, in both languages.
@@ -281,7 +283,7 @@ After P14 is closed, ask an agent to draw the states of §4 in the design system
 
 ### M2. The table of the sentences
 
-Read the 120 rows of the [draft](docs/research/2026-12-26-p15-sentences.tsv): the sentence, both translations and the notes. Write into the chat what to correct or remove; at least 100 must stay. The rows stand in the order they open, so a row removed from the first 15 can move the days that PR 3 checks. This can be done at any time. Blocks the merge of PR 2.
+Read the 120 rows of the [draft](docs/research/2026-12-26-p15-sentences.tsv): the sentence, both translations and the notes. Write into the chat what to correct or remove; at least 100 must stay. The rows stand in the order they open, and the 10th opens on the last day it may (§2), so for a row removed from the first ten another early one is needed. This can be done at any time. Blocks the merge of PR 2.
 
 ### M3. A reading by hand
 
@@ -289,17 +291,17 @@ After PR 8 is deployed, on a day with nothing to review: a reading by the keyboa
 
 ## 7. Pull requests
 
-| PR  | Branch                    | Depends on               | Executor | Review before the push (§5) |
-| --- | ------------------------- | ------------------------ | -------- | --------------------------- |
-| 1   | `p15-01-particles`        | P14 closed, M1           | weaker   | `/code-review medium`       |
-| 2   | `p15-02-sentence-table`   | P14, M2 before the merge | strong   | `/code-review medium`       |
-| 3   | `p15-03-open-sentences`   | PR 2                     | weaker   | `/code-review high`         |
-| 4   | `p15-04-sentences-read`   | PR 3                     | weaker   | `/code-review medium`       |
-| 5   | `p15-05-sentence-core`    | PRs 1, 4                 | strong   | `/code-review high`         |
-| 6   | `p15-06-sentence-screens` | PR 5                     | strong   | `/code-review high`         |
-| 7   | `p15-07-credits`          | PRs 1, 4                 | weaker   | `/code-review medium`       |
-| 8   | `p15-08-reading`          | PRs 6, 7                 | strong   | `/code-review high`         |
-| 9   | `p15-09-close`            | PR 8, M3                 | strong   | none                        |
+| PR  | Branch                    | Depends on                      | Executor | Review before the push (§5) |
+| --- | ------------------------- | ------------------------------- | -------- | --------------------------- |
+| 1   | `p15-01-particles`        | P14 closed, M1                  | weaker   | `/code-review medium`       |
+| 2   | `p15-02-sentence-table`   | P14 closed, M2 before the merge | strong   | `/code-review medium`       |
+| 3   | `p15-03-open-sentences`   | PR 2                            | weaker   | `/code-review high`         |
+| 4   | `p15-04-sentences-read`   | PR 3                            | weaker   | `/code-review medium`       |
+| 5   | `p15-05-sentence-core`    | PRs 1, 4                        | strong   | `/code-review high`         |
+| 6   | `p15-06-sentence-screens` | PR 5                            | strong   | `/code-review high`         |
+| 7   | `p15-07-credits`          | PRs 1, 4                        | weaker   | `/code-review medium`       |
+| 8   | `p15-08-reading`          | PRs 6, 7                        | strong   | `/code-review high`         |
+| 9   | `p15-09-close`            | PR 8, M3                        | strong   | none                        |
 
 PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
 
@@ -344,15 +346,15 @@ PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
   - unit tests (acceptance 3, the order and starting over; acceptance 7): the first five in table order without those read; 24 and 25 open sentences all read; a list with an unknown number; a broken value; the numbers of two tabs joined; no `localStorage`; the key and the list in memory gone after a reset of this tab and of another; a failed load asked for again;
   - budgets before and after: the initial JavaScript grows by the key and its deletion only;
   - preview: `/`, a session and "Reset progress" as before.
-- **Spec:** storage-sync.md ("Local storage (D18)", "Guest, sign-in and sign-out"); `docs/architecture/entities.md`.
+- **Spec:** `p15-spec.md` ("Architecture notes" and acceptance 9: what the first load does get, §5); storage-sync.md ("Local storage (D18)", "Guest, sign-in and sign-out"); `docs/architecture/entities.md`.
 - **Size:** about 450 lines.
 
 ### PR 5 — The core of a sentence
 
 - **Branch:** `p15-05-sentence-core`. **Depends on:** PRs 1, 4.
-- **Goal:** D8–D10 and the chunk of D11, without a way to open it: `openReading()` gives no kit yet.
+- **Goal:** D8–D10, and D11 but for the part of the dictionary and without a way in: `openReading()` gives no kit, and nobody calls `prefetchReading()`.
 - **Done when:**
-  - unit tests with a fake store and scheduler: the three steps with and without errors; the guard of steps 2 and 3; every key at step 3; the round with kana, with sentences, with both and with none; what is read and what is listed, left at each step; は, へ and を of a line in both modes (acceptance 5);
+  - unit tests with a fake store and scheduler: the three steps with and without errors; the guard of steps 2 and 3; every key at step 3; the round with kana, with sentences, with both and with none, and what counts as read (acceptance 3); what is listed when the reading is left at each step; は, へ and を of a line in both modes (acceptance 5);
   - a reading with sentences played by a random learner ends, writes no event, changes no item, word, setting or outbox and asks for no sync (acceptance 4);
   - the kana session, the test, the word session and a reading of words keep their tests, but for the shape of `read`;
   - the chunk that holds `stream.ts` does not import the session runtime; budgets and `e2e:latency` before and after.
@@ -362,10 +364,10 @@ PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
 ### PR 6 — The screens of a sentence
 
 - **Branch:** `p15-06-sentence-screens`. **Depends on:** PR 5.
-- **Goal:** D12 and D14, with the strings of the part `sentences`.
+- **Goal:** D12 and D14, with the part `sentences` of D11.
 - **Done when:**
   - unit tests: each step with its texts, marks and live region, in both languages (acceptance 10, the texts); the order of the lines; a digit with the report dialog open, and the focus after an answer; the title and the id of the report; a keystroke in a line renders no component;
-  - every state of §4 checked against the export at 1280 and at 360 × 280, locally with `/verify` through a temporary entry that is not committed; screenshots in the description;
+  - every state of §4 that these screens show, checked against the export at 1280 and at 360 × 280, locally with `/verify` through a temporary entry that is not committed; screenshots in the description;
   - budgets and `e2e:latency` before and after;
   - preview: a kana session, a word session and a reading as before.
 - **Spec:** `p15-spec.md` ("The steps of a sentence", "Screens"); content.md ("Attribution and reporting": the id of a sentence); `docs/architecture/learn-screens.md` and `pages.md` ("The report dialog").
@@ -384,14 +386,14 @@ PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
 ### PR 8 — A reading opens with sentences
 
 - **Branch:** `p15-08-reading`. **Depends on:** PRs 6, 7.
-- **Goal:** D11 (`openReading()` and `prefetchReading()`), D13, D15 and the stored data of D16: the sentences are on.
+- **Goal:** D13, D15, the kit in `openReading()` (D11) and the stored data of D16: the sentences are on.
 - **Done when:**
   - unit tests: the round's screen in its three forms; the end with sentences and words, with one kind and with a bar; each part of the load failing leaves a reading of words;
   - e2e `sentences.spec.ts` on a seeded log: a reading by the keyboard alone, in which Enter alone does not pass a sentence, with an error, a `not yet`, the round and the end; the list read survives a reload and goes with "Reset progress" (acceptance 7); the log is unchanged after it (acceptance 4); offline after the offer;
   - the same at 360 × 280 in both languages: every line of the chunk, put in the place of the one on screen, stands in one row, and a row with three lines ends above 280px with its three actions (acceptance 6);
   - `lazy-chunks.spec.ts`: neither chunk is asked for before the offer or the list (acceptance 9); budgets before and after;
   - preview: a reading with sentences, one left in the middle, and one with everything read.
-- **Spec:** learning-session.md ("The reading session"), learning-home.md ("`/` screen"), learning-words.md ("The word session": a word said to be known opens its sentences), `p15-spec.md` (acceptance 9: what the first load does get); `docs/architecture/learn-screens.md`; the features in `README.md`.
+- **Spec:** learning-session.md ("The reading session"), learning-home.md ("`/` screen"), learning-words.md ("The word session": a word said to be known opens its sentences), `p15-spec.md` ("Screens": the title of the round); `docs/architecture/learn-screens.md`; the features in `README.md`.
 - **Size:** about 750 lines.
 
 ### PR 9 — Close P15
@@ -409,8 +411,8 @@ PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
 
 - **P14 changes the ground.** It comes before the first pull request and touches the budgets, `/about` and the rules of CI. The first executor checks §2 again and corrects the plan.
 - **The session runtime is near its line** (23.82 of 25 KB). With the prototype the bundler takes the stream mechanic out of it. If a pull request finds it over the line all the same, `ui/session-meaning.tsx`, which only a word session draws, moves to the chunk `session-words`, behind an accessor like `wordsEndScreen()`.
-- **The review of the table moves the days.** The first sentences come from few words, so a removed row can cost days. PR 3 measures them before any screen is built.
+- **The review of the table moves the days.** The first sentences come from few words, and the line for the 10th has nothing to spare. PR 3 measures the reviewed table before any screen is built; a line not met is the maintainer's choice, between another early sentence and another line.
 - **The learner answers for themselves.** `got it` can be pressed without understanding. Nothing depends on it but which sentence comes next, so no rule guards it.
 - **A meaning before its check.** A sentence can show the meaning of a word said to be known before its second check. The spec accepts it; only words that were answered right once are concerned.
 - **Two steps pass at one press.** Enter, a tap or a held key could go through the recall and the answer unseen. Both have the guard of 0.4 s, Enter does not answer, and the e2e test of PR 8 presses it again and again.
-- **A wrong licence is worse than no sentence.** The authors are compared with the pinned export at every full build, and the credits are out before the first sentence is shown.
+- **The licence.** A sentence without the right author may not be shown. The full build compares every author with the pinned export, and the credits are out before the first sentence is shown.
