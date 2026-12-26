@@ -136,8 +136,9 @@ export function wordProps(
         }),
       };
     }
-    // The end of a run belongs to a run task (`runProps`).
+    // The end of a run and the recall of a sentence belong to their own tasks.
     case 'run':
+    case 'recall':
       return { caption, stage: word({ done: true, marks: screen.marks, reading: task.reading }) };
   }
 }

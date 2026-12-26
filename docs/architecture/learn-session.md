@@ -1,6 +1,6 @@
 # The learning session: the core and its mechanics
 
-Part of the [architecture description](README.md) of the current code. The sessions of `pages/learn`: the model and the runtime. What they draw is in [learn-screens.md](learn-screens.md).
+Part of the [architecture description](README.md) of the current code. The sessions of `pages/learn`: the model and the runtime. What they draw is in [learn-screens.md](learn-screens.md), the reading session in [learn-reading.md](learn-reading.md).
 
 ## The core
 
@@ -9,7 +9,7 @@ Part of the [architecture description](README.md) of the current code. The sessi
 - The core holds the phases (`task`, `answered`, `waiting`), the deferred record, the held answer, the ticks (`misses`, and `roundMisses` numbered within the round), the two screens of their own (a `break` view: `plan.roundKana` when the plan gives the round's first task, `plan.seen` when it gives the closing word, which waits behind it), the summary, and the `end` event after the round.
 - How a task takes its answer is its mechanic's:
   - `model/typed.ts` (one kana typed: an introduction, which takes only the romaji it shows, and a recall);
-  - `model/stream.ts` (a word typed token by token, a rule introduction on its example, P9 PR 17, and the fluency run, PR 20);
+  - `model/stream.ts` (a word typed token by token, the line of a sentence, a rule introduction on its example, P9 PR 17, and the fluency run, PR 20);
   - `model/choice.ts` (an option picked: a recognition, a contrast, hiragana or katakana? and find the error, P9 PR 18; one `pickRun` takes the pick and each kind gives its own `settle`: its event and what it shows).
 - An introduction of either kind is `model/introduction.ts`.
 - A recall's record holds its rejected keys, at most 9, and `hint` when the romaji was revealed; both outlive a restart of the task.
@@ -81,7 +81,7 @@ A recall and a build carry the `mnemonic` a reveal shows, a word and a run their
 - A word has two, both of `entities/prompt` (`lib/word-romaji.ts`):
   - **what is typed**, `tokenRomaji`: the first spelling of a token, ん as `n` where the engine takes it and `nn` elsewhere. Esc, the choice of the mnemonic beside it and a rule's example use it; a test types every shipped word so, in both modes;
   - **what is said**, `tokenReading`: the reading hint of the token, else what is typed. The two differ at a particle in strict mode.
-- `wordLine` of `model/stream.ts` gives a word's `tokens`, `readings` by token, `reading` and `particles` (`Particle`: the kana, what is said, and the keys where they differ), each kana once. The `word` and `meaning` views carry the particles to the screen.
+- `streamLine` of `model/stream.ts` gives the `ReadLine` of a text, a word or a sentence: its `tokens`, `readings` by token and `particles` (`Particle`: the kana, what is said, and the keys where they differ), each kana once. `wordLine` is that of a word of the session, with its `reading` joined. The `word` and `meaning` views carry the particles to the screen, the `sentence` view the whole line.
 
 ## The placement test
 
@@ -94,13 +94,6 @@ A recall and a build carry the `mnemonic` a reveal shows, a word and a run their
 - The screen tells the page of the end (`onEnd`) at the summary, the result and a return to `idle`.
 - `ui/session-test.tsx` draws the opening screen, the test's session line and a row (`KanaWord place`); `ui/session-test-result.tsx` (`TestResultScreen`, a chunk of its own, which the runtime imports by `loadTestResult`) the result with `KanaTable` of `widgets/kana-table` and, with a `continueFrom`, the button that starts a new test from it.
 - `LearnPage` starts a test when `placementRequest` of `entities/learn` holds one, the store is ready and no session runs or loads: it takes the request and loads the runtime with the screen of the result and the dictionary part `progress` (`loadTestRuntime`), then `openTest(track)` (a session of no words) and `startTest`; when the load fails, the home's next start is that test.
-
-## The reading session
-
-- The reading session (P12 PR 8) runs on the same core: `startReading(words)` plays `createReadingPlan({ words, rng })` (`model/reading-plan.ts`: `READ_WORDS` = 20 words at random, none twice, then the round of the kana read wrong, at most `ROUND_MAX`; it reads nothing of the model's state).
-- **The sandbox.** The core hands the mechanics `sandboxStore(store, verdictOf)` (`model/sandbox.ts`) in place of the store: it reads the view, the model's state and the statistics, gives the verdicts of the events the store would write and writes none, so the log, the intervals of K, the streak and the counters stay. `startReading` takes no `forecastBefore` and asks for no sync.
-- **The end.** The plan's end, or Leave once a word is read (one being judged settles first), sets the phase `read` with `read`: the words in the order read, each with its item and whether a kana of it was read wrong. Leave before the first word is a return to `idle`. `ui/session-reading.tsx` (`ReadingEndScreen`, in the session runtime chunk) draws it, never the summary. `lib/use-enter-key.ts` (Enter as the primary action) and `ui/session-figure.tsx` are shared by the end screens.
-- **The start.** `openReading()` of the runtime loads the index of each track with a kana introduced, leaves out one that fails and the words of `heldNow` (below), and gives `{ session, words }`, or null with no word to read: the home then says the load failed. `session.reading` gives the screen the name of its line and the line of the round.
 
 ## The word session
 
@@ -127,7 +120,7 @@ The kana table and the binding of `packages/engine` to it live in `pages/learn/l
 - `session-loader.ts` gives the runtime only once its dictionary part `session` and its stylesheet are in too (ADR 121).
 - The runtime's `openSession(track)` then loads the word chunk of the track (`entities/prompt`, by a dynamic import of the runtime) and reads each item with `wordEntry` once, dropping one that is no word of the track; a chunk that fails to load gives a session without words.
 - It loads the set of words (P13) too and hands the core `held`, the words this session leaves to the word session: `heldNow(set)` of `lib/held-words.ts` is `heldTexts` of the model on the live state, worked out once, when the session opens. Without the set nothing is held.
-- The sentences of a reading (P15): `model/sentences.ts` picks them, `lib/read-sentences.ts` keeps those read. No screen asks yet.
+- The sentences of a reading (P15): `prefetchReading()` of the runtime asks for their code (`loadSentencesUi` of `ui/sentences-loader.ts`) and their data. Nothing calls it yet, planned (P15).
 - The idle prefetch of `session-loader.ts` then calls the runtime's `prefetchWords()`, which waits for the learn store (`lib/prefetch-words.ts`) and, when it is ready, fetches the word chunk of every track with an introduced kana then, since `openWords` needs those of both (decided once: a kana introduced during a session reads no chunk while the learner types).
 - `ui/session.css` holds the styles of the tasks and options (`nk-task`, `nk-opt`; `nk-caret` stays in `app/styles/index.css`, the home draws it). The runtime imports its address and `loadSessionStyles` adds the link through `shared/ui/stylesheet.ts`, which removes a failed one so a retry asks again; a plain CSS import would not be retried by Vite. A component only a session draws puts its styles in this file.
 - The `session` part holds the strings of a session, its end and its summary (keys `session.*`), and `summary-loader.ts` loads it with the summary; `learn.session.input`, which the page itself draws, stays in the core. `dictionary-parts.test.ts` fails on a key of the core that only the screens of one part use.
@@ -137,7 +130,8 @@ The kana table and the binding of `packages/engine` to it live in `pages/learn/l
 - The session runtime and the summary panel are lazy chunks; the summary screen (its actions and the place of the panel) is part of the session runtime chunk, loaded before a session can end (ADR 067).
 - The model is a chunk of its own (`vite.config.ts` names it `model`; `check-budget.mjs` keeps it out of the initial chunk and out of every route's static imports), loaded by the learn store and shared with the session runtime.
 - The session plan (`@nekotype/model/session`: `session.ts` and `placement.ts` of the model; `words.ts` is in `model` from P12, which the home reads) is the chunk `session-plan`, which only the session runtime imports; its group takes those two modules alone (`includeDependenciesRecursively: false`), so the planner and the rest stay in `model`, and `check-budget.mjs` fails a build in which the model or a route imports it.
-- The stream mechanic and `KanaWord` are in the session runtime ([ADR 129](../adr/129-the-stream-mechanic-in-the-session-runtime.md)).
+- The stream mechanic, with what it needs of the feedback, is a chunk `stream`, which the bundler makes because three chunks use it: the runtime, `session-words` and `session-sentences`. It imports none of them, so there is no cycle ([ADR 129](../adr/129-the-stream-mechanic-in-the-session-runtime.md)). `KanaWord` is in the session runtime.
 - `shared/api`, which the sync engine and the report dialog share, is in the chunk `sync-request`: a chunk of its own would be one more file in the preload lists of the initial chunk.
-- `session-words` (`ui/session-words.tsx`) is what only a word session needs. The runtime imports it (`loadWords`), so what the two share stays in the runtime, and `prefetchSessionRuntime` fetches it.
+- `session-words` (`ui/session-words.tsx`) is what only a word session needs. The runtime imports it (`loadWords`), so what the two alone share stays in the runtime, and `prefetchSessionRuntime` fetches it.
+- `session-sentences` (`ui/session-sentences.tsx`) is the same for the sentences of a reading, without the idle prefetch: most visits offer no reading. `check-budget.mjs` keeps it out of the first load and out of every route's static imports.
 - `lib/constants.ts` holds the session's constants alone, so it is in the session runtime (`REPLAN_MS` is the home's, in `model/home.ts`).

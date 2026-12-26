@@ -41,6 +41,10 @@ export const MNEMONICS_ENTRIES = [
   'src/shared/i18n/parts/mnemonics/en.ts',
   'src/shared/i18n/parts/mnemonics/ru.ts',
 ];
+// What only the sentences of a reading need: the session runtime loads it by a dynamic import when a
+// reading opens and once the home offers one, so neither the first load nor a screen has it (P15
+// plan, D11).
+export const SENTENCES_ENTRY = 'src/pages/learn/ui/session-sentences.tsx';
 // The knowledge model is a chunk of its own, named in `vite.config.ts` (codeSplitting): the learn
 // store loads it by a dynamic import and the session runtime shares it. Never with the first load,
 // never a static import of a route (P7 plan, D22). A shared chunk has no `src` in the manifest, so
@@ -103,6 +107,30 @@ function staticImports(manifest, key, initial) {
   };
   visit(key);
   return seen;
+}
+
+/**
+ * A chain of chunks that import each other statically, first and last the same; null when there is
+ * none. A binding read while such chunks are evaluated can be undefined, in production only (ADR 129).
+ */
+function importCycle(manifest) {
+  const done = new Set();
+  const visit = (key, path) => {
+    const at = path.indexOf(key);
+    if (at !== -1) return [...path.slice(at), key];
+    if (done.has(key)) return null;
+    for (const dep of manifest[key]?.imports ?? []) {
+      const cycle = visit(dep, [...path, key]);
+      if (cycle !== null) return cycle;
+    }
+    done.add(key);
+    return null;
+  };
+  for (const key of Object.keys(manifest)) {
+    const cycle = visit(key, []);
+    if (cycle !== null) return cycle;
+  }
+  return null;
 }
 
 /**
@@ -191,12 +219,16 @@ export function checkBudget(distDir) {
     }
   }
 
-  // The sync engine, the kana details, the word card and the mnemonics stay chunks of their own that
-  // no first load and no screen pulls in.
+  const cycle = importCycle(manifest);
+  if (cycle !== null) failures.push(`Chunks import each other statically: ${cycle.join(' -> ')}`);
+
+  // The sync engine, the kana details, the word card, the sentences of a reading and the mnemonics
+  // stay chunks of their own that no first load and no screen pulls in.
   for (const [entry, what] of [
     [SYNC_ENTRY, 'The sync engine'],
     [DETAILS_ENTRY, 'The kana details dialog'],
     [WORD_CARD_ENTRY, 'The word card'],
+    [SENTENCES_ENTRY, 'The code of the sentences'],
     ...MNEMONICS_ENTRIES.map((entry) => [entry, 'A mnemonics part']),
   ]) {
     const lazyChunk = manifest[entry];

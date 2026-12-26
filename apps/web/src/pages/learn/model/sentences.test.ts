@@ -5,7 +5,7 @@ import type { ModelState } from '@nekotype/model';
 import { intro } from '@nekotype/model/testing';
 import type { Sentence } from '@/entities/prompt';
 import { addReadId, clearReadIds, readIds } from '../lib/read-sentences';
-import { pickSentences } from './sentences';
+import { openSentenceKit, pickSentences } from './sentences';
 
 /** い is introduced, so a line of い alone is open. */
 const STATE: ModelState = foldLog([intro('hiragana:い', { at: 0, n: 1 })], { stats: false }).state;
@@ -63,5 +63,18 @@ describe('pickSentences', () => {
   it('is not moved by a number the table does not have', () => {
     addReadId(999);
     expect(picked(rows(2))).toEqual([2, 1]);
+  });
+});
+
+describe('openSentenceKit', () => {
+  it('makes a kit of the sentences picked', () => {
+    const kit = openSentenceKit(rows(7), STATE, NOW);
+    expect(kit?.plan([], { next: () => 0 }).size).toBe(5);
+    expect(kit?.end()).toEqual([]);
+  });
+
+  it('gives none without a sentence to read, or without a state', () => {
+    expect(openSentenceKit([sentence(1, 'ねこ')], STATE, NOW)).toBeNull();
+    expect(openSentenceKit(rows(7), null, NOW)).toBeNull();
   });
 });

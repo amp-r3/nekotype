@@ -20,6 +20,7 @@ import type {
   HeldScreen,
   Judged,
   Particle,
+  ReadLine,
   SessionStore,
   TaskContext,
   TaskPort,
@@ -29,10 +30,11 @@ import type {
 } from './session';
 
 // The stream mechanic of a session (P9 plan, D21, D22): a word typed as one stream, token by token,
-// the introduction of a rule on an example word, the fluency run, and a row of the placement test
-// (P11 plan, D6), which is typed as a run and shows nothing after it. A key handler pushes the
-// key and writes the DOM through the port; the answers of the tokens, their verdicts and the screens
-// of the error come in `record`, which the core defers.
+// the line of a sentence, typed as a word is (P15 plan, D10), the introduction of a rule on an
+// example word, the fluency run, and a row of the placement test (P11 plan, D6), which is typed as a
+// run and shows nothing after it. A key handler pushes the key and writes the DOM through the port;
+// the answers of the tokens, their verdicts and the screens of the error come in `record`, which the
+// core defers.
 
 type Stream = {
   readonly matcher: Matcher;
@@ -226,7 +228,7 @@ function streamRun({ matcher, record }: Stream, ctx: TaskContext): TaskRun {
   };
 }
 
-/** A word read: what its recorded answers were judged to be. */
+/** A word or a line read: what its recorded answers were judged to be. */
 export type ReadingDone = {
   /** The kana judged `wrong`, each once. */
   readonly wrong: readonly LearnKanaKey[];
@@ -238,17 +240,20 @@ export type ReadingDone = {
   readonly screens: readonly HeldScreen[];
 };
 
-/** What follows a word read, once its events are written: its last screens, or a question. */
+/** What follows a word or a line read, once its events are written: its last screens, or a question. */
 export type AfterReading = (done: ReadingDone, store: SessionStore) => Judged;
 
-/** A finished word: its events, then the screens of its errors and what `after` puts behind them. */
+/**
+ * A finished word or line, `text`: its events, then the screens of its errors and what `after` puts
+ * behind them.
+ */
 function recordWord(
-  word: WordEntry,
+  text: string,
   matcher: Matcher,
   after: AfterReading,
 ): (answers: readonly TokenAnswer[], store: SessionStore) => Judged {
   return (answers, store) => {
-    const verdicts = store.recordTokens({ task: 'word', w: word.text, answers }) ?? [];
+    const verdicts = store.recordTokens({ task: 'word', w: text, answers }) ?? [];
     const tokens = answerTokens(matcher);
     const marks: Record<number, KanaWordMark> = {};
     const ruleMarks: Record<number, KanaWordMark> = {};
@@ -411,7 +416,7 @@ function marksOfRule(
  * っX has that of X; っ, ー and a kana without one have none, nor has the particle は shown as `wa`:
  * the mnemonic says `ha`.
  */
-function mnemonicsOf(matcher: Matcher): readonly (string | null)[] {
+export function mnemonicsOf(matcher: Matcher): readonly (string | null)[] {
   return matcher.tokens.map(({ kanaKey }, index) =>
     kanaKey !== null &&
     isLearnKanaKey(kanaKey) &&
@@ -421,23 +426,13 @@ function mnemonicsOf(matcher: Matcher): readonly (string | null)[] {
   );
 }
 
-/** A word as a stream takes it, with its kana and its reading. */
-export type WordLine = {
-  readonly matcher: Matcher;
-  /** The kana by token. */
-  readonly tokens: readonly string[];
-  /** The romaji by token and joined, a particle as it is said. */
-  readonly readings: readonly string[];
-  readonly reading: string;
-  /** Each kana read as a particle once, in the order of the line. */
-  readonly particles: readonly Particle[];
-};
+/** A text as a stream takes it: a word, or the line of a sentence. */
+export type StreamLine = ReadLine & { readonly matcher: Matcher };
 
-export function wordLine(
-  text: string,
-  { items, strictness }: Pick<TaskContext, 'items' | 'strictness'>,
-): WordLine {
-  const word: Pick<WordItem, 'text' | 'readingHints'> = items.get(text) ?? { text };
+export function streamLine(
+  word: Pick<WordItem, 'text' | 'readingHints'>,
+  strictness: TaskContext['strictness'],
+): StreamLine {
   const { readingHints = [] } = word;
   const matcher = compile([wordPrompt(word)], strictness);
   const tokens = matcher.tokens.map((token) => token.glyph);
@@ -450,13 +445,26 @@ export function wordLine(
     const typed = tokenRomaji(matcher, index);
     particles.set(kana, { kana, said, typed: typed === said ? null : typed });
   });
-  return {
-    matcher,
-    tokens,
-    readings,
-    reading: readings.join(''),
-    particles: [...particles.values()],
-  };
+  return { matcher, tokens, readings, particles: [...particles.values()] };
+}
+
+/** A word of the session by its text; `reading` is its readings joined. */
+export function wordLine(
+  text: string,
+  { items, strictness }: Pick<TaskContext, 'items' | 'strictness'>,
+): StreamLine & { readonly reading: string } {
+  const line = streamLine(items.get(text) ?? { text }, strictness);
+  return { ...line, reading: line.readings.join('') };
+}
+
+/** The typing of a word or of a line: `after` is what its answer leads to. */
+export function readingRun(
+  text: string,
+  matcher: Matcher,
+  ctx: TaskContext,
+  after: AfterReading,
+): TaskRun {
+  return streamRun({ matcher, record: recordWord(text, matcher, after) }, ctx);
 }
 
 /** A word to type: `use` is what for, `after` what its answer leads to. */
@@ -481,7 +489,7 @@ export function wordTask(
       closing,
       mnemonics: mnemonicsOf(matcher),
     },
-    run: streamRun({ matcher, record: recordWord(word, matcher, after) }, ctx),
+    run: readingRun(text, matcher, ctx, after),
   };
 }
 

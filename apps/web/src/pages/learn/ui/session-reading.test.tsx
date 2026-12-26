@@ -40,7 +40,7 @@ describe('the end of a reading session (P12 plan, D10; decision 201)', () => {
       render(
         <>
           <input ref={ref} />
-          <ReadingEndScreen read={read} onHome={onHome} inputRef={ref} />
+          <ReadingEndScreen read={{ words: read, sentences: [] }} onHome={onHome} inputRef={ref} />
         </>,
         container,
       );

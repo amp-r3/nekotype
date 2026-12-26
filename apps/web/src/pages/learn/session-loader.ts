@@ -8,6 +8,7 @@ import type {
   openSummaryModel,
   openTest,
   openWords,
+  prefetchReading,
   prefetchWords,
   ReadingEndScreen,
   SessionScreen,
@@ -22,6 +23,7 @@ type SessionRuntime = {
   readonly openReading: typeof openReading;
   readonly openWords: typeof openWords;
   readonly openSummaryModel: typeof openSummaryModel;
+  readonly prefetchReading: typeof prefetchReading;
   readonly prefetchWords: typeof prefetchWords;
   readonly loadTestResult: typeof loadTestResult;
   readonly loadWords: typeof loadWords;

@@ -48,6 +48,19 @@ describe('the plan of a reading session (P12 plan, D10)', () => {
     expect(plan.roundSize).toBe(0);
   });
 
+  it('leaves the tasks that sentences take, and says how many it has before the round', () => {
+    const words = wordsOf();
+    const sizeOf = (count: number, taken?: number): number =>
+      createReadingPlan({
+        words: words.slice(0, count),
+        rng: seededRng(3),
+        ...(taken === undefined ? {} : { taken }),
+      }).size;
+    expect(sizeOf(words.length)).toBe(READ_WORDS);
+    expect(sizeOf(words.length, 5)).toBe(READ_WORDS - 5);
+    expect(sizeOf(3, 5)).toBe(3);
+  });
+
   it('draws with the Rng: another seed, other words', () => {
     const words = wordsOf();
     const draw = (seed: number): string[] =>

@@ -134,11 +134,11 @@ describe('a reading session (P12 plan, D10)', () => {
     }
 
     expect(session.phase.value).toBe('read');
-    expect(session.read.value?.map(({ word }) => word.text)).toEqual(read);
-    expect(session.read.value?.filter((w) => w.wrong).map(({ word }) => word.text)).toEqual([
+    expect(session.read.value?.words.map(({ word }) => word.text)).toEqual(read);
+    expect(session.read.value?.words.filter((w) => w.wrong).map(({ word }) => word.text)).toEqual([
       ...wrong,
     ]);
-    expect(session.read.value?.[0]?.item?.id).toBe(`w:hiragana:${read[0] ?? ''}`);
+    expect(session.read.value?.words[0]?.item?.id).toBe(`w:hiragana:${read[0] ?? ''}`);
     expect(session.summary.value).toBeNull();
     expect(session.result.value).toBeNull();
     // Leaving after the end keeps it.
@@ -187,8 +187,8 @@ describe('a reading session (P12 plan, D10)', () => {
     env.session.startReading(env.words);
     readWord(env, 'q');
     env.session.leave();
-    expect(env.session.read.value).toHaveLength(1);
-    expect(env.session.read.value?.[0]?.wrong).toBe(false);
+    expect(env.session.read.value?.words).toHaveLength(1);
+    expect(env.session.read.value?.words[0]?.wrong).toBe(false);
   });
 
   describe('Leave', () => {
@@ -207,7 +207,7 @@ describe('a reading session (P12 plan, D10)', () => {
       const read = [readWord(env), readWord(env, 'qq'), readWord(env)];
       env.session.leave();
       expect(env.session.phase.value).toBe('read');
-      expect(env.session.read.value?.map(({ word, wrong }) => [word.text, wrong])).toEqual([
+      expect(env.session.read.value?.words.map(({ word, wrong }) => [word.text, wrong])).toEqual([
         [read[0], false],
         [read[1], true],
         [read[2], false],
@@ -224,7 +224,7 @@ describe('a reading session (P12 plan, D10)', () => {
       expect(env.session.phase.value).toBe('answered');
       env.timers.drain();
       expect(env.session.phase.value).toBe('read');
-      expect(env.session.read.value?.map(({ word }) => word.text)).toEqual([task.text]);
+      expect(env.session.read.value?.words.map(({ word }) => word.text)).toEqual([task.text]);
     });
   });
 
