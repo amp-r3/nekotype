@@ -45,7 +45,7 @@ From P9 a session is made by the session plan of the model (`createSessionPlan`,
 
 ## The reading session
 
-Reading words when nothing is due (P12, design decision 201), offered by [`/`](learning-home.md#-screen). It runs on the screen of a learning session, its line `reading · 12 of 20` / `чтение · 12 из 20`.
+Reading words when nothing is due (P12, design decision 201), offered by [`/`](learning-home.md#-screen). It runs on the screen of a learning session, its line `reading · 12 of 20` / `чтение · 12 из 20`. Short sentences will open it: planned (P15), [its specification](p15-spec.md).
 
 - **The words:** `READ_WORDS` = 20 drawn at random, none twice, from the words of both tracks the learner can read, without those [left to the word session](learning-words.md#the-word-session), each a word task as in a session, its errors shown the same way; the promise names the reading: `ぬ comes back at the end of the reading` / `ぬ вернётся в конце чтения`. There is no closing word, rule introduction or run.
 - **The round:** then each kana read wrong (verdict `wrong`) comes back once as a recall, in the order of its first error, at most `ROUND_MAX` = 5, behind the round's screen, which says `each comes back once, then the end` / `каждая вернётся один раз, затем конец`.

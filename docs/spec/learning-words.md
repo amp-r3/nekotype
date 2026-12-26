@@ -8,10 +8,10 @@ The numbers of this file (days, words, tasks, hours) are checked on the simulato
 
 ## The set
 
-- **About 370 words:** those of the N5 and N4 lists, and those seen at least 3 times in the sentences of P15. A word is in only when kana is its usual spelling. A word the sentences use only as a name or inside another word (マイク, ルーム) is out, and so are forms and patterns of grammar (したい, みたい).
+- **About 370 words:** those of the N5 and N4 lists, and those seen at least 3 times in the sentences that Tatoeba has in kana alone. A word is in only when kana is its usual spelling. A word the sentences use only as a name or inside another word (マイク, ルーム) is out, and so are forms and patterns of grammar (したい, みたい).
 - **The table** [`kana-words.tsv`](../../packages/content/kana-words.tsv) holds the words in the order they are learned, the most frequent in those sentences first. Claude drafts it and the maintainer reviews it whole.
 - **A meaning** is one or two words, in English and in Russian: what the word mostly means when it is written in kana. It is the one meaning of the word everywhere in the app, the lists and the card included, in place of the dictionary's.
-- **A word written in both scripts** is one record. Its main spelling is the more frequent one in the sentences of P15; with a difference under 3, the more frequent one in the whole of Tatoeba; in a tie, the hiragana. The other spelling stays a word to read: it has the same meaning and no questions, and its card says that it is the same word as バカ and shows its state.
+- **A word written in both scripts** is one record. Its main spelling is the more frequent one in those sentences; with a difference under 3, the more frequent one in the whole of Tatoeba; in a tie, the hiragana. The other spelling stays a word to read: it has the same meaning and no questions, and its card says that it is the same word as バカ and shows its state.
 - **A change of the table** never loses progress. The log names a word by its main spelling, which stays once the word has shipped; meanings, hints and groups may change. The events of a word taken out stay in the log and count for nothing.
 - **The words outside the set** work as before P13: they are read in a session, listed and have a card. They have a Russian meaning too, written for the project in [`word-meanings-ru.tsv`](../../packages/content/word-meanings-ru.tsv): it gives the usual sense of the kana spelling first, so it can differ from the English one, which is an extract of the dictionary. The Russian interface shows it everywhere, and a list shows its part before the first `;`. When these meanings have not loaded, the English one stands in their place, marked `англ.` in the task and on the card; a list has one line above it instead of the marks. The English interface has no marks and does not load them.
 
@@ -62,7 +62,7 @@ Within the rules, a meaning the learner has confused with this word comes first.
 - **A group** names words close in meaning (`this-that`, `very`), and a word can be in several. Two words of one group never stand in one question, however their meanings are worded: そこ "there" and あそこ "over there". They are not learned at the same time either: the second is introduced once the first is learned. A word said to be known does not hold back its group, because nothing is being learned there.
 - **The groups are the same in both languages:** an overlap in one of them is enough, and a pair in doubt is close. They hold synonyms, forms of one word, and pairs in which the meaning shown for one word is also a common meaning of the other: ついてる "to be lucky" is also said of a lamp that is on, so it is in the group of つく. A rare word with the same spelling makes no group: おごる "to treat" may stand beside "to be conceited", the meaning of 驕る.
 - **The check.** The content build fails when two words, or a word and a spare meaning, that can stand in one question (one alphabet, one part of speech) and have no common group show the same meaning in English or in Russian.
-- **P13 does not ask for the difference inside a group** (それ and あれ, くれる and もらう): it needs sentences, so it is left to P15.
+- **P13 does not ask for the difference inside a group** (それ and あれ, くれる and もらう): it needs a lesson with sentences of its own, so it is in the [backlog](backlog.md).
 
 ## Hints
 
