@@ -1,5 +1,6 @@
 import type { Track } from '@nekotype/shared/types';
 import { isObject } from '@nekotype/shared/runtime';
+import { withRussian } from './russian';
 import { loadWordSet } from './word-set';
 import type { LoadedSet, SetItem } from './word-set';
 
@@ -127,14 +128,17 @@ const words = /* @__PURE__ */ createWordLoader({
   katakana: () => import('../content/words-katakana.json'),
 });
 
-/** The word chunk of a track, by dynamic import; it rejects when the chunk cannot be loaded. */
+/**
+ * The word chunk of a track, by dynamic import, with its Russian meanings in the Russian interface;
+ * it rejects when the chunk cannot be loaded.
+ */
 export function loadWordItems(track: Track): Promise<readonly WordItem[]> {
-  return words.loadWordItems(track);
+  return withRussian(track, words.loadWordItems(track));
 }
 
 /** Fetches the word chunk of a track ahead of time; a failure is ignored. */
 export function prefetchWords(track: Track): Promise<void> {
-  return words.prefetchWords(track);
+  return withRussian(track, words.prefetchWords(track));
 }
 
 /** The word chunk of a track without the set, for the word index. */

@@ -18,11 +18,11 @@
   {
     "id": "w:katakana:アイス",
     "meaning": {
-      "en": "ice; ice cream; ice pop"
+      "en": "ice cream; ice pop; iced (of a drink)"
     },
     "script": "katakana",
     "short": {
-      "en": "ice"
+      "en": "ice cream"
     },
     "text": "アイス"
   },
@@ -181,18 +181,18 @@
   {
     "id": "w:katakana:アピール",
     "meaning": {
-      "en": "appeal (e.g. for peace); appeal (of something)"
+      "en": "calling attention to, showing off; appeal, plea; allure"
     },
     "script": "katakana",
     "short": {
-      "en": "appeal"
+      "en": "calling attention to"
     },
     "text": "アピール"
   },
   {
     "id": "w:katakana:アフィリエイト",
     "meaning": {
-      "en": "affiliate"
+      "en": "affiliate marketing"
     },
     "script": "katakana",
     "text": "アフィリエイト"
@@ -359,7 +359,7 @@
   {
     "id": "w:katakana:イカ",
     "meaning": {
-      "en": "cuttlefish"
+      "en": "squid, cuttlefish"
     },
     "script": "katakana",
     "text": "イカ"
@@ -578,7 +578,7 @@
   {
     "id": "w:katakana:ウィンドウ",
     "meaning": {
-      "en": "window; window (shop display)"
+      "en": "window (on a screen); shop window"
     },
     "script": "katakana",
     "short": {
@@ -772,11 +772,11 @@
   {
     "id": "w:katakana:エクストラ",
     "meaning": {
-      "en": "extra (e.g. in a film); extra"
+      "en": "extra, additional; extra (in a film)"
     },
     "script": "katakana",
     "short": {
-      "en": "extra"
+      "en": "extra, additional"
     },
     "text": "エクストラ"
   },
@@ -1113,11 +1113,11 @@
   {
     "id": "w:katakana:カチカチ",
     "meaning": {
-      "en": "ticktock; chinking (e.g. of a hammer against rock)"
+      "en": "rock-hard, frozen stiff; ticktock, clicking"
     },
     "script": "katakana",
     "short": {
-      "en": "ticktock"
+      "en": "rock-hard, frozen stiff"
     },
     "text": "カチカチ"
   },
@@ -1213,7 +1213,7 @@
   {
     "id": "w:katakana:カモメ",
     "meaning": {
-      "en": "common gull (Larus canus); gull (Laridae spp.)"
+      "en": "seagull; common gull (Larus canus)"
     },
     "script": "katakana",
     "short": {
@@ -1376,7 +1376,7 @@
   {
     "id": "w:katakana:ガシガシ",
     "meaning": {
-      "en": "boisterously"
+      "en": "vigorously, roughly"
     },
     "script": "katakana",
     "text": "ガシガシ"
@@ -1621,7 +1621,7 @@
   {
     "id": "w:katakana:キー",
     "meaning": {
-      "en": "key (for a lock)"
+      "en": "key (for a lock); key (of a keyboard); key (in music)"
     },
     "script": "katakana",
     "short": {
@@ -1729,7 +1729,7 @@
   {
     "id": "w:katakana:クリエイター",
     "meaning": {
-      "en": "creator; creative"
+      "en": "creator; creative professional, content creator"
     },
     "script": "katakana",
     "short": {
@@ -1873,7 +1873,7 @@
   {
     "id": "w:katakana:グリーン",
     "meaning": {
-      "en": "green (colour); green (energy, car, etc.); greenland"
+      "en": "green; eco-friendly; green space, lawn"
     },
     "script": "katakana",
     "short": {
@@ -2082,7 +2082,7 @@
   {
     "id": "w:katakana:コロコロ",
     "meaning": {
-      "en": "(rolling) along"
+      "en": "rolling along; constantly (changing)"
     },
     "script": "katakana",
     "short": {
@@ -2093,11 +2093,11 @@
   {
     "id": "w:katakana:コロナ",
     "meaning": {
-      "en": "corona; coronavirus; COVID-19"
+      "en": "coronavirus, COVID-19; corona (of the sun)"
     },
     "script": "katakana",
     "short": {
-      "en": "corona"
+      "en": "coronavirus, COVID-19"
     },
     "text": "コロナ"
   },
@@ -2231,7 +2231,7 @@
   {
     "id": "w:katakana:コード",
     "meaning": {
-      "en": "code; code; code"
+      "en": "code; cord, cable; chord"
     },
     "script": "katakana",
     "short": {
@@ -2648,11 +2648,11 @@
   {
     "id": "w:katakana:シリアル",
     "meaning": {
-      "en": "serial; cereal"
+      "en": "(breakfast) cereal; serial (in compounds)"
     },
     "script": "katakana",
     "short": {
-      "en": "serial"
+      "en": "cereal"
     },
     "text": "シリアル"
   },
@@ -3128,18 +3128,18 @@
   {
     "id": "w:katakana:スパム",
     "meaning": {
-      "en": "Spam (canned luncheon meat)"
+      "en": "spam (unwanted messages); Spam (canned meat)"
     },
     "script": "katakana",
     "short": {
-      "en": "Spam, canned meat"
+      "en": "spam"
     },
     "text": "スパム"
   },
   {
     "id": "w:katakana:スピーカー",
     "meaning": {
-      "en": "speaker"
+      "en": "loudspeaker, speaker"
     },
     "script": "katakana",
     "text": "スピーカー"
@@ -3326,7 +3326,7 @@
   {
     "id": "w:katakana:スーパー",
     "meaning": {
-      "en": "supermarket; subtitles; superheterodyne"
+      "en": "supermarket; subtitles; super (in compounds)"
     },
     "script": "katakana",
     "short": {
@@ -3543,7 +3543,7 @@
   {
     "id": "w:katakana:タイム",
     "meaning": {
-      "en": "time (for, to do); time (to finish a race, lap, etc.)"
+      "en": "time (in a race); time-out; time (in compounds)"
     },
     "script": "katakana",
     "short": {
@@ -3627,7 +3627,7 @@
   {
     "id": "w:katakana:タブ",
     "meaning": {
-      "en": "tab (character, key); tab (in a window)"
+      "en": "tab (in a window); tab (key, character)"
     },
     "script": "katakana",
     "short": {
@@ -3725,11 +3725,11 @@
   {
     "id": "w:katakana:ダウン",
     "meaning": {
-      "en": "fall; knocking down"
+      "en": "decrease; out of action (illness, crash); down jacket"
     },
     "script": "katakana",
     "short": {
-      "en": "fall"
+      "en": "decrease"
     },
     "text": "ダウン"
   },
@@ -3763,11 +3763,11 @@
   {
     "id": "w:katakana:ダラダラ",
     "meaning": {
-      "en": "in drops; gently (sloping); sluggishly"
+      "en": "lazily, sluggishly; dragging on; dripping (of sweat)"
     },
     "script": "katakana",
     "short": {
-      "en": "in drops"
+      "en": "lazily, sluggishly"
     },
     "text": "ダラダラ"
   },
@@ -3925,12 +3925,9 @@
   {
     "id": "w:katakana:チラシ",
     "meaning": {
-      "en": "leaflet; scattering"
+      "en": "leaflet, flyer"
     },
     "script": "katakana",
-    "short": {
-      "en": "leaflet"
-    },
     "text": "チラシ"
   },
   {
@@ -4207,11 +4204,11 @@
   {
     "id": "w:katakana:トップ",
     "meaning": {
-      "en": "top; top position; senior management"
+      "en": "first place, leader; senior management; top"
     },
     "script": "katakana",
     "short": {
-      "en": "top"
+      "en": "first place, leader"
     },
     "text": "トップ"
   },
@@ -4422,7 +4419,7 @@
   {
     "id": "w:katakana:ドライ",
     "meaning": {
-      "en": "dry; dry (tone, humour, etc.); dry (of alcohol)"
+      "en": "dry; unemotional, businesslike; dry (of alcohol)"
     },
     "script": "katakana",
     "short": {
@@ -4433,11 +4430,11 @@
   {
     "id": "w:katakana:ドライブ",
     "meaning": {
-      "en": "drive; to (go for a) drive; to drive (e.g. a car)"
+      "en": "drive, trip by car; disk drive"
     },
     "script": "katakana",
     "short": {
-      "en": "drive"
+      "en": "drive, trip by car"
     },
     "text": "ドライブ"
   },
@@ -4474,12 +4471,9 @@
   {
     "id": "w:katakana:ドル",
     "meaning": {
-      "en": "dollar; money"
-    },
-    "script": "katakana",
-    "short": {
       "en": "dollar"
     },
+    "script": "katakana",
     "text": "ドル"
   },
   {
@@ -4628,20 +4622,23 @@
   {
     "id": "w:katakana:ネイビー",
     "meaning": {
-      "en": "navy; navy blue"
+      "en": "navy blue; navy"
     },
     "script": "katakana",
     "short": {
-      "en": "navy"
+      "en": "navy blue"
     },
     "text": "ネイビー"
   },
   {
     "id": "w:katakana:ネイル",
     "meaning": {
-      "en": "nail"
+      "en": "manicure, nail art; fingernail"
     },
     "script": "katakana",
+    "short": {
+      "en": "manicure, nail art"
+    },
     "text": "ネイル"
   },
   {
@@ -4913,11 +4910,11 @@
   {
     "id": "w:katakana:ハンドル",
     "meaning": {
-      "en": "handle; steering wheel; handlebar"
+      "en": "steering wheel; handlebars; handle"
     },
     "script": "katakana",
     "short": {
-      "en": "handle"
+      "en": "steering wheel"
     },
     "text": "ハンドル"
   },
@@ -5079,11 +5076,11 @@
   {
     "id": "w:katakana:バック",
     "meaning": {
-      "en": "back; background; backing"
+      "en": "reversing, going backwards; background; back, rear"
     },
     "script": "katakana",
     "short": {
-      "en": "back"
+      "en": "reversing, going backwards"
     },
     "text": "バック"
   },
@@ -5168,11 +5165,11 @@
   {
     "id": "w:katakana:バーゲン",
     "meaning": {
-      "en": "bargain; bargain sale"
+      "en": "bargain sale; bargain"
     },
     "script": "katakana",
     "short": {
-      "en": "bargain"
+      "en": "bargain sale"
     },
     "text": "バーゲン"
   },
@@ -5304,9 +5301,12 @@
   {
     "id": "w:katakana:パラパラ",
     "meaning": {
-      "en": "para para"
+      "en": "sprinkling (rain, salt); loose (of rice); para para (dance)"
     },
     "script": "katakana",
+    "short": {
+      "en": "sprinkling"
+    },
     "text": "パラパラ"
   },
   {
@@ -5421,11 +5421,11 @@
   {
     "id": "w:katakana:ヒアリング",
     "meaning": {
-      "en": "listening (esp. in foreign language education)"
+      "en": "interview, fact-finding; public hearing; listening practice"
     },
     "script": "katakana",
     "short": {
-      "en": "listening comprehension"
+      "en": "interview, fact-finding"
     },
     "text": "ヒアリング"
   },
@@ -5443,11 +5443,11 @@
   {
     "id": "w:katakana:ヒット",
     "meaning": {
-      "en": "hit; hit; hit"
+      "en": "hit, success; base hit (in baseball); hit, blow"
     },
     "script": "katakana",
     "short": {
-      "en": "hit"
+      "en": "hit, success"
     },
     "text": "ヒット"
   },
@@ -5497,7 +5497,7 @@
   {
     "id": "w:katakana:ビジネスマン",
     "meaning": {
-      "en": "businessman"
+      "en": "businessperson, office worker"
     },
     "script": "katakana",
     "text": "ビジネスマン"
@@ -5540,17 +5540,23 @@
   {
     "id": "w:katakana:ビニール",
     "meaning": {
-      "en": "vinyl"
+      "en": "plastic (film, bags), vinyl"
     },
     "script": "katakana",
+    "short": {
+      "en": "plastic, vinyl"
+    },
     "text": "ビニール"
   },
   {
     "id": "w:katakana:ビラ",
     "meaning": {
-      "en": "villa"
+      "en": "leaflet; villa"
     },
     "script": "katakana",
+    "short": {
+      "en": "leaflet"
+    },
     "text": "ビラ"
   },
   {
@@ -5629,12 +5635,9 @@
   {
     "id": "w:katakana:ピクニック",
     "meaning": {
-      "en": "picnic; outing"
-    },
-    "script": "katakana",
-    "short": {
       "en": "picnic"
     },
+    "script": "katakana",
     "text": "ピクニック"
   },
   {
@@ -5648,11 +5651,11 @@
   {
     "id": "w:katakana:ピッタリ",
     "meaning": {
-      "en": "tightly; exactly; suddenly (stopping)"
+      "en": "exactly, perfectly (fitting); tightly; suddenly (stopping)"
     },
     "script": "katakana",
     "short": {
-      "en": "tightly"
+      "en": "exactly, perfectly"
     },
     "text": "ピッタリ"
   },
@@ -5806,14 +5809,6 @@
     "text": "フェアウェイ"
   },
   {
-    "id": "w:katakana:フェラチオ",
-    "meaning": {
-      "en": "fellatio"
-    },
-    "script": "katakana",
-    "text": "フェラチオ"
-  },
-  {
     "id": "w:katakana:フォーク",
     "meaning": {
       "en": "fork; forkball"
@@ -5835,9 +5830,12 @@
   {
     "id": "w:katakana:フラグ",
     "meaning": {
-      "en": "flag"
+      "en": "flag (in a program); sign of what will happen (in a story)"
     },
     "script": "katakana",
+    "short": {
+      "en": "flag"
+    },
     "text": "フラグ"
   },
   {
@@ -5859,9 +5857,12 @@
   {
     "id": "w:katakana:フレア",
     "meaning": {
-      "en": "flare"
+      "en": "flare (of a skirt); solar flare"
     },
     "script": "katakana",
+    "short": {
+      "en": "flare"
+    },
     "text": "フレア"
   },
   {
@@ -5875,22 +5876,22 @@
   {
     "id": "w:katakana:フロント",
     "meaning": {
-      "en": "front (aspect, weather, war-front, etc.)"
+      "en": "front desk, reception; front"
     },
     "script": "katakana",
     "short": {
-      "en": "front, front desk"
+      "en": "front desk, reception"
     },
     "text": "フロント"
   },
   {
     "id": "w:katakana:フワフワ",
     "meaning": {
-      "en": "lightly (floating, drifting, etc.); soft; unsteadily"
+      "en": "soft, fluffy; lightly (floating); unsteadily"
     },
     "script": "katakana",
     "short": {
-      "en": "fluffy, floating"
+      "en": "soft, fluffy"
     },
     "text": "フワフワ"
   },
@@ -5940,11 +5941,11 @@
   {
     "id": "w:katakana:ブル",
     "meaning": {
-      "en": "bull; bull; bulldog"
+      "en": "stock-market bull; bulldog; bulldozer"
     },
     "script": "katakana",
     "short": {
-      "en": "bull"
+      "en": "stock-market bull"
     },
     "text": "ブル"
   },
@@ -6027,11 +6028,11 @@
   {
     "id": "w:katakana:プリント",
     "meaning": {
-      "en": "print; handout"
+      "en": "handout, printed sheet; printing"
     },
     "script": "katakana",
     "short": {
-      "en": "print"
+      "en": "handout, printed sheet"
     },
     "text": "プリント"
   },
@@ -6062,7 +6063,7 @@
   {
     "id": "w:katakana:プロ",
     "meaning": {
-      "en": "professional; program; production"
+      "en": "professional; program; production company"
     },
     "script": "katakana",
     "short": {
@@ -6141,9 +6142,12 @@
   {
     "id": "w:katakana:ベスト",
     "meaning": {
-      "en": "best"
+      "en": "best; vest, waistcoat"
     },
     "script": "katakana",
+    "short": {
+      "en": "best"
+    },
     "text": "ベスト"
   },
   {
@@ -6225,7 +6229,7 @@
   {
     "id": "w:katakana:ベロ",
     "meaning": {
-      "en": "tongue; tongue (of a shoe)"
+      "en": "tongue (colloquial); tongue (of a shoe)"
     },
     "script": "katakana",
     "short": {
@@ -6402,11 +6406,11 @@
   {
     "id": "w:katakana:ボーイ",
     "meaning": {
-      "en": "boy; bellboy"
+      "en": "waiter, bellboy; boy"
     },
     "script": "katakana",
     "short": {
-      "en": "boy"
+      "en": "waiter, bellboy"
     },
     "text": "ボーイ"
   },
@@ -6545,7 +6549,7 @@
   {
     "id": "w:katakana:マイク",
     "meaning": {
-      "en": "mike"
+      "en": "microphone, mic"
     },
     "script": "katakana",
     "text": "マイク"
@@ -6991,11 +6995,11 @@
   {
     "id": "w:katakana:メンツ",
     "meaning": {
-      "en": "face; meld"
+      "en": "honor, reputation, face; participants, lineup"
     },
     "script": "katakana",
     "short": {
-      "en": "face"
+      "en": "honor, reputation, face"
     },
     "text": "メンツ"
   },
@@ -7076,9 +7080,12 @@
   {
     "id": "w:katakana:モノ",
     "meaning": {
-      "en": "mono"
+      "en": "thing; mono"
     },
     "script": "katakana",
+    "short": {
+      "en": "thing"
+    },
     "text": "モノ"
   },
   {
@@ -7190,11 +7197,11 @@
   {
     "id": "w:katakana:ラッシュ",
     "meaning": {
-      "en": "rush (of people or activity); rush (sudden forward motion)"
+      "en": "rush hour; rush (of people or activity); dash, spurt"
     },
     "script": "katakana",
     "short": {
-      "en": "rush"
+      "en": "rush hour"
     },
     "text": "ラッシュ"
   },
@@ -7279,11 +7286,11 @@
   {
     "id": "w:katakana:リピーター",
     "meaning": {
-      "en": "repeater; repeat customer"
+      "en": "repeat customer, regular; repeater (device)"
     },
     "script": "katakana",
     "short": {
-      "en": "repeater"
+      "en": "repeat customer, regular"
     },
     "text": "リピーター"
   },
@@ -7317,11 +7324,11 @@
   {
     "id": "w:katakana:リーチ",
     "meaning": {
-      "en": "rīchi; being one step away from victory (or success, etc.)"
+      "en": "one step away from winning; riichi (in mahjong)"
     },
     "script": "katakana",
     "short": {
-      "en": "rīchi"
+      "en": "one step away from winning"
     },
     "text": "リーチ"
   },
@@ -7363,11 +7370,11 @@
   {
     "id": "w:katakana:レギュラー",
     "meaning": {
-      "en": "regular; regular player (on a team); regular (gasoline)"
+      "en": "standard, regular; regular player; regular (gasoline)"
     },
     "script": "katakana",
     "short": {
-      "en": "regular"
+      "en": "standard, regular"
     },
     "text": "レギュラー"
   },
@@ -7477,7 +7484,7 @@
   {
     "id": "w:katakana:ロイヤリティ",
     "meaning": {
-      "en": "royalty (payment)"
+      "en": "royalty (payment); loyalty (of customers)"
     },
     "script": "katakana",
     "short": {
@@ -7671,7 +7678,7 @@
   {
     "id": "w:katakana:ヴィンテージ",
     "meaning": {
-      "en": "vintage (year, wine); vintage (car, jeans, etc.)"
+      "en": "vintage (car, jeans); vintage (year, wine)"
     },
     "script": "katakana",
     "short": {

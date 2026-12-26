@@ -1693,7 +1693,6 @@
     "w:katakana:フィリピン": true,
     "w:katakana:フィルム": true,
     "w:katakana:フェアウェイ": false,
-    "w:katakana:フェラチオ": false,
     "w:katakana:フォーク": true,
     "w:katakana:フライパン": true,
     "w:katakana:フラグ": false,
@@ -1897,6 +1896,6 @@
     "w:katakana:ヴィンテージ": false
   },
   "percent": 80.4,
-  "total": 1895,
+  "total": 1894,
   "withRussian": 1523
 }

@@ -100,6 +100,8 @@ describe('the word card', () => {
     [...container.querySelectorAll('button')].find((item) => item.textContent.startsWith(name));
   const meaning = (): string | null | undefined =>
     container.querySelector('[data-testid="word-card"] [lang="en"]')?.textContent;
+  const russian = (): string | null | undefined =>
+    container.querySelector('[data-testid="word-card"] p [lang="ru"]')?.textContent;
   const cells = (): HTMLButtonElement[] => [
     ...container.querySelectorAll<HTMLButtonElement>('[data-testid="word-card-kana"]'),
   ];
@@ -222,12 +224,23 @@ describe('the word card', () => {
     expect(card()?.textContent).not.toContain(t('word.rules'));
   });
 
-  it('in Russian keeps the meaning of a word outside the set English and marks it so', async () => {
+  it('gives a word outside the set its translation in Russian, without a mark', async () => {
     await setLocale('ru');
     await open('うがい');
     expect(button('показать чтение')).toBeDefined();
-    expect(meaning()).toContain('gargling');
-    expect(card()?.textContent).toContain('англ.');
+    expect(russian()).toBe('полоскание горла');
+    expect(card()?.textContent).not.toContain('англ.');
+  });
+
+  it('shows the translation when the language changes on an open card', async () => {
+    await open('うがい');
+    expect(meaning()).toBe('gargling');
+    await act(async () => {
+      await setLocale('ru');
+    });
+    await vi.waitFor(() => {
+      expect(russian()).toBe('полоскание горла');
+    });
   });
 
   it('gives a word of the set its own meaning in the language of the interface', async () => {
@@ -236,8 +249,7 @@ describe('the word card', () => {
     await act(async () => {
       await setLocale('ru');
     });
-    const russian = card()?.querySelector('[data-testid="word-card"] p [lang="ru"]');
-    expect(russian?.textContent).toBe('спасибо');
+    expect(russian()).toBe('спасибо');
     expect(card()?.textContent).not.toContain('англ.');
   });
 

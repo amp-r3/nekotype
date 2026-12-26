@@ -5,14 +5,22 @@
     "reason": "M2: the gloss is over 40 characters"
   },
   {
+    "id": "w:hiragana:あくまでも",
+    "short": "only, merely",
+    "meaning": "only, merely; to the end, persistently",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:hiragana:あくる",
     "short": "next",
     "reason": "M2: the gloss has a bracket"
   },
   {
     "id": "w:hiragana:あざ",
+    "short": "bruise",
+    "meaning": "bruise; birthmark",
     "homophones": [1315120],
-    "reason": "M2: reviewed, kept"
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:あじ",
@@ -25,6 +33,18 @@
     "id": "w:hiragana:あじさい",
     "short": "hydrangea",
     "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:あたし",
+    "short": "I",
+    "meaning": "I (informal, mostly used by women)",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:あちこち",
+    "short": "here and there",
+    "meaning": "here and there; back to front, the wrong way round",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:あっての",
@@ -52,6 +72,18 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:あら",
+    "short": "oh!",
+    "meaning": "oh! (mostly used by women)",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:ありがたい",
+    "short": "welcome, appreciated",
+    "meaning": "welcome, appreciated; grateful (for it)",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
     "id": "w:hiragana:あれ",
     "homophones": [1857320],
     "reason": "M2: reviewed, kept"
@@ -67,9 +99,39 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:あんた",
+    "short": "you",
+    "meaning": "you (familiar, can be rude)",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:いかにも",
+    "short": "just like, every bit",
+    "meaning": "just like, every bit; very; absolutely",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:hiragana:いくつか",
     "short": "a few",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:いずれ",
+    "short": "sooner or later, someday",
+    "meaning": "sooner or later, someday; which (of them)",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:いたわる",
+    "short": "to be kind to",
+    "meaning": "to be kind to, to take good care of; to thank for hard work",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:いちいち",
+    "short": "every single time",
+    "meaning": "every single time, at every little thing; one by one",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:いちご",
@@ -79,18 +141,28 @@
   },
   {
     "id": "w:hiragana:いったん",
+    "short": "once",
+    "meaning": "once (you have started); for now, temporarily",
     "homophones": [1164660],
-    "reason": "M2: reviewed, kept"
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:いっぺん",
+    "short": "once, one time",
+    "meaning": "once, one time",
     "homophones": [1166420],
-    "reason": "M2: reviewed, kept"
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:いっぺんに",
     "short": "all at once",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:いつでも",
+    "short": "at any time",
+    "meaning": "at any time, whenever you like; always",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:いとこ",
@@ -106,6 +178,18 @@
     "id": "w:hiragana:いや",
     "homophones": [1587610],
     "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:いやいや",
+    "short": "no, no!",
+    "meaning": "no, no!; unwillingly, reluctantly",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
+  },
+  {
+    "id": "w:hiragana:いよいよ",
+    "short": "at last",
+    "meaning": "at last; more and more; at the critical moment",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:いる",
@@ -148,8 +232,9 @@
   },
   {
     "id": "w:hiragana:うっとうしい",
-    "short": "gloomy, annoying",
-    "reason": "M2: the gloss has a bracket"
+    "short": "annoying",
+    "meaning": "annoying; gloomy; heavy (weather)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:うつ",
@@ -162,6 +247,12 @@
     "id": "w:hiragana:うなぎ",
     "short": "eel",
     "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:うろうろ",
+    "short": "to wander about aimlessly",
+    "meaning": "to wander about aimlessly; to be restless",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:うろこ",
@@ -180,8 +271,10 @@
   },
   {
     "id": "w:hiragana:おい",
+    "short": "hey!",
+    "meaning": "hey!",
     "homophones": [1179140, 1643510],
-    "reason": "M2: reviewed, kept"
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:おいしい",
@@ -216,6 +309,24 @@
     "id": "w:hiragana:おっと",
     "homophones": [1496480],
     "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:おでこ",
+    "short": "forehead",
+    "meaning": "forehead; prominent forehead",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:おのずから",
+    "short": "by itself, of its own accord",
+    "meaning": "by itself, of its own accord",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:おびただしい",
+    "short": "innumerable, abundant",
+    "meaning": "innumerable, abundant",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:おふくろ",
@@ -267,10 +378,10 @@
   },
   {
     "id": "w:hiragana:かく",
-    "short": "to write",
-    "meaning": "to write; to scratch",
+    "short": "to write, to draw",
+    "meaning": "to write, to draw; to scratch",
     "homophones": [1197050, 1204860, 1205270, 1205510, 1206100, 1253900, 1343950],
-    "reason": "M2: the meaning a reader expects of the kana comes first"
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:hiragana:かけっこ",
@@ -289,6 +400,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:かすか",
+    "short": "faint",
+    "meaning": "faint; dim, vague (of a memory)",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
     "id": "w:hiragana:かすみ",
     "short": "haze",
     "reason": "M2: the gloss has a bracket"
@@ -300,15 +417,21 @@
   },
   {
     "id": "w:hiragana:かつ",
-    "short": "to win",
-    "meaning": "to win; and",
+    "short": "and, moreover",
+    "meaning": "and, moreover; to win",
     "homophones": [1346150],
-    "reason": "M2: the meaning a reader expects of the kana comes first"
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:かつら",
     "homophones": [1250890],
     "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:かなわない",
+    "short": "no match for",
+    "meaning": "no match for; cannot stand, unbearable",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:かばう",
@@ -333,7 +456,8 @@
   {
     "id": "w:hiragana:かまくら",
     "short": "snow hut",
-    "reason": "M2: the gloss is over 40 characters"
+    "meaning": "snow hut; snow hut festival in northern Japan",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:かむ",
@@ -343,14 +467,34 @@
     "reason": "M2: the common meaning of the kana comes first"
   },
   {
+    "id": "w:hiragana:かも",
+    "short": "may, might, perhaps",
+    "meaning": "may, might, perhaps; duck; easy mark",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
+  },
+  {
     "id": "w:hiragana:からす",
     "short": "crow",
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:からり",
+    "short": "bright and clear",
+    "meaning": "bright and clear (of the sky); crisp, dry; with a clatter",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:hiragana:かり",
+    "short": "wild goose",
+    "meaning": "wild goose (literary)",
     "homophones": [1187290, 1323540, 1328710],
-    "reason": "M2: reviewed, kept"
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:がっくり",
+    "short": "dejected, crestfallen",
+    "meaning": "dejected, crestfallen; exhausted",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:がぶがぶ",
@@ -363,9 +507,21 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:がらん",
+    "short": "empty, deserted",
+    "meaning": "empty, deserted; clanging",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:hiragana:がん",
     "homophones": [1577700, 1956020],
     "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:きっかけ",
+    "short": "trigger, occasion",
+    "meaning": "trigger, occasion",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:きつね",
@@ -384,8 +540,10 @@
   },
   {
     "id": "w:hiragana:きり",
+    "short": "end, limit",
+    "meaning": "end, limit; only, just (after a word)",
     "homophones": [1240710, 1531110],
-    "reason": "M2: reviewed, kept"
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:hiragana:きりん",
@@ -396,6 +554,12 @@
     "id": "w:hiragana:ぎっしり",
     "short": "tightly packed",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ぎゅうぎゅう",
+    "short": "packed in tightly",
+    "meaning": "packed in tightly; hard, with force; creaking",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:ぎゅっと",
@@ -423,6 +587,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:くまなく",
+    "short": "everywhere",
+    "meaning": "everywhere, in every nook and cranny",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
     "id": "w:hiragana:くも",
     "short": "cloud",
     "meaning": "cloud; spider",
@@ -433,6 +603,12 @@
     "id": "w:hiragana:くよくよ",
     "short": "to fret",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:くらべ",
+    "short": "comparison",
+    "meaning": "comparison; contest",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:くり",
@@ -463,6 +639,18 @@
     "id": "w:hiragana:ぐるぐる",
     "short": "round and round",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ぐるっと",
+    "short": "all around, in a circle",
+    "meaning": "all around, in a circle; surrounding",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:ぐるり",
+    "short": "all around",
+    "meaning": "all around; surroundings",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:げんこつ",
@@ -510,6 +698,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:こなす",
+    "short": "to manage, to handle",
+    "meaning": "to manage, to handle; to have a good command of; to digest",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:hiragana:こま",
     "homophones": [1244930],
     "reason": "M2: reviewed, kept"
@@ -525,6 +719,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:ごく",
+    "short": "very, quite",
+    "meaning": "very, quite",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
     "id": "w:hiragana:ごちそうさま",
     "short": "thanks for the meal",
     "reason": "M2: the gloss has a bracket"
@@ -532,12 +732,14 @@
   {
     "id": "w:hiragana:ごらん",
     "short": "please look",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "please look; please try (after a verb); seeing (honorific)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:ごろごろ",
     "short": "rumbling",
-    "reason": "M2: the gloss is over 40 characters"
+    "meaning": "rumbling; lazing about; rolling",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:hiragana:さあ",
@@ -545,11 +747,17 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:さしあたり",
+    "short": "for the time being",
+    "meaning": "for the time being",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
     "id": "w:hiragana:さす",
     "short": "to point",
-    "meaning": "to point; to pour",
+    "meaning": "to point; to stab; to put up (an umbrella); to add (liquid)",
     "homophones": [1291330, 1306470, 1309670, 1322170],
-    "reason": "M2: the meaning a reader expects of the kana comes first"
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:hiragana:させる",
@@ -567,6 +775,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:さっぱり",
+    "short": "not at all",
+    "meaning": "not at all (with a negative); refreshed; light, plain",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:hiragana:さつまいも",
     "short": "sweet potato",
     "reason": "M2: the gloss has a bracket"
@@ -575,6 +789,30 @@
     "id": "w:hiragana:さば",
     "short": "mackerel",
     "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:さまよう",
+    "short": "to wander, to roam",
+    "meaning": "to wander, to roam",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:さらう",
+    "short": "to kidnap, to carry off",
+    "meaning": "to kidnap, to carry off; to dredge",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
+  },
+  {
+    "id": "w:hiragana:さらさら",
+    "short": "silky, dry",
+    "meaning": "silky, dry (hair, sand); rustling; murmuring (of a stream)",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:さらば",
+    "short": "farewell",
+    "meaning": "farewell; if so, then (literary)",
+    "reason": "English review: the 2nd sense is dated, so it is marked"
   },
   {
     "id": "w:hiragana:される",
@@ -597,6 +835,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:しすぎる",
+    "short": "to do too much",
+    "meaning": "to do too much",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
     "id": "w:hiragana:したい",
     "homophones": [1310920],
     "reason": "M2: reviewed, kept"
@@ -612,14 +856,27 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:しとやか",
+    "short": "ladylike, modest",
+    "meaning": "ladylike, modest",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
     "id": "w:hiragana:しぼむ",
     "short": "to wither",
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:しまう",
+    "short": "to put away",
+    "meaning": "to put away; (after a verb) to do completely or by accident",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:hiragana:しみる",
-    "short": "to soak in",
-    "reason": "M2: the gloss has a bracket"
+    "short": "to penetrate, to soak in",
+    "meaning": "to penetrate, to soak in; to sting (a wound, the eyes)",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:しょうが",
@@ -635,6 +892,12 @@
     "id": "w:hiragana:しろくま",
     "short": "polar bear",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:しんどい",
+    "short": "exhausting, tough",
+    "meaning": "exhausting, tough; tired",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:じっくり",
@@ -654,7 +917,8 @@
   {
     "id": "w:hiragana:じゃぶじゃぶ",
     "short": "splashing",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "splashing; generously (pouring)",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:じゃんけん",
@@ -674,10 +938,10 @@
   },
   {
     "id": "w:hiragana:すくう",
-    "short": "to rescue",
-    "meaning": "to rescue; to scoop",
+    "short": "to scoop",
+    "meaning": "to scoop; to rescue; to trip up",
     "homophones": [1229060],
-    "reason": "M2: the meaning a reader expects of the kana comes first"
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:すげ",
@@ -690,6 +954,24 @@
     "meaning": "bell; tin",
     "homophones": [1557580],
     "reason": "M2: the common meaning of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:すっきり",
+    "short": "relieved, clear-headed",
+    "meaning": "relieved, clear-headed; neat, uncluttered",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:すっごい",
+    "short": "amazing, terrific",
+    "meaning": "amazing, terrific (colloquial); awfully, very",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:すまない",
+    "short": "sorry, excuse me",
+    "meaning": "sorry, excuse me; feeling bad (about something)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:すやすや",
@@ -713,8 +995,10 @@
   },
   {
     "id": "w:hiragana:せい",
+    "short": "fault, blame",
+    "meaning": "fault, blame; because of",
     "homophones": [1374620, 1375190, 1375260, 1376590, 1379850, 1380580, 1472650],
-    "reason": "M2: reviewed, kept"
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:せずに",
@@ -736,6 +1020,18 @@
     "short": "there",
     "homophones": [1436050],
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:そそられる",
+    "short": "to be tempted, to be intrigued",
+    "meaning": "to be tempted, to be intrigued",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:そっくり",
+    "short": "exactly alike",
+    "meaning": "exactly alike; all, entirely",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:その",
@@ -760,7 +1056,8 @@
   {
     "id": "w:hiragana:そらす",
     "short": "to turn away",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "to turn away (one's eyes); to change (the subject)",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:それらしい",
@@ -781,10 +1078,10 @@
   },
   {
     "id": "w:hiragana:たいそう",
-    "short": "gymnastics",
-    "meaning": "gymnastics; very",
+    "short": "very, greatly",
+    "meaning": "very, greatly; gymnastics",
     "homophones": [1409580],
-    "reason": "M2: the meaning a reader expects of the kana comes first"
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:たか",
@@ -798,8 +1095,10 @@
   },
   {
     "id": "w:hiragana:たこ",
+    "short": "octopus",
+    "meaning": "octopus; kite; callus",
     "homophones": [1581560],
-    "reason": "M2: reviewed, kept"
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:hiragana:たたずむ",
@@ -813,10 +1112,10 @@
   },
   {
     "id": "w:hiragana:ただす",
-    "short": "to correct",
-    "meaning": "to correct; to ascertain",
+    "short": "to ascertain, to question",
+    "meaning": "to ascertain, to question; to correct",
     "homophones": [1376630],
-    "reason": "M2: the meaning a reader expects of the kana comes first"
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:たとえ",
@@ -849,9 +1148,33 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:だらだら",
+    "short": "lazily, sluggishly",
+    "meaning": "lazily, sluggishly; dragging on; dripping (of sweat)",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:hiragana:ちっとも",
     "short": "not at all",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ちゃう",
+    "short": "to end up doing",
+    "meaning": "to end up doing; to do completely; no (Kansai dialect)",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:ちゃんと",
+    "short": "properly",
+    "meaning": "properly; diligently; sufficiently",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:ちらし",
+    "short": "leaflet",
+    "meaning": "leaflet; chirashi sushi",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:ちらちら",
@@ -860,19 +1183,28 @@
   },
   {
     "id": "w:hiragana:つい",
-    "short": "just, unintentionally",
+    "short": "unintentionally",
+    "meaning": "unintentionally, in spite of oneself; just (now, recently)",
     "homophones": [1409810],
-    "reason": "M2: the gloss has a bracket"
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:ついで",
+    "short": "opportunity",
+    "meaning": "opportunity (to do something while you are at it)",
     "homophones": [1316390],
-    "reason": "M2: reviewed, kept"
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:ついでに",
     "short": "while you're at it",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:つかえる",
+    "short": "to get stuck",
+    "meaning": "to get stuck; to be occupied; to be usable",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:hiragana:つぎはぎ",
@@ -918,9 +1250,21 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:つまみ",
+    "short": "snack with a drink",
+    "meaning": "snack (with a drink); knob; pinch (of salt)",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:hiragana:てくてく",
     "short": "trudging along",
     "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:てっぺん",
+    "short": "top, summit",
+    "meaning": "top, summit; crown of the head; midnight (slang)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:でもある",
@@ -944,15 +1288,16 @@
   },
   {
     "id": "w:hiragana:とかく",
-    "short": "tend to, anyway",
-    "reason": "M2: the gloss has a bracket"
+    "short": "apt to, tending to",
+    "meaning": "apt to, tending to; at any rate; this and that",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:とかす",
-    "short": "to melt",
-    "meaning": "to melt; to comb out",
+    "short": "to comb",
+    "meaning": "to comb (one's hair); to melt",
     "homophones": [1546040],
-    "reason": "M2: the meaning a reader expects of the kana comes first"
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:とく",
@@ -960,6 +1305,12 @@
     "meaning": "to solve; to do something in readiness for",
     "homophones": [1198890, 1386420, 1454490, 1546050],
     "reason": "M2: the meaning a reader expects of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:とぼける",
+    "short": "to play dumb",
+    "meaning": "to play dumb; to play the fool",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:とる",
@@ -975,6 +1326,18 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:とんだ",
+    "short": "unexpected",
+    "meaning": "unexpected (and unpleasant); terrible",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
+    "id": "w:hiragana:とんとん",
+    "short": "with a tap",
+    "meaning": "with a tap; smoothly (proceeding); break-even",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
     "id": "w:hiragana:どう",
     "homophones": [1451160, 1451730, 1453640, 1454010, 1582390],
     "reason": "M2: reviewed, kept"
@@ -983,6 +1346,12 @@
     "id": "w:hiragana:どうか",
     "homophones": [1451960, 1454350],
     "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:どうしても",
+    "short": "no matter what",
+    "meaning": "no matter what; (not) by any means; willing or not",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:どく",
@@ -995,6 +1364,12 @@
     "id": "w:hiragana:どこにも",
     "short": "nowhere",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:どこまでも",
+    "short": "endlessly",
+    "meaning": "endlessly, to the ends of the earth; persistently",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:どたばた",
@@ -1012,9 +1387,27 @@
     "reason": "M2: reviewed, kept"
   },
   {
+    "id": "w:hiragana:どのくらい",
+    "short": "how much, how long, how far",
+    "meaning": "how much, how long, how far",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:どよめく",
+    "short": "to stir, to roar",
+    "meaning": "to stir, to roar (of a crowd); to resound",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:hiragana:どれ",
     "short": "which",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:どれどれ",
+    "short": "let me see",
+    "meaning": "let me see; which (one)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:どんどん",
@@ -1022,10 +1415,22 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:どんなに",
+    "short": "no matter how",
+    "meaning": "no matter how (much); how much",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:hiragana:なくす",
     "short": "to lose",
     "homophones": [2835808],
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:なくてはならない",
+    "short": "must, to have to",
+    "meaning": "must, to have to; indispensable",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:なくなる",
@@ -1062,13 +1467,16 @@
   },
   {
     "id": "w:hiragana:なんか",
+    "short": "things like, the likes of",
+    "meaning": "things like, the likes of (dismissive); something, somehow",
     "homophones": [1460740],
-    "reason": "M2: reviewed, kept"
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:hiragana:なんだか",
-    "short": "somehow, kind of",
-    "reason": "M2: the gloss has a bracket"
+    "short": "somehow, for some reason",
+    "meaning": "somehow, for some reason",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:にじむ",
@@ -1079,6 +1487,18 @@
     "id": "w:hiragana:にっこり",
     "short": "smiling sweetly",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:による",
+    "short": "to depend on",
+    "meaning": "to depend on; due to; by means of; according to",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:にらむ",
+    "short": "to glare at",
+    "meaning": "to glare at; to stare at; to suspect",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:にんじん",
@@ -1117,8 +1537,22 @@
   },
   {
     "id": "w:hiragana:のろい",
+    "short": "slow",
+    "meaning": "slow; dull-witted; curse",
     "homophones": [1330100],
-    "reason": "M2: reviewed, kept"
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:のろま",
+    "short": "slowpoke",
+    "meaning": "slowpoke; dimwit",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:のんき",
+    "short": "easygoing, carefree",
+    "meaning": "easygoing, carefree",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:はい",
@@ -1134,6 +1568,12 @@
     "id": "w:hiragana:はぐれる",
     "short": "to get separated",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:はさみ",
+    "short": "scissors",
+    "meaning": "scissors; pincers (of a crab)",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:hiragana:はす",
@@ -1158,6 +1598,18 @@
     "reason": "M2: the gloss is over 40 characters"
   },
   {
+    "id": "w:hiragana:はらむ",
+    "short": "to involve",
+    "meaning": "to involve (risk, danger); to fill with (wind); to conceive",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:はるか",
+    "short": "far away",
+    "meaning": "far away; by far; long ago",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
+  },
+  {
     "id": "w:hiragana:はんこ",
     "short": "personal seal",
     "reason": "M2: the gloss has a bracket"
@@ -1165,7 +1617,8 @@
   {
     "id": "w:hiragana:ばね",
     "short": "spring",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "spring (device); bounce (in one's legs); impetus",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:ばらす",
@@ -1186,6 +1639,12 @@
     "id": "w:hiragana:ぱらぱら",
     "short": "sprinkling",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ひがむ",
+    "short": "to feel slighted",
+    "meaning": "to feel slighted; to be envious",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:ひく",
@@ -1212,7 +1671,14 @@
   {
     "id": "w:hiragana:ひととき",
     "short": "a moment",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "a moment, a short time; one time (in the past)",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
+    "id": "w:hiragana:ひとまず",
+    "short": "for now, for the time being",
+    "meaning": "for now, for the time being",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:ひばり",
@@ -1225,9 +1691,16 @@
     "reason": "M2: reviewed, kept"
   },
   {
+    "id": "w:hiragana:ひらひら",
+    "short": "fluttering",
+    "meaning": "fluttering; frill",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
     "id": "w:hiragana:ひらめく",
-    "short": "to flash",
-    "reason": "M2: the gloss has a bracket"
+    "short": "to come to mind suddenly",
+    "meaning": "to come to mind suddenly; to flash; to flutter",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:びっしり",
@@ -1238,6 +1711,12 @@
     "id": "w:hiragana:びりびり",
     "short": "ripping to pieces",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ぴったり",
+    "short": "exactly, perfectly",
+    "meaning": "exactly, perfectly (fitting); tightly; suddenly (stopping)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:ふくろう",
@@ -1255,9 +1734,22 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:ふるさと",
+    "short": "hometown, birthplace",
+    "meaning": "hometown, birthplace",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
     "id": "w:hiragana:ふわふわ",
-    "short": "fluffy, floating",
-    "reason": "M2: the gloss has a bracket"
+    "short": "soft, fluffy",
+    "meaning": "soft, fluffy; lightly (floating); unsteadily",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:ふん",
+    "short": "hmm, humph",
+    "meaning": "hmm, humph; dung, droppings",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:hiragana:ぶかぶか",
@@ -1267,7 +1759,8 @@
   {
     "id": "w:hiragana:ぶつ",
     "short": "to hit",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "to hit (someone); to make (a speech)",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:ぶつける",
@@ -1278,6 +1771,12 @@
     "id": "w:hiragana:ぶどう",
     "homophones": [1498880],
     "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:ぶらぶら",
+    "short": "strolling",
+    "meaning": "strolling; idly; dangling",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:ぶるぶる",
@@ -1330,6 +1829,24 @@
     "reason": "M2: reviewed, kept"
   },
   {
+    "id": "w:hiragana:まさか",
+    "short": "no way!",
+    "meaning": "no way!; surely not, hardly; something unexpected",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:まし",
+    "short": "better",
+    "meaning": "better (of two evils); more, extra",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
+    "id": "w:hiragana:ますます",
+    "short": "more and more, increasingly",
+    "meaning": "more and more, increasingly",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
     "id": "w:hiragana:まず",
     "short": "first of all",
     "reason": "M2: the gloss has a bracket"
@@ -1347,7 +1864,8 @@
   {
     "id": "w:hiragana:またがる",
     "short": "to straddle",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "to straddle, to mount (a horse); to span (an area)",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:hiragana:まっすぐ",
@@ -1356,8 +1874,21 @@
   },
   {
     "id": "w:hiragana:まったり",
-    "short": "mellow, relaxed",
-    "reason": "M2: the gloss has a bracket"
+    "short": "relaxed, laid-back",
+    "meaning": "relaxed, laid-back; mellow, rich (taste)",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:まっとう",
+    "short": "proper, decent",
+    "meaning": "proper, decent",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
+    "id": "w:hiragana:まとも",
+    "short": "decent, proper, sensible",
+    "meaning": "decent, proper, sensible; straight on, directly",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:まま",
@@ -1367,9 +1898,15 @@
   {
     "id": "w:hiragana:まめ",
     "short": "bean",
-    "meaning": "bean; diligent",
+    "meaning": "bean; diligent; blister",
     "homophones": [1450030],
-    "reason": "M2: the meaning a reader expects of the kana comes first"
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
+  },
+  {
+    "id": "w:hiragana:まるで",
+    "short": "as if",
+    "meaning": "as if; (not) at all; completely",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:まんざら",
@@ -1382,16 +1919,22 @@
     "reason": "M2: the gloss is over 40 characters"
   },
   {
+    "id": "w:hiragana:みすみす",
+    "short": "helplessly",
+    "meaning": "helplessly, knowingly (letting something happen)",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
     "id": "w:hiragana:みなす",
     "short": "to regard as",
     "reason": "M2: the gloss has a bracket"
   },
   {
     "id": "w:hiragana:むく",
-    "short": "to face",
-    "meaning": "to face; to peel",
+    "short": "to peel",
+    "meaning": "to peel; to face, to turn toward; to suit",
     "homophones": [1277080],
-    "reason": "M2: the meaning a reader expects of the kana comes first"
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:むら",
@@ -1416,6 +1959,24 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:めちゃくちゃ",
+    "short": "very, incredibly",
+    "meaning": "very, incredibly (colloquial); messy, ruined; absurd",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:めちゃめちゃ",
+    "short": "very, extremely",
+    "meaning": "very, extremely (colloquial); messy, ruined; absurd",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:めど",
+    "short": "prospect, outlook",
+    "meaning": "prospect, outlook; target (date)",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:hiragana:もぐ",
     "short": "to pluck",
     "reason": "M2: the gloss has a bracket"
@@ -1427,8 +1988,9 @@
   },
   {
     "id": "w:hiragana:もたらす",
-    "short": "to bring about",
-    "reason": "M2: the gloss has a bracket"
+    "short": "to bring about, to cause",
+    "meaning": "to bring about, to cause; to bring (news)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:もっと",
@@ -1436,14 +1998,32 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:もてない",
+    "short": "unpopular in love",
+    "meaning": "unpopular (with the opposite sex)",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
     "id": "w:hiragana:もてなす",
     "short": "to host, to welcome",
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:hiragana:やかましい",
+    "short": "noisy",
+    "meaning": "noisy; strict; fussy, particular",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
     "id": "w:hiragana:やかん",
     "homophones": [1536530],
     "reason": "M2: reviewed, kept"
+  },
+  {
+    "id": "w:hiragana:やがて",
+    "short": "before long, in time",
+    "meaning": "before long, in time; eventually",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:やくざ",
@@ -1458,6 +2038,18 @@
     "reason": "M2: the meaning a reader expects of the kana comes first"
   },
   {
+    "id": "w:hiragana:やたら",
+    "short": "excessively, awfully",
+    "meaning": "excessively, awfully; indiscriminately",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:やってくる",
+    "short": "to come along, to turn up",
+    "meaning": "to come along, to turn up; to have been doing (until now)",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
     "id": "w:hiragana:やめる",
     "short": "to stop, to quit",
     "homophones": [1318950],
@@ -1466,7 +2058,8 @@
   {
     "id": "w:hiragana:やりきれない",
     "short": "unbearable",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "unbearable; unable to finish",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:ゆず",
@@ -1480,8 +2073,10 @@
   },
   {
     "id": "w:hiragana:よう",
+    "short": "like, as if",
+    "meaning": "like, as if; way (of doing)",
     "homophones": [1372650, 1546200, 1605845],
-    "reason": "M2: reviewed, kept"
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:ようやく",
@@ -1505,20 +2100,28 @@
   },
   {
     "id": "w:hiragana:よせ",
+    "short": "stop it!",
+    "meaning": "stop it!; endgame (in go)",
     "homophones": [1219790],
-    "reason": "M2: reviewed, kept"
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:hiragana:よる",
     "short": "night",
-    "meaning": "night; to be due to",
+    "meaning": "night; to depend on, to be due to",
     "homophones": [1219680, 1536350, 1612210],
-    "reason": "M2: the meaning a reader expects of the kana comes first"
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:りんご",
     "short": "apple",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:ろくな",
+    "short": "decent, proper",
+    "meaning": "decent, proper (only with a negative)",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:hiragana:ろくに",
@@ -1531,9 +2134,16 @@
     "reason": "M2: the gloss is over 40 characters"
   },
   {
+    "id": "w:hiragana:わがまま",
+    "short": "selfish",
+    "meaning": "selfish, wanting one's own way",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
     "id": "w:hiragana:わきまえる",
-    "short": "to discern",
-    "reason": "M2: the gloss has a bracket"
+    "short": "to know, to discern",
+    "meaning": "to know (manners, one's place); to discern (right, wrong)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:hiragana:わさび",
@@ -1542,14 +2152,22 @@
   },
   {
     "id": "w:hiragana:わし",
-    "short": "eagle",
+    "short": "I",
+    "meaning": "I (old men's speech); eagle",
     "homophones": [1562100],
-    "reason": "M2: the gloss has a bracket"
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:hiragana:わた",
-    "short": "cotton",
-    "reason": "M2: the gloss has a bracket"
+    "short": "cotton, padding",
+    "meaning": "cotton, padding; cotton plant",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:katakana:アイス",
+    "short": "ice cream",
+    "meaning": "ice cream; ice pop; iced (of a drink)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:katakana:アイドル",
@@ -1573,8 +2191,15 @@
   },
   {
     "id": "w:katakana:アピール",
-    "short": "appeal",
-    "reason": "M2: the gloss has a bracket"
+    "short": "calling attention to",
+    "meaning": "calling attention to, showing off; appeal, plea; allure",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:katakana:アフィリエイト",
+    "short": "affiliate marketing",
+    "meaning": "affiliate marketing",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:katakana:アメリカ",
@@ -1585,6 +2210,12 @@
     "id": "w:katakana:アルミニウム",
     "short": "aluminium",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:イカ",
+    "short": "squid, cuttlefish",
+    "meaning": "squid, cuttlefish",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:katakana:イマイチ",
@@ -1617,6 +2248,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:katakana:ウィンドウ",
+    "short": "window",
+    "meaning": "window (on a screen); shop window",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
     "id": "w:katakana:ウロコ",
     "short": "scale",
     "reason": "M2: the gloss has a bracket"
@@ -1628,8 +2265,9 @@
   },
   {
     "id": "w:katakana:エクストラ",
-    "short": "extra",
-    "reason": "M2: the gloss has a bracket"
+    "short": "extra, additional",
+    "meaning": "extra, additional; extra (in a film)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:katakana:オルガン",
@@ -1662,6 +2300,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:katakana:カチカチ",
+    "short": "rock-hard, frozen stiff",
+    "meaning": "rock-hard, frozen stiff; ticktock, clicking",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:katakana:カップ",
     "short": "cup",
     "reason": "M2: the gloss is over 40 characters"
@@ -1669,7 +2313,8 @@
   {
     "id": "w:katakana:カモメ",
     "short": "seagull",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "seagull; common gull (Larus canus)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:katakana:カラス",
@@ -1690,6 +2335,12 @@
     "id": "w:katakana:カーネーション",
     "short": "carnation",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ガシガシ",
+    "short": "vigorously, roughly",
+    "meaning": "vigorously, roughly",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:katakana:ガス",
@@ -1714,7 +2365,14 @@
   {
     "id": "w:katakana:キー",
     "short": "key",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "key (for a lock); key (of a keyboard); key (in music)",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
+  },
+  {
+    "id": "w:katakana:クリエイター",
+    "short": "creator",
+    "meaning": "creator; creative professional, content creator",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:katakana:グラウンド",
@@ -1729,7 +2387,8 @@
   {
     "id": "w:katakana:グリーン",
     "short": "green",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "green; eco-friendly; green space, lawn",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:katakana:グループ",
@@ -1764,12 +2423,25 @@
   {
     "id": "w:katakana:コロコロ",
     "short": "rolling along",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "rolling along; constantly (changing)",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
+  },
+  {
+    "id": "w:katakana:コロナ",
+    "short": "coronavirus, COVID-19",
+    "meaning": "coronavirus, COVID-19; corona (of the sun)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:katakana:コンセント",
     "short": "power outlet",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:コード",
+    "short": "code",
+    "meaning": "code; cord, cable; chord",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:katakana:コーラ",
@@ -1825,6 +2497,12 @@
     "id": "w:katakana:ショック",
     "short": "shock",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:シリアル",
+    "short": "cereal",
+    "meaning": "(breakfast) cereal; serial (in compounds)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:katakana:シーズン",
@@ -1898,8 +2576,15 @@
   },
   {
     "id": "w:katakana:スパム",
-    "short": "Spam, canned meat",
-    "reason": "M2: the gloss has a bracket"
+    "short": "spam",
+    "meaning": "spam (unwanted messages); Spam (canned meat)",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:katakana:スピーカー",
+    "short": "loudspeaker, speaker",
+    "meaning": "loudspeaker, speaker",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:katakana:スポーティ",
@@ -1927,6 +2612,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:katakana:スーパー",
+    "short": "supermarket",
+    "meaning": "supermarket; subtitles; super (in compounds)",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
     "id": "w:katakana:スープ",
     "short": "soup",
     "reason": "M2: the gloss has a bracket"
@@ -1951,7 +2642,8 @@
   {
     "id": "w:katakana:タイム",
     "short": "time",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "time (in a race); time-out; time (in compounds)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:katakana:タトゥー",
@@ -1966,7 +2658,8 @@
   {
     "id": "w:katakana:タブ",
     "short": "tab",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "tab (in a window); tab (key, character)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:katakana:タレント",
@@ -1984,6 +2677,18 @@
     "reason": "M2: the gloss is over 40 characters"
   },
   {
+    "id": "w:katakana:ダウン",
+    "short": "decrease",
+    "meaning": "decrease; out of action (illness, crash); down jacket",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:katakana:ダラダラ",
+    "short": "lazily, sluggishly",
+    "meaning": "lazily, sluggishly; dragging on; dripping (of sweat)",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:katakana:ダンボール",
     "short": "cardboard",
     "reason": "M2: the gloss has a bracket"
@@ -1997,6 +2702,12 @@
     "id": "w:katakana:チョキ",
     "short": "scissors in rock-paper-scissors",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:チラシ",
+    "short": "leaflet, flyer",
+    "meaning": "leaflet, flyer",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:katakana:チラリ",
@@ -2029,6 +2740,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:katakana:トップ",
+    "short": "first place, leader",
+    "meaning": "first place, leader; senior management; top",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:katakana:トナカイ",
     "short": "reindeer",
     "reason": "M2: the gloss has a bracket"
@@ -2059,9 +2776,27 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:katakana:ドライ",
+    "short": "dry",
+    "meaning": "dry; unemotional, businesslike; dry (of alcohol)",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:katakana:ドライブ",
+    "short": "drive, trip by car",
+    "meaning": "drive, trip by car; disk drive",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
+  },
+  {
     "id": "w:katakana:ドラマ",
     "short": "TV drama",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ドル",
+    "short": "dollar",
+    "meaning": "dollar",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:katakana:ニンニク",
@@ -2072,6 +2807,18 @@
     "id": "w:katakana:ニート",
     "short": "NEET, jobless youth",
     "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:ネイビー",
+    "short": "navy blue",
+    "meaning": "navy blue; navy",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:katakana:ネイル",
+    "short": "manicure, nail art",
+    "meaning": "manicure, nail art; fingernail",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:katakana:ネオン",
@@ -2099,9 +2846,21 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:katakana:ハンドル",
+    "short": "steering wheel",
+    "meaning": "steering wheel; handlebars; handle",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:katakana:ハンバーガー",
     "short": "hamburger",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:バック",
+    "short": "reversing, going backwards",
+    "meaning": "reversing, going backwards; background; back, rear",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:katakana:バット",
@@ -2114,6 +2873,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:katakana:バーゲン",
+    "short": "bargain sale",
+    "meaning": "bargain sale; bargain",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:katakana:パイナップル",
     "short": "pineapple",
     "reason": "M2: the gloss has a bracket"
@@ -2122,6 +2887,12 @@
     "id": "w:katakana:パパイヤ",
     "short": "papaya",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:パラパラ",
+    "short": "sprinkling",
+    "meaning": "sprinkling (rain, salt); loose (of rice); para para (dance)",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:katakana:パリーグ",
@@ -2140,8 +2911,15 @@
   },
   {
     "id": "w:katakana:ヒアリング",
-    "short": "listening comprehension",
-    "reason": "M2: the gloss is over 40 characters"
+    "short": "interview, fact-finding",
+    "meaning": "interview, fact-finding; public hearing; listening practice",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:katakana:ヒット",
+    "short": "hit, success",
+    "meaning": "hit, success; base hit (in baseball); hit, blow",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:katakana:ヒーリング",
@@ -2149,9 +2927,27 @@
     "reason": "M2: the gloss is over 40 characters"
   },
   {
+    "id": "w:katakana:ビジネスマン",
+    "short": "businessperson, office worker",
+    "meaning": "businessperson, office worker",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
     "id": "w:katakana:ビデオ",
     "short": "video",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ビニール",
+    "short": "plastic, vinyl",
+    "meaning": "plastic (film, bags), vinyl",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:katakana:ビラ",
+    "short": "leaflet",
+    "meaning": "leaflet; villa",
+    "reason": "the meaning a reader expects of the kana comes first"
   },
   {
     "id": "w:katakana:ビリビリ",
@@ -2162,6 +2958,18 @@
     "id": "w:katakana:ピアノ",
     "short": "piano",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ピクニック",
+    "short": "picnic",
+    "meaning": "picnic",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
+    "id": "w:katakana:ピッタリ",
+    "short": "exactly, perfectly",
+    "meaning": "exactly, perfectly (fitting); tightly; suddenly (stopping)",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:katakana:ピリオド",
@@ -2184,19 +2992,51 @@
     "reason": "M2: the gloss is over 40 characters"
   },
   {
+    "id": "w:katakana:フラグ",
+    "short": "flag",
+    "meaning": "flag (in a program); sign of what will happen (in a story)",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:katakana:フレア",
+    "short": "flare",
+    "meaning": "flare (of a skirt); solar flare",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
     "id": "w:katakana:フロント",
-    "short": "front, front desk",
-    "reason": "M2: the gloss has a bracket"
+    "short": "front desk, reception",
+    "meaning": "front desk, reception; front",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:katakana:フワフワ",
-    "short": "fluffy, floating",
-    "reason": "M2: the gloss has a bracket"
+    "short": "soft, fluffy",
+    "meaning": "soft, fluffy; lightly (floating); unsteadily",
+    "reason": "English review: the usual sense of the kana comes first"
   },
   {
     "id": "w:katakana:ブックマーク",
     "short": "bookmark",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ブル",
+    "short": "stock-market bull",
+    "meaning": "stock-market bull; bulldog; bulldozer",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:katakana:プリント",
+    "short": "handout, printed sheet",
+    "meaning": "handout, printed sheet; printing",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:katakana:プロ",
+    "short": "professional",
+    "meaning": "professional; program; production company",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:katakana:プログラム",
@@ -2219,6 +3059,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:katakana:ベスト",
+    "short": "best",
+    "meaning": "best; vest, waistcoat",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
+  },
+  {
     "id": "w:katakana:ベテラン",
     "short": "veteran",
     "reason": "M2: the gloss has a bracket"
@@ -2227,6 +3073,12 @@
     "id": "w:katakana:ベルト",
     "short": "belt",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ベロ",
+    "short": "tongue",
+    "meaning": "tongue (colloquial); tongue (of a shoe)",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:katakana:ホワイトニング",
@@ -2254,9 +3106,21 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:katakana:ボーイ",
+    "short": "waiter, bellboy",
+    "meaning": "waiter, bellboy; boy",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
     "id": "w:katakana:ポット",
     "short": "pot, thermos",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:マイク",
+    "short": "microphone, mic",
+    "meaning": "microphone, mic",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:katakana:マスク",
@@ -2284,6 +3148,12 @@
     "reason": "M2: the gloss has a bracket"
   },
   {
+    "id": "w:katakana:メンツ",
+    "short": "honor, reputation, face",
+    "meaning": "honor, reputation, face; participants, lineup",
+    "reason": "English review: the first gloss alone misleads"
+  },
+  {
     "id": "w:katakana:メーカー",
     "short": "manufacturer",
     "reason": "M2: the gloss has a bracket"
@@ -2297,6 +3167,12 @@
     "id": "w:katakana:モテ",
     "short": "being popular",
     "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:katakana:モノ",
+    "short": "thing",
+    "meaning": "thing; mono",
+    "reason": "the meaning a reader expects of the kana comes first"
   },
   {
     "id": "w:katakana:ヤクザ",
@@ -2325,8 +3201,27 @@
   },
   {
     "id": "w:katakana:ラッシュ",
-    "short": "rush",
-    "reason": "M2: the gloss has a bracket"
+    "short": "rush hour",
+    "meaning": "rush hour; rush (of people or activity); dash, spurt",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:katakana:リピーター",
+    "short": "repeat customer, regular",
+    "meaning": "repeat customer, regular; repeater (device)",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:katakana:リーチ",
+    "short": "one step away from winning",
+    "meaning": "one step away from winning; riichi (in mahjong)",
+    "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:katakana:レギュラー",
+    "short": "standard, regular",
+    "meaning": "standard, regular; regular player; regular (gasoline)",
+    "reason": "English review: the first gloss alone misleads"
   },
   {
     "id": "w:katakana:レコード",
@@ -2341,7 +3236,8 @@
   {
     "id": "w:katakana:ロイヤリティ",
     "short": "royalty",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "royalty (payment); loyalty (of customers)",
+    "reason": "English review: a usual sense, or a usual word of this spelling, was missing"
   },
   {
     "id": "w:katakana:ワイシャツ",
@@ -2356,6 +3252,7 @@
   {
     "id": "w:katakana:ヴィンテージ",
     "short": "vintage",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "vintage (car, jeans); vintage (year, wine)",
+    "reason": "English review: the usual sense of the kana comes first"
   }
 ]

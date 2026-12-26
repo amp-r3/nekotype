@@ -1,8 +1,10 @@
 {
-  "contentVersion": "920cf46586e8",
+  "contentVersion": "7165cdeef2cf",
   "counts": {
     "credits": 500,
     "kana-words": 372,
+    "meanings-ru-hiragana": 852,
+    "meanings-ru-katakana": 659,
     "origins": 30,
     "phrases-hiragana": 389,
     "phrases-katakana": 0,
@@ -11,6 +13,6 @@
     "strokes-hiragana": 74,
     "strokes-katakana": 80,
     "words-hiragana": 1070,
-    "words-katakana": 825
+    "words-katakana": 824
   }
 }

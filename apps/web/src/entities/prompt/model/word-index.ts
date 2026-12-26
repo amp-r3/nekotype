@@ -3,6 +3,7 @@ import type { LogStats, RowId, WordEntry } from '@nekotype/model';
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import { joinedPerTrack, loadWordChunk } from './content';
 import type { WordItem } from './content';
+import { withRussian } from './russian';
 import { loadWordSet } from './word-set';
 import type { SetItem } from './word-set';
 
@@ -86,7 +87,10 @@ export function readableWords(index: WordIndex, stats: LogStats): readonly Index
 
 const indexes = /* @__PURE__ */ joinedPerTrack(loadWordChunk, loadWordSet, createWordIndex);
 
-/** The index of a track, built once; it rejects when the word chunk cannot be loaded. */
+/**
+ * The index of a track, built once, with its Russian meanings in the Russian interface; it rejects
+ * when the word chunk cannot be loaded.
+ */
 export function loadWordIndex(track: Track): Promise<WordIndex> {
-  return indexes(track);
+  return withRussian(track, indexes(track));
 }

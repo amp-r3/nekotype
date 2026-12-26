@@ -48,11 +48,11 @@
   {
     "id": "w:hiragana:あくまでも",
     "meaning": {
-      "en": "to the end; after all"
+      "en": "only, merely; to the end, persistently"
     },
     "script": "hiragana",
     "short": {
-      "en": "to the end"
+      "en": "only, merely"
     },
     "text": "あくまでも"
   },
@@ -78,11 +78,11 @@
   {
     "id": "w:hiragana:あざ",
     "meaning": {
-      "en": "birthmark; bruise"
+      "en": "bruise; birthmark"
     },
     "script": "hiragana",
     "short": {
-      "en": "birthmark"
+      "en": "bruise"
     },
     "text": "あざ"
   },
@@ -141,15 +141,18 @@
   {
     "id": "w:hiragana:あたし",
     "meaning": {
-      "en": "I"
+      "en": "I (informal, mostly used by women)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "I"
+    },
     "text": "あたし"
   },
   {
     "id": "w:hiragana:あちこち",
     "meaning": {
-      "en": "here and there; muddled"
+      "en": "here and there; back to front, the wrong way round"
     },
     "script": "hiragana",
     "short": {
@@ -340,9 +343,12 @@
   {
     "id": "w:hiragana:あら",
     "meaning": {
-      "en": "oh!"
+      "en": "oh! (mostly used by women)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "oh!"
+    },
     "text": "あら"
   },
   {
@@ -399,9 +405,12 @@
   {
     "id": "w:hiragana:ありがたい",
     "meaning": {
-      "en": "grateful"
+      "en": "welcome, appreciated; grateful (for it)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "welcome, appreciated"
+    },
     "text": "ありがたい"
   },
   {
@@ -534,9 +543,12 @@
   {
     "id": "w:hiragana:あんた",
     "meaning": {
-      "en": "you"
+      "en": "you (familiar, can be rude)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "you"
+    },
     "text": "あんた"
   },
   {
@@ -602,11 +614,11 @@
   {
     "id": "w:hiragana:いかにも",
     "meaning": {
-      "en": "indeed; very; absolutely"
+      "en": "just like, every bit; very; absolutely"
     },
     "script": "hiragana",
     "short": {
-      "en": "indeed"
+      "en": "just like, every bit"
     },
     "text": "いかにも"
   },
@@ -700,11 +712,11 @@
   {
     "id": "w:hiragana:いずれ",
     "meaning": {
-      "en": "which; all; anyway"
+      "en": "sooner or later, someday; which (of them)"
     },
     "script": "hiragana",
     "short": {
-      "en": "which"
+      "en": "sooner or later, someday"
     },
     "text": "いずれ"
   },
@@ -768,22 +780,22 @@
   {
     "id": "w:hiragana:いたわる",
     "meaning": {
-      "en": "to pity; to tend to (e.g. an injury); to appreciate"
+      "en": "to be kind to, to take good care of; to thank for hard work"
     },
     "script": "hiragana",
     "short": {
-      "en": "to pity"
+      "en": "to be kind to"
     },
     "text": "いたわる"
   },
   {
     "id": "w:hiragana:いちいち",
     "meaning": {
-      "en": "one-by-one; every single"
+      "en": "every single time, at every little thing; one by one"
     },
     "script": "hiragana",
     "short": {
-      "en": "one-by-one"
+      "en": "every single time"
     },
     "text": "いちいち"
   },
@@ -820,7 +832,7 @@
   {
     "id": "w:hiragana:いったん",
     "meaning": {
-      "en": "once; for a short time; one morning"
+      "en": "once (you have started); for now, temporarily"
     },
     "script": "hiragana",
     "short": {
@@ -839,12 +851,9 @@
   {
     "id": "w:hiragana:いっぺん",
     "meaning": {
-      "en": "once; exclusively"
+      "en": "once, one time"
     },
     "script": "hiragana",
-    "short": {
-      "en": "once"
-    },
     "text": "いっぺん"
   },
   {
@@ -872,11 +881,11 @@
   {
     "id": "w:hiragana:いつでも",
     "meaning": {
-      "en": "always; (at) any time"
+      "en": "at any time, whenever you like; always"
     },
     "script": "hiragana",
     "short": {
-      "en": "always"
+      "en": "at any time"
     },
     "text": "いつでも"
   },
@@ -956,19 +965,22 @@
   {
     "id": "w:hiragana:いやいや",
     "meaning": {
-      "en": "no!"
+      "en": "no, no!; unwillingly, reluctantly"
     },
     "script": "hiragana",
+    "short": {
+      "en": "no, no!"
+    },
     "text": "いやいや"
   },
   {
     "id": "w:hiragana:いよいよ",
     "meaning": {
-      "en": "more and more; at last; (at the) last moment"
+      "en": "at last; more and more; at the critical moment"
     },
     "script": "hiragana",
     "short": {
-      "en": "more and more"
+      "en": "at last"
     },
     "text": "いよいよ"
   },
@@ -1162,11 +1174,11 @@
   {
     "id": "w:hiragana:うっとうしい",
     "meaning": {
-      "en": "gloomy (e.g. mood); irritating; heavy (weather)"
+      "en": "annoying; gloomy; heavy (weather)"
     },
     "script": "hiragana",
     "short": {
-      "en": "gloomy, annoying"
+      "en": "annoying"
     },
     "text": "うっとうしい"
   },
@@ -1276,11 +1288,11 @@
   {
     "id": "w:hiragana:うろうろ",
     "meaning": {
-      "en": "restlessly; to loiter; to be restless"
+      "en": "to wander about aimlessly; to be restless"
     },
     "script": "hiragana",
     "short": {
-      "en": "restlessly"
+      "en": "to wander about aimlessly"
     },
     "text": "うろうろ"
   },
@@ -1371,12 +1383,9 @@
   {
     "id": "w:hiragana:おい",
     "meaning": {
-      "en": "hey!; I"
-    },
-    "script": "hiragana",
-    "short": {
       "en": "hey!"
     },
+    "script": "hiragana",
     "text": "おい"
   },
   {
@@ -1598,11 +1607,11 @@
   {
     "id": "w:hiragana:おでこ",
     "meaning": {
-      "en": "brow; prominent forehead; not catching anything"
+      "en": "forehead; prominent forehead"
     },
     "script": "hiragana",
     "short": {
-      "en": "brow"
+      "en": "forehead"
     },
     "text": "おでこ"
   },
@@ -1655,7 +1664,7 @@
   {
     "id": "w:hiragana:おのずから",
     "meaning": {
-      "en": "naturally"
+      "en": "by itself, of its own accord"
     },
     "script": "hiragana",
     "text": "おのずから"
@@ -1712,7 +1721,7 @@
   {
     "id": "w:hiragana:おびただしい",
     "meaning": {
-      "en": "large number"
+      "en": "innumerable, abundant"
     },
     "script": "hiragana",
     "text": "おびただしい"
@@ -1919,11 +1928,11 @@
   {
     "id": "w:hiragana:かく",
     "meaning": {
-      "en": "to write; to scratch"
+      "en": "to write, to draw; to scratch"
     },
     "script": "hiragana",
     "short": {
-      "en": "to write"
+      "en": "to write, to draw"
     },
     "text": "かく"
   },
@@ -1974,7 +1983,7 @@
   {
     "id": "w:hiragana:かすか",
     "meaning": {
-      "en": "faint; poor"
+      "en": "faint; dim, vague (of a memory)"
     },
     "script": "hiragana",
     "short": {
@@ -2023,11 +2032,11 @@
   {
     "id": "w:hiragana:かつ",
     "meaning": {
-      "en": "to win; and"
+      "en": "and, moreover; to win"
     },
     "script": "hiragana",
     "short": {
-      "en": "to win"
+      "en": "and, moreover"
     },
     "text": "かつ"
   },
@@ -2069,7 +2078,7 @@
   {
     "id": "w:hiragana:かなわない",
     "meaning": {
-      "en": "no match for; cannot stand; unable to do"
+      "en": "no match for; cannot stand, unbearable"
     },
     "script": "hiragana",
     "short": {
@@ -2175,7 +2184,7 @@
   {
     "id": "w:hiragana:かまくら",
     "meaning": {
-      "en": "mid-January festival in northern Japan, with snow huts in which children play house"
+      "en": "snow hut; snow hut festival in northern Japan"
     },
     "script": "hiragana",
     "short": {
@@ -2205,11 +2214,11 @@
   {
     "id": "w:hiragana:かも",
     "meaning": {
-      "en": "duck; easy mark"
+      "en": "may, might, perhaps; duck; easy mark"
     },
     "script": "hiragana",
     "short": {
-      "en": "duck"
+      "en": "may, might, perhaps"
     },
     "text": "かも"
   },
@@ -2251,18 +2260,18 @@
   {
     "id": "w:hiragana:からり",
     "meaning": {
-      "en": "with a clatter; with a fling (opening a door, window, etc.)"
+      "en": "bright and clear (of the sky); crisp, dry; with a clatter"
     },
     "script": "hiragana",
     "short": {
-      "en": "with a clatter"
+      "en": "bright and clear"
     },
     "text": "からり"
   },
   {
     "id": "w:hiragana:かり",
     "meaning": {
-      "en": "wild goose; glans"
+      "en": "wild goose (literary)"
     },
     "script": "hiragana",
     "short": {
@@ -2333,11 +2342,11 @@
   {
     "id": "w:hiragana:がっくり",
     "meaning": {
-      "en": "heartbroken; feeling exhausted"
+      "en": "dejected, crestfallen; exhausted"
     },
     "script": "hiragana",
     "short": {
-      "en": "heartbroken"
+      "en": "dejected, crestfallen"
     },
     "text": "がっくり"
   },
@@ -2385,11 +2394,11 @@
   {
     "id": "w:hiragana:がらん",
     "meaning": {
-      "en": "clanging; empty"
+      "en": "empty, deserted; clanging"
     },
     "script": "hiragana",
     "short": {
-      "en": "clanging"
+      "en": "empty, deserted"
     },
     "text": "がらん"
   },
@@ -2450,7 +2459,7 @@
   {
     "id": "w:hiragana:きっかけ",
     "meaning": {
-      "en": "chance"
+      "en": "trigger, occasion"
     },
     "script": "hiragana",
     "text": "きっかけ"
@@ -2556,11 +2565,11 @@
   {
     "id": "w:hiragana:きり",
     "meaning": {
-      "en": "end; bound; delivery date (of a futures contract)"
+      "en": "end, limit; only, just (after a word)"
     },
     "script": "hiragana",
     "short": {
-      "en": "end"
+      "en": "end, limit"
     },
     "text": "きり"
   },
@@ -2608,11 +2617,11 @@
   {
     "id": "w:hiragana:ぎゅうぎゅう",
     "meaning": {
-      "en": "creaking; packing in tightly"
+      "en": "packed in tightly; hard, with force; creaking"
     },
     "script": "hiragana",
     "short": {
-      "en": "creaking"
+      "en": "packed in tightly"
     },
     "text": "ぎゅうぎゅう"
   },
@@ -2862,11 +2871,11 @@
   {
     "id": "w:hiragana:くまなく",
     "meaning": {
-      "en": "all over; brightly"
+      "en": "everywhere, in every nook and cranny"
     },
     "script": "hiragana",
     "short": {
-      "en": "all over"
+      "en": "everywhere"
     },
     "text": "くまなく"
   },
@@ -2895,9 +2904,12 @@
   {
     "id": "w:hiragana:くらべ",
     "meaning": {
-      "en": "contest"
+      "en": "comparison; contest"
     },
     "script": "hiragana",
+    "short": {
+      "en": "comparison"
+    },
     "text": "くらべ"
   },
   {
@@ -3010,20 +3022,23 @@
   {
     "id": "w:hiragana:ぐるっと",
     "meaning": {
-      "en": "turning round; surrounding"
+      "en": "all around, in a circle; surrounding"
     },
     "script": "hiragana",
     "short": {
-      "en": "turning round"
+      "en": "all around, in a circle"
     },
     "text": "ぐるっと"
   },
   {
     "id": "w:hiragana:ぐるり",
     "meaning": {
-      "en": "surroundings"
+      "en": "all around; surroundings"
     },
     "script": "hiragana",
+    "short": {
+      "en": "all around"
+    },
     "text": "ぐるり"
   },
   {
@@ -3285,11 +3300,11 @@
   {
     "id": "w:hiragana:こなす",
     "meaning": {
-      "en": "to digest; to break down; to be able to use"
+      "en": "to manage, to handle; to have a good command of; to digest"
     },
     "script": "hiragana",
     "short": {
-      "en": "to digest"
+      "en": "to manage, to handle"
     },
     "text": "こなす"
   },
@@ -3437,12 +3452,9 @@
   {
     "id": "w:hiragana:ごく",
     "meaning": {
-      "en": "quite; 10^48"
+      "en": "very, quite"
     },
     "script": "hiragana",
-    "short": {
-      "en": "quite"
-    },
     "text": "ごく"
   },
   {
@@ -3516,7 +3528,7 @@
   {
     "id": "w:hiragana:ごらん",
     "meaning": {
-      "en": "(please) try to; (please) look; seeing"
+      "en": "please look; please try (after a verb); seeing (honorific)"
     },
     "script": "hiragana",
     "short": {
@@ -3527,7 +3539,7 @@
   {
     "id": "w:hiragana:ごろごろ",
     "meaning": {
-      "en": "rumbling (of thunder, one's stomach, etc.)"
+      "en": "rumbling; lazing about; rolling"
     },
     "script": "hiragana",
     "short": {
@@ -3579,12 +3591,9 @@
   {
     "id": "w:hiragana:さしあたり",
     "meaning": {
-      "en": "for the time being; hindrance"
-    },
-    "script": "hiragana",
-    "short": {
       "en": "for the time being"
     },
+    "script": "hiragana",
     "text": "さしあたり"
   },
   {
@@ -3598,7 +3607,7 @@
   {
     "id": "w:hiragana:さす",
     "meaning": {
-      "en": "to point; to pour"
+      "en": "to point; to stab; to put up (an umbrella); to add (liquid)"
     },
     "script": "hiragana",
     "short": {
@@ -3677,11 +3686,11 @@
   {
     "id": "w:hiragana:さっぱり",
     "meaning": {
-      "en": "feeling refreshed; neat; frank"
+      "en": "not at all (with a negative); refreshed; light, plain"
     },
     "script": "hiragana",
     "short": {
-      "en": "feeling refreshed"
+      "en": "not at all"
     },
     "text": "さっぱり"
   },
@@ -3718,7 +3727,7 @@
   {
     "id": "w:hiragana:さまよう",
     "meaning": {
-      "en": "to loiter"
+      "en": "to wander, to roam"
     },
     "script": "hiragana",
     "text": "さまよう"
@@ -3753,19 +3762,22 @@
   {
     "id": "w:hiragana:さらう",
     "meaning": {
-      "en": "to sweep away"
+      "en": "to kidnap, to carry off; to dredge"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to kidnap, to carry off"
+    },
     "text": "さらう"
   },
   {
     "id": "w:hiragana:さらさら",
     "meaning": {
-      "en": "with a rustling sound; rippling (of a stream, etc.)"
+      "en": "silky, dry (hair, sand); rustling; murmuring (of a stream)"
     },
     "script": "hiragana",
     "short": {
-      "en": "with a rustling sound"
+      "en": "silky, dry"
     },
     "text": "さらさら"
   },
@@ -3780,7 +3792,7 @@
   {
     "id": "w:hiragana:さらば",
     "meaning": {
-      "en": "farewell; if so"
+      "en": "farewell; if so, then (literary)"
     },
     "script": "hiragana",
     "short": {
@@ -3903,7 +3915,7 @@
   {
     "id": "w:hiragana:しすぎる",
     "meaning": {
-      "en": "to overdo"
+      "en": "to do too much"
     },
     "script": "hiragana",
     "text": "しすぎる"
@@ -3960,7 +3972,7 @@
   {
     "id": "w:hiragana:しとやか",
     "meaning": {
-      "en": "graceful"
+      "en": "ladylike, modest"
     },
     "script": "hiragana",
     "text": "しとやか"
@@ -4020,11 +4032,11 @@
   {
     "id": "w:hiragana:しまう",
     "meaning": {
-      "en": "to finish; to close (a business, etc.); to put away"
+      "en": "to put away; (after a verb) to do completely or by accident"
     },
     "script": "hiragana",
     "short": {
-      "en": "to finish"
+      "en": "to put away"
     },
     "text": "しまう"
   },
@@ -4061,11 +4073,11 @@
   {
     "id": "w:hiragana:しみる",
     "meaning": {
-      "en": "to soak (into); to sting (of a wound, sensitive area, etc.)"
+      "en": "to penetrate, to soak in; to sting (a wound, the eyes)"
     },
     "script": "hiragana",
     "short": {
-      "en": "to soak in"
+      "en": "to penetrate, to soak in"
     },
     "text": "しみる"
   },
@@ -4172,11 +4184,11 @@
   {
     "id": "w:hiragana:しんどい",
     "meaning": {
-      "en": "tired; tiresome"
+      "en": "exhausting, tough; tired"
     },
     "script": "hiragana",
     "short": {
-      "en": "tired"
+      "en": "exhausting, tough"
     },
     "text": "しんどい"
   },
@@ -4246,7 +4258,7 @@
   {
     "id": "w:hiragana:じゃぶじゃぶ",
     "meaning": {
-      "en": "splashing (water); vigorously"
+      "en": "splashing; generously (pouring)"
     },
     "script": "hiragana",
     "short": {
@@ -4309,11 +4321,11 @@
   {
     "id": "w:hiragana:すくう",
     "meaning": {
-      "en": "to rescue; to scoop"
+      "en": "to scoop; to rescue; to trip up"
     },
     "script": "hiragana",
     "short": {
-      "en": "to rescue"
+      "en": "to scoop"
     },
     "text": "すくう"
   },
@@ -4404,22 +4416,22 @@
   {
     "id": "w:hiragana:すっきり",
     "meaning": {
-      "en": "refreshingly; shapely; cleanly"
+      "en": "relieved, clear-headed; neat, uncluttered"
     },
     "script": "hiragana",
     "short": {
-      "en": "refreshingly"
+      "en": "relieved, clear-headed"
     },
     "text": "すっきり"
   },
   {
     "id": "w:hiragana:すっごい",
     "meaning": {
-      "en": "terrible; amazing (e.g. of strength); to a great extent"
+      "en": "amazing, terrific (colloquial); awfully, very"
     },
     "script": "hiragana",
     "short": {
-      "en": "terrible"
+      "en": "amazing, terrific"
     },
     "text": "すっごい"
   },
@@ -4478,11 +4490,11 @@
   {
     "id": "w:hiragana:すまない",
     "meaning": {
-      "en": "inexcusable; sorry; excuse me"
+      "en": "sorry, excuse me; feeling bad (about something)"
     },
     "script": "hiragana",
     "short": {
-      "en": "inexcusable"
+      "en": "sorry, excuse me"
     },
     "text": "すまない"
   },
@@ -4650,9 +4662,12 @@
   {
     "id": "w:hiragana:せい",
     "meaning": {
-      "en": "consequence"
+      "en": "fault, blame; because of"
     },
     "script": "hiragana",
+    "short": {
+      "en": "fault, blame"
+    },
     "text": "せい"
   },
   {
@@ -4842,7 +4857,7 @@
   {
     "id": "w:hiragana:そそられる",
     "meaning": {
-      "en": "to be interesting"
+      "en": "to be tempted, to be intrigued"
     },
     "script": "hiragana",
     "text": "そそられる"
@@ -4869,11 +4884,11 @@
   {
     "id": "w:hiragana:そっくり",
     "meaning": {
-      "en": "all; exactly alike (e.g. in appearance)"
+      "en": "exactly alike; all, entirely"
     },
     "script": "hiragana",
     "short": {
-      "en": "all"
+      "en": "exactly alike"
     },
     "text": "そっくり"
   },
@@ -4992,7 +5007,7 @@
   {
     "id": "w:hiragana:そらす",
     "meaning": {
-      "en": "to turn away (one's eyes, face, etc.); to displease"
+      "en": "to turn away (one's eyes); to change (the subject)"
     },
     "script": "hiragana",
     "short": {
@@ -5150,11 +5165,11 @@
   {
     "id": "w:hiragana:たいそう",
     "meaning": {
-      "en": "gymnastics; very"
+      "en": "very, greatly; gymnastics"
     },
     "script": "hiragana",
     "short": {
-      "en": "gymnastics"
+      "en": "very, greatly"
     },
     "text": "たいそう"
   },
@@ -5243,7 +5258,7 @@
   {
     "id": "w:hiragana:たこ",
     "meaning": {
-      "en": "octopus; fool"
+      "en": "octopus; kite; callus"
     },
     "script": "hiragana",
     "short": {
@@ -5298,11 +5313,11 @@
   {
     "id": "w:hiragana:ただす",
     "meaning": {
-      "en": "to correct; to ascertain"
+      "en": "to ascertain, to question; to correct"
     },
     "script": "hiragana",
     "short": {
-      "en": "to correct"
+      "en": "to ascertain, to question"
     },
     "text": "ただす"
   },
@@ -5567,11 +5582,11 @@
   {
     "id": "w:hiragana:だらだら",
     "meaning": {
-      "en": "in drops; gently (sloping); sluggishly"
+      "en": "lazily, sluggishly; dragging on; dripping (of sweat)"
     },
     "script": "hiragana",
     "short": {
-      "en": "in drops"
+      "en": "lazily, sluggishly"
     },
     "text": "だらだら"
   },
@@ -5663,22 +5678,22 @@
   {
     "id": "w:hiragana:ちゃう",
     "meaning": {
-      "en": "to do completely; no"
+      "en": "to end up doing; to do completely; no (Kansai dialect)"
     },
     "script": "hiragana",
     "short": {
-      "en": "to do completely"
+      "en": "to end up doing"
     },
     "text": "ちゃう"
   },
   {
     "id": "w:hiragana:ちゃんと",
     "meaning": {
-      "en": "diligently; perfectly; sufficiently"
+      "en": "properly; diligently; sufficiently"
     },
     "script": "hiragana",
     "short": {
-      "en": "diligently"
+      "en": "properly"
     },
     "text": "ちゃんと"
   },
@@ -5731,7 +5746,7 @@
   {
     "id": "w:hiragana:ちらし",
     "meaning": {
-      "en": "leaflet; scattering"
+      "en": "leaflet; chirashi sushi"
     },
     "script": "hiragana",
     "short": {
@@ -5785,11 +5800,11 @@
   {
     "id": "w:hiragana:つい",
     "meaning": {
-      "en": "just (now); quite (near); unintentionally"
+      "en": "unintentionally, in spite of oneself; just (now, recently)"
     },
     "script": "hiragana",
     "short": {
-      "en": "just, unintentionally"
+      "en": "unintentionally"
     },
     "text": "つい"
   },
@@ -5826,7 +5841,7 @@
   {
     "id": "w:hiragana:ついで",
     "meaning": {
-      "en": "opportunity; order; successor"
+      "en": "opportunity (to do something while you are at it)"
     },
     "script": "hiragana",
     "short": {
@@ -5859,11 +5874,11 @@
   {
     "id": "w:hiragana:つかえる",
     "meaning": {
-      "en": "to stick; to be unavailable; to be piled up (e.g. of work)"
+      "en": "to get stuck; to be occupied; to be usable"
     },
     "script": "hiragana",
     "short": {
-      "en": "to stick"
+      "en": "to get stuck"
     },
     "text": "つかえる"
   },
@@ -6037,11 +6052,11 @@
   {
     "id": "w:hiragana:つまみ",
     "meaning": {
-      "en": "knob; snack (to have with a drink); a pinch (e.g. of salt)"
+      "en": "snack (with a drink); knob; pinch (of salt)"
     },
     "script": "hiragana",
     "short": {
-      "en": "knob"
+      "en": "snack with a drink"
     },
     "text": "つまみ"
   },
@@ -6157,11 +6172,11 @@
   {
     "id": "w:hiragana:てっぺん",
     "meaning": {
-      "en": "top; twelve o'clock (usu. midnight); top of one's head"
+      "en": "top, summit; crown of the head; midnight (slang)"
     },
     "script": "hiragana",
     "short": {
-      "en": "top"
+      "en": "top, summit"
     },
     "text": "てっぺん"
   },
@@ -6263,22 +6278,22 @@
   {
     "id": "w:hiragana:とかく",
     "meaning": {
-      "en": "(doing) various things; being apt to; at any rate"
+      "en": "apt to, tending to; at any rate; this and that"
     },
     "script": "hiragana",
     "short": {
-      "en": "tend to, anyway"
+      "en": "apt to, tending to"
     },
     "text": "とかく"
   },
   {
     "id": "w:hiragana:とかす",
     "meaning": {
-      "en": "to melt; to comb out"
+      "en": "to comb (one's hair); to melt"
     },
     "script": "hiragana",
     "short": {
-      "en": "to melt"
+      "en": "to comb"
     },
     "text": "とかす"
   },
@@ -6372,7 +6387,7 @@
   {
     "id": "w:hiragana:とぼける",
     "meaning": {
-      "en": "to play dumb; to play the fool; to be in one's dotage"
+      "en": "to play dumb; to play the fool"
     },
     "script": "hiragana",
     "short": {
@@ -6465,7 +6480,7 @@
   {
     "id": "w:hiragana:とんだ",
     "meaning": {
-      "en": "unexpected; terrible; very"
+      "en": "unexpected (and unpleasant); terrible"
     },
     "script": "hiragana",
     "short": {
@@ -6476,7 +6491,7 @@
   {
     "id": "w:hiragana:とんとん",
     "meaning": {
-      "en": "with a tap; smoothly (proceed); even"
+      "en": "with a tap; smoothly (proceeding); break-even"
     },
     "script": "hiragana",
     "short": {
@@ -6541,11 +6556,11 @@
   {
     "id": "w:hiragana:どうしても",
     "meaning": {
-      "en": "by all means; whether (one is) willing or not; on no account"
+      "en": "no matter what; (not) by any means; willing or not"
     },
     "script": "hiragana",
     "short": {
-      "en": "by all means"
+      "en": "no matter what"
     },
     "text": "どうしても"
   },
@@ -6675,11 +6690,11 @@
   {
     "id": "w:hiragana:どこまでも",
     "meaning": {
-      "en": "anywhere; through thick and thin; persistently"
+      "en": "endlessly, to the ends of the earth; persistently"
     },
     "script": "hiragana",
     "short": {
-      "en": "anywhere"
+      "en": "endlessly"
     },
     "text": "どこまでも"
   },
@@ -6762,7 +6777,7 @@
   {
     "id": "w:hiragana:どのくらい",
     "meaning": {
-      "en": "how long"
+      "en": "how much, how long, how far"
     },
     "script": "hiragana",
     "text": "どのくらい"
@@ -6802,11 +6817,11 @@
   {
     "id": "w:hiragana:どよめく",
     "meaning": {
-      "en": "to resound; to make a stir"
+      "en": "to stir, to roar (of a crowd); to resound"
     },
     "script": "hiragana",
     "short": {
-      "en": "to resound"
+      "en": "to stir, to roar"
     },
     "text": "どよめく"
   },
@@ -6840,11 +6855,11 @@
   {
     "id": "w:hiragana:どれどれ",
     "meaning": {
-      "en": "which; well"
+      "en": "let me see; which (one)"
     },
     "script": "hiragana",
     "short": {
-      "en": "which"
+      "en": "let me see"
     },
     "text": "どれどれ"
   },
@@ -6892,11 +6907,11 @@
   {
     "id": "w:hiragana:どんなに",
     "meaning": {
-      "en": "how; no matter how (much)"
+      "en": "no matter how (much); how much"
     },
     "script": "hiragana",
     "short": {
-      "en": "how"
+      "en": "no matter how"
     },
     "text": "どんなに"
   },
@@ -6977,11 +6992,11 @@
   {
     "id": "w:hiragana:なくてはならない",
     "meaning": {
-      "en": "cannot do without something; have to do"
+      "en": "must, to have to; indispensable"
     },
     "script": "hiragana",
     "short": {
-      "en": "cannot do without something"
+      "en": "must, to have to"
     },
     "text": "なくてはならない"
   },
@@ -7162,20 +7177,20 @@
   {
     "id": "w:hiragana:なんか",
     "meaning": {
-      "en": "something like ..."
+      "en": "things like, the likes of (dismissive); something, somehow"
     },
     "script": "hiragana",
+    "short": {
+      "en": "things like, the likes of"
+    },
     "text": "なんか"
   },
   {
     "id": "w:hiragana:なんだか",
     "meaning": {
-      "en": "(a) little"
+      "en": "somehow, for some reason"
     },
     "script": "hiragana",
-    "short": {
-      "en": "somehow, kind of"
-    },
     "text": "なんだか"
   },
   {
@@ -7289,15 +7304,18 @@
   {
     "id": "w:hiragana:による",
     "meaning": {
-      "en": "by means of"
+      "en": "to depend on; due to; by means of; according to"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to depend on"
+    },
     "text": "による"
   },
   {
     "id": "w:hiragana:にらむ",
     "meaning": {
-      "en": "to glare at; to stare intensely at; to estimate"
+      "en": "to glare at; to stare at; to suspect"
     },
     "script": "hiragana",
     "short": {
@@ -7513,11 +7531,11 @@
   {
     "id": "w:hiragana:のろい",
     "meaning": {
-      "en": "thickheaded; slow; indulgent (esp. to the opposite sex)"
+      "en": "slow; dull-witted; curse"
     },
     "script": "hiragana",
     "short": {
-      "en": "thickheaded"
+      "en": "slow"
     },
     "text": "のろい"
   },
@@ -7532,15 +7550,18 @@
   {
     "id": "w:hiragana:のろま",
     "meaning": {
-      "en": "blockhead"
+      "en": "slowpoke; dimwit"
     },
     "script": "hiragana",
+    "short": {
+      "en": "slowpoke"
+    },
     "text": "のろま"
   },
   {
     "id": "w:hiragana:のんき",
     "meaning": {
-      "en": "easy"
+      "en": "easygoing, carefree"
     },
     "script": "hiragana",
     "text": "のんき"
@@ -7641,7 +7662,7 @@
   {
     "id": "w:hiragana:はさみ",
     "meaning": {
-      "en": "scissors; hole punch"
+      "en": "scissors; pincers (of a crab)"
     },
     "script": "hiragana",
     "short": {
@@ -7772,15 +7793,18 @@
   {
     "id": "w:hiragana:はらむ",
     "meaning": {
-      "en": "to conceive"
+      "en": "to involve (risk, danger); to fill with (wind); to conceive"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to involve"
+    },
     "text": "はらむ"
   },
   {
     "id": "w:hiragana:はるか",
     "meaning": {
-      "en": "far away; long ago"
+      "en": "far away; by far; long ago"
     },
     "script": "hiragana",
     "short": {
@@ -7851,7 +7875,7 @@
   {
     "id": "w:hiragana:ばね",
     "meaning": {
-      "en": "spring (device); spring (in one's legs); springboard"
+      "en": "spring (device); bounce (in one's legs); impetus"
     },
     "script": "hiragana",
     "short": {
@@ -7936,9 +7960,12 @@
   {
     "id": "w:hiragana:ひがむ",
     "meaning": {
-      "en": "to have a warped view"
+      "en": "to feel slighted; to be envious"
     },
     "script": "hiragana",
+    "short": {
+      "en": "to feel slighted"
+    },
     "text": "ひがむ"
   },
   {
@@ -8018,7 +8045,7 @@
   {
     "id": "w:hiragana:ひととき",
     "meaning": {
-      "en": "a (short) time; one time (in the past); two-hour period"
+      "en": "a moment, a short time; one time (in the past)"
     },
     "script": "hiragana",
     "short": {
@@ -8029,12 +8056,9 @@
   {
     "id": "w:hiragana:ひとまず",
     "meaning": {
-      "en": "for now; though not quite satisfactorily"
+      "en": "for now, for the time being"
     },
     "script": "hiragana",
-    "short": {
-      "en": "for now"
-    },
     "text": "ひとまず"
   },
   {
@@ -8149,7 +8173,7 @@
   {
     "id": "w:hiragana:ひらひら",
     "meaning": {
-      "en": "fluttering; flickering (light, flame, etc.); frill"
+      "en": "fluttering; frill"
     },
     "script": "hiragana",
     "short": {
@@ -8160,11 +8184,11 @@
   {
     "id": "w:hiragana:ひらめく",
     "meaning": {
-      "en": "to flash (e.g. lightning); to flutter (e.g. flag)"
+      "en": "to come to mind suddenly; to flash; to flutter"
     },
     "script": "hiragana",
     "short": {
-      "en": "to flash"
+      "en": "to come to mind suddenly"
     },
     "text": "ひらめく"
   },
@@ -8245,11 +8269,11 @@
   {
     "id": "w:hiragana:ぴったり",
     "meaning": {
-      "en": "tightly; exactly; suddenly (stopping)"
+      "en": "exactly, perfectly (fitting); tightly; suddenly (stopping)"
     },
     "script": "hiragana",
     "short": {
-      "en": "tightly"
+      "en": "exactly, perfectly"
     },
     "text": "ぴったり"
   },
@@ -8365,12 +8389,9 @@
   {
     "id": "w:hiragana:ふるさと",
     "meaning": {
-      "en": "hometown; ruins"
+      "en": "hometown, birthplace"
     },
     "script": "hiragana",
-    "short": {
-      "en": "hometown"
-    },
     "text": "ふるさと"
   },
   {
@@ -8384,11 +8405,11 @@
   {
     "id": "w:hiragana:ふわふわ",
     "meaning": {
-      "en": "lightly (floating, drifting, etc.); soft; unsteadily"
+      "en": "soft, fluffy; lightly (floating); unsteadily"
     },
     "script": "hiragana",
     "short": {
-      "en": "fluffy, floating"
+      "en": "soft, fluffy"
     },
     "text": "ふわふわ"
   },
@@ -8403,11 +8424,11 @@
   {
     "id": "w:hiragana:ふん",
     "meaning": {
-      "en": "hmm; roughly"
+      "en": "hmm, humph; dung, droppings"
     },
     "script": "hiragana",
     "short": {
-      "en": "hmm"
+      "en": "hmm, humph"
     },
     "text": "ふん"
   },
@@ -8441,7 +8462,7 @@
   {
     "id": "w:hiragana:ぶつ",
     "meaning": {
-      "en": "to hit (someone); to make (a speech); to gamble"
+      "en": "to hit (someone); to make (a speech)"
     },
     "script": "hiragana",
     "short": {
@@ -8493,11 +8514,11 @@
   {
     "id": "w:hiragana:ぶらぶら",
     "meaning": {
-      "en": "dangling; (walking) leisurely; idly"
+      "en": "strolling; idly; dangling"
     },
     "script": "hiragana",
     "short": {
-      "en": "dangling"
+      "en": "strolling"
     },
     "text": "ぶらぶら"
   },
@@ -8945,11 +8966,11 @@
   {
     "id": "w:hiragana:まさか",
     "meaning": {
-      "en": "by no means; certainly (not); something unexpected"
+      "en": "no way!; surely not, hardly; something unexpected"
     },
     "script": "hiragana",
     "short": {
-      "en": "by no means"
+      "en": "no way!"
     },
     "text": "まさか"
   },
@@ -8967,7 +8988,7 @@
   {
     "id": "w:hiragana:まし",
     "meaning": {
-      "en": "better; more; increase"
+      "en": "better (of two evils); more, extra"
     },
     "script": "hiragana",
     "short": {
@@ -8989,12 +9010,9 @@
   {
     "id": "w:hiragana:ますます",
     "meaning": {
-      "en": "increasingly; decreasingly"
+      "en": "more and more, increasingly"
     },
     "script": "hiragana",
-    "short": {
-      "en": "increasingly"
-    },
     "text": "ますます"
   },
   {
@@ -9033,7 +9051,7 @@
   {
     "id": "w:hiragana:またがる",
     "meaning": {
-      "en": "to mount (a horse, bicycle, etc.)"
+      "en": "to straddle, to mount (a horse); to span (an area)"
     },
     "script": "hiragana",
     "short": {
@@ -9112,23 +9130,20 @@
   {
     "id": "w:hiragana:まったり",
     "meaning": {
-      "en": "rich (taste); laid-back (lifestyle)"
+      "en": "relaxed, laid-back; mellow, rich (taste)"
     },
     "script": "hiragana",
     "short": {
-      "en": "mellow, relaxed"
+      "en": "relaxed, laid-back"
     },
     "text": "まったり"
   },
   {
     "id": "w:hiragana:まっとう",
     "meaning": {
-      "en": "proper; entirely"
+      "en": "proper, decent"
     },
     "script": "hiragana",
-    "short": {
-      "en": "proper"
-    },
     "text": "まっとう"
   },
   {
@@ -9164,11 +9179,11 @@
   {
     "id": "w:hiragana:まとも",
     "meaning": {
-      "en": "the front; honest"
+      "en": "decent, proper, sensible; straight on, directly"
     },
     "script": "hiragana",
     "short": {
-      "en": "the front"
+      "en": "decent, proper, sensible"
     },
     "text": "まとも"
   },
@@ -9202,7 +9217,7 @@
   {
     "id": "w:hiragana:まめ",
     "meaning": {
-      "en": "bean; diligent"
+      "en": "bean; diligent; blister"
     },
     "script": "hiragana",
     "short": {
@@ -9240,7 +9255,7 @@
   {
     "id": "w:hiragana:まるで",
     "meaning": {
-      "en": "as if; (not) at all; really"
+      "en": "as if; (not) at all; completely"
     },
     "script": "hiragana",
     "short": {
@@ -9281,9 +9296,12 @@
   {
     "id": "w:hiragana:みすみす",
     "meaning": {
-      "en": "before one's own eyes"
+      "en": "helplessly, knowingly (letting something happen)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "helplessly"
+    },
     "text": "みすみす"
   },
   {
@@ -9343,11 +9361,11 @@
   {
     "id": "w:hiragana:むく",
     "meaning": {
-      "en": "to face; to peel"
+      "en": "to peel; to face, to turn toward; to suit"
     },
     "script": "hiragana",
     "short": {
-      "en": "to face"
+      "en": "to peel"
     },
     "text": "むく"
   },
@@ -9485,22 +9503,22 @@
   {
     "id": "w:hiragana:めちゃくちゃ",
     "meaning": {
-      "en": "absurd; extreme; disorderly"
+      "en": "very, incredibly (colloquial); messy, ruined; absurd"
     },
     "script": "hiragana",
     "short": {
-      "en": "absurd"
+      "en": "very, incredibly"
     },
     "text": "めちゃくちゃ"
   },
   {
     "id": "w:hiragana:めちゃめちゃ",
     "meaning": {
-      "en": "disorderly; absurd; very"
+      "en": "very, extremely (colloquial); messy, ruined; absurd"
     },
     "script": "hiragana",
     "short": {
-      "en": "disorderly"
+      "en": "very, extremely"
     },
     "text": "めちゃめちゃ"
   },
@@ -9526,11 +9544,11 @@
   {
     "id": "w:hiragana:めど",
     "meaning": {
-      "en": "aim; prospect"
+      "en": "prospect, outlook; target (date)"
     },
     "script": "hiragana",
     "short": {
-      "en": "aim"
+      "en": "prospect, outlook"
     },
     "text": "めど"
   },
@@ -9643,11 +9661,11 @@
   {
     "id": "w:hiragana:もたらす",
     "meaning": {
-      "en": "to bring (news, knowledge, etc.); to bring about"
+      "en": "to bring about, to cause; to bring (news)"
     },
     "script": "hiragana",
     "short": {
-      "en": "to bring about"
+      "en": "to bring about, to cause"
     },
     "text": "もたらす"
   },
@@ -9725,9 +9743,12 @@
   {
     "id": "w:hiragana:もてない",
     "meaning": {
-      "en": "unwelcome"
+      "en": "unpopular (with the opposite sex)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "unpopular in love"
+    },
     "text": "もてない"
   },
   {
@@ -9840,7 +9861,7 @@
   {
     "id": "w:hiragana:やかましい",
     "meaning": {
-      "en": "noisy; much talked of; strict"
+      "en": "noisy; strict; fussy, particular"
     },
     "script": "hiragana",
     "short": {
@@ -9862,11 +9883,11 @@
   {
     "id": "w:hiragana:やがて",
     "meaning": {
-      "en": "before long; almost; finally"
+      "en": "before long, in time; eventually"
     },
     "script": "hiragana",
     "short": {
-      "en": "before long"
+      "en": "before long, in time"
     },
     "text": "やがて"
   },
@@ -9922,11 +9943,11 @@
   {
     "id": "w:hiragana:やたら",
     "meaning": {
-      "en": "indiscriminately; indiscriminate"
+      "en": "excessively, awfully; indiscriminately"
     },
     "script": "hiragana",
     "short": {
-      "en": "indiscriminately"
+      "en": "excessively, awfully"
     },
     "text": "やたら"
   },
@@ -9941,11 +9962,11 @@
   {
     "id": "w:hiragana:やってくる",
     "meaning": {
-      "en": "to come along; to arrive at the present"
+      "en": "to come along, to turn up; to have been doing (until now)"
     },
     "script": "hiragana",
     "short": {
-      "en": "to come along"
+      "en": "to come along, to turn up"
     },
     "text": "やってくる"
   },
@@ -10042,7 +10063,7 @@
   {
     "id": "w:hiragana:やりきれない",
     "meaning": {
-      "en": "unable to finish (on time, etc.); unbearable"
+      "en": "unbearable; unable to finish"
     },
     "script": "hiragana",
     "short": {
@@ -10145,11 +10166,11 @@
   {
     "id": "w:hiragana:よう",
     "meaning": {
-      "en": "appearing ...; way to ...; form"
+      "en": "like, as if; way (of doing)"
     },
     "script": "hiragana",
     "short": {
-      "en": "appearing ..."
+      "en": "like, as if"
     },
     "text": "よう"
   },
@@ -10243,11 +10264,11 @@
   {
     "id": "w:hiragana:よせ",
     "meaning": {
-      "en": "yose; gathering"
+      "en": "stop it!; endgame (in go)"
     },
     "script": "hiragana",
     "short": {
-      "en": "yose"
+      "en": "stop it!"
     },
     "text": "よせ"
   },
@@ -10314,7 +10335,7 @@
   {
     "id": "w:hiragana:よる",
     "meaning": {
-      "en": "night; to be due to"
+      "en": "night; to depend on, to be due to"
     },
     "script": "hiragana",
     "short": {
@@ -10401,9 +10422,12 @@
   {
     "id": "w:hiragana:ろくな",
     "meaning": {
-      "en": "satisfactory"
+      "en": "decent, proper (only with a negative)"
     },
     "script": "hiragana",
+    "short": {
+      "en": "decent, proper"
+    },
     "text": "ろくな"
   },
   {
@@ -10461,7 +10485,7 @@
   {
     "id": "w:hiragana:わがまま",
     "meaning": {
-      "en": "selfish; self-indulgent"
+      "en": "selfish, wanting one's own way"
     },
     "script": "hiragana",
     "short": {
@@ -10472,11 +10496,11 @@
   {
     "id": "w:hiragana:わきまえる",
     "meaning": {
-      "en": "to discern (e.g. right from wrong)"
+      "en": "to know (manners, one's place); to discern (right, wrong)"
     },
     "script": "hiragana",
     "short": {
-      "en": "to discern"
+      "en": "to know, to discern"
     },
     "text": "わきまえる"
   },
@@ -10521,11 +10545,11 @@
   {
     "id": "w:hiragana:わし",
     "meaning": {
-      "en": "eagle (Accipitridae family)"
+      "en": "I (old men's speech); eagle"
     },
     "script": "hiragana",
     "short": {
-      "en": "eagle"
+      "en": "I"
     },
     "text": "わし"
   },
@@ -10543,11 +10567,11 @@
   {
     "id": "w:hiragana:わた",
     "meaning": {
-      "en": "cotton plant (Gossypium spp.); batting"
+      "en": "cotton, padding; cotton plant"
     },
     "script": "hiragana",
     "short": {
-      "en": "cotton"
+      "en": "cotton, padding"
     },
     "text": "わた"
   },
