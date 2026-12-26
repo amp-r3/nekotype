@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createEngine, engineTable } from '@nekotype/engine';
 import type { Strictness } from '@nekotype/engine';
 import { loadWordItems } from '../model/content';
-import { tokenRomaji, wordReading, wordRomaji } from './word-romaji';
+import { tokenRomaji, wordPrompt, wordReading, wordRomaji } from './word-romaji';
 
 const { compile, isComplete, start, step } = createEngine(engineTable);
 
@@ -28,12 +28,30 @@ describe('the romaji of a word', () => {
     expect(tokenRomaji(matcher, 2)).toBe('ya');
   });
 
+  it('reads the particle は as it is said, and strict mode as it is typed', async () => {
+    const words = new Map((await loadWordItems('hiragana')).map((word) => [word.text, word]));
+    const reading = (text: string, strictness: Strictness = 'learner'): string => {
+      const word = words.get(text);
+      if (word === undefined) throw new Error(`${text} is not shipped`);
+      return wordReading(word, strictness);
+    };
+    expect(reading('こんにちは')).toBe('konnichiwa');
+    expect(reading('こんばんは')).toBe('konbanwa');
+    expect(reading('ってことは')).toBe('ttekotowa');
+    expect(reading('なくてはならない')).toBe('nakutewanaranai');
+    expect(reading('こんにちは', 'ime')).toBe('konnnichiha');
+    // No particle.
+    expect(reading('おはよう')).toBe('ohayou');
+    expect(reading('やはり')).toBe('yahari');
+  });
+
   it('can be typed as shown: every shipped word, in both modes', async () => {
     const rejected: string[] = [];
     for (const track of ['hiragana', 'katakana'] as const) {
-      for (const { text } of await loadWordItems(track)) {
+      for (const word of await loadWordItems(track)) {
+        const { text } = word;
         for (const strictness of ['learner', 'ime'] as const) {
-          const matcher = compiled(text, strictness);
+          const matcher = compile([wordPrompt(word)], strictness);
           let state = start(matcher);
           for (const char of wordRomaji(matcher)) {
             const next = step(matcher, state, char);
@@ -50,10 +68,10 @@ describe('the romaji of a word', () => {
   it('reads a word on its own as a word task shows it, in both modes', () => {
     for (const text of ['おいしい', 'まっちゃ', 'こんな', 'ぼんやり', 'コーヒー', 'しんぶん']) {
       for (const strictness of ['learner', 'ime'] as const) {
-        expect(wordReading(text, strictness)).toBe(wordRomaji(compiled(text, strictness)));
+        expect(wordReading({ text }, strictness)).toBe(wordRomaji(compiled(text, strictness)));
       }
     }
-    expect(wordReading('こんな', 'learner')).toBe('konna');
-    expect(wordReading('こんな', 'ime')).toBe('konnna');
+    expect(wordReading({ text: 'こんな' }, 'learner')).toBe('konna');
+    expect(wordReading({ text: 'こんな' }, 'ime')).toBe('konnna');
   });
 });

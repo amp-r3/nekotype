@@ -18,6 +18,7 @@ import {
   sha256,
   strokeCounts,
 } from './output';
+import { hintParticles, parseWordParticles } from './particles';
 import { auditSample, buildPhrases, buildVocabulary, splitPhrases } from './phrases';
 import { RUSSIAN_FILES, buildRussian, readRussianTable, russianCounts } from './russian-meanings';
 import { loadPhraseSources } from './tatoeba/load';
@@ -124,10 +125,14 @@ async function buildContent(sources: Sources): Promise<Content> {
   const overrides = parseMeaningOverrides(
     readFileSync(new URL('word-meanings.json', PACKAGE), 'utf8'),
   );
+  const particles = parseWordParticles(
+    readFileSync(new URL('word-particles.json', PACKAGE), 'utf8'),
+  );
   const entries = await parseJmdict(new URL('JMdict.gz', CACHE).pathname, null);
   const selection = selectKanaWords(entries.values());
   const words = buildWords(selection, entries, exclusions, overrides);
   checkShortMeanings(words.items);
+  hintParticles(words.items.hiragana, particles);
   const coverage = russianCoverage(words.russian);
 
   const [tokenize, phraseSources] = await Promise.all([

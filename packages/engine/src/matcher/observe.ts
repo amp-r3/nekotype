@@ -2,7 +2,7 @@ import type { EngineView, PathNode, Matcher, Position, MatchState, TokenTiming }
 import { committedPrompts, isInProgress, nextReal, pendingToken, textOf } from './step';
 
 // Live conversion (spec "Display position"): the position with the shortest typed latin beyond
-// its completed tokens; on a tie the one whose spelling comes first in table order, then the
+// its completed tokens; on a tie the one whose spelling comes first in its token, then the
 // earlier token. Example, relaxed こんな: kon → こん, konn → こん, konna → こんな.
 export function view(m: Matcher, s: MatchState): EngineView {
   let best: Position | null = null;
