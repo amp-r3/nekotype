@@ -87,7 +87,7 @@ Each chunk is the file `<chunk>.json` (for example `words-hiragana.json`). Files
 
 `meanings-ru-hiragana` and `meanings-ru-katakana` hold the Russian meaning of every word of that script outside the set, by its text, from the table `word-meanings-ru.tsv`; `;` stands between two meanings, and the part before the first is the short meaning. `generate --set` builds them too.
 
-`kana-sentences` holds the sentences in the order of the table `kana-sentences.tsv` ([The table](p15-spec.md#the-table)). `generate --set` builds it too; the full `generate` also compares its texts and authors with Tatoeba. The screens of a sentence are built, but nothing loads the chunk yet: a reading with sentences is planned (P15).
+`kana-sentences` holds the sentences in the order of the table `kana-sentences.tsv` ([The table](p15-spec.md#the-table)). `generate --set` builds it too; the full `generate` also compares its texts and authors with Tatoeba. `/about` loads the chunk for its credits. The screens of a sentence are built; a reading with sentences is planned (P15).
 
 ```ts
 type Texts = { en: string; ru: string };
@@ -153,5 +153,5 @@ type ContentManifest = {
 ## Attribution and reporting
 
 - The `/about` page lists the sources and their licences (JMdict, EDRDG, CC BY-SA 4.0; Tatoeba, CC BY 2.0 FR; Jonathan Waller's JLPT lists, CC BY; the JLPT mapping repository, CC BY-SA 4.0; KanjiVG, CC BY-SA 3.0, Ulrich Apel) from the phase that ships their content (JMdict and EDRDG with the word tasks of P9, KanjiVG from the P9 release that first shows a stroke, Waller's lists and their mapping with the words of P13, Tatoeba with the sentences of P15); before that it shows only what is shipped. It states the terms of Nekotype itself, as in [NOTICE.md](../../NOTICE.md): the code is under AGPL-3.0-only with a link to its source code (section 13), the name, logos and cat are all rights reserved, and the fonts are under OFL-1.1. Generated data is under the source licences; [NOTICE.md](../../NOTICE.md) lists the files of KanjiVG data.
-- **Credit per sentence (Tatoeba).** The Tatoeba terms require the author of each sentence to be credited (A19). `/about` gets the list of authors with the sentences of P15, in pages of 25 rows ([ADR 066](../adr/066-about-page-design.md)).
+- **Credit per sentence (Tatoeba).** The Tatoeba terms require the author of each sentence to be credited (A19). `/about` has the list of authors, each sentence with its number as the link to Tatoeba, in pages of 25 by ascending number ([ADR 066](../adr/066-about-page-design.md), design decision 254); the list is loaded when it is opened.
 - Reports of a wrong word go to `POST /api/reports`, with a Turnstile token and independently of sync (see [Backend](backend.md)). The client opens its dialog from a word task, after the answer (`report a problem` / `сообщить об ошибке`, design decision 167): the report names the word by its `id` and the `contentVersion` of the manifest, with a reason (`wrong_reading`, `wrong_translation`, `other`) and an optional comment. A sentence is reported from its translation the same way, as `s:<id>` with its number in Tatoeba (P15, design decision 253).
