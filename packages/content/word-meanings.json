@@ -428,6 +428,12 @@
     "reason": "M2: reviewed, kept"
   },
   {
+    "id": "w:hiragana:かなわない",
+    "short": "no match for",
+    "meaning": "no match for; cannot stand, unbearable",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
     "id": "w:hiragana:かばう",
     "short": "to protect",
     "reason": "M2: the gloss has a bracket"
@@ -801,6 +807,12 @@
     "short": "silky, dry",
     "meaning": "silky, dry (hair, sand); rustling; murmuring (of a stream)",
     "reason": "English review: the usual sense of the kana comes first"
+  },
+  {
+    "id": "w:hiragana:さらば",
+    "short": "farewell",
+    "meaning": "farewell; if so, then (literary)",
+    "reason": "English review: the 2nd sense is dated, so it is marked"
   },
   {
     "id": "w:hiragana:される",
@@ -1295,6 +1307,12 @@
     "reason": "M2: the meaning a reader expects of the kana comes first"
   },
   {
+    "id": "w:hiragana:とぼける",
+    "short": "to play dumb",
+    "meaning": "to play dumb; to play the fool",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
+  },
+  {
     "id": "w:hiragana:とる",
     "short": "to take",
     "meaning": "to take; to have",
@@ -1306,6 +1324,12 @@
     "short": "fatty tuna",
     "homophones": [1444190],
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:hiragana:とんだ",
+    "short": "unexpected",
+    "meaning": "unexpected (and unpleasant); terrible",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:とんとん",
@@ -1735,7 +1759,8 @@
   {
     "id": "w:hiragana:ぶつ",
     "short": "to hit",
-    "reason": "M2: the gloss has a bracket"
+    "meaning": "to hit (someone); to make (a speech)",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:ぶつける",
@@ -1808,6 +1833,12 @@
     "short": "no way!",
     "meaning": "no way!; surely not, hardly; something unexpected",
     "reason": "English review: the first gloss alone misleads"
+  },
+  {
+    "id": "w:hiragana:まし",
+    "short": "better",
+    "meaning": "better (of two evils); more, extra",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:ますます",
@@ -2101,6 +2132,12 @@
     "id": "w:hiragana:わかめ",
     "short": "wakame seaweed",
     "reason": "M2: the gloss is over 40 characters"
+  },
+  {
+    "id": "w:hiragana:わがまま",
+    "short": "selfish",
+    "meaning": "selfish, wanting one's own way",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:hiragana:わきまえる",
@@ -2921,6 +2958,12 @@
     "id": "w:katakana:ピアノ",
     "short": "piano",
     "reason": "M2: the gloss has a bracket"
+  },
+  {
+    "id": "w:katakana:ピクニック",
+    "short": "picnic",
+    "meaning": "picnic",
+    "reason": "English review: a sense that is rare, archaic or not written so is out"
   },
   {
     "id": "w:katakana:ピッタリ",

@@ -5635,12 +5635,9 @@
   {
     "id": "w:katakana:ピクニック",
     "meaning": {
-      "en": "picnic; outing"
-    },
-    "script": "katakana",
-    "short": {
       "en": "picnic"
     },
+    "script": "katakana",
     "text": "ピクニック"
   },
   {
