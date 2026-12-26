@@ -1,6 +1,6 @@
 # P15: Sentences
 
-The specification of P15, fixed on 2026-12-26. The release ([P14](phases.md#p14--polish-and-release)) comes after P15. **Everything here is planned (P15), except what is built: the reading of the particles inside words ([Particles](#particles)), and the table of the sentences with its chunk, which no screen loads yet ([The sentences](#the-sentences)).** The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
+The specification of P15, fixed on 2026-12-26. The release ([P14](phases.md#p14--polish-and-release)) comes after P15. **Everything here is planned (P15), except what is built: the reading of the particles inside words ([Particles](#particles)), the rule that opens a sentence ([When a sentence is open](#when-a-sentence-is-open)), which only the simulator asks yet, and the table of the sentences with its chunk, which no screen loads yet ([The sentences](#the-sentences)).** The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
 
 A learner of [P13](learning-words.md) knows words but never meets two of them together. P15 puts short real sentences into the reading session, each made only of words the learner has learned. The learner types the line, recalls what it means, sees the translation and says whether it was clear. It is practice: it teaches no grammar and moves no schedule.
 
@@ -167,9 +167,9 @@ The sentences are under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2
 ## Architecture notes
 
 - **`packages/content`:** the table, its reader and checks, and the chunk `kana-sentences`: text, words, hints, forms, both translations, notes, authors. No tokenizer is needed.
-- **`packages/model`:** the rule that opens a sentence, a pure function beside `isReadable`. `wordEntry` refuses spaces, punctuation and mixed alphabets, so a sentence has a type of its own. No event, fold or constant changes.
+- **`packages/model`:** the rule that opens a sentence (built), a pure function beside `isReadable`. `wordEntry` refuses spaces, punctuation and mixed alphabets, so a sentence has a type of its own. No event, fold or constant changes.
 - **`packages/engine`:** nothing. Spaces and punctuation are skip tokens, and a hint already stands before the spellings of a kana (#392).
-- **`packages/sim`:** `run p15`, planned (P15), prints the days the sentences open.
+- **`packages/sim`:** `run p15` prints the days the sentences open.
 - **`apps/web`:** the plan of a reading (`model/reading-plan.ts`) takes sentences too. Every session loads the session chunk, which is almost at its line, so P15 adds to it only the call that loads two chunks of their own:
   - `session-sentences`, the code with its part of the dictionary, loaded when a reading opens with a sentence to show;
   - `kana-sentences`, the data, fetched when `/` offers a reading, so that the button opens at once, and by the list on `/about`.

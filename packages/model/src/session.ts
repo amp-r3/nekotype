@@ -33,6 +33,8 @@ import type { WordEntry } from './words';
 // index for the home, and a re-export there would load the plan with it (P9 plan, D29).
 export { isReadable, wordEntry } from './words';
 export type { WordEntry } from './words';
+export { isSentenceOpen, sentenceEntry } from './sentences';
+export type { SentenceEntry } from './sentences';
 export { createPlacementPlan } from './placement';
 export type { PlacementPlanDeps } from './placement';
 export { createWordPlan } from './word-plan';

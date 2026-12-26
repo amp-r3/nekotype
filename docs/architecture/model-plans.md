@@ -62,6 +62,10 @@ The run takes the 15th slot before the word slot: it reads `stats` (without them
 
 The simulator plays the plan on the production fold (`src/policies/word-session.ts`), with the events the application is to write; `pnpm --filter @nekotype/sim run p13` checks the lines of P13's acceptance.
 
+## The sentences
+
+`sentences.ts`, exported by `@nekotype/model/session`, says when a sentence of P15 is open ([P15](../spec/p15-spec.md#when-a-sentence-is-open)); only the simulator calls it yet. `sentenceEntry(text, words)` reads the kana and rules of a text without its spaces and marks, of both tracks, and keys its words by main spelling. `isSentenceOpen(state, sentence, now)` asks that every word be `learned` or `known` in `state.words` and that `isReadable` hold, the rule of a word. `pnpm --filter @nekotype/sim run p15` prints the days the sentences of the committed chunk open and checks the lines of acceptance item 2.
+
 ## The reason
 
 `reasonOf(state, view, { now, track })` labels what a session does first. It calls `nextTask` once with `previous: null` and an `rng` that always draws recall (the draw only picks recall or recognition of a learning kana, which no label names), and maps the task:
