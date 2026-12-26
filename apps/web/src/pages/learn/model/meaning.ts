@@ -76,7 +76,7 @@ export function createWordKit({ loaded, track, rng, tz }: WordKitDeps): WordKit 
     ctx: TaskContext,
   ): BuiltTask => {
     const { key, entry } = word;
-    const { tokens, reading } = wordLine(entry.text, ctx);
+    const { tokens, reading, particles } = wordLine(entry.text, ctx);
     const judge = (
       store: SessionStore,
       a: MeaningEvent['a'],
@@ -117,6 +117,7 @@ export function createWordKit({ loaded, track, rng, tz }: WordKitDeps): WordKit 
         text: entry.text,
         tokens,
         reading,
+        particles,
         options: options.map(itemOf),
         right,
       },

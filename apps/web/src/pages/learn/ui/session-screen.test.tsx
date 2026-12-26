@@ -866,6 +866,19 @@ describe('learning session screen', () => {
       expect(env.session.task.value?.n).toBe(7);
     });
 
+    it('says under its meaning how a particle inside it is read (decision 252)', async () => {
+      const env = await atWord(['こんにちは'], ['こ', 'ん', 'に', 'ち', 'は']);
+      typeRomaji('konnichiha');
+      await settle(env);
+      expect(reading()).toBe('konnichiwa');
+      const line = container.querySelector('.nk-word__meaning + .nk-word__line');
+      expect(line?.textContent).toBe('は is a particle here: read wa');
+      expect(line?.querySelector('[lang="ja"]')?.textContent).toBe('は');
+      expect(container.querySelector('[aria-live="polite"].sr-only')?.textContent).toBe(
+        'konnichiwa · meaning of こんにちは · は is a particle here: read wa',
+      );
+    });
+
     it('compares its first wrong kana, then marks each wrong kana and promises them', async () => {
       // happy-dom leaves the rejection of a cancelled animation unhandled: several keys are rejected.
       const flashes = vi.spyOn(Element.prototype, 'getAnimations').mockReturnValue([]);

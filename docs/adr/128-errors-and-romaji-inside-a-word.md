@@ -1,6 +1,6 @@
 # ADR 128: Errors and Romaji Inside a Word: the Kana at the Caret, ん as It Must Be Typed, Three Screens at Most
 
-- **Status:** In force.
+- **Status:** Amended by [Displayed romaji](../spec/learning-tasks.md#displayed-romaji), point 2: the reading of a particle is what is said, so in strict mode it cannot always be typed; what Esc shows and a rule's example still can.
 - **Context:** P9 PR 17 puts words on the session screen. Building it on the shipped words met four cases that the P9 plan (D22, D23) and the design export (decisions 164, 165) leave open or get wrong. The maintainer decided each on 2026-12-02, and point 5 after a review of the pull request the same day.
   - **An error after ん.** The plan charged a rejected key to the engine's `errorTarget`, the earliest token any path is typing ([ADR 030](030-observers-and-compaction-of-the-stream-matcher.md), D10). After `sen` in せんたく that is ん, which one more `n` could still belong to, while the live conversion, and the caret with it, already stands before た. Two wrong keys on た graded ん "again" and brought it back in the round. 61 of the 1,069 hiragana words and 160 of the 821 katakana words have ん inside.
   - **ん that one `n` does not complete.** Learning shows ん as `n` ([ADR 062](062-design-review-of-the-p3-build.md), decision 96). Before a vowel or `y` the engine does not take one `n`, so ぼんやり, ゴールデンウィーク and ノンアルコール could not be typed as Esc showed them, and the learner could not finish the task; in strict mode the same holds for 19 words with ん before the n row.

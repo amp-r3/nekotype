@@ -51,6 +51,8 @@ export const sessionRu = {
   'session.rule.choon': '{mark} удлиняет гласную: набирайте {key}',
   'session.rule.sokuon.error': '{mark} удваивает следующую согласную: {word} — это {romaji}',
   'session.rule.choon.error': '{mark} удлиняет предыдущую гласную: {word} — это {romaji}',
+  'session.particle.here': '{kana} здесь частица: читается {said}',
+  'session.particle.typed': '{kana} — частица: читается {said}, вводится {typed}',
   'session.feedback.typed': '{yoursRomaji} — это {yours} · а здесь {kana} {romaji}',
   'session.feedback.revealed': 'здесь {kana} {romaji}',
   'session.feedback.chosen': '{yours} — это {yoursRomaji} · {romaji} — это {kana}',

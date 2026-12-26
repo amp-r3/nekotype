@@ -57,6 +57,9 @@ export const sessionEn = {
   'session.rule.choon': '{mark} makes the vowel long: type {key}',
   'session.rule.sokuon.error': '{mark} doubles the next consonant: {word} is {romaji}',
   'session.rule.choon.error': '{mark} makes the vowel before it long: {word} is {romaji}',
+  // How a particle is read (design decision 252); `typed` where the mode takes other keys.
+  'session.particle.here': '{kana} is a particle here: read {said}',
+  'session.particle.typed': '{kana} is a particle: read {said}, typed {typed}',
   // The answer next to the right one, as a sentence for a screen reader (D23): a typed kana, a
   // typed kana after a reveal, a choice.
   'session.feedback.typed': '{yoursRomaji} is {yours} · this is {kana} {romaji}',

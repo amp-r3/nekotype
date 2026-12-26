@@ -11,7 +11,7 @@ export { MeaningsNote } from './ui/meanings-note';
 export { loadStrokes, loadOrigins } from './model/strokes';
 export type { IndexedWord, WordIndex } from './model/word-index';
 export { loadWordIndex, readableWords, shownCount, WORDS_COUNT_FROM } from './model/word-index';
-export { tokenRomaji, wordPrompt, wordRomaji, wordReading } from './lib/word-romaji';
+export { tokenReading, tokenRomaji, wordPrompt, wordRomaji, wordReading } from './lib/word-romaji';
 // The dialog is a chunk of its own: only its type is exported, and `loadReportDialog` loads it.
 export type { ReportDialog, ReportItem } from './ui/report-dialog';
 export { loadReportDialog } from './ui/load-report-dialog';

@@ -694,6 +694,14 @@
   margin-left: var(--space-2);
   color: var(--fur-dim);
 }
+/* A line under a meaning: how a particle is read (decision 252). */
+.nk-word__line {
+  display: block;
+  max-width: 52ch;
+  color: var(--fur-dim);
+  text-align: center;
+  text-wrap: balance;
+}
 .nk-word__note {
   display: block;
   margin-top: var(--space-3);
@@ -730,6 +738,10 @@
 @media (max-width: 639px) {
   .nk-word__meaning {
     margin-top: 0;
+  }
+  .nk-word__line {
+    font-size: 14px;
+    line-height: 20px;
   }
   .nk-word__note {
     margin-top: var(--space-1);

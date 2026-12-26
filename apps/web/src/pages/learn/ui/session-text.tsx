@@ -3,6 +3,7 @@ import type { LearnKanaKey } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
 import type { TranslationKey } from '@/shared/i18n';
 import { cx } from '@/shared/lib';
+import type { Particle } from '../model/session';
 
 // Lines of text that hold a kana or a romaji: each in its own face, without its size (design
 // `jp-inline`, `mono-inline`). The learner's answer is `yours`, in `miss`; a rule's mark is `mark`,
@@ -38,6 +39,25 @@ export function rich(
       const name = /^\{(\w+)\}$/.exec(piece)?.[1];
       return name !== undefined && name in values ? values[name] : piece;
     });
+}
+
+const particleKey = ({ typed }: Particle): TranslationKey =>
+  typed === null ? 'session.particle.here' : 'session.particle.typed';
+
+/** How a particle is read (design decision 252): `は is a particle here: read wa`. */
+export function particleLine(particle: Particle): ComponentChildren {
+  const { kana, said, typed } = particle;
+  return rich(particleKey(particle), {
+    kana: jp(kana),
+    said: mono(said),
+    typed: mono(typed ?? ''),
+  });
+}
+
+/** The same line for a screen reader. */
+export function particleSentence(particle: Particle): string {
+  const { kana, said, typed } = particle;
+  return t(particleKey(particle), { kana, said, typed: typed ?? '' });
 }
 
 export function kanaOfKey(key: LearnKanaKey): string {

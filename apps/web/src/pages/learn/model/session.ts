@@ -97,6 +97,13 @@ export type IntroductionVia =
 /** A task of the round: the session line reads `round · n of size` (decision 162). */
 export type RoundPlace = { readonly n: number; readonly size: number };
 
+/** A kana read otherwise than it is written; `typed` is null where the keys of the mode are the same. */
+export type Particle = {
+  readonly kana: string;
+  readonly said: string;
+  readonly typed: string | null;
+};
+
 /** The marks of a word's tokens, by token index. */
 export type TokenMarks = Readonly<Record<number, KanaWordMark>>;
 
@@ -204,6 +211,8 @@ export type TaskView =
       /** Its kana by token: a merged っX is one. */
       readonly tokens: readonly string[];
       readonly reading: string;
+      /** The particles inside it, each kana once: the line under its meaning. */
+      readonly particles: readonly Particle[];
       /** The last word of the session, made of its kana (decision 165). */
       readonly closing: boolean;
       /** What a reveal shows for each token (P16 plan, D9); a merged っX has that of X. */
@@ -221,6 +230,8 @@ export type TaskView =
       readonly text: string;
       readonly tokens: readonly string[];
       readonly reading: string;
+      /** As those of a word. */
+      readonly particles: readonly Particle[];
       readonly options: readonly SetItem[];
       /** The position of the word's own meaning. */
       readonly right: number;

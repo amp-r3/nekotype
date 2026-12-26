@@ -78,7 +78,10 @@ A recall and a build carry the `mnemonic` a reveal shows, a word and a run their
 ## The romaji shown
 
 - The romaji shown to the learner is `displayRomaji` (`lib/romaji`): the table's canonical spelling, except ん and ン, shown as `n`; an introduction takes only the romaji it shows (another spelling is a rejected key), recall takes every spelling of the learning strictness.
-- A word's is `wordRomaji` of `entities/prompt` (`lib/word-romaji.ts`): the first spelling of each token, ん as `n` where the engine takes it and `nn` elsewhere; a test types every shipped word as shown, in both modes.
+- A word has two, both of `entities/prompt` (`lib/word-romaji.ts`):
+  - **what is typed**, `tokenRomaji`: the first spelling of a token, ん as `n` where the engine takes it and `nn` elsewhere. Esc, the choice of the mnemonic beside it and a rule's example use it; a test types every shipped word so, in both modes;
+  - **what is said**, `tokenReading`: the reading hint of the token, else what is typed. The two differ at a particle in strict mode.
+- `wordLine` of `model/stream.ts` gives a word's `tokens`, `readings` by token, `reading` and `particles` (`Particle`: the kana, what is said, and the keys where they differ), each kana once. The `word` and `meaning` views carry the particles to the screen.
 
 ## The placement test
 

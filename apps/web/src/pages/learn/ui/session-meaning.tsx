@@ -10,9 +10,9 @@ import { KanaWord } from '@/shared/ui/kana-word';
 import { OptionCard } from '@/shared/ui/option-card';
 import type { OptionState } from '@/shared/ui/option-card';
 import type { SetItem } from '@/entities/prompt';
-import type { Choice, LearnSession, TaskView, WordScreen } from '../model/session';
+import type { Choice, LearnSession, Particle, TaskView, WordScreen } from '../model/session';
 import { withKana } from '@/shared/ui/with-kana';
-import { kanaOfKey } from './session-text';
+import { kanaOfKey, particleLine, particleSentence } from './session-text';
 
 // What the states of a word session give `KanaTask` (P13 plan, D12; design decisions 226–232): a new
 // word and a check once read, the question about a meaning, the meaning, the screen of the round.
@@ -25,7 +25,7 @@ const meaningOf = (item: SetItem): string => item.meaning[locale.value];
 
 /** The word of the set with its reading, and its meaning or what stands in the place of it. */
 function readWord(task: WordTask | MeaningTask, screen: SetScreen): JSX.Element {
-  const { tokens, reading } = task;
+  const { tokens, reading, particles } = task;
   if (screen.kind === 'new') return <KanaWord tokens={tokens} done reading={reading} />;
   return (
     <KanaWord
@@ -36,6 +36,7 @@ function readWord(task: WordTask | MeaningTask, screen: SetScreen): JSX.Element 
       meaning={screen.kind === 'later' ? t('words.later') : meaningOf(screen.word)}
       meaningLang={locale.value}
       meaningDim={screen.kind === 'later'}
+      lines={screen.kind === 'later' ? [] : particles.map(particleLine)}
     />
   );
 }
@@ -135,9 +136,13 @@ export function MeaningCards({
   );
 }
 
-/** The lines under a meaning: the pair for a screen reader (229) and the hint that may be shown. */
+/**
+ * The lines under the card of a meaning: the pair for a screen reader (229), the hint that may be
+ * shown and, after a wrong meaning, how a particle is read: the card has the pair, not the meaning.
+ */
 export function meaningLines(
   screen: Extract<WordScreen, { kind: 'meaning' }>,
+  particles: readonly Particle[],
 ): ComponentChildren | null {
   const hint = screen.hint[locale.value];
   if (screen.chosen === null && hint === undefined) return null;
@@ -149,6 +154,12 @@ export function meaningLines(
         </p>
       )}
       {hint !== undefined && <p className="nk-task__fb-line text-ui-body">{withKana(hint)}</p>}
+      {screen.chosen !== null &&
+        particles.map((particle) => (
+          <p key={particle.kana} className="nk-task__fb-line text-ui-body">
+            {particleLine(particle)}
+          </p>
+        ))}
     </>
   );
 }
@@ -177,7 +188,11 @@ export function wordSentence(task: TaskView, screen: WordScreen, coarse: boolean
     case 'later':
       return [task.reading, t('words.later')].join(' · ');
     case 'meaning':
-      return screen.chosen === null ? [task.reading, meaningOf(screen.word)].join(' · ') : null;
+      return screen.chosen === null
+        ? [task.reading, meaningOf(screen.word), ...task.particles.map(particleSentence)].join(
+            ' · ',
+          )
+        : null;
     case 'kana':
     case 'rule':
     case 'word':

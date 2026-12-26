@@ -138,7 +138,7 @@ Steps 2 and 3 take no key and no tap in their first 0.4 seconds (`MEANING_GUARD_
   - relaxed: `は is a particle here: read wa` / `は здесь частица: читается wa`;
   - strict: `は is a particle: read wa, typed ha` / `は — частица: читается wa, вводится ha`; the same for へ (`e`, `he`) and を (`o`, `wo`).
 - Every は, へ and を among the service words is a particle, so the build sets the hints and nobody marks them.
-- **The words with such a particle inside** (こんにちは, #392) follow the same rule from P15 on: in strict mode their reading becomes `konnichiwa`, with the line under the meaning.
+- **The words with such a particle inside** (こんにちは, #392) follow the same rule from P15 on: in strict mode their reading becomes `konnnichiwa` (ん before に is typed `nn`), with the line under the meaning. こんにちは is of the set of words too, so its line stands in the word session as well ([Displayed romaji](learning-tasks.md#displayed-romaji)).
 
 ## Screens
 
