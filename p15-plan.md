@@ -2,8 +2,6 @@
 
 Working file of phase P15 ([phases.md](docs/spec/phases.md#p15--sentences)), written by the [phase plans guide](docs/guides/phase-plans.md). Where it and the spec disagree, the spec wins until the pull request named here changes the spec. The last pull request of the phase moves it to `docs/archive/`.
 
-**The release (P14) goes first.** No pull request of this plan starts before P14 is closed.
-
 ## 1. Goal and scope
 
 P15 opens the reading session with up to five short real sentences made only of learned words. Its rules, screens, storage and acceptance items are in [P15: Sentences](docs/spec/p15-spec.md), "the spec" below. The plan says how they are built:
@@ -14,7 +12,7 @@ P15 opens the reading session with up to five short real sentences made only of 
 - **The reading:** the data (D6), the sentences read (D7), what a reading takes (D8), the core and the steps (D9, D10), the loading (D11).
 - **The screens:** the steps (D12), the round and the end (D13), the report (D14), the home (D15), the credits on `/about` (D16).
 
-Not in the phase: what the spec leaves [out of scope](docs/spec/p15-spec.md#out-of-scope), any event of the log, any change of a schema, of D1 or of the settings, any new token or icon of the design system.
+Not in the phase: what the spec leaves [out of scope](docs/spec/p15-spec.md#out-of-scope); any event of the log; any change of a schema, of D1 or of the settings; any new token or icon of the design system. The description of the stored data on `/about` comes with the release (P14), after this phase.
 
 ## 2. What was checked
 
@@ -33,8 +31,6 @@ Against commit 54f55f9, on 2026-12-26:
   - a word session already has a kit from a chunk of its own, whose types alone the core imports (`WordKit`), and two steps under one number (`Judged.then`);
   - `advance()` leaves a held answer, and digits answer in the phase `task` even while a dialog is open (`lib/use-session-input.ts`);
   - every way of deleting the log ends in the listeners of `onLearnReset`, in every tab.
-
-The first executor checks this list again: P14 comes between, and what it changed is corrected here first.
 
 ## 3. Decisions
 
@@ -235,7 +231,6 @@ export type Read = {
 - **The row** of Tatoeba comes last among the sources, with the licence, its link and what the spec says about the changes.
 - **The list** (`ui/sentence-credits.tsx`) is the last section. A button opens it, and only then does it call `loadSentences()`; the loading line and the error with `retry` stand in its place alone. It has pages of `PAGE_SIZE` = 25, by ascending `id` ([ADR 066](docs/adr/066-about-page-design.md)); the pager is part of this file, its only user.
 - **An entry** has the sentence, a link to `https://tatoeba.org/sentences/show/{id}`, its author, and the author of each translation that has one.
-- **The stored data:** "Data on this device", which comes with P14, names the numbers of the sentences read.
 
 ## 4. Design brief
 
@@ -263,13 +258,12 @@ The texts the spec does not have:
 | `/about`, its button                       | `show the list`                              | `показать список`                                   |
 | `/about`, authors of an entry              | `author`, `English`, `Russian`               | `автор`, `английский`, `русский`                    |
 | `/about`, the pager                        | `{from}–{to} of {total}`, `previous`, `next` | `{from}–{to} из {total}`, `предыдущие`, `следующие` |
-| `/about`, stored data                      | `the numbers of the sentences you have read` | `номера прочитанных предложений`                    |
 
 ## 5. Rules of the phase
 
 - **Who builds what.** A strong model takes PRs 2, 5, 6, 8 and 9: the content with its licence, the session core, the keys and the hot path, and the pull request that turns the sentences on. A weaker model takes 1, 3, 4 and 7, whose decisions the plan holds in full.
 - **Reviews** before the push are in the table of §7, each in a fresh context ([`AGENTS.md`](AGENTS.md), "Git workflow").
-- **No sentence is on `/` before PR 8:** every merge deploys to production, which has learners after the release. Until then `openReading()` gives no kit. What they meet earlier is the reading of four words (PR 1) and the credits on `/about` (PR 7).
+- **No sentence is on `/` before PR 8:** every merge deploys to production. Until then `openReading()` gives no kit. What shows earlier is the reading of four words (PR 1) and the credits on `/about` (PR 7).
 - **Nothing is logged.** A pull request that seems to need an event, a field of the state or a change of a schema stops and asks.
 - **The first load** gets nothing of the sentences but the glyphs `？` and `！`, the loader of the part `sentences`, the storage key and its deletion. Every pull request that touches `apps/web` gives the budgets before and after.
 - **The texts** come from the export and the spec, exactly, in both languages.
@@ -279,7 +273,7 @@ The texts the spec does not have:
 
 ### M1. The states in the design system
 
-After P14 is closed, ask an agent to draw the states of §4 in the design system. Look at each one there, in both languages, and approve it or say what to change. Blocks PR 1, and with it PRs 5–8.
+Ask an agent to draw the states of §4 in the design system. Look at each one there, in both languages, and approve it or say what to change. Blocks PR 1, and with it PRs 5–8.
 
 ### M2. The table of the sentences
 
@@ -291,23 +285,23 @@ After PR 8 is deployed, on a day with nothing to review: a reading by the keyboa
 
 ## 7. Pull requests
 
-| PR  | Branch                    | Depends on                      | Executor | Review before the push (§5) |
-| --- | ------------------------- | ------------------------------- | -------- | --------------------------- |
-| 1   | `p15-01-particles`        | P14 closed, M1                  | weaker   | `/code-review medium`       |
-| 2   | `p15-02-sentence-table`   | P14 closed, M2 before the merge | strong   | `/code-review medium`       |
-| 3   | `p15-03-open-sentences`   | PR 2                            | weaker   | `/code-review high`         |
-| 4   | `p15-04-sentences-read`   | PR 3                            | weaker   | `/code-review medium`       |
-| 5   | `p15-05-sentence-core`    | PRs 1, 4                        | strong   | `/code-review high`         |
-| 6   | `p15-06-sentence-screens` | PR 5                            | strong   | `/code-review high`         |
-| 7   | `p15-07-credits`          | PRs 1, 4                        | weaker   | `/code-review medium`       |
-| 8   | `p15-08-reading`          | PRs 6, 7                        | strong   | `/code-review high`         |
-| 9   | `p15-09-close`            | PR 8, M3                        | strong   | none                        |
+| PR  | Branch                    | Depends on          | Executor | Review before the push (§5) |
+| --- | ------------------------- | ------------------- | -------- | --------------------------- |
+| 1   | `p15-01-particles`        | M1                  | weaker   | `/code-review medium`       |
+| 2   | `p15-02-sentence-table`   | M2 before the merge | strong   | `/code-review medium`       |
+| 3   | `p15-03-open-sentences`   | PR 2                | weaker   | `/code-review high`         |
+| 4   | `p15-04-sentences-read`   | PR 3                | weaker   | `/code-review medium`       |
+| 5   | `p15-05-sentence-core`    | PRs 1, 4            | strong   | `/code-review high`         |
+| 6   | `p15-06-sentence-screens` | PR 5                | strong   | `/code-review high`         |
+| 7   | `p15-07-credits`          | PRs 1, 4            | weaker   | `/code-review medium`       |
+| 8   | `p15-08-reading`          | PRs 6, 7            | strong   | `/code-review high`         |
+| 9   | `p15-09-close`            | PR 8, M3            | strong   | none                        |
 
 PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
 
 ### PR 1 — A particle as it is said
 
-- **Branch:** `p15-01-particles`. **Depends on:** P14 closed, M1.
+- **Branch:** `p15-01-particles`. **Depends on:** M1.
 - **Goal:** D1, and the design export of §4.
 - **Done when:**
   - unit tests: the reading, the accepted keys and what Esc shows of the four words, in both modes (acceptance 5, words); one line for a kana, with `typed` in strict mode alone; a rule's introduction and the mnemonic beside a reveal as before; the live region;
@@ -318,7 +312,7 @@ PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
 
 ### PR 2 — The table of the sentences
 
-- **Branch:** `p15-02-sentence-table`. **Depends on:** P14 closed; M2 before the merge.
+- **Branch:** `p15-02-sentence-table`. **Depends on:** M2 before the merge.
 - **Goal:** D2 and D3.
 - **Done when:**
   - unit tests: every check of D3 and of the spec fails on a row made to break it, and names the row (acceptance 1); a part with two splits; the hints of には, への and of a line with a merged っX before its particle; the committed chunk equals the one built from the table;
@@ -376,7 +370,7 @@ PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
 ### PR 7 — The credits
 
 - **Branch:** `p15-07-credits`. **Depends on:** PRs 1, 4.
-- **Goal:** D16 but for the stored data.
+- **Goal:** D16.
 - **Done when:**
   - unit tests: nothing is asked for before the list is opened; every sentence is there once with its authors and its link; the first, a middle and the last page; a failure and its retry;
   - preview (acceptance 8): the licence opens, five links open the sentence without signing in, and the list is read at both widths and by the keyboard.
@@ -386,7 +380,7 @@ PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
 ### PR 8 — A reading opens with sentences
 
 - **Branch:** `p15-08-reading`. **Depends on:** PRs 6, 7.
-- **Goal:** D13, D15, the kit in `openReading()` (D11) and the stored data of D16: the sentences are on.
+- **Goal:** D13, D15 and the kit in `openReading()` (D11): the sentences are on.
 - **Done when:**
   - unit tests: the round's screen in its three forms; the end with sentences and words, with one kind and with a bar; each part of the load failing leaves a reading of words;
   - e2e `sentences.spec.ts` on a seeded log: a reading by the keyboard alone, in which Enter alone does not pass a sentence, with an error, a `not yet`, the round and the end; the list read survives a reload and goes with "Reset progress" (acceptance 7); the log is unchanged after it (acceptance 4); offline after the offer;
@@ -409,7 +403,6 @@ PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
 
 ## 8. Risks
 
-- **P14 changes the ground.** It comes before the first pull request and touches the budgets, `/about` and the rules of CI. The first executor checks §2 again and corrects the plan.
 - **The session runtime is near its line** (23.82 of 25 KB). With the prototype the bundler takes the stream mechanic out of it. If a pull request finds it over the line all the same, `ui/session-meaning.tsx`, which only a word session draws, moves to the chunk `session-words`, behind an accessor like `wordsEndScreen()`.
 - **The review of the table moves the days.** The first sentences come from few words, and the line for the 10th has nothing to spare. PR 3 measures the reviewed table before any screen is built; a line not met is the maintainer's choice, between another early sentence and another line.
 - **The learner answers for themselves.** `got it` can be pressed without understanding. Nothing depends on it but which sentence comes next, so no rule guards it.

@@ -1,17 +1,17 @@
 # Implementation phases
 
-The MVP is delivered in sequential phases that end with the release, P14; P15 is the first update after it. At the end of every phase `verify` passes and production on `nekotype.pages.dev` is deployable. Only the next phase is specified in full; a later phase is a scope line until the phase before it closes. P15 is the exception: it was specified ahead of its turn. A phase's number names it: P10, P15 and P16 say in their entries when they come. The plan changed:
+The MVP is delivered in sequential phases that end with the release, P14. At the end of every phase `verify` passes and production on `nekotype.pages.dev` is deployable. Only the next phase is specified in full; a later phase is a scope line until the phase before it closes. A phase's number names it: P10, P15 and P16 say in their entries when they come. The plan changed:
 
 - on Nov 6, 2026, P3–P7 were reordered, when learning became the core of the product ([ADR 058](../adr/058-learning-first.md));
 - on Nov 19, 2026, after P5, the typing trainer was removed from the plan and P6–P12 replaced the former P6 (audio) and P7 (release) ([ADR 093](../adr/093-learning-only-words-in-learning.md));
 - on Nov 21, 2026, after P6, a learning home (P8) and more learning methods (P9) were added, and the later phases moved by two ([ADR 099](../adr/099-learning-home-methods-and-phases-after-p6.md));
 - on Nov 27, 2026, after P8, the word tasks moved from P12 into P9, with more varied task types and a design session for the session screen ([ADR 116](../adr/116-words-written-in-kana-and-varied-tasks-in-p9.md));
-- on Dec 11, 2026, before P12 was specified, its sentences went into a new phase, P15, then before the release;
+- on Dec 11, 2026, before P12 was specified, its sentences went into a new phase, P15, which comes before the release;
 - on Dec 14, 2026, after P12, a phase of fixes from a UX audit, P16, was added and put before P13 and P15;
 - on Dec 19, 2026, when P16 closed, the vocabulary (P13) was put before the sentences (P15);
 - on Dec 21, 2026, P13 was specified and renamed from "Vocabulary": it teaches the frequent words written in kana, with meanings in English and in Russian;
 - on Dec 22, 2026, the words of P13 got a session of their own, in place of the word places of the kana session;
-- on Dec 26, 2026, the release (P14) was put before the sentences (P15), and P15 was specified: learners can use the app sooner, and the sentences write nothing to the log, so they need no migration after the release.
+- on Dec 26, 2026, P15 was specified; the release (P14) was put before it and, the same day, after it again.
 
 ## All phases
 
@@ -33,8 +33,8 @@ In the order they are built. The entries of the open phases are below; the scope
 | P12                             | Words you can read         | Closed on 2026-12-12: [p12.md](../history/p12.md) |
 | P16                             | Fixes from the UX audit    | Closed on 2026-12-19: [p16.md](../history/p16.md) |
 | P13                             | Words in kana              | Closed on 2026-12-25: [p13.md](../history/p13.md) |
-| [P14](#p14--polish-and-release) | Polish and release         | Next: the release                                 |
-| [P15](#p15--sentences)          | Sentences                  | After P14: the first update                       |
+| [P15](#p15--sentences)          | Sentences                  | Next                                              |
+| [P14](#p14--polish-and-release) | Polish and release         | After P15: the release                            |
 | [P10](#p10--audio)              | Audio                      | Waits for recordings (O6)                         |
 
 ## P10 — Audio
@@ -45,7 +45,7 @@ In the order they are built. The entries of the open phases are below; the scope
 
 ## P14 — Polish and release
 
-- Accessibility pass, device-matrix pass (including the input checks deferred from P2 and the kana sound), updated README and ARCHITECTURE, ADR entries, a stored-data description on `/about`, the release switch of the schema rule (below), the cost tests of the model and the home made gates again (`COSTS_BLOCK`, [ADR 135](../adr/135-the-budgets-are-the-only-lines-and-cost-tests-report-until-p14.md)), release tag.
+- Accessibility pass, device-matrix pass (including the input checks deferred from P2 and the kana sound), updated README and ARCHITECTURE, ADR entries, a stored-data description on `/about` (the [list of the sentences read](p15-spec.md#storage) included), the release switch of the schema rule (below), the cost tests of the model and the home made gates again (`COSTS_BLOCK`, [ADR 135](../adr/135-the-budgets-are-the-only-lines-and-cost-tests-report-until-p14.md)), release tag.
 - **Search and link previews** ([ADR 130](../adr/130-search-and-link-previews-in-p14.md)), a pull request of its own, after the design session that draws the preview image: the description, Open Graph and Twitter tags in English in `index.html`, the preview image (a brand file), `robots.txt` and `sitemap.xml`, and the SEO category in Lighthouse CI. No prerendering and no landing page ([backlog](backlog.md)).
 - **Release switch** ([ADR 061](../adr/061-schema-reset-before-release.md), [Storage and sync](storage-sync.md#schema-changes)): `SCHEMA_VERSION` is set to 1; after the maintainer has opened the released build once, so that the development database is reset for the last time, a second commit sets `PRE_RELEASE` to `false`; the rule in `AGENTS.md` and the "Schema changes" section change to "migrations are mandatory"; a new ADR supersedes ADR 061.
 - **Acceptance:** Lighthouse Performance and SEO ≥ 95 (median of 3 runs); a production link shows the title, the description and the image in a link preview (manual check recorded in the PR), and a preview deployment answers with `X-Robots-Tag: noindex`; manual pass on the device matrix recorded in the PR; keyboard-only pass through every screen, a learning session included; documentation matches the code; the release tag points at the deployed commit; a test fails when the number of IndexedDB migration steps differs from `SCHEMA_VERSION − 1`, and `PRE_RELEASE` is `false`; `COSTS_BLOCK` is `true` and the cost tests pass.
@@ -54,6 +54,6 @@ In the order they are built. The entries of the open phases are below; the scope
 
 - **Specified in full:** [P15: Sentences](p15-spec.md), with its scope, what is left out, the scenarios and the acceptance items. In short: 100 to 120 real sentences in kana, chosen by hand and made only of learned words, open the reading session; the learner types the line, recalls what it means, sees the translation and says whether it was clear.
 - **The [phase plan](../../p15-plan.md)** says how the phase is built and in which pull requests.
-- **After the release** (chosen on 2026-12-26). The number is that of 2026-12-11, when the sentences were taken out of P12, so P13 and P14 keep theirs.
+- **Before the release** (P14), as chosen on 2026-12-19. The number is that of 2026-12-11, when the sentences were taken out of P12, so P13 and P14 keep theirs.
 - **Not the phrases of P4.** 95% of the 500 phrases the content pipeline selected until 2026-12-26 were kana readings of sentences written with kanji, which [ADR 116](../adr/116-words-written-in-kana-and-varied-tasks-in-p9.md) rules out for words (point 2).
 - **Left out:** the difference between similar words (それ and あれ, くれる and もらう), put off from [P13](../history/p13.md#not-in-p13), went to the [backlog](backlog.md).
