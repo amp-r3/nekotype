@@ -43,7 +43,11 @@ export function wordEntry(text: string): WordEntry | null {
 }
 
 /** Every kana of the word readable at `now`, and every rule it needs introduced. */
-export function isReadable(state: ModelState, word: WordEntry, now: number): boolean {
+export function isReadable(
+  state: ModelState,
+  word: Pick<WordEntry, 'keys' | 'rules'>,
+  now: number,
+): boolean {
   for (const rule of word.rules) if (!state.rules.has(rule)) return false;
   return kanaReadable(state, word, now);
 }
@@ -53,7 +57,11 @@ export function isReadable(state: ModelState, word: WordEntry, now: number): boo
  * learning kana sooner than the planner's own step. The word is readable once its rules are
  * introduced (D15). Not part of the index.
  */
-export function kanaReadable(state: ModelState, word: WordEntry, now: number): boolean {
+export function kanaReadable(
+  state: ModelState,
+  word: Pick<WordEntry, 'keys'>,
+  now: number,
+): boolean {
   for (const key of word.keys) {
     const item = state.items.get(key);
     if (item === undefined) return false;

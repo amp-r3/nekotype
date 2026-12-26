@@ -1,6 +1,6 @@
 # The planner, the plans and the forecast
 
-Part of the [architecture description](README.md) of the current code. What `packages/model` computes from the state that [model.md](model.md) describes: the next task, a whole session, the placement test, a word session, the reason and the forecast of the home, and what the fold and the forecast cost.
+Part of the [architecture description](README.md) of the current code. What `packages/model` computes from the state that [model.md](model.md) describes: the next task, a whole session, the placement test, a word session, when a sentence is open, the reason and the forecast of the home, and what the fold and the forecast cost.
 
 ## The planner
 
@@ -61,6 +61,10 @@ The run takes the 15th slot before the word slot: it reads `stats` (without them
 `wordOutline(state, set, { clock, track })` gives the home the numbers of the session before it: the due words, the new ones by `newWords`, the due words that do not fit and the first check day. A session played without an error has at least as many.
 
 The simulator plays the plan on the production fold (`src/policies/word-session.ts`), with the events the application is to write; `pnpm --filter @nekotype/sim run p13` checks the lines of P13's acceptance.
+
+## The sentences
+
+`sentences.ts`, exported by `@nekotype/model/session`, says when a sentence of P15 is open ([P15](../spec/p15-spec.md#when-a-sentence-is-open)); only the simulator calls it yet. `sentenceEntry(text, words)` reads the kana and rules of a text without its spaces and marks, of both tracks, and keys its words by main spelling. `isSentenceOpen(state, sentence, now)` asks that every word be `learned` or `known` in `state.words` and that `isReadable` hold, the rule of a word. `pnpm --filter @nekotype/sim run p15` prints the days the sentences of the committed chunk open and checks the lines of acceptance item 2.
 
 ## The reason
 

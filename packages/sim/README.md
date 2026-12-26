@@ -9,12 +9,14 @@ The learner simulation that checks the knowledge model. It is a tool run by hand
 - `src/placement.ts` — the placement test of P11 before day 1 (`SimOptions.placement`): the learner answers each row of `createPlacementPlan` as recalls, with its typos, typing speed and continuations; `src/p11.ts` is its acceptance run with the lines of the P11 plan, D4 (`pnpm --filter @nekotype/sim run p11`; `SEEDS`, `DAYS`).
 - The word session of P13 ([Learning: words](../../docs/spec/learning-words.md)), before its screens in the app: `src/meanings.ts` reads the table of words and that of the spare meanings; `src/policies/word-session.ts` runs `createWordPlan` of `@nekotype/model/session` and writes the events of the session (`words`, the reading, `intro`, `meaning`) to the same `Fold`, with no rule of its own; `src/meaning-learner.ts` is the reference memory of a meaning, and `src/meaning-run.ts` plays the session after each kana session (`SimOptions.meanings`).
 - `src/p13.ts` — its acceptance run (`pnpm --filter @nekotype/sim run p13`; `PART=main|memory|kana` for one table, the three side by side in under a minute; `SEEDS`, `DAYS`).
+- `src/p15.ts` — the days the sentences of P15 open, with the lines of its acceptance item 2: the committed chunk, `isSentenceOpen` of `@nekotype/model/session` at each planned session (`pnpm --filter @nekotype/sim run p15`; `SEEDS`, `DAYS`).
 
 ```bash
 pnpm --filter @nekotype/sim run p9
 SEEDS=200 pnpm --filter @nekotype/sim run p9
 pnpm --filter @nekotype/sim run p11
 pnpm --filter @nekotype/sim run p13
+pnpm --filter @nekotype/sim run p15
 ```
 
 The same seed gives the same run. The kana come from `@nekotype/engine` (the tracks, their dependencies and the visually-similar table).
