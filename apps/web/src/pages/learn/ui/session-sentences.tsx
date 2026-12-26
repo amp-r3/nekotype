@@ -1,4 +1,202 @@
-// What only the sentences of a reading need (P15 plan, D11), a chunk of its own: the session runtime
-// imports it when a reading opens and ahead of time, once `/` offers one. Its screens are planned
-// (P15 PR 6).
+import type { ComponentChildren, JSX } from 'preact';
+import type { ReportItem, SentenceForm } from '@/entities/prompt';
+import { locale, t } from '@/shared/i18n';
+import { cx } from '@/shared/lib';
+import { Button } from '@/shared/ui';
+import type { KanaTaskProps, TaskLabels } from '@/shared/ui/kana-task';
+import { WordToken } from '@/shared/ui/kana-word';
+import { withKana } from '@/shared/ui/with-kana';
+import type { ReadLine, TaskView, TokenMarks, WordScreen } from '../model/session';
+import { particleLine, particleSentence } from './session-text';
+
+// What only the sentences of a reading need (P15 plan, D11, D12), a chunk of its own: the session
+// runtime imports it when a reading opens and ahead of time, once `/` offers one.
 export { openSentenceKit } from '../model/sentences';
+
+type SentenceTask = Extract<TaskView, { kind: 'sentence' }>;
+
+/** The tokens of a line by word; a group ends with its space, so the numbers stay the engine's. */
+function groupsOf(tokens: readonly string[]): readonly (readonly number[])[] {
+  const groups: number[][] = [];
+  let group: number[] = [];
+  tokens.forEach((token, index) => {
+    if (group.length === 0) groups.push(group);
+    group.push(index);
+    if (token === ' ') group = [];
+  });
+  return groups;
+}
+
+/** The reading of each word of a line. */
+const readingsOf = ({ tokens, readings }: ReadLine): readonly string[] =>
+  groupsOf(tokens).map((group) => group.map((index) => readings[index] ?? '').join(''));
+
+/**
+ * The line (design decision 247): its kana by word, each group over its reading, whose place is kept
+ * from the start; it breaks between the groups only. `marks` is null while the line is typed.
+ */
+function KanaLine({
+  line,
+  text,
+  marks,
+}: {
+  readonly line: ReadLine;
+  readonly text: string;
+  readonly marks: TokenMarks | null;
+}): JSX.Element {
+  const done = marks !== null;
+  const readings = readingsOf(line);
+  return (
+    // New elements once typed: the classes the controller wrote do not carry over.
+    <span
+      key={done ? 'done' : 'open'}
+      className={cx(
+        'nk-line text-jp-test-sm max-sm:text-jp-cell font-jp max-sm:tracking-normal',
+        done && Object.keys(marks).length > 0 && 'is-marked',
+      )}
+      lang="ja"
+      role="group"
+      aria-label={text}
+    >
+      {groupsOf(line.tokens).map((group, i) => (
+        <span key={i} className="nk-line__group">
+          <span className="nk-word__kana">
+            {group.map((index) => {
+              const token = line.tokens[index] ?? '';
+              return (
+                <WordToken
+                  key={index}
+                  text={token === ' ' ? '' : token}
+                  mark={marks?.[index]}
+                  typing={!done && index === 0}
+                />
+              );
+            })}
+          </span>
+          <span
+            className="nk-word__reading text-mono-romaji max-sm:text-mono-small font-mono"
+            aria-hidden={done ? undefined : 'true'}
+          >
+            {done ? readings[i] : '\u00a0'}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const formLine = ({ form, word, kind }: SentenceForm): string =>
+  t('sentence.form', { form, word, kind: t(`sentence.form.${kind}`) });
+
+/** What the session screen shows of a sentence. */
+export type SentenceView = {
+  readonly props: Partial<KanaTaskProps>;
+  readonly labels: Partial<TaskLabels>;
+  /** What the live region says. */
+  readonly speech: string;
+  /** What a report names; null before the translation. */
+  readonly report: ReportItem | null;
+};
+
+/**
+ * A step of a sentence (design decisions 247–249): its line to type, `screen` the recall, or its
+ * translation. On a touch screen (`coarse`) no key is read out.
+ */
+export function sentenceView(
+  task: SentenceTask,
+  screen: WordScreen | null,
+  coarse: boolean,
+): SentenceView {
+  const { sentence, line } = task;
+  const { id, text, translation, forms, note } = sentence;
+  const language = locale.value;
+
+  const view = (
+    marks: TokenMarks | null,
+    under: ComponentChildren,
+    speech: readonly string[],
+    report: ReportItem | null = null,
+  ): SentenceView => ({
+    props: {
+      caption: t('sentence.caption'),
+      quietCaption: true,
+      step: task.step,
+      stage: (
+        <span className="nk-word">
+          <KanaLine line={line} text={text} marks={marks} />
+          {under}
+        </span>
+      ),
+    },
+    labels: { next: t('sentence.show') },
+    speech: speech.join(' · '),
+    report,
+  });
+  const action = (key: string, name: string): string => (coarse ? name : `${key}: ${name}`);
+
+  if (screen?.kind === 'recall') {
+    return view(
+      screen.marks,
+      <span className="nk-word__meaning is-dim text-ui-body">{t('sentence.recall')}</span>,
+      [
+        readingsOf(line).join(' '),
+        t('sentence.recall'),
+        action(t('key.enter'), t('sentence.show')),
+      ],
+    );
+  }
+  if (task.step === 'type') return view(null, null, [t('sentence.ask.type', { text })]);
+
+  // At most three, in this order: the forms, the note, the particles.
+  const texts = [...forms.map(formLine), ...(note === null ? [] : [note[language]])];
+  const lines = [...texts.map(withKana), ...line.particles.map(particleLine)];
+  return view(
+    task.marks,
+    <>
+      <span className="nk-word__meaning text-ui-body" lang={language}>
+        {translation[language]}
+      </span>
+      {lines.map((each, i) => (
+        <span key={i} className="nk-word__line text-ui-body">
+          {each}
+        </span>
+      ))}
+    </>,
+    [
+      translation[language],
+      ...texts,
+      ...line.particles.map(particleSentence),
+      ...ANSWERS.map((key, i) => action(String(i + 1), t(key))),
+    ],
+    { id: `s:${String(id)}`, text, translation },
+  );
+}
+
+/** The answers in the order of their keys and of `choose`. */
+const ANSWERS = ['sentence.unclear', 'sentence.clear'] as const;
+
+/** The two answers under a translation (249): buttons on every device, their keys with a keyboard. */
+export function SentenceAnswers({
+  onChoose,
+}: {
+  readonly onChoose: (index: number) => void;
+}): JSX.Element {
+  return (
+    <span className="nk-task__answers">
+      {ANSWERS.map((key, index) => (
+        <Button
+          key={key}
+          variant="text"
+          size="sm"
+          hint={index + 1}
+          hintClassName="pointer-coarse:hidden"
+          onClick={() => {
+            onChoose(index);
+          }}
+        >
+          {t(key)}
+        </Button>
+      ))}
+    </span>
+  );
+}

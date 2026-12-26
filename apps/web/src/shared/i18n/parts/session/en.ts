@@ -73,6 +73,7 @@ export const sessionEn = {
   'session.report.open': 'report a problem',
   'session.report.notLoaded': 'failed to load. try again.',
   'session.report.title': 'Report a problem with this word',
+  'session.report.titleSentence': 'Report a problem with this sentence',
   'session.report.reason': 'What is wrong',
   'session.report.reasonReading': 'wrong reading',
   'session.report.reasonTranslation': 'wrong translation',

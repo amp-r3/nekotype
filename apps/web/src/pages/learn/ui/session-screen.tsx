@@ -33,6 +33,7 @@ import { withKana } from '@/shared/ui/with-kana';
 import { jp, kanaOfKey, mono, particleSentence, rich } from './session-text';
 import { buildStage, introductionStage } from './session-parts';
 import { placeProps, testLine, testOpenStage } from './session-test';
+import { sentencesUi } from './sentences-loader';
 import {
   compareProps,
   ruleErrorLines,
@@ -62,7 +63,7 @@ function noticeText(notice: SessionNotice): string {
 }
 
 // What a screen reader hears when a new task appears.
-function announce(task: TaskView, session: LearnSession): string {
+function announce(task: TaskView, session: LearnSession, coarse: boolean): string {
   switch (task.kind) {
     case 'introduction':
       return t('session.ask.introduction', { kana: task.kana, romaji: task.romaji });
@@ -92,9 +93,8 @@ function announce(task: TaskView, session: LearnSession): string {
       return tPlural('session.ask.run', task.tokens.length);
     case 'rule':
       return ruleSentence(task);
-    // No reading has a sentence yet: its screens are planned (P15 PR 6).
     case 'sentence':
-      return '';
+      return sentencesUi()?.sentenceView(task, null, coarse).speech ?? '';
     case 'meaning':
       return t('words.ask.meaning', { word: task.text, count: task.options.length });
     case 'break':
@@ -453,13 +453,13 @@ export function SessionScreen({
   const roundMisses = session.roundMisses.value;
 
   useEffect(() => {
-    if (live.current !== null && task !== null) live.current.textContent = announce(task, session);
-  }, [task, session]);
+    if (live.current !== null && task !== null)
+      live.current.textContent = announce(task, session, coarse);
+  }, [task, session, coarse]);
 
   // The last screen of a word: a screen reader hears its reading, its meaning and its
-  // particles; in a word session
-  // what it can do next, too. A report asked for
-  // before it and still loading is dropped when the session goes on.
+  // particles; in a word session, and of a sentence typed, what it can do next, too. A report asked
+  // for before it and still loading is dropped when the session goes on.
   useEffect(() => {
     if (live.current !== null && task?.kind === 'word' && word?.kind === 'word') {
       const meaning = word.item === null ? '' : shownMeaning(word.item, locale.peek()).text;
@@ -469,8 +469,11 @@ export function SessionScreen({
         ...task.particles.map(particleSentence),
       ].join(' · ');
     } else if (live.current !== null && task !== null && word !== null) {
-      const sentence = wordSentence(task, word, coarse);
-      if (sentence !== null) live.current.textContent = sentence;
+      const said =
+        task.kind === 'sentence'
+          ? sentencesUi()?.sentenceView(task, word, coarse).speech
+          : wordSentence(task, word, coarse);
+      if (typeof said === 'string') live.current.textContent = said;
     }
     return () => {
       reportAsked.value = null;
@@ -512,10 +515,19 @@ export function SessionScreen({
     }
   };
 
+  // The chunk of the sentences is in before a reading that has one starts.
+  const sentences = task.kind === 'sentence' ? sentencesUi() : null;
+  const sentence =
+    task.kind === 'sentence' ? (sentences?.sentenceView(task, word, coarse) ?? null) : null;
+  // The translation of a sentence with its two answers: only they go on (decision 249).
+  const answers = task.kind === 'sentence' && task.step === 'answer';
   // A held answer waits for Enter, Space or a click (decision 160): an error, a wrong choice, a word.
-  const held = feedback !== null || choice?.correct === false || word !== null;
-  // `I don't know` at a question leaves nothing red (decision 231).
-  const wrong = feedback !== null && !(task.kind === 'meaning' && choice === null);
+  const held = feedback !== null || choice?.correct === false || word !== null || answers;
+  // `I don't know` at a question leaves nothing red (decision 231); a line with a marked kana stays
+  // red with its translation (248).
+  const wrong =
+    (feedback !== null && !(task.kind === 'meaning' && choice === null)) ||
+    (answers && Object.keys(task.marks).length > 0);
   const right = task.kind === 'meaning' && choice?.correct === true;
 
   const shown = (): Partial<KanaTaskProps> => {
@@ -576,7 +588,7 @@ export function SessionScreen({
       case 'rule':
         return ruleProps(task);
       case 'sentence':
-        return {};
+        return sentence?.props ?? {};
       case 'run':
         return runProps(task, word);
       case 'place':
@@ -609,7 +621,18 @@ export function SessionScreen({
         : word?.kind === 'rule' && task.kind === 'word'
           ? ruleErrorLines(task, word.rules)
           : feedbackLines(feedback);
-  const reported = word?.kind === 'word' || word?.kind === 'meaning' ? word.item : null;
+  const reported =
+    word?.kind === 'word' || word?.kind === 'meaning' ? word.item : (sentence?.report ?? null);
+  const report =
+    reported === null ? null : (
+      <ReportAction
+        failed={reportFailed}
+        onOpen={() => {
+          reportAsked.value = { item: reported };
+        }}
+      />
+    );
+  const Answers = answers ? sentences?.SentenceAnswers : undefined;
   // A kana's introduction keeps two lines for its mnemonic, shown or not, and reveals nothing.
   const intro = task.kind === 'introduction' ? task : null;
   const mnemonic = intro?.mnemonic ?? null;
@@ -696,7 +719,7 @@ export function SessionScreen({
         // A held answer lets its text be selected and copied (D11): a click that ends a selection,
         // or one on the feedback, neither goes on nor moves the focus.
         if (
-          session.phase.value === 'waiting' &&
+          (session.phase.value === 'waiting' || answers) &&
           ((target instanceof Element && target.closest('.nk-task__feedback') !== null) ||
             document.getSelection()?.isCollapsed === false)
         ) {
@@ -713,23 +736,22 @@ export function SessionScreen({
         kind={taskKind(task)}
         {...shown()}
         session={line}
-        labels={{ ...labels(session, test), ...meaningLabels(task, word) }}
+        labels={{ ...labels(session, test), ...meaningLabels(task, word), ...sentence?.labels }}
         answered={wrong ? 'wrong' : right ? 'right' : null}
         held={held}
         {...(lines === null ? {} : { feedback: lines })}
         {...(feedback === null || feedback.promise.length === 0
           ? {}
           : { promise: promiseLine(feedback.promise, session.reading) })}
-        {...(reported === null
+        {...(report === null ? {} : { footEnd: report })}
+        {...(Answers === undefined
           ? {}
           : {
-              footEnd: (
-                <ReportAction
-                  failed={reportFailed}
-                  onOpen={() => {
-                    reportAsked.value = { item: reported };
-                  }}
-                />
+              foot: (
+                <>
+                  <Answers onChoose={session.choose} />
+                  {report}
+                </>
               ),
             })}
         noticeLines={intro === null && revealMnemonics === null ? 1 : 2}

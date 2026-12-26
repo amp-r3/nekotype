@@ -21,7 +21,7 @@ function optionIndex(event: KeyboardEvent): number {
 function isLinkOrControl(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
-    target.closest('a, button, select, textarea, [role="radio"], dialog[open]') !== null
+    target.closest('a, button, select, textarea, [role="radio"]') !== null
   );
 }
 
@@ -71,6 +71,9 @@ export function useSessionInput(
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+      // The report dialog is open and the session waits: a digit typed into its comment answers
+      // nothing, and a click inside it leaves the focus on the page.
+      if (document.querySelector('dialog[open]') !== null) return;
       const index = optionIndex(event);
       // `I already know it`, once a new word is read (design decision 230).
       if (index === 0 && session.phase.value === 'waiting' && session.word.value?.kind === 'new') {
@@ -80,17 +83,13 @@ export function useSessionInput(
       }
       if (index >= 0 && session.phase.value === 'task') {
         event.preventDefault();
-        if (!event.repeat) session.choose(index);
+        if (event.repeat) return;
+        session.choose(index);
+        // An answer gives the field its focus back, as Enter does.
+        if (session.phase.peek() !== 'task') inputRef.current?.focus({ preventScroll: true });
         return;
       }
-      if (
-        (event.key !== 'Enter' && event.key !== ' ') ||
-        isLinkOrControl(event.target) ||
-        // A click inside the report dialog leaves the focus on the page: the session still waits.
-        document.querySelector('dialog[open]') !== null
-      ) {
-        return;
-      }
+      if ((event.key !== 'Enter' && event.key !== ' ') || isLinkOrControl(event.target)) return;
       const phase = session.phase.value;
       if (phase === 'waiting') {
         event.preventDefault();

@@ -100,4 +100,59 @@ describe('useSessionInput', () => {
     press({ code: 'Numpad1' });
     expect(second).toHaveBeenCalledTimes(2);
   });
+
+  it('gives the field its focus back after a digit that answers, and takes no key under a dialog', async () => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    const clock = new Clock0();
+    const timers = new Timers();
+    const store = await readyStore(clock, timers);
+    const session = createLearnSession({
+      track: 'hiragana',
+      ...noWords,
+      store,
+      clock,
+      scheduler: timers,
+      rng: seededRng(1),
+      audio: { play: vi.fn() },
+      strictness: () => 'learner',
+    });
+    const phase = signal<Phase>('task');
+    const word = signal<WordScreen | null>({ kind: 'new' });
+    // The second option answers; the first is ignored, as in the guard of an answer.
+    const choose = vi.fn((index: number) => {
+      if (index === 1) phase.value = 'answered';
+    });
+    const second = vi.fn();
+    const advance = vi.fn();
+    const probed = { ...session, phase, word, choose, second, advance };
+    await act(() => {
+      render(<Probe session={probed} />, container);
+    });
+    const input = container.querySelector('input');
+    const press = (key: string, init: KeyboardEventInit = {}): void => {
+      const code = key === 'Enter' ? key : `Digit${key}`;
+      document.dispatchEvent(new KeyboardEvent('keydown', { key, code, ...init }));
+    };
+    input?.blur();
+
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    container.append(dialog);
+    press('2');
+    phase.value = 'waiting';
+    press('1');
+    press('Enter');
+    expect([choose, second, advance].map((action) => action.mock.calls.length)).toEqual([0, 0, 0]);
+    dialog.remove();
+    phase.value = 'task';
+
+    press('2', { repeat: true });
+    expect(choose).not.toHaveBeenCalled();
+    press('1');
+    expect(choose).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).not.toBe(input);
+    press('2');
+    expect(document.activeElement).toBe(input);
+  });
 });

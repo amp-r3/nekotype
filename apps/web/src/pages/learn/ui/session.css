@@ -451,6 +451,14 @@
   display: none;
 }
 
+/* The two answers of a sentence stand where `show the translation` did (249): at the start of the key
+   line, below 640px at its end. */
+.nk-task__answers {
+  display: inline-flex;
+  gap: var(--space-4);
+  margin-left: calc(-1 * var(--space-2));
+}
+
 /* `report a problem` at the end of the key line of an answered word (167). */
 .nk-task__foot .nk-task__report {
   margin-left: auto;
@@ -572,6 +580,10 @@
   .nk-task .nk-task__next {
     margin-left: auto;
   }
+  .nk-task__answers {
+    gap: var(--space-2);
+    margin: 0 calc(-1 * var(--space-2)) 0 auto;
+  }
   .nk-task.is-held .nk-task__focus {
     display: none;
   }
@@ -605,6 +617,7 @@
 .nk-task.is-coarse .nk-task__leave,
 .nk-task.is-coarse .nk-task__show,
 .nk-task.is-coarse .nk-task__next,
+.nk-task.is-coarse .nk-task__answers > button,
 .nk-task.is-coarse .nk-task__report {
   min-height: var(--touch-min);
 }
@@ -694,7 +707,7 @@
   margin-left: var(--space-2);
   color: var(--fur-dim);
 }
-/* A line under a meaning: how a particle is read (decision 252). */
+/* A line under a meaning or a translation: a changed form, a note, how a particle is read (249, 252). */
 .nk-word__line {
   display: block;
   max-width: 52ch;
@@ -708,6 +721,27 @@
   color: var(--fur-dim);
   text-align: center;
   text-wrap: balance;
+}
+/* A sentence (247): its kana by word, each group over its reading; it breaks between groups only. */
+.nk-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--space-3);
+}
+.nk-line__group {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.nk-line.is-marked .nk-word__reading {
+  margin-top: var(--space-1);
+}
+/* The card keeps one height through the three steps, with room for three lines (249). */
+@media (min-width: 640px) {
+  .nk-task__card .nk-task__stage:has(.nk-line) {
+    min-height: 200px;
+  }
 }
 .nk-parts {
   display: inline-flex;
@@ -742,6 +776,15 @@
   .nk-word__line {
     font-size: 14px;
     line-height: 20px;
+  }
+  .nk-line {
+    column-gap: var(--space-2);
+  }
+  /* The button `show the translation` leaves no room for the promise beside it: it takes a line of
+     its own over the key line (248). */
+  .nk-task:has(.nk-line) .nk-task__foot-promise {
+    flex: 1 0 100%;
+    text-align: center;
   }
   .nk-word__note {
     margin-top: var(--space-1);

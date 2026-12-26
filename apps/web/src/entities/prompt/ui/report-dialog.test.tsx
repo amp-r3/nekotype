@@ -7,6 +7,7 @@ import type { JSX } from 'preact';
 import type { ReportRequest } from '@nekotype/shared/types';
 import { loadDictionaryPart, setLocale } from '@/shared/i18n';
 import { ReportDialog } from './report-dialog';
+import type { ReportItem } from './report-dialog';
 import { sendReport } from '../api/reports';
 import type { ReportSender, ReportOutcome } from '../api/reports';
 import { loadTurnstile, siteKeyFor } from '../lib/turnstile';
@@ -21,8 +22,13 @@ const settle = async (): Promise<void> => {
 };
 
 const WORD = { id: 'w:hiragana:ねこ', text: 'ねこ', meaning: 'cat', set: null };
+const SENTENCE = {
+  id: 's:3491573',
+  text: 'ここは どこ？',
+  translation: { en: 'Where am I?', ru: 'Где я?' },
+};
 
-// The report dialog of a word (design decisions 115–116, 127, 167).
+// The report dialog of a word or a sentence (design decisions 115–116, 127, 167, 253).
 describe('ReportDialog', () => {
   let container: HTMLDivElement;
   let field: HTMLInputElement;
@@ -35,6 +41,7 @@ describe('ReportDialog', () => {
   let loadFails: boolean;
   let closed: number;
   let sendGate: Promise<void> | null;
+  let item: ReportItem;
 
   const api: TurnstileApi = {
     render: (_container, given) => {
@@ -64,7 +71,7 @@ describe('ReportDialog', () => {
     return (
       <ReportDialog
         open={open}
-        item={WORD}
+        item={item}
         contentVersion="v-1"
         onClose={() => {
           closed += 1;
@@ -125,6 +132,7 @@ describe('ReportDialog', () => {
     loadFails = false;
     closed = 0;
     sendGate = null;
+    item = WORD;
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
     field = document.createElement('input');
     container = document.createElement('div');
@@ -161,6 +169,23 @@ describe('ReportDialog', () => {
     expect(radio('неверный перевод')).toBeDefined();
     expect(button('отправить')).toBeDefined();
     expect(options?.language).toBe('ru');
+  });
+
+  it('names a sentence with its translation in the language of the interface (decision 253)', async () => {
+    item = SENTENCE;
+    await open();
+    expect(dialog()?.querySelector('h2')?.textContent).toBe('Report a problem with this sentence');
+    expect(dialog()?.querySelector('[lang="ja"]')?.textContent).toBe('ここは どこ？');
+    expect(dialog()?.querySelector('[lang="en"]')?.textContent).toBe('Where am I?');
+    await fill();
+    await press(button('send'));
+    expect(sent.map(({ itemId }) => itemId)).toEqual(['s:3491573']);
+
+    render(null, container);
+    await setLocale('ru');
+    await open();
+    expect(dialog()?.querySelector('h2')?.textContent).toBe('Ошибка в предложении');
+    expect(dialog()?.querySelector('.nk-report__word [lang="ru"]')?.textContent).toBe('Где я?');
   });
 
   it('enables `send` only with both a reason and a passed check', async () => {

@@ -1,0 +1,415 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRef, Fragment, options, render } from 'preact';
+import type { VNode } from 'preact';
+import { act } from 'preact/test-utils';
+import { loadSentences } from '@/entities/prompt';
+import type { Sentence } from '@/entities/prompt';
+import { loadDictionaryPart, setLocale } from '@/shared/i18n';
+import { MEANING_GUARD_MS } from '../lib/constants';
+import type { Strictness } from '../lib/prompt';
+import { clearReadIds, readIds } from '../lib/read-sentences';
+import { Clock0, Timers, learnKana, noWords, readyStore, seededRng } from '../lib/test-util';
+import { createSentenceKit } from '../model/sentences';
+import { createLearnSession } from '../model/session';
+import { streamLine } from '../model/stream';
+import { loadSentencesUi } from './sentences-loader';
+import { SessionScreen } from './session-screen';
+import { sentenceView } from './session-sentences';
+
+// The steps of a sentence on the screen (P15 plan, D12, D14; design decisions 247–249, 253).
+
+// The report dialog waits for its styles, which happy-dom does not load.
+vi.mock('@/shared/ui/stylesheet', () => ({ loadStylesheet: () => Promise.resolve() }));
+
+await loadDictionaryPart('session');
+await loadSentencesUi();
+const SENTENCES = await loadSentences();
+
+const row = (text: string): Sentence => {
+  const found = SENTENCES.find((sentence) => sentence.text === text);
+  if (found === undefined) throw new Error(`no ${text}`);
+  return found;
+};
+/** A form, a note and a particle under its translation. */
+const MASK = row('マスクを していますか？');
+const COOL = row('かっこいい！');
+
+const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe('a sentence of a reading on the screen', () => {
+  let container: HTMLDivElement;
+  let input: HTMLInputElement;
+  let clock: Clock0;
+  let timers: Timers;
+
+  beforeEach(() => {
+    clearReadIds();
+    container = document.createElement('div');
+    document.body.appendChild(container);
+  });
+
+  afterEach(async () => {
+    render(null, container);
+    container.remove();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    await setLocale('en');
+  });
+
+  async function mount(sentences: readonly Sentence[], strictness: Strictness = 'learner') {
+    clock = new Clock0();
+    timers = new Timers();
+    const store = await readyStore(clock, timers);
+    store.startSession();
+    for (const kana of 'すスか') learnKana(store, clock, kana);
+    store.endSession();
+    timers.drain();
+    const session = createLearnSession({
+      track: 'hiragana',
+      ...noWords,
+      store,
+      clock,
+      scheduler: timers,
+      rng: seededRng(5),
+      audio: { play: vi.fn() },
+      strictness: () => strictness,
+    });
+    const ref = createRef<HTMLInputElement>();
+    await act(() => {
+      render(
+        <>
+          <input ref={ref} />
+          <SessionScreen
+            session={session}
+            inputRef={ref}
+            onLeave={() => undefined}
+            onEnd={() => undefined}
+          />
+        </>,
+        container,
+      );
+    });
+    session.startReading([], createSentenceKit(sentences));
+    await act(tick);
+    if (ref.current === null) throw new Error('no input');
+    input = ref.current;
+    return session;
+  }
+
+  const press = (key: string, target: EventTarget = input): void => {
+    const code = /^\d$/.test(key) ? `Digit${key}` : '';
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true }),
+    );
+  };
+  const settle = (): Promise<void> =>
+    act(async () => {
+      timers.drain();
+      await tick();
+    });
+  const typeKeys = (keys: string): void => {
+    clock.time += 900;
+    for (const key of keys) press(key);
+  };
+  /** Types a line to its recall. */
+  const typeLine = async (keys: string): Promise<void> => {
+    typeKeys(keys);
+    await settle();
+  };
+  /** From the recall to the translation, once their guards are over. */
+  const toAnswer = async (): Promise<void> => {
+    clock.time += MEANING_GUARD_MS;
+    press('Enter');
+    await act(tick);
+    clock.time += MEANING_GUARD_MS;
+  };
+
+  const texts = (selector: string): (string | null)[] =>
+    [...container.querySelectorAll(selector)].map((element) => element.textContent);
+  const text = (selector: string): string | null | undefined =>
+    container.querySelector(selector)?.textContent;
+  const live = (): string | null | undefined => text('p[aria-live="polite"]');
+  const answers = (): HTMLButtonElement[] => [
+    ...container.querySelectorAll<HTMLButtonElement>('.nk-task__answers button'),
+  ];
+  const line = (): Element | null => container.querySelector('.nk-line');
+  const touch = (): void => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('pointer: coarse'),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+  };
+
+  it('is typed by word: its kana in groups, the place of the readings kept, the caret in its first', async () => {
+    await mount([MASK]);
+    expect(live()).toBe('type the romaji of the sentence マスクを していますか？');
+    expect(line()?.getAttribute('aria-label')).toBe(MASK.text);
+    expect(text('.nk-task__caption')).toBe('sentence');
+    expect(container.querySelector('.nk-task__caption')?.classList.contains('is-quiet')).toBe(true);
+    expect(texts('.nk-line__group .nk-word__kana')).toEqual(['マスクを', 'していますか？']);
+    expect(texts('.nk-word__reading')).toEqual(['\u00a0', '\u00a0']);
+    expect(container.querySelectorAll('[data-task-caret]')).toHaveLength(1);
+    // The space is a token of the engine, drawn empty: the numbers of the tokens are the engine's.
+    expect(container.querySelectorAll('[data-task-token]')).toHaveLength(12);
+    expect(container.querySelector('.nk-word__meaning')).toBeNull();
+    expect(container.querySelector('.nk-task__report')).toBeNull();
+  });
+
+  it('renders nothing for a key, Esc and Backspace among them, and once for the line typed', async () => {
+    await mount([MASK]);
+    const before = options.diffed?.bind(options);
+    let names: string[] = [];
+    options.diffed = (vnode: VNode) => {
+      if (typeof vnode.type === 'function' && vnode.type !== Fragment) names.push(vnode.type.name);
+      before?.(vnode);
+    };
+    try {
+      for (const key of ['q', 'Backspace', 'Escape', ...Array.from('masukuoshiteimasuka')]) {
+        press(key);
+        await tick();
+      }
+      expect(names).toEqual([]);
+      // The caret stands after the last kana, and the tokens before it are typed.
+      expect(container.querySelectorAll('.nk-word__t.is-typed').length).toBeGreaterThanOrEqual(11);
+      names = [];
+      timers.drain();
+      await tick();
+      expect(names.filter((name) => name === 'SessionScreen')).toHaveLength(1);
+    } finally {
+      if (before) options.diffed = before;
+      else delete options.diffed;
+    }
+  });
+
+  it('asks to recall the meaning under its reading, and Enter shows the translation', async () => {
+    const session = await mount([MASK]);
+    await typeLine('masukuoshiteimasuka');
+    expect(texts('.nk-word__reading')).toEqual(['masukuo', 'shiteimasuka']);
+    expect(text('.nk-word__meaning.is-dim')).toBe('recall what it means');
+    expect(text('.nk-task__foot')).toContain('enter show the translation');
+    expect(container.querySelector('.is-typed')).toBeNull();
+    expect(container.querySelector('.nk-task__feedback')).toBeNull();
+    expect(live()).toBe(
+      'masukuo shiteimasuka · recall what it means · enter: show the translation',
+    );
+    // A second Enter of the same hand is not for this screen.
+    press('Enter');
+    await act(tick);
+    expect(session.word.value?.kind).toBe('recall');
+    await toAnswer();
+    expect(answers()).toHaveLength(2);
+  });
+
+  it('gives the translation, the form, the note and the particle in this order, and two answers', async () => {
+    await mount([MASK]);
+    await typeLine('masukuoshiteimasuka');
+    await toAnswer();
+    expect(text('.nk-word__meaning')).toBe('Are you wearing a mask?');
+    expect(container.querySelector('.nk-word__meaning')?.getAttribute('lang')).toBe('en');
+    const lines = [
+      'しています from する: polite "-ing"',
+      'マスクを する: to wear a mask',
+      'を is a particle here: read o',
+    ];
+    expect(texts('.nk-word__line')).toEqual(lines);
+    expect(answers().map((button) => button.textContent)).toEqual(['not yet1', 'got it2']);
+    // The answers and the report are the whole key line.
+    expect(texts('.nk-task__foot > *')).toEqual(['not yet1got it2', 'report a problem']);
+    expect(live()).toBe(
+      ['Are you wearing a mask?', ...lines, '1: not yet', '2: got it'].join(' · '),
+    );
+    expect(container.querySelector('.nk-task')?.classList.contains('is-held')).toBe(true);
+  });
+
+  it('is in Russian too', async () => {
+    await setLocale('ru');
+    await mount([MASK]);
+    expect(live()).toBe('наберите ромадзи предложения マスクを していますか？');
+    expect(text('.nk-task__caption')).toBe('предложение');
+    await typeLine('masukuoshiteimasuka');
+    expect(live()).toBe(
+      'masukuo shiteimasuka · вспомните, что это значит · enter: показать перевод',
+    );
+    await toAnswer();
+    expect(text('.nk-word__meaning')).toBe('Вы в маске?');
+    expect(container.querySelector('.nk-word__meaning')?.getAttribute('lang')).toBe('ru');
+    expect(texts('.nk-word__line')).toEqual([
+      'しています от する: вежливое «сейчас»',
+      'マスクを する: носить маску',
+      'を здесь частица: читается o',
+    ]);
+    expect(answers().map((button) => button.textContent)).toEqual(['неясно1', 'ясно2']);
+  });
+
+  it('says in strict mode which keys a particle takes', async () => {
+    await mount([MASK], 'ime');
+    await typeLine('masukuwoshiteimasuka');
+    expect(texts('.nk-word__reading')).toEqual(['masukuo', 'shiteimasuka']);
+    await toAnswer();
+    expect(texts('.nk-word__line').at(-1)).toBe('を is a particle: read o, typed wo');
+  });
+
+  it('has no line of its own under a translation that needs none', async () => {
+    await mount([COOL]);
+    await typeLine('kakkoii');
+    await toAnswer();
+    expect(text('.nk-word__meaning')).toBe('Cool!');
+    expect(texts('.nk-word__line')).toEqual([]);
+  });
+
+  it('marks a wrong kana in the recall and with the translation, with its promise and no comparison', async () => {
+    await mount([MASK]);
+    await typeLine('maqqsukuoshiteimasuka');
+    const wrong = (): (string | null)[] => texts('.nk-word__t.is-wrong');
+    const red = (): boolean =>
+      container.querySelector('.nk-task')?.classList.contains('is-wrong') === true;
+    expect(wrong()).toEqual(['ス']);
+    expect(red()).toBe(true);
+    expect(line()?.classList.contains('is-marked')).toBe(true);
+    expect(container.querySelector('.nk-task__compare')).toBeNull();
+    expect(text('.nk-task__promise')).toBe('ス comes back at the end of the reading');
+    await toAnswer();
+    expect(wrong()).toEqual(['ス']);
+    expect(red()).toBe(true);
+    expect(container.querySelector('.nk-task__promise')).toBeNull();
+    expect(container.querySelectorAll('.nk-task__tick.is-miss')).toHaveLength(1);
+  });
+
+  it('takes only its two answers: no Enter, Space, Esc or click on the card, and a digit once', async () => {
+    const session = await mount([MASK, COOL]);
+    await typeLine('masukuoshiteimasuka');
+    await toAnswer();
+    const card = container.querySelector('.nk-task__card');
+    for (const key of ['Enter', ' ', 'Escape', '3']) press(key);
+    card?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await settle();
+    expect(answers()).toHaveLength(2);
+    // The focus was on the page: the answer gives it back to the field.
+    input.blur();
+    press('2', document.body);
+    expect(document.activeElement).toBe(input);
+    await settle();
+    expect([...readIds()]).toEqual([MASK.id]);
+    expect(session.task.value).toMatchObject({ kind: 'sentence', n: 2, step: 'type' });
+    // The next line has its own caret and takes the keys at once.
+    await typeLine('kakkoii');
+    expect(texts('.nk-word__reading')).toEqual(['kakkoii']);
+  });
+
+  it('lets the text of the translation be selected: a click that ends it keeps the focus where it is', async () => {
+    await mount([MASK]);
+    await typeLine('masukuoshiteimasuka');
+    await toAnswer();
+    const meaning = container.querySelector('.nk-word__meaning');
+    if (meaning === null) throw new Error('no translation');
+    input.blur();
+    document.getSelection()?.selectAllChildren(meaning);
+    meaning.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(document.activeElement).not.toBe(input);
+    document.getSelection()?.removeAllRanges();
+    meaning.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('is answered by its buttons on a touch screen, which hears no keys', async () => {
+    touch();
+    const session = await mount([MASK, COOL]);
+    await typeLine('masukuoshiteimasuka');
+    expect(live()).toBe('masukuo shiteimasuka · recall what it means · show the translation');
+    const next = container.querySelector<HTMLButtonElement>('.nk-task__next');
+    expect(next?.textContent).toBe('show the translation');
+    clock.time += MEANING_GUARD_MS;
+    await act(() => next?.click());
+    await act(tick);
+    expect(live()).toMatch(/ · not yet · got it$/);
+    clock.time += MEANING_GUARD_MS;
+    await act(() => answers()[0]?.click());
+    await settle();
+    // `not yet`: it is not read, and it comes back in the round.
+    expect([...readIds()]).toEqual([]);
+    expect(session.task.value).toMatchObject({ kind: 'sentence', n: 2 });
+  });
+
+  it('reports the sentence; a digit in the dialog, or on the page under it, answers nothing', async () => {
+    // Turnstile's script is outside the test.
+    vi.spyOn(document.head, 'appendChild').mockImplementation((node) => node);
+    const session = await mount([MASK]);
+    await typeLine('masukuoshiteimasuka');
+    await toAnswer();
+    await act(() => container.querySelector<HTMLButtonElement>('.nk-task__report')?.click());
+    await vi.waitFor(() => {
+      expect(container.querySelector('dialog')?.open).toBe(true);
+    });
+    const dialog = container.querySelector('dialog');
+    expect(dialog?.querySelector('h2')?.textContent).toBe('Report a problem with this sentence');
+    expect(dialog?.textContent).toContain(MASK.text);
+    expect(dialog?.textContent).toContain('Are you wearing a mask?');
+    const comment = dialog?.querySelector('textarea');
+    if (comment === null || comment === undefined) throw new Error('no comment');
+    const typed = new KeyboardEvent('keydown', {
+      key: '1',
+      code: 'Digit1',
+      bubbles: true,
+      cancelable: true,
+    });
+    comment.dispatchEvent(typed);
+    // The digit goes into the comment.
+    expect(typed.defaultPrevented).toBe(false);
+    press('2', document.body);
+    await settle();
+    expect(session.phase.value).toBe('task');
+    expect(answers()).toHaveLength(2);
+    expect([...readIds()]).toEqual([]);
+  });
+
+  it('names a sentence of the report by its number in Tatoeba, once its translation is shown', () => {
+    const task = {
+      kind: 'sentence',
+      n: 1,
+      round: null,
+      step: 'type',
+      sentence: MASK,
+      line: streamLine(MASK, 'learner'),
+      marks: {},
+      mnemonics: [],
+    } as const;
+    expect(sentenceView(task, null, false).report).toBeNull();
+    expect(sentenceView({ ...task, step: 'answer' }, null, false).report).toEqual({
+      id: 's:8671035',
+      text: MASK.text,
+      translation: MASK.translation,
+    });
+  });
+
+  it.each(['en', 'ru'] as const)(
+    'has every string of the shipped sentences in %s',
+    async (lang) => {
+      await setLocale(lang);
+      for (const sentence of SENTENCES) {
+        const { props, speech } = sentenceView(
+          {
+            kind: 'sentence',
+            n: 1,
+            round: null,
+            step: 'answer',
+            sentence,
+            line: streamLine(sentence, 'ime'),
+            marks: {},
+            mnemonics: [],
+          },
+          null,
+          true,
+        );
+        render(<div>{props.stage}</div>, container);
+        const lines = container.querySelectorAll('.nk-word__line');
+        expect(lines.length, sentence.text).toBeLessThanOrEqual(3);
+        expect(`${container.textContent} ${speech}`, sentence.text).not.toMatch(
+          /sentence\.|session\.|[{}]/,
+        );
+      }
+    },
+  );
+});

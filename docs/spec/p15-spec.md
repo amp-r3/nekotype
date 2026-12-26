@@ -1,6 +1,6 @@
 # P15: Sentences
 
-The specification of P15, fixed on 2026-12-26. The release ([P14](phases.md#p14--polish-and-release)) comes after P15. **Everything here is planned (P15), except what is built: the reading of the particles inside words ([Particles](#particles)), the rule that opens a sentence ([When a sentence is open](#when-a-sentence-is-open)), which only the simulator asks yet, the table of the sentences with its chunk ([The sentences](#the-sentences)), the list of the sentences read with the choice of those of a reading ([Storage](#storage)), and the core of a reading with sentences ([A reading](#a-reading)). No reading opens with one and no screen draws one yet.** The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
+The specification of P15, fixed on 2026-12-26. The release ([P14](phases.md#p14--polish-and-release)) comes after P15. **Everything here is planned (P15), except what is built: the reading of the particles inside words ([Particles](#particles)), the rule that opens a sentence ([When a sentence is open](#when-a-sentence-is-open)), which only the simulator asks yet, the table of the sentences with its chunk ([The sentences](#the-sentences)), the list of the sentences read with the choice of those of a reading ([Storage](#storage)), the core of a reading with sentences ([A reading](#a-reading)) and the screens of [their steps](#the-steps-of-a-sentence). No reading has one yet; the round and the end lack them.** The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
 
 A learner of [P13](learning-words.md) knows words but never meets two of them together. P15 puts short real sentences into the reading session, each made only of words the learner has learned. The learner types the line, recalls what it means, sees the translation and says whether it was clear. It is practice: it teaches no grammar and moves no schedule.
 
@@ -102,8 +102,8 @@ The full `generate` also compares each text without its spaces, and each author,
 ### The steps of a sentence
 
 1. **Type.** The line is typed as a word is, kana by kana. A space typed between words is ignored, as everywhere ([Input engine rules](engine.md)).
-2. **Recall.** The reading appears under each word and, in the place of the translation, a dim `recall what it means` / `вспомните, что это значит`, so that the learner tries before looking. Enter or the button `show the translation` / `показать перевод` goes on.
-3. **Answer.** The translation in the language of the interface, the lines under it and two answers: `1` `not yet` / `неясно`, `2` `got it` / `ясно`. Enter, Space and Esc do nothing here, so a run of Enter cannot pass a sentence. The next task follows at once.
+2. **Recall.** The reading appears under each word and, in the place of the translation, a dim `recall what it means` / `вспомните, что это значит`, so that one tries before looking. Enter or the button `show the translation` / `показать перевод` goes on.
+3. **Answer.** The translation in the language of the interface, the lines under it and two answers: `1` `not yet` / `неясно`, `2` `got it` / `ясно`. Enter, Space, Esc and a tap elsewhere do nothing, so a run of Enter cannot pass it. The next task follows at once.
 
 Steps 2 and 3 take no key and no tap in their first 0.4 seconds (`MEANING_GUARD_MS` = 400).
 
@@ -170,8 +170,8 @@ The sentences are under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2
 - **`packages/model`:** the rule that opens a sentence (built), a pure function beside `isReadable`. `wordEntry` refuses spaces, punctuation and mixed alphabets, so a sentence has a type of its own. No event, fold or constant changes.
 - **`packages/engine`:** nothing. Spaces and punctuation are skip tokens, and a hint already stands before the spellings of a kana (#392).
 - **`packages/sim`:** `run p15` prints the days the sentences open.
-- **`apps/web`:** the plan of a reading (`model/reading-plan.ts`) takes sentences too. Every session loads the session chunk, so P15 adds to it only what the core needs (the round, the guarded screen) and the call that loads two chunks of their own (built, not called yet):
-  - `session-sentences`, the code with its part of the dictionary (planned, P15 PR 6), loaded with every reading: the rule that picks the sentences is in it;
+- **`apps/web`:** the plan of a reading (`model/reading-plan.ts`) takes sentences too. Every session loads the session chunk, so P15 adds to it only what the core needs (the round, the guarded screen) and the call (unused yet) that loads two chunks of their own:
+  - `session-sentences`, the code and its part of the dictionary, with every reading: the rule that picks the sentences is in it;
   - `kana-sentences`, the data, fetched when `/` offers a reading, so that the button opens at once, and by the list on `/about`.
 - **Budgets** ([Budgets and quality](quality.md)): the first load gets only the glyphs `？` and `！`, the loader of the dictionary part `sentences`, the storage key and its deletion, and the names of the new chunks in its preload lists; the session chunk stays under its line; the code is a lazy route chunk, the data a content chunk far under its limit.
 - **The hot path** stays: a keystroke in a line renders no component.

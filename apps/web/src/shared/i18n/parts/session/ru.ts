@@ -63,6 +63,7 @@ export const sessionRu = {
   'session.report.open': 'сообщить об ошибке',
   'session.report.notLoaded': 'не загрузилось. попробуйте ещё раз.',
   'session.report.title': 'Ошибка в слове',
+  'session.report.titleSentence': 'Ошибка в предложении',
   'session.report.reason': 'Что не так',
   'session.report.reasonReading': 'неверное чтение',
   'session.report.reasonTranslation': 'неверный перевод',
