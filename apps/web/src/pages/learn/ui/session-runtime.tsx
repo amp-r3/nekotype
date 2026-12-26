@@ -28,7 +28,7 @@ import { createLearnSession } from '../model/session';
 import { createSummaryModel } from '../model/summary';
 import { createWordsNow } from '../model/words-now';
 import type { SummaryModel } from '../model/summary';
-import type { LearnSession, WordKit } from '../model/session';
+import type { LearnSession, SentenceKit, WordKit } from '../model/session';
 import { forecastBeforeOf } from '../lib/summary';
 import { silentAudio } from '../lib/audio';
 import { heldNow } from '../lib/held-words';
@@ -38,6 +38,7 @@ import strokeStyles from '@/shared/ui/strokes.css?url';
 import type { StrokeChunk } from '@/shared/ui/strokes';
 import type * as TestResult from './session-test-result';
 import type * as Words from './session-words';
+import { loadSentencesUi } from './sentences-loader';
 import sessionStyles from './session.css?url';
 
 export { SessionScreen } from './session-screen';
@@ -160,13 +161,29 @@ export function openTest(track: Track): LearnSession {
   return sessionOf(track, []);
 }
 
-/** A reading session to start: the page calls `session.startReading(words)`. */
-export type Reading = { readonly session: LearnSession; readonly words: readonly WordEntry[] };
+/** A reading session to start: the page calls `session.startReading(words, sentences)`. */
+export type Reading = {
+  readonly session: LearnSession;
+  readonly words: readonly WordEntry[];
+  /** The kit of its sentences; null with none to read. */
+  readonly sentences: SentenceKit | null;
+};
+
+/**
+ * Fetches ahead of time what the sentences of a reading need, their code and their data (P15 plan,
+ * D11); a failure is ignored. The home is to call it once it offers a reading (planned, P15 PR 8).
+ */
+export async function prefetchReading(): Promise<void> {
+  await Promise.allSettled([
+    loadSentencesUi(),
+    import('@/entities/prompt').then((prompt) => prompt.loadSentences()),
+  ]);
+}
 
 /**
  * The session core for a reading session (P12 plan, D10) on the words of both tracks the learner can
  * read now, without those of the word session (P13 plan, D9). A track whose words do not load is left
- * out; null when there is no word to read.
+ * out; null when there is no word to read. It gives no sentences yet (planned, P15 PR 8).
  */
 export async function openReading(): Promise<Reading | null> {
   const view = learnView.peek();
@@ -193,7 +210,7 @@ export async function openReading(): Promise<Reading | null> {
   const words = readable.map((word) => word.entry);
   // A word is of one script, so its text names it in both tracks.
   const items = new Map(readable.map((word) => [word.text, word]));
-  return { session: coreOf(learnTrack.peek(), words, items), words };
+  return { session: coreOf(learnTrack.peek(), words, items), words, sentences: null };
 }
 
 /** A word session to start: the page calls `session.startWords(kit)`. */

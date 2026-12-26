@@ -92,6 +92,9 @@ function announce(task: TaskView, session: LearnSession): string {
       return tPlural('session.ask.run', task.tokens.length);
     case 'rule':
       return ruleSentence(task);
+    // No reading has a sentence yet: its screens are planned (P15 PR 6).
+    case 'sentence':
+      return '';
     case 'meaning':
       return t('words.ask.meaning', { word: task.text, count: task.options.length });
     case 'break':
@@ -126,6 +129,7 @@ function taskKind(task: TaskView): KanaTaskProps['kind'] {
     case 'build':
     case 'run':
     case 'place':
+    case 'sentence':
       return 'word';
     case 'introduction':
     case 'recall':
@@ -189,6 +193,7 @@ function mnemonicsOf(task: TaskView): readonly (string | null)[] | null {
       return [task.mnemonic];
     case 'word':
     case 'run':
+    case 'sentence':
       return task.mnemonics;
     case 'introduction':
     case 'rule':
@@ -570,6 +575,8 @@ export function SessionScreen({
         return wordProps(task, word, feedback, session.second);
       case 'rule':
         return ruleProps(task);
+      case 'sentence':
+        return {};
       case 'run':
         return runProps(task, word);
       case 'place':

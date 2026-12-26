@@ -6,12 +6,12 @@ import { WordTiles } from '@/shared/ui/word-tiles';
 import { MeaningsNote, wordTile } from '@/entities/prompt';
 import { openWordCard } from '@/features/word-card';
 import { useEnterKey } from '../lib/use-enter-key';
-import type { ReadWord } from '../model/session';
+import type { Read } from '../model/session';
 import { Figure } from './session-figure';
 
 export type ReadingEndScreenProps = {
-  /** The words in the order read; at least one. */
-  readonly read: readonly ReadWord[];
+  /** What was read; its sentences are not drawn yet (planned, P15 PR 8). */
+  readonly read: Read;
   /** Back to `/`, the home. */
   readonly onHome: () => void;
   /** The hidden field of the page: it holds the focus, so Enter on it still means "go home". */
@@ -26,7 +26,7 @@ export type ReadingEndScreenProps = {
 export function ReadingEndScreen({ read, onHome, inputRef }: ReadingEndScreenProps): JSX.Element {
   useEnterKey(inputRef, onHome);
   const { words, missed } = useMemo(() => {
-    const tiles = read.map(({ word, item, wrong }) => ({
+    const tiles = read.words.map(({ word, item, wrong }) => ({
       id: `w:${word.track}:${word.text}`,
       track: word.track,
       text: word.text,

@@ -12,6 +12,7 @@ import {
   SYNC_ENTRY,
   DETAILS_ENTRY,
   WORD_CARD_ENTRY,
+  SENTENCES_ENTRY,
   MNEMONICS_ENTRIES,
 } from '../../scripts/check-budget.mjs';
 
@@ -58,6 +59,10 @@ type Fixture = {
   details?: 'lazy' | 'initial' | 'route' | 'absent';
   // The same for the word card.
   wordCard?: 'lazy' | 'initial' | 'route' | 'absent';
+  // The same for the code of the sentences of a reading.
+  sentences?: 'lazy' | 'initial' | 'route' | 'absent';
+  // Two lazy chunks that import each other statically.
+  cycle?: boolean;
   // The same for the two mnemonics parts.
   mnemonics?: 'lazy' | 'initial' | 'route' | 'absent';
   // Where the model's chunk (named `model`) is: shared by lazy chunks (default), folded into the
@@ -196,6 +201,33 @@ function makeDist(f: Fixture): string {
         isDynamicEntry: true,
         imports: [WORD_CARD_ENTRY],
       };
+    }
+  }
+  const sentences = f.sentences ?? 'lazy';
+  if (sentences !== 'absent') {
+    write(root, 'assets/sentences.js', blob(1));
+    manifest[SENTENCES_ENTRY] = {
+      file: sentences === 'initial' ? 'assets/index.js' : 'assets/sentences.js',
+      src: SENTENCES_ENTRY,
+      isDynamicEntry: sentences !== 'initial',
+    };
+    if (sentences === 'route') {
+      write(root, 'assets/progress.js', blob(1));
+      manifest['src/pages/progress/index.ts'] = {
+        file: 'assets/progress.js',
+        src: 'src/pages/progress/index.ts',
+        isDynamicEntry: true,
+        imports: [SENTENCES_ENTRY],
+      };
+    }
+  }
+  if (f.cycle === true) {
+    for (const [name, other] of [
+      ['stream', 'runtime'],
+      ['runtime', 'stream'],
+    ]) {
+      write(root, `assets/${name}.js`, blob(1));
+      manifest[`_${name}.js`] = { file: `assets/${name}.js`, imports: [`_${other}.js`] };
     }
   }
   const mnemonics = f.mnemonics ?? 'lazy';
@@ -424,6 +456,24 @@ describe('check-budget', () => {
     ]);
   });
 
+  it('fails when the code of the sentences is in the initial chunk, in a route chunk or missing', () => {
+    expect(failuresFor({ sentences: 'initial' })).toContain(
+      `The code of the sentences (${SENTENCES_ENTRY}) is in the initial chunk: a first visit would load it`,
+    );
+    expect(failuresFor({ sentences: 'route' })).toEqual([
+      'The code of the sentences is a static import of the route chunk assets/progress.js',
+    ]);
+    expect(failuresFor({ sentences: 'absent' })).toEqual([
+      `${SENTENCES_ENTRY} is not in the manifest: its lazy loading cannot be checked`,
+    ]);
+  });
+
+  it('fails when two chunks import each other statically', () => {
+    expect(failuresFor({ cycle: true })).toEqual([
+      'Chunks import each other statically: _stream.js -> _runtime.js -> _stream.js',
+    ]);
+  });
+
   it('fails when a mnemonics part is in the initial chunk', () => {
     const failures = failuresFor({ mnemonics: 'initial' });
     for (const entry of MNEMONICS_ENTRIES) {
@@ -489,7 +539,9 @@ describe('check-budget', () => {
   });
 
   it('fails when the model imports the session plan statically: the home would load it', () => {
+    // The session plan imports the model, so this is a cycle too.
     expect(failuresFor({ sessionPlan: 'model' })).toEqual([
+      'Chunks import each other statically: _model.js -> _session-plan.js -> _model.js',
       'The session plan is a static import of the model: the home would load it',
     ]);
   });

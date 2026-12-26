@@ -4,6 +4,7 @@ import { trackRows, verdictOf } from '@nekotype/model';
 import { createPlacementPlan, createSessionPlan } from '@nekotype/model/session';
 import type {
   PlanFeature,
+  PlanInput,
   SessionPlan,
   SessionTask,
   WordEntry,
@@ -26,7 +27,7 @@ import type {
 } from '@nekotype/shared/types';
 import type { KeyIntent } from '@/shared/lib';
 import { requestSync } from '@/shared/lib';
-import type { SetItem, Texts, WordItem } from '@/entities/prompt';
+import type { Sentence, SetItem, Texts, WordItem } from '@/entities/prompt';
 import type {
   AnswerInput,
   MeaningInput,
@@ -37,7 +38,7 @@ import type {
 import type { KanaWordMark } from '@/shared/ui/kana-word';
 import type { StrokeChunk, StrokeGlyph } from '@/shared/ui/strokes';
 import type { Strictness } from '../lib/prompt';
-import { ANSWER_PAUSE_MS, READ_WORDS, SESSION_TASKS } from '../lib/constants';
+import { ANSWER_PAUSE_MS, MEANING_GUARD_MS, SESSION_TASKS } from '../lib/constants';
 import { promised } from '../lib/feedback';
 import type { Feedback, TaskError } from '../lib/feedback';
 import { summarize } from '../lib/summary';
@@ -55,7 +56,8 @@ import { typedTask } from './typed';
 // deferred recording, the ticks, the screens of the round and of the closing word, the summary; and
 // the placement test on the same core (P11 plan, D6), with its opening screen and its result; and the
 // reading session (P12 plan, D10), which records nothing; and the word session (P13 plan, D11), whose
-// plan, tasks and end come in a kit of its own chunk. How a task takes its answer is its mechanic's:
+// plan, tasks and end come in a kit of its own chunk; and the sentences of a reading session (P15
+// plan, D9), with a kit of the same kind. How a task takes its answer is its mechanic's:
 // `typed.ts` (one kana typed), `stream.ts` (a word typed token by token), `choice.ts` (an option
 // picked) and `meaning.ts` (a word of the set, read and asked for its meaning). The types between the two are below and in
 // docs/architecture/learn-session.md; a mechanic imports only types from this file.
@@ -102,6 +104,14 @@ export type Particle = {
   readonly kana: string;
   readonly said: string;
   readonly typed: string | null;
+};
+
+/** A line to type: its kana and their readings by token, a particle as it is said. */
+export type ReadLine = {
+  readonly tokens: readonly string[];
+  readonly readings: readonly string[];
+  /** Each kana read as a particle once, in the order of the line. */
+  readonly particles: readonly Particle[];
 };
 
 /** The marks of a word's tokens, by token index. */
@@ -248,6 +258,22 @@ export type TaskView =
       readonly mnemonics: readonly (string | null)[];
     }
   | {
+      /**
+       * A sentence of a reading (P15 plan, D10): its line to type, then, under the same number, its
+       * translation with the two answers. Between them stands the screen `recall`.
+       */
+      readonly kind: 'sentence';
+      readonly n: number;
+      readonly round: RoundPlace | null;
+      readonly step: 'type' | 'answer';
+      readonly sentence: Sentence;
+      readonly line: ReadLine;
+      /** The errors of the line; none before it is typed. */
+      readonly marks: TokenMarks;
+      /** What a reveal shows for each token (P16 plan, D9). */
+      readonly mnemonics: readonly (string | null)[];
+    }
+  | {
       /** The introduction of っ or ー on an example word (decision 166). */
       readonly kind: 'rule';
       readonly n: number;
@@ -310,6 +336,8 @@ export type WordScreen =
   | { readonly kind: 'word'; readonly marks: TokenMarks; readonly item: WordItem | null }
   /** The end of a fluency run: its kana with the wrong ones marked (decision 173). */
   | { readonly kind: 'run'; readonly marks: TokenMarks }
+  /** A sentence typed: its reading with every error marked, to recall what it means (P15). */
+  | { readonly kind: 'recall'; readonly marks: TokenMarks }
   /** A new word read without an error: `advance` shows its meaning, `second` asks it (230). */
   | { readonly kind: 'new' }
   /** A check with a kana read wrong: the word with its reading, and no question (227). */
@@ -357,6 +385,20 @@ export type ReadWord = {
   readonly item: WordItem | null;
   /** A kana of it was read wrong. */
   readonly wrong: boolean;
+};
+
+/** A sentence of a reading session (P15 plan, D9). */
+export type ReadSentence = {
+  readonly sentence: Sentence;
+  /** Its last answer was `not yet`; one left without an answer is not `unclear`. */
+  readonly unclear: boolean;
+};
+
+/** What a reading session read, each kind in the order given. */
+export type Read = {
+  readonly words: readonly ReadWord[];
+  /** The sentences whose translation was shown. */
+  readonly sentences: readonly ReadSentence[];
 };
 
 /** What the session needs of the learn store (`entities/learn`). */
@@ -417,6 +459,11 @@ export type HeldScreen = {
    * and tells the plan before it shows the screen, so a word left before that stays new.
    */
   readonly introduces?: WordKey;
+  /**
+   * `advance` does nothing in its first `MEANING_GUARD_MS`: a double tap or a held key belongs to
+   * the screen before it.
+   */
+  readonly guarded?: true;
 };
 
 /** What a recorded answer did, as its mechanic tells the core. */
@@ -443,6 +490,8 @@ export type Judged = {
   readonly second?: BuiltTask;
   /** What a word session tells its plan, with the kana read wrong under this number. */
   readonly outcome?: WordOutcome;
+  /** Not held, and the next task comes at once, without `ANSWER_PAUSE_MS`. */
+  readonly now?: true;
 };
 
 /** An answer the mechanic is done with. */
@@ -498,6 +547,29 @@ export type WordKit = {
   readonly end: (input: WordsEndInput) => WordsEnd;
 };
 
+/** A sentence as the plan of a reading gives it. */
+export type SentenceTask = {
+  readonly kind: 'sentence';
+  readonly sentence: Sentence;
+  /** It comes back after `not yet`. */
+  readonly round: boolean;
+};
+
+/** The plan of a reading session: words and the kana of the round, and sentences with their kit. */
+export type ReadingPlan = Omit<SessionPlan, 'next'> & {
+  readonly next: (input: PlanInput, now: number) => SessionTask | SentenceTask | null;
+  /** The tasks before the round. */
+  readonly size: number;
+};
+
+/** What only the sentences of a reading need (P15 plan, D9), from a chunk of its own; good for one reading. */
+export type SentenceKit = {
+  readonly plan: (words: readonly WordEntry[], rng: Rng) => ReadingPlan;
+  readonly build: (task: SentenceTask, ctx: TaskContext) => BuiltTask;
+  /** The sentences whose translation was shown, in the order given. */
+  readonly end: () => readonly ReadSentence[];
+};
+
 // --------------------------------------------------------------------------------------------------
 
 export type LearnSessionDeps = {
@@ -549,8 +621,8 @@ export interface LearnSession {
   readonly summary: ReadonlySignal<SessionSummary | null>;
   /** The result of a test, once it has ended; null otherwise. */
   readonly result: ReadonlySignal<TestResult | null>;
-  /** The words of a reading session in the order read, once it has ended; null otherwise. */
-  readonly read: ReadonlySignal<readonly ReadWord[] | null>;
+  /** What a reading session read, once it has ended; null otherwise. */
+  readonly read: ReadonlySignal<Read | null>;
   /** What a word session did, once it has ended; null otherwise. It is kept in memory only. */
   readonly words: ReadonlySignal<WordsEnd | null>;
   /** A reading session runs, or has ended. */
@@ -569,7 +641,8 @@ export interface LearnSession {
   /** The forecast of the session's track when it started; null when none was ready. */
   readonly forecastBefore: ShownForecast | null;
   /**
-   * The ticks: the session's tasks, the rows of the track in a test, the words of a reading session.
+   * The ticks: the session's tasks, the rows of the track in a test, the sentences and words of a
+   * reading session.
    * In a word session it changes with a task shown and an answer recorded: a word read wrong comes
    * back, and a failed one may take the place of a new one.
    */
@@ -585,8 +658,9 @@ export interface LearnSession {
   /**
    * Starts a reading session on `words`, those the learner can read (P12 plan, D10): a sandbox. It
    * writes no event, asks for no sync and has no forecast or summary; it ends in the phase `read`.
+   * With `sentences` (P15 plan, D9) those come first and take the place of as many words.
    */
-  startReading: (words: readonly WordEntry[]) => void;
+  startReading: (words: readonly WordEntry[], sentences?: SentenceKit | null) => void;
   /**
    * Starts a word session on `kit` (P13 plan, D11). It ends in the phase `words`; with no first task
    * the phase stays `idle`, and the page goes home.
@@ -610,11 +684,14 @@ export interface LearnSession {
   restart: () => void;
   /**
    * Stops without a summary or an end; every answer is already recorded or will be. A test with a
-   * recorded row shows its result instead (phase `result`), a reading session with a word read its
-   * end (phase `read`).
+   * recorded row shows its result instead (phase `result`), a reading session with a word read or a
+   * translation shown its end (phase `read`).
    */
   leave: () => void;
 }
+
+/** A task of the round: a kana typed again, or a sentence that was not clear. */
+const ofRound = (task: SessionTask | SentenceTask): boolean => 'round' in task && task.round;
 
 /**
  * A learning session (docs/spec/learning-session.md): the tasks of the session plan
@@ -637,15 +714,15 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const phase = signal<Phase>('idle');
   const summary = signal<SessionSummary | null>(null);
   const result = signal<TestResult | null>(null);
-  const read = signal<readonly ReadWord[] | null>(null);
+  const read = signal<Read | null>(null);
   const words = signal<WordsEnd | null>(null);
   const misses = signal<readonly number[]>([]);
   const roundMisses = signal<readonly number[]>([]);
   let forecastBefore: ShownForecast | null = null;
 
-  let plan: SessionPlan | null = null;
+  let plan: SessionPlan | ReadingPlan | null = null;
   /** The task of the plan on screen. */
-  let given: SessionTask | null = null;
+  let given: SessionTask | SentenceTask | null = null;
   let run: TaskRun | null = null;
   let attached = false;
   /** Shows the round's first task, or the closing word, which stands behind its screen. */
@@ -655,6 +732,8 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   /** The step after those screens, and the one `second` shows, under the same number. */
   let follow: BuiltTask | null = null;
   let other: BuiltTask | null = null;
+  /** The time before which `advance` does nothing: the screen shown is guarded. */
+  let guardedTo = 0;
   let before: LearnView | null = store.view.value;
   let timer: TimeoutHandle | null = null;
   const mixups: Mixup[] = [];
@@ -666,9 +745,11 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   let testTrack: Track | null = null;
   /** A row of the test is recorded: its `test` event is written, and Leave shows the result. */
   let tested = false;
-  /** The number of words of a running reading session; null otherwise. */
+  /** The number of tasks of a running reading session; null otherwise. */
   let readTotal: number | null = null;
   const readWords: ReadWord[] = [];
+  /** The kit of its sentences; null when it has none. */
+  let sentences: SentenceKit | null = null;
   /** The kit of a running word session; null otherwise. */
   let kit: WordKit | null = null;
   /** The size of its plan when it was last asked. */
@@ -679,7 +760,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   let misread: readonly LearnKanaKey[] = [];
   /** An answer's deferred record has not run yet. */
   let recording = false;
-  /** Leave came while a row or a word was being recorded: the test or the reading ends after it. */
+  /** Leave came while a row, a word or a sentence was being recorded: the test or the reading ends after it. */
   let leaving = false;
   /** A row the store could not record (it was not ready): the test cannot go on. */
   let lost = false;
@@ -735,6 +816,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     typedErrors.length = 0;
     mixups.length = 0;
     readWords.length = 0;
+    sentences = null;
     misses.value = [];
     roundMisses.value = [];
   };
@@ -751,15 +833,16 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     phase.value = 'idle';
   };
 
-  // A reading session ends with the words read, also on Leave; before the first one it leaves
-  // nothing to show.
+  // A reading session ends with the words read and the sentences whose translation was shown, also
+  // on Leave; before the first of either it leaves nothing to show.
   const endReading = (): void => {
-    if (readWords.length === 0) {
+    const shown = sentences?.end() ?? [];
+    if (readWords.length === 0 && shown.length === 0) {
       toIdle();
       return;
     }
     stop();
-    read.value = [...readWords];
+    read.value = { words: [...readWords], sentences: shown };
     phase.value = 'read';
   };
 
@@ -808,6 +891,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     screens = [];
     follow = null;
     other = null;
+    guardedTo = 0;
     batch(() => {
       task.value = view;
       choice.value = null;
@@ -821,6 +905,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   };
 
   const showScreen = (screen: HeldScreen, inRound: boolean): void => {
+    guardedTo = screen.guarded === true ? clock.now() + MEANING_GUARD_MS : 0;
     word.value = screen.word;
     feedback.value =
       screen.error === null
@@ -892,7 +977,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     const { then: next } = judged;
     batch(() => {
       if (judged.miss) {
-        // The two steps of a word share a tick.
+        // The steps of a word or a sentence share a tick.
         const [ticks, at] = round === null ? [misses, view.n - 1] : [roundMisses, round.n - 1];
         if (!ticks.value.includes(at)) ticks.value = [...ticks.value, at];
       }
@@ -914,9 +999,9 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       }
       if (judged.held) phase.value = 'waiting';
     });
-    if (!judged.held && next === undefined) {
-      timer = scheduler.setTimeout(showNext, ANSWER_PAUSE_MS);
-    }
+    if (judged.held || next !== undefined) return;
+    if (judged.now === true) showNext();
+    else timer = scheduler.setTimeout(showNext, ANSWER_PAUSE_MS);
   };
 
   const context = (n: number, round: RoundPlace | null): TaskContext => ({
@@ -948,19 +1033,19 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     },
   });
 
-  const present = (next: SessionTask): void => {
+  const present = (next: SessionTask | SentenceTask): void => {
     if (plan === null) return;
-    const round =
-      next.kind === 'recall' && next.round
-        ? { n: plan.roundCount, size: plan.roundSize ?? 0 }
-        : null;
+    const round = ofRound(next) ? { n: plan.roundCount, size: plan.roundSize ?? 0 } : null;
     // A test row's number is its place in the track (decision 182), not the count of rows given.
     const n =
       next.kind === 'place'
         ? trackRows(testTrack ?? track).findIndex((row) => row.id === next.row) + 1
         : plan.count;
     const ctx = context(n, round);
-    const built = typedTask(next, ctx) ?? streamTask(next, ctx) ?? choiceTask(next, ctx);
+    const built =
+      next.kind === 'sentence'
+        ? (sentences?.build(next, ctx) ?? null)
+        : (typedTask(next, ctx) ?? streamTask(next, ctx) ?? choiceTask(next, ctx));
     // A kind this screen does not draw is never planned (`SESSION_FEATURES`); were it given, the
     // session goes on to the next task.
     if (built === null) {
@@ -973,7 +1058,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
 
   // The round and the closing word open with a screen of their own (decisions 162, 165).
   const showBreak = (
-    next: SessionTask,
+    next: SessionTask | SentenceTask,
     of: 'round' | 'closing',
     round: RoundPlace | null,
     keys: readonly LearnKanaKey[],
@@ -1045,7 +1130,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       finish();
       return;
     }
-    if (next.kind === 'recall' && next.round && plan.roundCount === 1) {
+    if (ofRound(next) && plan.roundCount === 1) {
       showBreak(next, 'round', { n: 0, size: plan.roundSize ?? 0 }, plan.roundKana ?? []);
       return;
     }
@@ -1135,15 +1220,18 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       show({ kind: 'break', n: 0, round: null, of: 'test', keys: [], from: first }, null, true);
     },
 
-    startReading(entries) {
+    startReading(entries, withSentences = null) {
       testTrack = null;
-      readTotal = Math.min(READ_WORDS, entries.length);
       kit = null;
       target = sandbox;
       forecastBefore = null;
       read.value = null;
-      plan = createReadingPlan({ words: entries, rng });
+      const reading =
+        withSentences?.plan(entries, rng) ?? createReadingPlan({ words: entries, rng });
+      plan = reading;
+      readTotal = reading.size;
       reset();
+      sentences = withSentences;
       showNext();
     },
 
@@ -1201,7 +1289,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     },
 
     advance() {
-      if (phase.value !== 'waiting') return;
+      if (phase.value !== 'waiting' || clock.now() < guardedTo) return;
       const [screen, ...rest] = screens;
       if (screen !== undefined) {
         screens = rest;
@@ -1239,8 +1327,8 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       // An end is kept: leaving after it must not wipe it.
       if (['summary', 'result', 'read', 'words'].includes(phase.value)) return;
       if (testTrack !== null || readTotal !== null) {
-        // Leave once a row is recorded shows the result (D6), and once a word is read the end of the
-        // reading; one being recorded settles first.
+        // Leave once a row is recorded shows the result (D6), and once a word is read or a
+        // translation shown the end of the reading; an answer being recorded settles first.
         if (recording) leaving = true;
         else if (testTrack !== null) endTest(testTrack);
         else endReading();

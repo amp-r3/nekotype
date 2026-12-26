@@ -185,7 +185,7 @@ export type Read = {
 
 **`build`** makes the three steps under one number:
 
-1. **Type.** The stream of a word: `readingRun(text, matcher, ctx, after)` of `stream.ts`, which `wordTask` uses too. A stream now ends at the last token that is typed, since a line can end with a mark. The answers go to the sandbox store as those of a word, with the line as `w`.
+1. **Type.** The stream of a word: `readingRun(text, matcher, ctx, after)` of `stream.ts`, which `wordTask` uses too. A line can end with a mark: the engine passes over it, so a stream ends at its last kana. The answers go to the sandbox store as those of a word, with the line as `w`.
 2. **Recall.** One held screen, `recall`, with the marks of the line, `guarded`. After an error it has `MARKED_ERROR` and the promise of the kana read wrong, and the tick is `miss`. No comparison and no screen of a rule comes.
 3. **Answer.** `Judged.then`: the view with `step: 'answer'`, and a run in which `choose(0)` is `not yet` and `choose(1)` is `got it`. Nothing else does anything, and nothing does in the first `MEANING_GUARD_MS`. The answer changes no tick, and the next task comes at once.
 
@@ -357,7 +357,7 @@ PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
   - a reading with sentences played by a random learner ends, writes no event, changes no item, word, setting or outbox and asks for no sync (acceptance 4);
   - the kana session, the test, the word session and a reading of words keep their tests, but for the shape of `read`;
   - the chunk that holds `stream.ts` does not import the session runtime; budgets and `e2e:latency` before and after.
-- **Spec:** `p15-spec.md` ("Architecture notes": when the code loads, and what the session chunk gets); frontend.md ("Loading"); quality.md (the entries kept lazy); `docs/architecture/learn-session.md`; the Status line of ADR 129.
+- **Spec:** `p15-spec.md` ("Architecture notes": when the code loads, and what the session chunk gets); frontend.md ("Loading"); quality.md (the entries kept lazy); `docs/architecture/learn-session.md`, whose reading session moves to `learn-reading.md` (the size limit); the Status line of ADR 129.
 - **Size:** about 900 lines.
 
 ### PR 6 — The screens of a sentence

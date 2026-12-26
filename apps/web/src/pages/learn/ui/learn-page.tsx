@@ -122,7 +122,7 @@ export function LearnPage(): JSX.Element {
     setRuntime(loaded);
     setSession(opened.session);
     setView('session');
-    opened.session.startReading(opened.words);
+    opened.session.startReading(opened.words, opened.sentences);
   }, []);
 
   // A word session (P13 plan, D11, D14). One that finds nothing to ask, because a pull has brought the

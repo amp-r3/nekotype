@@ -158,6 +158,7 @@ describe('learning session screen', () => {
         task.kind === 'rule' ||
         task.kind === 'run' ||
         task.kind === 'meaning' ||
+        task.kind === 'sentence' ||
         task.kind === 'place'
       ) {
         throw new Error('a word');
@@ -1293,6 +1294,7 @@ describe('learning session screen', () => {
           task.kind === 'run' ||
           task.kind === 'place' ||
           task.kind === 'meaning' ||
+          task.kind === 'sentence' ||
           task.kind === 'mismatch'
         ) {
           throw new Error(`a ${task.kind}`);
@@ -1449,7 +1451,7 @@ describe('learning session screen', () => {
           press(task.key.startsWith('hiragana:') ? '1' : '2', 'Digit1');
         } else if (task.kind === 'mismatch') {
           press(String(task.index + 1), 'Digit1');
-        } else if (task.kind === 'rule') {
+        } else if (task.kind === 'rule' || task.kind === 'sentence') {
           throw new Error('unexpected');
         } else {
           typeRomaji(canonicalFor(task.key));

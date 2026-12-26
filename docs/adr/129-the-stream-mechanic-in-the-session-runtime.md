@@ -1,6 +1,6 @@
 # ADR 129: The Stream Mechanic Stays in the Session Runtime
 
-- **Status:** In force. Amends [ADR 121](121-the-sessions-lazy-parts.md), point 3.
+- **Status:** Amended by [the chunks of a session](../architecture/learn-session.md#the-chunks) on 2026-12-26 (P15): a third chunk uses the stream mechanic, so the bundler gives it a chunk of its own, which does not import the runtime; `check-budget.mjs` fails on a cycle of chunks. Amends [ADR 121](121-the-sessions-lazy-parts.md), point 3.
 - **Context:** ADR 121 planned a chunk `session-stream` for the words of a session. Built in P9 PR 17, it and the session runtime imported each other: the matcher and the feedback, which both need, stay in the runtime (with them the chunk is 6.25 KB, over its line of 5.0). The bundle worked because nothing in the chunk reads a binding of the runtime while it is evaluated, but no check holds that, and a break would show only in the production bundle.
 - **Decision:** There is no chunk `session-stream`. `model/stream.ts`, `lib/typed-answer.ts` and `shared/ui/kana-word.tsx` are part of the session runtime, which keeps its line of 20.0 KB gzip. `session-plan` stays as it is.
 - **Justification:** The runtime imported the chunk statically, so a session always loaded both: the split saved no request and no byte.

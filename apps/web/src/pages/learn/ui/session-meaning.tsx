@@ -197,6 +197,7 @@ export function wordSentence(task: TaskView, screen: WordScreen, coarse: boolean
     case 'rule':
     case 'word':
     case 'run':
+    case 'recall':
       return null;
   }
 }

@@ -5,8 +5,8 @@ import type { PlanFeature } from '@nekotype/model/session';
 export const SESSION_TASKS = 30;
 export const ANSWER_PAUSE_MS = 400;
 /**
- * A question about a meaning takes no answer for so long: a double tap or a held key belongs to the
- * screen before it (P13 plan, D11).
+ * A question about a meaning takes no answer for so long, nor do the recall and the translation of a
+ * sentence: a double tap or a held key belongs to the screen before it (P13 plan, D11; P15 plan, D10).
  */
 export const MEANING_GUARD_MS = 400;
 /** Words of a reading session (P12 plan, D10). */
