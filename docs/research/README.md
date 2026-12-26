@@ -21,6 +21,8 @@ A new note gets its row here in the pull request that adds it; `pnpm run docs:ch
 | Where do words go in a session, when do they start, and how do the P9 task types mix? (P9 research, part 3)        | [2026-11-27-p9-planner.md](2026-11-27-p9-planner.md)                                       |
 | Where do the kana sounds come from? Commons, recordings and three synthesis engines compared (O6, P10)             | [2026-12-09-p10-sound-source.md](2026-12-09-p10-sound-source.md)                           |
 | Do the rules of the word session of P13 hold for a learner who forgets meanings?                                   | [2026-12-22-p13-word-meanings.md](2026-12-22-p13-word-meanings.md)                         |
+| Which sentences can a learner read after P13, when do they open, and what does their licence ask? (P15)            | [2026-12-26-p15-sentences.md](2026-12-26-p15-sentences.md)                                 |
+| Which sentences does the draft of P15 hold, and on which day does each one open?                                   | [2026-12-26-p15-sentences.tsv](2026-12-26-p15-sentences.tsv)                               |
 
 ## Cost: the sync on Cloudflare and the CI runners
 

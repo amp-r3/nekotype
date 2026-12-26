@@ -65,7 +65,7 @@ A keystroke of a recall task renders no component (at most one when it finishes 
 - Until the P14 release tag only the maintainer uses production (ADR 061): a change to an IndexedDB store or to the format of its records raises `SCHEMA_VERSION`, which resets the local data, and no migration is written. A test notices changed stores, not a changed record format. From P14 every schema change needs a migration and a test (`docs/spec/storage-sync.md`).
 - Do not persist the raw keystroke log: an event holds the outcome and the time, never the keys (`docs/spec/metrics.md`).
 - Free tiers only (Pages Functions, D1): check the limits in `docs/spec/backend.md` before adding server work.
-- Tatoeba phrases keep per-sentence author credit: their licence requires it (A19).
+- Tatoeba sentences keep per-sentence author credit: their licence requires it (A19).
 - List a new brand file or font in `NOTICE.md`: its licence differs from that of the code (ADR 064).
 
 ## Decisions and docs

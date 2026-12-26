@@ -1,16 +1,17 @@
 # Implementation phases
 
-The MVP is delivered in seventeen sequential phases. At the end of every phase `verify` passes and production on `nekotype.pages.dev` is deployable. Only the next phase is specified in full; a later phase is a scope line until the phase before it closes. A phase's number names it: P10, P15 and P16 say in their entries when they come. The plan changed:
+The MVP is delivered in sequential phases that end with the release, P14; P15 is the first update after it. At the end of every phase `verify` passes and production on `nekotype.pages.dev` is deployable. Only the next phase is specified in full; a later phase is a scope line until the phase before it closes. P15 is the exception: it was specified ahead of its turn. A phase's number names it: P10, P15 and P16 say in their entries when they come. The plan changed:
 
 - on Nov 6, 2026, P3–P7 were reordered, when learning became the core of the product ([ADR 058](../adr/058-learning-first.md));
 - on Nov 19, 2026, after P5, the typing trainer was removed from the plan and P6–P12 replaced the former P6 (audio) and P7 (release) ([ADR 093](../adr/093-learning-only-words-in-learning.md));
 - on Nov 21, 2026, after P6, a learning home (P8) and more learning methods (P9) were added, and the later phases moved by two ([ADR 099](../adr/099-learning-home-methods-and-phases-after-p6.md));
 - on Nov 27, 2026, after P8, the word tasks moved from P12 into P9, with more varied task types and a design session for the session screen ([ADR 116](../adr/116-words-written-in-kana-and-varied-tasks-in-p9.md));
-- on Dec 11, 2026, before P12 was specified, its sentences went into a new phase, P15, which comes before the release;
+- on Dec 11, 2026, before P12 was specified, its sentences went into a new phase, P15, then before the release;
 - on Dec 14, 2026, after P12, a phase of fixes from a UX audit, P16, was added and put before P13 and P15;
 - on Dec 19, 2026, when P16 closed, the vocabulary (P13) was put before the sentences (P15);
 - on Dec 21, 2026, P13 was specified and renamed from "Vocabulary": it teaches the frequent words written in kana, with meanings in English and in Russian;
-- on Dec 22, 2026, the words of P13 got a session of their own, in place of the word places of the kana session.
+- on Dec 22, 2026, the words of P13 got a session of their own, in place of the word places of the kana session;
+- on Dec 26, 2026, the release (P14) was put before the sentences (P15), and P15 was specified: learners can use the app sooner, and the sentences write nothing to the log, so they need no migration after the release.
 
 ## All phases
 
@@ -32,8 +33,8 @@ In the order they are built. The entries of the open phases are below; the scope
 | P12                             | Words you can read         | Closed on 2026-12-12: [p12.md](../history/p12.md) |
 | P16                             | Fixes from the UX audit    | Closed on 2026-12-19: [p16.md](../history/p16.md) |
 | P13                             | Words in kana              | Closed on 2026-12-25: [p13.md](../history/p13.md) |
-| [P15](#p15--sentences)          | Sentences                  | Next                                              |
-| [P14](#p14--polish-and-release) | Polish and release         | After P15: the release                            |
+| [P14](#p14--polish-and-release) | Polish and release         | Next: the release                                 |
+| [P15](#p15--sentences)          | Sentences                  | After P14: the first update                       |
 | [P10](#p10--audio)              | Audio                      | Waits for recordings (O6)                         |
 
 ## P10 — Audio
@@ -51,8 +52,7 @@ In the order they are built. The entries of the open phases are below; the scope
 
 ## P15 — Sentences
 
-- Scope: short sentences written in kana by their authors in Tatoeba, read as a word is, with their translation after the answer, the rules of the particles and the credit of each sentence ([Content](content-selection.md#phrases), A19).
-- They come in place of the 500 phrases the pipeline selects today ([ADR 070](../adr/070-phrase-selection.md)), which this phase replaces or removes: 95% of them are kana readings of sentences written with kanji, which [ADR 116](../adr/116-words-written-in-kana-and-varied-tasks-in-p9.md) rules out for words (point 2). Tatoeba has about 3,200 sentences of 2 to 15 kana written in kana alone, with an English translation and an author, before the filters of the pipeline.
-- The difference between similar words (それ and あれ, くれる and もらう), put off from [P13](../history/p13.md#not-in-p13) on 2026-12-21: P13 does not ask for it, because it shows only in a sentence.
-- Taken out of P12 on 2026-12-11. It comes after P13 and before P14 (chosen on 2026-12-19); the number is new so that P13 and P14 keep theirs.
-- Open before the phase is specified: the spaces between the words of a sentence in hiragana alone (O17); how を is read and typed, and how the learner goes on after a typo in a line of up to 15 kana (O18); the language of the translations in the Russian interface (O19).
+- **Specified in full:** [P15: Sentences](p15-spec.md), with its scope, what is left out, the scenarios and the acceptance items. In short: 100 to 120 real sentences in kana, chosen by hand and made only of learned words, open the reading session; the learner types the line, recalls what it means, sees the translation and says whether it was clear.
+- **After the release** (chosen on 2026-12-26). The number is that of 2026-12-11, when the sentences were taken out of P12, so P13 and P14 keep theirs.
+- **Not the phrases of P4.** 95% of the 500 phrases of the content pipeline are kana readings of sentences written with kanji, which [ADR 116](../adr/116-words-written-in-kana-and-varied-tasks-in-p9.md) rules out for words (point 2).
+- **Left out:** the difference between similar words (それ and あれ, くれる and もらう), put off from [P13](../history/p13.md#not-in-p13), went to the [backlog](backlog.md).
