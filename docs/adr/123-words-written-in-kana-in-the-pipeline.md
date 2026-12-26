@@ -1,6 +1,6 @@
 # ADR 123: Words Written in Kana in the Content Pipeline
 
-- **Status:** In force.
+- **Status:** In force. Amended by [Content pipeline](../spec/content.md#sources) on 2026-12-26: the phrases and the JLPT lists, their filter (point 6), have left the pipeline.
 - **Context:** [ADR 116](116-words-written-in-kana-and-varied-tasks-in-p9.md), point 2, replaced "N5–N4 by reading" with one rule for words written in kana. The [research of part 1](../research/2026-11-27-p9-words-content.md) measured it with a script (`proposed` in `packages/sim/scripts/p9-jmdict.py`): 1,077 hiragana and 828 katakana readings. The script looks for grammar tags as substrings of their English descriptions, so "nouns which may take the genitive case particle 'no'" (`adj-no`) and "adverb taking the 'to' particle" (`adv-to`) counted as particles. That left out 8 readings that are not grammar (ふわり, ぽかん, ドドン, メイン, いくつか, おなじみ, これまで, あれだけ). The maintainer decided on 2026-11-29 that neither tag is grammar.
 - **Decision:**
   1. **The rule is ported** to `selectKanaWords` of `packages/content/src/words.ts`, applied to the pinned `JMdict.gz`. It compares tags by entity name, and `adj-no` and `adv-to` are not grammar. It selects 1,083 hiragana and 830 katakana readings: the readings of the script with its grammar check made exact. A name is read from the `misc` tags of the first sense, where JMdict marks it; the script looked at the parts of speech, which hold no name, and no selected word has a name tag either way. [content.md](../spec/content.md), "Words", lists every tag.

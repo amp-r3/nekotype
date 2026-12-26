@@ -1,21 +1,14 @@
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import type { StrokeChunks } from './kanjivg/glyphs';
-import type { ContentItem, ContentScript, PhraseCredit } from './types';
+import type { ContentItem } from './types';
 
 /** The gzip limit of one chunk (content.md, "Build checks"). */
 export const CHUNK_GZIP_LIMIT = 40 * 1024;
 
-export const CHUNK_FILES = [
-  'words-hiragana.json',
-  'words-katakana.json',
-  'phrases-hiragana.json',
-  'phrases-katakana.json',
-  'phrases-mixed.json',
-  'credits.json',
-] as const;
+export const WORD_FILES = ['words-hiragana.json', 'words-katakana.json'] as const;
 
-export type ChunkFile = (typeof CHUNK_FILES)[number];
+export type WordFile = (typeof WORD_FILES)[number];
 
 /** The stroke chunks of KanjiVG (the P9 plan, D2); `apps/web` loads them lazily. */
 export const STROKE_FILES = [
@@ -53,21 +46,13 @@ export function contentVersion(sourcesJson: string, chunks: ReadonlyMap<string, 
   return hash.digest('hex').slice(0, 12);
 }
 
-export interface ChunkInput {
-  words: Record<'hiragana' | 'katakana', ContentItem[]>;
-  phrases: Record<ContentScript, ContentItem[]>;
-  credits: PhraseCredit[];
-}
+export type WordChunks = Record<ContentItem['script'], ContentItem[]>;
 
-/** The serialised chunk files by name, without the manifest. */
-export function serializeChunks(input: ChunkInput): Map<ChunkFile, string> {
-  return new Map<ChunkFile, string>([
-    ['words-hiragana.json', serialize(input.words.hiragana)],
-    ['words-katakana.json', serialize(input.words.katakana)],
-    ['phrases-hiragana.json', serialize(input.phrases.hiragana)],
-    ['phrases-katakana.json', serialize(input.phrases.katakana)],
-    ['phrases-mixed.json', serialize(input.phrases.mixed)],
-    ['credits.json', serialize(input.credits)],
+/** The serialised word chunks by name. */
+export function serializeWordChunks(words: WordChunks): Map<WordFile, string> {
+  return new Map<WordFile, string>([
+    ['words-hiragana.json', serialize(words.hiragana)],
+    ['words-katakana.json', serialize(words.katakana)],
   ]);
 }
 
@@ -88,14 +73,10 @@ export function strokeCounts(chunks: StrokeChunks): Record<string, number> {
   };
 }
 
-export function chunkCounts(input: ChunkInput): Record<string, number> {
+export function wordCounts(words: WordChunks): Record<string, number> {
   return {
-    'words-hiragana': input.words.hiragana.length,
-    'words-katakana': input.words.katakana.length,
-    'phrases-hiragana': input.phrases.hiragana.length,
-    'phrases-katakana': input.phrases.katakana.length,
-    'phrases-mixed': input.phrases.mixed.length,
-    credits: input.credits.length,
+    'words-hiragana': words.hiragana.length,
+    'words-katakana': words.katakana.length,
   };
 }
 
@@ -121,10 +102,10 @@ export function checkChunkSizes(sizes: Readonly<Record<string, ChunkSize>>): voi
   }
 }
 
-/** Throws when compile failures exceed 5% of a source's selected items (content.md, "Build checks"). */
-export function checkCompileFailures(source: string, failed: number, base: number): void {
-  if (failed > base * 0.05) {
-    throw new Error(`${source}: compile failures ${failed} exceed 5% of ${base}`);
+/** Throws when compile failures exceed 5% of the selected words (content.md, "Build checks"). */
+export function checkCompileFailures(failed: number, selected: number): void {
+  if (failed > selected * 0.05) {
+    throw new Error(`words: compile failures ${failed} exceed 5% of ${selected}`);
   }
 }
 

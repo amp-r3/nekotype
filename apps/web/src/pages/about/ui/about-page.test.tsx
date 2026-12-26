@@ -15,7 +15,7 @@ describe('about page', () => {
     container.remove();
   });
 
-  it('shows the sources before the Nekotype section, with no phrase credits', async () => {
+  it('shows the sources before the Nekotype section', async () => {
     document.body.append(container);
     await act(() => {
       render(<AboutPage />, container);

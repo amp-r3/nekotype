@@ -21,7 +21,7 @@ describe('sources.json', () => {
 
   it('rejects a malformed file', () => {
     expect(isSources(null)).toBe(false);
-    expect(isSources({ jlptCommit: 'x', release: 'y', sources: [{ id: 1 }] })).toBe(false);
+    expect(isSources({ release: 'y', sources: [{ id: 1 }] })).toBe(false);
     expect(() => parseSources('{}')).toThrow();
   });
 });

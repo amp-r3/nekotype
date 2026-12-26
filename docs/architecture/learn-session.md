@@ -115,7 +115,7 @@ A word session (P13 PR 7) runs on the same core: `startWords(kit)`. `startWords`
 
 ## The kana table and the engine binding
 
-The kana table and the binding of `packages/engine` to it live in `pages/learn/lib/prompt` ([ADR 096](../adr/096-learning-only-data-and-sync-format-2.md)): the table (`data`: `basicRows`, `dakutenRows`, `yoonRows`, `extendedRows`, `allKanaRows`), the binding (`engine.ts`: `compile`, `start`, `step`, `isComplete`, `spellingsFor`, `canonical` and the rest of the matcher API) and `canonicalFor` (`canonical.ts`). A recall task and an introduction compile their kana with it. The generated chunks are in `entities/prompt/content/`, read through the `entities/prompt` slice ([entities](entities.md#entitiesprompt)): the stroke chunks (the kana details) and the word chunks (prefetched with the session runtime; P9 PR 13); no phrase chunk is in the build.
+The kana table and the binding of `packages/engine` to it live in `pages/learn/lib/prompt` ([ADR 096](../adr/096-learning-only-data-and-sync-format-2.md)): the table (`data`: `basicRows`, `dakutenRows`, `yoonRows`, `extendedRows`, `allKanaRows`), the binding (`engine.ts`: `compile`, `start`, `step`, `isComplete`, `spellingsFor`, `canonical` and the rest of the matcher API) and `canonicalFor` (`canonical.ts`). A recall task and an introduction compile their kana with it. The generated chunks are in `entities/prompt/content/`, read through the `entities/prompt` slice ([entities](entities.md#entitiesprompt)): the stroke chunks (the kana details) and the word chunks (prefetched with the session runtime; P9 PR 13).
 
 ## The runtime and the chunks
 

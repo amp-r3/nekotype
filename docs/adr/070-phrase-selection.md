@@ -1,6 +1,6 @@
 # ADR 070: Phrase Selection
 
-- **Status:** In force.
+- **Status:** Superseded. The phrases were removed on 2026-12-26: no screen had shown them since P6, and [P15](../spec/phases.md#p15--sentences) needs other sentences.
 - **Context:** [content.md](../spec/content.md) asked for 300–500 verified phrases but did not say which ones. Tatoeba has about 249 000 Japanese sentences; most are too long, have no author, or use words far beyond the N5–N4 word lists the learner has met. A random pick would also change whenever the export changes.
 - **Decision:**
   1. A Japanese sentence qualifies when it passes these filters in this order, and each failure is counted under its reason in the build report: it has an author (`noAuthor`); none of its ratings is -1 (`negativeRating`); it has a transcription (`noTranscription`) that the parser reads (`transcriptionUnreadable`); it has a directly linked English sentence with an author, no -1 rating and at most 80 characters, the one with the lowest id (`noTranslation`); its reading has only kana, `ー` and skip characters (`unsupportedCharacter`); the reading has at most 15 characters that are not skip characters (`tooLong`); the reading check of content.md passes (`readingMismatch`); every kuromoji token is in the N5–N4 vocabulary or exempt (`outsideVocabulary`); it compiles with the engine in both strictness modes (`compileFailed`).

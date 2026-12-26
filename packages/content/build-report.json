@@ -1,37 +1,10 @@
 {
-  "contentVersion": "6c202bcdc384",
+  "contentVersion": "00903fdb03d5",
   "counts": {
-    "credits": 500,
-    "phrases-hiragana": 389,
-    "phrases-katakana": 0,
-    "phrases-mixed": 111,
     "words-hiragana": 1070,
     "words-katakana": 824
   },
-  "phrases": {
-    "compileFailed": [],
-    "excluded": {
-      "compileFailed": 0,
-      "negativeRating": 697,
-      "noAuthor": 100111,
-      "noTranscription": 0,
-      "noTranslation": 22333,
-      "outsideVocabulary": 30270,
-      "readingMismatch": 2287,
-      "tooLong": 67471,
-      "transcriptionUnreadable": 3149,
-      "unsupportedCharacter": 84
-    },
-    "passedFilters": 22568,
-    "qualifying": 22568,
-    "selected": 500,
-    "sentences": 248970
-  },
   "sizes": {
-    "credits.json": {
-      "gzip": 17447,
-      "raw": 133075
-    },
     "kana-words.json": {
       "gzip": 15712,
       "raw": 105155
@@ -47,18 +20,6 @@
     "origins.json": {
       "gzip": 5695,
       "raw": 16340
-    },
-    "phrases-hiragana.json": {
-      "gzip": 14996,
-      "raw": 90145
-    },
-    "phrases-katakana.json": {
-      "gzip": 23,
-      "raw": 3
-    },
-    "phrases-mixed.json": {
-      "gzip": 5008,
-      "raw": 27494
     },
     "strokes-hiragana.json": {
       "gzip": 7270,

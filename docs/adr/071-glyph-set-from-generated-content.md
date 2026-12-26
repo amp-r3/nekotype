@@ -1,6 +1,6 @@
 # ADR 071: Glyph Set from Generated Content
 
-- **Status:** In force.
+- **Status:** Amended by [Content pipeline](../spec/content.md#build-checks): the phrase chunks are gone, and the space is in the mandatory list, because lists of kana are set with it.
 - **Context:** The Noto Sans JP subset was built from the hand-written words and phrases plus a fixed list that included `・` and the fullwidth digits `０`–`９` for the Japanese mode label of the typing results. Design system v10 removed that label (design decision 85), and the typing screen is about to read generated content, so the subset must follow the generated chunks (open item O8).
 - **Decision:**
   1. `apps/web/scripts/subset-fonts.mjs` reads every `words-*.json` and `phrases-*.json` of `apps/web/src/entities/prompt/content/` instead of the hand-written data. The subset is the kana table, every character of those chunks and `ーっッゃゅょャュョァィゥェォ、。`.

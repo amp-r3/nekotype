@@ -1,6 +1,6 @@
 # ADR 116: Words Written in Kana and More Varied Tasks Join P9, Which Opens With a Design Session for the Session Screen
 
-- **Status:** In force.
+- **Status:** In force. Amended by [Content pipeline](../spec/content.md#sources) on 2026-12-26: the phrases and the JLPT lists, their filter (point 2), have left the pipeline.
 - **Context:**
   - P8 closed on 2026-11-25. P9 is a scope line in [phases.md](../spec/phases.md): the learning methods of [ADR 099](099-learning-home-methods-and-phases-after-p6.md), point 5, and the stroke order.
   - On 2026-11-27, before P9 was specified, the maintainer said that typing the romaji of one kana after another grows dull. Their own idea was words of known kana. Out of the ideas discussed, they chose:

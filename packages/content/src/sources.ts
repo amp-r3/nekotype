@@ -16,8 +16,6 @@ export interface Source {
 }
 
 export interface Sources {
-  /** Commit of stephenmk/yomitan-jlpt-vocab the JLPT CSV URLs are pinned to. */
-  jlptCommit: string;
   /** Tag of the latest GitHub release that mirrors files; each source's `mirror` names its own. */
   release: string;
   sources: Source[];
@@ -42,12 +40,7 @@ function isSource(value: unknown): value is Source {
 export function isSources(value: unknown): value is Sources {
   if (!isObject(value)) return false;
   const list = value['sources'];
-  return (
-    typeof value['jlptCommit'] === 'string' &&
-    typeof value['release'] === 'string' &&
-    Array.isArray(list) &&
-    list.every(isSource)
-  );
+  return typeof value['release'] === 'string' && Array.isArray(list) && list.every(isSource);
 }
 
 export function parseSources(text: string): Sources {
