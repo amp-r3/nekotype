@@ -48,7 +48,7 @@ type Settings = {
   learn: {
     strictness: Strictness;
     track: 'hiragana' | 'katakana';
-    sound: boolean; // play the kana sound after each task (P10), default true
+    sound: boolean; // default true; read by nothing. P10 puts a voice in its place (p10-spec.md)
   };
   updatedAt: number;
 };

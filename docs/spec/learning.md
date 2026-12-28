@@ -82,7 +82,7 @@ The kana whose state rose, or that stayed learned or mastered with their stabili
 
 ## Audio
 
-From P10 the session plays the sound of the task's kana after every task, introductions included, through the injected `AudioProvider` ([Architecture](architecture.md)) while `settings.learn.sound` is on. A sound that fails to load or play is skipped and never delays the next task. Until P10 the provider plays nothing.
+The session plays the sound of a task's kana through the injected `AudioProvider` ([Architecture](architecture.md)), which plays nothing until P10. What is heard then, and when, is in [P10: Sound](p10-spec.md#what-is-heard-in-a-session). A sound never delays the next task.
 
 ## Constants
 

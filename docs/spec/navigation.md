@@ -20,7 +20,7 @@ The person comes first (design decisions 189–191).
 1. **The "you" block.**
    - A signed-in user: a lazy chunk with the cat mark, the profile (display name, else email, else "Account"; no avatar image), one line with the provider and the sync status (synced, pending, offline, session expired with "Sign in again", blocked), and sign-out.
    - A guest: the cat mark, "guest", where the progress lives, one line on what signing in gives and the Google and GitHub sign-in buttons; that line and the buttons are hidden on previews.
-2. **Learning:** learning strictness, sound (P10).
+2. **Learning:** learning strictness; the sound and its voice, planned ([P10](p10-spec.md#the-voice-and-the-switch)).
 3. **The last section.** A signed-in user: account deletion with a confirmation dialog. A guest: "Reset progress", in a Data section, for guests only (A33).
 
 Sign-out is disabled without a connection, unless the session has expired. Deletion is disabled without a connection and with an expired session, its reason in a reserved line ([Storage and sync](storage-sync.md)).
