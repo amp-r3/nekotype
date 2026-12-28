@@ -460,8 +460,8 @@ export type HeldScreen = {
    */
   readonly introduces?: WordKey;
   /**
-   * `advance` does nothing in its first `MEANING_GUARD_MS`: a double tap or a held key belongs to
-   * the screen before it.
+   * It stays its first `MEANING_GUARD_MS`: a double tap or a held key belongs to the screen before
+   * it. An `advance(true)` of that time acts when it ends.
    */
   readonly guarded?: true;
 };
@@ -676,8 +676,11 @@ export interface LearnSession {
   reveal: () => void;
   /** A choice: the option at `index`. */
   choose: (index: number) => void;
-  /** A held answer or a screen of its own: on to the word's next screen or to the next task. */
-  advance: () => void;
+  /**
+   * A held answer or a screen of its own: on to the word's next screen or to the next task. A screen
+   * that is `guarded` ignores it at first; with `keep` it acts when the guard ends.
+   */
+  advance: (keep?: boolean) => void;
   /** `I already know it`, on the screen `new` of a word: its question comes at once (230). */
   second: () => void;
   /** The tab was hidden during a task: it starts over. */
@@ -732,7 +735,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   /** The step after those screens, and the one `second` shows, under the same number. */
   let follow: BuiltTask | null = null;
   let other: BuiltTask | null = null;
-  /** The time before which `advance` does nothing: the screen shown is guarded. */
+  /** The time before which `advance` does not go on: the screen shown is guarded. */
   let guardedTo = 0;
   let before: LearnView | null = store.view.value;
   let timer: TimeoutHandle | null = null;
@@ -1148,6 +1151,43 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     if (answer !== null) notice.value = { kind: 'revealed', ...answer };
   };
 
+  const advance = (keep = false): void => {
+    if (phase.value !== 'waiting') return;
+    const left = guardedTo - clock.now();
+    if (left > 0) {
+      // Lost, an early Enter would look like a screen that hangs (design decision 260).
+      if (!keep) return;
+      clearTimer();
+      timer = scheduler.setTimeout(() => {
+        guardedTo = 0;
+        advance();
+      }, left);
+      return;
+    }
+    clearTimer();
+    const [screen, ...rest] = screens;
+    if (screen !== undefined) {
+      screens = rest;
+      other = null;
+      if (screen.introduces !== undefined && kit !== null) {
+        showIntroduced(screen, screen.introduces, kit);
+        return;
+      }
+      batch(() => {
+        showScreen(screen, (task.value?.round ?? null) !== null);
+      });
+      return;
+    }
+    if (follow !== null) {
+      show(follow.view, follow.run, false);
+      return;
+    }
+    const next = pending;
+    pending = null;
+    if (next === null) showNext();
+    else next();
+  };
+
   return {
     task,
     choice,
@@ -1288,30 +1328,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       run.choose(index);
     },
 
-    advance() {
-      if (phase.value !== 'waiting' || clock.now() < guardedTo) return;
-      const [screen, ...rest] = screens;
-      if (screen !== undefined) {
-        screens = rest;
-        other = null;
-        if (screen.introduces !== undefined && kit !== null) {
-          showIntroduced(screen, screen.introduces, kit);
-          return;
-        }
-        batch(() => {
-          showScreen(screen, (task.value?.round ?? null) !== null);
-        });
-        return;
-      }
-      if (follow !== null) {
-        show(follow.view, follow.run, false);
-        return;
-      }
-      const next = pending;
-      pending = null;
-      if (next === null) showNext();
-      else next();
-    },
+    advance,
 
     second() {
       if (phase.value !== 'waiting' || other === null) return;

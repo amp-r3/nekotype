@@ -10,7 +10,7 @@ P15 opens the reading session with up to five short real sentences made only of 
 - **The content:** a reviewed table, the checks of its build and a chunk (D2, D3).
 - **The model** says when a sentence is open, and the simulator on which day (D4, D5).
 - **The reading:** the data (D6), the sentences read (D7), what a reading takes (D8), the core and the steps (D9, D10), the loading (D11).
-- **The screens:** the steps (D12), the round and the end (D13), the report (D14), the home (D15), the credits on `/about` (D16).
+- **The screens:** the screen before the first sentence (D17), the steps (D12), the round and the end (D13), the report (D14), the home (D15), the credits on `/about` (D16).
 
 Not in the phase: what the spec leaves [out of scope](docs/spec/p15-spec.md#out-of-scope); any event of the log; any change of a schema, of D1 or of the settings; any new token or icon of the design system. The description of the stored data on `/about` comes with the release (P14), after this phase.
 
@@ -31,6 +31,13 @@ Against commit 54f55f9, on 2026-12-26:
   - a word session already has a kit from a chunk of its own, whose types alone the core imports (`WordKit`), and two steps under one number (`Judged.then`);
   - `advance()` leaves a held answer, and digits answer in the phase `task` even while a dialog is open (`lib/use-session-input.ts`);
   - every way of deleting the log ends in the listeners of `onLearnReset`, in every tab.
+
+For the changes after M3 (PRs 10–12), against commit b6780bd, on 2026-12-28:
+
+- **The notes:** 33 rows of the table have one. 32 are already `term: text` in both languages, divided once; that of ここは どこ？ had no `: `.
+- **The terms** are not all kana: `が at the end`, `どこにも … ない`, `literally`. In 31 of the 33 rows the term is the same in both languages.
+- **Budgets** (KB gzip): `session-runtime` 21.16 of 25, `session-sentences` 2.35 of 25, initial JavaScript 31.18 of 35.
+- **A name is taken:** the class `nk-task__ask`, which the export gives to the question over the answers, is the hint of Esc in the app.
 
 ## 3. Decisions
 
@@ -72,12 +79,13 @@ type SentenceRow = {
   readingHints?: ReadingHint[];
   forms?: { form: string; word: string; kind: FormKind }[];
   translation: { en: string; ru: string };
-  note?: { en: string; ru: string };
+  note?: { term: { en: string; ru: string }; text: { en: string; ru: string } };
   author: string;
   translators?: { en?: string; ru?: string };
 };
 ```
 
+- **A note** stays one cell per language, `term: text`, as reviewed. The build divides it at `: ` and stops on a row whose note is not one term and one text; the app gets the two parts and reads no punctuation. Divided in the app, a note without its `: ` would reach the screen unnoticed; in columns of its own, the term would stand twice in nearly every row. The note of ここは どこ？ becomes `literally: "where is here?"` / `дословно: «здесь — это где?»`.
 - `generate` and `generate --set` build it in the step of the hand-written tables; `--strokes` keeps it through `committed`. The manifest counts `kana-sentences`, and `contentVersion` includes the chunk.
 - **The pin.** `sources.json` gets back its entry `tatoeba-jpn` from commit 63b5cc8. The full `generate` alone reads that export, with `bzip2 -dc` of the system as the build did then, and stops when the text of a row without its spaces, or its author, is not that of the export.
 - **The fonts.** `apps/web/scripts/subset-fonts.mjs` and its test take the characters of the texts, forms and notes of the chunk, and the new subset is committed.
@@ -163,7 +171,7 @@ export type SentenceKit = {
   /** The sentences whose translation was shown, in the order given. */
   readonly end: () => readonly ReadSentence[];
 };
-/** `unclear`: its last answer was `not yet`. */
+/** `unclear`: its last answer was `once more`, or `not yet` in the round. */
 export type ReadSentence = { readonly sentence: Sentence; readonly unclear: boolean };
 export type Read = {
   readonly words: readonly ReadWord[];
@@ -172,7 +180,7 @@ export type Read = {
 ```
 
 - **`TaskView`** gains `{ kind: 'sentence', n, round, step, sentence, line, marks, mnemonics }`: `step` is `'type' | 'answer'`, and `line` is `ReadLine` = `{ tokens, readings, particles }`. **`WordScreen`** gains `{ kind: 'recall', marks }`.
-- **`HeldScreen.guarded?: true`:** `advance()` does nothing in the first `MEANING_GUARD_MS` of that screen.
+- **`HeldScreen.guarded?: true`:** in the first `MEANING_GUARD_MS` of that screen `advance()` does nothing, and `advance(true)` acts once, when they end (design decision 260). Enter and `show the translation` call `advance(true)`; Space, which may follow the last word of a line as it follows the others, and a click on the card call `advance()`.
 - **`Judged.now?: true`:** the next task comes at once, without `ANSWER_PAUSE_MS`.
 - **The round** begins with the first task that has `round: true`, a kana or a sentence, behind the round's screen.
 - **The total** of a reading is `plan.size`, and the signal `read` holds a `Read`. Leaving with no word read and no translation shown goes home; any other time it shows the end.
@@ -181,15 +189,15 @@ export type Read = {
 
 `createSentenceKit(picked)` in `model/sentences.ts`.
 
-**The plan** gives the sentences, then the words of `createReadingPlan`. After its last word it settles the round once: the kana read wrong, at most `ROUND_MAX`, then the sentences answered `not yet`. `roundSize` and `roundCount` count both, `roundKana` the kana alone. An answer in the round adds nothing to it.
+**The plan** gives the sentences, then the words of `createReadingPlan`. After its last word it settles the round once: the kana read wrong, at most `ROUND_MAX`, then the sentences answered `once more`. `roundSize` and `roundCount` count both, `roundKana` the kana alone. An answer in the round adds nothing to it.
 
 **`build`** makes the three steps under one number:
 
 1. **Type.** The stream of a word: `readingRun(text, matcher, ctx, after)` of `stream.ts`, which `wordTask` uses too. A line can end with a mark: the engine passes over it, so a stream ends at its last kana. The answers go to the sandbox store as those of a word, with the line as `w`.
 2. **Recall.** One held screen, `recall`, with the marks of the line, `guarded`. After an error it has `MARKED_ERROR` and the promise of the kana read wrong, and the tick is `miss`. No comparison and no screen of a rule comes.
-3. **Answer.** `Judged.then`: the view with `step: 'answer'`, and a run in which `choose(0)` is `not yet` and `choose(1)` is `got it`. Nothing else does anything, and nothing does in the first `MEANING_GUARD_MS`. The answer changes no tick, and the next task comes at once.
+3. **Answer.** `Judged.then`: the view with `step: 'answer'`, and a run in which `choose(0)` is `once more`, in the round `not yet`, and `choose(1)` is `got it`. Nothing else does anything, and nothing does in the first `MEANING_GUARD_MS`. The answer changes no tick, and the next task comes at once.
 
-- **A sentence is listed** in `end()` from the moment step 3 is attached. It is `unclear` after `not yet` alone, so one left without an answer has no bar.
+- **A sentence is listed** in `end()` from the moment step 3 is attached. It is `unclear` after `choose(0)` alone, so one left without an answer is not in the box of the end (D13).
 - **A sentence is read** (`addReadId`) on `got it`, and on either answer in the round. The number is written in the deferred record of the answer, never in the key handler.
 
 ### D11. The loading
@@ -203,19 +211,29 @@ export type Read = {
 
 ### D12. The steps on the screen
 
-- **The task frame** (`KanaTask`) gains two props. `step?: string` joins what makes a new controller, so that each step is attached as a new task. `foot?: ComponentChildren` is the whole key line, in place of the hints and `footEnd`.
+The design is that of decisions 247 and 259–264.
+
+- **The task frame** (`KanaTask`) has:
+  - `step?: string`, which joins what makes a new controller, so that each step is attached as a new task;
+  - `options.answers`, which draws the options in a task that stays a `word`: at the recall and at the answer;
+  - `question?: string`, the line over those options and the name of their group. Without it the line stands empty, hidden from a screen reader, so that the card of the recall and the two answers share one place. Its class is `nk-task__question` (§2);
+  - `foot?: ComponentChildren`, the whole key line: under the answers the report alone. With `options.answers` and no `foot`, at the recall, the key line has nothing but, below 640px, the promise.
+- **`OptionCard`** gains `detail?: string`, a second line inside the label, so that it is part of the name of the button, and `n` takes a string too: the recall passes `t('key.enter')`.
 - **`WordToken`** (`{ text, mark, first }`) leaves `KanaWord` and is exported beside it: one markup of a token with its mark, the caret and the buffer. The controller moves the caret over a line as over a word, and a keystroke renders no component.
 - **The line** is groups of tokens, each its kana over its reading. A group ends with the token of its space, drawn empty, so that the numbers of the tokens stay the engine's. The line breaks between groups only, and the place of the reading is kept from the start. `quietCaption` leaves the caption to the screen reader on a phone.
-- **`sentenceView(task, screen, coarse)`** gives the screen `{ props, labels, speech, report }`. Under the translation stand the forms, the note and the particles, in this order. `speech` is what the live region says: the line to type; its reading and `recall what it means`; the translation, the lines and the two answers with their keys, which a touch screen (`coarse`) does not name.
-- **`SentenceAnswers({ onChoose })`** is two buttons on every device, with the hints `1` and `2` where there is a keyboard. Enter presses the one in focus, as anywhere; from the field it does nothing.
+- **Under the line** stand, at the recall, the cat (`Cat`, `neutral`, 72px, 40px below 640px) with the question and what to do (`nk-line__ask`); at the answer, the translation (`nk-line__meaning`) and its notes.
+- **The notes** (`nk-line__notes`) are `{ term, text }`, in this order: the forms, the note, the particles. Terms and texts go through `withKana`, which gives each kana its font, so the flag `plain` of the export is not needed. With three notes `nk-word` has `is-full`, which hides the reading below 640px.
+- **`SentenceCards({ step, round, onShow, onChoose })`** takes the place of `SentenceAnswers`: at the `recall` one card, `show the translation`, whose `onShow` is `session.advance(true)`; at the `answer` two, always idle, with their `detail`. In the round the first is `not yet`. Enter presses the one in focus, as anywhere; from the field it does nothing at the answer.
+- **`sentenceView(task, screen, coarse)`** gives the screen `{ props, labels, speech, report }`. `speech` is what the live region says: the line to type; its reading, the question of the recall, what to do and `show the translation`; the translation, the notes as `term: text`, the question and the two answers with what follows each. The keys are named except on a touch screen (`coarse`).
 - **The step of the answer counts as held:** the notice line is hidden, and the text can be selected and copied by the click rules of a held answer.
 - **The keys** (`lib/use-session-input.ts`): while a dialog is open the session takes no key, a digit included, or `1` typed into the text of a report would answer the sentence. A digit that answers gives the field its focus back, as Enter does.
-- **Step 2** goes on with Enter, Space, the button or a click on the card, as every held answer.
+- **Step 2** goes on with Enter, Space, its card or a click on the card of the task, as every held answer.
+- **The strings** of the part `sentences`, with the texts of the export: `sentence.recall.title` and `.text`; `sentence.question`; `sentence.again`, `sentence.unclear` and `sentence.clear`, each with its `.then`; `sentence.form` without the form (`from {word}: {kind}`); `sentence.particle.here` and `.typed`, without the kana. `session.particle.*` stay for the words.
 
 ### D13. The round's screen and the end
 
 - **The round's screen.** The sentences that come back are `round.size` less the kana of the `break` view. With any, `roundText(count)` of the chunk gives its title, the line with their number and the last line, and the progress line counts `words.tasks`. The title of today names only the kana.
-- **The end.** `SentenceList` stands over the tiles. Its rows are no buttons, so `not clear yet` is written in the row beside the `miss` bar: the tooltip of a tile would not open from the keyboard.
+- **The end.** `SentenceList` stands over the tiles; its rows are no buttons. With a sentence `unclear` it draws two sections (`nk-read__group`), each a heading and a list named by it: those `unclear` in a box (`is-unclear`) with `sentence.missed` and `sentence.missed.text`, then the rest under `sentence.known`, left out when there is none. With none `unclear` it is the one list of today, named `Sentences`. The bar (`nk-read__key`) stays for the words read wrong alone (design decision 265).
 - **The number** names the sentences and the words, or the one kind that was read. With no word read the tiles and their note are left out. `read wrong` counts words only.
 - **`read.practice`** has the new text in every reading, with or without sentences.
 
@@ -233,7 +251,18 @@ export type Read = {
 - **The list** (`ui/sentence-credits.tsx`) is the last section. A button opens it, and only then does it call `loadSentences()`; the loading line and the error with `retry` stand in its place alone. It has pages of `PAGE_SIZE` = 25, by ascending `id` ([ADR 066](docs/adr/066-about-page-design.md)); the pager is part of this file, its only user.
 - **An entry** has the sentence, a link to `https://tatoeba.org/sentences/show/{id}`, its author, and the author of each translation that has one.
 
+### D17. Before the first sentence
+
+Every reading with a kit opens with it (design decision 258).
+
+- **The core.** The `break` of a session gains `of: 'sentences'`, with `n: 0`, `round: null`, `keys: []` and `from: null`. `startReading` shows it when it has a kit, and `advance()` then calls `showNext()`. It is not guarded, takes no tick, and leaving it goes back to `/`, since nothing was read.
+- **The screen** is `SentencesIntro({ onStart })` of `session-sentences.tsx`: the cat from 640px only, the title, three lines (`nk-break__text`) and `start`. `introSpeech()` beside it gives the live region the title and the lines.
+- **The session line** is `reading · 20 tasks`: `roundProgress` takes the name before the number, `read.name` here, and the number is `session.total`.
+- **The strings:** `sentence.intro.title`, `.made`, `.do` and `.back`, with the texts of the export.
+
 ## 4. Design brief
+
+The changes after M3 are design decisions 258–266, drawn in a session of their own on 2026-12-28 and exported by PR 10; what follows is the brief of PR 1.
 
 The spec has no design session, so the states are a [small change](docs/design/workflow.md#a-small-change), drawn in the design system before PR 1. The decisions are numbered on from the last one there (246 on 2026-12-26). PR 1 copies the export, leaves of this section only the numbers of the decisions, and writes them into the cards. Every state is drawn in both languages; those with "phone" also at 360px of width, a session screen in the 280px above the keyboard, by the [rules of the spec](docs/spec/p15-spec.md#screens).
 
@@ -286,7 +315,17 @@ Read the 120 rows of the [draft](docs/research/2026-12-26-p15-sentences.tsv): th
 
 ### M3. A reading by hand
 
-After PR 8 is deployed, on a day with nothing to review: a reading by the keyboard alone, one on a phone, and one with a screen reader. Answer one sentence `not yet`, make an error in a line, leave one reading in the middle, and open the list on `/about`. Write what is wrong into the chat. Blocks PR 9.
+The first tries, on 2026-12-27 and 2026-12-28, led to design decisions 257 and 258–266. M3 is repeated after PR 12 is deployed, on a day with nothing to review, by the keyboard alone, on a phone and with a screen reader. Write what is wrong into the chat. Blocks PR 9. What to look at:
+
+1. The screen before the first sentence: is it clear what comes and what to do?
+2. Enter pressed right after the last letter: the translation opens by itself a moment later.
+3. The question over the answers: is it clear what is asked and what each answer does?
+4. The notes in two columns, one and three of them, in both input modes.
+5. A sentence answered `once more`, and its second time, with `not yet` in place of it.
+6. The end when everything is clear, and when something is not.
+7. A phone with its keyboard open: every step fits, and `report a problem` stands beside the answers.
+8. A screen reader: the steps, the question, and what follows each answer.
+9. Leaving at the first screen, after a translation and in the middle of the words.
 
 ## 7. Pull requests
 
@@ -300,9 +339,12 @@ After PR 8 is deployed, on a day with nothing to review: a reading by the keyboa
 | 6   | `p15-06-sentence-screens` | PR 5                | strong   | `/code-review high`         |
 | 7   | `p15-07-credits`          | PRs 1, 4            | weaker   | `/code-review medium`       |
 | 8   | `p15-08-reading`          | PRs 6, 7            | strong   | `/code-review high`         |
-| 9   | `p15-09-close`            | PR 8, M3            | strong   | none                        |
+| 10  | `p15-10-rework-base`      | PR 8                | strong   | `/code-review medium`       |
+| 11  | `p15-11-sentence-steps`   | PR 10               | strong   | `/code-review high`         |
+| 12  | `p15-12-intro-and-end`    | PR 11               | weaker   | `/code-review medium`       |
+| 9   | `p15-09-close`            | PR 12, M3           | strong   | none                        |
 
-PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
+PRs 1 and 2 can go side by side, and 7 beside 5 and 6. PRs 10–12 build what M3 changed, one after another; PR 9 is still the last.
 
 ### PR 1 — A particle as it is said
 
@@ -395,9 +437,47 @@ PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
 - **Spec:** learning-session.md ("The reading session"), learning-home.md ("`/` screen"), learning-words.md ("The word session": a word said to be known opens its sentences), `p15-spec.md` ("Screens": the title of the round); `docs/architecture/learn-screens.md`; the features in `README.md`.
 - **Size:** about 750 lines.
 
+### PR 10 — The base of the changes after M3
+
+- **Branch:** `p15-10-rework-base`. **Depends on:** PR 8.
+- **Goal:** the design export (decisions 258–266), the spec of the changes and this plan; of the code what draws no new screen: the note in two parts (D2) and the early Enter (D9).
+- **Done when:**
+  - unit tests: a note without a term, with an empty one and with two fails the build and names the row; the reader rejects a chunk of the old shape; an early Enter and an early tap open the translation once, when the 0.4 s end; an early Space, an early click on the card and a held key do not; leaving drops a kept press;
+  - `generate --set` changes only `kana-sentences.json`, `manifest.json` and `build-report.json`;
+  - e2e: Enter right after the last letter opens the translation, and Enter again and again does not pass it (acceptance 6);
+  - preview: Enter right after the last letter; the note of ここは どこ？ reads `literally: "where is here?"`, every other as before.
+- **Spec:** `p15-spec.md` whole, with the screens "planned (P15)"; learning-session.md ("The reading session"), content.md ("Output", "Build checks"); `docs/architecture/learn-reading.md` ("The guards"); `packages/content/README.md`.
+- **Size:** about 250 lines without the export, the documents and the generated files.
+
+### PR 11 — The steps of a sentence, again
+
+- **Branch:** `p15-11-sentence-steps`. **Depends on:** PR 10.
+- **Goal:** D12: the recall, the notes, the question and the answers, the phone (design decisions 259, 261–264).
+- **Done when:**
+  - unit tests: each step with its texts and live region in both languages, with and without keys; the notes in their order, one and three, in both modes, with `literally` and `が at the end`; the answers of the first time and of the round; the names of the cards with what follows; a keystroke in a line renders no component;
+  - e2e `sentences.spec.ts`: at 360 × 280 in both languages every step fits with three notes and with an error at the recall, the three actions of the answer share a row, and no note or translation of the chunk takes a second row (acceptance 6); from 640px the cards of the recall and of the answer have the same top edge for a sentence without notes and with three;
+  - every state of `ScreenLesson` and `ScreenLessonKeyboard` that begins with `sentence`, checked against the export in both languages; screenshots in the description;
+  - budgets and `e2e:latency` before and after;
+  - preview: a kana session, a word session and the words of a reading as before.
+- **Spec:** `p15-spec.md` (no longer "planned" for these); `docs/architecture/learn-reading.md` ("The screens of a sentence") and `learn-screens.md` (`foot`, `question`); the feature in `README.md`.
+- **Size:** about 750 lines.
+
+### PR 12 — The first screen and the end
+
+- **Branch:** `p15-12-intro-and-end`. **Depends on:** PR 11.
+- **Goal:** D17 and the end of D13 (design decisions 258, 265).
+- **Done when:**
+  - unit tests: a reading with a kit opens with the screen every time, one of words alone does not; it takes no task and no tick, and leaving it shows no end; the live region; the end with some sentences not clear, all, none, and one left without an answer;
+  - e2e: a reading by the keyboard alone from the first screen to the end with its box; the first screen fits 360 × 280 in both languages;
+  - every state of `ScreenReading` with sentences, checked against the export at both widths; screenshots in the description;
+  - budgets before and after;
+  - preview: M3, items 1, 6 and 9.
+- **Spec:** `p15-spec.md` and learning-session.md (nothing "planned (P15)" is left); `docs/architecture/learn-reading.md` ("The core of a reading", "The round and the end with sentences").
+- **Size:** about 450 lines.
+
 ### PR 9 — Close P15
 
-- **Branch:** `p15-09-close`. **Depends on:** PR 8, M3.
+- **Branch:** `p15-09-close`. **Depends on:** PR 12, M3.
 - **Goal:** the [closing list](docs/guides/phase-plans.md#the-closing-pull-request), and what M3 found.
 - **Done when:**
   - every acceptance item has its test or check in the description: `sim run p15` once more, the screen reader by M3 (acceptance 10);
@@ -413,4 +493,5 @@ PRs 1 and 2 can go side by side, and 7 beside 5 and 6.
 - **The learner answers for themselves.** `got it` can be pressed without understanding. Nothing depends on it but which sentence comes next, so no rule guards it.
 - **A meaning before its check.** A sentence can show the meaning of a word said to be known before its second check. The spec accepts it; only words that were answered right once are concerned.
 - **Two steps pass at one press.** Enter, a tap or a held key could go through the recall and the answer unseen. Both have the guard of 0.4 s, Enter does not answer, and the e2e test of PR 8 presses it again and again.
+- **The phone has 5px to spare.** The highest step of the design is 275px of the 280. The e2e test of PR 11 measures every row with three notes in both languages; one that does not fit goes back to the design, not into a smaller font.
 - **The licence.** A sentence without the right author may not be shown. The full build compares every author with the pinned export, and the credits are out before the first sentence is shown.

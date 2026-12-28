@@ -541,7 +541,7 @@ export function SessionScreen({
   const sentences = task.kind === 'sentence' ? sentencesUi() : null;
   const sentence =
     task.kind === 'sentence' ? (sentences?.sentenceView(task, word, coarse) ?? null) : null;
-  // The translation of a sentence with its two answers: only they go on (decision 249).
+  // The translation of a sentence with its two answers: only they go on (decisions 249, 257).
   const answers = task.kind === 'sentence' && task.step === 'answer';
   // A held answer waits for Enter, Space or a click (decision 160): an error, a wrong choice, a word.
   const held = feedback !== null || choice?.correct === false || word !== null || answers;
@@ -551,6 +551,11 @@ export function SessionScreen({
     (feedback !== null && !(task.kind === 'meaning' && choice === null)) ||
     (answers && Object.keys(task.marks).length > 0);
   const right = task.kind === 'meaning' && choice?.correct === true;
+
+  // A click hands over its event, which `advance` would take for `keep`.
+  const start = (): void => {
+    session.advance();
+  };
 
   const shown = (): Partial<KanaTaskProps> => {
     switch (task.kind) {
@@ -618,11 +623,11 @@ export function SessionScreen({
       case 'meaning':
         return meaningProps(task, word, choice);
       case 'break': {
-        if (task.of === 'words') return wordsBreakProps(task.items, session.advance);
+        if (task.of === 'words') return wordsBreakProps(task.items, start);
         if (task.of === 'test') {
           return {
             progress: testLine(session.track, 0, session.total),
-            stage: testOpenStage(session.track, task.from, coarse, session.advance),
+            stage: testOpenStage(session.track, task.from, coarse, start),
           };
         }
         const back = sentencesBack(task);
@@ -634,7 +639,7 @@ export function SessionScreen({
         return {
           // Before the closing word the line is the session's own.
           ...(task.of === 'round' ? { progress } : {}),
-          stage: breakStage(task, back, session.reading, session.advance),
+          stage: breakStage(task, back, session.reading, start),
         };
       }
     }
@@ -770,24 +775,16 @@ export function SessionScreen({
         {...(feedback === null || feedback.promise.length === 0
           ? {}
           : { promise: promiseLine(feedback.promise, session.reading) })}
-        {...(report === null ? {} : { footEnd: report })}
-        {...(Answers === undefined
-          ? {}
-          : {
-              foot: (
-                <>
-                  <Answers onChoose={session.choose} />
-                  {report}
-                </>
-              ),
-            })}
+        {...(report === null ? {} : answers ? { foot: report } : { footEnd: report })}
         noticeLines={intro === null && revealMnemonics === null ? 1 : 2}
         notice={noticeLine()}
         onLeave={onLeave}
         onShow={session.reveal}
         revealed={revealAnswer}
         rejected={session.rejected}
-        onNext={session.advance}
+        onNext={() => {
+          session.advance(true);
+        }}
         onReady={onReady}
       >
         {(task.kind === 'recognition' || task.kind === 'contrast' || task.kind === 'transfer') &&
@@ -817,6 +814,7 @@ export function SessionScreen({
             onChoose={session.choose}
           />
         )}
+        {Answers !== undefined && <Answers onChoose={session.choose} />}
         {task.kind === 'script' &&
           SCRIPT_NAMES.map((name, index) => (
             <OptionCard

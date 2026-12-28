@@ -38,7 +38,7 @@ const byText = new Map(rows.map((row) => [row.text, row]));
 const line = (page: Page) => page.getByTestId('task-session');
 const sentence = (page: Page) => page.locator('.nk-line');
 const translation = (page: Page) => page.locator('.nk-word__meaning:not(.is-dim)');
-const answers = (page: Page) => page.locator('.nk-task__answers button');
+const answers = (page: Page) => page.locator('.nk-task__card .nk-opt--meaning');
 const readList = (page: Page) =>
   page.evaluate(() => localStorage.getItem('nekotype:read-sentences'));
 
@@ -86,7 +86,7 @@ test('a reading by keyboard alone: the sentences, the words, the round, the end,
   }
   await expect(translation(page)).toHaveText(first.translation.en);
   await expect(line(page)).toHaveText('reading · 1 of 20');
-  await expect(answers(page)).toHaveText([/^not yet/, /^got it/]);
+  await expect(answers(page)).toHaveText(['1not yet', '2got it']);
   expect(await readList(page)).toBeNull();
   await page.keyboard.press('Digit2');
 
@@ -98,7 +98,7 @@ test('a reading by keyboard alone: the sentences, the words, the round, the end,
   await expect(page.locator('.nk-task__promise')).toHaveText(
     'い comes back at the end of the reading',
   );
-  await pastGuard(page);
+  // Pressed at once, Enter is not lost: the translation opens by itself when the 0.4 seconds end.
   await page.keyboard.press('Enter');
   await expect(answers(page)).toHaveCount(2);
   await pastGuard(page);
@@ -225,10 +225,14 @@ test.describe('on a phone', () => {
       const type = async (romaji: string): Promise<void> => {
         for (const char of romaji) await page.keyboard.insertText(char);
       };
-      const bottomOf = async (selector: string): Promise<number> => {
-        const box = await page.locator(selector).boundingBox();
-        return box === null ? Infinity : box.y + box.height;
-      };
+      // The lowest edge. An element without a box (`display: contents`) has none: it does not pass.
+      const bottomOf = (selector: string): Promise<number> =>
+        page.locator(selector).evaluateAll((elements) => {
+          const boxes = elements.map((element) => element.getBoundingClientRect());
+          return boxes.length === 0 || boxes.some((box) => box.height === 0)
+            ? Infinity
+            : Math.max(...boxes.map((box) => box.bottom));
+        });
       const fits = (step: string, selector = '.nk-task__foot') =>
         expect.poll(() => bottomOf(selector), step).toBeLessThanOrEqual(280);
 
@@ -240,17 +244,30 @@ test.describe('on a phone', () => {
         await type((i === 0 ? 'qq' : '') + keysOf(expected));
         await expect(page.locator('.nk-word__meaning.is-dim')).toBeVisible();
         await fits('the recall');
-        await pastGuard(page);
+        // A tap in the first 0.4 seconds is kept too.
+        if (i > 0) await pastGuard(page);
         await page.locator('.nk-task__next').tap();
         await expect(translation(page)).toHaveText(expected.translation[locale]);
         await expect(page.locator('.nk-word__line')).toHaveCount(3);
-        await fits('the translation');
-        // The three actions stand in one row.
-        const tops = await page
-          .locator('.nk-task__foot button')
-          .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().top));
-        expect(tops).toHaveLength(3);
-        expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
+        // The three actions, the last thing on the screen, stand in one row: the report, the cards.
+        await expect(answers(page)).toHaveCount(2);
+        const actions = '.nk-task__foot button, .nk-task__card button';
+        await fits('the translation', actions);
+        const boxes = await page.locator(actions).evaluateAll((buttons) =>
+          buttons
+            .map((button) => button.getBoundingClientRect())
+            .sort((a, b) => a.left - b.left)
+            .map(({ left, right, top, bottom }) => ({ left, right, top, bottom })),
+        );
+        expect(boxes).toHaveLength(3);
+        for (const edge of ['top', 'bottom'] as const) {
+          const edges = boxes.map((box) => box[edge]);
+          expect(Math.max(...edges) - Math.min(...edges), edge).toBeLessThan(2);
+        }
+        boxes.forEach((box, n) => {
+          expect(box.left).toBeGreaterThanOrEqual(boxes[n - 1]?.right ?? 0);
+          expect(box.right).toBeLessThanOrEqual(360);
+        });
         if (i === FULL.length - 1) break;
         await pastGuard(page);
         await answers(page).nth(1).tap();

@@ -284,8 +284,14 @@
     "author": "moxy",
     "id": 9697575,
     "note": {
-      "en": "もう いい: \"enough\"",
-      "ru": "もう いい: «хватит»"
+      "term": {
+        "en": "もう いい",
+        "ru": "もう いい"
+      },
+      "text": {
+        "en": "\"enough\"",
+        "ru": "«хватит»"
+      }
     },
     "text": "もう いいよ。",
     "translation": {
@@ -344,8 +350,14 @@
     "author": "Kazune",
     "id": 360557,
     "note": {
-      "en": "またね: \"again\", a casual goodbye",
-      "ru": "またね: «ещё увидимся»"
+      "term": {
+        "en": "またね",
+        "ru": "またね"
+      },
+      "text": {
+        "en": "\"again\", a casual goodbye",
+        "ru": "«ещё увидимся»"
+      }
     },
     "text": "またね！",
     "translation": {
@@ -379,8 +391,14 @@
     "author": "small_snow",
     "id": 10811080,
     "note": {
-      "en": "って: a casual は",
-      "ru": "って: разговорное は"
+      "term": {
+        "en": "って",
+        "ru": "って"
+      },
+      "text": {
+        "en": "a casual は",
+        "ru": "разговорное は"
+      }
     },
     "text": "これって、 あなた？",
     "translation": {
@@ -422,8 +440,14 @@
     ],
     "id": 2265662,
     "note": {
-      "en": "に する: to choose",
-      "ru": "に する: выбрать"
+      "term": {
+        "en": "に する",
+        "ru": "に する"
+      },
+      "text": {
+        "en": "to choose",
+        "ru": "выбрать"
+      }
     },
     "text": "これに します。",
     "translation": {
@@ -520,8 +544,14 @@
     "author": "small_snow",
     "id": 10012776,
     "note": {
-      "en": "と: here \"if\"",
-      "ru": "と: здесь «если»"
+      "term": {
+        "en": "と",
+        "ru": "と"
+      },
+      "text": {
+        "en": "here \"if\"",
+        "ru": "здесь «если»"
+      }
     },
     "text": "そうだと いいね！",
     "translation": {
@@ -622,8 +652,14 @@
     ],
     "id": 8691512,
     "note": {
-      "en": "よく なる: to get better",
-      "ru": "よく なる: стать лучше"
+      "term": {
+        "en": "よく なる",
+        "ru": "よく なる"
+      },
+      "text": {
+        "en": "to get better",
+        "ru": "стать лучше"
+      }
     },
     "text": "よく なった？",
     "translation": {
@@ -646,8 +682,14 @@
     ],
     "id": 10952564,
     "note": {
-      "en": "よく なる: to get better",
-      "ru": "よく なる: стать лучше"
+      "term": {
+        "en": "よく なる",
+        "ru": "よく なる"
+      },
+      "text": {
+        "en": "to get better",
+        "ru": "стать лучше"
+      }
     },
     "text": "よく なっていますよ。",
     "translation": {
@@ -674,8 +716,14 @@
     ],
     "id": 2125720,
     "note": {
-      "en": "んです: gives an explanation",
-      "ru": "んです: пояснение"
+      "term": {
+        "en": "んです",
+        "ru": "んです"
+      },
+      "text": {
+        "en": "gives an explanation",
+        "ru": "пояснение"
+      }
     },
     "text": "ここに いたいんです。",
     "translation": {
@@ -803,8 +851,14 @@
     ],
     "id": 202178,
     "note": {
-      "en": "ませんか: an invitation",
-      "ru": "ませんか: приглашение"
+      "term": {
+        "en": "ませんか",
+        "ru": "ませんか"
+      },
+      "text": {
+        "en": "an invitation",
+        "ru": "приглашение"
+      }
     },
     "readingHints": [
       {
@@ -887,8 +941,14 @@
     ],
     "id": 10177604,
     "note": {
-      "en": "ネクタイを する: to wear a tie",
-      "ru": "ネクタイを する: носить галстук"
+      "term": {
+        "en": "ネクタイを する",
+        "ru": "ネクタイを する"
+      },
+      "text": {
+        "en": "to wear a tie",
+        "ru": "носить галстук"
+      }
     },
     "readingHints": [
       {
@@ -944,8 +1004,14 @@
     ],
     "id": 9101508,
     "note": {
-      "en": "マスクを する: to wear a mask",
-      "ru": "マスクを する: носить маску"
+      "term": {
+        "en": "マスクを する",
+        "ru": "マスクを する"
+      },
+      "text": {
+        "en": "to wear a mask",
+        "ru": "носить маску"
+      }
     },
     "readingHints": [
       {
@@ -976,8 +1042,14 @@
     ],
     "id": 8671035,
     "note": {
-      "en": "マスクを する: to wear a mask",
-      "ru": "マスクを する: носить маску"
+      "term": {
+        "en": "マスクを する",
+        "ru": "マスクを する"
+      },
+      "text": {
+        "en": "to wear a mask",
+        "ru": "носить маску"
+      }
     },
     "readingHints": [
       {
@@ -1032,8 +1104,14 @@
     ],
     "id": 202215,
     "note": {
-      "en": "が at the end: softens the request",
-      "ru": "が в конце: смягчает просьбу"
+      "term": {
+        "en": "が at the end",
+        "ru": "が в конце"
+      },
+      "text": {
+        "en": "softens the request",
+        "ru": "смягчает просьбу"
+      }
     },
     "text": "テニスが したいのですが。",
     "translation": {
@@ -1052,8 +1130,14 @@
     "author": "bunbuku",
     "id": 10645781,
     "note": {
-      "en": "んだ: gives an explanation",
-      "ru": "んだ: пояснение"
+      "term": {
+        "en": "んだ",
+        "ru": "んだ"
+      },
+      "text": {
+        "en": "gives an explanation",
+        "ru": "пояснение"
+      }
     },
     "text": "よく スキーするんだ。",
     "translation": {
@@ -1093,8 +1177,14 @@
     "author": "bunbuku",
     "id": 10230451,
     "note": {
-      "en": "んだ: gives an explanation",
-      "ru": "んだ: пояснение"
+      "term": {
+        "en": "んだ",
+        "ru": "んだ"
+      },
+      "text": {
+        "en": "gives an explanation",
+        "ru": "пояснение"
+      }
     },
     "text": "そうじゃないんだよ。",
     "translation": {
@@ -1282,8 +1372,14 @@
     "author": "bunbuku",
     "id": 9524585,
     "note": {
-      "en": "んです: gives an explanation",
-      "ru": "んです: пояснение"
+      "term": {
+        "en": "んです",
+        "ru": "んです"
+      },
+      "text": {
+        "en": "gives an explanation",
+        "ru": "пояснение"
+      }
     },
     "text": "もう パンが ないんですよ。",
     "translation": {
@@ -1365,8 +1461,14 @@
     "author": "tommy_san",
     "id": 3491573,
     "note": {
-      "en": "literally \"where is here?\"",
-      "ru": "дословно «здесь — это где?»"
+      "term": {
+        "en": "literally",
+        "ru": "дословно"
+      },
+      "text": {
+        "en": "\"where is here?\"",
+        "ru": "«здесь — это где?»"
+      }
     },
     "readingHints": [
       {
@@ -1446,8 +1548,14 @@
     ],
     "id": 12287118,
     "note": {
-      "en": "どこにも … ない: nowhere",
-      "ru": "どこにも … ない: нигде"
+      "term": {
+        "en": "どこにも … ない",
+        "ru": "どこにも … ない"
+      },
+      "text": {
+        "en": "nowhere",
+        "ru": "нигде"
+      }
     },
     "text": "どこにも なかった。",
     "translation": {
@@ -1470,8 +1578,14 @@
     ],
     "id": 2196376,
     "note": {
-      "en": "どうした: \"what happened\"",
-      "ru": "どうした: «что случилось»"
+      "term": {
+        "en": "どうした",
+        "ru": "どうした"
+      },
+      "text": {
+        "en": "\"what happened\"",
+        "ru": "«что случилось»"
+      }
     },
     "text": "どうしたの。",
     "translation": {
@@ -1502,8 +1616,14 @@
     "author": "small_snow",
     "id": 8608622,
     "note": {
-      "en": "どうでも いい: \"any way will do\"",
-      "ru": "どうでも いい: «всё равно»"
+      "term": {
+        "en": "どうでも いい",
+        "ru": "どうでも いい"
+      },
+      "text": {
+        "en": "\"any way will do\"",
+        "ru": "«всё равно»"
+      }
     },
     "text": "どうでも いいよ。",
     "translation": {
@@ -1546,8 +1666,14 @@
     "author": "small_snow",
     "id": 11038521,
     "note": {
-      "en": "なら: \"if it is\"",
-      "ru": "なら: «если»"
+      "term": {
+        "en": "なら",
+        "ru": "なら"
+      },
+      "text": {
+        "en": "\"if it is\"",
+        "ru": "«если»"
+      }
     },
     "text": "あなたなら、 どうする？",
     "translation": {
@@ -1582,8 +1708,14 @@
     "author": "bunbuku",
     "id": 8599183,
     "note": {
-      "en": "なら: \"if it is\"",
-      "ru": "なら: «если»"
+      "term": {
+        "en": "なら",
+        "ru": "なら"
+      },
+      "text": {
+        "en": "\"if it is\"",
+        "ru": "«если»"
+      }
     },
     "text": "いつなら できる？",
     "translation": {
@@ -1703,8 +1835,14 @@
     "author": "bunbuku",
     "id": 202862,
     "note": {
-      "en": "ちょっと いい: \"is now a good time?\"",
-      "ru": "ちょっと いい: «есть минутка?»"
+      "term": {
+        "en": "ちょっと いい",
+        "ru": "ちょっと いい"
+      },
+      "text": {
+        "en": "\"is now a good time?\"",
+        "ru": "«есть минутка?»"
+      }
     },
     "text": "ちょっと いいですか。",
     "translation": {
@@ -1829,8 +1967,14 @@
     "author": "small_snow",
     "id": 195521,
     "note": {
-      "en": "いつでも: any time",
-      "ru": "いつでも: в любое время"
+      "term": {
+        "en": "いつでも",
+        "ru": "いつでも"
+      },
+      "text": {
+        "en": "any time",
+        "ru": "в любое время"
+      }
     },
     "text": "また いつでも どうぞ。",
     "translation": {
@@ -1850,8 +1994,14 @@
     "author": "arnab",
     "id": 3491507,
     "note": {
-      "en": "そこまで: \"up to there\"",
-      "ru": "そこまで: «до этого места»"
+      "term": {
+        "en": "そこまで",
+        "ru": "そこまで"
+      },
+      "text": {
+        "en": "\"up to there\"",
+        "ru": "«до этого места»"
+      }
     },
     "text": "はい、 そこまで。",
     "translation": {
@@ -1887,8 +2037,14 @@
     ],
     "id": 8688962,
     "note": {
-      "en": "びっくり する: to be surprised",
-      "ru": "びっくり する: удивиться"
+      "term": {
+        "en": "びっくり する",
+        "ru": "びっくり する"
+      },
+      "text": {
+        "en": "to be surprised",
+        "ru": "удивиться"
+      }
     },
     "text": "びっくりした？",
     "translation": {
@@ -1914,8 +2070,14 @@
     ],
     "id": 214927,
     "note": {
-      "en": "よく なる: to get better",
-      "ru": "よく なる: стать лучше"
+      "term": {
+        "en": "よく なる",
+        "ru": "よく なる"
+      },
+      "text": {
+        "en": "to get better",
+        "ru": "стать лучше"
+      }
     },
     "text": "すぐに よく なりますよ。",
     "translation": {
@@ -1932,8 +2094,14 @@
     "author": "small_snow",
     "id": 10298469,
     "note": {
-      "en": "に する: to choose",
-      "ru": "に する: выбрать"
+      "term": {
+        "en": "に する",
+        "ru": "に する"
+      },
+      "text": {
+        "en": "to choose",
+        "ru": "выбрать"
+      }
     },
     "text": "どれに する？",
     "translation": {
@@ -1949,8 +2117,14 @@
     "author": "bunbuku",
     "id": 11574172,
     "note": {
-      "en": "どれも: every one of them",
-      "ru": "どれも: каждое из них"
+      "term": {
+        "en": "どれも",
+        "ru": "どれも"
+      },
+      "text": {
+        "en": "every one of them",
+        "ru": "каждое из них"
+      }
     },
     "text": "どれも おいしいよ。",
     "translation": {
@@ -1966,8 +2140,14 @@
     "author": "bunbuku",
     "id": 9165894,
     "note": {
-      "en": "なら: \"if it is\"",
-      "ru": "なら: «если»"
+      "term": {
+        "en": "なら",
+        "ru": "なら"
+      },
+      "text": {
+        "en": "\"if it is\"",
+        "ru": "«если»"
+      }
     },
     "text": "サッカーなら できるよ。",
     "translation": {
@@ -2051,8 +2231,14 @@
     ],
     "id": 226355,
     "note": {
-      "en": "がっかり する: to be disappointed",
-      "ru": "がっかり する: расстроиться"
+      "term": {
+        "en": "がっかり する",
+        "ru": "がっかり する"
+      },
+      "text": {
+        "en": "to be disappointed",
+        "ru": "расстроиться"
+      }
     },
     "text": "がっかりしないで。",
     "translation": {
@@ -2284,8 +2470,14 @@
     "author": "tommy_san",
     "id": 2522589,
     "note": {
-      "en": "んです: gives an explanation",
-      "ru": "んです: пояснение"
+      "term": {
+        "en": "んです",
+        "ru": "んです"
+      },
+      "text": {
+        "en": "gives an explanation",
+        "ru": "пояснение"
+      }
     },
     "text": "わざとじゃないんです。",
     "translation": {
@@ -2390,8 +2582,14 @@
     ],
     "id": 2261687,
     "note": {
-      "en": "ほっと する: to feel relieved",
-      "ru": "ほっと する: вздохнуть с облегчением"
+      "term": {
+        "en": "ほっと する",
+        "ru": "ほっと する"
+      },
+      "text": {
+        "en": "to feel relieved",
+        "ru": "вздохнуть с облегчением"
+      }
     },
     "text": "ああ、 ほっとした。",
     "translation": {

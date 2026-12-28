@@ -200,7 +200,7 @@
     var opts = p.options || {}, asks = !!opts.meaning && !p.answered;
     /* the answer of a word, a recall or the question of a meaning can be asked for: `esc I don't know` */
     var canShow = kind === 'recall' || kind === 'word' || asks;
-    return h('section', { className: cx('nk-task', 'nk-task--' + kind, s.kind === 'words' && 'nk-task--words', opts.meaning && 'nk-task--meaning', tall && 'is-notice-2', coarse && 'is-coarse', wrong && 'is-wrong', held && 'is-held', p.className), ref: root, 'data-kind': kind, 'aria-label': p.label },
+    return h('section', { className: cx('nk-task', 'nk-task--' + kind, s.kind === 'words' && 'nk-task--words', opts.meaning && 'nk-task--meaning', opts.answers && 'nk-task--answers', tall && 'is-notice-2', coarse && 'is-coarse', wrong && 'is-wrong', held && 'is-held', p.className), ref: root, 'data-kind': kind, 'aria-label': p.label },
       h('div', { className: 'nk-task__bar mono-small' },
         h('span', { className: 'nk-task__progress' }, progress),
         p.onLeave && h(Button, { variant: 'text', size: 'sm', className: 'nk-task__leave', onClick: p.onLeave }, L.leave)),
@@ -211,13 +211,16 @@
         h('div', { className: 'nk-task__stage' },
           !brk && h('span', { className: cx('nk-task__caption ui-caption', !caption && 'is-empty', p.quietCaption && 'is-quiet'), 'aria-hidden': !caption }, caption || ' '),
           p.later || stage),
-        kind === 'recognition' && !p.later && h('div', { className: cx('nk-task__options', opts.count && 'nk-task__options--' + opts.count, opts.large && 'is-large', opts.find && 'nk-task__options--find', opts.romaji && 'nk-task__options--romaji', opts.meaning && 'nk-task__options--meaning'), role: 'group', 'aria-label': p.optionsLabel }, p.children)),
+        /* decision 257: the two answers of a sentence are a choice too, though the task stays a word: its line does not move */
+        (kind === 'recognition' || opts.answers) && !p.later && h('div', { className: cx('nk-task__options', opts.count && 'nk-task__options--' + opts.count, opts.large && 'is-large', opts.find && 'nk-task__options--find', opts.romaji && 'nk-task__options--romaji', (opts.meaning || opts.answers) && 'nk-task__options--meaning'), role: 'group', 'aria-label': p.question || p.optionsLabel },
+          /* decision 262: the question the two answers belong to; at the recall its line is kept empty, so the cards do not move (259) */
+          opts.answers && h('span', { key: 'ask', className: cx('ui-label nk-task__ask', !p.question && 'is-empty'), 'aria-hidden': !p.question }, p.question || '\u00a0'), p.children)),
       !brk && h('div', { className: 'nk-task__blur ui-label', 'aria-hidden': true }, L.blur),
       (p.feedback || (held && p.promise)) && h('div', { className: 'nk-task__feedback', role: 'status' }, p.feedback,
         p.promise && h('p', { className: 'ui-label nk-task__promise' }, p.promise)),
       !brk && h('div', { className: 'nk-task__notice' }, p.notice || h(Notice, { reserve: true })),
-      /* decision 249: `foot` is the whole key line, in place of the hints and footEnd: the two answers of a sentence and the report */
-      !brk && (p.foot ? h('div', { className: 'nk-task__foot ui-caption' }, p.foot) : h('div', { className: 'nk-task__foot ui-caption' },
+      /* decision 257: `foot` is the whole key line, in place of the hints and footEnd: under the answers of a sentence only the report */
+      !brk && (p.foot || opts.answers ? h('div', { className: 'nk-task__foot ui-caption' }, p.foot || (p.promise ? h('span', { className: 'nk-task__foot-promise', 'aria-hidden': true }, p.promise) : '\u00a0')) : h('div', { className: 'nk-task__foot ui-caption' },
         /* below 640px the promise stands in the key line, but not beside `report a problem`: there is no room for both */
         held && p.promise && !p.footEnd && h('span', { className: 'nk-task__foot-promise', 'aria-hidden': true }, p.promise),
         held ? (coarse ? h(Button, { variant: 'text', size: 'sm', className: 'nk-task__next', onClick: p.onNext }, L.next)
@@ -251,7 +254,7 @@
       here && h('span', { className: cx('nk-word__buf', narrow ? 'mono-small' : 'mono-romaji') }, o.buffer || '',
         o.missed && h('span', { className: 'nk-task__miss' }, o.missed)));
   }
-  /* what stands under the kana once answered: the meaning, or a dim line in its place, then the lines (decisions 249, 252) */
+  /* what stands under the kana once answered: the meaning, or a dim line in its place, then the lines (decisions 227, 252) */
   function underWord(p) {
     return [p.meaning && h('span', { key: 'm', className: cx('ui-body nk-word__meaning', p.meaningDim && 'is-dim'), lang: p.meaningLang || 'en' }, p.meaning)]
       .concat((p.lines || []).map(function (l, i) { return h('span', { key: i, className: 'ui-body nk-word__line' }, l); }));
@@ -279,8 +282,8 @@
   /* A sentence of a reading (decision 247): its kana by word, each word with its particles and endings a group over its own reading,
      whose place is kept from the start. It breaks between groups only. `cur` and `marks` count the tokens of the whole line. */
   function KanaLine(p) {
-    var narrow = useNarrow(), marks = p.marks || {}, n = 0;
-    return h('span', { className: 'nk-word' },
+    var narrow = useNarrow(), marks = p.marks || {}, notes = p.notes || [], n = 0;
+    return h('span', { className: cx('nk-word', p.done && notes.length > 2 && 'is-full') },
       h('span', { className: cx('nk-line', narrow ? 'jp-cell' : 'jp-test-sm', Object.keys(marks).length > 0 && 'is-marked'), lang: 'ja', role: 'group',
         'aria-label': p.label || p.groups.map(function (g) { return g.tokens.join(''); }).join(' ') },
         p.groups.map(function (g, gi) {
@@ -288,7 +291,13 @@
             h('span', { className: 'nk-word__kana' }, g.tokens.map(function (tk) { return wordToken(tk, n++, p, narrow); })),
             h('span', { className: cx(narrow ? 'mono-small' : 'mono-romaji', 'nk-word__reading'), 'aria-hidden': !p.done }, p.done ? g.reading : '\u00a0'));
         })),
-      p.done && underWord(p));
+      /* decision 259: the recall: the cat asks */
+      p.done && p.ask && h('span', { className: 'nk-line__ask', lang: p.meaningLang }, h(Cat, { mood: 'neutral', size: narrow ? 40 : 72 }),
+        h('span', { className: 'nk-line__ask-t' }, h('span', { className: 'ui-heading nk-line__q' }, p.ask.title), h('span', { className: 'ui-body nk-line__d' }, p.ask.text))),
+      p.done && p.meaning && h('span', { className: 'ui-heading nk-line__meaning', lang: p.meaningLang || 'en' }, p.meaning),
+      /* decision 261: a small dictionary in two columns: the kana, then what it is */
+      p.done && notes.length > 0 && h('span', { className: 'nk-line__notes ui-body' }, notes.map(function (n, i) {
+        return h(React.Fragment, { key: i }, h('span', { className: cx('nk-line__term', !n.plain && 'is-kana'), lang: n.plain ? undefined : 'ja' }, n.term), h('span', null, n.text)); })));
   }
 
   /* A row of kana and signs: a build (か + ゛ → が) and a transfer (加 → か カ). Items: { kana, tone: 'dim' | 'q' | 'new' },
@@ -750,7 +759,9 @@
     var card = h('button', { type: 'button', className: cx('nk-opt', 'is-' + state, text && 'nk-opt--text', p.meaning && 'nk-opt--meaning'), disabled: p.disabled, onClick: p.onClick,
       'aria-label': p.ariaLabel, 'aria-pressed': state === 'correct' || state === 'wrong' ? true : undefined },
       p.n != null && h(Kbd, null, p.n),
-      h('span', { className: cx('nk-opt__label', p.kana ? 'jp-test-sm' : p.meaning ? 'ui-body' : p.text ? 'ui-heading' : 'mono-stat'), lang: p.kana ? 'ja' : undefined }, p.children),
+      h('span', { className: cx('nk-opt__label', p.kana ? 'jp-test-sm' : p.meaning ? 'ui-body' : p.text ? 'ui-heading' : 'mono-stat'), lang: p.kana ? 'ja' : undefined }, p.children,
+        /* decision 262: what follows the answer; below 640px for a screen reader only (264) */
+        p.detail && h('span', { className: 'ui-caption nk-opt__detail' }, p.detail)),
       p.sub != null && h('span', { className: 'nk-opt__sub mono-romaji' }, p.sub));
     /* decision 229: after a wrong meaning the chosen and the right one stand side by side, each under its name */
     return p.caption ? h('span', { className: 'nk-optn' }, h('span', { className: 'ui-caption nk-optn__c' }, p.caption), card) : card;

@@ -109,8 +109,8 @@ export type KanaTaskProps = {
   };
   // What stands at the end of the key line in place of `click to focus`.
   readonly footEnd?: ComponentChildren;
-  // The whole key line, in place of the hints, the promise and `footEnd`: the two answers of a
-  // sentence (decision 249).
+  // The whole key line, in place of the hints, the promise and `footEnd`: under the two answers of a
+  // sentence `report a problem` alone (decision 257).
   readonly foot?: ComponentChildren;
   // The step of a task that takes keys more than once under one number: a new one makes a new
   // controller.
@@ -124,15 +124,17 @@ export type KanaTaskProps = {
   // Recognition: the options, as many columns as `count` (2 or 3; four by default), `large` kana
   // (contrast), `find` the error (a card per kana of a word), `romaji` the line under each kana
   // that gives the romaji after a wrong choice (decision 211), `meaning` the four meanings of a word
-  // two by two, with `labels.show` in the key line until the answer (decisions 226, 228).
+  // two by two, with `labels.show` in the key line until the answer (decisions 226, 228). `answers`,
+  // with the kind `word`: the two answers of a sentence under its translation (decision 257).
   readonly options?: {
     readonly count?: 2 | 3;
     readonly large?: boolean;
     readonly find?: boolean;
     readonly romaji?: boolean;
     readonly meaning?: boolean;
+    readonly answers?: boolean;
   };
-  // Recognition: the OptionCards.
+  // Recognition, and a sentence with `options.answers`: the OptionCards.
   readonly children?: ComponentChildren;
   readonly labels: TaskLabels;
   readonly onLeave?: () => void;
@@ -248,6 +250,7 @@ export function KanaTask({
   const captioned = heading !== null && heading !== false && heading !== '';
   const ofWords = session.kind === 'words';
   const meanings = options?.meaning === true;
+  const answers = options?.answers === true;
   const hasPromise = promise !== undefined && promise !== null && promise !== false;
   const rowUp =
     noticeLines === 2 && kind === 'introduction' && stage === undefined && row !== undefined;
@@ -452,6 +455,7 @@ export function KanaTask({
         `nk-task--${kind}`,
         ofWords && 'nk-task--words',
         meanings && 'nk-task--meaning',
+        answers && 'nk-task--answers',
         noticeLines === 2 && 'is-notice-2',
         isCoarse && 'is-coarse',
         isWrong && 'is-wrong',
@@ -524,7 +528,7 @@ export function KanaTask({
           )}
           {stage ?? built()}
         </div>
-        {kind === 'recognition' && (
+        {(kind === 'recognition' || answers) && (
           <div
             className={cx(
               'nk-task__options',
@@ -532,7 +536,7 @@ export function KanaTask({
               options?.large === true && 'is-large',
               options?.find === true && 'nk-task__options--find',
               options?.romaji === true && 'nk-task__options--romaji',
-              meanings && 'nk-task__options--meaning',
+              (meanings || answers) && 'nk-task__options--meaning',
             )}
             role="group"
             aria-label={labels.options}

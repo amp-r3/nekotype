@@ -1,6 +1,6 @@
 # P15: Sentences
 
-The specification of P15, fixed on 2026-12-26. The release ([P14](phases.md#p14--polish-and-release)) comes after P15. Everything here is built, but for the description of the stored data on `/about`, planned (P14). The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
+The specification of P15, fixed on 2026-12-26. The release ([P14](phases.md#p14--polish-and-release)) comes after P15. Everything here is built, but for the description of the stored data on `/about`, planned (P14), and what design decisions 258, 259 and 261–265 changed on the screens after the maintainer's check of 2026-12-28, planned (P15). The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
 
 A learner of [P13](learning-words.md) knows words but never meets two of them together. P15 puts short real sentences into the reading session, each made only of words the learner has learned. The learner types the line, recalls what it means, sees the translation and says whether it was clear. It is practice: it teaches no grammar and moves no schedule.
 
@@ -9,7 +9,7 @@ A learner of [P13](learning-words.md) knows words but never meets two of them to
 1. **100 to 120 sentences** of Tatoeba that their authors wrote in kana, chosen by hand, each with an English and a Russian translation.
 2. **The reading session** begins with up to five sentences the learner has not read yet; words follow as today.
 3. **は, へ and を** as particles are read as they are said, in both input modes, and one line explains it.
-4. **Lines under the translation** name each changed form of a word and what the words alone do not tell.
+4. **Notes under the translation** name each changed form of a word and what the words alone do not tell.
 5. **The sentences already read** are remembered on the device.
 6. **The authors** of the sentences are credited on `/about`.
 
@@ -20,7 +20,7 @@ A learner of [P13](learning-words.md) knows words but never meets two of them to
 - Grammar lessons: a line names the form and its dictionary word, with no rule and no exercise.
 - Sentences with names of people or with words outside the set, sentences as examples on the word card, kanji and furigana, sound.
 - Sentences written or shortened by us: only the spaces are ours. Selection or word division by a program.
-- A second button on the home. A design session: the screens are those of a word, and what is new is under [Screens](#screens).
+- A second button on the home.
 - A promise of a JLPT level.
 
 ## The sentences
@@ -37,7 +37,7 @@ The sentences stand in [`kana-sentences.tsv`](../../packages/content/kana-senten
 | `forms`                            | the words that stand in a changed form: `わかりました=わかる:polite-past`                   |
 | `translation_en`, `translation_ru` | what it says, as a person would say it                                                      |
 | `author_en`, `author_ru`           | the author of a translation that is word for word one of Tatoeba's; empty where we wrote it |
-| `note_en`, `note_ru`               | what the words alone do not tell (`もう いい: “enough”`); empty in most rows                |
+| `note_en`, `note_ru`               | what the words alone do not tell, a term and its text (`もう いい: "enough"`); often empty  |
 
 - **Which sentences.** 2 to 12 kana, an author, no names of people. Those of the earliest words of the set come first, because they decide how soon a beginner meets a sentence: the whole corpus has about 16 that open in the first two weeks.
 - **The order** of the rows is the order in which they open for a beginner, and they are shown in it.
@@ -56,7 +56,7 @@ Combinations are made of them: には, への, なのかな, のですが. A new
 
 ### Forms
 
-A word in a changed form has a line that the build makes: `わかりました from わかる: polite past` / `わかりました от わかる: вежливое прошедшее`. There are twelve kinds:
+A word in a changed form has a note that the build makes: `わかりました`, `from わかる: polite past` / `от わかる: вежливое прошедшее`. There are twelve kinds:
 
 | Kind          | English         | Russian            | Example        |
 | ------------- | --------------- | ------------------ | -------------- |
@@ -77,10 +77,10 @@ A word in a changed form has a line that the build makes: `わかりました fr
 
 `generate` and `generate --set` build the chunk. The build stops and names the row on:
 
-- an `id` given twice, a row without an author, words or a translation, a note in one language only, fewer than 100 rows;
+- an `id` given twice, a row without an author, words or a translation, a note in one language only or without its term, fewer than 100 rows;
 - a character other than kana, `ー`, a space and `、。！？`; fewer than 2 or more than 12 kana; ん before を or へ;
 - a part between spaces that is anything but words and forms of the row followed by service words; a word of the row that the line does not have; a word outside the set;
-- more than three lines under the translation, that of the particles included;
+- more than three notes under the translation, those of the particles included;
 - a line that does not compile in both strictness modes, with its hints and without them.
 
 The full `generate` also compares each text without its spaces, and each author, with the Japanese export of Tatoeba, which [`sources.json`](../../packages/content/sources.json) pins.
@@ -101,11 +101,13 @@ The full `generate` also compares each text without its spaces, and each author,
 
 ### The steps of a sentence
 
-1. **Type.** The line is typed as a word is, kana by kana. A space typed between words is ignored, as everywhere ([Input engine rules](engine.md)).
-2. **Recall.** The reading appears under each word and, in the place of the translation, a dim `recall what it means` / `вспомните, что это значит`, so that one tries before looking. Enter or the button `show the translation` / `показать перевод` goes on.
-3. **Answer.** The translation in the language of the interface, the lines under it and two answers: `1` `not yet` / `неясно`, `2` `got it` / `ясно`. Enter, Space, Esc and a tap elsewhere do nothing, so a run of Enter cannot pass it. The next task follows at once.
+Before the first sentence of every reading that has them stands a screen of its own (design decision 258): `now for sentences` / `теперь предложения`, what they are made of, what to do and what comes back, with `start` / `начать` (Enter). It takes no task, and leaving it goes back to `/`.
 
-Steps 2 and 3 take no key and no tap in their first 0.4 seconds (`MEANING_GUARD_MS` = 400).
+1. **Type.** The line is typed as a word is, kana by kana. A space typed between words is ignored, as everywhere ([Input engine rules](engine.md)).
+2. **Recall.** The reading appears under each word, and the cat asks `what does it mean?` / `что это значит?`, so that one tries before looking (259). Enter or the card `show the translation` / `показать перевод`, in the place of the answers to come, goes on.
+3. **Answer.** The translation in the language of the interface, its notes, the question `is it clear now?` / `теперь понятно?` and two answers, each with what follows (262): `1` `once more` / `ещё раз`, `at the end` / `в конце чтения`; `2` `got it` / `понятно`, `go on` / `идём дальше`. Enter, Space, Esc and a tap elsewhere do nothing, so a run of Enter cannot pass it. The next task follows at once, and no card is marked: neither is right or wrong.
+
+Steps 2 and 3 take no key and no tap in their first 0.4 seconds (`MEANING_GUARD_MS` = 400): the last key of a line does not open its translation. But an Enter or a tap on `show the translation` in that time is not lost, or the site would seem to hang: it acts when the time ends (260). A held key, a Space and a tap elsewhere do nothing then.
 
 ### Errors in the line
 
@@ -115,15 +117,15 @@ Steps 2 and 3 take no key and no tap in their first 0.4 seconds (`MEANING_GUARD_
 
 ### The round and what counts as read
 
-- After the kana, each sentence answered `not yet` comes back once, with all its steps.
+- After the kana, each sentence answered `once more` comes back once, with all its steps. There `1` is `not yet` / `пока нет`, `will be marked` / `отметим в итоге`, as it does not come back again (263).
 - **A sentence is read** after `got it`, or after its second time whatever the answer: otherwise five hard ones would stand before all the others for good. One left before its round comes again in the next reading.
 - **Starting over.** When every open sentence is read and at least 25 are open, the list is cleared and the next reading begins from the first again. While fewer are open, a reading holds words alone until a new sentence opens, so that the same few do not return every other day.
 
 ### The end
 
-- The sentences come before the words, each with its translation; one left before its translation was shown is not listed. One whose last answer was `not yet` has the `miss` bar, `not clear yet` / `пока неясно`.
+- The sentences come before the words, each with its translation; one left before its translation was shown is not listed.
+- Those whose last answer was `1` stand first, in a box of their own (265): `not clear yet` / `пока непонятно`, `worth reading once more with the translation` / `стоит перечитать с переводом`. The rest, one left without an answer too, follow under `clear` / `понятно`, each group in the order read. With none in the box there is one plain list with no headings; with all in it, the box alone. A sentence has no `miss` bar: not clear is no error.
 - The figure names both: `5 sentences, 15 words` / `5 предложений, 15 слов`.
-- The line about practice becomes `For practice: the schedule stays as it was.` / `Для практики: расписание не изменилось.`, because the sentences read are now remembered.
 
 ## Particles
 
@@ -134,18 +136,19 @@ Steps 2 and 3 take no key and no tap in their first 0.4 seconds (`MEANING_GUARD_
 | を   | `o`                        | `o`, `wo`          | `wo`              | `o`, `wo`                  |
 
 - **Strict mode** takes what a Japanese input method takes, so there the reading and the keys differ: は is typed `ha` and its reading says `wa`. The [table of accepted input](engine.md) stays as it is.
-- **One line explains it** after the answer, in each sentence with such a particle:
-  - relaxed: `は is a particle here: read wa` / `は здесь частица: читается wa`;
-  - strict: `は is a particle: read wa, typed ha` / `は — частица: читается wa, вводится ha`; the same for へ (`e`, `he`) and を (`o`, `wo`).
+- **A note explains it** under the translation, beside the kana (261); the same for へ (`e`, `he`) and を (`o`, `wo`):
+  - relaxed: `a particle: read wa` / `частица: читается wa`;
+  - strict: `a particle: read wa, typed ha` / `частица wa, вводится ha`.
 - Every は, へ and を among the service words is a particle, so the build sets the hints and nobody marks them.
-- **The words with such a particle inside** (こんにちは, #392) follow the same rule from P15 on: in strict mode their reading becomes `konnnichiwa` (ん before に is typed `nn`), with the line under the meaning. こんにちは is of the set of words too, so its line stands in the word session as well ([Displayed romaji](learning-tasks.md#displayed-romaji)).
+- **The words with such a particle inside** (こんにちは, #392) follow the same rule: in strict mode their reading becomes `konnnichiwa` (ん before に is typed `nn`), and a line under the meaning says so, in the word session too ([Displayed romaji](learning-tasks.md#displayed-romaji)).
 
 ## Screens
 
-- **The line** is the word of today (`KanaWord`) with its kana grouped by word, every line in the size of a long word. The reading, which a word has in one line, is divided among the groups; no group of the draft is wider in romaji than in kana, so nothing moves when it appears.
-- **Under the translation,** in this order: the forms, the note, the particles.
-- **A phone.** At 360px of width every step fits the 280px above the on-screen keyboard, with three lines under the translation, in both languages. For this the caption `sentence` / `предложение` is not drawn there (a screen reader hears it), and the three actions stand in one row: `report a problem`, `not yet`, `got it`. `неясно` and `ясно` are chosen for that row: `непонятно` and `понятно` do not fit it.
-- **Before the round,** when sentences come back, the title is `once more` / `ещё раз`, as the kana are not all of it, and the session line counts tasks: `round · 5 tasks` / `повтор · 5 заданий`. The number of sentences stands under the kana: `sentences that come back: 2` / `вернутся предложения: 2`. The Russian line below it then reads `всё вернётся по одному разу, затем конец`. With sentences alone there is no line of kana.
+- **The line** is the word of today (`KanaWord`) with its kana grouped by word, every line in the size of a long word. The reading is divided among the groups, none of them wider in romaji than in kana, so nothing moves when it appears.
+- **The notes** stand under the translation in two columns, the kana and what it is (261), in this order: the forms, the note, the particles.
+- **The answers** are two cards, as the meanings of a word, under their question. From 640px the card of the task keeps one height from the recall on, so that they, and the one card of the recall, stand in one place for every sentence.
+- **A phone.** At 360px of width every step fits the 280px above the on-screen keyboard, with three notes, in both languages. For this (264) a screen reader alone hears the caption `sentence` / `предложение` and what follows each answer; the cards share the last row with `report a problem`, which takes two lines; and with three notes the reading is hidden at the answer, as the recall has just shown it.
+- **Before the round,** when sentences come back, the title is `once more` / `ещё раз`, as the kana are not all of it, and the session line counts tasks: `round · 5 tasks` / `повтор · 5 заданий`. The number of sentences stands under the kana: `sentences that come back: 2` / `вернутся предложения: 2`. The last line is `each comes back once, then the end` / `всё вернётся по одному разу, затем конец`.
 - **`report a problem`** stands with the translation and sends `s:<id>`; the dialog shows the line and its translation, titled `Report a problem with this sentence` / `Ошибка в предложении`.
 
 ## Storage
@@ -157,25 +160,21 @@ Steps 2 and 3 take no key and no tap in their first 0.4 seconds (`MEANING_GUARD_
 
 ## Credits
 
-The sentences are under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) (A19). A bare list of numbers and authors is not enough for it: the licence, a link to it and what we changed must be named too. `/about` gets:
+The sentences are under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) (A19). It asks for the authors, the licence with a link and what we changed. `/about` gets:
 
 - a row of the sources: Tatoeba, the licence with its link, and `we added the spaces between words; a translation without a name is ours` / `пробелы между словами добавили мы; перевод без имени — наш`;
 - the list of the sentences shipped, each with its author, those of its translations where they are Tatoeba's, and a link to `https://tatoeba.org/sentences/show/{id}` (without `show` the site asks the reader to sign in); in pages of 25, loaded when it is opened ([ADR 066](../adr/066-about-page-design.md)).
 
-[NOTICE.md](../../NOTICE.md) names the chunk and the table under "Third-party data". The screens of a reading carry no credit: the licence asks for one that is reasonable to the medium, and `/about` holds those of all the data.
+[NOTICE.md](../../NOTICE.md) names the chunk and the table under "Third-party data". The screens of a reading carry no credit: the licence asks for one reasonable to the medium.
 
 ## Architecture notes
 
-- **`packages/content`:** the table, its reader and checks, and the chunk `kana-sentences`: text, words, hints, forms, both translations, notes, authors. No tokenizer is needed.
-- **`packages/model`:** the rule that opens a sentence (built), a pure function beside `isReadable`. `wordEntry` refuses spaces, punctuation and mixed alphabets, so a sentence has a type of its own. No event, fold or constant changes.
-- **`packages/engine`:** nothing. Spaces and punctuation are skip tokens, and a hint already stands before the spellings of a kana (#392).
-- **`packages/sim`:** `run p15` prints the days the sentences open.
-- **`apps/web`:** the plan of a reading (`model/reading-plan.ts`) takes sentences too. Every session loads the session chunk, so P15 adds to it only what the core needs (the round, the guarded screen), the screen of the round, the end and the call that loads two chunks of their own:
-  - `session-sentences`, the code and its part of the dictionary, with every reading: the rule that picks the sentences is in it;
-  - `kana-sentences`, the data, fetched when `/` offers a reading, so that the button opens at once, and by the list on `/about`.
-- **Budgets** ([Budgets and quality](quality.md)): the first load gets only the glyphs `？` and `！`, the loader of the dictionary part `sentences`, the storage key and its deletion, and the names of the new chunks in its preload lists; the session chunk stays under its line; the code is a lazy route chunk, the data a content chunk far under its limit.
+How it is built: [the reading session](../architecture/learn-reading.md). What must hold:
+
+- **No event, fold or constant** of the model changes, and nothing of the engine. A sentence has a type of its own, because `wordEntry` refuses spaces, punctuation and mixed alphabets.
+- **Two chunks.** Every session loads the session chunk, so it holds only what the core needs of the sentences. Their code and strings are `session-sentences`, loaded with every reading; the data is `kana-sentences`, fetched when `/` offers a reading, so that the button opens at once, and by the list on `/about`.
+- **The first load** gets only what acceptance item 9 names, and the session chunk stays under its [line](quality.md).
 - **The hot path** stays: a keystroke in a line renders no component.
-- **Documents** that change with the code: [learning-session.md](learning-session.md#the-reading-session), [learning-words.md](learning-words.md#the-word-session), [learning-tasks.md](learning-tasks.md) ("What a word shows can always be typed" no longer holds in strict mode), [learning-home.md](learning-home.md), [content.md](content.md), [storage-sync.md](storage-sync.md), [navigation.md](navigation.md), `docs/architecture/`.
 
 ## Scenarios
 
@@ -188,7 +187,9 @@ The sentences are under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2
 | Relaxed mode, これは typed `koreha` or `korewa`              | Both are taken; the reading says `korewa`, the line `read wa`                          |
 | Strict mode, これは typed `korewa`                           | `w` is rejected, `ha` is taken; the reading says `korewa`, the line `typed ha`         |
 | Enter again and again                                        | It stops at the translation until `1` or `2`                                           |
-| `not yet`, and `not yet` again in the round                  | The sentence counts as read and has the bar at the end                                 |
+| Enter 0.1 seconds after the last letter of a line            | The translation opens when the 0.4 seconds end; a held key opens nothing               |
+| `once more`, then `not yet` in the round                     | The sentence counts as read and stands in the box at the end                           |
+| `got it` for every sentence                                  | One plain list at the end, with no box and no headings                                 |
 | A wrong kana in a line                                       | It is marked there, no comparison follows, and it comes back in the round              |
 | All 10 open sentences are read                               | Readings hold words alone until a new sentence opens                                   |
 | All 30 open sentences are read                               | The next reading begins with the first five again                                      |
@@ -203,8 +204,8 @@ The sentences are under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2
 3. Tests of the model and the plan: when a sentence is open, `I already know it` and a word learned again included; the order; the round; what counts as read; starting over at 25 and not below.
 4. A reading with sentences writes no event, changes no item, word, setting or outbox, and asks for no sync.
 5. は, へ and を: the readings, the accepted keys and what Esc shows are those of the table in both modes; こんにちは too.
-6. In the browser, at 360×280 and in both languages, every sentence stands in one line, and the row with the most lines under its translation fits with its three actions; Enter alone does not pass a sentence.
+6. In the browser, at 360×280 and in both languages, every sentence stands in one line, and the row with the most notes fits with its three actions; Enter alone does not pass a sentence, and one pressed in the first 0.4 seconds of the recall opens the translation when they end.
 7. The list of sentences read survives a reload, goes with "Reset progress" and sign-out, and a broken value breaks nothing.
 8. `/about` shows the licence with its link, what was changed, and every sentence with its authors and a link that opens without signing in; the author of a sentence is that of the pinned export.
 9. The first load has grown only by the glyphs `？` and `！`, the loader of the dictionary part `sentences`, the storage key and its deletion, and the names of the new chunks in its preload lists, the session chunk is under its line, and neither new chunk is requested before `/` offers a reading or the list on `/about` is opened.
-10. Every text exists in English and in Russian, and a screen reader hears the step, the reading, the translation and the two answers.
+10. Every text exists in English and in Russian, and a screen reader hears the step, the reading, the translation, the question and the two answers with what follows each.

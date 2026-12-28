@@ -10,7 +10,7 @@ import { KanaWord } from '@/shared/ui/kana-word';
 import { OptionCard } from '@/shared/ui/option-card';
 import type { OptionState } from '@/shared/ui/option-card';
 import type { SetItem } from '@/entities/prompt';
-import type { Choice, LearnSession, Particle, TaskView, WordScreen } from '../model/session';
+import type { Choice, Particle, TaskView, WordScreen } from '../model/session';
 import { withKana } from '@/shared/ui/with-kana';
 import { kanaOfKey, particleLine, particleSentence } from './session-text';
 
@@ -266,7 +266,7 @@ export function roundListSize(texts: readonly string[]): {
 /** The screen before the round: the session line, and one list of what comes back, the kana first. */
 export function wordsBreakProps(
   items: readonly WordRoundItem[],
-  onStart: LearnSession['advance'],
+  onStart: () => void,
 ): Partial<KanaTaskProps> {
   const texts = items.map((item) =>
     item.kind === 'kana' ? kanaOfKey(item.key) : item.word.entry.text,

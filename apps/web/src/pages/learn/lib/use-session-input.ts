@@ -97,7 +97,9 @@ export function useSessionInput(
         // A click on the feedback left the field without the focus: it takes it back, so the next
         // task is typed at once (P16 plan, D11).
         inputRef.current?.focus({ preventScroll: true });
-        session.advance();
+        // Pressed too early on a guarded screen, Enter acts when the guard ends; Space, which may
+        // follow the last word of a line as it follows the others, does not (design decision 260).
+        session.advance(event.key === 'Enter');
         return;
       }
       // While a rejected key stands after the buffer, Enter shows the answer as Esc does (D7).

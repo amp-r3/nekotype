@@ -23,7 +23,7 @@ describe('readSentences', () => {
       ...ROW,
       readingHints: [{ tokenIndex: 2, learner: ['wa'] }],
       forms: [{ form: 'した', word: 'する', kind: 'past' }],
-      note: { en: 'note', ru: 'заметка' },
+      note: { term: { en: 'した', ru: 'дословно' }, text: { en: 'note', ru: 'заметка' } },
       translators: { ru: 'other' },
     };
     expect(readSentences([full])).toEqual([full]);
@@ -37,6 +37,7 @@ describe('readSentences', () => {
       [{ ...ROW, words: [1] }],
       [{ ...ROW, translation: { en: 'A cat.' } }],
       [{ ...ROW, author: undefined }],
+      [{ ...ROW, note: { en: 'した: note', ru: 'した: заметка' } }],
       [{ ...ROW, forms: [{ form: 'した', word: 'する', kind: 'future' }] }],
     ];
     for (const value of broken) expect(() => readSentences(value)).toThrow();
