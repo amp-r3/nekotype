@@ -594,7 +594,7 @@ describe('a rule introduction (D15, decision 166)', () => {
     expect(env.session.task.value?.n).toBe(7);
   });
 
-  it('has the romaji its keys take, not the reading of a particle (p15-spec.md, "Particles")', async () => {
+  it('has the romaji its keys take, not the reading of a particle (learning-sentences.md, "Particles")', async () => {
     const env = await setup({
       kana: ['て', 'こ', 'と', 'は', 'い', 'か', 'き'],
       words: ['いか'],

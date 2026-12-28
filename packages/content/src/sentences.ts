@@ -15,7 +15,7 @@ const TABLE = 'kana-sentences.tsv';
 const COLUMNS =
   'id author text words forms translation_en translation_ru author_en author_ru note_en note_ru';
 
-/** What a sentence may use beside the words of the set (docs/spec/p15-spec.md, "Service words"). */
+/** What a sentence may use beside the words of the set (docs/spec/learning-sentences.md, "Service words"). */
 const SERVICE_WORDS =
   'は が を に へ の と も から まで でも なら って か ね よ な ん だ です だった でした じゃない'.split(
     ' ',

@@ -1,10 +1,12 @@
+> **Archived.** The working plan of phase P15 (sentences), moved here by its last pull request, PR 9, when the phase was closed. It is no longer maintained. What it decided now lives in the [specification](../spec/learning-sentences.md), the [design export](../design/source/README.md) and the [architecture description](../architecture/learn-reading.md); how the phase closed is in its [history](../history/p15.md). Paths in the text are relative to the repository root, where the file lived, and `p15-spec.md` is now `docs/spec/learning-sentences.md`.
+
 # P15 plan: sentences
 
-Working file of phase P15 ([phases.md](docs/spec/phases.md#p15--sentences)), written by the [phase plans guide](docs/guides/phase-plans.md). Where it and the spec disagree, the spec wins until the pull request named here changes the spec. The last pull request of the phase moves it to `docs/archive/`.
+Working file of phase P15 ([phases.md](../history/p15.md#scope-and-acceptance)), written by the [phase plans guide](../guides/phase-plans.md). Where it and the spec disagree, the spec wins until the pull request named here changes the spec. The last pull request of the phase moves it to `docs/archive/`.
 
 ## 1. Goal and scope
 
-P15 opens the reading session with up to five short real sentences made only of learned words. Its rules, screens, storage and acceptance items are in [P15: Sentences](docs/spec/p15-spec.md), "the spec" below. The plan says how they are built:
+P15 opens the reading session with up to five short real sentences made only of learned words. Its rules, screens, storage and acceptance items are in [P15: Sentences](../spec/learning-sentences.md), "the spec" below. The plan says how they are built:
 
 - **The particles** は, へ and を are read as they are said in both input modes, in words too (D1).
 - **The content:** a reviewed table, the checks of its build and a chunk (D2, D3).
@@ -12,7 +14,7 @@ P15 opens the reading session with up to five short real sentences made only of 
 - **The reading:** the data (D6), the sentences read (D7), what a reading takes (D8), the core and the steps (D9, D10), the loading (D11).
 - **The screens:** the screen before the first sentence (D17), the steps (D12), the round and the end (D13), the report (D14), the home (D15), the credits on `/about` (D16).
 
-Not in the phase: what the spec leaves [out of scope](docs/spec/p15-spec.md#out-of-scope); any event of the log; any change of a schema, of D1 or of the settings; any new token or icon of the design system. The description of the stored data on `/about` comes with the release (P14), after this phase.
+Not in the phase: what the spec leaves [out of scope](../history/p15.md#not-in-p15); any event of the log; any change of a schema, of D1 or of the settings; any new token or icon of the design system. The description of the stored data on `/about` comes with the release (P14), after this phase.
 
 ## 2. What was checked
 
@@ -23,7 +25,7 @@ Against commit 54f55f9, on 2026-12-26:
 - **A prototype** of all but D16 played a reading to its end in Chromium: by keys on a desktop, and by taps at 360 × 280 in both languages. There every line of the draft takes one row, and the sentence with three lines under its translation ends at 265px. The contracts below are its contracts.
 - **A particle inside a word** is in four words only: こんにちは, こんばんは, ってことは and なくてはならない. こんにちは is of the set, so a word session shows it; the other three are not.
 - **Budgets** (KB gzip): initial JavaScript 31.08 of 35, first load 100.76 of 160, `session-runtime` 23.82 of 25. The prototype adds 0.3 to the first load.
-- **The bundler:** once a third chunk uses the stream mechanic, it takes that mechanic out of the runtime into a chunk of its own, which does not import the runtime, so there is no cycle ([ADR 129](docs/adr/129-the-stream-mechanic-in-the-session-runtime.md)).
+- **The bundler:** once a third chunk uses the stream mechanic, it takes that mechanic out of the runtime into a chunk of its own, which does not import the runtime, so there is no cycle ([ADR 129](../adr/129-the-stream-mechanic-in-the-session-runtime.md)).
 - **The fonts:** the subset of Noto has no `？` and `！`, that of Golos no `“ ”`.
 - **A report** takes any `itemId` of up to 64 characters, so `s:<id>` changes neither the API nor D1.
 - **The code the phase builds on:**
@@ -63,11 +65,11 @@ export type Particle = {
 - **The line** of the spec stands under the meaning, on the last screen of a word read as practice, and the live region says it after the meaning. `KanaWord` takes it as `lines?: readonly ComponentChildren[]`, drawn once the word is done. The word card shows the reading alone.
 - **In a word session** (こんにちは) the line stands under the meaning of a new word and after `I don't know`, and after a wrong meaning under the card, where a hint stands (design decision 252): the `meaning` view has `particles` too.
 - **Its strings** are `session.particle.here` and `session.particle.typed` of the part `session`. A sentence uses them too.
-- Strict こんにちは is `konnnichiwa`, not `konnichiwa` as the spec says: ん before に stays `nn` ([ADR 128](docs/adr/128-errors-and-romaji-inside-a-word.md)). PR 1 corrects the spec.
+- Strict こんにちは is `konnnichiwa`, not `konnichiwa` as the spec says: ん before に stays `nn` ([ADR 128](../adr/128-errors-and-romaji-inside-a-word.md)). PR 1 corrects the spec.
 
 ### D2. The table and its chunk
 
-- **`packages/content/kana-sentences.tsv`** is the [draft](docs/research/2026-12-26-p15-sentences.tsv) as reviewed (M2), without its column `opens`, and with straight quotes: the interface font has no others. The items of `words` and of `forms` are separated by a space.
+- **`packages/content/kana-sentences.tsv`** is the [draft](../research/2026-12-26-p15-sentences.tsv) as reviewed (M2), without its column `opens`, and with straight quotes: the interface font has no others. The items of `words` and of `forms` are separated by a space.
 - **`packages/content/src/sentences.ts`** reads it with `readTable` and exports `SENTENCES_FILE` = `'kana-sentences.json'`, `readSentenceTable()` and `buildSentences(table, set, words)`, where `words` are the word chunks. It throws with the `id` and the text of the row.
 - **A row of the chunk**, in table order, the absent fields left out:
 
@@ -92,7 +94,7 @@ type SentenceRow = {
 
 ### D3. The checks of the build
 
-Those of the [spec](docs/spec/p15-spec.md#build-checks), with these rules:
+Those of the [spec](../spec/learning-sentences.md#build-checks), with these rules:
 
 - **A part** of a line stands between spaces, without the `、。！？` at its end. It is one or more words or forms of the row, then any number of the 23 service words (`SERVICE_WORDS`). The builder tries every split and stops when there is none.
 - **The particles** are は, へ and を inside the service words. Every split of a part must put them in the same places, or the build stops. Each becomes a hint `{ tokenIndex, learner }` with `['wa']`, `['e']` or `['o']`; its token is found by adding up the lengths of the engine's tokens.
@@ -248,7 +250,7 @@ The design is that of decisions 247 and 259–264.
 ### D16. `/about`
 
 - **The row** of Tatoeba comes last among the sources, with the licence, its link and what the spec says about the changes.
-- **The list** (`ui/sentence-credits.tsx`) is the last section. A button opens it, and only then does it call `loadSentences()`; the loading line and the error with `retry` stand in its place alone. It has pages of `PAGE_SIZE` = 25, by ascending `id` ([ADR 066](docs/adr/066-about-page-design.md)); the pager is part of this file, its only user.
+- **The list** (`ui/sentence-credits.tsx`) is the last section. A button opens it, and only then does it call `loadSentences()`; the loading line and the error with `retry` stand in its place alone. It has pages of `PAGE_SIZE` = 25, by ascending `id` ([ADR 066](../adr/066-about-page-design.md)); the pager is part of this file, its only user.
 - **An entry** has the sentence, a link to `https://tatoeba.org/sentences/show/{id}`, its author, and the author of each translation that has one.
 
 ### D17. Before the first sentence
@@ -264,7 +266,7 @@ Every reading with a kit opens with it (design decision 258).
 
 The changes after M3 are design decisions 258–266, drawn in a session of their own on 2026-12-28 and exported by PR 10; what follows is the brief of PR 1.
 
-The spec has no design session, so the states are a [small change](docs/design/workflow.md#a-small-change), drawn in the design system before PR 1. The decisions are numbered on from the last one there (246 on 2026-12-26). PR 1 copies the export, leaves of this section only the numbers of the decisions, and writes them into the cards. Every state is drawn in both languages; those with "phone" also at 360px of width, a session screen in the 280px above the keyboard, by the [rules of the spec](docs/spec/p15-spec.md#screens).
+The spec has no design session, so the states are a [small change](../design/workflow.md#a-small-change), drawn in the design system before PR 1. The decisions are numbered on from the last one there (246 on 2026-12-26). PR 1 copies the export, leaves of this section only the numbers of the decisions, and writes them into the cards. Every state is drawn in both languages; those with "phone" also at 360px of width, a session screen in the 280px above the keyboard, by the [rules of the spec](../spec/learning-sentences.md#screens).
 
 1. **A line being typed:** with a buffer, and with a rejected key; phone.
 2. **The recall:** without an error, and with a kana marked and the promise; phone.
@@ -292,7 +294,7 @@ The texts the spec does not have:
 ## 5. Rules of the phase
 
 - **Who builds what.** A strong model takes PRs 2, 5, 6, 8 and 9: the content with its licence, the session core, the keys and the hot path, and the pull request that turns the sentences on. A weaker model takes 1, 3, 4 and 7, whose decisions the plan holds in full.
-- **Reviews** before the push are in the table of §7, each in a fresh context ([`AGENTS.md`](AGENTS.md), "Git workflow").
+- **Reviews** before the push are in the table of §7, each in a fresh context ([`AGENTS.md`](../../AGENTS.md), "Git workflow").
 - **No sentence is on `/` before PR 8:** every merge deploys to production. Until then `openReading()` gives no kit. What shows earlier is the reading of four words (PR 1) and the credits on `/about` (PR 7).
 - **Nothing is logged.** A pull request that seems to need an event, a field of the state or a change of a schema stops and asks.
 - **The first load** gets nothing of the sentences but the glyphs `？` and `！`, the loader of the part `sentences`, the storage key and its deletion. Every pull request that touches `apps/web` gives the budgets before and after.
@@ -311,9 +313,11 @@ Ask an agent to draw the states of §4 in the design system. Look at each one th
 
 Done on 2026-12-26: nothing to correct or remove.
 
-Read the 120 rows of the [draft](docs/research/2026-12-26-p15-sentences.tsv): the sentence, both translations and the notes. Write into the chat what to correct or remove; at least 100 must stay. The rows stand in the order they open, and the 10th opens on the last day it may (§2), so for a row removed from the first ten another early one is needed. This can be done at any time. Blocks the merge of PR 2.
+Read the 120 rows of the [draft](../research/2026-12-26-p15-sentences.tsv): the sentence, both translations and the notes. Write into the chat what to correct or remove; at least 100 must stay. The rows stand in the order they open, and the 10th opens on the last day it may (§2), so for a row removed from the first ten another early one is needed. This can be done at any time. Blocks the merge of PR 2.
 
 ### M3. A reading by hand
+
+Done on 2026-12-28, after PR 12 (commit eee9b55).
 
 The first tries, on 2026-12-27 and 2026-12-28, led to design decisions 257 and 258–266. M3 is repeated after PR 12 is deployed, on a day with nothing to review, by the keyboard alone, on a phone and with a screen reader. Write what is wrong into the chat. Blocks PR 9. What to look at:
 
@@ -478,7 +482,7 @@ PRs 1 and 2 can go side by side, and 7 beside 5 and 6. PRs 10–12 build what M3
 ### PR 9 — Close P15
 
 - **Branch:** `p15-09-close`. **Depends on:** PR 12, M3.
-- **Goal:** the [closing list](docs/guides/phase-plans.md#the-closing-pull-request), and what M3 found.
+- **Goal:** the [closing list](../guides/phase-plans.md#the-closing-pull-request), and what M3 found.
 - **Done when:**
   - every acceptance item has its test or check in the description: `sim run p15` once more, the screen reader by M3 (acceptance 10);
   - the design system is compared with the code, and what differs is listed;

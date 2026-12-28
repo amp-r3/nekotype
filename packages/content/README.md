@@ -64,7 +64,7 @@ Two words with no group in common must not share a meaning, that is, a part of a
 
 ## Sentences
 
-`kana-sentences.tsv` is the table of the [sentences of P15](../../docs/spec/p15-spec.md#the-table), which describes its columns, the kinds of forms and the service words. It is edited as the table of the words is, with straight quotes only; the items of `words` and `forms` are separated by a space, and a note is a term and its text divided by `: ` (`literally: "where is here?"`), which the chunk holds apart. The rows stand in the order the sentences open and are shown.
+`kana-sentences.tsv` is the table of the [sentences of P15](../../docs/spec/learning-sentences.md#the-table), which describes its columns, the kinds of forms and the service words. It is edited as the table of the words is, with straight quotes only; the items of `words` and `forms` are separated by a space, and a note is a term and its text divided by `: ` (`literally: "where is here?"`), which the chunk holds apart. The rows stand in the order the sentences open and are shown.
 
 `src/sentences.ts` builds the chunk and stops on a row that a reading could not show, naming its id and text ([Build checks](../../docs/spec/content.md#build-checks)). It finds the particles は, へ and を itself, so nobody marks them. The full `generate` also compares every text without its spaces, and every author, with the pinned export of Tatoeba (`src/tatoeba.ts`): run it, and not only `--set`, after a change of `id`, `author` or `text`.
 

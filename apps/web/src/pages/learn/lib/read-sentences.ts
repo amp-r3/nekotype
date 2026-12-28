@@ -1,7 +1,7 @@
 import { onLearnReset } from '@/entities/learn';
 import { LocalStorageStore, STORAGE_KEYS } from '@/shared/lib';
 
-// The numbers of the sentences read (docs/spec/p15-spec.md, "Storage"): a list of this device.
+// The numbers of the sentences read (docs/spec/learning-sentences.md, "Storage"): a list of this device.
 
 const store = /* @__PURE__ */ new LocalStorageStore();
 
