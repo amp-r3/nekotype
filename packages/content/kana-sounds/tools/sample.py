@@ -2,7 +2,7 @@
 
 sample.py <work folder> <name> <file>=<what is said in it> ...
 
-    sample.py ~/kana calm_new flac/calm/ki.flac=き。 ~/kana/new/t1/t1_302-1.wav=りゃ。 flac/calm/na.flac=な。
+    sample.py ~/kana calm_new mp3/calm/ki.mp3=き。 ~/kana/new/t1/t1_302-1.wav=りゃ。 mp3/calm/na.mp3=な。
 
 The model copies the manner of the sample, so take sounds that are said as the new ones have to be. Ten sounds
 make about 8 seconds; over 11 seconds the video memory runs out.

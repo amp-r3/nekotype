@@ -2,12 +2,13 @@
 
 Nekotype — Copyright (C) 2026 amp-r3 — <https://github.com/amp-r3/nekotype>
 
-This repository contains material under three different terms. A file is covered by the first row of the table below that matches it.
+This repository contains material under four different terms. A file is covered by the first row of the table below that matches it.
 
 | Material                                                    | Terms                                                                                          | Where the terms are                    |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------- |
 | The Nekotype brand and mascot (list below)                  | All rights reserved                                                                            | [BRAND.md](BRAND.md)                   |
 | Fonts                                                       | SIL Open Font License 1.1 (`OFL-1.1`)                                                          | the `OFL-*.txt` file next to each font |
+| The kana sounds: `packages/content/kana-sounds/mp3/`        | Creative Commons Zero 1.0 (`CC0-1.0`)                                                          | [below](#kana-sounds)                  |
 | Everything else: source code, tests, tooling, documentation | GNU Affero General Public License v3.0 only (`AGPL-3.0-only`), with the additional terms below | [LICENSE](LICENSE)                     |
 
 ## The brand and mascot
@@ -31,6 +32,10 @@ Not covered by the AGPL. Each font keeps the copyright of its authors and is lic
 | Golos Text     | `apps/web/src/assets/fonts/GolosText-*.woff2`, `apps/web/scripts/font-src/GolosText[wght].ttf`         | [OFL-GolosText.txt](apps/web/src/assets/fonts/OFL-GolosText.txt)         |
 | JetBrains Mono | `apps/web/src/assets/fonts/JetBrainsMono-*.woff2`, `apps/web/scripts/font-src/JetBrainsMono[wght].ttf` | [OFL-JetBrainsMono.txt](apps/web/src/assets/fonts/OFL-JetBrainsMono.txt) |
 | Noto Sans JP   | `apps/web/src/assets/fonts/NotoSansJP-*.woff2`, `apps/web/scripts/font-src/NotoSansJP[wght].ttf`       | [OFL-NotoSansJP.txt](apps/web/src/assets/fonts/OFL-NotoSansJP.txt)       |
+
+## Kana sounds
+
+Not covered by the AGPL. The files in `packages/content/kana-sounds/mp3/` are synthetic voices made for the project with Irodori-TTS and Qwen3-TTS; no recording of a person was used. To the extent possible under law, amp-r3 has waived all copyright and related rights to them under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
 
 ## Mirrored content sources
 

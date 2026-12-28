@@ -1,6 +1,7 @@
 """The two tables of the set: sounds.tsv, one row per file, and readings.tsv, one row per request to the engine."""
 
 import csv
+import hashlib
 import subprocess
 from pathlib import Path
 
@@ -42,9 +43,14 @@ def encode(wav, file):
     )
 
 
-def put(wav, sound):
-    for kind in ("flac", "mp3"):
-        encode(wav, HERE / kind / f"{place_of(sound)}.{kind}")
+def digest(wav):
+    """The column `pcm`: SHA-256 of the 16-bit samples of a finished sound before MP3."""
+    command = [*FFMPEG, "-i", str(wav), "-f", "s16le", "-c:a", "pcm_s16le", "-"]
+    return hashlib.sha256(subprocess.run(command, capture_output=True, check=True).stdout).hexdigest()
+
+
+def mp3_of(sound):
+    return HERE / f"mp3/{place_of(sound)}.mp3"
 
 
 def samples(work, names):

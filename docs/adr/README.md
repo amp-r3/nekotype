@@ -132,6 +132,7 @@ The ADRs that meet the threshold, superseded ones included. Read the ones in for
 | [137](137-log-and-sync-format-5-and-the-placement-answer.md)                                 | Log and Sync Format 5: the Placement Answer, the Test Event and Schema 9, and a Right Placement Answer as Evidence                                           | data       | Amended by 139                               |
 | [138](138-how-the-documentation-is-kept.md)                                                  | How the Documentation Is Kept: Documents Follow the Code, a Computed Figure Has One Source, History Leaves the Spec, and `docs:check` Is the Gate            | process    | In force                                     |
 | [139](139-log-and-sync-format-6-and-the-meaning-event.md)                                    | Log and Sync Format 6: the Meaning Event, the Word Session and Schema 10                                                                                     | data       | In force                                     |
+| [140](140-kana-sounds-from-designed-voices-under-cc0.md)                                     | The Kana Sounds Are Files Made Once by Designed Synthetic Voices, Released Under CC0                                                                         | external   | In force                                     |
 
 ### Earlier decisions below the threshold
 

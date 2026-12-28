@@ -26,24 +26,18 @@ def accept(voice, choices):
             )
         plan.append((now, taken, [s for s in mine if s["variant"]]))
     for now, taken, variants in plan:
-        for kind in ("flac", "mp3"):
-            if taken is not now:
-                shutil.copyfile(path(kind, taken), path(kind, now))
-            for variant in variants:
-                path(kind, variant).unlink()
-        now.update(state="accepted", reading=taken["reading"], place=taken["place"])
+        if taken is not now:
+            shutil.copyfile(tables.mp3_of(taken), tables.mp3_of(now))
+        for variant in variants:
+            tables.mp3_of(variant).unlink()
+        now.update(state="accepted", **{k: taken[k] for k in ("reading", "place", "pcm")})
         sounds = [s for s in sounds if s not in variants]
         print(f"{voice} {now['file']}: {'variant ' + taken['variant'] if taken is not now else 'kept'}")
-    for kind in ("flac", "mp3"):
-        folder = tables.HERE / kind / f"{voice}-variants"
-        if folder.exists() and not any(folder.iterdir()):
-            folder.rmdir()
+    folder = tables.HERE / f"mp3/{voice}-variants"
+    if folder.exists() and not any(folder.iterdir()):
+        folder.rmdir()
     tables.save("sounds.tsv", sounds)
     update_page(sounds)
-
-
-def path(kind, sound):
-    return tables.HERE / kind / f"{tables.place_of(sound)}.{kind}"
 
 
 def update_page(sounds):

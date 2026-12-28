@@ -1,6 +1,6 @@
 # Kana sounds
 
-The sound of every kana in two synthetic voices, **male** and **calm** (female), with the record of how each file was made and the tools that make it. P10 takes its sounds from here (planned (P10)): the app, the build and the tests do not read this folder yet. How the voices were found and judged is in the [research note](../../../docs/research/2026-12-28-p10-kana-voices.md); what is still to decide, in [O6](../../../docs/spec/open-items.md).
+The sound of every kana in two synthetic voices, **male** and **calm** (female), with the record of how each file was made and the tools that make it. P10 takes its sounds from here (planned (P10)): the app, the build and the tests do not read this folder yet. How the voices were found and judged is in the [research note](../../../docs/research/2026-12-28-p10-kana-voices.md); why they are the sounds of P10, in [ADR 140](../../../docs/adr/140-kana-sounds-from-designed-voices-under-cc0.md).
 
 ## State
 
@@ -22,7 +22,6 @@ For the next time `tools/offer.py` puts new variants on the page:
 | Path           | Holds                                                                                                    |
 | -------------- | -------------------------------------------------------------------------------------------------------- |
 | `mp3/`         | the files for the app: MP3, mono, 24 kHz, 96 kbit/s, each under 10 KB                                    |
-| `flac/`        | the same sounds without loss, to encode them again                                                       |
 | `sounds.tsv`   | one row per file: its kana, its state and the reading it was cut from                                    |
 | `readings.tsv` | one row per request to the engine, in the order they ran: the sample of the voice, the text and the seed |
 | `voices/`      | the samples that tell the engine whose voice to read in, each with the text said in it                   |
@@ -52,7 +51,7 @@ export AUDIO_CPP=<folder of audiocpp_cli> KANA_MODELS=<folder of the two .gguf f
 
 ## Read the sounds again
 
-`tools/render.py` repeats every reading and compares the sounds with `flac/`. On the machine they were made on, all 267 come out bit for bit.
+`tools/render.py` repeats every reading and compares the sounds with the column `pcm` of `sounds.tsv`, the SHA-256 of their 16-bit samples before MP3. On the machine they were made on, every sound comes out bit for bit.
 
 ```bash
 python3 tools/render.py <work folder>          # about 13 minutes; or name the batches of readings.tsv
@@ -113,9 +112,9 @@ The finished sounds are in the folder `final` of the work folder, as WAV and MP3
 
 ## Change the files
 
-- **Another format or bitrate:** encode `flac/` again. The files in `mp3/` were made with `ffmpeg -i ve.flac -ac 1 -c:a libmp3lame -b:a 96k ve.mp3`.
+- **Another format or bitrate:** run `render.py`, which leaves every sound as WAV in the folder `again` of the work folder, and encode those. The files in `mp3/` were made with `ffmpeg -i ve.wav -ac 1 -c:a libmp3lame -b:a 96k ve.mp3`.
 - **After any change** `python3 tools/levels.py` prints the loudness, the start and the size of every folder. Every file has one loudness (−19.5 dB, K-weighted, over its loudest 170 ms), starts within 40 ms and is under 10 KB.
 
 ## Licence
 
-The voices were designed from a text description: no recording of a person was used. The licence of the files and the credit on `/about` are still to be decided (O6). Until then they are under the licence of the repository.
+The sounds in `mp3/` are under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ([ADR 140](../../../docs/adr/140-kana-sounds-from-designed-voices-under-cc0.md)). The voices were designed from a text description: no recording of a person was used. The rest of the folder is under the licence of the repository.

@@ -12,7 +12,7 @@ This note changes no code of the app. The sounds, the record of how each one was
 - **The four sounds were read again.** The maintainer chose one of up to five variants of each by ear on the same day, and one of リ, so both voices are accepted whole.
 - **The licences allow it.** The models are under MIT and Apache-2.0, and no recording of a person was used.
 - **Size:** at most 9.3 KB a file as MP3 at 96 kbit/s, against a budget of 10 KB.
-- **To decide:** the licence of the files and the credit, and how the app uses two voices ([What is open](#what-is-open)).
+- **To decide:** how the app uses two voices ([What is open](#what-is-open)).
 
 ## What was tried
 
@@ -86,10 +86,10 @@ The five sounds took 119 more readings, in Japanese and, for some, in Russian, F
 
 ## What is open
 
-1. **The licence of the files** and the credit on `/about`.
-2. **Two voices in the app.** The spec has one voice, and [ADR 099](../adr/099-learning-home-methods-and-phases-after-p6.md) keeps one for listening, dictation and minimal pairs. The simplest rule that keeps its reason: a setting picks the voice, and a session never mixes them.
-3. **An ADR** with these decisions. It amends A44 ("speech synthesis is not the main path") and the "speech synthesis" item of the out-of-scope list: the files are made once, and every platform plays the same ones.
-4. **The mnemonics** (O15) can be checked against these sounds, し, ち and つ first.
+The source, the licence (CC0) and the credit were decided on the same day: [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md). Left for the specification of P10:
+
+1. **Two voices in the app.** The spec has one voice, and [ADR 099](../adr/099-learning-home-methods-and-phases-after-p6.md) keeps one for listening, dictation and minimal pairs. The simplest rule that keeps its reason: a setting picks the voice, and a session never mixes them.
+2. **The mnemonics** (O15) can be checked against these sounds, し, ち and つ first.
 
 ## Sources
 

@@ -4,7 +4,8 @@ Needs torch and transformers. The judge learns how each kind of consonant starts
 maintainer accepted, and says how much the start of a cut is like the right one (0 to 1). It is rough: with one
 sound left out it names the kind of 113 of 121 male and 87 of 116 calm sounds. Among all readings of the same
 sound it puts the four that were heard as wrong at 42 of 63 (rya), 50 of 64 (ryu), 40 of 64 (ryo) and 112 of 120
-(ve). So it only says which readings to listen to first: the last word is with the ear.
+(ve). So it only says which readings to listen to first: the last word is with the ear. The figures come from the
+lossless files of the set, which are no longer kept: it now learns from the MP3.
 """
 
 import json
@@ -144,7 +145,7 @@ def main(work, batch, model):
     recogniser = Recogniser(model)
     paths = [work / "new" / batch / f"{c['reading']}-{c['place']}.wav" for c in new["cuts"]]
     like = likeness(
-        recogniser.starts([tables.HERE / f"flac/{tables.place_of(s)}.flac" for s in known]),
+        recogniser.starts([tables.mp3_of(s) for s in known]),
         [KIND[s["file"]] for s in known],
         recogniser.starts(paths),
     )

@@ -1,4 +1,4 @@
-"""Reads the sounds again from the tables and compares them with the lossless files.
+"""Reads the sounds again from the tables and compares them with the checksums in sounds.tsv.
 
 render.py <work folder> [batch ...]    every batch without names, which takes about 10 minutes
 
@@ -10,7 +10,6 @@ README.md, on the video card they were made on, the sounds come out bit for bit.
 import sys
 from pathlib import Path
 
-import numpy as np
 import soundfile as sf
 
 import tables
@@ -63,8 +62,7 @@ for batch in dict.fromkeys(r["batch"] for r in readings):
             made = work / "again" / f"{place}.wav"
             made.parent.mkdir(parents=True, exist_ok=True)
             sf.write(str(made), piece, rate, subtype="PCM_16")
-            stored, _ = sf.read(str(tables.HERE / f"flac/{place}.flac"), dtype="int16")
-            if np.array_equal(stored, sf.read(str(made), dtype="int16")[0]):
+            if tables.digest(made) == sound["pcm"]:
                 same += 1
             else:
                 differ.append(place)

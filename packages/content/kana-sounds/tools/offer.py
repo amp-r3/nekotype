@@ -28,9 +28,10 @@ def main(work, batch, voice, choices):
             if name not in cuts or cuts[name]["kana"] != mine[0]["katakana"]:
                 raise SystemExit(f"{name}: no such cut of {file} in the batch {batch}")
             place = dict(reading=cuts[name]["reading"], place=str(cuts[name]["place"]))
+            place["pcm"] = tables.digest(work / "new" / batch / f"{name}.wav")
             offered.append((name, {**mine[0], "variant": str(number), "state": "variant", **place}))
     for name, sound in offered:
-        tables.put(work / "new" / batch / f"{name}.wav", sound)
+        tables.encode(work / "new" / batch / f"{name}.wav", tables.mp3_of(sound))
         print(f"{tables.place_of(sound)}: {name}")
     sample = tables.HERE / f"voices/{request['sample']}"
     if not sample.with_suffix(".flac").exists():
