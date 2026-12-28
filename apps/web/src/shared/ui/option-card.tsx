@@ -5,8 +5,8 @@ import { Kbd } from './kbd';
 export type OptionState = 'idle' | 'correct' | 'wrong' | 'reveal';
 
 export type OptionCardProps = {
-  // 1–9: the key that picks it; without it the card shows no key.
-  readonly n?: number;
+  // The key that picks it: 1–9, or the name of a key; without it the card shows none.
+  readonly n?: number | string;
   readonly children: ComponentChildren;
   // The content is kana rather than romaji.
   readonly kana?: boolean;
@@ -14,6 +14,9 @@ export type OptionCardProps = {
   readonly text?: boolean;
   // The meaning of a word: a line of text beside its key (decision 226).
   readonly meaning?: boolean;
+  // What follows the answer, a second line of the label and so a part of the name of the button;
+  // below 640px a screen reader alone hears it (decisions 262, 264).
+  readonly detail?: string;
   // A name over the card: `you chose`, `the right meaning` (decision 229).
   readonly caption?: string;
   // Find the error: the romaji the kana wears, under it (decision 171).
@@ -31,6 +34,7 @@ export function OptionCard({
   kana = false,
   text = false,
   meaning = false,
+  detail,
   caption,
   sub,
   state = 'idle',
@@ -56,6 +60,12 @@ export function OptionCard({
       {n !== undefined && <Kbd className="nk-opt__key">{String(n)}</Kbd>}
       <span className={cx('nk-opt__label', face)} lang={kana ? 'ja' : undefined}>
         {children}
+        {detail !== undefined && (
+          <>
+            {' '}
+            <span className="nk-opt__detail text-ui-caption">{detail}</span>
+          </>
+        )}
       </span>
       {sub !== undefined && <span className="nk-opt__sub text-mono-romaji font-mono">{sub}</span>}
     </button>

@@ -21,6 +21,6 @@ describe('the chunk of the sentences and its strings', () => {
     const loaded = await loadSentencesUi();
     expect(i18n.loadDictionaryPart).toHaveBeenLastCalledWith('sentences');
     expect(sentencesUi()).toBe(loaded);
-    expect(i18n.t('sentence.recall')).toBe('recall what it means');
+    expect(i18n.t('sentence.recall.title')).toBe('what does it mean?');
   });
 });

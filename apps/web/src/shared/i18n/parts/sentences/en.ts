@@ -1,15 +1,23 @@
 // The strings of the sentences of a reading (P15): a chunk of their own, loaded with the code that
 // draws them (`loadSentencesUi`).
 export const sentencesEn = {
-  // The three steps (design decisions 247–249).
+  // The three steps (design decisions 247, 259, 261–263).
   'sentence.caption': 'sentence',
   'sentence.ask.type': 'type the romaji of the sentence {text}',
-  'sentence.recall': 'recall what it means',
+  'sentence.recall.title': 'what does it mean?',
+  'sentence.recall.text': 'recall it and check the translation',
   'sentence.show': 'show the translation',
+  'sentence.question': 'is it clear now?',
+  // The answers, each with what follows it: `again` the first time, `unclear` in the round.
+  'sentence.again': 'once more',
+  'sentence.again.then': 'at the end',
   'sentence.unclear': 'not yet',
+  'sentence.unclear.then': 'will be marked',
   'sentence.clear': 'got it',
-  // A line under the translation: a changed form of a word, its dictionary form and the kind.
-  'sentence.form': '{form} from {word}: {kind}',
+  'sentence.clear.then': 'go on',
+  // The notes under the translation, each beside its kana: a changed form of a word, by its
+  // dictionary form and the kind, and how a particle is read, `typed` where the mode takes other keys.
+  'sentence.form': 'from {word}: {kind}',
   'sentence.form.not': 'negative',
   'sentence.form.past': 'past',
   'sentence.form.polite': 'polite',
@@ -22,6 +30,8 @@ export const sentencesEn = {
   'sentence.form.polite-ask': 'polite request',
   'sentence.form.ask-not': '"don\'t"',
   'sentence.form.order': 'firm request',
+  'sentence.particle.here': 'a particle: read {said}',
+  'sentence.particle.typed': 'a particle: read {said}, typed {typed}',
   // The screen before a round that brings sentences back (250), and the end (251).
   'sentence.round.title': 'once more',
   'sentence.round.back': 'sentences that come back: {count}',

@@ -17,7 +17,8 @@ import { loadSentencesUi } from './sentences-loader';
 import { SessionScreen } from './session-screen';
 import { sentenceView } from './session-sentences';
 
-// The steps of a sentence on the screen (P15 plan, D12, D14; design decisions 247–249, 253).
+// The steps of a sentence on the screen (P15 plan, D12, D14; design decisions 247, 253, 257,
+// 259, 261–263).
 
 // The report dialog waits for its styles, which happy-dom does not load.
 vi.mock('@/shared/ui/stylesheet', () => ({ loadStylesheet: () => Promise.resolve() }));
@@ -34,6 +35,12 @@ const row = (text: string): Sentence => {
 /** A form, a note and a particle under its translation. */
 const MASK = row('マスクを していますか？');
 const COOL = row('かっこいい！');
+/** A form, a note and は, typed with another key in strict mode. */
+const TIE = row('ネクタイは しません。');
+/** A note with no kana of its own. */
+const WHERE = row('ここは どこ？');
+/** A note whose term is not kana alone. */
+const TENNIS = row('テニスが したいのですが。');
 
 const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -134,6 +141,13 @@ describe('a sentence of a reading on the screen', () => {
     ...container.querySelectorAll<HTMLButtonElement>('.nk-task__card .nk-opt--meaning'),
   ];
   const line = (): Element | null => container.querySelector('.nk-line');
+  /** The notes, each its kana and what it is. */
+  const notes = (): (string | null)[][] => {
+    const cells = texts('.nk-line__notes > *');
+    return cells.flatMap((cell, i) => (i % 2 === 0 ? [[cell, cells[i + 1] ?? null]] : []));
+  };
+  const group = (): string | null | undefined =>
+    container.querySelector('.nk-task__options')?.getAttribute('aria-label');
   const touch = (): void => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query.includes('pointer: coarse'),
@@ -154,7 +168,9 @@ describe('a sentence of a reading on the screen', () => {
     expect(container.querySelectorAll('[data-task-caret]')).toHaveLength(1);
     // The space is a token of the engine, drawn empty: the numbers of the tokens are the engine's.
     expect(container.querySelectorAll('[data-task-token]')).toHaveLength(12);
-    expect(container.querySelector('.nk-word__meaning')).toBeNull();
+    for (const later of ['.nk-line__ask', '.nk-line__meaning', '.nk-task__options']) {
+      expect(container.querySelector(later)).toBeNull();
+    }
     expect(container.querySelector('.nk-task__report')).toBeNull();
   });
 
@@ -184,16 +200,26 @@ describe('a sentence of a reading on the screen', () => {
     }
   });
 
-  it('asks to recall the meaning under its reading, and Enter shows the translation', async () => {
+  it('asks what it means under its reading, and Enter shows the translation (259)', async () => {
     const session = await mount([MASK]);
     await typeLine('masukuoshiteimasuka');
     expect(texts('.nk-word__reading')).toEqual(['masukuo', 'shiteimasuka']);
-    expect(text('.nk-word__meaning.is-dim')).toBe('recall what it means');
-    expect(text('.nk-task__foot')).toContain('enter show the translation');
+    expect(text('.nk-line__q')).toBe('what does it mean?');
+    expect(text('.nk-line__d')).toBe('recall it and check the translation');
+    expect(container.querySelector('.nk-line__ask svg')).not.toBeNull();
+    // One card in the place of the answers, the line of their question empty; no other action.
+    expect(answers().map((card) => card.textContent)).toEqual(['entershow the translation']);
+    expect(container.querySelector('.nk-task__question.is-empty')).not.toBeNull();
+    expect(text('.nk-task__foot')).toBe('');
     expect(container.querySelector('.is-typed')).toBeNull();
     expect(container.querySelector('.nk-task__feedback')).toBeNull();
     expect(live()).toBe(
-      'masukuo shiteimasuka · recall what it means · enter: show the translation',
+      [
+        'masukuo shiteimasuka',
+        'what does it mean?',
+        'recall it and check the translation',
+        'enter: show the translation',
+      ].join(' · '),
     );
     // A second Enter of the same hand is not for this screen.
     press('Enter');
@@ -207,23 +233,47 @@ describe('a sentence of a reading on the screen', () => {
     await mount([MASK]);
     await typeLine('masukuoshiteimasuka');
     await toAnswer();
-    expect(text('.nk-word__meaning')).toBe('Are you wearing a mask?');
-    expect(container.querySelector('.nk-word__meaning')?.getAttribute('lang')).toBe('en');
-    const lines = [
-      'しています from する: polite "-ing"',
-      'マスクを する: to wear a mask',
-      'を is a particle here: read o',
-    ];
-    expect(texts('.nk-word__line')).toEqual(lines);
-    // A choice under the translation (decision 257): neither card is right or wrong.
-    expect(answers().map((card) => card.textContent)).toEqual(['1not yet', '2got it']);
+    expect(text('.nk-line__meaning')).toBe('Are you wearing a mask?');
+    expect(container.querySelector('.nk-line__meaning')?.getAttribute('lang')).toBe('en');
+    expect(container.querySelector('.nk-line__ask')).toBeNull();
+    expect(notes()).toEqual([
+      ['しています', 'from する: polite "-ing"'],
+      ['マスクを する', 'to wear a mask'],
+      ['を', 'a particle: read o'],
+    ]);
+    // Each kana in the Japanese face, the romaji in its own.
+    expect(texts('.nk-line__notes [lang="ja"]')).toEqual([
+      'しています',
+      'する',
+      'マスクを',
+      'する',
+      'を',
+    ]);
+    expect(texts('.nk-line__notes .mono-inline')).toEqual(['o']);
+    // On a phone three notes hide the reading (264).
+    expect(line()?.parentElement?.classList.contains('is-full')).toBe(true);
+    // A choice under its question (257, 262), each answer with what follows; none is right or wrong.
+    expect(text('.nk-task__question')).toBe('is it clear now?');
+    expect(group()).toBe('is it clear now?');
+    expect(answers().map((card) => card.textContent)).toEqual([
+      '1once more at the end',
+      '2got it go on',
+    ]);
     expect(answers().every((card) => card.classList.contains('is-idle') && !card.disabled)).toBe(
       true,
     );
     // The report is the whole key line.
     expect(texts('.nk-task__foot > *')).toEqual(['report a problem']);
     expect(live()).toBe(
-      ['Are you wearing a mask?', ...lines, '1: not yet', '2: got it'].join(' · '),
+      [
+        'Are you wearing a mask?',
+        'しています: from する: polite "-ing"',
+        'マスクを する: to wear a mask',
+        'を: a particle: read o',
+        'is it clear now?',
+        '1: once more, at the end',
+        '2: got it, go on',
+      ].join(' · '),
     );
     expect(container.querySelector('.nk-task')?.classList.contains('is-held')).toBe(true);
   });
@@ -235,33 +285,94 @@ describe('a sentence of a reading on the screen', () => {
     expect(text('.nk-task__caption')).toBe('предложение');
     await typeLine('masukuoshiteimasuka');
     expect(live()).toBe(
-      'masukuo shiteimasuka · вспомните, что это значит · enter: показать перевод',
+      [
+        'masukuo shiteimasuka',
+        'что это значит?',
+        'вспомните и сравните с переводом',
+        'enter: показать перевод',
+      ].join(' · '),
     );
+    expect(text('.nk-line__q')).toBe('что это значит?');
+    expect(text('.nk-line__d')).toBe('вспомните и сравните с переводом');
     await toAnswer();
-    expect(text('.nk-word__meaning')).toBe('Вы в маске?');
-    expect(container.querySelector('.nk-word__meaning')?.getAttribute('lang')).toBe('ru');
-    expect(texts('.nk-word__line')).toEqual([
-      'しています от する: вежливое «сейчас»',
-      'マスクを する: носить маску',
-      'を здесь частица: читается o',
+    expect(text('.nk-line__meaning')).toBe('Вы в маске?');
+    expect(container.querySelector('.nk-line__meaning')?.getAttribute('lang')).toBe('ru');
+    expect(notes()).toEqual([
+      ['しています', 'от する: вежливое «сейчас»'],
+      ['マスクを する', 'носить маску'],
+      ['を', 'частица: читается o'],
     ]);
-    expect(answers().map((card) => card.textContent)).toEqual(['1неясно', '2ясно']);
+    expect(group()).toBe('теперь понятно?');
+    expect(answers().map((card) => card.textContent)).toEqual([
+      '1ещё раз в конце чтения',
+      '2понятно идём дальше',
+    ]);
+    expect(live()).toBe(
+      [
+        'Вы в маске?',
+        'しています: от する: вежливое «сейчас»',
+        'マスクを する: носить маску',
+        'を: частица: читается o',
+        'теперь понятно?',
+        '1: ещё раз, в конце чтения',
+        '2: понятно, идём дальше',
+      ].join(' · '),
+    );
   });
 
-  it('says in strict mode which keys a particle takes', async () => {
-    await mount([MASK], 'ime');
-    await typeLine('masukuwoshiteimasuka');
-    expect(texts('.nk-word__reading')).toEqual(['masukuo', 'shiteimasuka']);
+  it.each([
+    ['en', 'a particle: read wa, typed ha'],
+    ['ru', 'частица wa, вводится ha'],
+  ] as const)('says in strict mode which keys a particle takes, in %s', async (lang, said) => {
+    await setLocale(lang);
+    await mount([TIE], 'ime');
+    await typeLine('nekutaihashimasen');
+    expect(texts('.nk-word__reading')).toEqual(['nekutaiwa', 'shimasen']);
     await toAnswer();
-    expect(texts('.nk-word__line').at(-1)).toBe('を is a particle: read o, typed wo');
+    expect(notes()).toHaveLength(3);
+    expect(notes().at(-1)).toEqual(['は', said]);
+    expect(live()).toContain(` · は: ${said} · `);
   });
 
-  it('has no line of its own under a translation that needs none', async () => {
+  it.each([
+    ['en', 'literally', '"where is here?"', 'が at the end', 'softens the request'],
+    ['ru', 'дословно', '«здесь — это где?»', 'が в конце', 'смягчает просьбу'],
+  ] as const)(
+    'has the term of a note in the language of the interface, in %s',
+    async (lang, literally, where, ga, softens) => {
+      await setLocale(lang);
+      await mount([WHERE]);
+      await typeLine('kokohadoko');
+      await toAnswer();
+      expect(notes()[0]).toEqual([literally, where]);
+      expect(notes()).toHaveLength(2);
+      // A word of the interface is not Japanese.
+      expect(container.querySelector('.nk-line__term [lang="ja"]')?.textContent).toBe('は');
+      expect(line()?.parentElement?.classList.contains('is-full')).toBe(false);
+      const answer = { kind: 'sentence', n: 1, round: null, step: 'answer' } as const;
+      const { props } = sentenceView(
+        {
+          ...answer,
+          sentence: TENNIS,
+          line: streamLine(TENNIS, 'learner'),
+          marks: {},
+          mnemonics: [],
+        },
+        null,
+        false,
+      );
+      render(<div>{props.stage}</div>, container);
+      expect(notes().at(-1)).toEqual([ga, softens]);
+    },
+  );
+
+  it('has no notes under a translation that needs none', async () => {
     await mount([COOL]);
     await typeLine('kakkoii');
     await toAnswer();
-    expect(text('.nk-word__meaning')).toBe('Cool!');
-    expect(texts('.nk-word__line')).toEqual([]);
+    expect(text('.nk-line__meaning')).toBe('Cool!');
+    expect(container.querySelector('.nk-line__notes')).toBeNull();
+    expect(live()).toBe('Cool! · is it clear now? · 1: once more, at the end · 2: got it, go on');
   });
 
   it('marks a wrong kana in the recall and with the translation, with its promise and no comparison', async () => {
@@ -307,7 +418,7 @@ describe('a sentence of a reading on the screen', () => {
     await mount([MASK]);
     await typeLine('masukuoshiteimasuka');
     await toAnswer();
-    const meaning = container.querySelector('.nk-word__meaning');
+    const meaning = container.querySelector('.nk-line__meaning');
     if (meaning === null) throw new Error('no translation');
     input.blur();
     document.getSelection()?.selectAllChildren(meaning);
@@ -322,30 +433,51 @@ describe('a sentence of a reading on the screen', () => {
     touch();
     const session = await mount([MASK, COOL]);
     await typeLine('masukuoshiteimasuka');
-    expect(live()).toBe('masukuo shiteimasuka · recall what it means · show the translation');
-    const next = container.querySelector<HTMLButtonElement>('.nk-task__next');
-    expect(next?.textContent).toBe('show the translation');
+    expect(live()).toMatch(/ · recall it and check the translation · show the translation$/);
     clock.time += MEANING_GUARD_MS;
-    await act(() => next?.click());
+    await act(() => answers()[0]?.click());
     await act(tick);
-    expect(live()).toMatch(/ · not yet · got it$/);
+    expect(live()).toMatch(/ · is it clear now\? · once more, at the end · got it, go on$/);
     clock.time += MEANING_GUARD_MS;
     await act(() => answers()[0]?.click());
     await settle();
-    // `not yet`: it is not read, and it comes back in the round.
+    // `once more`: it is not read, and it comes back in the round.
     expect([...readIds()]).toEqual([]);
     expect(session.task.value).toMatchObject({ kind: 'sentence', n: 2 });
   });
 
+  it.each([
+    ['en', ['1not yet will be marked', '2got it go on'], '1: not yet, will be marked'],
+    ['ru', ['1пока нет отметим в итоге', '2понятно идём дальше'], '1: пока нет, отметим в итоге'],
+  ] as const)(
+    'has other words for the first answer in the round, in %s (263)',
+    async (lang, cards, said) => {
+      await setLocale(lang);
+      await mount([COOL]);
+      await answerLine('kakkoii', '1');
+      press('Enter');
+      await act(tick);
+      await typeLine('kakkoii');
+      expect(answers()).toHaveLength(1);
+      await toAnswer();
+      expect(answers().map((card) => card.textContent)).toEqual(cards);
+      expect(live()).toContain(` · ${said} · `);
+      press('1');
+      await settle();
+      // It does not come back again, and it counts as read.
+      expect([...readIds()]).toEqual([COOL.id]);
+    },
+  );
+
   it('keeps an early Enter or tap on `show the translation`, but no early Space or click', async () => {
     touch();
     await mount([MASK]);
-    const step = (): string | null | undefined => text('.nk-task__next');
+    const step = (): string | null | undefined => text('.nk-opt__label');
     for (const early of [
       () => {
         press('Enter');
       },
-      () => container.querySelector<HTMLButtonElement>('.nk-task__next')?.click(),
+      () => answers()[0]?.click(),
     ]) {
       await typeLine('masukuoshiteimasuka');
       press(' ');
@@ -356,7 +488,7 @@ describe('a sentence of a reading on the screen', () => {
       expect(step()).toBe('show the translation');
       await settle();
       expect(answers()).toHaveLength(2);
-      // `not yet`: the line comes back in the round, behind its screen.
+      // `once more`: the line comes back in the round, behind its screen.
       clock.time += MEANING_GUARD_MS;
       await act(() => answers()[0]?.click());
       await settle();
@@ -497,8 +629,7 @@ describe('a sentence of a reading on the screen', () => {
           true,
         );
         render(<div>{props.stage}</div>, container);
-        const lines = container.querySelectorAll('.nk-word__line');
-        expect(lines.length, sentence.text).toBeLessThanOrEqual(3);
+        expect(notes().length, sentence.text).toBeLessThanOrEqual(3);
         expect(`${container.textContent} ${speech}`, sentence.text).not.toMatch(
           /sentence\.|session\.|[{}]/,
         );

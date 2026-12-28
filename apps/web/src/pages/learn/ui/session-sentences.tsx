@@ -1,14 +1,23 @@
+import { Fragment } from 'preact';
 import type { ComponentChildren, JSX } from 'preact';
-import type { ReportItem, SentenceForm } from '@/entities/prompt';
+import type { ReportItem, Sentence, SentenceForm } from '@/entities/prompt';
 import { locale, t, tPluralParts } from '@/shared/i18n';
 import type { TranslationPart } from '@/shared/i18n';
 import { cx } from '@/shared/lib';
-import type { KanaTaskProps, TaskLabels } from '@/shared/ui/kana-task';
+import { Cat } from '@/shared/ui/cat';
+import type { KanaTaskProps } from '@/shared/ui/kana-task';
 import { WordToken } from '@/shared/ui/kana-word';
 import { OptionCard } from '@/shared/ui/option-card';
 import { withKana } from '@/shared/ui/with-kana';
-import type { ReadLine, ReadSentence, TaskView, TokenMarks, WordScreen } from '../model/session';
-import { particleLine, particleSentence } from './session-text';
+import type {
+  Particle,
+  ReadLine,
+  ReadSentence,
+  TaskView,
+  TokenMarks,
+  WordScreen,
+} from '../model/session';
+import { mono, rich } from './session-text';
 
 // What only the sentences of a reading need (P15 plan, D11, D12), a chunk of its own: the session
 // runtime imports it when a reading opens and ahead of time, once `/` offers one.
@@ -86,13 +95,99 @@ function KanaLine({
   );
 }
 
-const formLine = ({ form, word, kind }: SentenceForm): string =>
-  t('sentence.form', { form, word, kind: t(`sentence.form.${kind}`) });
+/** A note under a translation: the kana, and what it is; `said` is the text as plain words. */
+type NoteRow = {
+  readonly term: string;
+  readonly text: ComponentChildren;
+  readonly said: string;
+};
+
+const formNote = ({ form, word, kind }: SentenceForm): NoteRow => {
+  const said = t('sentence.form', { word, kind: t(`sentence.form.${kind}`) });
+  return { term: form, text: withKana(said), said };
+};
+
+const particleNote = ({ kana, said, typed }: Particle): NoteRow => {
+  const key = typed === null ? 'sentence.particle.here' : 'sentence.particle.typed';
+  return {
+    term: kana,
+    text: rich(key, { said: mono(said), typed: mono(typed ?? '') }),
+    said: t(key, { said, typed: typed ?? '' }),
+  };
+};
+
+/** At most three, in this order: the forms, the note, the particles (261). */
+function notesOf({ forms, note }: Sentence, particles: readonly Particle[]): readonly NoteRow[] {
+  const language = locale.value;
+  return [
+    ...forms.map(formNote),
+    ...(note === null
+      ? []
+      : [
+          {
+            term: note.term[language],
+            text: withKana(note.text[language]),
+            said: note.text[language],
+          },
+        ]),
+    ...particles.map(particleNote),
+  ];
+}
+
+/** The recall: the cat asks, so that one tries before looking (259). */
+function Ask(): JSX.Element {
+  return (
+    <span className="nk-line__ask">
+      <Cat mood="neutral" size={72} className="max-sm:size-10" />
+      <span>
+        <span className="nk-line__q text-ui-heading">{t('sentence.recall.title')}</span>{' '}
+        <span className="nk-line__d text-ui-body">{t('sentence.recall.text')}</span>
+      </span>
+    </span>
+  );
+}
+
+/** The translation, and its notes as a small dictionary in two columns (261). */
+function Translation({
+  text,
+  notes,
+}: {
+  readonly text: string;
+  readonly notes: readonly NoteRow[];
+}): JSX.Element {
+  return (
+    <>
+      <span className="nk-line__meaning text-ui-heading" lang={locale.value}>
+        {text}
+      </span>
+      {notes.length > 0 && (
+        <span className="nk-line__notes text-ui-body">
+          {notes.map((note, i) => (
+            <Fragment key={i}>
+              <span className="nk-line__term">{withKana(note.term)}</span>
+              <span>{note.text}</span>
+            </Fragment>
+          ))}
+        </span>
+      )}
+    </>
+  );
+}
+
+type AnswerKey = 'sentence.again' | 'sentence.unclear' | 'sentence.clear';
+
+/**
+ * The answers in the order of their keys and of `choose`. A sentence comes back once, so in the round
+ * the first is no promise of another time (263).
+ */
+const answersOf = (round: boolean): readonly AnswerKey[] => [
+  round ? 'sentence.unclear' : 'sentence.again',
+  'sentence.clear',
+];
 
 /** What the session screen shows of a sentence. */
 export type SentenceView = {
   readonly props: Partial<KanaTaskProps>;
-  readonly labels: Partial<TaskLabels>;
   /** What the live region says. */
   readonly speech: string;
   /** What a report names; null before the translation. */
@@ -100,8 +195,8 @@ export type SentenceView = {
 };
 
 /**
- * A step of a sentence (design decisions 247–249, 257): its line to type, `screen` the recall, or its
- * translation. On a touch screen (`coarse`) no key is read out.
+ * A step of a sentence (design decisions 247, 259, 261, 262): its line to type, `screen` the recall,
+ * or its translation. On a touch screen (`coarse`) no key is read out.
  */
 export function sentenceView(
   task: SentenceTask,
@@ -109,90 +204,99 @@ export function sentenceView(
   coarse: boolean,
 ): SentenceView {
   const { sentence, line } = task;
-  const { id, text, translation, forms, note } = sentence;
-  const language = locale.value;
+  const { id, text, translation } = sentence;
 
   const view = (
     marks: TokenMarks | null,
     under: ComponentChildren,
     speech: readonly string[],
-    report: ReportItem | null = null,
+    more: { props?: Partial<KanaTaskProps>; full?: boolean; report?: ReportItem } = {},
   ): SentenceView => ({
     props: {
       caption: t('sentence.caption'),
       quietCaption: true,
       step: task.step,
-      options: { answers: task.step === 'answer' },
       stage: (
-        <span className="nk-word">
+        // With three notes a phone hides the reading, which the recall has just shown (264).
+        <span className={cx('nk-word', more.full === true && 'is-full')}>
           <KanaLine line={line} text={text} marks={marks} />
           {under}
         </span>
       ),
+      ...more.props,
     },
-    labels: { next: t('sentence.show') },
     speech: speech.join(' · '),
-    report,
+    report: more.report ?? null,
   });
   const action = (key: string, name: string): string => (coarse ? name : `${key}: ${name}`);
 
   if (screen?.kind === 'recall') {
     return view(
       screen.marks,
-      <span className="nk-word__meaning is-dim text-ui-body">{t('sentence.recall')}</span>,
+      <Ask />,
       [
         readingsOf(line).join(' '),
-        t('sentence.recall'),
+        t('sentence.recall.title'),
+        t('sentence.recall.text'),
         action(t('key.enter'), t('sentence.show')),
       ],
+      { props: { options: { answers: true } } },
     );
   }
   if (task.step === 'type') return view(null, null, [t('sentence.ask.type', { text })]);
 
-  // At most three, in this order: the forms, the note, the particles.
-  const texts = [
-    ...forms.map(formLine),
-    ...(note === null ? [] : [`${note.term[language]}: ${note.text[language]}`]),
-  ];
-  const lines = [...texts.map(withKana), ...line.particles.map(particleLine)];
+  const meaning = translation[locale.value];
+  const notes = notesOf(sentence, line.particles);
+  const question = t('sentence.question');
   return view(
     task.marks,
-    <>
-      <span className="nk-word__meaning text-ui-body" lang={language}>
-        {translation[language]}
-      </span>
-      {lines.map((each, i) => (
-        <span key={i} className="nk-word__line text-ui-body">
-          {each}
-        </span>
-      ))}
-    </>,
+    <Translation text={meaning} notes={notes} />,
     [
-      translation[language],
-      ...texts,
-      ...line.particles.map(particleSentence),
-      ...ANSWERS.map((key, i) => action(String(i + 1), t(key))),
+      meaning,
+      ...notes.map(({ term, said }) => `${term}: ${said}`),
+      question,
+      ...answersOf(task.round !== null).map((key, i) =>
+        action(String(i + 1), `${t(key)}, ${t(`${key}.then`)}`),
+      ),
     ],
-    { id: `s:${String(id)}`, text, translation },
+    {
+      props: { options: { answers: true }, question },
+      full: notes.length > 2,
+      report: { id: `s:${String(id)}`, text, translation },
+    },
   );
 }
 
-/** The answers in the order of their keys and of `choose`. */
-const ANSWERS = ['sentence.unclear', 'sentence.clear'] as const;
-
-/** The two answers under a translation: a choice as of a meaning, which marks no card (257). */
-export function SentenceAnswers({
+/**
+ * The cards under a sentence (257, 259, 262): at the recall the one that shows the translation, then
+ * the two answers in its place, each with what follows. A choice marks no card: neither is right.
+ */
+export function SentenceCards({
+  step,
+  round,
+  onShow,
   onChoose,
 }: {
+  readonly step: 'recall' | 'answer';
+  readonly round: boolean;
+  readonly onShow: () => void;
   readonly onChoose: (index: number) => void;
 }): JSX.Element {
+  if (step === 'recall') {
+    return (
+      <OptionCard key="show" n={t('key.enter')} meaning onClick={onShow}>
+        {t('sentence.show')}
+      </OptionCard>
+    );
+  }
   return (
     <>
-      {ANSWERS.map((key, index) => (
+      {answersOf(round).map((key, index) => (
         <OptionCard
           key={key}
           n={index + 1}
           meaning
+          detail={t(`${key}.then`)}
           onClick={() => {
             onChoose(index);
           }}
