@@ -203,11 +203,11 @@ export type Read = {
 
 ### D12. The steps on the screen
 
-- **The task frame** (`KanaTask`) gains two props. `step?: string` joins what makes a new controller, so that each step is attached as a new task. `foot?: ComponentChildren` is the whole key line, in place of the hints and `footEnd`.
+- **The task frame** (`KanaTask`) gains two props. `step?: string` joins what makes a new controller, so that each step is attached as a new task. `foot?: ComponentChildren` is the whole key line, in place of the hints and `footEnd`: under the answers the report alone. Since design decision 257 `options.answers` draws the options in a task that stays a `word`.
 - **`WordToken`** (`{ text, mark, first }`) leaves `KanaWord` and is exported beside it: one markup of a token with its mark, the caret and the buffer. The controller moves the caret over a line as over a word, and a keystroke renders no component.
 - **The line** is groups of tokens, each its kana over its reading. A group ends with the token of its space, drawn empty, so that the numbers of the tokens stay the engine's. The line breaks between groups only, and the place of the reading is kept from the start. `quietCaption` leaves the caption to the screen reader on a phone.
 - **`sentenceView(task, screen, coarse)`** gives the screen `{ props, labels, speech, report }`. Under the translation stand the forms, the note and the particles, in this order. `speech` is what the live region says: the line to type; its reading and `recall what it means`; the translation, the lines and the two answers with their keys, which a touch screen (`coarse`) does not name.
-- **`SentenceAnswers({ onChoose })`** is two buttons on every device, with the hints `1` and `2` where there is a keyboard. Enter presses the one in focus, as anywhere; from the field it does nothing.
+- **`SentenceAnswers({ onChoose })`** is two cards of a meaning under the translation, always idle, with the keys `1` and `2` where there is a keyboard. PR 6 built them as text buttons of the key line; M3 changed that (design decision 257). Enter presses the one in focus, as anywhere; from the field it does nothing.
 - **The step of the answer counts as held:** the notice line is hidden, and the text can be selected and copied by the click rules of a held answer.
 - **The keys** (`lib/use-session-input.ts`): while a dialog is open the session takes no key, a digit included, or `1` typed into the text of a report would answer the sentence. A digit that answers gives the field its focus back, as Enter does.
 - **Step 2** goes on with Enter, Space, the button or a click on the card, as every held answer.
@@ -287,6 +287,8 @@ Read the 120 rows of the [draft](docs/research/2026-12-26-p15-sentences.tsv): th
 ### M3. A reading by hand
 
 After PR 8 is deployed, on a day with nothing to review: a reading by the keyboard alone, one on a phone, and one with a screen reader. Answer one sentence `not yet`, make an error in a line, leave one reading in the middle, and open the list on `/about`. Write what is wrong into the chat. Blocks PR 9.
+
+The first try, on 2026-12-27, found that the two answers read as a detail of the key line. `fix/sentence-answers` makes them a choice of two cards (design decision 257); M3 is repeated after its deploy.
 
 ## 7. Pull requests
 

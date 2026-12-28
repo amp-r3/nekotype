@@ -369,7 +369,7 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
 .nk-line { display: inline-flex; flex-wrap: wrap; justify-content: center; column-gap: var(--space-3); }
 .nk-line__group { display: inline-flex; flex-direction: column; align-items: center; }
 .nk-line.is-marked .nk-word__reading { margin-top: var(--space-1); }
-/* the card keeps one height through the three steps, with room for three lines under the translation */
+/* the stage keeps one height through the three steps, with room for three lines under the translation; the answers follow it (257) */
 @media (min-width: 640px) { .nk-task__card .nk-task__stage:has(.nk-line) { min-height: 200px; } }
 /* a build and a transfer: kana and signs in a row */
 .nk-parts { display: inline-flex; align-items: center; gap: var(--space-4); }
@@ -479,9 +479,6 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
 .nk-task.is-coarse .nk-btn { min-height: var(--touch-min); }   /* touch targets ≥ touch-min, also when the coarse layout is forced */
 /* the second action as a button (touch, at every width): on the left, `next` on the right (decisions 230, 245) */
 .nk-btn.nk-task__second { order: -1; margin-left: calc(-1 * var(--space-2)); }
-/* the two answers of a sentence (249): at the start of the key line; below 640px at its end, `report a problem` before them */
-.nk-task__answers { display: inline-flex; gap: var(--space-4); margin-left: calc(-1 * var(--space-2)); }
-@media (max-width: 639px) { .nk-task__answers { gap: var(--space-2); margin: 0 calc(-1 * var(--space-2)) 0 auto; } }
 
 /* ---------- P11 (decisions 179–187) ---------- */
 /* the row of the placement test (KanaWord place, decision 183): typed kana keep fur; space-8 between kana from 640px */
@@ -547,4 +544,18 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
   .nk-optn__c { line-height: 18px; }
   .nk-break__list { gap: 2px var(--space-4); margin: 0; }
   .nk-break__list.jp-cell-sm { gap: 2px var(--space-3); }
+}
+
+/* ================= The two answers of a sentence (P15, decision 257) ================= */
+/* two cards of a meaning in the task's card, under the translation; the stage keeps its height, so they stand in one place for every sentence */
+.nk-task--answers .nk-task__card { gap: var(--space-4); }
+@media (max-width: 639px) {
+  /* a row of its own would end below the 280px above the keyboard: the cards share the last one with `report a problem`, which takes its
+     words' width. The card has no frame here, so it and the key line hand their children to the grid of the task */
+  .nk-task--answers { display: grid; grid-template-columns: max-content minmax(0, 1fr); }
+  .nk-task--answers > *, .nk-task--answers .nk-task__stage { grid-column: 1 / -1; }
+  .nk-task--answers .nk-task__card, .nk-task--answers .nk-task__foot { display: contents; }
+  .nk-task--answers .nk-task__options { grid-column: 2; order: 1; }
+  .nk-task--answers .nk-task__foot .nk-task__report { grid-column: 1; order: 0; }
+  .nk-task--answers .nk-opt--meaning { justify-content: center; }
 }

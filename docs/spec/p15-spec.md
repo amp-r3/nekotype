@@ -103,7 +103,7 @@ The full `generate` also compares each text without its spaces, and each author,
 
 1. **Type.** The line is typed as a word is, kana by kana. A space typed between words is ignored, as everywhere ([Input engine rules](engine.md)).
 2. **Recall.** The reading appears under each word and, in the place of the translation, a dim `recall what it means` / `вспомните, что это значит`, so that one tries before looking. Enter or the button `show the translation` / `показать перевод` goes on.
-3. **Answer.** The translation in the language of the interface, the lines under it and two answers: `1` `not yet` / `неясно`, `2` `got it` / `ясно`. Enter, Space, Esc and a tap elsewhere do nothing, so a run of Enter cannot pass it. The next task follows at once.
+3. **Answer.** The translation in the language of the interface, the lines under it and two answers: `1` `not yet` / `неясно`, `2` `got it` / `ясно`. Enter, Space, Esc and a tap elsewhere do nothing, so a run of Enter cannot pass it. The next task follows at once, and no card is marked: neither is right or wrong.
 
 Steps 2 and 3 take no key and no tap in their first 0.4 seconds (`MEANING_GUARD_MS` = 400).
 
@@ -144,7 +144,8 @@ Steps 2 and 3 take no key and no tap in their first 0.4 seconds (`MEANING_GUARD_
 
 - **The line** is the word of today (`KanaWord`) with its kana grouped by word, every line in the size of a long word. The reading, which a word has in one line, is divided among the groups; no group of the draft is wider in romaji than in kana, so nothing moves when it appears.
 - **Under the translation,** in this order: the forms, the note, the particles.
-- **A phone.** At 360px of width every step fits the 280px above the on-screen keyboard, with three lines under the translation, in both languages. For this the caption `sentence` / `предложение` is not drawn there (a screen reader hears it), and the three actions stand in one row: `report a problem`, `not yet`, `got it`. `неясно` and `ясно` are chosen for that row: `непонятно` and `понятно` do not fit it.
+- **The answers** are two cards, as the meanings of a word: they are the question of the screen. From 640px they stand under the translation, in one place for every sentence.
+- **A phone.** At 360px of width every step fits the 280px above the on-screen keyboard, with three lines under the translation, in both languages. For this the caption `sentence` / `предложение` is not drawn there (a screen reader hears it), and the cards share the last row with `report a problem`: one row more would not fit. `неясно` and `ясно` are chosen for that row: `непонятно` and `понятно` do not fit it.
 - **Before the round,** when sentences come back, the title is `once more` / `ещё раз`, as the kana are not all of it, and the session line counts tasks: `round · 5 tasks` / `повтор · 5 заданий`. The number of sentences stands under the kana: `sentences that come back: 2` / `вернутся предложения: 2`. The Russian line below it then reads `всё вернётся по одному разу, затем конец`. With sentences alone there is no line of kana.
 - **`report a problem`** stands with the translation and sends `s:<id>`; the dialog shows the line and its translation, titled `Report a problem with this sentence` / `Ошибка в предложении`.
 

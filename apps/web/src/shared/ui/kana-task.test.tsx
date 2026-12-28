@@ -443,16 +443,44 @@ describe('the frame of a task (design decisions 159–162)', () => {
     expect(container.querySelector('.nk-task__focus')).toBeNull();
   });
 
-  it('gives the whole key line to `foot` (decision 249)', () => {
+  it('gives the whole key line to `foot` (decision 257)', () => {
     mount({
       kind: 'word',
       held: true,
       promise: 'ぬ comes back',
-      footEnd: <button>report a problem</button>,
-      foot: <span className="answers">not yet, got it</span>,
+      footEnd: <span>click to focus</span>,
+      foot: <button>report a problem</button>,
     });
     expect(one('.nk-task__foot').children).toHaveLength(1);
-    expect(one('.nk-task__foot').textContent).toBe('not yet, got it');
+    expect(one('.nk-task__foot').textContent).toBe('report a problem');
+  });
+
+  it('draws the two answers of a sentence as a choice under its stage (decision 257)', () => {
+    const props = {
+      kind: 'word',
+      held: true,
+      stage: <span className="line" />,
+      children: ['not yet', 'got it'].map((name, i) => (
+        <OptionCard key={name} n={i + 1} meaning>
+          {name}
+        </OptionCard>
+      )),
+    } as const;
+    mount({ ...props, options: { answers: true } });
+    const task = one('.nk-task');
+    expect(task.classList.contains('nk-task--answers')).toBe(true);
+    // The task stays a word: it is no question about a meaning, and asks for no `I don't know`.
+    expect(task.dataset.kind).toBe('word');
+    expect(task.classList.contains('nk-task--meaning')).toBe(false);
+    const group = one('.nk-task__card > .nk-task__stage + .nk-task__options');
+    expect(group.classList.contains('nk-task__options--meaning')).toBe(true);
+    expect(group.getAttribute('role')).toBe('group');
+    expect(group.getAttribute('aria-label')).toBe(labels.options);
+    expect([...group.children].map((card) => card.textContent)).toEqual(['1not yet', '2got it']);
+    // Any other word has no choice.
+    mount({ ...props, options: { answers: false } });
+    expect(container.querySelector('.nk-task__options')).toBeNull();
+    expect(one('.nk-task').classList.contains('nk-task--answers')).toBe(false);
   });
 
   it('hands over a new controller for each step of a task, on the same card', () => {

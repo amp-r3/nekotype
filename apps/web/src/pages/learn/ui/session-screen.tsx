@@ -541,7 +541,7 @@ export function SessionScreen({
   const sentences = task.kind === 'sentence' ? sentencesUi() : null;
   const sentence =
     task.kind === 'sentence' ? (sentences?.sentenceView(task, word, coarse) ?? null) : null;
-  // The translation of a sentence with its two answers: only they go on (decision 249).
+  // The translation of a sentence with its two answers: only they go on (decisions 249, 257).
   const answers = task.kind === 'sentence' && task.step === 'answer';
   // A held answer waits for Enter, Space or a click (decision 160): an error, a wrong choice, a word.
   const held = feedback !== null || choice?.correct === false || word !== null || answers;
@@ -770,17 +770,7 @@ export function SessionScreen({
         {...(feedback === null || feedback.promise.length === 0
           ? {}
           : { promise: promiseLine(feedback.promise, session.reading) })}
-        {...(report === null ? {} : { footEnd: report })}
-        {...(Answers === undefined
-          ? {}
-          : {
-              foot: (
-                <>
-                  <Answers onChoose={session.choose} />
-                  {report}
-                </>
-              ),
-            })}
+        {...(report === null ? {} : answers ? { foot: report } : { footEnd: report })}
         noticeLines={intro === null && revealMnemonics === null ? 1 : 2}
         notice={noticeLine()}
         onLeave={onLeave}
@@ -817,6 +807,7 @@ export function SessionScreen({
             onChoose={session.choose}
           />
         )}
+        {Answers !== undefined && <Answers onChoose={session.choose} />}
         {task.kind === 'script' &&
           SCRIPT_NAMES.map((name, index) => (
             <OptionCard

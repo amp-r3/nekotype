@@ -131,7 +131,7 @@ describe('a sentence of a reading on the screen', () => {
     container.querySelector(selector)?.textContent;
   const live = (): string | null | undefined => text('p[aria-live="polite"]');
   const answers = (): HTMLButtonElement[] => [
-    ...container.querySelectorAll<HTMLButtonElement>('.nk-task__answers button'),
+    ...container.querySelectorAll<HTMLButtonElement>('.nk-task__card .nk-opt--meaning'),
   ];
   const line = (): Element | null => container.querySelector('.nk-line');
   const touch = (): void => {
@@ -215,9 +215,13 @@ describe('a sentence of a reading on the screen', () => {
       'を is a particle here: read o',
     ];
     expect(texts('.nk-word__line')).toEqual(lines);
-    expect(answers().map((button) => button.textContent)).toEqual(['not yet1', 'got it2']);
-    // The answers and the report are the whole key line.
-    expect(texts('.nk-task__foot > *')).toEqual(['not yet1got it2', 'report a problem']);
+    // A choice under the translation (decision 257): neither card is right or wrong.
+    expect(answers().map((card) => card.textContent)).toEqual(['1not yet', '2got it']);
+    expect(answers().every((card) => card.classList.contains('is-idle') && !card.disabled)).toBe(
+      true,
+    );
+    // The report is the whole key line.
+    expect(texts('.nk-task__foot > *')).toEqual(['report a problem']);
     expect(live()).toBe(
       ['Are you wearing a mask?', ...lines, '1: not yet', '2: got it'].join(' · '),
     );
@@ -241,7 +245,7 @@ describe('a sentence of a reading on the screen', () => {
       'マスクを する: носить маску',
       'を здесь частица: читается o',
     ]);
-    expect(answers().map((button) => button.textContent)).toEqual(['неясно1', 'ясно2']);
+    expect(answers().map((card) => card.textContent)).toEqual(['1неясно', '2ясно']);
   });
 
   it('says in strict mode which keys a particle takes', async () => {
@@ -314,7 +318,7 @@ describe('a sentence of a reading on the screen', () => {
     expect(document.activeElement).toBe(input);
   });
 
-  it('is answered by its buttons on a touch screen, which hears no keys', async () => {
+  it('is answered by its cards on a touch screen, which hears no keys', async () => {
     touch();
     const session = await mount([MASK, COOL]);
     await typeLine('masukuoshiteimasuka');
