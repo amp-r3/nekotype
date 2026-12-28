@@ -35,7 +35,7 @@ In the order they are built. The entries of the open phases are below; the scope
 | P13                             | Words in kana              | Closed on 2026-12-25: [p13.md](../history/p13.md) |
 | [P15](#p15--sentences)          | Sentences                  | Next                                              |
 | [P14](#p14--polish-and-release) | Polish and release         | After P15: the release                            |
-| [P10](#p10--audio)              | Audio                      | Waits for the choice of the sounds (O6)           |
+| [P10](#p10--audio)              | Audio                      | Waits for the decisions left in O6                |
 
 ## P10 — Audio
 

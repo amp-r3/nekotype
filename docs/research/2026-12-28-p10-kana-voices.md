@@ -9,10 +9,10 @@ This note changes no code of the app. The sounds, the record of how each one was
 - **Two voices are good enough by ear.** Three voices read all 122 sounds. On 2026-12-28 the maintainer listened to them and took two, a male one and a calm female one, and wants both in the app.
 - **The male voice has no faults. The calm one had four:** ヴェ sounded like "de", and リャ, リュ, リョ like "bya byu byo".
 - **The method:** a voice is designed from a text description, a second model goes on in that voice and reads whole rows of kana, and the rows are cut into single sounds.
-- **The four sounds were read again.** Up to five variants of each wait for the maintainer's choice. They were judged by measurements only: nobody has listened to them yet.
+- **The four sounds were read again.** The maintainer chose one of up to five variants of each by ear on the same day, and one of リ, so both voices are accepted whole.
 - **The licences allow it.** The models are under MIT and Apache-2.0, and no recording of a person was used.
 - **Size:** at most 9.3 KB a file as MP3 at 96 kbit/s, against a budget of 10 KB.
-- **To decide:** the variants, the licence of the files and the credit, and how the app uses two voices ([What is open](#what-is-open)).
+- **To decide:** the licence of the files and the credit, and how the app uses two voices ([What is open](#what-is-open)).
 
 ## What was tried
 
@@ -73,8 +73,9 @@ The five sounds took 119 more readings, in Japanese and, for some, in Russian, F
 
 - **The last column** is a classifier of the first 250 ms of a sound, trained on the other voices. It names the right kind of consonant for 79 of 80 sounds of the male voice and 65 of 76 of the calm one.
 - **The measurements agree with the ear on the four faults.** Among all readings of the same sound, the rejected ones rank 44th of 63 (リャ), 46th of 64 (リュ), 47th of 64 (リョ) and 106th of 120 (ヴェ).
-- **リ was not named by the maintainer.** The recogniser hears "bi" in it, and it ranks last of 19, so three new readings are offered. The set keeps the old one.
+- **リ was not named by the maintainer.** The recogniser hears "bi" in it, and it ranks last of 19, so three new readings were offered.
 - **What they cannot say** is whether a sound is pleasant or natural. That is for the ear.
+- **What the ear took:** ヴェ 5, リャ 4, リュ 2, リョ 3, リ 2, so for no sound the variant that the measurements put first. They sort out the bad readings; they do not find the best one.
 
 ## Licence and credit
 
@@ -85,11 +86,10 @@ The five sounds took 119 more readings, in Japanese and, for some, in Russian, F
 
 ## What is open
 
-1. **The variants** of ヴェ, リャ, リュ, リョ and リ: by ear, on the listening page.
-2. **The licence of the files** and the credit on `/about`.
-3. **Two voices in the app.** The spec has one voice, and [ADR 099](../adr/099-learning-home-methods-and-phases-after-p6.md) keeps one for listening, dictation and minimal pairs. The simplest rule that keeps its reason: a setting picks the voice, and a session never mixes them.
-4. **An ADR** with these decisions. It amends A44 ("speech synthesis is not the main path") and the "speech synthesis" item of the out-of-scope list: the files are made once, and every platform plays the same ones.
-5. **The mnemonics** (O15) can be checked against these sounds, し, ち and つ first.
+1. **The licence of the files** and the credit on `/about`.
+2. **Two voices in the app.** The spec has one voice, and [ADR 099](../adr/099-learning-home-methods-and-phases-after-p6.md) keeps one for listening, dictation and minimal pairs. The simplest rule that keeps its reason: a setting picks the voice, and a session never mixes them.
+3. **An ADR** with these decisions. It amends A44 ("speech synthesis is not the main path") and the "speech synthesis" item of the out-of-scope list: the files are made once, and every platform plays the same ones.
+4. **The mnemonics** (O15) can be checked against these sounds, し, ち and つ first.
 
 ## Sources
 

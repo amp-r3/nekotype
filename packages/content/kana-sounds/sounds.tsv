@@ -160,7 +160,7 @@ calm	ya	や	ヤ		accepted	calmq_p0_r07	1
 calm	yu	ゆ	ユ		accepted	calmq_p0_r07	2
 calm	yo	よ	ヨ		accepted	calmq_p0_r07	3
 calm	ra	ら	ラ		accepted	calmq_p0_r08	1
-calm	ri	り	リ		accepted	calmq_p0_r08	2
+calm	ri	り	リ		accepted	r5_riC_3	1
 calm	ru	る	ル		accepted	calmq_p0_r08	3
 calm	re	れ	レ		accepted	calmq_p0_r08	4
 calm	ro	ろ	ロ		accepted	calmq_p5_r04	2
@@ -207,9 +207,9 @@ calm	hyo	ひょ	ヒョ		accepted	calmq_p5_r11	1
 calm	mya	みゃ	ミャ		accepted	calmq_p5_r02	4
 calm	myu	みゅ	ミュ		accepted	calmq_p0_r20	2
 calm	myo	みょ	ミョ		accepted	calmq_p0_r20	3
-calm	rya	りゃ	リャ		waiting	r4_hiraC_3	1
-calm	ryu	りゅ	リュ		waiting	r4_hiraC_7	2
-calm	ryo	りょ	リョ		waiting	r4_hiraC_9	3
+calm	rya	りゃ	リャ		accepted	r4_mixC_1	2
+calm	ryu	りゅ	リュ		accepted	r4_hiraC_6	2
+calm	ryo	りょ	リョ		accepted	r1_ruB_2	3
 calm	gya	ぎゃ	ギャ		accepted	calmq_p6_r15	4
 calm	gyu	ぎゅ	ギュ		accepted	calmq_p0_r22	2
 calm	gyo	ぎょ	ギョ		accepted	calmq_p5_r12	5
@@ -229,7 +229,7 @@ calm	fo		フォ		accepted	calmq_p0_r26	4
 calm	va		ヴァ		accepted	calmq_p90_it3	1
 calm	vi		ヴィ		accepted	calmq_p90_it3	2
 calm	vu		ヴ		accepted	calmq_p90_fr1	3
-calm	ve		ヴェ		waiting	v4_ruV_9	5
+calm	ve		ヴェ		accepted	v2_pt_1	4
 calm	vo		ヴォ		accepted	calmq_p90_it2	5
 calm	wi		ウィ		accepted	calmq_p0_r28	1
 calm	we		ウェ		accepted	calmq_p0_r28	2
@@ -243,26 +243,3 @@ calm	dhu		デュ		accepted	calmq_p0_r31	2
 calm	she		シェ		accepted	calmq_p0_r32	1
 calm	je		ジェ		accepted	calmq_p0_r32	2
 calm	che		チェ		accepted	calmq_p5_r06	2
-calm	ve		ヴェ	1	variant	v4_ruV_9	5
-calm	ve		ヴェ	2	variant	v3_ruV_2	3
-calm	ve		ヴェ	3	variant	v4_ruV_9	3
-calm	ve		ヴェ	4	variant	calmq_p90_fr3	4
-calm	ve		ヴェ	5	variant	v2_pt_1	4
-calm	rya	りゃ	リャ	1	variant	r4_hiraC_3	1
-calm	rya	りゃ	リャ	2	variant	r4_hiraC_1	1
-calm	rya	りゃ	リャ	3	variant	r4_mixC_3	2
-calm	rya	りゃ	リャ	4	variant	r4_mixC_1	2
-calm	rya	りゃ	リャ	5	variant	r1_hiraA_2	1
-calm	ryu	りゅ	リュ	1	variant	r4_hiraC_7	2
-calm	ryu	りゅ	リュ	2	variant	r4_hiraC_6	2
-calm	ryu	りゅ	リュ	3	variant	r4_hiraC_3	2
-calm	ryu	りゅ	リュ	4	variant	r4_hiraC_10	2
-calm	ryu	りゅ	リュ	5	variant	r1_ru_1	2
-calm	ryo	りょ	リョ	1	variant	r4_hiraC_9	3
-calm	ryo	りょ	リョ	2	variant	r4_hiraC_7	3
-calm	ryo	りょ	リョ	3	variant	r1_ruB_2	3
-calm	ryo	りょ	リョ	4	variant	r4_hiraC_3	3
-calm	ryo	りょ	リョ	5	variant	r1_ru_1	3
-calm	ri	り	リ	1	variant	r5_riC_2	1
-calm	ri	り	リ	2	variant	r5_riC_3	1
-calm	ri	り	リ	3	variant	r5_riC_1	1

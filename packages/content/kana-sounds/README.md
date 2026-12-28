@@ -4,18 +4,14 @@ The sound of every kana in two synthetic voices, **male** and **calm** (female),
 
 ## State
 
-What the maintainer heard on 2026-12-28:
+The maintainer accepted all 122 sounds of both voices on 2026-12-28, by ear. No variant waits for a choice.
 
-| Voice | Heard                                                                                  | Left                                                          |
-| ----- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| male  | no faults                                                                              | nothing                                                       |
-| calm  | faults in four sounds: ve sounds like "de", and rya, ryu, ryo sound like "bya byu byo" | choose among five new readings of each; the rest has no fault |
-
-- Until a variant is chosen, the set holds variant 1 of the four sounds.
-- ri of the calm voice was not named by the maintainer, but the phoneme recogniser hears "bi" in it. It has three new readings too, and the set keeps the old one.
-- The new readings were judged by measurements only. Nobody has listened to them yet.
+- **male** had no faults.
+- **calm** had four: ve sounded like "de", and rya, ryu, ryo like "bya byu byo". They were read again, and so was ri, in which the phoneme recogniser heard "bi". The variants taken: ve 5, rya 4, ryu 2, ryo 3, ri 2. The others are in the commits of #405.
 
 ## Choose a variant
+
+For the next time `tools/offer.py` puts new variants on the page:
 
 1. Open `listen.html` in a browser, from the disk: it needs no server.
 2. Under "Waiting for a choice", play the variants and press "take this one" on the best one, or "keep the set".
@@ -84,15 +80,15 @@ What a new reading has to respect:
 
 The samples:
 
-| Sample     | Made of                                                                                    | Read with it              |
-| ---------- | ------------------------------------------------------------------------------------------ | ------------------------- |
-| `male_q14` | 14 sounds of the designed male voice                                                       | the first pass of male    |
-| `male_q`   | 9 sounds of the same voice: a shorter sample leaves room for the answer                    | the rest of male          |
-| `calm_q14` | 14 sounds of the designed calm voice                                                       | most of calm              |
-| `calm_q`   | 10 of the 14 sounds                                                                        | the rest of calm          |
-| `calm_r`   | the calm set's own ら, り, れ and ろ; it did not help, because their taps are weak too     | one variant of ryo        |
-| `calm_c`   | five new readings of りゃ, りゅ and りょ with a sounding tap, among five sounds of the set | rya, ryu, ryo and ri      |
-| `calm_v`   | the set's ヴァ, ヴィ and ヴォ and two new readings of ヴェ with a real [v], and plain ones | variants 1, 2 and 3 of ve |
+| Sample     | Made of                                                                                    | Read with it             |
+| ---------- | ------------------------------------------------------------------------------------------ | ------------------------ |
+| `male_q14` | 14 sounds of the designed male voice                                                       | the first pass of male   |
+| `male_q`   | 9 sounds of the same voice: a shorter sample leaves room for the answer                    | the rest of male         |
+| `calm_q14` | 14 sounds of the designed calm voice                                                       | most of calm             |
+| `calm_q`   | 10 of the 14 sounds                                                                        | the rest of calm, ve too |
+| `calm_r`   | the calm set's own ら, り, れ and ろ; it helped little, because their taps are weak too    | ryo                      |
+| `calm_c`   | five new readings of りゃ, りゅ and りょ with a sounding tap, among five sounds of the set | rya, ryu and ri          |
+| `calm_v`   | the set's ヴァ, ヴィ and ヴォ and two new readings of ヴェ with a real [v], and plain ones | nothing in the set       |
 
 ## Design another voice
 
