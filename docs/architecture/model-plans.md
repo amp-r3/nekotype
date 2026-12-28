@@ -64,7 +64,7 @@ The simulator plays the plan on the production fold (`src/policies/word-session.
 
 ## The sentences
 
-`sentences.ts`, exported by `@nekotype/model/session`, says when a sentence of P15 is open ([P15](../spec/p15-spec.md#when-a-sentence-is-open)); the kit of a reading and the simulator call it. `sentenceEntry(text, words)` reads the kana and rules of a text without its spaces and marks, of both tracks, and keys its words by main spelling. `isSentenceOpen(state, sentence, now)` asks that every word be `learned` or `known` in `state.words` and that `isReadable` hold, the rule of a word. `pnpm --filter @nekotype/sim run p15` prints the days the sentences of the committed chunk open and checks the lines of acceptance item 2.
+`sentences.ts`, exported by `@nekotype/model/session`, says when a sentence is open ([Learning: sentences](../spec/learning-sentences.md#when-a-sentence-is-open)); the kit of a reading and the simulator call it. `sentenceEntry(text, words)` reads the kana and rules of a text without its spaces and marks, of both tracks, and keys its words by main spelling. `isSentenceOpen(state, sentence, now)` asks that every word be `learned` or `known` in `state.words` and that `isReadable` hold, the rule of a word. `pnpm --filter @nekotype/sim run p15` prints the days the sentences of the committed chunk open and checks the lines of acceptance item 2.
 
 ## The reason
 

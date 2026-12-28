@@ -4,7 +4,7 @@ import type { ModelState } from './fold';
 import { ITEMS } from './items';
 import { isReadable } from './words';
 
-// When a sentence of P15 is open (docs/spec/p15-spec.md, "When a sentence is open").
+// When a sentence of P15 is open (docs/spec/learning-sentences.md, "When a sentence is open").
 
 /** A sentence as the opening rule reads it. */
 export type SentenceEntry = {

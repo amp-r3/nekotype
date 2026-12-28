@@ -23,7 +23,7 @@
 - **🧠 Mnemonics and stroke order:** a mnemonic for the shape of a kana, and its strokes drawn one by one in the kana's details.
 - **🈁 Words in kana:** `learn words` teaches the meanings of frequent words that are usually written in kana, such as これ and テレビ: read the word, then pick its meaning; the checks come back over days. The rules: [Learning: words](docs/spec/learning-words.md).
 - **📖 Words you can read:** the common words made of the kana you know, each with a card: read it first, then see the reading and the meaning.
-- **💬 Short sentences:** when nothing is due, `read` opens with up to five real sentences from Tatoeba made only of words you have learned, then words. Type the line, recall what it means, compare with the translation and its notes, and say whether it is clear: if not, the sentence comes back once at the end. The rules: [Sentences](docs/spec/p15-spec.md).
+- **💬 Short sentences:** when nothing is due, `read` opens with up to five real sentences from Tatoeba made only of words you have learned, then words. Type the line, recall what it means, compare with the translation and its notes, and say whether it is clear: if not, the sentence comes back once at the end. The rules: [Sentences](docs/spec/learning-sentences.md).
 - **🗃️ Progress on `/progress`:** the kana table, the words in kana, the streak and the activity map, the answer time and the words by row.
 - **☁️ Works without an account:** progress is kept on the device. Signing in with Google or GitHub syncs it between devices.
 - **⚡ Zero-Latency Input:** Driven by an immutable Non-deterministic Finite Automaton (NFA) engine and fine-grained Preact signals. Keystrokes of recall update without component tree re-renders.

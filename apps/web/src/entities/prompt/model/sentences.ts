@@ -2,7 +2,7 @@ import type { ReadingHint } from '@nekotype/engine';
 import { broken, list, number, object, perLanguage, string, strings, texts } from './read-chunk';
 import type { Texts } from './read-chunk';
 
-/** The twelve kinds of forms of a word in a sentence (docs/spec/p15-spec.md, "Forms"). */
+/** The twelve kinds of forms of a word in a sentence (docs/spec/learning-sentences.md, "Forms"). */
 const FORM_KINDS = [
   'not',
   'past',
