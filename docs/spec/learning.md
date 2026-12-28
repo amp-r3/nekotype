@@ -11,6 +11,7 @@ This file holds what the model decides: tracks, unlocking, memory and the foreca
 | [learning-placement.md](learning-placement.md) | The placement test                                                         |
 | [learning-home.md](learning-home.md)           | The `/` screen and the session summary                                     |
 | [learning-words.md](learning-words.md)         | The words learned with their meanings, and their session                   |
+| [learning-sound.md](learning-sound.md)         | What is heard, the tasks by ear and the voices, planned (P10)              |
 
 ## Tracks
 
@@ -82,7 +83,7 @@ The kana whose state rose, or that stayed learned or mastered with their stabili
 
 ## Audio
 
-The session plays the sound of a task's kana through the injected `AudioProvider` ([Architecture](architecture.md)), which plays nothing until P10. What is heard then, and when, is in [P10: Sound](p10-spec.md#what-is-heard-in-a-session). A sound never delays the next task.
+The session plays the sound of a task's kana through the injected `AudioProvider` ([Architecture](architecture.md)), which plays nothing until P10. What is heard then, and when, is in [Learning: sound](learning-sound.md#what-is-heard-in-a-session). A sound never delays the next task.
 
 ## Constants
 

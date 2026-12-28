@@ -48,7 +48,7 @@ type Settings = {
   learn: {
     strictness: Strictness;
     track: 'hiragana' | 'katakana';
-    sound: boolean; // default true; read by nothing. P10 puts a voice in its place (p10-spec.md)
+    sound: boolean; // default true; read by nothing. P10 puts a voice in its place (learning-sound.md)
   };
   updatedAt: number;
 };

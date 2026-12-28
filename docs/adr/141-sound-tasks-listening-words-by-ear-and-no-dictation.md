@@ -1,6 +1,6 @@
 # ADR 141: Sound Tasks: Listening for a Kana, Words by Ear, and No Dictation of a Single Kana
 
-- **Context:** [ADR 099](099-learning-home-methods-and-phases-after-p6.md) planned three sound tasks for P10, all with one voice: listening (sound → kana), dictation (sound → romaji) and minimal pairs (か/が, は/ば/ぱ). [ADR 100](100-knowledge-model-fsrs-planner-and-answer-log.md) gave each a grade. Since then the sounds exist in two voices ([ADR 140](140-kana-sounds-from-designed-voices-under-cc0.md)), and the app teaches words (P13) and sentences (P15) that nobody hears. On 2026-12-28 the maintainer specified P10 ([P10: Sound](../spec/p10-spec.md)).
+- **Context:** [ADR 099](099-learning-home-methods-and-phases-after-p6.md) planned three sound tasks for P10, all with one voice: listening (sound → kana), dictation (sound → romaji) and minimal pairs (か/が, は/ば/ぱ). [ADR 100](100-knowledge-model-fsrs-planner-and-answer-log.md) gave each a grade. Since then the sounds exist in two voices ([ADR 140](140-kana-sounds-from-designed-voices-under-cc0.md)), and the app teaches words (P13) and sentences (P15) that nobody hears. On 2026-12-28 the maintainer specified P10 ([Phases](../spec/phases.md#p10--sound), [Learning: sound](../spec/learning-sound.md)).
 - **Decision:**
   1. **Listening is the one sound task of a single kana.** It takes half of the places in which the session plan gives a learning kana a choice or a build, after a contrast and "hiragana or katakana?". Its grade stays as ADR 100 has it.
   2. **No dictation of a single kana.**

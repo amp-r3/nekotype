@@ -1,33 +1,8 @@
-# P10: Sound
+# Learning: sound
 
-The specification of P10, fixed on 2026-12-28. P10 comes before the release ([P14](phases.md#p14--polish-and-release)). **Everything here is planned (P10); none of it is built.** Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
+How kana, words and sentences are heard, and how they are asked by ear. **Everything here is planned (P10); none of it is built.** What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
 
-Until P10 a learner meets every kana and word through romaji and never hears one. P10 lets the learner hear each kana from its introduction, asks for kana by ear, and then does the same for the words and sentences the learner already meets.
-
-## Scope
-
-**Part A, the kana.** It is complete and can ship without part B.
-
-1. Every learnable kana is heard in the tasks of a session.
-2. **Listening:** a kana is played, the learner picks it from four.
-3. Two voices, chosen in the profile, and a switch of the sound on each device.
-4. `listen` in the kana details, and how well the kana is known by ear.
-5. The mnemonics are checked against the sounds (O15).
-6. `/about` says that the voices are synthetic.
-
-**Part B, the words and the sentences.** It begins only after [a trial](#the-trial).
-
-7. The words of [the set](learning-words.md#the-set) and the [sentences](learning-sentences.md) are heard where they are read.
-8. **`Which one did you hear?`:** a word is played, the learner picks its spelling.
-9. The new words of a word session are asked by ear in its round.
-
-## Out of scope
-
-- **Dictation of a single kana, and か or が as a task of its own** ([ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md)).
-- Sounds for the words outside the set: they stay silent, in the kana session too ([backlog](backlog.md)).
-- A check of the learner's speech, speech synthesis on the device, a choice of speed, a volume control.
-- A session of listening alone, a schedule of its own for listening, two voices in one session.
-- Sound in the placement test and in a fluency run.
+Until P10 a learner meets every kana and word through romaji and never hears one. The kana come first (part A of the phase); [the words and the sentences](#words-and-sentences) are its part B, which waits for [a trial of the voices](phases.md#the-trial-of-the-voices).
 
 ## The voice and the switch
 
@@ -63,7 +38,7 @@ The dialog of a kana ([Progress](progress.md#kana-details)) opens from the table
 | A recall, a build                                                                | the right kana, when the answer ends, a wrong and a revealed one too  |
 | A recognition, a contrast, a transfer, "hiragana or katakana?", "find the error" | the kana asked, after the choice                                      |
 | Listening                                                                        | the kana asked, when the task is shown and again after a wrong choice |
-| A word, a rule introduction, a sentence                                          | nothing in part A; [part B](#where-words-are-heard)                   |
+| A word, a rule introduction, a sentence                                          | [below](#where-words-are-heard); nothing until part B                 |
 | A fluency run, a row of the placement test                                       | nothing: the kana follow each other faster than their sounds          |
 
 - **The sound never gives the answer:** before it, only an introduction and a task by ear play anything.
@@ -101,22 +76,9 @@ This changes the rule of the design system that a session has no sound controls.
 - **Offline** a session has the sounds already loaded, and ordinary tasks in place of those by ear for the rest.
 - **The hot path stays:** a key that ends an answer only starts a sound that is ready. Decoding, fetching and choosing happen outside the key handler ([Frontend](frontend.md#hot-path-d16)).
 
-## Mnemonics
-
-The mnemonics of the 46 basic kana of both scripts, English and Russian, are read beside their sounds (O15), し, ち, つ, ふ and the ら row first. A text that suggests another sound is written again. Claude makes the list of doubtful texts, the maintainer decides on each by ear.
-
 ## Words and sentences
 
-### The trial
-
-Kana are read well by these voices; nobody has heard them read words. So part B begins with a trial, before any of its code:
-
-- **30 words of the set and 5 sentences** in both voices: at least 8 words with っ, 8 with ー or a long vowel, 6 with ん and 4 with a small ゃ, ゅ or ょ.
-- **The accent is checked against a dictionary** of Japanese pitch accent, besides the ear. The dictionary only checks, and nothing of it is shipped.
-- **It passes** when in each voice the maintainer accepts at least 27 of the words and 4 of the sentences, after at most one new reading of each.
-- **If it fails,** P10 closes with part A, and part B goes to the [backlog](backlog.md).
-
-After the trial all the words of the set and all the sentences are made in both voices. As with the kana, a file enters the set only once the maintainer has heard it. They are under CC0 too. The tools of [kana-sounds](../../packages/content/kana-sounds/README.md) stay in the repository until the phase closes.
+All the words of [the set](learning-words.md#the-set) and all the [sentences](learning-sentences.md) have a sound in both voices, under CC0 as the kana. A file enters the set only once the maintainer has heard it. The words outside the set are silent, in the kana session too.
 
 ### Where words are heard
 
@@ -154,14 +116,10 @@ Each word introduced in the session comes back once in its round ([The word sess
 
 - **`packages/engine`:** a kana entry has a `sound`, the name of its file. It is its first spelling, except ぢ, づ and を. The matcher never reads it.
 - **`packages/model`:** the listening task in the session plan, its count in the statistics, `pair` without effects. The plan is told which sounds can be heard and asks nothing of the browser.
-- **`packages/sim`:** `run p10`, planned (P10), prints the lines of acceptance 3 with listening answered as a recognition.
+- **`packages/sim`:** `run p10`, planned (P10), prints the lines of [acceptance 3](phases.md#acceptance) with listening answered as a recognition.
 - **`packages/content`:** the build takes the files of `kana-sounds/mp3` and stops when a kana of the table has no file in a voice.
 - **`apps/web`:** the provider in `shared/lib/audio`, planned (P10), is a chunk of its own in place of the silent one. `play` stays without a result and without an error.
 - **Budgets** ([Budgets and quality](quality.md)): a kana file at most 10 KB, a word 20 KB, a sentence 40 KB, the last two confirmed by the trial. No sound is in the first load.
-
-## The design session
-
-It comes before the code of the screens and draws, at 360px and on a desktop: the two rows of the profile; `listen` and the row `by ear` in the kana details; the listening task before the answer, right, wrong and with no sound; the switch and the two controls in a session; `Which one did you hear?`; the question by ear; `listen` on the word card; the button in the steps of a sentence, whose rows on a phone are full already.
 
 ## Scenarios
 
@@ -178,27 +136,3 @@ It comes before the code of the screens and draws, at 360px and on a desktop: th
 | Fast typing                                           | The sound of the last kana is cut by the next one, and no task waits                           |
 | A word outside the set in the kana session            | It is silent                                                                                   |
 | ちょっと in a word session, new today                 | Read and heard at its introduction, asked by ear in the round                                  |
-
-## Acceptance
-
-Part A:
-
-1. Every learnable kana of both scripts has a sound in both voices, and じ/ぢ, ず/づ and お/を share a file; the build fails on a missing one, `check-budget.mjs` on one over its limit or in the first load.
-2. With a fake provider, each task plays what [the table](#what-is-heard-in-a-session) says and when; nothing plays by itself while the switch is off.
-3. On the simulator, with the lines of P9 met: a beginner has a mean of at least 2 listening tasks a session over the first 30 days, days 14–30 included.
-4. Tests of the plan and the options: the share, a kana with parts, the order of the options, no two that sound the same in either strictness, and today's plan when nothing can be heard.
-5. `can't listen now` writes no event, and no task by ear follows in the session.
-6. The profile chooses the voice, plays it, and syncs it; the switch stays on its device.
-7. `listen` in the kana details plays the chosen voice from every place that opens the dialog, also with the switch off; it is disabled while the sound is missing, and works with the keyboard alone.
-8. A sound that fails or is late delays no task; the latency budgets hold with the sound on.
-9. By hand, recorded in the pull request: the first introduction is heard in iOS Safari and Android Chrome; silent mode and music in the background behave as [above](#loading-and-playing).
-10. `/about` says that the voices are synthetic and names both models; every mnemonic was checked against its sound.
-
-Part B:
-
-11. The trial is recorded with its result; every file of the words and sentences was accepted by the maintainer.
-12. `Which one did you hear?` is given for every word that allows it with three spellings that sound different, and changes no kana, rule or word in the state.
-13. The question by ear records what the question of the round records today, and the lines of `run p13` hold.
-14. Every step fits 280px above the on-screen keyboard at 360px, in both languages.
-
-Both: every text exists in English and in Russian, and a screen reader can do every task by ear without being told the answer.
