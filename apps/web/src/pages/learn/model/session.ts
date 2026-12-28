@@ -304,13 +304,14 @@ export type TaskView =
     }
   | {
       /**
-       * A screen of its own before the round (decision 162), before the closing word (165) or before
-       * the first row of a test (181): it waits for Enter or `start`.
+       * A screen of its own before the round (decision 162), before the closing word (165), before
+       * the first row of a test (181) or before the first sentence of a reading (258): it waits for
+       * Enter or `start`.
        */
       readonly kind: 'break';
       readonly n: number;
       readonly round: RoundPlace | null;
-      readonly of: 'round' | 'closing' | 'test';
+      readonly of: 'round' | 'closing' | 'test' | 'sentences';
       /** The round's kana in their order (`plan.roundKana`); the session's so far (`plan.seen`). */
       readonly keys: readonly LearnKanaKey[];
       /** The first row a test asks, on its opening screen; null on the other breaks. */
@@ -658,7 +659,8 @@ export interface LearnSession {
   /**
    * Starts a reading session on `words`, those the learner can read (P12 plan, D10): a sandbox. It
    * writes no event, asks for no sync and has no forecast or summary; it ends in the phase `read`.
-   * With `sentences` (P15 plan, D9) those come first and take the place of as many words.
+   * With `sentences` (P15 plan, D9) those come first, behind a screen of their own, and take the
+   * place of as many words.
    */
   startReading: (words: readonly WordEntry[], sentences?: SentenceKit | null) => void;
   /**
@@ -1272,7 +1274,13 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       readTotal = reading.size;
       reset();
       sentences = withSentences;
-      showNext();
+      if (sentences === null) {
+        showNext();
+        return;
+      }
+      // Every reading with sentences opens with a screen of its own (decision 258), which takes no
+      // task; `advance` then asks the plan for the first.
+      show({ kind: 'break', n: 0, round: null, of: 'sentences', keys: [], from: null }, null, true);
     },
 
     startWords(next) {

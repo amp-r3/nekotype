@@ -495,6 +495,20 @@
   color: var(--fur);
 }
 
+/* The screen before the first sentence (258): three lines under the title. */
+.nk-break__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 46ch;
+  color: var(--fur-dim);
+}
+
+.nk-break__text p {
+  margin: 0;
+  text-wrap: balance;
+}
+
 /* The test's opening screen (decision 181): three lines under the title. */
 .nk-break__lines {
   display: flex;
@@ -597,8 +611,14 @@
   .nk-task--break .nk-task__card {
     padding: 0;
   }
-  .nk-task--break .nk-task__stage:has(.nk-break__s) {
+  .nk-task--break .nk-task__stage:has(.nk-break__s),
+  .nk-task--break .nk-task__stage:has(.nk-break__text) {
     gap: var(--space-2);
+  }
+  .nk-break__text {
+    gap: 2px;
+    font-size: 14px;
+    line-height: 20px;
   }
   .nk-break__k.is-seen {
     line-height: 24px;
@@ -1324,8 +1344,7 @@
 
 /* ---- The end of a reading session (design decision 201) ----------------------------------------
    A word read wrong has a `miss` bar at the left edge of its tile, which its tooltip names; the same
-   bar beside the number of the words read wrong is its key, and it marks a sentence that is not clear
-   yet (251). */
+   bar beside the number of the words read wrong is its key. */
 
 .nk-tile-miss,
 .nk-read__key {
@@ -1373,6 +1392,26 @@
 .nk-tile-miss > button:hover + .nk-tile-miss__tip,
 .nk-tile-miss > button:focus-visible + .nk-tile-miss__tip {
   opacity: 1;
+}
+
+/* The sentences not clear stand in a box of their own, over the rest (265). */
+.nk-read__groups,
+.nk-read__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  align-self: stretch;
+}
+
+.nk-read__group {
+  gap: var(--space-3);
+}
+
+.nk-read__group.is-unclear {
+  padding: var(--space-4);
+  border: var(--stroke-hair) solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
 }
 
 /* The sentences read (251), their translations in a column of their own; below 640px under them. */

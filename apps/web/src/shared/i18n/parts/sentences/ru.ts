@@ -1,6 +1,10 @@
 import type { sentencesEn } from './en';
 
 export const sentencesRu: Readonly<Record<keyof typeof sentencesEn, string>> = {
+  'sentence.intro.title': 'теперь предложения',
+  'sentence.intro.made': 'Они из слов, которые вы уже выучили.',
+  'sentence.intro.do': 'Наберите строку, вспомните, что она значит, и сравните с переводом.',
+  'sentence.intro.back': 'Если перевод непонятен, предложение вернётся в конце чтения.',
   'sentence.caption': 'предложение',
   'sentence.ask.type': 'наберите ромадзи предложения {text}',
   'sentence.recall.title': 'что это значит?',
@@ -36,5 +40,7 @@ export const sentencesRu: Readonly<Record<keyof typeof sentencesEn, string>> = {
   'sentence.count.many': '{count} предложений',
   'sentence.count.other': '{count} предложения',
   'sentence.list': 'Предложения',
-  'sentence.missed': 'пока неясно',
+  'sentence.missed': 'пока непонятно',
+  'sentence.missed.text': 'стоит перечитать с переводом',
+  'sentence.known': 'понятно',
 };

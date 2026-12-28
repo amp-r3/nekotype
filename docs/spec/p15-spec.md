@@ -1,6 +1,6 @@
 # P15: Sentences
 
-The specification of P15, fixed on 2026-12-26. The release ([P14](phases.md#p14--polish-and-release)) comes after P15. Everything here is built, but for the description of the stored data on `/about`, planned (P14), and what design decisions 258 and 265 changed on the screens after the maintainer's check of 2026-12-28, planned (P15). The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
+The specification of P15, fixed on 2026-12-26. The release ([P14](phases.md#p14--polish-and-release)) comes after P15. Everything here is built, but for the description of the stored data on `/about`, planned (P14). The [research note](../research/2026-12-26-p15-sentences.md) holds the draft of the sentences, the days they open, the widths on a phone and the check of the licence.
 
 A learner of [P13](learning-words.md) knows words but never meets two of them together. P15 puts short real sentences into the reading session, each made only of words the learner has learned. The learner types the line, recalls what it means, sees the translation and says whether it was clear. It is practice: it teaches no grammar and moves no schedule.
 

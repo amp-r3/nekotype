@@ -1,6 +1,11 @@
 // The strings of the sentences of a reading (P15): a chunk of their own, loaded with the code that
 // draws them (`loadSentencesUi`).
 export const sentencesEn = {
+  // The screen before the first sentence (design decision 258).
+  'sentence.intro.title': 'now for sentences',
+  'sentence.intro.made': 'They are made of words you have learned.',
+  'sentence.intro.do': 'Type the line, recall what it means and compare with the translation.',
+  'sentence.intro.back': 'If the translation is not clear, the sentence comes back at the end.',
   // The three steps (design decisions 247, 259, 261–263).
   'sentence.caption': 'sentence',
   'sentence.ask.type': 'type the romaji of the sentence {text}',
@@ -32,7 +37,7 @@ export const sentencesEn = {
   'sentence.form.order': 'firm request',
   'sentence.particle.here': 'a particle: read {said}',
   'sentence.particle.typed': 'a particle: read {said}, typed {typed}',
-  // The screen before a round that brings sentences back (250), and the end (251).
+  // The screen before a round that brings sentences back (250), and the end (251, 265).
   'sentence.round.title': 'once more',
   'sentence.round.back': 'sentences that come back: {count}',
   'sentence.round.line': 'each comes back once, then the end',
@@ -42,4 +47,6 @@ export const sentencesEn = {
   'sentence.count.other': '{count} sentences',
   'sentence.list': 'Sentences',
   'sentence.missed': 'not clear yet',
+  'sentence.missed.text': 'worth reading once more with the translation',
+  'sentence.known': 'clear',
 } as const;

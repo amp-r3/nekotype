@@ -42,6 +42,7 @@ const sentence = (page: Page) => page.locator('.nk-line');
 const recall = (page: Page) => page.locator('.nk-line__ask');
 const translation = (page: Page) => page.locator('.nk-line__meaning');
 const answers = (page: Page) => page.locator('.nk-task__card .nk-opt--meaning');
+const start = (page: Page) => page.getByRole('button', { name: 'start' });
 const readList = (page: Page) =>
   page.evaluate(() => localStorage.getItem('nekotype:read-sentences'));
 
@@ -77,6 +78,15 @@ test('a reading by keyboard alone: the sentences, the words, the round, the end,
   await readOffer(page).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator(FIELD)).toBeFocused();
+
+  // The screen before the first sentence: it takes no task.
+  await expect(page.getByRole('heading', { name: 'now for sentences' })).toBeVisible();
+  await expect(line(page)).toHaveText('reading · 20 tasks');
+  // Said by an effect that runs after the keys are listened for: an earlier Enter would be lost.
+  await expect(page.locator('p[aria-live="polite"]').first()).toContainText(
+    'comes back at the end',
+  );
+  await page.keyboard.press('Enter');
 
   // Enter alone does not pass a sentence: it stops at the translation.
   await expect(line(page)).toHaveText('reading · 1 of 20');
@@ -140,18 +150,20 @@ test('a reading by keyboard alone: the sentences, the words, the round, the end,
   await answer(page, false);
   await expect(line(page)).toHaveText('round · 2 of 2');
   expect(await toTranslation(page)).toBe(read[2]);
-  // `not yet`: it does not come back again and counts as read, with its bar at the end.
+  // `not yet`: it does not come back again and counts as read, and stands in the box at the end.
   await expect(answers(page)).toHaveText(['1not yet will be marked', '2got it go on']);
   await page.keyboard.press('Digit1');
 
   await expect(page.getByRole('heading', { name: 'reading' })).toBeVisible();
   await expect(page.getByTestId('reading-count')).toHaveText('5 sentences, 15 words');
   await expect(page.getByTestId('word-tile')).toHaveCount(15);
-  const listed = page.getByRole('list', { name: 'Sentences' }).getByRole('listitem');
-  await expect(listed).toHaveText(
-    read.map(({ text, translation }, i) =>
-      [text, translation.en, ...(i === 2 ? ['not clear yet'] : [])].join(' '),
-    ),
+  const listed = (name: string) =>
+    page.getByRole('list', { name, exact: true }).getByRole('listitem');
+  const said = ({ text, translation }: Row): string => `${text} ${translation.en}`;
+  await expect(listed('not clear yet')).toHaveText(read.slice(2, 3).map(said));
+  await expect(listed('clear')).toHaveText(read.filter((_, i) => i !== 2).map(said));
+  await expect(page.locator('.nk-read__group.is-unclear')).toContainText(
+    'worth reading once more with the translation',
   );
   await page.keyboard.press('Enter');
   await expect(readOffer(page)).toBeVisible();
@@ -164,6 +176,7 @@ test('a reading by keyboard alone: the sentences, the words, the round, the end,
   const ids = JSON.parse((await readList(page)) ?? 'null') as unknown;
   expect(new Set(ids as number[])).toEqual(new Set(read.map(({ id }) => id)));
   await readOffer(page).click();
+  await start(page).click();
   expect(await onScreen(page)).toBe(open[5]);
   await page.getByRole('button', { name: 'leave session' }).click();
   await expect(readOffer(page)).toBeVisible();
@@ -190,6 +203,7 @@ test('a reading opens with its sentences offline, once it was offered; one left 
   await page.waitForLoadState('networkidle');
   await context.setOffline(true);
   await readOffer(page).click();
+  await start(page).click();
   const row = await toTranslation(page);
   await page.getByRole('button', { name: 'leave session' }).click();
   await expect(page.getByTestId('reading-count')).toHaveText('1 sentence');
@@ -255,6 +269,7 @@ test('from 640px the card of the recall and the two answers stand in one place',
   if (bare === undefined || full === undefined) throw new Error('no such sentences');
   await openReading(page, [bare, full]);
   await readOffer(page).click();
+  await start(page).click();
   const tops: number[] = [];
   const cardsAt = async (): Promise<void> => {
     const at = await answers(page).evaluateAll((cards) =>
@@ -307,6 +322,12 @@ test.describe('on a phone', () => {
         expect.poll(() => bottomOf(selector), step).toBeLessThanOrEqual(280);
 
       await readOffer(page).tap();
+      // The screen before the first sentence, its `start` in view and without the cat.
+      const begin = page.locator('.nk-task__stage button');
+      await expect(page.locator('.nk-break__text p')).toHaveCount(3);
+      await expect(page.locator('.nk-task__stage svg')).toBeHidden();
+      await fits('the first screen', '.nk-task__stage button');
+      await begin.tap();
       for (const [i, expected] of FULL.entries()) {
         await expect(sentence(page)).toHaveAttribute('aria-label', expected.text);
         await fits('typing');

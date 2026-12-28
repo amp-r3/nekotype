@@ -277,7 +277,7 @@ export function wordsBreakProps(
     return partsOf(items).kana === items.length ? 'read.round.line' : 'words.round.each';
   };
   return {
-    progress: roundProgress(wordsRoundUnit(items), items.length),
+    progress: roundProgress(t('session.round'), wordsRoundUnit(items), items.length),
     stage: (
       <>
         <Cat mood="neutral" size={72} className={cat ? 'max-sm:size-14' : 'max-sm:hidden'} />
@@ -302,11 +302,14 @@ export function wordsBreakProps(
   };
 }
 
-/** The session line on the round's screen: `round · 3 kana`, in a word session `round · 6 tasks`. */
-export function roundProgress(unit: PluralKey, count: number): JSX.Element {
+/**
+ * The session line of a screen that counts what comes: `round · 3 kana`, in a word session
+ * `round · 6 tasks`, before the first sentence `reading · 20 tasks`.
+ */
+export function roundProgress(name: string, unit: PluralKey, count: number): JSX.Element {
   return (
     <>
-      <span className="nk-task__kind">{t('session.round')} · </span>
+      <span className="nk-task__kind">{name} · </span>
       {tPluralParts(unit, count).map((part, i) =>
         part.param ? (
           <span key={i} className="nk-task__n">

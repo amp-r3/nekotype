@@ -82,8 +82,10 @@ async function setup(strictness: Strictness = 'learner') {
 type Env = Awaited<ReturnType<typeof setup>>;
 type SentenceView = Extract<TaskView, { kind: 'sentence' }>;
 
+/** Starts a reading and goes past the screen before its first sentence. */
 const start = ({ session }: Env, sentences: readonly Sentence[], words = 0): void => {
   session.startReading(WORDS.slice(0, words), createSentenceKit(sentences));
+  session.advance();
 };
 
 function shown(session: LearnSession): SentenceView {
@@ -142,6 +144,40 @@ const readNow = (): readonly number[] => [...readIds()];
 
 beforeEach(() => {
   clearReadIds();
+});
+
+describe('the screen before the first sentence (P15 plan, D17; decision 258)', () => {
+  const INTRO = { kind: 'break', of: 'sentences', n: 0, round: null, keys: [] };
+
+  it('opens every reading with sentences, takes no task and no tick, and goes on at once', async () => {
+    const env = await setup();
+    const { session, timers } = env;
+    for (let reading = 0; reading < 2; reading++) {
+      session.startReading(WORDS.slice(0, 3), createSentenceKit([GOOD]));
+      expect(session.task.value).toMatchObject(INTRO);
+      expect(session.phase.value).toBe('waiting');
+      expect(session.total).toBe(4);
+      expect(session.misses.value).toEqual([]);
+      expect(timers.tasks.size).toBe(0);
+      // It is not guarded: the first press goes on.
+      session.advance();
+      expect(shown(session)).toMatchObject({ n: 1, step: 'type' });
+    }
+  });
+
+  it('is not there in a reading of words alone', async () => {
+    const env = await setup();
+    env.session.startReading(WORDS.slice(0, 3));
+    expect(env.session.task.value).toMatchObject({ kind: 'word', n: 1 });
+  });
+
+  it('leaves no end when the reading is left on it', async () => {
+    const env = await setup();
+    env.session.startReading(WORDS.slice(0, 3), createSentenceKit([GOOD]));
+    env.session.leave();
+    expect(env.session.phase.value).toBe('idle');
+    expect(env.session.read.value).toBeNull();
+  });
 });
 
 describe('the steps of a sentence (P15 plan, D10)', () => {
@@ -343,6 +379,7 @@ describe('the particles of a line (P15 spec, "Particles")', () => {
   async function takes(of: Sentence, strictness: Strictness, keys: string): Promise<boolean> {
     const { session } = await setup(strictness);
     session.startReading([], createSentenceKit([of]));
+    session.advance();
     let taken = true;
     session.attach({ ...noPort, reject: () => (taken = false) });
     type(session, keys);
