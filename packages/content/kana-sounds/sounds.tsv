@@ -1,0 +1,268 @@
+voice	file	hiragana	katakana	variant	state	reading	place
+male	a	あ	ア		accepted	maleq_p0_r00	1
+male	i	い	イ		accepted	maleq_p1_r00	5
+male	u	う	ウ		accepted	maleq_p0_r00	3
+male	e	え	エ		accepted	maleq_p1_r00	2
+male	o	お	オ		accepted	maleq_p0_r00	5
+male	ka	か	カ		accepted	maleq_p0_r01	1
+male	ki	き	キ		accepted	maleq_p0_r01	2
+male	ku	く	ク		accepted	maleq_p1_r01	1
+male	ke	け	ケ		accepted	maleq_p0_r01	4
+male	ko	こ	コ		accepted	maleq_p0_r01	5
+male	sa	さ	サ		accepted	maleq_p1_r02	4
+male	shi	し	シ		accepted	maleq_p1_r02	5
+male	su	す	ス		accepted	maleq_p1_r02	1
+male	se	せ	セ		accepted	maleq_p0_r02	4
+male	so	そ	ソ		accepted	maleq_p0_r02	5
+male	ta	た	タ		accepted	maleq_p0_r03	1
+male	chi	ち	チ		accepted	maleq_p0_r03	2
+male	tsu	つ	ツ		accepted	maleq_p0_r03	3
+male	te	て	テ		accepted	maleq_p0_r03	4
+male	to	と	ト		accepted	maleq_p0_r03	5
+male	na	な	ナ		accepted	maleq_p0_r04	1
+male	ni	に	ニ		accepted	maleq_p0_r04	2
+male	nu	ぬ	ヌ		accepted	maleq_p1_r04	1
+male	ne	ね	ネ		accepted	maleq_p0_r04	4
+male	no	の	ノ		accepted	maleq_p0_r04	5
+male	ha	は	ハ		accepted	maleq_p1_r05	4
+male	hi	ひ	ヒ		accepted	maleq_p0_r05	2
+male	fu	ふ	フ		accepted	maleq_p0_r05	3
+male	he	へ	ヘ		accepted	maleq_p1_r05	2
+male	ho	ほ	ホ		accepted	maleq_p0_r05	5
+male	ma	ま	マ		accepted	maleq_p1_r06	4
+male	mi	み	ミ		accepted	maleq_p1_r06	5
+male	mu	む	ム		accepted	maleq_p1_r06	1
+male	me	め	メ		accepted	maleq_p1_r06	2
+male	mo	も	モ		accepted	maleq_p1_r06	3
+male	ya	や	ヤ		accepted	maleq_p5_r06	4
+male	yu	ゆ	ユ		accepted	maleq_p1_r07	3
+male	yo	よ	ヨ		accepted	maleq_p1_r07	1
+male	ra	ら	ラ		accepted	maleq_p1_r08	4
+male	ri	り	リ		accepted	maleq_p1_r08	5
+male	ru	る	ル		accepted	maleq_p1_r08	1
+male	re	れ	レ		accepted	maleq_p5_r06	2
+male	ro	ろ	ロ		accepted	maleq_p1_r08	3
+male	wa	わ	ワ		accepted	maleq_p1_r09	3
+male	nn	ん	ン		accepted	maleq_p1_r09	4
+male	ga	が	ガ		accepted	maleq_p1_r10	4
+male	gi	ぎ	ギ		accepted	maleq_p1_r10	5
+male	gu	ぐ	グ		accepted	maleq_p5_r14	5
+male	ge	げ	ゲ		accepted	maleq_p1_r10	2
+male	go	ご	ゴ		accepted	maleq_p1_r10	3
+male	za	ざ	ザ		accepted	maleq_p1_r11	4
+male	ji	じ	ジ		accepted	maleq_p1_r11	5
+male	zu	ず	ズ		accepted	maleq_p1_r11	1
+male	ze	ぜ	ゼ		accepted	maleq_p1_r11	2
+male	zo	ぞ	ゾ		accepted	maleq_p1_r11	3
+male	da	だ	ダ		accepted	maleq_p5_r12	4
+male	de	で	デ		accepted	maleq_p5_r06	5
+male	do	ど	ド		accepted	maleq_p1_r12	1
+male	ba	ば	バ		accepted	maleq_p1_r13	4
+male	bi	び	ビ		accepted	maleq_p1_r13	5
+male	bu	ぶ	ブ		accepted	maleq_p1_r13	1
+male	be	べ	ベ		accepted	maleq_p1_r13	2
+male	bo	ぼ	ボ		accepted	maleq_p1_r13	3
+male	pa	ぱ	パ		accepted	maleq_p5_r05	2
+male	pi	ぴ	ピ		accepted	maleq_p1_r14	5
+male	pu	ぷ	プ		accepted	maleq_p1_r14	1
+male	pe	ぺ	ペ		accepted	maleq_p1_r14	2
+male	po	ぽ	ポ		accepted	maleq_p1_r14	3
+male	kya	きゃ	キャ		accepted	maleq_p1_r15	2
+male	kyu	きゅ	キュ		accepted	maleq_p1_r15	3
+male	kyo	きょ	キョ		accepted	maleq_p1_r15	1
+male	sha	しゃ	シャ		accepted	maleq_p1_r16	2
+male	shu	しゅ	シュ		accepted	maleq_p1_r16	3
+male	sho	しょ	ショ		accepted	maleq_p1_r16	1
+male	cha	ちゃ	チャ		accepted	maleq_p1_r17	2
+male	chu	ちゅ	チュ		accepted	maleq_p1_r17	3
+male	cho	ちょ	チョ		accepted	maleq_p1_r17	1
+male	nya	にゃ	ニャ		accepted	maleq_p5_r01	4
+male	nyu	にゅ	ニュ		accepted	maleq_p1_r18	3
+male	nyo	にょ	ニョ		accepted	maleq_p5_r07	4
+male	hya	ひゃ	ヒャ		accepted	maleq_p1_r19	2
+male	hyu	ひゅ	ヒュ		accepted	maleq_p1_r19	3
+male	hyo	ひょ	ヒョ		accepted	maleq_p1_r19	1
+male	mya	みゃ	ミャ		accepted	maleq_p1_r20	2
+male	myu	みゅ	ミュ		accepted	maleq_p1_r20	3
+male	myo	みょ	ミョ		accepted	maleq_p1_r20	1
+male	rya	りゃ	リャ		accepted	maleq_p5_r14	4
+male	ryu	りゅ	リュ		accepted	maleq_p1_r21	3
+male	ryo	りょ	リョ		accepted	maleq_p1_r21	1
+male	gya	ぎゃ	ギャ		accepted	maleq_p1_r22	2
+male	gyu	ぎゅ	ギュ		accepted	maleq_p1_r22	3
+male	gyo	ぎょ	ギョ		accepted	maleq_p1_r22	1
+male	ja	じゃ	ジャ		accepted	maleq_p1_r23	2
+male	ju	じゅ	ジュ		accepted	maleq_p1_r23	3
+male	jo	じょ	ジョ		accepted	maleq_p1_r23	1
+male	bya	びゃ	ビャ		accepted	maleq_p5_r08	5
+male	byu	びゅ	ビュ		accepted	maleq_p1_r24	3
+male	byo	びょ	ビョ		accepted	maleq_p1_r24	1
+male	pya	ぴゃ	ピャ		accepted	maleq_p5_r02	5
+male	pyu	ぴゅ	ピュ		accepted	maleq_p5_r10	3
+male	pyo	ぴょ	ピョ		accepted	maleq_p1_r25	1
+male	fa		ファ		accepted	maleq_p5_r12	1
+male	fi		フィ		accepted	maleq_p1_r26	4
+male	fe		フェ		accepted	maleq_p5_r13	2
+male	fo		フォ		accepted	maleq_p5_r05	4
+male	va		ヴァ		accepted	male_p90_it1	1
+male	vi		ヴィ		accepted	male_p90_fr3	2
+male	vu		ヴ		accepted	male_p90_it2	3
+male	ve		ヴェ		accepted	male_p90_it3	4
+male	vo		ヴォ		accepted	male_p90_it2	5
+male	wi		ウィ		accepted	maleq_p5_r11	1
+male	we		ウェ		accepted	maleq_p5_r11	3
+male	who		ウォ		accepted	maleq_p1_r28	1
+male	thi		ティ		accepted	maleq_p5_r04	1
+male	twu		トゥ		accepted	maleq_p1_r30	3
+male	dhi		ディ		accepted	maleq_p1_r29	2
+male	dwu		ドゥ		accepted	maleq_p1_r30	2
+male	thu		テュ		accepted	maleq_p5_r07	1
+male	dhu		デュ		accepted	maleq_p5_r09	1
+male	she		シェ		accepted	maleq_p1_r32	2
+male	je		ジェ		accepted	maleq_p1_r32	3
+male	che		チェ		accepted	maleq_p5_r13	4
+calm	a	あ	ア		accepted	calmq_p0_r00	1
+calm	i	い	イ		accepted	calmq_p0_r00	2
+calm	u	う	ウ		accepted	calmq_p0_r00	3
+calm	e	え	エ		accepted	calmq_p0_r00	4
+calm	o	お	オ		accepted	calmq_p5_r02	1
+calm	ka	か	カ		accepted	calmq_p0_r01	1
+calm	ki	き	キ		accepted	calmq_p0_r01	2
+calm	ku	く	ク		accepted	calmq_p0_r01	3
+calm	ke	け	ケ		accepted	calmq_p6_r08	2
+calm	ko	こ	コ		accepted	calmq_p6_r13	1
+calm	sa	さ	サ		accepted	calmq_p0_r02	1
+calm	shi	し	シ		accepted	calmq_p0_r02	2
+calm	su	す	ス		accepted	calmq_p0_r02	3
+calm	se	せ	セ		accepted	calmq_p6_r01	4
+calm	so	そ	ソ		accepted	calmq_p5_r07	4
+calm	ta	た	タ		accepted	calmq_p0_r03	1
+calm	chi	ち	チ		accepted	calmq_p5_r07	1
+calm	tsu	つ	ツ		accepted	calmq_p0_r03	3
+calm	te	て	テ		accepted	calmq_p0_r03	4
+calm	to	と	ト		accepted	calmq_p0_r03	5
+calm	na	な	ナ		accepted	calmq_p0_r04	1
+calm	ni	に	ニ		accepted	calmq_p0_r04	2
+calm	nu	ぬ	ヌ		accepted	calmq_p0_r04	3
+calm	ne	ね	ネ		accepted	calmq_p0_r04	4
+calm	no	の	ノ		accepted	calmq_p0_r04	5
+calm	ha	は	ハ		accepted	calmq_p0_r05	1
+calm	hi	ひ	ヒ		accepted	calmq_p0_r05	2
+calm	fu	ふ	フ		accepted	calmq_p0_r05	3
+calm	he	へ	ヘ		accepted	calmq_p6_r17	2
+calm	ho	ほ	ホ		accepted	calmq_p5_r01	1
+calm	ma	ま	マ		accepted	calmq_p6_r06	3
+calm	mi	み	ミ		accepted	calmq_p0_r06	2
+calm	mu	む	ム		accepted	calmq_p0_r06	3
+calm	me	め	メ		accepted	calmq_p0_r06	4
+calm	mo	も	モ		accepted	calmq_p0_r06	5
+calm	ya	や	ヤ		accepted	calmq_p0_r07	1
+calm	yu	ゆ	ユ		accepted	calmq_p0_r07	2
+calm	yo	よ	ヨ		accepted	calmq_p0_r07	3
+calm	ra	ら	ラ		accepted	calmq_p0_r08	1
+calm	ri	り	リ		accepted	calmq_p0_r08	2
+calm	ru	る	ル		accepted	calmq_p0_r08	3
+calm	re	れ	レ		accepted	calmq_p0_r08	4
+calm	ro	ろ	ロ		accepted	calmq_p5_r04	2
+calm	wa	わ	ワ		accepted	calmq_p0_r09	3
+calm	nn	ん	ン		accepted	calmq_p0_r09	2
+calm	ga	が	ガ		accepted	calmq_p0_r10	1
+calm	gi	ぎ	ギ		accepted	calmq_p6_r17	4
+calm	gu	ぐ	グ		accepted	calmq_p0_r10	3
+calm	ge	げ	ゲ		accepted	calmq_p0_r10	4
+calm	go	ご	ゴ		accepted	calmq_p0_r10	5
+calm	za	ざ	ザ		accepted	calmq_p5_r11	4
+calm	ji	じ	ジ		accepted	calmq_p0_r11	2
+calm	zu	ず	ズ		accepted	calmq_p0_r11	3
+calm	ze	ぜ	ゼ		accepted	calmq_p5_r09	1
+calm	zo	ぞ	ゾ		accepted	calmq_p0_r11	5
+calm	da	だ	ダ		accepted	calmq_p0_r12	1
+calm	de	で	デ		accepted	calmq_p6_r08	3
+calm	do	ど	ド		accepted	calmq_p5_r08	2
+calm	ba	ば	バ		accepted	calmq_p5_r09	3
+calm	bi	び	ビ		accepted	calmq_p0_r13	2
+calm	bu	ぶ	ブ		accepted	calmq_p0_r13	3
+calm	be	べ	ベ		accepted	calmq_p0_r13	4
+calm	bo	ぼ	ボ		accepted	calmq_p0_r13	5
+calm	pa	ぱ	パ		accepted	calmq_p5_r03	2
+calm	pi	ぴ	ピ		accepted	calmq_p0_r14	2
+calm	pu	ぷ	プ		accepted	calmq_p0_r14	3
+calm	pe	ぺ	ペ		accepted	calmq_p0_r14	4
+calm	po	ぽ	ポ		accepted	calmq_p0_r14	5
+calm	kya	きゃ	キャ		accepted	calmq_p6_r05	5
+calm	kyu	きゅ	キュ		accepted	calmq_p0_r15	2
+calm	kyo	きょ	キョ		accepted	calmq_p5_r00	5
+calm	sha	しゃ	シャ		accepted	calmq_p6_r11	5
+calm	shu	しゅ	シュ		accepted	calmq_p0_r16	2
+calm	sho	しょ	ショ		accepted	calmq_p0_r16	3
+calm	cha	ちゃ	チャ		accepted	calmq_p6_r03	2
+calm	chu	ちゅ	チュ		accepted	calmq_p0_r17	2
+calm	cho	ちょ	チョ		accepted	calmq_p5_r13	3
+calm	nya	にゃ	ニャ		accepted	calmq_p6_r12	1
+calm	nyu	にゅ	ニュ		accepted	calmq_p0_r18	2
+calm	nyo	にょ	ニョ		accepted	calmq_p5_r11	5
+calm	hya	ひゃ	ヒャ		accepted	calmq_p6_r18	4
+calm	hyu	ひゅ	ヒュ		accepted	calmq_p6_r18	2
+calm	hyo	ひょ	ヒョ		accepted	calmq_p5_r11	1
+calm	mya	みゃ	ミャ		accepted	calmq_p5_r02	4
+calm	myu	みゅ	ミュ		accepted	calmq_p0_r20	2
+calm	myo	みょ	ミョ		accepted	calmq_p0_r20	3
+calm	rya	りゃ	リャ		waiting	r4_hiraC_3	1
+calm	ryu	りゅ	リュ		waiting	r4_hiraC_7	2
+calm	ryo	りょ	リョ		waiting	r4_hiraC_9	3
+calm	gya	ぎゃ	ギャ		accepted	calmq_p6_r15	4
+calm	gyu	ぎゅ	ギュ		accepted	calmq_p0_r22	2
+calm	gyo	ぎょ	ギョ		accepted	calmq_p5_r12	5
+calm	ja	じゃ	ジャ		accepted	calmq_p0_r23	1
+calm	ju	じゅ	ジュ		accepted	calmq_p0_r23	2
+calm	jo	じょ	ジョ		accepted	calmq_p0_r23	3
+calm	bya	びゃ	ビャ		accepted	calmq_p5_r08	3
+calm	byu	びゅ	ビュ		accepted	calmq_p6_r15	3
+calm	byo	びょ	ビョ		accepted	calmq_p0_r24	3
+calm	pya	ぴゃ	ピャ		accepted	calmq_p6_r19	5
+calm	pyu	ぴゅ	ピュ		accepted	calmq_p6_r07	5
+calm	pyo	ぴょ	ピョ		accepted	calmq_p5_r14	3
+calm	fa		ファ		accepted	calmq_p0_r26	1
+calm	fi		フィ		accepted	calmq_p0_r26	2
+calm	fe		フェ		accepted	calmq_p6_r10	2
+calm	fo		フォ		accepted	calmq_p0_r26	4
+calm	va		ヴァ		accepted	calmq_p90_it3	1
+calm	vi		ヴィ		accepted	calmq_p90_it3	2
+calm	vu		ヴ		accepted	calmq_p90_fr1	3
+calm	ve		ヴェ		waiting	v4_ruV_9	5
+calm	vo		ヴォ		accepted	calmq_p90_it2	5
+calm	wi		ウィ		accepted	calmq_p0_r28	1
+calm	we		ウェ		accepted	calmq_p0_r28	2
+calm	who		ウォ		accepted	calmq_p0_r28	3
+calm	thi		ティ		accepted	calmq_p5_r00	1
+calm	twu		トゥ		accepted	calmq_p6_r16	4
+calm	dhi		ディ		accepted	calmq_p6_r13	2
+calm	dwu		ドゥ		accepted	calmq_p5_r11	3
+calm	thu		テュ		accepted	calmq_p6_r03	5
+calm	dhu		デュ		accepted	calmq_p0_r31	2
+calm	she		シェ		accepted	calmq_p0_r32	1
+calm	je		ジェ		accepted	calmq_p0_r32	2
+calm	che		チェ		accepted	calmq_p5_r06	2
+calm	ve		ヴェ	1	variant	v4_ruV_9	5
+calm	ve		ヴェ	2	variant	v3_ruV_2	3
+calm	ve		ヴェ	3	variant	v4_ruV_9	3
+calm	ve		ヴェ	4	variant	calmq_p90_fr3	4
+calm	ve		ヴェ	5	variant	v2_pt_1	4
+calm	rya	りゃ	リャ	1	variant	r4_hiraC_3	1
+calm	rya	りゃ	リャ	2	variant	r4_hiraC_1	1
+calm	rya	りゃ	リャ	3	variant	r4_mixC_3	2
+calm	rya	りゃ	リャ	4	variant	r4_mixC_1	2
+calm	rya	りゃ	リャ	5	variant	r1_hiraA_2	1
+calm	ryu	りゅ	リュ	1	variant	r4_hiraC_7	2
+calm	ryu	りゅ	リュ	2	variant	r4_hiraC_6	2
+calm	ryu	りゅ	リュ	3	variant	r4_hiraC_3	2
+calm	ryu	りゅ	リュ	4	variant	r4_hiraC_10	2
+calm	ryu	りゅ	リュ	5	variant	r1_ru_1	2
+calm	ryo	りょ	リョ	1	variant	r4_hiraC_9	3
+calm	ryo	りょ	リョ	2	variant	r4_hiraC_7	3
+calm	ryo	りょ	リョ	3	variant	r1_ruB_2	3
+calm	ryo	りょ	リョ	4	variant	r4_hiraC_3	3
+calm	ryo	りょ	リョ	5	variant	r1_ru_1	3
+calm	ri	り	リ	1	variant	r5_riC_2	1
+calm	ri	り	リ	2	variant	r5_riC_3	1
+calm	ri	り	リ	3	variant	r5_riC_1	1
