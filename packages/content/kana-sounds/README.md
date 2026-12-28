@@ -31,31 +31,55 @@ What the maintainer heard on 2026-12-28:
 | `readings.tsv` | one row per request to the engine, in the order they ran: the sample of the voice, the text and the seed |
 | `voices/`      | the samples that tell the engine whose voice to read in, each with the text said in it                   |
 | `listen.html`  | the page to listen to the sounds, to mark the bad ones and to choose the variants                        |
-| `tools/`       | the scripts: [Read the sounds again](#read-the-sounds-again), [Change the files](#change-the-files)      |
+| `tools/`       | the scripts of the sections below; `tools/voice/` designs a voice and reads a whole set in it            |
 
 - **122 sounds.** Hiragana and katakana of one kana share a file. ぢ, づ and を have none: they use the files of じ, ず and お.
 - **Names** are the romaji of the kana table. The less obvious ones: `nn` is ん, `who` ウォ, `thi` ティ, `dhi` ディ, `twu` トゥ, `dwu` ドゥ, `thu` テュ, `dhu` デュ.
 - **State** in `sounds.tsv`: `accepted` was heard by the maintainer, `waiting` is variant 1 until one is chosen, `variant` is a file of `calm-variants`.
 - **`place`** is the number of the sound in its reading, from 1.
+- **The tools are research scripts.** They leave with the pull request that records the decision on the sounds, or with the next one ([ADR 134](../../../docs/adr/134-staged-checks-before-a-commit-and-research-scripts-removed.md)).
+
+## Set up
+
+Everything runs on this computer, without a server. The scripts were run in WSL, the engine and the recogniser on Windows.
+
+```bash
+pip install numpy==2.5.5 scipy==1.18.1 soundfile==0.14.0 praat-parselmouth==0.4.7   # Python 3.12, and ffmpeg 6.1
+export AUDIO_CPP=<folder of audiocpp_cli> KANA_MODELS=<folder of the two .gguf files>
+```
+
+- **Engine:** [audio.cpp](https://github.com/0xShug0/audio.cpp/releases/tag/v0.7.4) 0.7.4, the Vulkan build, on a video card with 8 GB. The one that VoiceStudio installs on Windows was used.
+- **[Qwen3-TTS 1.7B Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base)** (Apache-2.0) makes every reading: [qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf](https://huggingface.co/audio-cpp/audio.cpp-gguf/blob/main/Qwen3-TTS-12Hz-1.7B-Base-GGUF/qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf), 2.7 GB, SHA-256 `92641a8022d521efd79a5db45e952589b3f2b781680f9abfcf26f075d37b86c6`.
+- **[Irodori-TTS-v4-Small](https://huggingface.co/Aratako/Irodori-TTS-v4-Small)** (MIT) designs a voice: [irodori-tts-v4-small-f16.gguf](https://huggingface.co/audio-cpp/audio.cpp-gguf/blob/main/Irodori-TTS-v4-Small-GGUF/irodori-tts-v4-small-f16.gguf), 1.8 GB, SHA-256 `9bf7e431597f21d1ee4fd48fd4f0bbdc83c83ba6f47c6e4ea0557cbf69aaeda5`.
+- **[The recogniser](https://huggingface.co/prj-beatrice/japanese-hubert-base-phoneme-ctc-v4)** (Apache-2.0) judges: `judge.py` and `recogniser.py` take the folder with its files. They need a Python with torch 2.8.0 and transformers 5.15.1, such as the one of VoiceStudio.
+- **Work folder:** any folder outside the repository. The scripts put their readings and cuts there.
 
 ## Read the sounds again
 
 `tools/render.py` repeats every reading and compares the sounds with `flac/`. On the machine they were made on, all 267 come out bit for bit.
 
 ```bash
-pip install numpy==2.5.5 scipy==1.18.1 soundfile==0.14.0   # and ffmpeg 6.1
-export AUDIO_CPP=<folder of audiocpp_cli> KANA_MODELS=<folder of the model>
-python3 tools/render.py <work folder>          # about 10 minutes; or name the batches of readings.tsv
+python3 tools/render.py <work folder>          # about 13 minutes; or name the batches of readings.tsv
 ```
 
-- **Engine:** [audio.cpp](https://github.com/0xShug0/audio.cpp) 0.7.4, the Vulkan build, on a video card with 8 GB. The one that VoiceStudio installs on Windows was used, run from WSL.
-- **Model:** `qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf` from [audio-cpp/audio.cpp-gguf](https://huggingface.co/audio-cpp/audio.cpp-gguf), 2,695,186,240 bytes, SHA-256 `92641a8022d521efd79a5db45e952589b3f2b781680f9abfcf26f075d37b86c6`: [Qwen3-TTS 1.7B Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base), Apache-2.0.
+## Make new variants of a sound
+
+```bash
+python3 tools/again.py <work folder> t1 calm_c Japanese 301-310 "りゃ。りゅ。りょ。" "リャ リュ リョ"
+python3 tools/judge.py <work folder> t1 <folder of the recogniser>
+python3 tools/offer.py <work folder> t1 calm rya=t1_303-1,t1_301-1
+```
+
+1. `again.py` reads the text once with each seed, in the voice of a sample, and cuts the readings into finished sounds, in the folder `new` of the work folder.
+2. `judge.py` ranks the cuts. It learns the start of each consonant from the accepted sounds and is rough: the four sounds heard as wrong come only in the lower half of their readings. Listen to the best ten.
+3. `offer.py` puts the cuts you name on the page as variants, with their files and rows. Then [choose](#choose-a-variant).
 
 What a new reading has to respect:
 
 - **Read a row, not a single kana:** `か。き。く。け。こ。` The model garbles a kana that stands alone.
 - **The sample sets the manner, not only the voice.** For a clear り or りゃ the sample needs one: `calm_c` was made for that, `calm_v` for ヴ.
 - **ヴ is read in a language that has [v]:** Russian, Italian or French. In Japanese the model says [b].
+- **For another manner make another sample:** `tools/sample.py` joins sounds that are said as the new ones have to be.
 - **A sample is at most about 11 seconds long,** or the video memory runs out.
 
 The samples:
@@ -63,12 +87,33 @@ The samples:
 | Sample     | Made of                                                                                    | Read with it              |
 | ---------- | ------------------------------------------------------------------------------------------ | ------------------------- |
 | `male_q14` | 14 sounds of the designed male voice                                                       | the first pass of male    |
-| `male_q`   | 9 of its sounds: a shorter sample leaves room for the answer                               | the rest of male          |
+| `male_q`   | 9 sounds of the same voice: a shorter sample leaves room for the answer                    | the rest of male          |
 | `calm_q14` | 14 sounds of the designed calm voice                                                       | most of calm              |
-| `calm_q`   | 10 of its sounds                                                                           | the rest of calm          |
+| `calm_q`   | 10 of the 14 sounds                                                                        | the rest of calm          |
 | `calm_r`   | the calm set's own ら, り, れ and ろ; it did not help, because their taps are weak too     | one variant of ryo        |
 | `calm_c`   | five new readings of りゃ, りゅ and りょ with a sounding tap, among five sounds of the set | rya, ryu, ryo and ri      |
 | `calm_v`   | the set's ヴァ, ヴィ and ヴォ and two new readings of ヴェ with a real [v], and plain ones | variants 1, 2 and 3 of ve |
+
+## Design another voice
+
+`recogniser.py` runs in a second terminal and answers the other scripts; the rest takes about 5 minutes for one voice, without the listening.
+
+```bash
+cd tools/voice
+python3 recogniser.py <work folder> <folder of the recogniser>
+python3 design.py <work folder> caption bright "<description in Japanese>"   # five voices: listen and choose a seed
+python3 design.py <work folder> rows bright 2                               # more rows in the voice of seed 2
+python3 design.py <work folder> sample bright bright_q 240 10               # a sample of its 10 clearest sounds near 240 Hz
+python3 passes.py <work folder> bright bright_q 0                           # reads every row once
+python3 choose.py <work folder> bright                                      # takes the best cut of each sound
+python3 passes.py <work folder> bright bright_q weak:5 v                    # the doubtful sounds and the row ヴ again
+python3 choose.py <work folder> bright
+```
+
+The finished sounds are in the folder `final` of the work folder, as WAV and MP3, and a report beside them says which ones are doubtful. The two voices of the set began with these descriptions:
+
+- **calm, seed 2:** 落ち着いた若い女性の声。柔らかく澄んだ声質。日本語教師のように、一音ずつ、はっきりと丁寧に発音している。静かなスタジオで録音された、ノイズのないクリアな音質。
+- **male, seed 1:** 落ち着いた大人の男性の声。低めで柔らかい声質。日本語教師のように、一音ずつ、はっきりと丁寧に発音している。静かなスタジオで録音された、ノイズのないクリアな音質。
 
 ## Change the files
 

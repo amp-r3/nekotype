@@ -34,6 +34,10 @@ def accept(voice, choices):
         now.update(state="accepted", reading=taken["reading"], place=taken["place"])
         sounds = [s for s in sounds if s not in variants]
         print(f"{voice} {now['file']}: {'variant ' + taken['variant'] if taken is not now else 'kept'}")
+    for kind in ("flac", "mp3"):
+        folder = tables.HERE / kind / f"{voice}-variants"
+        if folder.exists() and not any(folder.iterdir()):
+            folder.rmdir()
     tables.save("sounds.tsv", sounds)
     update_page(sounds)
 
@@ -54,9 +58,12 @@ def update_page(sounds):
     )
     page = tables.HERE / "listen.html"
     line = f"const VARIANTS = {{ {text} }};" if text else "const VARIANTS = {};"
-    page.write_text(
-        re.sub(r"const VARIANTS = \{.*\};", line, page.read_text(encoding="utf-8")), encoding="utf-8"
+    html, found = re.subn(
+        r"const VARIANTS = \{.*?\};", line, page.read_text(encoding="utf-8"), flags=re.DOTALL
     )
+    if found != 1:
+        raise SystemExit("listen.html has no list of variants to update")
+    tables.write(page, html)
 
 
 if __name__ == "__main__":

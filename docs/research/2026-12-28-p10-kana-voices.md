@@ -55,7 +55,7 @@ The recogniser is weak where the ear is not: it has no [v], and it hardly knows 
 A Japanese r is a tap: the tongue touches the ridge for a moment while the voice goes on. The voice stays audible during the touch. In a [b] or a [d] the mouth is closed, almost nothing but a low hum passes, and the release bursts.
 
 - **リャ, リュ, リョ.** In the accepted male sounds the touch keeps sounding: between 1.2 and 4 kHz it is 15 to 34 dB weaker than the vowel. In the rejected ones it is 44 to 51 dB weaker, so only the hum is left, and the ear takes it for a [b].
-- **ヴェ.** The rejected sound starts with a jump of 35 dB within 10 ms, a release of the tongue. That is a [d]; a [v] has no such jump.
+- **ヴェ.** The rejected sound starts with a jump of 34 dB within 10 ms, a release of the tongue as in で. In the accepted male ヴェ the jump is 21 dB.
 
 The cause was the sample: it had only ら and る of the r row, and their taps were weak. **The model copies the manner of the sample, not only the voice.** A new sample, made of the few readings whose tap keeps sounding, gave such a tap in nearly every reading after it. For ヴェ the new sample holds a real [v], and the row is read in Russian (Вэ. Ва. Вэ. Во. Вэ.).
 
@@ -65,11 +65,11 @@ The five sounds took 119 more readings, in Japanese and, for some, in Russian, F
 
 | Sound | Variants | The touch against the vowel (rejected → new) | Start sounds like r or v, 0 to 1 (rejected → variant 1) |
 | ----- | -------- | -------------------------------------------- | ------------------------------------------------------- |
-| リャ  | 5        | −46 → −12 to −22 dB                          | 0.67 → 0.96                                             |
+| リャ  | 5        | −45 → −12 to −22 dB                          | 0.67 → 0.96                                             |
 | リュ  | 5        | −51 → −18 to −31 dB                          | 0.50 → 0.97                                             |
 | リョ  | 5        | −44 → −2 to −36 dB                           | 0.71 → 0.97                                             |
-| ヴェ  | 5        | jump at the start: 35 → 3 to 11 dB           | 0.01 → 0.88                                             |
-| リ    | 3        | −37 → −8 to −19 dB                           | 0.33 → 0.98                                             |
+| ヴェ  | 5        | jump at the start: 34 → 3 to 11 dB           | 0.01 → 0.88                                             |
+| リ    | 3        | −37 → −8 to −22 dB                           | 0.33 → 0.98                                             |
 
 - **The last column** is a classifier of the first 250 ms of a sound, trained on the other voices. It names the right kind of consonant for 79 of 80 sounds of the male voice and 65 of 76 of the calm one.
 - **The measurements agree with the ear on the four faults.** Among all readings of the same sound, the rejected ones rank 44th of 63 (リャ), 46th of 64 (リュ), 47th of 64 (リョ) and 106th of 120 (ヴェ).

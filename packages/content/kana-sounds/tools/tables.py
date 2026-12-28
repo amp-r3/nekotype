@@ -7,18 +7,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 FFMPEG = ["ffmpeg", "-v", "error", "-y"]
 MP3 = ["-ac", "1", "-c:a", "libmp3lame", "-b:a", "96k"]
-FLAC = [
-    "-map_metadata",
-    "-1",
-    "-fflags",
-    "+bitexact",
-    "-c:a",
-    "flac",
-    "-compression_level",
-    "12",
-    "-metadata_header_padding",
-    "0",
-]
+FLAC = ["-map_metadata", "-1", "-fflags", "+bitexact", "-c:a", "flac", "-compression_level", "12"]
+FLAC += ["-metadata_header_padding", "0"]
 
 
 def rows(name):
@@ -26,28 +16,49 @@ def rows(name):
         return list(csv.DictReader(file, delimiter="\t"))
 
 
+def write(path, text):
+    """With the line ends of the repository, on Windows too."""
+    with open(path, "w", encoding="utf-8", newline="\n") as file:
+        file.write(text)
+
+
 def save(name, table):
     lines = ["\t".join(r) for r in [table[0].keys(), *(r.values() for r in table)]]
-    (HERE / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write(HERE / name, "\n".join(lines) + "\n")
 
 
 def place_of(sound):
     """The folder and the name of a sound: calm/ryu, or calm-variants/ryu-2."""
-    return (
-        f"{sound['voice']}-variants/{sound['file']}-{sound['variant']}"
-        if sound["variant"]
-        else f"{sound['voice']}/{sound['file']}"
+    if sound["variant"]:
+        return f"{sound['voice']}-variants/{sound['file']}-{sound['variant']}"
+    return f"{sound['voice']}/{sound['file']}"
+
+
+def encode(wav, file):
+    """A finished sound or a sample as FLAC or MP3, by the name of the file."""
+    file.parent.mkdir(exist_ok=True)
+    subprocess.run(
+        [*FFMPEG, "-i", str(wav), *(FLAC if file.suffix == ".flac" else MP3), str(file)], check=True
     )
 
 
+def put(wav, sound):
+    for kind in ("flac", "mp3"):
+        encode(wav, HERE / kind / f"{place_of(sound)}.{kind}")
+
+
 def samples(work, names):
-    """Unpacks samples of the voices for the engine; returns {name: (WAV file, what is said in it)}."""
-    folder = Path(work) / "refs"
+    """The samples of the voices for the engine; returns {name: (WAV file, what is said in it)}.
+
+    A sample that voices/ does not have is a new one: sample.py puts it into <work>/samples.
+    """
+    folder = Path(work) / "samples"
     folder.mkdir(parents=True, exist_ok=True)
     found = {}
     for name in sorted(names):
-        wav = folder / f"{name}.wav"
-        if not wav.exists():
-            subprocess.run([*FFMPEG, "-i", str(HERE / f"voices/{name}.flac"), str(wav)], check=True)
-        found[name] = wav, (HERE / f"voices/{name}.txt").read_text(encoding="utf-8").strip()
+        wav, kept = folder / f"{name}.wav", HERE / f"voices/{name}.flac"
+        if kept.exists():
+            subprocess.run([*FFMPEG, "-i", str(kept), str(wav)], check=True)
+        said = (HERE / "voices" if kept.exists() else folder) / f"{name}.txt"
+        found[name] = wav, said.read_text(encoding="utf-8").strip()
     return found

@@ -1,8 +1,8 @@
 batch	reading	sample	language	text	seed	limit
 maleq_p0	maleq_p0_r00	male_q14	Japanese	あ。い。う。え。お。	1000	120
-maleq_p0	maleq_p0_r01	male_q14	Japanese	か。き。く。け。こ。	1001	120
-maleq_p0	maleq_p0_r02	male_q14	Japanese	さ。し。す。せ。そ。	1002	120
-maleq_p0	maleq_p0_r03	male_q14	Japanese	た。ち。つ。て。と。	1003	120
+maleq_p0	maleq_p0_r01	male_q14	Japanese	か。き。く。け。こ。	8920	120
+maleq_p0	maleq_p0_r02	male_q14	Japanese	さ。し。す。せ。そ。	8921	120
+maleq_p0	maleq_p0_r03	male_q14	Japanese	た。ち。つ。て。と。	8922	120
 maleq_p0	maleq_p0_r04	male_q14	Japanese	な。に。ぬ。ね。の。	1004	120
 maleq_p0b	maleq_p0_r05	male_q14	Japanese	は。ひ。ふ。へ。ほ。	8924	78
 maleq_p1	maleq_p1_r00	male_q	Japanese	う。え。お。あ。い。	2000	78

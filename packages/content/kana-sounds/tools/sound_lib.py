@@ -22,13 +22,6 @@ def mono(audio):
     return audio.mean(axis=1) if audio.ndim == 2 else audio
 
 
-def resample(audio, rate, target):
-    if rate == target:
-        return audio
-    g = np.gcd(int(rate), int(target))
-    return resample_poly(audio, target // g, rate // g)
-
-
 def highpass(audio, rate, cut=60.0):
     return sosfiltfilt(butter(4, cut, "highpass", fs=rate, output="sos"), audio)
 
