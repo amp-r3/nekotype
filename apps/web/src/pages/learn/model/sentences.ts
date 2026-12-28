@@ -62,7 +62,7 @@ export function openSentenceKit(
 
 /** The kit of one reading that begins with `picked`. */
 export function createSentenceKit(picked: readonly Sentence[]): SentenceKit {
-  /** The sentences whose translation was shown, in the order given: was the last answer `not yet`? */
+  /** The sentences whose translation was shown, in the order given: was it not clear in the last answer? */
   const unclear = new Map<Sentence, boolean>();
 
   return {
@@ -85,7 +85,7 @@ export function createSentenceKit(picked: readonly Sentence[]): SentenceKit {
 }
 
 /**
- * The sentences, then the plan of the words, whose round of kana the sentences answered `not yet`
+ * The sentences, then the plan of the words, whose round of kana the sentences answered `once more`
  * follow. They are settled once, after the last word: an answer in the round adds none.
  */
 function sentencePlan(
@@ -181,8 +181,9 @@ function sentenceTask({ sentence }: SentenceTask, ctx: TaskContext, kept: Kept):
 }
 
 /**
- * The two answers under a translation: 0 is `not yet`, 1 `got it`. Nothing else goes on from it, and
- * it takes nothing in its first `MEANING_GUARD_MS`, as a question about a meaning does.
+ * The two answers under a translation: 0 is `once more`, in the round `not yet`, 1 `got it`. Nothing
+ * else goes on from it, and it takes nothing in its first `MEANING_GUARD_MS`, as a question about a
+ * meaning does.
  */
 function answerRun(sentence: Sentence, ctx: TaskContext, kept: Kept): TaskRun {
   let shownAt: number | null = null;

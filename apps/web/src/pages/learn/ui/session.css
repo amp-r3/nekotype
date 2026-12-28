@@ -703,7 +703,7 @@
   margin-left: var(--space-2);
   color: var(--fur-dim);
 }
-/* A line under a meaning or a translation: a changed form, a note, how a particle is read (249, 252). */
+/* A line under a meaning: how a particle is read (252). */
 .nk-word__line {
   display: block;
   max-width: 52ch;
@@ -733,11 +733,50 @@
 .nk-line.is-marked .nk-word__reading {
   margin-top: var(--space-1);
 }
-/* The stage keeps one height through the three steps, with room for three lines; the answers follow
-   it (249, 257). */
+/* The recall: the cat asks (259). */
+.nk-line__ask {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  text-align: left;
+}
+.nk-line__q,
+.nk-line__d {
+  display: block;
+}
+.nk-line__q {
+  color: var(--fur);
+}
+.nk-line__d {
+  color: var(--fur-dim);
+  text-wrap: balance;
+}
+/* The translation, and under it its notes: the kana, then what it is (261). */
+.nk-line__meaning {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--fur);
+  text-align: center;
+  text-wrap: balance;
+}
+.nk-line__notes {
+  display: grid;
+  grid-template-columns: max-content minmax(0, max-content);
+  align-items: baseline;
+  column-gap: var(--space-4);
+  margin-top: var(--space-2);
+  color: var(--fur-dim);
+  text-align: left;
+}
+.nk-line__term {
+  color: var(--fur);
+}
+/* The stage keeps one height through the three steps, with room for three notes; the cards follow it
+   (257, 259). */
 @media (min-width: 640px) {
   .nk-task__card .nk-task__stage:has(.nk-line) {
-    min-height: 200px;
+    min-height: 212px;
   }
 }
 .nk-parts {
@@ -777,11 +816,26 @@
   .nk-line {
     column-gap: var(--space-2);
   }
-  /* The button `show the translation` leaves no room for the promise beside it: it takes a line of
-     its own over the key line (248). */
-  .nk-task:has(.nk-line) .nk-task__foot-promise {
-    flex: 1 0 100%;
-    text-align: center;
+  .nk-line__ask {
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+  }
+  .nk-line__d {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .nk-line__meaning {
+    margin-top: 6px;
+  }
+  .nk-line__notes {
+    column-gap: var(--space-3);
+    margin-top: var(--space-1);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  /* Three notes: the reading, just shown at the recall, gives them its line (264). */
+  .nk-word.is-full .nk-word__reading {
+    display: none;
   }
   .nk-word__note {
     margin-top: var(--space-1);
@@ -1175,19 +1229,36 @@
   }
 }
 
-/* ---- The two answers of a sentence (design decision 257) ----------------------------------------
-   Two cards of a meaning under the translation. */
+/* ---- The cards of a sentence (design decisions 257, 259, 262, 264) ------------------------------
+   One at the recall, two at the answer, in one place: the line of their question is kept from the
+   recall on. */
 .nk-task--answers .nk-task__card {
   gap: var(--space-4);
 }
 
-/* A row of their own would end below the 280px above a phone's keyboard: the cards share the last one
-   with `report a problem`. The card has no frame here, so it and the key line hand their children to
-   the grid of the task. */
+.nk-task__question {
+  grid-column: 1 / -1;
+  color: var(--fur);
+  text-align: center;
+}
+
+.nk-task--answers .nk-opt--meaning:nth-child(2):last-child {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+
+.nk-opt__detail {
+  display: block;
+  color: var(--fur-dim);
+}
+
+/* A row of its own for `report a problem` would end below the 280px above a phone's keyboard: it
+   stands left of the two answers, in two lines. The card has no frame here, so it and the key line
+   hand their children to the grid of the task. */
 @media (max-width: 639px) {
   .nk-task--answers {
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-columns: 82px minmax(0, 1fr);
   }
   .nk-task--answers > *,
   .nk-task--answers .nk-task__stage {
@@ -1201,13 +1272,37 @@
     grid-column: 2;
     order: 1;
   }
-  /* The margin holds also after the line of a dialog that did not load: nothing moves under a tap.
-     With a mouse the button is lower than the cards. */
+  .nk-task--answers .nk-task__options:has(.nk-task__question.is-empty) {
+    grid-column: 1 / -1;
+  }
+  .nk-task__question {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 16px;
+  }
+  .nk-task__question.is-empty {
+    display: none;
+  }
+  /* The promise after an error has a line of its own over the card of the recall. */
+  .nk-task--answers .nk-task__foot-promise {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+  /* 82px and the padding on its left; none on the right and no tracking of the key line's caption, or
+     the Russian text takes a third line. The margin holds also after the line of a dialog that did not
+     load: nothing moves under a tap. */
   .nk-task--answers .nk-task__foot .nk-task__report {
     grid-column: 1;
     order: 0;
-    align-self: center;
+    align-self: end;
+    width: 90px;
+    min-height: var(--touch-min);
     margin-left: calc(-1 * var(--space-2));
+    padding-right: 0;
+    letter-spacing: normal;
+    line-height: 18px;
+    text-align: left;
+    white-space: normal;
   }
   .nk-task--answers .nk-task__report-failed {
     grid-column: 1 / -1;
@@ -1216,6 +1311,14 @@
   }
   .nk-task--answers .nk-opt--meaning {
     justify-content: center;
+  }
+  /* What follows an answer: for a screen reader only. */
+  .nk-opt__detail {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 

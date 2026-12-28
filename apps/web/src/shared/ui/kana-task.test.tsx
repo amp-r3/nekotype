@@ -455,7 +455,7 @@ describe('the frame of a task (design decisions 159–162)', () => {
     expect(one('.nk-task__foot').textContent).toBe('report a problem');
   });
 
-  it('draws the two answers of a sentence as a choice under its stage (decision 257)', () => {
+  it('draws the two answers of a sentence as a choice under its stage and question (decisions 257, 262)', () => {
     const props = {
       kind: 'word',
       held: true,
@@ -466,7 +466,7 @@ describe('the frame of a task (design decisions 159–162)', () => {
         </OptionCard>
       )),
     } as const;
-    mount({ ...props, options: { answers: true } });
+    mount({ ...props, options: { answers: true }, question: 'is it clear now?' });
     const task = one('.nk-task');
     expect(task.classList.contains('nk-task--answers')).toBe(true);
     // The task stays a word: it is no question about a meaning, and asks for no `I don't know`.
@@ -475,12 +475,45 @@ describe('the frame of a task (design decisions 159–162)', () => {
     const group = one('.nk-task__card > .nk-task__stage + .nk-task__options');
     expect(group.classList.contains('nk-task__options--meaning')).toBe(true);
     expect(group.getAttribute('role')).toBe('group');
-    expect(group.getAttribute('aria-label')).toBe(labels.options);
-    expect([...group.children].map((card) => card.textContent)).toEqual(['1not yet', '2got it']);
+    expect(group.getAttribute('aria-label')).toBe('is it clear now?');
+    expect([...group.children].map((child) => child.textContent)).toEqual([
+      'is it clear now?',
+      '1not yet',
+      '2got it',
+    ]);
+    expect(one('.nk-task__question').getAttribute('aria-hidden')).toBeNull();
     // Any other word has no choice.
     mount({ ...props, options: { answers: false } });
     expect(container.querySelector('.nk-task__options')).toBeNull();
     expect(one('.nk-task').classList.contains('nk-task--answers')).toBe(false);
+  });
+
+  it('keeps the line of the question empty at the recall, whose key line has the promise alone (259)', () => {
+    const recall = {
+      kind: 'word',
+      held: true,
+      stage: <span className="line" />,
+      options: { answers: true },
+      children: (
+        <OptionCard n="enter" meaning>
+          show the translation
+        </OptionCard>
+      ),
+    } as const;
+    mount({ ...recall, promise: 'ス comes back' });
+    const question = one('.nk-task__question');
+    expect(question.textContent).toBe('\u00a0');
+    expect(question.classList.contains('is-empty')).toBe(true);
+    expect(question.getAttribute('aria-hidden')).toBe('true');
+    expect(one('.nk-task__options').getAttribute('aria-label')).toBe(labels.options);
+    expect(one('.nk-task__options .nk-opt').textContent).toBe('entershow the translation');
+    expect([...one('.nk-task__foot').children].map((child) => child.textContent)).toEqual([
+      'ス comes back',
+    ]);
+    expect(one('.nk-task__foot').firstElementChild?.className).toContain('nk-task__foot-promise');
+    render(null, container);
+    mount(recall);
+    expect(one('.nk-task__foot').childElementCount).toBe(0);
   });
 
   it('hands over a new controller for each step of a task, on the same card', () => {
@@ -674,6 +707,20 @@ describe('createTaskController', () => {
 });
 
 describe('OptionCard', () => {
+  it('has what follows an answer in its label, so in the name of the button (decision 262)', () => {
+    container = document.createElement('div');
+    document.body.append(container);
+    render(
+      <OptionCard n={1} meaning detail="at the end">
+        once more
+      </OptionCard>,
+      container,
+    );
+    expect(one('.nk-opt__label').textContent).toBe('once more at the end');
+    expect(one('.nk-opt__label > .nk-opt__detail').textContent).toBe('at the end');
+    expect(one('button').hasAttribute('aria-label')).toBe(false);
+  });
+
   it('shows its key and kana, and reports a click', () => {
     const onClick = vi.fn();
     mount({ kind: 'recall' });

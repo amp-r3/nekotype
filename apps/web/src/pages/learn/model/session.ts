@@ -390,7 +390,7 @@ export type ReadWord = {
 /** A sentence of a reading session (P15 plan, D9). */
 export type ReadSentence = {
   readonly sentence: Sentence;
-  /** Its last answer was `not yet`; one left without an answer is not `unclear`. */
+  /** Its last answer was `once more`, or `not yet` in the round; one left without an answer is not `unclear`. */
   readonly unclear: boolean;
 };
 
@@ -551,7 +551,7 @@ export type WordKit = {
 export type SentenceTask = {
   readonly kind: 'sentence';
   readonly sentence: Sentence;
-  /** It comes back after `not yet`. */
+  /** It comes back after `once more`. */
   readonly round: boolean;
 };
 

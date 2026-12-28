@@ -110,7 +110,8 @@ export type KanaTaskProps = {
   // What stands at the end of the key line in place of `click to focus`.
   readonly footEnd?: ComponentChildren;
   // The whole key line, in place of the hints, the promise and `footEnd`: under the two answers of a
-  // sentence `report a problem` alone (decision 257).
+  // sentence `report a problem` alone (decision 257). With `options.answers` and without it, at the
+  // recall, the key line has the promise alone, below 640px.
   readonly foot?: ComponentChildren;
   // The step of a task that takes keys more than once under one number: a new one makes a new
   // controller.
@@ -125,7 +126,8 @@ export type KanaTaskProps = {
   // (contrast), `find` the error (a card per kana of a word), `romaji` the line under each kana
   // that gives the romaji after a wrong choice (decision 211), `meaning` the four meanings of a word
   // two by two, with `labels.show` in the key line until the answer (decisions 226, 228). `answers`,
-  // with the kind `word`: the two answers of a sentence under its translation (decision 257).
+  // with the kind `word`: under a sentence the one card of its recall, then its two answers
+  // (decisions 257, 259).
   readonly options?: {
     readonly count?: 2 | 3;
     readonly large?: boolean;
@@ -134,6 +136,9 @@ export type KanaTaskProps = {
     readonly meaning?: boolean;
     readonly answers?: boolean;
   };
+  // With `options.answers`: the question over the two answers, and the name of their group (decision
+  // 262). Without it, at the recall, its line stands empty, so the cards of both steps share one place.
+  readonly question?: string;
   // Recognition, and a sentence with `options.answers`: the OptionCards.
   readonly children?: ComponentChildren;
   readonly labels: TaskLabels;
@@ -198,6 +203,7 @@ export function KanaTask({
   notice,
   noticeLines = 1,
   options,
+  question,
   children,
   labels,
   onLeave,
@@ -539,8 +545,19 @@ export function KanaTask({
               (meanings || answers) && 'nk-task__options--meaning',
             )}
             role="group"
-            aria-label={labels.options}
+            aria-label={question ?? labels.options}
           >
+            {answers && (
+              <span
+                className={cx(
+                  'nk-task__question text-ui-label',
+                  question === undefined && 'is-empty',
+                )}
+                aria-hidden={question === undefined ? 'true' : undefined}
+              >
+                {question ?? '\u00a0'}
+              </span>
+            )}
             {children}
           </div>
         )}
@@ -568,12 +585,16 @@ export function KanaTask({
                   {promise}
                 </span>
               )}
-              {keyHint()}
-              {secondHint()}
-              {footEnd ?? (
-                <span className="nk-task__focus" aria-live="polite">
-                  {labels.focus}
-                </span>
+              {!answers && (
+                <>
+                  {keyHint()}
+                  {secondHint()}
+                  {footEnd ?? (
+                    <span className="nk-task__focus" aria-live="polite">
+                      {labels.focus}
+                    </span>
+                  )}
+                </>
               )}
             </>
           )}

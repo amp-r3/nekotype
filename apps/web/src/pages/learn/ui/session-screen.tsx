@@ -541,7 +541,7 @@ export function SessionScreen({
   const sentences = task.kind === 'sentence' ? sentencesUi() : null;
   const sentence =
     task.kind === 'sentence' ? (sentences?.sentenceView(task, word, coarse) ?? null) : null;
-  // The translation of a sentence with its two answers: only they go on (decisions 249, 257).
+  // The translation of a sentence with its two answers: only they go on (decisions 257, 262).
   const answers = task.kind === 'sentence' && task.step === 'answer';
   // A held answer waits for Enter, Space or a click (decision 160): an error, a wrong choice, a word.
   const held = feedback !== null || choice?.correct === false || word !== null || answers;
@@ -664,7 +664,8 @@ export function SessionScreen({
         }}
       />
     );
-  const Answers = answers ? sentences?.SentenceAnswers : undefined;
+  const recalled = task.kind === 'sentence' && word?.kind === 'recall';
+  const Cards = recalled || answers ? sentences?.SentenceCards : undefined;
   // A kana's introduction keeps two lines for its mnemonic, shown or not, and reveals nothing.
   const intro = task.kind === 'introduction' ? task : null;
   const mnemonic = intro?.mnemonic ?? null;
@@ -768,7 +769,7 @@ export function SessionScreen({
         kind={taskKind(task)}
         {...shown()}
         session={line}
-        labels={{ ...labels(session, test), ...meaningLabels(task, word), ...sentence?.labels }}
+        labels={{ ...labels(session, test), ...meaningLabels(task, word) }}
         answered={wrong ? 'wrong' : right ? 'right' : null}
         held={held}
         {...(lines === null ? {} : { feedback: lines })}
@@ -814,7 +815,16 @@ export function SessionScreen({
             onChoose={session.choose}
           />
         )}
-        {Answers !== undefined && <Answers onChoose={session.choose} />}
+        {Cards !== undefined && (
+          <Cards
+            step={answers ? 'answer' : 'recall'}
+            round={task.round !== null}
+            onShow={() => {
+              session.advance(true);
+            }}
+            onChoose={session.choose}
+          />
+        )}
         {task.kind === 'script' &&
           SCRIPT_NAMES.map((name, index) => (
             <OptionCard
