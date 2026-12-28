@@ -62,6 +62,12 @@ interface SentenceForm {
   kind: FormKind;
 }
 
+/** What the words alone do not tell: `もう いい` or `literally`, and what it says. */
+interface SentenceNote {
+  term: Texts;
+  text: Texts;
+}
+
 export interface SentenceRow {
   /** The number of the sentence in Tatoeba. */
   id: number;
@@ -70,7 +76,7 @@ export interface SentenceRow {
   readingHints?: ReadingHint[];
   forms?: SentenceForm[];
   translation: Texts;
-  note?: Texts;
+  note?: SentenceNote;
   author: string;
   /** The authors of the translations that are Tatoeba's; ours have none. */
   translators?: Partial<Texts>;
@@ -205,6 +211,21 @@ function readTexts(cell: Cell, column: 'translation' | 'note'): Texts | null {
   return texts;
 }
 
+/** A note, `term: text` in both languages: the screen shows the two apart. */
+function readNote(cell: Cell): SentenceNote | null {
+  const texts = readTexts(cell, 'note');
+  if (texts === null) return null;
+  const split = (note: string): readonly [term: string, text: string] => {
+    const [term = '', text = '', ...rest] = note.split(': ').map((part) => part.trim());
+    if (term === '' || text === '' || rest.length > 0) {
+      throw new Error(`the note "${note}" is not one term and its text`);
+    }
+    return [term, text];
+  };
+  const [en, ru] = [split(texts.en), split(texts.ru)];
+  return { term: { en: en[0], ru: ru[0] }, text: { en: en[1], ru: ru[1] } };
+}
+
 function readRow(cell: Cell, set: ReadonlySet<string>, hinted: ReadonlySet<string>): SentenceRow {
   if (!/^[1-9]\d*$/.test(cell('id'))) throw new Error('the id is not a number');
   const author = cell('author');
@@ -240,7 +261,7 @@ function readRow(cell: Cell, set: ReadonlySet<string>, hinted: ReadonlySet<strin
 
   const translation = readTexts(cell, 'translation');
   if (translation === null) throw new Error('no translation');
-  const note = readTexts(cell, 'note');
+  const note = readNote(cell);
   const said = new Set(readingHints.flatMap(({ learner }) => learner));
   const lines = forms.length + (note === null ? 0 : 1) + said.size;
   if (lines > LINES_MAX) {

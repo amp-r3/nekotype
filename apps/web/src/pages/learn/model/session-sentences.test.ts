@@ -196,6 +196,52 @@ describe('the steps of a sentence (P15 plan, D10)', () => {
     expect(shown(session).n).toBe(2);
   });
 
+  it('keeps an early press of the recall and acts on it once, when the 400 ms end', async () => {
+    const env = await setup();
+    const { session, clock, timers } = env;
+    start(env, [GOOD, THIS]);
+    typeLine(env);
+    const delays = vi.spyOn(timers, 'setTimeout');
+    clock.time += 150;
+    session.advance(true);
+    clock.time += 50;
+    session.advance(true);
+    expect(session.word.value?.kind).toBe('recall');
+    // The second press takes the place of the first.
+    expect(timers.tasks.size).toBe(1);
+    expect(delays.mock.calls.map((call: readonly unknown[]) => call[1])).toEqual([250, 200]);
+    clock.time += 200;
+    timers.flush();
+    expect(shown(session)).toMatchObject({ n: 1, step: 'answer' });
+    expect(timers.tasks.size).toBe(0);
+
+    // The translation keeps no press of its own first 400 ms.
+    session.attach(noPort);
+    session.advance(true);
+    session.choose(1);
+    timers.drain();
+    expect(shown(session)).toMatchObject({ n: 1, step: 'answer' });
+  });
+
+  it('drops the press it keeps when the reading is left, or goes on before it', async () => {
+    const env = await setup();
+    const { session, clock, timers } = env;
+    start(env, [GOOD]);
+    typeLine(env);
+    session.advance(true);
+    clock.time += MEANING_GUARD_MS;
+    session.advance();
+    expect(shown(session).step).toBe('answer');
+    expect(timers.tasks.size).toBe(0);
+
+    start(env, [GOOD]);
+    typeLine(env);
+    session.advance(true);
+    session.leave();
+    expect(timers.tasks.size).toBe(0);
+    expect(session.phase.value).toBe('idle');
+  });
+
   it('takes nothing but the two answers at the translation', async () => {
     const env = await setup();
     const { session, timers } = env;

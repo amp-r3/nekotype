@@ -337,6 +337,34 @@ describe('a sentence of a reading on the screen', () => {
     expect(session.task.value).toMatchObject({ kind: 'sentence', n: 2 });
   });
 
+  it('keeps an early Enter or tap on `show the translation`, but no early Space or click', async () => {
+    touch();
+    await mount([MASK]);
+    const step = (): string | null | undefined => text('.nk-task__next');
+    for (const early of [
+      () => {
+        press('Enter');
+      },
+      () => container.querySelector<HTMLButtonElement>('.nk-task__next')?.click(),
+    ]) {
+      await typeLine('masukuoshiteimasuka');
+      press(' ');
+      line()?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await settle();
+      expect(step()).toBe('show the translation');
+      await act(early);
+      expect(step()).toBe('show the translation');
+      await settle();
+      expect(answers()).toHaveLength(2);
+      // `not yet`: the line comes back in the round, behind its screen.
+      clock.time += MEANING_GUARD_MS;
+      await act(() => answers()[0]?.click());
+      await settle();
+      press('Enter');
+      await act(tick);
+    }
+  });
+
   /** Types a line and answers its translation with a digit. */
   const answerLine = async (keys: string, digit: string): Promise<void> => {
     await typeLine(keys);

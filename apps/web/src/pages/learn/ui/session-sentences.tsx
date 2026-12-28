@@ -150,7 +150,10 @@ export function sentenceView(
   if (task.step === 'type') return view(null, null, [t('sentence.ask.type', { text })]);
 
   // At most three, in this order: the forms, the note, the particles.
-  const texts = [...forms.map(formLine), ...(note === null ? [] : [note[language]])];
+  const texts = [
+    ...forms.map(formLine),
+    ...(note === null ? [] : [`${note.term[language]}: ${note.text[language]}`]),
+  ];
   const lines = [...texts.map(withKana), ...line.particles.map(particleLine)];
   return view(
     task.marks,

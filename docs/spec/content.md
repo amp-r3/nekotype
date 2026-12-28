@@ -113,7 +113,7 @@ type SentenceRow = {
   readingHints?: ReadingHint[]; // the particles は, へ and を, read `wa`, `e` and `o`
   forms?: { form: string; word: string; kind: FormKind }[]; // the twelve kinds of p15-spec.md, "Forms"
   translation: Texts;
-  note?: Texts;
+  note?: { term: Texts; text: Texts }; // `term: text` in the table
   author: string;
   translators?: Partial<Texts>; // the authors of the translations that are Tatoeba's
 };
@@ -146,7 +146,7 @@ type ContentManifest = {
 - The manifest carries `contentVersion`.
 - **The set** fails the build on: a cell that cannot be read; a main spelling, other spelling or `id` given twice; a main spelling the app cannot ask as a word of its script; a spelling in no word chunk; an other spelling that is not the main one in the other script; an `id` outside `[a-z0-9-]` or over 32 characters; two rows of one script and class without a common group with a shared wording of a meaning in one language; a word with fewer than 3 spare meanings of its script and class that share no group with it or with each other.
 - **The Russian meanings** fail the build when a word outside the set has no row or two, a row names a word of the set or of no chunk, its `meaning_en` is not the word's present meaning (the translation is to be checked again), a meaning is empty, has an empty part or is over `MEANING_LIMIT` = 60 characters, or its first part is over `SHORT_FLAG` = 40.
-- **The sentences** fail the build, which names the row, on each point of the [checks of P15](p15-spec.md#build-checks), and also on: a space at an end, doubled or before a mark, none after `、`, or a mark inside a part; a part whose particles stand in different places depending on how it is read; a particle that a っ before it takes into one token; a word that has a particle of its own (こんにちは); a form that the line does not have, of a word not in the row or of another kind; curly quotes, which the interface font does not have.
+- **The sentences** fail the build, which names the row, on each point of the [checks of P15](p15-spec.md#build-checks), and also on: a space at an end, doubled or before a mark, none after `、`, or a mark inside a part; a part whose particles stand in different places depending on how it is read; a particle that a っ before it takes into one token; a word that has a particle of its own (こんにちは); a form that the line does not have, of a word not in the row or of another kind; a note that is not one term and its text, divided by `: `; curly quotes, which the interface font does not have.
 - Chunks are split by type and script; each chunk is at most 40 KB gzip.
 - Every character of every learnable kana has a KanjiVG glyph, and every part of the origins table is a group or strokes of its kanji ([Strokes](#strokes)).
 

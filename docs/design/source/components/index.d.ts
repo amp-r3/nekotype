@@ -229,15 +229,18 @@ export interface KanaTaskProps {
   second?: { hint: string; label: string; onClick?: () => void };
   /** The end of the key line: `report a problem` (decision 167). */
   footEnd?: React.ReactNode;
-  /** The whole key line, in place of the hints and `footEnd`: under the two answers of a sentence `report a problem` alone (decision 257). */
+  /** The whole key line, in place of the hints and `footEnd`: under the two answers of a sentence `report a problem` alone (decision 257).
+   *  With `options.answers` and no `foot` the key line has nothing but, below 640px, the promise. */
   foot?: React.ReactNode;
   /** recognition: the number of columns (2, 3), larger kana (contrast), find the error; `romaji` keeps the line under each kana of
    *  recognition, contrast and transfer, beside the kana below 640px (decision 211); `meaning`: four meanings of a word two by two,
-   *  and `esc I don't know` in the key line until the answer (decisions 226, 228). `answers`, with the kind `word`: the two answers of a
-   *  sentence under its translation (decision 257). */
+   *  and `esc I don't know` in the key line until the answer (decisions 226, 228). `answers`, with the kind `word`: under a sentence one
+   *  card, `show the translation`, at the recall, then its two answers in the same place (decisions 257, 259). */
   options?: { count?: 2 | 3; large?: boolean; find?: boolean; romaji?: boolean; meaning?: boolean; answers?: boolean };
   /** Content of the reserved notice line (a Notice). */
   notice?: React.ReactNode;
+  /** With `options.answers`: the question over the two answers of a sentence, `is it clear now?` (decision 262); left out at the recall. */
+  question?: string;
   /** recognition, and a sentence with `options.answers`: the OptionCards. */
   children?: React.ReactNode;
   /** Previews: the place of a later phase's task type (decision 152). */
@@ -272,8 +275,8 @@ export declare function Icon(props: { name: 'reset' | 'play'; className?: string
 
 /* ================= Learning ================= */
 export interface OptionCardProps {
-  /** 1–4: the key that picks it; without it the card shows no key (the pair after a wrong meaning). */
-  n?: number;
+  /** 1–4, or `enter`: the key that picks it; without it the card shows no key (the pair after a wrong meaning). */
+  n?: number | 'enter';
   children: React.ReactNode;
   /** Content is kana (jp-test-sm) rather than romaji (mono-stat). */
   kana?: boolean;
@@ -288,6 +291,9 @@ export interface OptionCardProps {
   text?: boolean;
   /** The meaning of a word: one line of ui-body from the left, two at most below 640px (decision 226); an answer of a sentence (257). */
   meaning?: boolean;
+  /** With `meaning`: what follows the answer, under its label (ui-caption, fur-dim); below 640px a screen reader alone hears it
+   *  (decisions 262, 264). */
+  detail?: string;
   /** The name over the card after a wrong meaning: `you chose`, `the right meaning` (decision 229). */
   caption?: string;
 }
@@ -334,12 +340,14 @@ export interface KanaLineProps {
   /** Per token, counted over the whole line. */
   marks?: Record<number, 'wrong'>;
   done?: boolean;
-  /** The translation, or with meaningDim `recall what it means` in its place (decision 248). */
+  /** The recall: the cat asks `what does it mean?`, under it what to do (decision 259). */
+  ask?: { title: string; text: string };
+  /** The translation (decision 261). */
   meaning?: React.ReactNode | null;
   meaningLang?: string;
-  meaningDim?: boolean;
-  /** Under the translation: the forms, the note, the particles; at most three (decision 249). */
-  lines?: React.ReactNode[];
+  /** Under the translation, in two columns: the form, the note, the particle; at most three (decision 261). `plain`: the term is a word
+   *  of the interface (`literally`), not kana. */
+  notes?: { term: string; text: React.ReactNode; plain?: boolean }[];
   label?: string;
 }
 export declare function KanaLine(props: KanaLineProps): React.ReactElement;

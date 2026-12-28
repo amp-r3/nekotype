@@ -86,14 +86,17 @@ describe('the chunk of the sentences', () => {
         text: 'ここに つかないよ。',
         words: 'ここ つく',
         forms: 'つかない=つく:not',
-        note_en: 'a "note"',
-        note_ru: '«заметка»',
+        note_en: 'つく: a "note"',
+        note_ru: 'дословно: «заметка»',
         author_ru: 'other',
       }),
     ).toMatchObject({
       words: ['ここ', 'つく'],
       forms: [{ form: 'つかない', word: 'つく', kind: 'not' }],
-      note: { en: 'a "note"', ru: '«заметка»' },
+      note: {
+        term: { en: 'つく', ru: 'дословно' },
+        text: { en: 'a "note"', ru: '«заметка»' },
+      },
       translators: { ru: 'other' },
     });
   });
@@ -145,6 +148,9 @@ describe('a row that a reading could not show', () => {
     ['no translation', { translation_en: '', translation_ru: '' }, /no translation/],
     ['a translation in one language', { translation_ru: '' }, /translation is in one language/],
     ['a note in one language', { note_en: 'x' }, /note is in one language/],
+    ['a note without a term', { note_en: 'いい: x', note_ru: 'х' }, /"х" is not one term/],
+    ['a note with an empty term', { note_en: ': x', note_ru: 'いい: х' }, /": x" is not one term/],
+    ['a note with two terms', { note_en: 'a: b: c', note_ru: 'いい: х' }, /is not one term and/],
     ['curly quotes', { note_en: '“x”', note_ru: '«х»' }, /the note has curly quotes/],
 
     ['a kanji', { text: '本 いい。' }, /other than kana/],
@@ -182,7 +188,7 @@ describe('a row that a reading could not show', () => {
 
     ['a particle that っ takes in', { text: 'まっは。', words: 'まっ' }, /no token of its own/],
     ['a kana the engine cannot read', { text: 'ヷよ。', words: 'ヷ' }, /Unrepresentable/],
-    ['four lines', { ...threeForms, note_en: 'x', note_ru: 'х' }, /4 lines/],
+    ['four lines', { ...threeForms, note_en: 'する: x', note_ru: 'する: х' }, /4 lines/],
     ['four lines with a particle', { ...threeForms, text: 'したは したい しない' }, /4 lines/],
   ])('fails on %s', (_, change, message) => {
     const row = { ...GOOD, ...change };

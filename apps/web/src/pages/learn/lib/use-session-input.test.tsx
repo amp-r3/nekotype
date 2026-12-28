@@ -145,6 +145,12 @@ describe('useSessionInput', () => {
     press('Enter');
     expect([choose, second, advance].map((action) => action.mock.calls.length)).toEqual([0, 0, 0]);
     dialog.remove();
+    // An early Enter is kept for a guarded screen, a Space is not (design decision 260).
+    press('Enter');
+    press(' ');
+    press('Enter', { repeat: true });
+    expect(advance.mock.calls).toEqual([[true], [false]]);
+    input?.blur();
     phase.value = 'task';
 
     press('2', { repeat: true });
