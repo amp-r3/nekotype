@@ -43,7 +43,7 @@ describe('credits of the sentences', () => {
     });
   };
   const rows = (): Element[] => [...container.querySelectorAll('[data-testid="credit-row"]')];
-  const number = (row: Element): number => Number(row.querySelector('a')?.textContent);
+  const number = (row: Element): number => Number(row.querySelector('a')?.textContent.slice(1));
   const disabled = (): boolean[] =>
     [...container.querySelectorAll('button')].map((b) => b.disabled);
   const range = (from: number, to: number): string =>
@@ -53,7 +53,7 @@ describe('credits of the sentences', () => {
   const expected = ({ id, text, author, translators }: Sentence): string =>
     [
       text,
-      String(id),
+      `#${String(id)}`,
       `${t('about.credits.author')} ${author}`,
       translators.en === undefined ? '' : `${t('about.credits.english')} ${translators.en}`,
       translators.ru === undefined ? '' : `${t('about.credits.russian')} ${translators.ru}`,
@@ -78,6 +78,9 @@ describe('credits of the sentences', () => {
         expect(row.textContent).toBe(expected(sentence));
         expect(row.querySelector('a')?.getAttribute('href')).toBe(
           `https://tatoeba.org/sentences/show/${String(sentence.id)}`,
+        );
+        expect(row.querySelector('a')?.getAttribute('aria-label')).toBe(
+          `sentence ${String(sentence.id)} at Tatoeba`,
         );
         seen.push(sentence.id);
       }

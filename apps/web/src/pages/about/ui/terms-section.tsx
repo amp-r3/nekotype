@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { t } from '@/shared/i18n';
 import { LINK } from './link-class';
+import { Row } from './row';
 
 // Data, not translated: licence names, the repository and the font families.
 const AGPL = 'AGPL-3.0-only';
@@ -16,9 +17,9 @@ export function TermsSection(): JSX.Element {
         {t('about.terms.title')}
       </h2>
       <ul className="flex flex-col">
-        <li className="border-line flex flex-col gap-1 border-t py-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-            <span className="text-ui-label text-fur">{t('about.terms.code')}</span>
+        <Row
+          name={<span className="text-ui-label text-fur">{t('about.terms.code')}</span>}
+          aside={
             <a
               className={`${LINK} text-ui-label`}
               href="https://www.gnu.org/licenses/agpl-3.0.html"
@@ -27,26 +28,25 @@ export function TermsSection(): JSX.Element {
             >
               {AGPL}
             </a>
-          </div>
-          <div className="text-ui-caption text-fur-dim">
-            {t('about.terms.codeHolder')}{' '}
-            <a
-              className={LINK}
-              href="https://github.com/amp-r3/nekotype"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {REPOSITORY}
-            </a>
-          </div>
-        </li>
-        <li className="border-line flex flex-wrap items-baseline justify-between gap-x-6 border-t py-3">
-          <span className="text-ui-label text-fur">{t('about.terms.name')}</span>
-          <span className="text-ui-label text-fur-dim">{t('about.terms.reserved')}</span>
-        </li>
-        <li className="border-line flex flex-col gap-1 border-t pt-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-            <span className="text-ui-label text-fur">{t('about.terms.fonts')}</span>
+          }
+        >
+          {t('about.terms.codeHolder')}{' '}
+          <a
+            className={LINK}
+            href="https://github.com/amp-r3/nekotype"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {REPOSITORY}
+          </a>
+        </Row>
+        <Row
+          name={<span className="text-ui-label text-fur">{t('about.terms.name')}</span>}
+          aside={<span className="text-ui-label text-fur-dim">{t('about.terms.reserved')}</span>}
+        />
+        <Row
+          name={<span className="text-ui-label text-fur">{t('about.terms.fonts')}</span>}
+          aside={
             <a
               className={`${LINK} text-ui-label`}
               href="https://openfontlicense.org"
@@ -55,9 +55,10 @@ export function TermsSection(): JSX.Element {
             >
               {OFL}
             </a>
-          </div>
-          <div className="text-ui-caption text-fur-dim">{FONT_FAMILIES}</div>
-        </li>
+          }
+        >
+          {FONT_FAMILIES}
+        </Row>
       </ul>
     </section>
   );

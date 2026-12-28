@@ -22,6 +22,7 @@ export const aboutEn = {
   'about.credits.author': 'author',
   'about.credits.english': 'English',
   'about.credits.russian': 'Russian',
+  'about.credits.link': 'sentence {id} at Tatoeba',
   'about.credits.range': '{from}–{to} of {total}',
   'about.credits.previous': 'previous',
   'about.credits.next': 'next',

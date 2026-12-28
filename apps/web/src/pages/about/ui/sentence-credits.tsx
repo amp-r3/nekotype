@@ -4,6 +4,7 @@ import type { Sentence } from '@/entities/prompt';
 import { t } from '@/shared/i18n';
 import { Button, Notice } from '@/shared/ui';
 import { LINK } from './link-class';
+import { Row } from './row';
 
 /** ADR 066: the same at every width, so a turned phone keeps the reader's page. */
 const PAGE_SIZE = 25;
@@ -21,21 +22,26 @@ function Credit({ label, name }: { readonly label: string; readonly name: string
 function Entry({ sentence }: { readonly sentence: Sentence }): JSX.Element {
   const { id, text, author, translators } = sentence;
   return (
-    <li data-testid="credit-row" className="border-line flex flex-col gap-1 border-t py-3">
-      <div className="flex items-baseline justify-between gap-x-6">
+    <Row
+      testId="credit-row"
+      name={
         <span lang="ja" className="font-jp text-jp-body text-fur">
           {text}
         </span>
+      }
+      aside={
         <a
           className={`${LINK} text-mono-small font-mono`}
           href={`https://tatoeba.org/sentences/show/${String(id)}`}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={t('about.credits.link', { id })}
         >
-          {id}
+          #{id}
         </a>
-      </div>
-      <div className="text-ui-caption text-fur-dim flex flex-wrap gap-x-4">
+      }
+    >
+      <div className="flex flex-wrap gap-x-4">
         <Credit label={t('about.credits.author')} name={author} />
         {translators.en !== undefined && (
           <Credit label={t('about.credits.english')} name={translators.en} />
@@ -44,7 +50,7 @@ function Entry({ sentence }: { readonly sentence: Sentence }): JSX.Element {
           <Credit label={t('about.credits.russian')} name={translators.ru} />
         )}
       </div>
-    </li>
+    </Row>
   );
 }
 
@@ -70,38 +76,36 @@ function Pages({ sentences }: { readonly sentences: readonly Sentence[] }): JSX.
   };
 
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <span ref={range} tabIndex={-1} className="text-ui-label text-fur-dim rounded-xs">
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <span ref={range} tabIndex={-1} className="text-ui-label text-fur-dim mr-auto rounded-xs">
           {t('about.credits.range', { from: from + 1, to, total: sentences.length })}
         </span>
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            disabled={page === 0}
-            onClick={() => {
-              turn(page - 1);
-            }}
-          >
-            {t('about.credits.previous')}
-          </Button>
-          <Button
-            size="sm"
-            disabled={to >= sentences.length}
-            onClick={() => {
-              turn(page + 1);
-            }}
-          >
-            {t('about.credits.next')}
-          </Button>
-        </div>
+        <Button
+          size="sm"
+          disabled={page === 0}
+          onClick={() => {
+            turn(page - 1);
+          }}
+        >
+          {t('about.credits.previous')}
+        </Button>
+        <Button
+          size="sm"
+          disabled={to >= sentences.length}
+          onClick={() => {
+            turn(page + 1);
+          }}
+        >
+          {t('about.credits.next')}
+        </Button>
       </div>
       <ul className="flex flex-col">
         {shown.map((sentence) => (
           <Entry key={sentence.id} sentence={sentence} />
         ))}
       </ul>
-    </>
+    </div>
   );
 }
 

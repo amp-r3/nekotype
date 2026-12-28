@@ -51,12 +51,9 @@ export function ReadingEndScreen({ read, onHome, inputRef }: ReadingEndScreenPro
     .flatMap((parts, i) => (i === 0 ? parts : [{ text: ', ', param: false }, ...parts]));
 
   return (
-    <section
-      className="flex w-full max-w-[880px] flex-col items-start gap-8 pb-12"
-      data-testid="reading-end"
-    >
+    <section className="flex w-full flex-col items-start gap-8 pb-12" data-testid="reading-end">
+      <h1 className="text-ui-heading text-fur">{t('read.name')}</h1>
       <div className="flex flex-col gap-4">
-        <h1 className="text-ui-heading text-fur">{t('read.name')}</h1>
         <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
           <Figure lead={t('read.count')} parts={count} testId="reading-count" />
           {missed.size > 0 && (
