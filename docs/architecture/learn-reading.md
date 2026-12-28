@@ -30,7 +30,9 @@ The three steps are props of the same `KanaTask`, kind `word` (P15 PRs 6 and 11,
 
 ## The round and the end with sentences
 
-Both take what only sentences need from `sentencesUi()` (P15 PR 8, design decisions 250, 251).
+With the screen before the first sentence, both take what only sentences need from `sentencesUi()` (P15 PRs 8 and 12, design decisions 250, 251, 258, 265).
+
+- **Before the first sentence** `startReading` with a kit shows a `break` of `of: 'sentences'`: no task, no tick, no guard, and no plan asked until `advance()`. Leaving it is a return to `idle`, as nothing was read. Its stage is `SentencesIntro`, its live region `introSpeech()`, its session line `reading · 20 tasks` (`roundProgress` with `read.name`).
 
 - **The round's screen** is the `break` of a session. With sentences `roundText(count)` gives its title, their number and the last line, the session line counts tasks (`words.tasks`), and on a phone the cat gives way to the kana.
-- **The end** joins `sentenceCount` with the number of words and draws `SentenceList` over the tiles. Its rows are no buttons, so `not clear yet` is written beside the bar (`nk-read__key`): a tooltip would not open from the keyboard.
+- **The end** joins `sentenceCount` with the number of words and draws `SentenceList` over the tiles. Its rows are no buttons. With a sentence `unclear` it is two sections (`nk-read__group`), those unclear first, in a box; with none, one plain list.

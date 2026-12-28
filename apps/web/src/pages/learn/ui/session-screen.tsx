@@ -104,6 +104,7 @@ function announce(task: TaskView, session: LearnSession, coarse: boolean): strin
         return t('test.open.title', { track: t(`learn.track.${session.track}`) });
       }
       if (task.of === 'closing') return t('session.closing.title');
+      if (task.of === 'sentences') return sentencesUi()?.introSpeech() ?? '';
       const back = sentencesBack(task);
       return back === null ? t('session.round.title') : `${back.title} · ${back.back}`;
     }
@@ -630,12 +631,19 @@ export function SessionScreen({
             stage: testOpenStage(session.track, task.from, coarse, start),
           };
         }
+        if (task.of === 'sentences') {
+          const ui = sentencesUi();
+          return {
+            progress: roundProgress(t('read.name'), 'words.tasks', session.total),
+            stage: ui === null ? null : <ui.SentencesIntro onStart={start} />,
+          };
+        }
         const back = sentencesBack(task);
         // `round · 3 kana`, with sentences `round · 5 tasks`.
         const progress =
           back === null
-            ? roundProgress('session.round.kana', task.keys.length)
-            : roundProgress('words.tasks', task.round?.size ?? 0);
+            ? roundProgress(t('session.round'), 'session.round.kana', task.keys.length)
+            : roundProgress(t('session.round'), 'words.tasks', task.round?.size ?? 0);
         return {
           // Before the closing word the line is the session's own.
           ...(task.of === 'round' ? { progress } : {}),

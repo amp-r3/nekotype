@@ -4,6 +4,7 @@ import type { ReportItem, Sentence, SentenceForm } from '@/entities/prompt';
 import { locale, t, tPluralParts } from '@/shared/i18n';
 import type { TranslationPart } from '@/shared/i18n';
 import { cx } from '@/shared/lib';
+import { Button } from '@/shared/ui';
 import { Cat } from '@/shared/ui/cat';
 import type { KanaTaskProps } from '@/shared/ui/kana-task';
 import { WordToken } from '@/shared/ui/kana-word';
@@ -308,6 +309,39 @@ export function SentenceCards({
   );
 }
 
+const INTRO_LINES = ['sentence.intro.made', 'sentence.intro.do', 'sentence.intro.back'] as const;
+
+/** What the screen before the first sentence says to a screen reader. */
+export const introSpeech = (): string =>
+  [t('sentence.intro.title'), ...INTRO_LINES.map((key) => t(key))].join(' · ');
+
+/**
+ * The screen before the first sentence of a reading (258): what the sentences are made of, what to
+ * do and what comes back. On a phone the cat gives way to the lines.
+ */
+export function SentencesIntro({ onStart }: { readonly onStart: () => void }): JSX.Element {
+  return (
+    <>
+      <Cat mood="neutral" size={72} className="max-sm:hidden" />
+      <h2 className="nk-break__t text-ui-heading">{t('sentence.intro.title')}</h2>
+      <div className="nk-break__text text-ui-body">
+        {INTRO_LINES.map((key) => (
+          <p key={key}>{t(key)}</p>
+        ))}
+      </div>
+      <Button
+        variant="primary"
+        size="lg"
+        hint={t('key.enter')}
+        hintClassName="max-sm:hidden"
+        onClick={onStart}
+      >
+        {t('session.start')}
+      </Button>
+    </>
+  );
+}
+
 /** What the screen before the round says when `count` sentences come back (250). */
 export type RoundText = { readonly title: string; readonly back: string; readonly line: string };
 
@@ -321,36 +355,64 @@ export const roundText = (count: number): RoundText => ({
 export const sentenceCount = (count: number): readonly TranslationPart[] =>
   tPluralParts('sentence.count', count);
 
+/** Sentences as rows of a list named `name`, each with its translation; they are no buttons. */
+function SentenceRows({
+  sentences,
+  name,
+  testId,
+}: {
+  readonly sentences: readonly ReadSentence[];
+  readonly name: string;
+  readonly testId?: string;
+}): JSX.Element {
+  const language = locale.value;
+  return (
+    <ul className="nk-read__list" aria-label={name} data-testid={testId}>
+      {sentences.map(({ sentence: { id, text, translation } }) => (
+        <li key={id}>
+          <span lang="ja" className="font-jp text-jp-body text-fur">
+            {text}
+          </span>{' '}
+          <span lang={language} className="text-ui-body text-fur-dim">
+            {translation[language]}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * The sentences read, in their order, each with its translation (251). They are no buttons, so one
- * whose last answer was `not yet` says so beside its bar: a tooltip would not open from the keyboard.
+ * The sentences read, each group in their order (251). Those not clear stand first, in a box of
+ * their own under their name and what to do (265); with all of them clear there is one plain list.
  */
 export function SentenceList({
   sentences,
 }: {
   readonly sentences: readonly ReadSentence[];
 }): JSX.Element {
-  const language = locale.value;
+  const unclear = sentences.filter((read) => read.unclear);
+  if (unclear.length === 0) {
+    return (
+      <SentenceRows sentences={sentences} name={t('sentence.list')} testId="reading-sentences" />
+    );
+  }
+  const clear = sentences.filter((read) => !read.unclear);
   return (
-    <ul className="nk-read__list" aria-label={t('sentence.list')} data-testid="reading-sentences">
-      {sentences.map(({ sentence: { id, text, translation }, unclear }) => (
-        <li key={id} className={cx(unclear && 'nk-read__key')}>
-          <span lang="ja" className="font-jp text-jp-body text-fur">
-            {text}
-          </span>{' '}
-          <span className="text-ui-body text-fur-dim">
-            <span lang={language}>{translation[language]}</span>
-            {unclear && (
-              <>
-                {' '}
-                <span className="text-ui-caption ml-3 whitespace-nowrap">
-                  {t('sentence.missed')}
-                </span>
-              </>
-            )}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="nk-read__groups" data-testid="reading-sentences">
+      <section className="nk-read__group is-unclear">
+        <div>
+          <h2 className="text-ui-heading text-fur">{t('sentence.missed')}</h2>
+          <p className="text-ui-body text-fur-dim mt-1">{t('sentence.missed.text')}</p>
+        </div>
+        <SentenceRows sentences={unclear} name={t('sentence.missed')} />
+      </section>
+      {clear.length > 0 && (
+        <section className="nk-read__group">
+          <h2 className="text-ui-heading text-fur">{t('sentence.known')}</h2>
+          <SentenceRows sentences={clear} name={t('sentence.known')} />
+        </section>
+      )}
+    </div>
   );
 }

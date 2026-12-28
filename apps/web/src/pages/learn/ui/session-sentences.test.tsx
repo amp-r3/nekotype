@@ -64,7 +64,12 @@ describe('a sentence of a reading on the screen', () => {
     await setLocale('en');
   });
 
-  async function mount(sentences: readonly Sentence[], strictness: Strictness = 'learner') {
+  /** A reading of `sentences` on screen, on its first step unless it is to stay on the screen before. */
+  async function mount(
+    sentences: readonly Sentence[],
+    strictness: Strictness = 'learner',
+    stay = false,
+  ) {
     clock = new Clock0();
     timers = new Timers();
     const store = await readyStore(clock, timers);
@@ -101,6 +106,10 @@ describe('a sentence of a reading on the screen', () => {
     await act(tick);
     if (ref.current === null) throw new Error('no input');
     input = ref.current;
+    if (!stay) {
+      press('Enter');
+      await act(tick);
+    }
     return session;
   }
 
@@ -156,6 +165,50 @@ describe('a sentence of a reading on the screen', () => {
       removeEventListener: () => undefined,
     }));
   };
+
+  const intro = () => ({
+    line: text('[data-testid="task-session"]'),
+    title: text('.nk-break__t'),
+    lines: texts('.nk-break__text p'),
+    start: text('.nk-task__stage button'),
+  });
+
+  it('opens with what the sentences are made of, what to do and what comes back (258)', async () => {
+    const session = await mount([COOL], 'learner', true);
+    expect(intro()).toEqual({
+      line: 'reading · 1 task',
+      title: 'now for sentences',
+      lines: [
+        'They are made of words you have learned.',
+        'Type the line, recall what it means and compare with the translation.',
+        'If the translation is not clear, the sentence comes back at the end.',
+      ],
+      start: 'startenter',
+    });
+    expect(live()).toBe([intro().title, ...intro().lines].join(' · '));
+    // The cat is for wide screens only.
+    expect(
+      container.querySelector('.nk-task__stage svg')?.classList.contains('max-sm:hidden'),
+    ).toBe(true);
+    await act(() => container.querySelector<HTMLButtonElement>('.nk-task__stage button')?.click());
+    await act(tick);
+    expect(session.task.value).toMatchObject({ kind: 'sentence', n: 1, step: 'type' });
+  });
+
+  it('has that screen in Russian too', async () => {
+    await setLocale('ru');
+    await mount([COOL], 'learner', true);
+    expect(intro()).toEqual({
+      line: 'чтение · 1 задание',
+      title: 'теперь предложения',
+      lines: [
+        'Они из слов, которые вы уже выучили.',
+        'Наберите строку, вспомните, что она значит, и сравните с переводом.',
+        'Если перевод непонятен, предложение вернётся в конце чтения.',
+      ],
+      start: 'начатьenter',
+    });
+  });
 
   it('is typed by word: its kana in groups, the place of the readings kept, the caret in its first', async () => {
     await mount([MASK]);

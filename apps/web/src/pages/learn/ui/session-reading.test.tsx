@@ -129,22 +129,69 @@ describe('the end of a reading session (P12 plan, D10; decisions 201, 251)', () 
   const rows = (): (string | null)[] =>
     [...(list()?.querySelectorAll('li') ?? [])].map((row) => row.textContent);
 
-  it('has the sentences over the words, each with its translation, one not clear with its bar', async () => {
+  /** Each group under its heading: its name, what it says to do, the list it names and its rows. */
+  const groups = () =>
+    [...container.querySelectorAll('.nk-read__group')].map((group) => ({
+      boxed: group.classList.contains('is-unclear'),
+      title: group.querySelector('h2')?.textContent,
+      note: group.querySelector('p')?.textContent,
+      name: group.querySelector('ul')?.getAttribute('aria-label'),
+      rows: [...group.querySelectorAll('li')].map((row) => row.textContent),
+    }));
+  const headings = (): number => container.querySelectorAll('h2').length;
+
+  it('has the sentences over the words, those not clear first, in a box of their own (265)', async () => {
     await mount(
       [readWord('いえ', true), readWord('あお')],
-      [readSentence(7, 'いい？'), readSentence(3, 'かっこいい！', true)],
+      [
+        readSentence(7, 'いい？'),
+        readSentence(3, 'かっこいい！', true),
+        readSentence(9, 'いいよ。'),
+        readSentence(1, 'いいね。', true),
+      ],
     );
-    expect(figure('reading-count')).toBe('2 sentences, 2 words');
+    expect(figure('reading-count')).toBe('4 sentences, 2 words');
     // The words alone.
     expect(figure('reading-wrong')).toBe('1 word');
-    expect(list()?.getAttribute('aria-label')).toBe('Sentences');
-    expect(rows()).toEqual(['いい？ translation 7', 'かっこいい！ translation 3 not clear yet']);
-    expect(list()?.querySelectorAll('.nk-read__key')).toHaveLength(1);
+    expect(groups()).toEqual([
+      {
+        boxed: true,
+        title: 'not clear yet',
+        note: 'worth reading once more with the translation',
+        name: 'not clear yet',
+        rows: ['かっこいい！ translation 3', 'いいね。 translation 1'],
+      },
+      {
+        boxed: false,
+        title: 'clear',
+        note: undefined,
+        name: 'clear',
+        rows: ['いい？ translation 7', 'いいよ。 translation 9'],
+      },
+    ]);
+    // A sentence not clear is no error, and its row is no button.
+    expect(list()?.querySelectorAll('.nk-read__key')).toHaveLength(0);
     expect(list()?.querySelector('button')).toBeNull();
     expect(tiles()).toHaveLength(2);
     const first = tiles()[0];
     if (first === undefined) throw new Error('no tile');
     expect(list()?.compareDocumentPosition(first)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('is one plain list when every sentence is clear', async () => {
+    await mount([], [readSentence(7, 'いい？'), readSentence(3, 'かっこいい！')]);
+    expect(list()?.getAttribute('aria-label')).toBe('Sentences');
+    expect(rows()).toEqual(['いい？ translation 7', 'かっこいい！ translation 3']);
+    expect(headings()).toBe(0);
+    expect(groups()).toEqual([]);
+  });
+
+  it('is the box alone when none is clear', async () => {
+    await mount([], [readSentence(7, 'いい？', true)]);
+    expect(groups().map(({ title, rows: each }) => [title, each])).toEqual([
+      ['not clear yet', ['いい？ translation 7']],
+    ]);
+    expect(headings()).toBe(1);
   });
 
   it('leaves out the words and their number when only sentences were read', async () => {
@@ -163,8 +210,10 @@ describe('the end of a reading session (P12 plan, D10; decisions 201, 251)', () 
       [1, 2, 3, 4, 5].map((id) => readSentence(id, 'いい？', id === 2)),
     );
     expect(figure('reading-count')).toBe('5 предложений, 2 слова');
-    expect(list()?.getAttribute('aria-label')).toBe('Предложения');
-    expect(rows()[1]).toBe('いい？ перевод 2 пока неясно');
+    expect(groups().map(({ title, note, rows: each }) => [title, note, each.length])).toEqual([
+      ['пока непонятно', 'стоит перечитать с переводом', 1],
+      ['понятно', undefined, 4],
+    ]);
     expect(container.textContent).toContain('Для практики: расписание не изменилось.');
   });
 

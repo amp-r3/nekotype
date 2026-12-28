@@ -58,6 +58,8 @@ describe('openReading', () => {
     const { session, words, sentences } = await openWith(['いい']);
     expect(sentences).not.toBeNull();
     session.startReading(words, sentences);
+    expect(session.task.value).toMatchObject({ kind: 'break', of: 'sentences' });
+    session.advance();
     expect(session.task.value).toMatchObject({
       kind: 'sentence',
       n: 1,
