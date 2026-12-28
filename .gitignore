@@ -6,6 +6,7 @@ dist/
 dist-probe/
 dist-e2e/
 dist-e2e-sync/
+dist-design/
 dist-ssr/
 *.local
 
@@ -43,6 +44,9 @@ pnpm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Pages of design sessions (docs/design/workflow.md)
+.workbench/
 
 # Local font sources (large binaries, not committed)
 apps/web/scripts/font-src/

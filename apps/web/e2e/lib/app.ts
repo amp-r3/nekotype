@@ -1,4 +1,3 @@
-import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { LOG_PAGE_EVENTS, encodePage } from '@nekotype/shared/runtime';
 import type { EventDraft } from '@nekotype/shared/types';
@@ -43,7 +42,12 @@ export async function seedTrack(page: Page, track: 'hiragana' | 'katakana'): Pro
   await page.reload();
 }
 
-async function putRecord(page: Page, store: string, key: string, value: unknown): Promise<void> {
+export async function putRecord(
+  page: Page,
+  store: string,
+  key: string,
+  value: unknown,
+): Promise<void> {
   await page.evaluate(
     async ({ store, key, value, schemaVersion }) => {
       const open = (): Promise<IDBDatabase> =>

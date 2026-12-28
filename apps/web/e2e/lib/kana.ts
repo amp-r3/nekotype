@@ -36,9 +36,13 @@ export function romajiOfWord(text: string): string {
  * graduates a kana at the fifth, some 15.5 minutes later. The kana learn side by side, 100 ms
  * apart, so the times never decrease. `ago` must be over 16 minutes.
  */
-export function learnedLog(kana: readonly string[], ago: number): EventDraft[] {
+export function learnedLog(
+  kana: readonly string[],
+  ago: number,
+  now: number = Date.now(),
+): EventDraft[] {
   const events: EventDraft[] = [];
-  const start = Date.now() - ago;
+  const start = now - ago;
   const keys = kana.map((k) => `${/^[ァ-ヺ]/.test(k) ? 'katakana' : 'hiragana'}:${k}` as const);
   keys.forEach((key, j) => events.push({ t: 'intro', at: start + j * 100, k: key }));
   let step = start;

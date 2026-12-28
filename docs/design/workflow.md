@@ -52,6 +52,10 @@ The workbench is an ordinary HTML artifact, private, titled `Nekotype · <sessio
 - **Sources.** "Now" frames load the design system's files: `tokens.json` turned into CSS variables, `bundle.css`, `bundle.js`, the fonts and the screens' script, copied server-side with `files: { path: { artifact, path } }`. Variant frames load the session's working copies of the files the session changes. React 18 comes from jsDelivr with an exact version, as in the design system.
 - **No runtime capabilities.** Remarks are written in the chat, so the page stores nothing.
 
+## The build from the app
+
+`pnpm run design:build` makes the design system of the running app: the screens and samples of `apps/web/design/screens.spec.ts`, with the texts, tokens and assets of [`source/`](source/README.md). The result is `apps/web/dist-design/project`, and the command fails when a card differs from the app. `pnpm run design:workbench <session> "ScreenLesson: recall"` puts states of that build on a workbench page, `.workbench/<session>/index.html`; with `--as a` they are variant A, for a variant made in the code of a branch.
+
 ## Changing the design system
 
 The design system is an artifact of the Design System type. Its files are under `project/`, and `project/design-system.json` is its index.

@@ -8,6 +8,7 @@ export function createBaseConfig(tsconfigRootDir) {
         'dist-probe/**',
         'dist-e2e/**',
         'dist-e2e-sync/**',
+        'dist-design/**',
         'node_modules/**',
         'coverage/**',
         'scripts/font-src/**',

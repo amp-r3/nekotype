@@ -1,4 +1,5 @@
 pnpm-lock.yaml
+.workbench/
 
 # Verbatim export of the design system
 docs/design/source/

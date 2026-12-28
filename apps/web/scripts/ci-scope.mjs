@@ -13,8 +13,8 @@ const DOCUMENT = /\.md$/;
 // Reach the sync server of the sync e2e (`apps/web/e2e/sync-server`), not the web browser tests.
 const SYNC_ONLY = ['apps/api/'];
 // Reach neither: the web application depends on `engine` and `shared` only, the sync server on the
-// API, and these are a measurement tool and the build tool of the content.
-const INERT = ['apps/bench/', 'packages/content/'];
+// API, and these are a measurement tool, the build tool of the content and that of the design system.
+const INERT = ['apps/bench/', 'packages/content/', 'apps/web/design/'];
 
 const startsWithAny = (file, prefixes) => prefixes.some((prefix) => file.startsWith(prefix));
 

@@ -1,0 +1,100 @@
+/* The frame of a card; what it shows is drawn by the stylesheet of the app. */
+html {
+  scrollbar-gutter: auto;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+.bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px dashed var(--line-strong);
+  color: var(--fur-dim);
+  font: 400 13px/18px var(--font-ui);
+}
+
+.bar select,
+.bar button {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--bg-raised);
+  color: var(--fur);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bar select {
+  min-width: 0;
+  flex: 0 1 320px;
+}
+
+.bar button[aria-pressed='true'] {
+  border-color: var(--fur);
+}
+
+.view {
+  position: relative;
+}
+
+/* The window of the app, not the frame, which grows to fit. */
+.view > .min-h-screen {
+  min-height: var(--window);
+}
+
+.view:has(dialog[data-modal]) {
+  height: var(--window);
+  overflow: hidden;
+}
+
+/* A modal dialog as the browser places it, and its backdrop. */
+.view dialog[data-modal] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: auto;
+}
+
+.view .scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+  padding: 32px;
+}
+
+.parts figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.parts figcaption {
+  margin-bottom: 12px;
+  color: var(--fur-dim);
+}
+
+/* On the ground it has in the app, which goes on a little around it. */
+.part {
+  box-sizing: content-box;
+  background: var(--ground);
+  box-shadow: 0 0 0 16px var(--ground);
+}
+
+/* A dialog on its own lies on the page. */
+.part dialog {
+  position: static;
+  max-height: none;
+}

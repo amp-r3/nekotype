@@ -17,6 +17,8 @@
     "lint": "eslint . && steiger ./src",
     "test": "vitest run",
     "fonts": "tsx scripts/subset-fonts.mjs",
+    "design:build": "vite build && rm -rf dist-design && playwright test -c design/playwright.config.ts screens && node design/build.mjs && playwright test -c design/playwright.config.ts check",
+    "design:workbench": "node design/workbench.mjs",
     "budget": "node scripts/check-budget.mjs",
     "e2e": "playwright test && playwright test -c playwright.sync.config.ts",
     "e2e:sync": "playwright test -c playwright.sync.config.ts",
