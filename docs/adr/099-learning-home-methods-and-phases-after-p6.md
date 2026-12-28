@@ -79,4 +79,4 @@
   - Stroke order data is shipped as separate files under their own licence (KanjiVG, CC BY-SA 3.0, or the kana SVGs of AnimCJK, LGPL), credited on `/about` and in `NOTICE.md`. The choice is made in P9.
   - [ADR 093](093-learning-only-words-in-learning.md) is amended: points 6 (audio comes right after the model) and 8 (the phases).
 
-- **Status:** In force.
+- **Status:** In force. Amended by [ADR 141](141-sound-tasks-listening-words-by-ear-and-no-dictation.md), point 7: no dictation of a single kana, minimal pairs in words only, and two voices to choose from, one at a time.
