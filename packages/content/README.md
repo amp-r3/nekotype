@@ -83,6 +83,10 @@ The meanings are made from the entries of JMdict and keep [its licence](../../do
 
 A word that joins the set leaves this table, and a word that leaves the set needs a row here; the build names the word in both cases. The rows with a note: `awk -F'\t' '$4 != ""' word-meanings-ru.tsv`.
 
+## Kana sounds
+
+[kana-sounds/](kana-sounds/README.md) holds the sound of every kana in two voices for P10 (planned (P10)), a page to listen to them, and the scripts that make them. They run on Python and a video card, by hand; the pipeline does not read the folder yet.
+
 ## The JMdict format
 
 The original multilingual XML. The tags (`re_inf`, `pos`, `misc`, …) are written as entities declared in the internal DTD subset (`<re_inf>&sk;</re_inf>`); the parser reads each entity as its own name (`sk`). Glosses without `xml:lang` are English; `xml:lang="rus"` marks Russian ones. A sense can be restricted to some readings (`stagr`) and a reading to some kanji (`re_restr`). Many senses carry only glosses of other languages and no English gloss.

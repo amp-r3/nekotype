@@ -13,6 +13,7 @@ dist-ssr/
 .vite/
 .cache/
 *.tsbuildinfo
+__pycache__/
 
 # Test artifacts
 coverage/

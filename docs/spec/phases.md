@@ -35,12 +35,13 @@ In the order they are built. The entries of the open phases are below; the scope
 | P13                             | Words in kana              | Closed on 2026-12-25: [p13.md](../history/p13.md) |
 | [P15](#p15--sentences)          | Sentences                  | Next                                              |
 | [P14](#p14--polish-and-release) | Polish and release         | After P15: the release                            |
-| [P10](#p10--audio)              | Audio                      | Waits for recordings (O6)                         |
+| [P10](#p10--audio)              | Audio                      | To be specified; the sounds are ready             |
 
 ## P10 — Audio
 
-- The sound of every learnable kana is part of learning from its introduction ([ADR 093](../adr/093-learning-only-words-in-learning.md)): the source of the recordings (O6), the `sound` field of every learnable kana, the recordings, the file-based `AudioProvider`, the `learn.sound` setting, licence and credit on `/about`, and the task types of the model that use sound: listening (the sound is played, the learner picks the kana from 4), dictation (the learner types the romaji) and minimal pairs (か/が, は/ば/ぱ), all with one voice ([ADR 099](../adr/099-learning-home-methods-and-phases-after-p6.md)).
-- The source is open (O6) and its search runs alongside P7–P9. If O6 is not resolved when P9 closes, P11 goes first and P10 follows it. Synthesis rendered once into files was tried on 2026-12-09 and rejected by the maintainer by ear ([research note](../research/2026-12-09-p10-sound-source.md)); P10 waits for recordings, and P12 comes next.
+- The sound of every learnable kana is part of learning from its introduction ([ADR 093](../adr/093-learning-only-words-in-learning.md)): the `sound` field of every learnable kana, the sound files, the file-based `AudioProvider`, the `learn.sound` setting, licence and credit on `/about`, and the task types of the model that use sound: listening (the sound is played, the learner picks the kana from 4), dictation (the learner types the romaji) and minimal pairs (か/が, は/ば/ぱ), all with one voice ([ADR 099](../adr/099-learning-home-methods-and-phases-after-p6.md)).
+- **The sounds are ready:** two synthetic voices, every sound accepted by ear on 2026-12-28 ([ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md)), in [packages/content/kana-sounds](../../packages/content/kana-sounds/README.md). The search for them put P11 and P12 before this phase.
+- **To decide when the phase is specified:** how the app uses two voices, where ADR 099 has one.
 - **Acceptance:** every learnable kana of both scripts has a sound, and entries with the same pronunciation share a file; a learning session calls the provider after every task and on every task that uses sound, and never while `learn.sound` is off (fake provider); a sound that fails to load never delays the next task; no sound is part of the first load, and each file is at most 10 KB (`check-budget.mjs`); the sound plays after a key press in iOS Safari and Android Chrome (manual check recorded in the PR).
 
 ## P14 — Polish and release

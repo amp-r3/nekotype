@@ -1,0 +1,212 @@
+batch	reading	sample	language	text	seed	limit
+maleq_p0	maleq_p0_r00	male_q14	Japanese	あ。い。う。え。お。	1000	120
+maleq_p0	maleq_p0_r01	male_q14	Japanese	か。き。く。け。こ。	8920	120
+maleq_p0	maleq_p0_r02	male_q14	Japanese	さ。し。す。せ。そ。	8921	120
+maleq_p0	maleq_p0_r03	male_q14	Japanese	た。ち。つ。て。と。	8922	120
+maleq_p0	maleq_p0_r04	male_q14	Japanese	な。に。ぬ。ね。の。	1004	120
+maleq_p0b	maleq_p0_r05	male_q14	Japanese	は。ひ。ふ。へ。ほ。	8924	78
+maleq_p1	maleq_p1_r00	male_q	Japanese	う。え。お。あ。い。	2000	78
+maleq_p1	maleq_p1_r01	male_q	Japanese	く。け。こ。か。き。	2001	78
+maleq_p1	maleq_p1_r02	male_q	Japanese	す。せ。そ。さ。し。	2002	78
+maleq_p1	maleq_p1_r03	male_q	Japanese	つ。て。と。た。ち。	2003	78
+maleq_p1	maleq_p1_r04	male_q	Japanese	ぬ。ね。の。な。に。	2004	78
+maleq_p1	maleq_p1_r05	male_q	Japanese	ふ。へ。ほ。は。ひ。	2005	78
+maleq_p1	maleq_p1_r06	male_q	Japanese	む。め。も。ま。み。	2006	78
+maleq_p1	maleq_p1_r07	male_q	Japanese	よ。や。ゆ。	2007	78
+maleq_p1	maleq_p1_r08	male_q	Japanese	る。れ。ろ。ら。り。	2008	78
+maleq_p1	maleq_p1_r09	male_q	Japanese	わ。ん。わ。ん。	2009	78
+maleq_p1	maleq_p1_r10	male_q	Japanese	ぐ。げ。ご。が。ぎ。	2010	78
+maleq_p1	maleq_p1_r11	male_q	Japanese	ず。ぜ。ぞ。ざ。じ。	2011	78
+maleq_p1	maleq_p1_r12	male_q	Japanese	ど。だ。で。	2012	78
+maleq_p1	maleq_p1_r13	male_q	Japanese	ぶ。べ。ぼ。ば。び。	2013	78
+maleq_p1	maleq_p1_r14	male_q	Japanese	ぷ。ぺ。ぽ。ぱ。ぴ。	2014	78
+maleq_p1	maleq_p1_r15	male_q	Japanese	きょ。きゃ。きゅ。	2015	78
+maleq_p1	maleq_p1_r16	male_q	Japanese	しょ。しゃ。しゅ。	2016	78
+maleq_p1	maleq_p1_r17	male_q	Japanese	ちょ。ちゃ。ちゅ。	2017	78
+maleq_p1	maleq_p1_r18	male_q	Japanese	にょ。にゃ。にゅ。	2018	78
+maleq_p1	maleq_p1_r19	male_q	Japanese	ひょ。ひゃ。ひゅ。	2019	78
+maleq_p1	maleq_p1_r20	male_q	Japanese	みょ。みゃ。みゅ。	2020	78
+maleq_p1	maleq_p1_r21	male_q	Japanese	りょ。りゃ。りゅ。	2021	78
+maleq_p1	maleq_p1_r22	male_q	Japanese	ぎょ。ぎゃ。ぎゅ。	2022	78
+maleq_p1	maleq_p1_r23	male_q	Japanese	じょ。じゃ。じゅ。	2023	78
+maleq_p1	maleq_p1_r24	male_q	Japanese	びょ。びゃ。びゅ。	2024	78
+maleq_p1	maleq_p1_r25	male_q	Japanese	ぴょ。ぴゃ。ぴゅ。	2025	78
+maleq_p1	maleq_p1_r26	male_q	Japanese	フェ。フォ。ファ。フィ。	2026	78
+maleq_p1	maleq_p1_r27	male_q	Japanese	ヴ。ヴェ。ヴォ。ヴァ。ヴィ。	2027	78
+maleq_p1	maleq_p1_r28	male_q	Japanese	ウォ。ウィ。ウェ。	2028	78
+maleq_p1	maleq_p1_r29	male_q	Japanese	ティ。ディ。ティ。ディ。	2029	78
+maleq_p1	maleq_p1_r30	male_q	Japanese	トゥ。ドゥ。トゥ。ドゥ。	2030	78
+maleq_p1	maleq_p1_r31	male_q	Japanese	テュ。デュ。テュ。デュ。	2031	78
+maleq_p1	maleq_p1_r32	male_q	Japanese	チェ。シェ。ジェ。	2032	78
+maleq_p5	maleq_p5_r00	male_q	Japanese	チェ。ウォ。びゃ。ん。れ。	6000	78
+maleq_p5	maleq_p5_r01	male_q	Japanese	テュ。ぱ。ひゅ。にゃ。りゃ。	6001	78
+maleq_p5	maleq_p5_r02	male_q	Japanese	ウィ。みゃ。や。フェ。ぴゃ。	6002	78
+maleq_p5	maleq_p5_r03	male_q	Japanese	ぴゅ。にょ。だ。デュ。ウェ。	6003	78
+maleq_p5	maleq_p5_r04	male_q	Japanese	ティ。で。ファ。ぐ。フォ。	6004	78
+maleq_p5	maleq_p5_r05	male_q	Japanese	みゃ。ぱ。ぴゃ。フォ。ティ。	6005	78
+maleq_p5	maleq_p5_r06	male_q	Japanese	ぴゅ。れ。フェ。や。で。	6006	78
+maleq_p5	maleq_p5_r07	male_q	Japanese	テュ。りゃ。だ。にょ。ファ。	6007	78
+maleq_p5	maleq_p5_r08	male_q	Japanese	ウォ。チェ。ぐ。ひゅ。びゃ。	6008	78
+maleq_p5	maleq_p5_r09	male_q	Japanese	デュ。にゃ。ウェ。ん。ウィ。	6009	78
+maleq_p5	maleq_p5_r10	male_q	Japanese	テュ。や。ぴゅ。で。ティ。	6010	78
+maleq_p5	maleq_p5_r11	male_q	Japanese	ウィ。れ。ウェ。びゃ。フォ。	6011	78
+maleq_p5	maleq_p5_r12	male_q	Japanese	ファ。みゃ。ひゅ。だ。ぴゃ。	6012	78
+maleq_p5	maleq_p5_r13	male_q	Japanese	ウォ。フェ。にゃ。チェ。にょ。	6013	78
+maleq_p5	maleq_p5_r14	male_q	Japanese	デュ。ん。ぱ。りゃ。ぐ。	6014	78
+male_p90	male_p90_it1	male_q	Italian	Va. Vi. Vu. Ve. Vo.	51	80
+male_p90	male_p90_it2	male_q	Italian	Va. Vi. Vu. Ve. Vo.	52	80
+male_p90	male_p90_it3	male_q	Italian	Va. Vi. Vu. Ve. Vo.	53	80
+male_p90	male_p90_fr1	male_q	French	Va. Vi. Vou. Vé. Vo.	51	80
+male_p90	male_p90_fr2	male_q	French	Va. Vi. Vou. Vé. Vo.	52	80
+male_p90	male_p90_fr3	male_q	French	Va. Vi. Vou. Vé. Vo.	53	80
+calmq_p0	calmq_p0_r00	calm_q14	Japanese	あ。い。う。え。お。	1000	120
+calmq_p0	calmq_p0_r01	calm_q14	Japanese	か。き。く。け。こ。	1001	120
+calmq_p0	calmq_p0_r02	calm_q14	Japanese	さ。し。す。せ。そ。	1002	120
+calmq_p0	calmq_p0_r03	calm_q14	Japanese	た。ち。つ。て。と。	1003	120
+calmq_p0	calmq_p0_r04	calm_q14	Japanese	な。に。ぬ。ね。の。	1004	120
+calmq_p0	calmq_p0_r05	calm_q14	Japanese	は。ひ。ふ。へ。ほ。	1005	120
+calmq_p0	calmq_p0_r06	calm_q14	Japanese	ま。み。む。め。も。	1006	120
+calmq_p0	calmq_p0_r07	calm_q14	Japanese	や。ゆ。よ。	1007	120
+calmq_p0	calmq_p0_r08	calm_q14	Japanese	ら。り。る。れ。ろ。	1008	120
+calmq_p0	calmq_p0_r09	calm_q14	Japanese	わ。ん。わ。ん。	1009	120
+calmq_p0	calmq_p0_r10	calm_q14	Japanese	が。ぎ。ぐ。げ。ご。	1010	120
+calmq_p0	calmq_p0_r11	calm_q14	Japanese	ざ。じ。ず。ぜ。ぞ。	1011	120
+calmq_p0	calmq_p0_r12	calm_q14	Japanese	だ。で。ど。	1012	120
+calmq_p0	calmq_p0_r13	calm_q14	Japanese	ば。び。ぶ。べ。ぼ。	1013	120
+calmq_p0	calmq_p0_r14	calm_q14	Japanese	ぱ。ぴ。ぷ。ぺ。ぽ。	1014	120
+calmq_p0	calmq_p0_r15	calm_q14	Japanese	きゃ。きゅ。きょ。	1015	120
+calmq_p0	calmq_p0_r16	calm_q14	Japanese	しゃ。しゅ。しょ。	1016	120
+calmq_p0	calmq_p0_r17	calm_q14	Japanese	ちゃ。ちゅ。ちょ。	1017	120
+calmq_p0	calmq_p0_r18	calm_q14	Japanese	にゃ。にゅ。にょ。	1018	120
+calmq_p0	calmq_p0_r19	calm_q14	Japanese	ひゃ。ひゅ。ひょ。	1019	120
+calmq_p0	calmq_p0_r20	calm_q14	Japanese	みゃ。みゅ。みょ。	1020	120
+calmq_p0	calmq_p0_r21	calm_q14	Japanese	りゃ。りゅ。りょ。	1021	120
+calmq_p0	calmq_p0_r22	calm_q14	Japanese	ぎゃ。ぎゅ。ぎょ。	1022	120
+calmq_p0	calmq_p0_r23	calm_q14	Japanese	じゃ。じゅ。じょ。	1023	120
+calmq_p0	calmq_p0_r24	calm_q14	Japanese	びゃ。びゅ。びょ。	1024	120
+calmq_p0	calmq_p0_r25	calm_q14	Japanese	ぴゃ。ぴゅ。ぴょ。	1025	120
+calmq_p0	calmq_p0_r26	calm_q14	Japanese	ファ。フィ。フェ。フォ。	1026	120
+calmq_p0	calmq_p0_r27	calm_q14	Japanese	ヴァ。ヴィ。ヴ。ヴェ。ヴォ。	1027	120
+calmq_p0	calmq_p0_r28	calm_q14	Japanese	ウィ。ウェ。ウォ。	1028	120
+calmq_p0	calmq_p0_r29	calm_q14	Japanese	ティ。ディ。ティ。ディ。	1029	120
+calmq_p0	calmq_p0_r30	calm_q14	Japanese	トゥ。ドゥ。トゥ。ドゥ。	1030	120
+calmq_p0	calmq_p0_r31	calm_q14	Japanese	テュ。デュ。テュ。デュ。	1031	120
+calmq_p0	calmq_p0_r32	calm_q14	Japanese	シェ。ジェ。チェ。	1032	120
+calmq_p5	calmq_p5_r00	calm_q14	Japanese	ティ。ヴ。びゅ。ちゃ。きょ。	6000	120
+calmq_p5	calmq_p5_r01	calm_q14	Japanese	ほ。せ。ヴェ。ドゥ。ウォ。	6001	120
+calmq_p5	calmq_p5_r02	calm_q14	Japanese	お。ヴァ。ひょ。みゃ。ぴょ。	6002	120
+calmq_p5	calmq_p5_r03	calm_q14	Japanese	テュ。ぱ。ぽ。ざ。りょ。	6003	120
+calmq_p5	calmq_p5_r04	calm_q14	Japanese	ぎ。ろ。ぴゃ。こ。け。	6004	120
+calmq_p5	calmq_p5_r05	calm_q14	Japanese	ひゃ。ぎゃ。りゃ。にゃ。フェ。	6005	120
+calmq_p5	calmq_p5_r06	calm_q14	Japanese	きゃ。チェ。デュ。べ。ヴィ。	6006	120
+calmq_p5	calmq_p5_r07	calm_q14	Japanese	ち。にょ。ちょ。そ。ひゅ。	6007	120
+calmq_p5	calmq_p5_r08	calm_q14	Japanese	しゃ。ど。びゃ。ぴゅ。トゥ。	6008	120
+calmq_p5	calmq_p5_r09	calm_q14	Japanese	ぜ。ぎょ。ば。ヴォ。	6009	120
+calmq_p5	calmq_p5_r10	calm_q14	Japanese	ヴ。ぽ。こ。ろ。ヴォ。	6010	120
+calmq_p5	calmq_p5_r11	calm_q14	Japanese	ひょ。ぴゅ。ドゥ。ざ。にょ。	6011	120
+calmq_p5	calmq_p5_r12	calm_q14	Japanese	ぎゃ。ほ。ヴェ。ぱ。ぎょ。	6012	120
+calmq_p5	calmq_p5_r13	calm_q14	Japanese	ぜ。ち。ちょ。ば。りゃ。	6013	120
+calmq_p5	calmq_p5_r14	calm_q14	Japanese	ぴゃ。フェ。ぴょ。りょ。ティ。	6014	120
+calmq_p5	calmq_p5_r15	calm_q14	Japanese	みゃ。ちゃ。ヴィ。ひゃ。テュ。	6015	120
+calmq_p6	calmq_p6_r00	calm_q	Japanese	ぴゅ。デュ。て。にゃ。りゃ。	7000	78
+calmq_p6	calmq_p6_r01	calm_q	Japanese	トゥ。びゃ。フェ。せ。け。	7001	78
+calmq_p6	calmq_p6_r02	calm_q	Japanese	ひゃ。こ。ひゅ。ぽ。ヴァ。	7002	78
+calmq_p6	calmq_p6_r03	calm_q	Japanese	ぺ。ちゃ。びゅ。ヴィ。テュ。	7003	78
+calmq_p6	calmq_p6_r04	calm_q	Japanese	ぎゃ。ヴォ。ヴ。へ。ぴゃ。	7004	78
+calmq_p6	calmq_p6_r05	calm_q	Japanese	ぎ。で。ウォ。しゃ。きゃ。	7005	78
+calmq_p6	calmq_p6_r06	calm_q	Japanese	ヴェ。び。ま。	7006	78
+calmq_p6	calmq_p6_r07	calm_q	Japanese	テュ。びゃ。ウォ。て。ぴゅ。	7007	78
+calmq_p6	calmq_p6_r08	calm_q	Japanese	びゅ。け。で。ヴォ。ぺ。	7008	78
+calmq_p6	calmq_p6_r09	calm_q	Japanese	ぎ。ヴェ。きゃ。トゥ。ぽ。	7009	78
+calmq_p6	calmq_p6_r10	calm_q	Japanese	へ。フェ。ぴゃ。ぎゃ。ヴ。	7010	78
+calmq_p6	calmq_p6_r11	calm_q	Japanese	ひゃ。りゃ。ヴァ。デュ。しゃ。	7011	78
+calmq_p6	calmq_p6_r12	calm_q	Japanese	にゃ。ひゅ。ヴィ。ちゃ。せ。	7012	78
+calmq_p6	calmq_p6_r13	calm_q	Japanese	こ。ディ。が。	7013	78
+calmq_p6	calmq_p6_r14	calm_q	Japanese	て。ヴィ。りゃ。きゃ。しゃ。	7014	78
+calmq_p6	calmq_p6_r15	calm_q	Japanese	にゃ。テュ。びゅ。ぎゃ。ぽ。	7015	78
+calmq_p6	calmq_p6_r16	calm_q	Japanese	こ。け。フェ。トゥ。ぴゅ。	7016	78
+calmq_p6	calmq_p6_r17	calm_q	Japanese	ヴァ。へ。ヴォ。ぎ。ウォ。	7017	78
+calmq_p6	calmq_p6_r18	calm_q	Japanese	ちゃ。ひゅ。ヴ。ひゃ。デュ。	7018	78
+calmq_p6	calmq_p6_r19	calm_q	Japanese	で。びゃ。せ。ぺ。ぴゃ。	7019	78
+calmq_p6	calmq_p6_r20	calm_q	Japanese	ヴェ。ひ。の。	7020	78
+calmq_p90	calmq_p90_it1	calm_q	Italian	Va. Vi. Vu. Ve. Vo.	51	80
+calmq_p90	calmq_p90_it2	calm_q	Italian	Va. Vi. Vu. Ve. Vo.	52	80
+calmq_p90	calmq_p90_it3	calm_q	Italian	Va. Vi. Vu. Ve. Vo.	53	80
+calmq_p90	calmq_p90_fr1	calm_q	French	Va. Vi. Vou. Vé. Vo.	51	80
+calmq_p90	calmq_p90_fr2	calm_q	French	Va. Vi. Vou. Vé. Vo.	52	80
+calmq_p90	calmq_p90_fr3	calm_q	French	Va. Vi. Vou. Vé. Vo.	53	80
+fix_r1	r1_hira_1	calm_r	Japanese	りゃ。りゅ。りょ。	301	78
+fix_r1	r1_hira_2	calm_r	Japanese	りゃ。りゅ。りょ。	302	78
+fix_r1	r1_hira_3	calm_r	Japanese	りゃ。りゅ。りょ。	303	78
+fix_r1	r1_hira_4	calm_r	Japanese	りゃ。りゅ。りょ。	304	78
+fix_r1	r1_hira_5	calm_r	Japanese	りゃ。りゅ。りょ。	305	78
+fix_r1	r1_hiraA_1	calm_q	Japanese	りゃ。りゅ。りょ。	301	78
+fix_r1	r1_hiraA_2	calm_q	Japanese	りゃ。りゅ。りょ。	302	78
+fix_r1	r1_mix_1	calm_r	Japanese	ら。りゃ。る。りゅ。ろ。りょ。	301	78
+fix_r1	r1_mix_2	calm_r	Japanese	ら。りゃ。る。りゅ。ろ。りょ。	302	78
+fix_r1	r1_mix_3	calm_r	Japanese	ら。りゃ。る。りゅ。ろ。りょ。	303	78
+fix_r1	r1_mix_4	calm_r	Japanese	ら。りゃ。る。りゅ。ろ。りょ。	304	78
+fix_r1	r1_kata_1	calm_r	Japanese	リャ。リュ。リョ。	301	78
+fix_r1	r1_kata_2	calm_r	Japanese	リャ。リュ。リョ。	302	78
+fix_r1	r1_kata_3	calm_r	Japanese	リャ。リュ。リョ。	303	78
+fix_r1	r1_ru_1	calm_q	Russian	Ря. Рю. Рё.	301	78
+fix_r1	r1_ru_2	calm_q	Russian	Ря. Рю. Рё.	302	78
+fix_r1	r1_ruB_1	calm_r	Russian	Ря. Рю. Рё.	301	78
+fix_r1	r1_ruB_2	calm_r	Russian	Ря. Рю. Рё.	302	78
+fix_v2	v2_ru_4	calm_q	Russian	Ва. Вэ. Ви. Вэ. Во.	304	78
+fix_v2	v2_ru_5	calm_q	Russian	Ва. Вэ. Ви. Вэ. Во.	305	78
+fix_v2	v2_ru_6	calm_q	Russian	Ва. Вэ. Ви. Вэ. Во.	306	78
+fix_v2	v2_ru_7	calm_q	Russian	Ва. Вэ. Ви. Вэ. Во.	307	78
+fix_v2	v2_fr_1	calm_q	French	Va. Vé. Vi. Vé. Vo.	301	78
+fix_v2	v2_fr_2	calm_q	French	Va. Vé. Vi. Vé. Vo.	302	78
+fix_v2	v2_fr_3	calm_q	French	Va. Vé. Vi. Vé. Vo.	303	78
+fix_v2	v2_fr_4	calm_q	French	Va. Vé. Vi. Vé. Vo.	304	78
+fix_v2	v2_it_1	calm_q	Italian	Ve. Ve. Ve. Ve.	301	78
+fix_v2	v2_it_2	calm_q	Italian	Ve. Ve. Ve. Ve.	302	78
+fix_v2	v2_it_3	calm_q	Italian	Ve. Ve. Ve. Ve.	303	78
+fix_v2	v2_pt_1	calm_q	Portuguese	Vê. Vê. Vê. Vê.	301	78
+fix_v2	v2_pt_2	calm_q	Portuguese	Vê. Vê. Vê. Vê.	302	78
+fix_v2	v2_pt_3	calm_q	Portuguese	Vê. Vê. Vê. Vê.	303	78
+fix_v3	v3_ruV_1	calm_v	Russian	Вэ. Ва. Вэ. Во. Вэ.	301	78
+fix_v3	v3_ruV_2	calm_v	Russian	Вэ. Ва. Вэ. Во. Вэ.	302	78
+fix_v3	v3_ruV_3	calm_v	Russian	Вэ. Ва. Вэ. Во. Вэ.	303	78
+fix_v3	v3_ruV_4	calm_v	Russian	Вэ. Ва. Вэ. Во. Вэ.	304	78
+fix_v3	v3_ruV_5	calm_v	Russian	Вэ. Ва. Вэ. Во. Вэ.	305	78
+fix_v3	v3_ptV_1	calm_v	Portuguese	Vê. Va. Vê. Vo. Vê.	301	78
+fix_v3	v3_ptV_2	calm_v	Portuguese	Vê. Va. Vê. Vo. Vê.	302	78
+fix_v3	v3_ptV_3	calm_v	Portuguese	Vê. Va. Vê. Vo. Vê.	303	78
+fix_v3	v3_ptV_4	calm_v	Portuguese	Vê. Va. Vê. Vo. Vê.	304	78
+fix_v3	v3_itV_1	calm_v	Italian	Ve. Va. Ve. Vo. Ve.	301	78
+fix_v3	v3_itV_2	calm_v	Italian	Ve. Va. Ve. Vo. Ve.	302	78
+fix_v3	v3_itV_3	calm_v	Italian	Ve. Va. Ve. Vo. Ve.	303	78
+fix_r4	r4_hiraC_1	calm_c	Japanese	りゃ。りゅ。りょ。	301	78
+fix_r4	r4_hiraC_2	calm_c	Japanese	りゃ。りゅ。りょ。	302	78
+fix_r4	r4_hiraC_3	calm_c	Japanese	りゃ。りゅ。りょ。	303	78
+fix_r4	r4_hiraC_4	calm_c	Japanese	りゃ。りゅ。りょ。	304	78
+fix_r4	r4_hiraC_5	calm_c	Japanese	りゃ。りゅ。りょ。	305	78
+fix_r4	r4_hiraC_6	calm_c	Japanese	りゃ。りゅ。りょ。	306	78
+fix_r4	r4_hiraC_7	calm_c	Japanese	りゃ。りゅ。りょ。	307	78
+fix_r4	r4_hiraC_8	calm_c	Japanese	りゃ。りゅ。りょ。	308	78
+fix_r4	r4_hiraC_9	calm_c	Japanese	りゃ。りゅ。りょ。	309	78
+fix_r4	r4_hiraC_10	calm_c	Japanese	りゃ。りゅ。りょ。	310	78
+fix_r4	r4_mixC_1	calm_c	Japanese	ら。りゃ。る。りゅ。ろ。りょ。	301	78
+fix_r4	r4_mixC_2	calm_c	Japanese	ら。りゃ。る。りゅ。ろ。りょ。	302	78
+fix_r4	r4_mixC_3	calm_c	Japanese	ら。りゃ。る。りゅ。ろ。りょ。	303	78
+fix_r4	r4_rowC_1	calm_c	Japanese	ら。り。る。れ。ろ。	301	78
+fix_r4	r4_rowC_2	calm_c	Japanese	ら。り。る。れ。ろ。	302	78
+fix_r4	r4_rowC_3	calm_c	Japanese	ら。り。る。れ。ろ。	303	78
+fix_r5	r5_rowC_4	calm_c	Japanese	ら。り。る。れ。ろ。	304	78
+fix_r5	r5_rowC_5	calm_c	Japanese	ら。り。る。れ。ろ。	305	78
+fix_r5	r5_rowC_6	calm_c	Japanese	ら。り。る。れ。ろ。	306	78
+fix_r5	r5_riC_1	calm_c	Japanese	り。み。り。き。り。	301	78
+fix_r5	r5_riC_2	calm_c	Japanese	り。み。り。き。り。	302	78
+fix_r5	r5_riC_3	calm_c	Japanese	り。み。り。き。り。	303	78
+fix_r5	r5_riC_4	calm_c	Japanese	り。み。り。き。り。	304	78
+fix_v4	v4_ruV_6	calm_v	Russian	Вэ. Ва. Вэ. Во. Вэ.	306	78
+fix_v4	v4_ruV_7	calm_v	Russian	Вэ. Ва. Вэ. Во. Вэ.	307	78
+fix_v4	v4_ruV_8	calm_v	Russian	Вэ. Ва. Вэ. Во. Вэ.	308	78
+fix_v4	v4_ruV_9	calm_v	Russian	Вэ. Ва. Вэ. Во. Вэ.	309	78
+fix_v4	v4_ruV_10	calm_v	Russian	Вэ. Ва. Вэ. Во. Вэ.	310	78
+fix_v4	v4_ruV_11	calm_v	Russian	Вэ. Ва. Вэ. Во. Вэ.	311	78
+fix_v4	v4_ruV_12	calm_v	Russian	Вэ. Ва. Вэ. Во. Вэ.	312	78
+fix_v4	v4_ruV_13	calm_v	Russian	Вэ. Ва. Вэ. Во. Вэ.	313	78
