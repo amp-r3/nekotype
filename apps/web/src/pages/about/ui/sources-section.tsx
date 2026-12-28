@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { t } from '@/shared/i18n';
 import type { TranslationKey } from '@/shared/i18n';
 import { LINK } from './link-class';
+import { Row } from './row';
 
 type Source = {
   // Data, not translated but for the lists: the source, its licence and its author.
@@ -67,10 +68,11 @@ export function SourcesSection(): JSX.Element {
       </h2>
       <ul className="flex flex-col">
         {sources().map((source) => (
-          <li key={source.name} className="border-line flex flex-col gap-1 border-t py-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-              <span className="text-ui-label text-fur">{source.name}</span>
-              {source.href === null ? (
+          <Row
+            key={source.name}
+            name={<span className="text-ui-label text-fur">{source.name}</span>}
+            aside={
+              source.href === null ? (
                 <span className="text-ui-label text-fur-dim">{source.licence}</span>
               ) : (
                 <a
@@ -81,12 +83,11 @@ export function SourcesSection(): JSX.Element {
                 >
                   {source.licence}
                 </a>
-              )}
-            </div>
-            <div className="text-ui-caption text-fur-dim">
-              {source.author} · {t(source.what)}
-            </div>
-          </li>
+              )
+            }
+          >
+            {source.author} · {t(source.what)}
+          </Row>
         ))}
       </ul>
     </section>

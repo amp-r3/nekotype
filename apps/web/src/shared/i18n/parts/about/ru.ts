@@ -21,6 +21,7 @@ export const aboutRu = {
   'about.credits.author': 'автор',
   'about.credits.english': 'английский',
   'about.credits.russian': 'русский',
+  'about.credits.link': 'предложение {id} на Tatoeba',
   'about.credits.range': '{from}–{to} из {total}',
   'about.credits.previous': 'предыдущие',
   'about.credits.next': 'следующие',
