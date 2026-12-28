@@ -552,6 +552,11 @@ export function SessionScreen({
     (answers && Object.keys(task.marks).length > 0);
   const right = task.kind === 'meaning' && choice?.correct === true;
 
+  // A click hands over its event, which `advance` would take for `keep`.
+  const start = (): void => {
+    session.advance();
+  };
+
   const shown = (): Partial<KanaTaskProps> => {
     switch (task.kind) {
       // The plan gives a choice only with three introduced kana to offer; fewer keep their columns.
@@ -618,11 +623,11 @@ export function SessionScreen({
       case 'meaning':
         return meaningProps(task, word, choice);
       case 'break': {
-        if (task.of === 'words') return wordsBreakProps(task.items, session.advance);
+        if (task.of === 'words') return wordsBreakProps(task.items, start);
         if (task.of === 'test') {
           return {
             progress: testLine(session.track, 0, session.total),
-            stage: testOpenStage(session.track, task.from, coarse, session.advance),
+            stage: testOpenStage(session.track, task.from, coarse, start),
           };
         }
         const back = sentencesBack(task);
@@ -634,7 +639,7 @@ export function SessionScreen({
         return {
           // Before the closing word the line is the session's own.
           ...(task.of === 'round' ? { progress } : {}),
-          stage: breakStage(task, back, session.reading, session.advance),
+          stage: breakStage(task, back, session.reading, start),
         };
       }
     }
@@ -777,7 +782,9 @@ export function SessionScreen({
         onShow={session.reveal}
         revealed={revealAnswer}
         rejected={session.rejected}
-        onNext={session.advance}
+        onNext={() => {
+          session.advance(true);
+        }}
         onReady={onReady}
       >
         {(task.kind === 'recognition' || task.kind === 'contrast' || task.kind === 'transfer') &&

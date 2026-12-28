@@ -13,12 +13,12 @@ The stage of a word, a run and a rule's example inside `KanaTask kind="word"` or
 
 - **A particle inside the word** (`lines`, decision 252): under the meaning, `ui-body` `fur-dim`, 14px on a 20px line below 640px: `は is a particle here: read wa` / `は здесь частица: читается wa`.
 
-**KanaLine** (decision 247) — `groups` (`{ tokens, reading }`: a word with its particles, its endings and the mark after it), `cur` and `marks` counted over the whole line, `buffer`, `missed`, `done`, `meaning`, `meaningLang`, `meaningDim`, `lines`.
+**KanaLine** (decision 247) — `groups` (`{ tokens, reading }`: a word with its particles, its endings and the mark after it), `cur` and `marks` counted over the whole line, `buffer`, `missed`, `done`, `ask` (`{ title, text }`), `meaning`, `meaningLang`, `notes` (`{ term, text, plain }`).
 
 - **Size:** `jp-test-sm` for every line, `space-3` between groups; below 640px `jp-cell`, `space-2`. The line breaks between groups only; every sentence of the table is one row at 360px.
 - **Typing** as in a word: the caret, the buffer under it, typed kana `fur-dim`. The space is not a token: the caret goes over it by itself.
 - **The reading** stands under each group (`mono-romaji`, `mono-small` below 640px, `fur-dim`), its place kept from the start. No group is wider in romaji than in kana, so nothing moves when it appears.
-- **Under the line,** once it is typed: `recall what it means` / `вспомните, что это значит` (`meaningDim`), then in the same place the translation (`fur`) and at most three `lines` (`fur-dim`), each one row: the changed form, the note, the particle (decision 249). From 640px the card has room for them from the start.
+- **Under the line,** once it is typed (`done`), first the recall (`ask`, decision 259): the cat, 72px or 40px below 640px, and right of it the question (`ui-heading`, `fur`) over what to do (`ui-body`, `fur-dim`). Then in the same place the translation (`meaning`, `ui-heading`, `fur`) and at most three `notes` in two columns (`ui-body`; 14px on a 20px line below 640px): the kana in `fur`, what it is in `fur-dim` — the changed form, the note, the particle (decision 261). `plain`: the term is a word of the interface, `literally` / `дословно`. From 640px the card has room for them from the start; below 640px three notes hide the reading (264).
 - **A screen reader** reads the line as one text; the groups are for the eye.
 
 **KanaParts** — `items`: `{ kana, tone }` (`dim` a part, `q` a part to read, `new` the kana being introduced), `{ op }` (`+`, `→` in `mono-counter`, `fur-dim`), `{ node }` (the origin kanji with `from 加` / `из 加` under it); `typing` and `buffer` (and `missed`) put the caret before the first kana; `ghost` (an introduction) or `reading` (a build once answered).

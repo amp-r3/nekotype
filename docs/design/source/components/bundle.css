@@ -369,8 +369,8 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
 .nk-line { display: inline-flex; flex-wrap: wrap; justify-content: center; column-gap: var(--space-3); }
 .nk-line__group { display: inline-flex; flex-direction: column; align-items: center; }
 .nk-line.is-marked .nk-word__reading { margin-top: var(--space-1); }
-/* the stage keeps one height through the three steps, with room for three lines under the translation; the answers follow it (257) */
-@media (min-width: 640px) { .nk-task__card .nk-task__stage:has(.nk-line) { min-height: 200px; } }
+/* the stage keeps one height through the three steps, with room for three notes under the translation; the cards follow it (257, 259) */
+@media (min-width: 640px) { .nk-task__card .nk-task__stage:has(.nk-line) { min-height: 212px; } }
 /* a build and a transfer: kana and signs in a row */
 .nk-parts { display: inline-flex; align-items: center; gap: var(--space-4); }
 .nk-parts__k { position: relative; }
@@ -458,8 +458,6 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
   .nk-word__meaning { margin-top: 0; }
   .nk-line { column-gap: var(--space-2); }
   .nk-word__line { font-size: 14px; line-height: 20px; }   /* a form with its kind stays one line in Russian too */
-  /* `show the translation` leaves no room for the promise beside it: it takes a line of its own over the key line (248) */
-  .nk-task:has(.nk-line) .nk-task__foot-promise { flex: 1 0 100%; text-align: center; }
   .nk-word__note { margin-top: var(--space-1); font-size: 14px; line-height: 20px; }
   .nk-word__kana.is-run { gap: var(--space-4) var(--space-3); }
   .nk-parts { gap: var(--space-2); }
@@ -546,16 +544,47 @@ button.nk-am__cell.is-today:hover { border-color: var(--eye-bright); }
   .nk-break__list.jp-cell-sm { gap: 2px var(--space-3); }
 }
 
-/* ================= The two answers of a sentence (P15, decision 257) ================= */
-/* two cards of a meaning in the task's card, under the translation; the stage keeps its height, so they stand in one place for every sentence */
+/* ================= A sentence of a reading (P15, decisions 257–265) ================= */
+/* the recall: the cat asks (259) */
+.nk-line__ask { display: inline-flex; align-items: center; gap: var(--space-4); margin-top: var(--space-3); text-align: left; }
+.nk-line__ask svg { flex: none; }
+.nk-line__q, .nk-line__d { display: block; }
+.nk-line__q { color: var(--fur); }
+.nk-line__d { color: var(--fur-dim); text-wrap: balance; }
+/* the translation, and under it its notes: the kana, then what it is (261) */
+.nk-line__meaning { display: block; margin-top: var(--space-2); color: var(--fur); text-align: center; text-wrap: balance; }
+.nk-line__notes { display: grid; grid-template-columns: max-content minmax(0, max-content); align-items: baseline; column-gap: var(--space-4); margin-top: var(--space-2); color: var(--fur-dim); text-align: left; }
+.nk-line__term { color: var(--fur); }
+.nk-line__term.is-kana { font-family: var(--font-jp); }
+/* one card at the recall, two at the answer, in one place: the question's line is kept from the recall on (257, 259, 262) */
 .nk-task--answers .nk-task__card { gap: var(--space-4); }
+.nk-task--answers .nk-task__options { width: 100%; }
+.nk-task--answers .nk-opt--meaning:nth-child(2):last-child { grid-column: 1 / -1; justify-content: center; }
+.nk-task__ask { grid-column: 1 / -1; color: var(--fur); text-align: center; }
+.nk-opt__detail { display: block; color: var(--fur-dim); }
+/* the introduction before the first sentence (258) */
+.nk-break__text { display: flex; flex-direction: column; gap: var(--space-1); max-width: 46ch; color: var(--fur-dim); }
+.nk-break__text p { margin: 0; text-wrap: balance; }
 @media (max-width: 639px) {
-  /* a row of its own would end below the 280px above the keyboard: the cards share the last one with `report a problem`, which takes its
-     words' width. The card has no frame here, so it and the key line hand their children to the grid of the task */
-  .nk-task--answers { display: grid; grid-template-columns: max-content minmax(0, 1fr); }
+  .nk-line__ask { gap: var(--space-2); margin-top: var(--space-1); }
+  .nk-line__d { font-size: 14px; line-height: 20px; }
+  .nk-line__meaning { margin-top: 6px; }
+  .nk-line__notes { column-gap: var(--space-3); margin-top: var(--space-1); font-size: 14px; line-height: 20px; }
+  /* three notes: the reading, just shown at the recall, gives its line (264) */
+  .nk-word.is-full .nk-word__reading { display: none; }
+  /* a row of its own for `report a problem` would end below the 280px above the keyboard: it stands left of the cards in two lines. The
+     card has no frame here, so it and the key line hand their children to the grid of the task */
+  .nk-task--answers { display: grid; grid-template-columns: 82px minmax(0, 1fr); }
   .nk-task--answers > *, .nk-task--answers .nk-task__stage { grid-column: 1 / -1; }
   .nk-task--answers .nk-task__card, .nk-task--answers .nk-task__foot { display: contents; }
   .nk-task--answers .nk-task__options { grid-column: 2; order: 1; }
-  .nk-task--answers .nk-task__foot .nk-task__report { grid-column: 1; order: 0; }
+  .nk-task--answers .nk-task__options:has(.nk-task__ask.is-empty) { grid-column: 1 / -1; }
+  .nk-task--answers .nk-task__foot .nk-task__foot-promise { grid-column: 1 / -1; order: 0; text-align: center; }
+  .nk-task--answers .nk-task__foot .nk-task__report { grid-column: 1; order: 0; align-self: end; width: 90px; line-height: 18px; text-align: left; white-space: normal; }
   .nk-task--answers .nk-opt--meaning { justify-content: center; }
+  .nk-task__ask { margin-top: 6px; font-size: 14px; line-height: 16px; }
+  .nk-task__ask.is-empty { display: none; }
+  .nk-opt__detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .nk-task--break .nk-task__stage:has(.nk-break__text) { gap: var(--space-2); }
+  .nk-break__text { gap: 2px; font-size: 14px; line-height: 20px; }
 }

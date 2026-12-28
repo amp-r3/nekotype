@@ -98,7 +98,7 @@ test('a reading by keyboard alone: the sentences, the words, the round, the end,
   await expect(page.locator('.nk-task__promise')).toHaveText(
     'い comes back at the end of the reading',
   );
-  await pastGuard(page);
+  // Pressed at once, Enter is not lost: the translation opens by itself when the 0.4 seconds end.
   await page.keyboard.press('Enter');
   await expect(answers(page)).toHaveCount(2);
   await pastGuard(page);
@@ -244,7 +244,8 @@ test.describe('on a phone', () => {
         await type((i === 0 ? 'qq' : '') + keysOf(expected));
         await expect(page.locator('.nk-word__meaning.is-dim')).toBeVisible();
         await fits('the recall');
-        await pastGuard(page);
+        // A tap in the first 0.4 seconds is kept too.
+        if (i > 0) await pastGuard(page);
         await page.locator('.nk-task__next').tap();
         await expect(translation(page)).toHaveText(expected.translation[locale]);
         await expect(page.locator('.nk-word__line')).toHaveCount(3);

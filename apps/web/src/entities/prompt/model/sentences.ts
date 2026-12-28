@@ -25,6 +25,12 @@ export type SentenceForm = {
   readonly kind: FormKind;
 };
 
+/** What the words alone do not tell: the kana or `literally`, and what it says. */
+export type SentenceNote = {
+  readonly term: Texts;
+  readonly text: Texts;
+};
+
 /** A sentence of Tatoeba as the app shows it (P15). */
 export type Sentence = {
   readonly id: number;
@@ -33,7 +39,7 @@ export type Sentence = {
   readonly readingHints: readonly ReadingHint[];
   readonly forms: readonly SentenceForm[];
   readonly translation: Texts;
-  readonly note: Texts | null;
+  readonly note: SentenceNote | null;
   readonly author: string;
   readonly translators: Partial<Texts>;
 };
@@ -43,6 +49,11 @@ const formKind = (value: unknown): FormKind => FORM_KINDS.find((k) => k === valu
 /** The rows of a field the chunk leaves out when it is empty. */
 const rows = (value: unknown): readonly Record<string, unknown>[] =>
   value === undefined ? [] : list(value).map(object);
+
+const noteOf = (value: unknown): SentenceNote => {
+  const note = object(value);
+  return { term: texts(note['term']), text: texts(note['text']) };
+};
 
 /** Reads the chunk; a chunk of another shape is an error of the build. */
 export function readSentences(value: unknown): readonly Sentence[] {
@@ -62,7 +73,7 @@ export function readSentences(value: unknown): readonly Sentence[] {
         kind: formKind(form['kind']),
       })),
       translation: texts(row['translation']),
-      note: row['note'] === undefined ? null : texts(row['note']),
+      note: row['note'] === undefined ? null : noteOf(row['note']),
       author: string(row['author']),
       translators: perLanguage(row['translators'], string),
     }));
