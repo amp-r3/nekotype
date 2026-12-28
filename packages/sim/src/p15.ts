@@ -12,7 +12,7 @@ import { createProductionPolicy } from './policies/production';
 import { simulate } from './run';
 
 /**
- * The days the sentences of P15 open (docs/spec/p15-spec.md, "Acceptance" 2): the production
+ * The days the sentences of P15 open (docs/history/p15.md, "Acceptance" 2): the production
  * session plan, fold and word session on a beginner who starts from zero and selects katakana once
  * the 46 basic hiragana are learned. `SEEDS` (8) and `DAYS` (140) change the sizes.
  */

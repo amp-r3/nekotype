@@ -9,7 +9,8 @@ import { seedLog } from './lib/app';
 import { answer, FIELD } from './lib/learn';
 import { nothingDueLog, readOffer, stored } from './lib/reading';
 
-// A reading that opens with sentences (docs/spec/p15-spec.md, "A reading"; acceptance 4, 6, 7).
+// A reading that opens with sentences (docs/spec/learning-sentences.md, "A reading"; acceptance 4, 6
+// and 7 of docs/history/p15.md).
 
 type Row = (typeof rows)[number];
 
@@ -217,7 +218,7 @@ test('a reading opens with its sentences offline, once it was offered; one left 
 
 const STRINGS = { en: sentencesEn, ru: sentencesRu };
 type Lang = keyof typeof STRINGS;
-/** The particles by what is said (docs/spec/p15-spec.md, "Particles"). */
+/** The particles by what is said (docs/spec/learning-sentences.md, "Particles"). */
 const PARTICLES: Readonly<Record<string, { kana: string; typed: string }>> = {
   wa: { kana: 'は', typed: 'ha' },
   e: { kana: 'へ', typed: 'he' },

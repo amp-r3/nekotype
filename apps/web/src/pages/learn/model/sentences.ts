@@ -19,7 +19,7 @@ import type {
   TaskView,
 } from './session';
 
-// The sentences of a reading session (docs/spec/p15-spec.md, "A reading"; P15 plan, D8, D10): which
+// The sentences of a reading session (docs/spec/learning-sentences.md, "A reading"; P15 plan, D8, D10): which
 // it takes, its plan and the three steps of a sentence. The module is in the chunk
 // `session-sentences`, which no other session loads.
 

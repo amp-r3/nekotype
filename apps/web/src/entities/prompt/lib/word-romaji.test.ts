@@ -28,7 +28,7 @@ describe('the romaji of a word', () => {
     expect(tokenRomaji(matcher, 2)).toBe('ya');
   });
 
-  // p15-spec.md, "Particles": the reading is what is said; the keys and Esc are those of the mode.
+  // learning-sentences.md, "Particles": the reading is what is said; the keys and Esc are those of the mode.
   it('reads the particle は as it is said in both modes, and types it as the mode does', async () => {
     const words = new Map((await loadWordItems('hiragana')).map((word) => [word.text, word]));
     const reading = (text: string, strictness: Strictness = 'learner'): string => {

@@ -16,4 +16,5 @@ A document moved here gets its row in the same pull request; `pnpm run docs:chec
 | [p11-plan.md](p11-plan.md)                             | Phase P11: the placement test and the mnemonics                                |
 | [p12-plan.md](p12-plan.md)                             | Phase P12: words the learner can read                                          |
 | [p13-plan.md](p13-plan.md)                             | Phase P13: words in kana learned with their meanings                           |
+| [p15-plan.md](p15-plan.md)                             | Phase P15: sentences in the reading session                                    |
 | [p16-plan.md](p16-plan.md)                             | Phase P16: fixes from the UX audit                                             |
