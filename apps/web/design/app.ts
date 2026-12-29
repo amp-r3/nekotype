@@ -295,18 +295,14 @@ export class App {
     });
   }
 
-  /**
-   * Keeps the page as `state` of the screen `card`, at both widths; `open` brings the state back when
-   * another pointer ends it.
-   */
-  async shot(card: string, state: string, open?: () => Promise<void>): Promise<void> {
+  /** Keeps the page as `state` of the screen `card`, at both widths. */
+  async shot(card: string, state: string): Promise<void> {
     this.count += 1;
     await this.page.mouse.move(0, 0);
     const html: Record<string, string> = {};
     const live: Record<string, Buffer> = {};
     for (const view of ['phone', 'desktop'] as const) {
       await this.setView(view);
-      await open?.();
       html[view] = await this.page.locator('body').evaluate(serialize);
       // A long page is taken in a window as long: a full-page picture drops the touch emulation. A
       // dialog covers the window, not the page.
