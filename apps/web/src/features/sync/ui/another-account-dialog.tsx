@@ -7,7 +7,8 @@ import { resolveAnotherAccount } from '../model/runtime';
 /**
  * A sign-in returned as another user while the device holds the previous account's unsent data
  * (design decision 118). `cancel`, `Esc` and `✕` delete the new session; `discard and continue`
- * clears the device for the new account. Shown on `/`, which stays in its loading state meanwhile.
+ * clears the device for the new account. While either runs the dialog cannot be closed. Shown on
+ * `/`, which stays in its loading state meanwhile.
  */
 export function AnotherAccountDialog(): JSX.Element {
   const [busy, setBusy] = useState(false);
@@ -15,14 +16,21 @@ export function AnotherAccountDialog(): JSX.Element {
   const choose = (choice: 'cancel' | 'discard'): void => {
     if (busy) return;
     setBusy(true);
-    void resolveAnotherAccount(choice);
+    // Once it is carried out the dialog is gone; a storage that fails leaves the question open.
+    resolveAnotherAccount(choice).catch(() => {
+      setBusy(false);
+    });
   };
   return (
     <Dialog
       open
-      onClose={() => {
-        choose('cancel');
-      }}
+      onClose={
+        busy
+          ? undefined
+          : () => {
+              choose('cancel');
+            }
+      }
       title={t('account.other.title')}
       closeLabel={t('account.other.cancel')}
       initialFocusRef={cancelRef}

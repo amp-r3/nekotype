@@ -267,6 +267,115 @@ describe('AccountYou and AccountDanger', () => {
     expect(signOut).toHaveBeenCalledTimes(1);
   });
 
+  describe('while the sign-out of the dialog runs', () => {
+    let finish: (done: boolean) => void = () => undefined;
+    let fail: (reason: Error) => void = () => undefined;
+
+    /** The dialog about unsent progress, its `sign out` pressed and the request still running. */
+    const confirmed = async (): Promise<HTMLDialogElement> => {
+      vi.mocked(prepareSignOut).mockResolvedValue(true);
+      vi.mocked(signOut).mockImplementation(
+        () =>
+          new Promise<boolean>((resolve, reject) => {
+            finish = resolve;
+            fail = reject;
+          }),
+      );
+      await show();
+      await act(async () => {
+        button(container, t('profile.account.signOut')).click();
+        await settle();
+      });
+      const dialog = container.querySelector('dialog');
+      if (dialog === null) throw new Error('no dialog');
+      await act(() => {
+        button(dialog, t('signOut.action')).click();
+      });
+      return dialog;
+    };
+
+    it('cannot be closed and says what goes on', async () => {
+      const dialog = await confirmed();
+      expect(button(dialog, t('signOut.busy')).disabled).toBe(true);
+      expect(button(dialog, t('signOut.cancel')).disabled).toBe(true);
+      expect(dialog.querySelector(`[aria-label="${t('signOut.cancel')}"]`)).toBeNull();
+      const escape = new Event('cancel', { cancelable: true });
+      dialog.dispatchEvent(escape);
+      expect(escape.defaultPrevented).toBe(true);
+      // The backdrop: a click on the dialog's own element.
+      await act(() => {
+        dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      });
+      expect(dialog.open).toBe(true);
+
+      await act(async () => {
+        finish(true);
+        await settle();
+      });
+      expect(dialog.open).toBe(false);
+    });
+
+    it.each<[string, () => void]>([
+      [
+        'the server did not answer',
+        () => {
+          finish(false);
+        },
+      ],
+      [
+        'the device could not be cleared',
+        () => {
+          fail(new Error('storage'));
+        },
+      ],
+    ])('stays open with the failure and lets the user try again: %s', async (_, end) => {
+      const dialog = await confirmed();
+      // The line of the failure is there before it, so the height does not change.
+      expect(dialog.querySelector('[role="status"]')?.textContent).toBe('');
+      await act(async () => {
+        end();
+        await settle();
+      });
+      expect(dialog.open).toBe(true);
+      expect(dialog.querySelector('[role="status"]')?.textContent).toBe(t('signOut.failed'));
+      expect(button(dialog, t('signOut.cancel')).disabled).toBe(false);
+
+      await act(() => {
+        button(dialog, t('signOut.action')).click();
+      });
+      expect(signOut).toHaveBeenCalledTimes(2);
+      expect(dialog.querySelector('[role="status"]')?.textContent).toBe('');
+      await act(async () => {
+        finish(false);
+        await settle();
+      });
+
+      // Closed and opened again, the dialog asks anew.
+      await act(() => {
+        button(dialog, t('signOut.cancel')).click();
+      });
+      expect(dialog.open).toBe(false);
+      await act(async () => {
+        button(container, t('profile.account.signOut')).click();
+        await settle();
+      });
+      expect(dialog.open).toBe(true);
+      expect(dialog.querySelector('[role="status"]')?.textContent).toBe('');
+    });
+  });
+
+  it('enables sign-out again when what is unsent could not be read', async () => {
+    vi.mocked(prepareSignOut).mockRejectedValue(new Error('storage'));
+    await show();
+    await act(async () => {
+      button(container, t('profile.account.signOut')).click();
+      await settle();
+    });
+    expect(signOut).not.toHaveBeenCalled();
+    expect(container.querySelector('dialog[open]')).toBeNull();
+    expect(button(container, t('profile.account.signOut')).disabled).toBe(false);
+  });
+
   it('enables sign-out again when the server could not be reached', async () => {
     vi.mocked(prepareSignOut).mockResolvedValue(false);
     vi.mocked(signOut).mockResolvedValue(false);
@@ -420,8 +529,11 @@ describe('AccountYou and AccountDanger', () => {
       });
     });
 
-    it('shows the failure, keeps the word and lets the user try again', async () => {
-      vi.mocked(deleteAccount).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    it.each<[string, () => Promise<boolean>]>([
+      ['the server did not confirm', () => Promise.resolve(false)],
+      ['the device could not be cleared', () => Promise.reject(new Error('storage'))],
+    ])('shows the failure, keeps the word and lets the user try again: %s', async (_, first) => {
+      vi.mocked(deleteAccount).mockImplementationOnce(first).mockResolvedValueOnce(true);
       const dialog = await openDialog();
       await type(dialog, 'delete');
       await act(async () => {

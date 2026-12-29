@@ -54,17 +54,19 @@ body {
   overflow: hidden;
 }
 
-/* A modal dialog as the browser places it, and its backdrop. */
-.view dialog[data-modal] {
+/* A modal dialog as the browser places it, and its backdrop: over everything the page raises. */
+.view dialog[data-modal],
+.view .scrim {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 30;
+}
+
+.view dialog[data-modal] {
   overflow: auto;
 }
 
 .view .scrim {
-  position: absolute;
-  inset: 0;
   background: var(--scrim);
 }
 

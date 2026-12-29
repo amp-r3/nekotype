@@ -65,7 +65,10 @@ export interface Account {
    * `signInCheck` at `choice` and waits for `resolveAnotherAccount`.
    */
   check: () => Promise<void>;
-  /** The choice of the "another account" dialog (design decision 118). */
+  /**
+   * The choice of the "another account" dialog (design decision 118). Rejects when the storage
+   * fails: the choice can then be made again.
+   */
   resolveAnotherAccount: (choice: 'cancel' | 'discard') => Promise<void>;
   /** Whether sign-out would lose progress; with a valid session a sync runs first. */
   prepareSignOut: () => Promise<boolean>;
@@ -204,15 +207,21 @@ export function createAccount(deps: AccountDeps): Account {
       const next = waiting;
       if (next === null) return;
       waiting = null;
-      if (choice === 'discard') {
-        await clearUserData(newUserWrites(next.me, next.provider));
-        deps.setSignInCheck('idle');
-        return;
+      try {
+        if (choice === 'discard') {
+          await clearUserData(newUserWrites(next.me, next.provider));
+          deps.setSignInCheck('idle');
+          return;
+        }
+        // Cancel: the new session is deleted. Its cookie replaced the previous one, so the previous
+        // user's session is gone on this device too.
+        await apiFetch('/api/auth/logout', { method: 'POST' }, deps.fetch);
+        await finish([metaPut('sessionExpired', true), metaDelete('pendingSignIn')]);
+      } catch (error) {
+        // The storage failed: the question stands, and either choice may be made again.
+        waiting = next;
+        throw error;
       }
-      // Cancel: the new session is deleted. Its cookie replaced the previous one, so the previous
-      // user's session is gone on this device too.
-      await apiFetch('/api/auth/logout', { method: 'POST' }, deps.fetch);
-      await finish([metaPut('sessionExpired', true), metaDelete('pendingSignIn')]);
     },
 
     async prepareSignOut() {

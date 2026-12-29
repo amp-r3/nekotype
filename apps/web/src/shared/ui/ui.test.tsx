@@ -245,6 +245,26 @@ describe('Dialog', () => {
   });
 });
 
+describe('Dialog whose request runs', () => {
+  it('asks the browser to close it for nothing, and only while the request runs', () => {
+    const dialog = (onClose?: () => void) => (
+      <Dialog open title="report" closeLabel="close" onClose={onClose}>
+        text
+      </Dialog>
+    );
+    const closedBy = (onClose?: () => void): string | null | undefined => {
+      void act(() => {
+        render(dialog(onClose), container);
+      });
+      return container.querySelector('dialog')?.getAttribute('closedby');
+    };
+    mount(null);
+    expect(closedBy(() => undefined)).toBeNull();
+    expect(closedBy()).toBe('none');
+    expect(closedBy(() => undefined)).toBeNull();
+  });
+});
+
 describe('Dialog whose request has just ended', () => {
   it('lets Esc close it as soon as it can be closed, before the effects of the render run', () => {
     const dialog = (onClose?: () => void) => (

@@ -34,6 +34,8 @@ export const profileEn = {
   'signOut.progress': 'Some progress has not been sent yet. If you sign out now, it will be lost.',
   'signOut.cancel': 'cancel',
   'signOut.action': 'sign out',
+  'signOut.busy': 'signing out…',
+  'signOut.failed': 'failed to sign out. check the connection and try again.',
   'profile.account.delete': 'delete account',
   'profile.account.deleteAction': 'delete',
   'profile.account.signInToDelete': 'Sign in again to delete the account.',

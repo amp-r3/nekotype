@@ -86,7 +86,7 @@ export function Dialog({
       // closing render, the owner already knows.
       if (openRef.current) onClose?.();
     };
-    // `Esc` cannot close a dialog whose request is running.
+    // `Esc` cannot close a dialog whose request is running: for the browsers without `closedby`.
     const handleCancel = (event: Event) => {
       if (onClose === undefined) event.preventDefault();
     };
@@ -108,6 +108,8 @@ export function Dialog({
   return (
     <dialog
       ref={dialogRef}
+      // Chromium lets a page refuse only the first of several `Esc` in a row; this refuses them all.
+      closedby={onClose === undefined ? 'none' : undefined}
       onClick={handleBackdropClick}
       className={cx(
         'bg-bg-raised border-line text-fur animate-reveal backdrop:bg-scrim m-auto max-h-[calc(100vh-var(--space-16))] w-[calc(100vw-var(--space-8))] max-w-120 overflow-y-auto rounded-md border p-0',
