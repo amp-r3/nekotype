@@ -1574,7 +1574,7 @@ describe('learning session screen', () => {
       expect(container.querySelector('.nk-task__promise')?.textContent).toBe(
         t('session.promise.one', { kana: first }),
       );
-      // The pair of the first wrong kana is the reference's small pair line (decision 173).
+      // The pair of the first wrong kana is the small pair line (decision 173).
       const pair = container.querySelector('[role="status"] .nk-task__fb-pair');
       expect(pair?.textContent).toContain(first);
       expect(pair?.className).toBe('nk-task__fb-pair text-ui-label');

@@ -10,8 +10,8 @@ export type CatMarkProps = {
 };
 
 /**
- * The cat mark: the head of the logo (design `Cat` `mark`), beside the name in the profile
- * (design decisions 123, 190). Decorative.
+ * The cat mark: the head of the logo, beside the name in the profile (design decisions 123, 190).
+ * Decorative.
  */
 export function CatMark({ size = 48, className = '' }: CatMarkProps): JSX.Element {
   return (

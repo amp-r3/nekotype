@@ -115,7 +115,7 @@ Part of the [architecture description](README.md) of the current code. The learn
 
 - `pages/profile` (a lazy route, `ui/profile-page.tsx`) is the person first (design decisions 189–191): the "you" block (`ui/parts.tsx` `YouBlock`: the cat mark, the name, what is under it, sign-out on the right), then the `Learning` section (the learning strictness as a `Segmented`), then the account. Each row (`SettingRow`) has the name and what it does on the left and the control on the right, under the text below 640 px; its optional reserved line says why a control is disabled.
 - A guest's page is in the route chunk and imports `entities/user` only: the block named `guest` with the sign-in buttons (none on a preview), then `Data` (reset progress, with a confirmation `Dialog` and a `Notice` of its outcome under the row).
-- A signed-in user's page loads `ui/account-panel.tsx`, a chunk with the sync engine ([sync.md](sync.md)); it frames the learning section, so until it has loaded only the title shows and nothing moves when it arrives. `Select` is in `shared/ui` and out of its barrel; no screen uses it now.
+- A signed-in user's page loads `ui/account-panel.tsx`, a chunk with the sync engine ([sync.md](sync.md)); it frames the learning section, so until it has loaded only the title shows and nothing moves when it arrives.
 
 ## Presentational components (`shared/ui`)
 

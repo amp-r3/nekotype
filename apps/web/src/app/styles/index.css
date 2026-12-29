@@ -2,7 +2,7 @@
 @import '../../shared/styles/fonts.css';
 @import '../../shared/styles/tokens.css';
 
-/* A block or a dialog appears: opacity and a 4 px rise (design motion table, `nk-reveal`). */
+/* A block or a dialog appears: opacity and a 4 px rise. */
 @keyframes reveal {
   from {
     opacity: 0;
@@ -219,7 +219,7 @@ button.nk-cell {
   color: var(--on-fur);
 }
 
-/* A locked cell cannot be opened; the table has no hover fill (design `state` mode). */
+/* A locked cell cannot be opened; the table has no hover fill. */
 button.nk-cell.is-locked {
   cursor: default;
 }

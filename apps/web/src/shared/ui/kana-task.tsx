@@ -304,7 +304,7 @@ export function KanaTask({
     }
     if (kind === 'recall') {
       // The line carries the kana's size too: the caret's height (--caret-h, 1.1em) is
-      // measured from it, so the caret stands as tall as the kana (design `.nk-task__line`).
+      // measured from it, so the caret stands as tall as the kana.
       const line = (
         <span key="line" className={cx('nk-task__line font-jp', solo)}>
           <span data-task-kana className={cx('nk-task__kana font-jp', solo)} lang="ja">

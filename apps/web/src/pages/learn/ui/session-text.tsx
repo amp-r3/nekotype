@@ -5,9 +5,8 @@ import type { TranslationKey } from '@/shared/i18n';
 import { cx } from '@/shared/lib';
 import type { Particle } from '../model/session';
 
-// Lines of text that hold a kana or a romaji: each in its own face, without its size (design
-// `jp-inline`, `mono-inline`). The learner's answer is `yours`, in `miss`; a rule's mark is `mark`,
-// in `eye` (design `nk-fb-yours`, `nk-fb-mark`).
+// Lines of text that hold a kana or a romaji: each in its own face, without its size. The
+// learner's answer is `yours`, in `miss`; a rule's mark is `mark`, in `eye`.
 
 type Tone = 'yours' | 'mark' | null;
 

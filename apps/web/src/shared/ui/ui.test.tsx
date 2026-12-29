@@ -5,7 +5,6 @@ import { act } from 'preact/test-utils';
 import { Button } from './button';
 import { Switch } from './switch';
 import { Segmented } from './segmented';
-import { Select } from './select';
 import { Dialog } from './dialog';
 import { Kbd } from './kbd';
 import { Nav } from './nav';
@@ -197,26 +196,6 @@ describe('Segmented size lg', () => {
     );
     expect(container.querySelector('[role="radiogroup"]')?.className).toContain('gap-4');
     expect(container.querySelector('[role="radio"]')?.className).toContain('text-ui-heading');
-  });
-});
-
-describe('Select', () => {
-  const options = [{ value: 'a', label: 'A' }];
-
-  it('binds a visible label to the field', () => {
-    mount(<Select options={options} value="a" onChange={() => {}} label="mode" />);
-    const label = container.querySelector('label');
-    const select = container.querySelector('select');
-    expect(label?.textContent).toBe('mode');
-    expect(label?.htmlFor).toBe(select?.id);
-    expect(select?.id).not.toBe('');
-    expect(select?.hasAttribute('aria-label')).toBe(false);
-  });
-
-  it('names the field by aria-label when there is no visible label', () => {
-    mount(<Select options={options} value="a" onChange={() => {}} ariaLabel="mode" />);
-    expect(container.querySelector('label')).toBeNull();
-    expect(container.querySelector('select')?.getAttribute('aria-label')).toBe('mode');
   });
 });
 
