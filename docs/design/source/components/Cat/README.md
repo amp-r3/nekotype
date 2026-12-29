@@ -1,15 +1,15 @@
 # Cat
 
-The Nekotype cat. One style, `geometry` (Q24): mark, favicon and illustrations.
+The cat of Nekotype in one style, `geometry`. Which mood stands where is in the book, under "Cat".
 
-| mood | where |
-| --- | --- |
-| `neutral` | 404; the screen of the round in a session (decision 162); the very first visit on `/`, over the question, 72px (decision 179); the test's opening screen (decision 181) |
-| `sleep` | empty states (`EmptyState`); `/` with nothing to do, over the reason, 96px (decision 154) |
-| `content` | the screen of the closing word in a session (decision 165) |
-| `grumpy` | not placed yet: reserved for an error or a failure (decision 98) |
+**Use her** where the learner is between tasks or has nothing to do. She is decoration for a screen reader, unless she carries the meaning of the screen; then she has a name.
 
-- Colours: `cat-fur`, `cat-eye`, `cat-ground`. The eyes are the only colour spot.
-- `content` has closed, smiling eyes (two `eye` arcs); the half-closed eyes it had before read as displeasure and now belong to `grumpy` (decision 98).
-- She is not on a learning task or a test row — only on the screens of a session or a test that are not tasks: the round, the closing word, the test's opening screen — and on `/` only with nothing to do (decision 154) and on the very first visit (decision 179).
-- No animation and no speech. Decorative, except where she carries meaning (`label`).
+- Her size follows her role: larger on an empty screen than over the question of the home, smaller again on a phone, where she gives way first when the screen has no room.
+- She takes her colours from `cat-fur`, `cat-eye` and `cat-ground`. The files in `assets/Cat` have them baked in and are for places outside the app.
+
+**Do not**
+
+- put her beside a kana that is being typed or chosen, or in a summary;
+- animate her, give her a speech balloon, or change her mood after an answer;
+- use half-closed eyes for a good mood: they read as displeasure and belong to `grumpy`;
+- place her on anything but `bg` or the card of a task.

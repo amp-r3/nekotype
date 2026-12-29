@@ -60,7 +60,7 @@ A keystroke of a recall task renders no component (at most one when it finishes 
 
 ## Data and deployment
 
-- Never hand-edit generated files: the next build or export overwrites the edit. They are `apps/web/src/entities/prompt/content/` and `packages/content/audit-*.md` (the content pipeline), `apps/web/e2e/fixtures/reference-fold.js` (its script) and `docs/design/source/` (the design system's export).
+- Never hand-edit generated files: the next build or export overwrites the edit. They are `apps/web/src/entities/prompt/content/` and `packages/content/audit-*.md` (the content pipeline), and `apps/web/e2e/fixtures/reference-fold.js` (its script).
 - Keep the production origin (ADR 025): the users' local data is bound to it (A6).
 - Until the P14 release tag only the maintainer uses production (ADR 061): a change to an IndexedDB store or to the format of its records raises `SCHEMA_VERSION`, which resets the local data, and no migration is written. A test notices changed stores, not a changed record format. From P14 every schema change needs a migration and a test (`docs/spec/storage-sync.md`).
 - Do not persist the raw keystroke log: an event holds the outcome and the time, never the keys (`docs/spec/metrics.md`).
@@ -73,7 +73,7 @@ A keystroke of a recall task renders no component (at most one when it finishes 
 - Write an ADR only for a decision that meets the threshold in `docs/adr/README.md` (ADR 133); in doubt, no ADR. Any other decision lives beside what it changes: a rule in the spec with its reason, alternatives and figures in the PR. Old ADRs are not rewritten: they get a Status line.
 - When behaviour defined in `docs/spec/` changes, update the spec in the same PR. `README.md` and `docs/architecture/` describe the code on `main`: update them in the PR that changes that code (ADR 138).
 - In maintained documents, link a figure that a script computes instead of copying it, and write what does not exist yet as "planned (Pn)". Size limits and the classes of documents: `docs/README.md`, "Conventions".
-- Design: variants are drawn in a workbench artifact, not in the design system, which holds only approved design. A small change (no new screen, no choice between variants) goes straight into the design system, not first into the code; the next code PR copies in its export (`docs/design/workflow.md`).
+- Design (`docs/design/workflow.md`): the app is the source, and the design system is built from it. A small change (no new screen, no choice between variants) goes straight into the code and is reviewed on the preview; a new screen is drawn in a workbench artifact first. A new state is added to `apps/web/design/screens.spec.ts` in the same PR. The design texts hold only what the app does not show.
 
 ## Communication
 

@@ -12,7 +12,7 @@
 - [ ] `docs/architecture/` and `README.md`: describe the code as this pull request leaves it
 - [ ] ADR: written if the decision meets the threshold (`docs/adr/README.md`); the Status line and the index row of every ADR this changes are updated
 - [ ] Phase plan: the text of a decision that was built differently, and the later cards it affects, are edited
-- [ ] Design: approved changes waiting in the design system are exported into `docs/design/source/`, if this changes `apps/web`
+- [ ] Design: a new screen or state is in `apps/web/design/screens.spec.ts`; a changed design rule is in `docs/design/source/`
 
 ## Checks
 

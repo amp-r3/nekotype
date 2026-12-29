@@ -1,7 +1,15 @@
 # Stat
 
-A metric: label, number, unit, an optional note.
+A figure: its label, the number and the unit.
 
-- `mono-stat` number in `fur`, `ui-caption` label and unit in `fur-dim`. On `/progress` (decision 137): the totals row — `mastered · hiragana` / `освоено · хирагана` `7` `of 104` / `из 104`, the same for katakana, `sessions started` / `сессий начато`, `sessions finished` / `сессий закончено`; one per column of the page grid. The current streak is not a `Stat`: it is the large number next to the activity map.
-- **No colour judgement:** the number is always `fur`, never green or `miss`.
-- One size.
+**Use it** for a total that is worth reading alone. For a figure in a sentence, set the number in mono inside the text.
+
+- The label says what is counted and, where it matters, of what: `mastered · hiragana`, `kana sessions finished`. The whole stands beside it, dim: `of 104`.
+- Figures of one row take one column of the grid each.
+- The number is always `fur`.
+
+**Do not**
+
+- judge it: no `miss` for a small number, no arrow for a change;
+- show a zero before the first answer: that is an `EmptyState`;
+- put more than one large number on a screen. The streak has it on `/progress`.

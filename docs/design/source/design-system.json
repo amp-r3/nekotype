@@ -65,12 +65,7 @@
         }
       },
       "name": "Logo",
-      "order": [
-        "lockup.svg",
-        "wordmark.svg",
-        "mark-geometry.svg",
-        "favicon.svg"
-      ],
+      "order": ["lockup.svg", "wordmark.svg", "mark-geometry.svg", "favicon.svg"],
       "tile": "m"
     }
   },
@@ -83,10 +78,7 @@
     "readme": "project/README.md",
     "sections": []
   },
-  "groups": [
-    "Logo",
-    "Cat"
-  ],
+  "groups": ["Logo", "Cat"],
   "layout": "files",
   "libraries": [],
   "namespace": "Nekotype",

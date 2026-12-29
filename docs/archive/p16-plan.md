@@ -312,7 +312,7 @@ Written on 2026-12-14 against `main` at 17d79ff. The causes, with their places i
 
 ## 4. Design
 
-The small design changes (M1) are done: decisions 209–224 of [`docs/design/source/decisions.md`](../design/source/decisions.md), exported with PR 5; decision 225 (the romaji of a choice under the kana on a phone, so a pair fits) came from the code review of PR 5. Each card of §7 that changes a look names its decisions. Where a decision of §3 says less than the export, the export holds the layout and the texts.
+The small design changes (M1) are done: decisions 209–224 of [`docs/design/source/decisions.md`](design-decisions.md), exported with PR 5; decision 225 (the romaji of a choice under the kana on a phone, so a pair fits) came from the code review of PR 5. Each card of §7 that changes a look names its decisions. Where a decision of §3 says less than the export, the export holds the layout and the texts.
 
 ## 5. Rules of the phase
 

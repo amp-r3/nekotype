@@ -36,7 +36,7 @@ test('classes follow the table of docs/README.md', () => {
   assert.equal(classOf(`docs/archive/${plan(5)}`), 'archived');
   assert.equal(classOf(plan(16)), 'archived');
   assert.equal(classOf('packages/content/audit-words.md'), 'generated');
-  assert.equal(classOf('docs/design/source/README.md'), null);
+  assert.equal(classOf('docs/design/source/README.md'), 'maintained');
 });
 
 test('a missing file and a missing anchor are errors, a link inside code is not', () => {
@@ -53,6 +53,33 @@ test('a missing file and a missing anchor are errors, a link inside code is not'
 test('AGENTS.md has a line limit', () => {
   assert.equal(check({ 'AGENTS.md': 'x\n'.repeat(100) }).errors.length, 0);
   assert.equal(check({ 'AGENTS.md': 'x\n'.repeat(101) }).errors.length, 1);
+});
+
+test('the design texts have limits of their own, each and together', () => {
+  const book = 'docs/design/source/README.md';
+  const guide = (name) => `docs/design/source/components/${name}/README.md`;
+  const text = (bytes) => 'word '.repeat(150).concat('\n\n').repeat(100).slice(0, bytes);
+  const errorsOf = (repo) => check(repo).errors;
+  assert.deepEqual(errorsOf({ [book]: text(15 * 1024), [guide('A')]: text(3 * 1024) }), []);
+  assert.equal(errorsOf({ [book]: text(15 * 1024 + 1) }).length, 1);
+  assert.equal(errorsOf({ [guide('A')]: text(3 * 1024 + 1) }).length, 1);
+  const guides = (count) =>
+    Object.fromEntries(Array.from({ length: count }, (_, at) => [guide(at), text(3 * 1024)]));
+  assert.deepEqual(errorsOf(guides(20)), []);
+  assert.match(errorsOf(guides(21))[0], /^docs\/design\/: 64512 bytes of texts/);
+});
+
+test('a design text holds no link and no number of a decision, and a guide no Russian', () => {
+  const book = 'docs/design/source/README.md';
+  const guide = 'docs/design/source/components/A/README.md';
+  assert.deepEqual(check({ [book]: '`continue` / `продолжить`\n' }).errors, []);
+  assert.match(check({ [guide]: 'one\n`продолжить`\n' }).errors[0], /A\/README\.md:2: Russian/);
+  for (const file of [book, guide]) {
+    assert.equal(check({ [file]: 'A tick (decision 149).\n' }).errors.length, 1);
+    assert.equal(check({ [file]: 'Decisions 12 and 13.\n' }).errors.length, 1);
+    assert.deepEqual(check({ [file]: 'A decision of the learner.\n' }).errors, []);
+    assert.match(check({ [file]: 'See [the site](https://example.com).\n' }).errors[0], /a link/);
+  }
 });
 
 test('the size leaves out the padding of tables, not of code', () => {

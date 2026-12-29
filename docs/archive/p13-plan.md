@@ -355,7 +355,7 @@ Design decisions 242 and 243: `kana sessions started` and `finished` in the tota
 
 ## 4. Design
 
-Approved and exported (#372): decisions 226–244 in [`decisions.md`](../design/source/decisions.md), with the session in [`README.md`](../design/source/README.md) and the components beside it. The cards name the decisions of their screens. Texts in both languages are copied from there exactly.
+Approved and exported (#372): decisions 226–244 in [`decisions.md`](design-decisions.md), with the session in [`README.md`](../design/source/README.md) and the components beside it. The cards name the decisions of their screens. Texts in both languages are copied from there exactly.
 
 ## 5. Rules of the phase
 

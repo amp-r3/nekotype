@@ -433,7 +433,7 @@ Proposals (existing components and tokens only; English / Russian):
 | j   | The profile                                 | As drawn: the cat mark, the display name, `via GitHub` / `через GitHub`. No avatar image (it would be a request to a third party). Without a display name, the email; without both, `account` / `аккаунт` **Accepted: decision 123.**                                                                                                                                                                                                            |
 
 - **Waiting:** pull request D, then PR 8 (e, f, g, h, j), PR 11 (h, i), PR 12 (a, b, c, d).
-- **Answer (2026-11-15):** option A. The items are drawn in the design artifact and exported by pull request D before PR 8, PR 11 and PR 12. Done on 2026-11-15: each row above names the design decision that was accepted. The strings and states to build from are in [`decisions.md`](../design/source/decisions.md) (114–124), the `Dialog`, `Notice` and `Nav` guidelines and [ADR 079](../adr/079-account-and-report-states.md); where a row's proposal differs from the decision, the decision wins.
+- **Answer (2026-11-15):** option A. The items are drawn in the design artifact and exported by pull request D before PR 8, PR 11 and PR 12. Done on 2026-11-15: each row above names the design decision that was accepted. The strings and states to build from are in [`decisions.md`](design-decisions.md) (114–124), the `Dialog`, `Notice` and `Nav` guidelines and [ADR 079](../adr/079-account-and-report-states.md); where a row's proposal differs from the decision, the decision wins.
 
 ### Q3. Does sign-out clear the settings?
 

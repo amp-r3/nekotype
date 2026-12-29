@@ -1,9 +1,10 @@
 # RadioGroup
 
-One choice of a few, each a sentence too long for `Segmented`: the reason of the report dialog (decision 167).
+One choice of a few where each is a phrase: the reason of a report.
 
-- A `fieldset` with its `legend` (`ui-caption`, `fur-dim`) and the options under it, `space-1` apart, `control-h-sm` each (`touch-min` under `pointer: coarse`).
-- A circle of 16px: `line-strong` border on `bg`; chosen — `fur` border and an 8px `eye` dot. Hover — `fur-dim` border. Focus — the system's ring. The label `ui-body`, `fur`.
-- Disabled (a request in flight, offline): labels `fur-faint`, circles `line`, no fill.
-- **Nothing is chosen in advance**: a default would be sent by whoever does not read it. The action that needs a choice is disabled until there is one.
-- Keyboard: `Tab` to the group, arrows between options (native radio inputs).
+**Use it** when the options are too long for `Segmented`, or when no option may be chosen in advance.
+
+- Nothing is chosen at first: a default would be sent by whoever did not read it. The action that needs the choice waits for it.
+- The group has a name, the question it answers.
+
+**Do not** use it for the answers of a task (`OptionCard`), or for a setting with two short values (`Segmented`).

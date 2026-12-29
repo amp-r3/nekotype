@@ -5,7 +5,7 @@
   - P7 changed learning ([ADR 100](100-knowledge-model-fsrs-planner-and-answer-log.md), [ADR 104](104-learning-on-the-model.md)), but the design export still drew the model before it: `confident`, Leitner boxes, `review (N)` and a review session. The P7 code kept the old names in places and [docs/design/README.md](../design/README.md) listed the differences.
   - The export also kept the phase numbers before [ADR 099](099-learning-home-methods-and-phases-after-p6.md), a cover drawn for the typing trainer, and notes of earlier sessions ("proposal", "left with the typing trainer").
   - [ADR 106](106-design-sessions-in-a-workbench-artifact.md), point 6, put a clean-up before the P8 session, so that the P8 workbench shows the real application as "now". The maintainer reviewed it in a workbench on 2026-11-23: "now" and "after" of each changed screen, and three rounds of the cover.
-- **Decision:** Design decision 139 in [`decisions.md`](../design/source/decisions.md), exported from the design artifact.
+- **Decision:** Design decision 139 in [`decisions.md`](../archive/design-decisions.md), exported from the design artifact.
   1. **`KanaChart`.** `learned` replaces `confident`, with the same fill: learned with stability under 21 days; `mastered` is 21 days or more. Locked means not introduced, so on a first visit every kana is locked and the first vowel opens next. A kana's data lose `box`; `nextUnlock` becomes `opensNext`. An introduced kana without a recall answer has no third tooltip line.
   2. **`/`.** One action, `continue`. The progress line gains `due: N`, hidden at 0, as the P7 code shows it.
   3. **Session and summary.** One kind of session, up to 30 tasks. The summary lists `introduced` and `learned`.

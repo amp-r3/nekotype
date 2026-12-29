@@ -65,7 +65,7 @@ The dialog of a kana ([Progress](progress.md#kana-details)) opens from the table
 - **`can't listen now` / `не могу слушать`:** `Esc`, and a button, in every task by ear. The task the plan would give without sound takes its place, for the same kana. Nothing is recorded, no error is counted, and no other task by ear comes until the session ends. It does not turn the switch.
 - **The switch** stands in the session line as an icon, the same switch as in the profile. Turned off during a task by ear, it does what `can't listen now` does.
 
-This changes the rule of the design system that a session has no sound controls. A phone needs them most: on an iPhone the silent mode mutes the sound of a page, and the page cannot find out.
+Until P10 a session has no sound controls. A phone needs them most: on an iPhone the silent mode mutes the sound of a page, and the page cannot find out.
 
 ## Loading and playing
 

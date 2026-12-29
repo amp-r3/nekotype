@@ -31,4 +31,4 @@ Report at most five Nits per review. If there are more, give their number in the
 
 - What CI already enforces: formatting, types, ESLint, Steiger, size budgets.
 - Lockfiles.
-- Generated files: `apps/web/src/entities/prompt/content/`, `packages/content/audit-*.md`, `apps/web/e2e/fixtures/reference-fold.js`, `docs/design/source/`. A hand edit of one of them is worth a finding; its content is not.
+- Generated files: `apps/web/src/entities/prompt/content/`, `packages/content/audit-*.md`, `apps/web/e2e/fixtures/reference-fold.js`. A hand edit of one of them is worth a finding; its content is not.

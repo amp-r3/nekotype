@@ -262,7 +262,7 @@ type WordIndex = {
 
 ## 4. Design
 
-The design session (M1) is done: decisions 192–203 of [`docs/design/source/decisions.md`](../design/source/decisions.md), exported with PR 4. Each card of §7 names its decisions. Where a decision of §3 says less than the export, the export holds the layout and the texts; where the two differ, §3 has been edited and says so.
+The design session (M1) is done: decisions 192–203 of [`docs/design/source/decisions.md`](design-decisions.md), exported with PR 4. Each card of §7 names its decisions. Where a decision of §3 says less than the export, the export holds the layout and the texts; where the two differ, §3 has been edited and says so.
 
 ## 5. Rules of the phase
 

@@ -1,9 +1,13 @@
 # Input
 
-A form field: the deletion confirmation; `Textarea`, its multi-line form, the comment of the report dialog (decision 167). Answers in a learning task are not a field: `KanaTask` draws them.
+A field of a form: the word typed before an account is deleted, and its form of several lines, the comment of a report.
 
-- `bg-raised`, no border, `radius-sm`, `control-h` height; browser caret `eye`.
-- In a `Dialog` (decision 127): the full width of the body and filled with `bg`, since the dialog itself is `bg-raised`.
-- Placeholder — `fur-dim` (Q25): `untyped` is allowed only from 24px.
-- Error — a `miss` underline at the bottom and `miss` text. Disabled — no fill, `line` border.
-- `Textarea`: the same field, three lines (88px), resizable vertically, `space-2` `space-3` padding; the label over it as `Input`'s.
+- The label stands over the field and stays there while one types. A placeholder is only an example, in `fur-dim`.
+- In a `Dialog` the field takes the full width and is filled with `bg`, because the dialog is `bg-raised` already.
+- A comment is optional, and its label says so.
+
+**Do not**
+
+- use it for the answer of a task: `KanaTask` draws what is typed, and the field that takes the keys is hidden;
+- put the label into the placeholder: it is gone as soon as one types;
+- use `untyped` for a placeholder: that colour is only for letters from 24px.
