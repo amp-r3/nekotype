@@ -238,12 +238,7 @@ export function WordCardDialog({
                   {wordReading(word, learnStrictness.value)}
                 </p>
               ) : (
-                <Button
-                  buttonRef={showRef}
-                  hint={t('word.space')}
-                  hintClassName="pointer-coarse:hidden"
-                  onClick={show}
-                >
+                <Button buttonRef={showRef} hint={t('word.space')} onClick={show}>
                   {t('word.show')}
                 </Button>
               )}

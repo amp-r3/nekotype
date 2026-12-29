@@ -237,7 +237,8 @@ test('words', async ({ app }) => {
   await app.answer(false);
   await app.shot('ScreenWords', 'a check, wrong');
   await app.part('Button', 'a small one', '.nk-task__report');
-  await app.shot('ScreenWords', 'a report', () => app.click('.nk-task__report', 'dialog[open]'));
+  await app.click('.nk-task__report', 'dialog[open]');
+  await app.shot('ScreenWords', 'a report');
   await app.part('RadioGroup', 'the reason of a report', '.nk-radios');
   await app.part('Input', 'a comment', 'dialog[open] .nk-input');
   await app.page.keyboard.press('Escape');

@@ -9,10 +9,9 @@ export type ButtonProps = {
   readonly variant?: ButtonVariant;
   readonly size?: ButtonSize;
   readonly children: ComponentChildren;
-  // The key after the label (`enter`, `ctrl + enter`), drawn bare (design Button `hint`).
+  // The key after the label (`enter`, `ctrl + enter`), drawn bare (design Button `hint`). A touch
+  // screen has no keyboard and does not show it.
   readonly hint?: ComponentChildren;
-  // Classes of the hint's key, e.g. `pointer-coarse:hidden` where there is no keyboard.
-  readonly hintClassName?: string;
   readonly onClick?: (e: MouseEvent) => void;
   readonly disabled?: boolean;
   readonly className?: string;
@@ -31,7 +30,6 @@ export function Button({
   size = 'md',
   children,
   hint,
-  hintClassName,
   onClick,
   disabled = false,
   className = '',
@@ -76,7 +74,7 @@ export function Button({
     >
       {children}
       {hint !== undefined && (
-        <Kbd bare className={cx(variant === 'primary' && 'text-on-fur', hintClassName)}>
+        <Kbd bare className={cx('pointer-coarse:hidden', variant === 'primary' && 'text-on-fur')}>
           {hint}
         </Kbd>
       )}

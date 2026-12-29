@@ -150,13 +150,7 @@ export function TestResultScreen({
           </p>
         )}
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={onHome}
-            hint={t('key.enter')}
-            hintClassName="pointer-coarse:hidden"
-          >
+          <Button variant="primary" size="lg" onClick={onHome} hint={t('key.enter')}>
             {t('test.result.home')}
           </Button>
           {continueFrom !== null && (

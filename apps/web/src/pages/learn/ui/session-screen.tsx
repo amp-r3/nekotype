@@ -387,13 +387,7 @@ function breakStage(
         {back?.line ??
           t(round ? (reading ? 'read.round.line' : 'session.round.line') : 'session.closing.line')}
       </p>
-      <Button
-        variant="primary"
-        size="lg"
-        hint={t('key.enter')}
-        hintClassName="max-sm:hidden"
-        onClick={onStart}
-      >
+      <Button variant="primary" size="lg" hint={t('key.enter')} onClick={onStart}>
         {t('session.start')}
       </Button>
     </>
@@ -481,8 +475,7 @@ export function SessionScreen({
   }, [task, session, coarse]);
 
   // The last screen of a word: a screen reader hears its reading, its meaning and its
-  // particles; in a word session, and of a sentence typed, what it can do next, too. A report asked
-  // for before it and still loading is dropped when the session goes on.
+  // particles; in a word session, and of a sentence typed, what it can do next, too.
   useEffect(() => {
     if (live.current !== null && task?.kind === 'word' && word?.kind === 'word') {
       const meaning = word.item === null ? '' : shownMeaning(word.item, locale.peek()).text;
@@ -498,11 +491,17 @@ export function SessionScreen({
           : wordSentence(task, word, coarse);
       if (typeof said === 'string') live.current.textContent = said;
     }
-    return () => {
+  }, [task, word, coarse]);
+
+  // A report asked for and still loading is dropped when the session goes on, and only then: a mouse
+  // that joins a tablet changes `coarse` under an open dialog, which keeps its text.
+  useEffect(
+    () => () => {
       reportAsked.value = null;
       reportFailed.value = false;
-    };
-  }, [task, word, coarse, reportAsked, reportFailed]);
+    },
+    [task, word, reportAsked, reportFailed],
+  );
 
   if (task === null) return null;
   const test = task.kind === 'place' || (task.kind === 'break' && task.of === 'test');
@@ -546,10 +545,12 @@ export function SessionScreen({
   const answers = task.kind === 'sentence' && task.step === 'answer';
   // A held answer waits for Enter, Space or a click (decision 160): an error, a wrong choice, a word.
   const held = feedback !== null || choice?.correct === false || word !== null || answers;
+  // A run always ends with a line under it: `done` when every kana was right.
+  const done = feedback?.line?.kind === 'run' && feedback.line.miss === null;
   // `I don't know` at a question leaves nothing red (decision 231); a line with a marked kana stays
   // red with its translation (248).
   const wrong =
-    (feedback !== null && !(task.kind === 'meaning' && choice === null)) ||
+    (feedback !== null && !done && !(task.kind === 'meaning' && choice === null)) ||
     (answers && Object.keys(task.marks).length > 0);
   const right = task.kind === 'meaning' && choice?.correct === true;
 
