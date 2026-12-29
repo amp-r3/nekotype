@@ -53,24 +53,35 @@ export function AccountYou({ busy, setBusy }: SignOutBusy): JSX.Element {
   const user = readProfile(storedProfile.value);
   const { needsConnection } = accountState();
   const [loss, setLoss] = useState(false);
+  const [failed, setFailed] = useState(false);
   const cancelRef = useRef<HTMLButtonElement | null>(null);
 
+  // A storage that fails is a failure as well: the dialog cannot be closed while `busy`, so `busy`
+  // must always end.
   const finish = async (): Promise<void> => {
     setBusy(true);
-    const done = await signOut();
-    // On success the page turns to the guest's; otherwise the status says why.
-    if (!done) setBusy(false);
+    setFailed(false);
+    const done = await signOut().catch(() => false);
+    // On success the page turns to the guest's; a failure is said in the dialog, when it is open.
+    if (!done) {
+      setBusy(false);
+      setFailed(true);
+      return;
+    }
     setLoss(false);
   };
 
   const start = async (): Promise<void> => {
     setBusy(true);
-    if (await prepareSignOut()) {
-      setBusy(false);
-      setLoss(true);
+    // What is unsent is not known: signing out could lose it without a word.
+    const unsent = await prepareSignOut().catch(() => null);
+    if (unsent === false) {
+      await finish();
       return;
     }
-    await finish();
+    setBusy(false);
+    setFailed(false);
+    setLoss(unsent === true);
   };
 
   return (
@@ -130,35 +141,47 @@ export function AccountYou({ busy, setBusy }: SignOutBusy): JSX.Element {
 
       <Dialog
         open={loss}
-        onClose={() => {
-          setLoss(false);
-        }}
+        onClose={
+          busy
+            ? undefined
+            : () => {
+                setLoss(false);
+              }
+        }
         title={t('signOut.title')}
         closeLabel={t('signOut.cancel')}
         initialFocusRef={cancelRef}
+        // The line is always there, so a failure never changes the dialog's height (decision 127).
+        note={
+          <Notice reserve tone={failed ? 'miss' : undefined}>
+            {failed ? t('signOut.failed') : null}
+          </Notice>
+        }
+        actions={
+          <>
+            <Button
+              variant="text"
+              buttonRef={cancelRef}
+              disabled={busy}
+              onClick={() => {
+                setLoss(false);
+              }}
+            >
+              {t('signOut.cancel')}
+            </Button>
+            <Button
+              variant="danger"
+              disabled={busy}
+              onClick={() => {
+                void finish();
+              }}
+            >
+              {busy ? t('signOut.busy') : t('signOut.action')}
+            </Button>
+          </>
+        }
       >
         <p className="text-fur-dim text-ui-body">{t('signOut.progress')}</p>
-        <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
-          <Button
-            variant="text"
-            buttonRef={cancelRef}
-            disabled={busy}
-            onClick={() => {
-              setLoss(false);
-            }}
-          >
-            {t('signOut.cancel')}
-          </Button>
-          <Button
-            variant="danger"
-            disabled={busy}
-            onClick={() => {
-              void finish();
-            }}
-          >
-            {t('signOut.action')}
-          </Button>
-        </div>
       </Dialog>
     </>
   );
@@ -186,7 +209,7 @@ export function AccountDanger({ busy }: { readonly busy: boolean }): JSX.Element
   const confirmDelete = async (): Promise<void> => {
     setDeleteBusy(true);
     setDeleteFailed(false);
-    const done = await deleteAccount();
+    const done = await deleteAccount().catch(() => false);
     // On success the page turns to the guest's; a failure keeps the typed word.
     if (!done) {
       setDeleteBusy(false);

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { MeResponse, SyncRequest } from '@nekotype/shared/types';
 import { decodePage, isObject } from '@nekotype/shared/runtime';
 import type { Db } from '@/shared/lib';
@@ -270,6 +270,26 @@ describe('another user signs in (storage-sync.md, "Different user")', () => {
     expect(h.channels.learn.posts).toEqual([{ kind: 'reset' }]);
     expect(h.channels.settings.posts).toEqual(['reset']);
   });
+
+  it.each(['cancel', 'discard'] as const)(
+    'can be asked again when the storage fails: %s',
+    async (choice) => {
+      const db = await previousUserWithUnsent();
+      const h = harness(db);
+      h.answer = () => json(200, me('user-2'));
+      await h.account.check();
+
+      const write = vi.spyOn(db, 'write').mockRejectedValueOnce(new Error('storage'));
+      await expect(h.account.resolveAnotherAccount(choice)).rejects.toThrow('storage');
+      write.mockRestore();
+      expect(h.checks).toEqual(['choice']);
+      expect(await db.get('meta', 'userId')).toBe('user-1');
+
+      await h.account.resolveAnotherAccount(choice);
+      expect(h.checks).toEqual(['choice', 'idle']);
+      expect(await db.get('meta', 'userId')).toBe(choice === 'discard' ? 'user-2' : 'user-1');
+    },
+  );
 
   it('clears silently when nothing of the previous account is unsent', async () => {
     const db = await signedInDb('dev-a', 'user-1');

@@ -34,6 +34,8 @@ export const profileRu = {
   'signOut.progress': 'Часть прогресса ещё не отправлена. Если выйти сейчас, она пропадёт.',
   'signOut.cancel': 'отмена',
   'signOut.action': 'выйти',
+  'signOut.busy': 'выход…',
+  'signOut.failed': 'не удалось выйти. проверьте соединение.',
   'profile.account.delete': 'удалить аккаунт',
   'profile.account.deleteAction': 'удалить',
   'profile.account.signInToDelete': 'Войдите снова, чтобы удалить аккаунт.',

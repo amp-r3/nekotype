@@ -341,6 +341,18 @@ test('an account', async ({ app }) => {
   await app.part('Input', 'one line', 'dialog[open] label');
 });
 
+test('a sign-out that fails', async ({ app }) => {
+  await signIn(app);
+  // The server takes no progress and no sign-out.
+  await app.page.route(/\/api\/(sync|auth\/logout)/, (route) =>
+    route.fulfill({ status: 500, json: {} }),
+  );
+  await app.open('/profile', learned(['あ'], HOUR), { ready: '[data-testid="sync-line"]' });
+  await app.click(`role=button[name="${app.say('profile.account.signOut')}"]`, 'dialog[open]');
+  await app.click('dialog[open] .text-miss', 'dialog[open] [role="status"].text-miss');
+  await app.shot('ScreenProfile', 'a sign-out that failed');
+});
+
 test('a session that has ended', async ({ app }) => {
   await signIn(app, true);
   await app.open('/profile', [], { ready: '[data-testid="sync-line"]' });
