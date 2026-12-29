@@ -110,7 +110,7 @@ export function App(): JSX.Element {
         )}
 
         {/* The page starts 48 px under the bar; a learning session has no bar and keeps the gap, 8 px on a
-            phone (design `.page`, `.page--session`). */}
+            phone. */}
         <main className={cx('mt-12 flex flex-1 flex-col', immersive.value && 'max-sm:mt-2')}>
           <RouteView path={path} onHome={goHome} />
         </main>

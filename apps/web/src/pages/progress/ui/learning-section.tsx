@@ -75,7 +75,7 @@ export function LearningSection({
   });
 
   // Blocks are `space-12` apart (`space-8` below 640 px); a block's title, caption, controls and
-  // content `space-4`, the caption set close under the title (design `.stats__blk`, `.stats__cap`).
+  // content `space-4`, the caption set close under the title.
   return (
     <div className="flex flex-col gap-12 max-sm:gap-8">
       <section className="flex flex-col gap-4">
@@ -143,7 +143,7 @@ export function LearningSection({
             <p className="text-ui-caption text-fur-dim -mt-3">
               {`${t(`learn.track.${track}`)} · ${caption}`}
             </p>
-            {/* The first segment's text lines up with the left edge (design `.stats__fgroup`). */}
+            {/* The first segment's text lines up with the left edge. */}
             <div className="-ml-2 flex flex-wrap items-center gap-x-6 gap-y-4">
               <PeriodSwitch value={period} onChange={setPeriod} />
             </div>

@@ -1,16 +1,21 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 // Puts states of the app on the page of a design session (docs/design/workflow.md):
 //   pnpm run design:workbench <session> "ScreenLesson: recall" …            the app as it is
 //   pnpm run design:workbench <session> --as a "ScreenLesson: recall" …     as variant `a`
 // The states are those of the last `pnpm run design:build`, so a variant is the changed code of a
-// branch, or a copy of a frame edited by hand. The page is `.workbench/<session>/index.html`.
+// branch, or a copy of a frame edited by hand. So the files a variant already has are kept, unless
+// `--replace` takes them from the build again. The page is `.workbench/<session>/index.html`, and
+// `#screenlesson-recall` is its card of that state.
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { as: { type: 'string', default: 'now' } },
+  options: {
+    as: { type: 'string', default: 'now' },
+    replace: { type: 'boolean', default: false },
+  },
 });
 const [session, ...wanted] = positionals;
 const variant = values.as;
@@ -43,15 +48,26 @@ if (!named || wanted.length === 0 || unknown.length > 0) {
 }
 
 const out = join(import.meta.dirname, '../../../.workbench', session);
-const css = join(out, 'css', variant);
-mkdirSync(css, { recursive: true });
+const kept = [];
+
+/** Writes a file of the page, but not over one of a variant, which may be edited by hand. */
+function put(path, content) {
+  const file = join(out, path);
+  if (variant !== 'now' && !values.replace && existsSync(file)) {
+    if (!readFileSync(file).equals(Buffer.from(content))) kept.push(path);
+    return;
+  }
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, content);
+}
+
 // Each variant draws with the stylesheet of its own code.
-cpSync(join(project, 'tokens.css'), join(css, 'tokens.css'));
-cpSync(join(project, 'fonts'), join(css, 'fonts'), { recursive: true });
-cpSync(join(project, 'components/bundle.css'), join(css, 'bundle.css'));
-for (const file of ['phone.css', 'card.css'])
-  cpSync(join(project, 'screens', file), join(css, file));
-cpSync(join(project, 'screens/lockup.svg'), join(out, 'lockup.svg'));
+const css = `css/${variant}`;
+const fonts = readdirSync(join(project, 'fonts')).map((file) => `fonts/${file}`);
+for (const path of ['tokens.css', 'components/bundle.css', 'screens/phone.css', 'screens/card.css'])
+  put(`${css}/${path.split('/').at(-1)}`, readFileSync(join(project, path)));
+for (const path of fonts) put(`${css}/${path}`, readFileSync(join(project, path)));
+put('lockup.svg', readFileSync(join(project, 'screens/lockup.svg')));
 
 const page = join(out, 'index.html');
 let html = existsSync(page)
@@ -71,10 +87,8 @@ for (const name of wanted) {
       'card.css',
     ];
     for (const [lang, body] of Object.entries(langs)) {
-      const file = join(out, 'frames', slug, `${variant}.${view}.${lang}.html`);
-      mkdirSync(join(file, '..'), { recursive: true });
-      writeFileSync(
-        file,
+      put(
+        `frames/${slug}/${variant}.${view}.${lang}.html`,
         `<!doctype html>
 <html lang="${lang}" data-theme="dark">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${name}</title>
@@ -85,21 +99,24 @@ ${sheets.map((sheet) => `<link rel="stylesheet" href="../../css/${variant}/${she
       );
     }
   }
-  const has = new RegExp(`data-state="${slug}" data-variants="([^"]*)"`);
-  const kept = has.exec(html)?.[1]?.split(' ');
-  if (kept === undefined) {
-    const section = `<section data-state="${slug}" data-variants="${variant}">
+  const has = new RegExp(`id="${slug}" data-variants="([^"]*)"`);
+  const variants = has.exec(html)?.[1]?.split(' ');
+  if (variants === undefined) {
+    const section = `<section id="${slug}" data-variants="${variant}">
         <h2>${name}</h2>
         <p>Что решаем и что держит рамки.</p>
       </section>
       <!-- the next question -->`;
     html = html.replace('<!-- the next question -->', section);
-  } else if (!kept.includes(variant)) {
-    html = html.replace(
-      has,
-      `data-state="${slug}" data-variants="${[...kept, variant].join(' ')}"`,
-    );
+  } else if (!variants.includes(variant)) {
+    html = html.replace(has, `id="${slug}" data-variants="${[...variants, variant].join(' ')}"`);
   }
 }
 writeFileSync(page, html);
 console.log(page);
+if (kept.length > 0) {
+  console.log(
+    `Kept as they were, though the build has them otherwise (--replace takes the build's):`,
+  );
+  console.log(kept.join('\n'));
+}

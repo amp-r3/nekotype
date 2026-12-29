@@ -119,6 +119,8 @@ Each word introduced in the session comes back once in its round ([The word sess
 - **`packages/sim`:** `run p10`, planned (P10), prints the lines of [acceptance 3](phases.md#acceptance) with listening answered as a recognition.
 - **`packages/content`:** the build takes the files of `kana-sounds/mp3` and stops when a kana of the table has no file in a voice.
 - **`apps/web`:** the provider in `shared/lib/audio`, planned (P10), is a chunk of its own in place of the silent one. `play` stays without a result and without an error.
+  - **Tests by ear.** The e2e tests (`e2e/lib/learn.ts`) and the scenarios of the design build (`design/app.ts`) find the right option by the romaji on the screen, and [listening](#listening) shows none. They need a provider that plays nothing and says which kana was asked, by a way that does not put the answer into the page. The sound is on by default, so the tests there are now run with the switch off, or listening takes the place of the tasks they expect.
+  - **The voice** plays when it is pressed again, and `Segmented` reports only a change: it needs a way to say that the chosen option was pressed.
 - **Budgets** ([Budgets and quality](quality.md)): a kana file at most 10 KB, a word 20 KB, a sentence 40 KB, the last two confirmed by the trial. No sound is in the first load.
 
 ## Scenarios

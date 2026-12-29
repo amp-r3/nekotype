@@ -1,7 +1,6 @@
 /* The strokes of a kana and of an origin kanji (shared/ui/strokes.tsx; design decisions 169, 174,
-   177), copied from the design reference. Not in the first load: its user links it by address
-   (ADR 121). The drawing animates `stroke-dashoffset` and the stroke's colour, outside the hot
-   path. */
+   177). Not in the first load: its user links it by address (ADR 121). The drawing animates
+   `stroke-dashoffset` and the stroke's colour, outside the hot path. */
 .nk-strokes {
   display: inline-flex;
   gap: var(--space-2);
@@ -24,7 +23,7 @@
   height: 88px;
 }
 .nk-strokes.is-boxed svg {
-  /* The border goes around the 112 or 88px, as in the reference, which has no preflight. */
+  /* The border goes around the 112 or 88px: Tailwind's preflight would count it in. */
   box-sizing: content-box;
   border: var(--stroke-hair) solid var(--line);
   border-radius: var(--radius-sm);

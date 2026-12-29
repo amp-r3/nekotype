@@ -6,9 +6,9 @@ import { Button } from './button';
 import { PlayIcon } from './icons';
 
 /**
- * KanjiVG centre lines in a 109 × 109 box (CC BY-SA 3.0, Ulrich Apel): `StrokeGlyph` of the design
- * reference. `s` is the path of each stroke in writing order, `n` where its number stands, `small` a
- * small kana, `kept` (origin kanji only) the strokes the katakana kept.
+ * KanjiVG centre lines in a 109 × 109 box (CC BY-SA 3.0, Ulrich Apel). `s` is the path of
+ * each stroke in writing order, `n` where its number stands, `small` a small kana, `kept` (origin
+ * kanji only) the strokes the katakana kept.
  */
 export type StrokeGlyph = {
   readonly s: readonly string[];

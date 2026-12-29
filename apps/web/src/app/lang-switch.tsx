@@ -6,8 +6,8 @@ import { cx } from '@/shared/lib';
 const LOCALES: readonly Locale[] = ['en', 'ru'];
 
 /**
- * The interface language: two `mono-small` buttons, the chosen one `fur` with an `eye` underline
- * (design `nk-lang`). A switch of a mode, not of a view, so it is `aria-pressed`, not a radio group.
+ * The interface language: two `mono-small` buttons, the chosen one `fur` with an `eye` underline. A
+ * switch of a mode, not of a view, so it is `aria-pressed`, not a radio group.
  */
 export function LangSwitch(): JSX.Element {
   return (

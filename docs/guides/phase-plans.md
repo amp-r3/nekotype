@@ -31,7 +31,7 @@ A card is about 20 lines at most, so that it fits on one screen:
 
 - **Branch** and **depends on:** the pull requests and manual steps it waits for.
 - **Goal:** one or two sentences, and the decisions it builds (D-numbers).
-- **Done when:** the checks that prove it, the acceptance items of [phases.md](../spec/phases.md) it closes with the test that proves each, and what to check on the preview URL.
+- **Done when:** the checks that prove it, the acceptance items of [phases.md](../spec/phases.md) it closes with the test that proves each, and what to check on the preview URL. A card that builds or changes a screen has `pnpm run design:build` here, with the new states in `screens.spec.ts`: CI does not run it, so a scenario that a pull request breaks is otherwise found when the phase closes.
 - **Spec:** the spec items it changes; the ADR it writes, if any.
 - **Size:** about how many changed lines with tests.
 

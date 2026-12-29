@@ -260,8 +260,8 @@ function pairSentence(pair: FeedbackPair): ComponentChildren[] {
 }
 
 // The lines under the card (decision 160): the pair as a sentence, which the stage or the marked
-// options show, and the difference of a similar pair. A run's end (decision 173) is the reference's
-// pair line, which keeps its size below 640px: `done` in `ui-body`; with an error its pair and the
+// options show, and the difference of a similar pair. A run's end (decision 173) is a pair
+// line that keeps its size below 640px: `done` in `ui-body`; with an error its pair and the
 // difference in `ui-label`.
 function feedbackLines(feedback: Feedback): JSX.Element | null {
   const { line } = feedback;

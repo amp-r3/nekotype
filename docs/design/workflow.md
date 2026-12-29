@@ -47,6 +47,8 @@ An ordinary HTML artifact, private, titled `Nekotype · <session>`. It is not of
 - A variant is drawn in one of two ways:
   - **in the code of a branch,** built and added with `--as a`: for a change of what exists, because it is then real at every width and in both languages;
   - **in a copy of a frame,** edited by hand: for something the app does not have yet.
+- What a variant already has is kept when the command runs again, because it may be edited by hand; the command names the files that differ from the build, and `--replace` takes them from it. "Now" is always taken anew.
+- Each card has an address, the link of the page with `#screenlesson-recall` after it. A phase plan links an approved card by it.
 - Every state is seen on a computer (1120px) and a phone (360px), in English and in Russian, one variant after another in the same place.
 - The first screen has the link to the brief, the rounds with their status and the remarks still open.
 - It has no forms and stores nothing: remarks are written in the chat.

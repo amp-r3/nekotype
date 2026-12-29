@@ -81,6 +81,11 @@ It comes before the code of the screens and draws, at 360px and on a desktop:
 - the listening task before the answer, right, wrong and with no sound; the switch and the two controls in a session;
 - `Which one did you hear?`; the question by ear; `listen` on the word card; the button in the steps of a sentence, whose rows on a phone are full already.
 
+Its first round decides two places where the [book of the design](../design/README.md) and the [rules of sound](learning-sound.md) disagree, and the book changes with the answer:
+
+- the switch in the session line is an icon alone, and the book allows an icon only next to a label. Recommended: an exception for it, because the line has no room for a word on a phone;
+- the largest thing of a listening task is the button that plays the sound, and the book gives that place to the kana.
+
 ### Not in P10
 
 - Dictation of a single kana, and か or が as a task of its own (ADR 141).

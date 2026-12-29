@@ -43,7 +43,7 @@ export function Button({
   const base =
     'font-ui text-ui-label pointer-coarse:min-h-touch-min inline-flex items-center justify-center gap-2 rounded-sm border transition-colors cursor-pointer disabled:cursor-default disabled:text-fur-faint select-none whitespace-nowrap';
 
-  // The `text` variant has its own padding at every size (design `.nk-btn--text`).
+  // The `text` variant has its own padding at every size.
   const sizeClasses = cx(
     size === 'sm' ? 'h-control-sm' : 'h-control',
     variant === 'text' ? 'px-2' : size === 'sm' ? 'px-3' : size === 'lg' ? 'px-6' : 'px-4',
