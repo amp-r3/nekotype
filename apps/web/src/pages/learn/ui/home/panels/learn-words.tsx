@@ -87,7 +87,6 @@ export function WordsFirst({
           size="lg"
           onClick={onWords}
           hint={t('key.enter')}
-          hintClassName="pointer-coarse:hidden"
           buttonRef={wordsRef}
           ariaDescribedBy="home-learn-title"
         >

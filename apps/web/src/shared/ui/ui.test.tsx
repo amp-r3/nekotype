@@ -101,6 +101,13 @@ describe('Button', () => {
     expect(key?.textContent).toBe('enter');
     expect(key?.className).not.toContain('border');
   });
+
+  it('hides the hint by the pointer, not by the width: a touch tablet has no keyboard either', () => {
+    mount(<Button hint="enter">start</Button>);
+    const classes = container.querySelector('kbd')?.className.split(' ');
+    expect(classes).toContain('pointer-coarse:hidden');
+    expect(classes).not.toContain('max-sm:hidden');
+  });
 });
 
 describe('Kbd', () => {

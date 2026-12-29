@@ -80,13 +80,7 @@ export function ReadingEndScreen({ read, onHome, inputRef }: ReadingEndScreenPro
           />
         </div>
       )}
-      <Button
-        variant="primary"
-        size="lg"
-        onClick={onHome}
-        hint={t('key.enter')}
-        hintClassName="pointer-coarse:hidden"
-      >
+      <Button variant="primary" size="lg" onClick={onHome} hint={t('key.enter')}>
         {t('read.home')}
       </Button>
     </section>

@@ -329,13 +329,7 @@ export function SentencesIntro({ onStart }: { readonly onStart: () => void }): J
           <p key={key}>{t(key)}</p>
         ))}
       </div>
-      <Button
-        variant="primary"
-        size="lg"
-        hint={t('key.enter')}
-        hintClassName="max-sm:hidden"
-        onClick={onStart}
-      >
+      <Button variant="primary" size="lg" hint={t('key.enter')} onClick={onStart}>
         {t('session.start')}
       </Button>
     </>

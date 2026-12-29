@@ -168,13 +168,7 @@ export function WordsEndScreen({ end, onHome, inputRef }: WordsEndScreenProps): 
             </Section>
           ),
       )}
-      <Button
-        variant="primary"
-        size="lg"
-        onClick={onHome}
-        hint={t('key.enter')}
-        hintClassName="pointer-coarse:hidden"
-      >
+      <Button variant="primary" size="lg" onClick={onHome} hint={t('key.enter')}>
         {t('words.end.home')}
       </Button>
     </section>
