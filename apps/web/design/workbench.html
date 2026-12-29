@@ -140,6 +140,7 @@
       {
         const SIZES = { desktop: [1120, 800], phone: [360, 640] };
         const shown = { lang: 'ru', view: 'desktop' };
+        let linked = document.getElementById(location.hash.slice(1));
         const fit = new ResizeObserver((entries) => {
           for (const { target, contentRect } of entries) {
             const [width, height] = SIZES[shown.view];
@@ -147,9 +148,12 @@
             target.style.height = `${height * scale}px`;
             target.firstChild.style.transform = `scale(${scale})`;
           }
+          // Only now do the frames above the card of the link have their height.
+          linked?.scrollIntoView();
+          linked = null;
         });
         const frame = (section, variant) => {
-          const { state, best } = section.dataset;
+          const { best } = section.dataset;
           const [width, height] = SIZES[shown.view];
           const cell = document.createElement('div');
           const name = document.createElement('h3');
@@ -159,7 +163,7 @@
           box.className = 'frame';
           box.style.maxWidth = `${width + 2}px`;
           const inner = document.createElement('iframe');
-          inner.src = `frames/${state}/${variant}.${shown.view}.${shown.lang}.html`;
+          inner.src = `frames/${section.id}/${variant}.${shown.view}.${shown.lang}.html`;
           inner.title = `${section.querySelector('h2').textContent}: ${name.textContent}`;
           inner.width = width;
           inner.height = height;

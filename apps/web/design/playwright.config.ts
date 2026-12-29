@@ -12,6 +12,8 @@ export default defineConfig({
   timeout: 20_000,
   fullyParallel: true,
   workers: 4,
+  // The wait for a silent network hung once in six runs, and one failure costs the whole build.
+  retries: 1,
   reporter: 'list',
   use: {
     baseURL: url,
