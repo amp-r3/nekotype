@@ -1013,6 +1013,50 @@ describe('learning session screen', () => {
       script.mockRestore();
     });
 
+    it('keeps the report and its text when the pointer of the device changes', async () => {
+      const script = vi.spyOn(document.head, 'appendChild').mockImplementation((node) => node);
+      let touch = true;
+      const listeners = new Set<() => void>();
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        get matches() {
+          return touch && query.includes('pointer: coarse');
+        },
+        media: query,
+        addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+        removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+      }));
+      // A mouse joins a tablet, or goes.
+      const turn = (): Promise<void> =>
+        act(() => {
+          touch = !touch;
+          for (const listener of listeners) listener();
+        });
+      const env = await atWord(['ぬいぐるみ'], KANA);
+      typeRomaji('nuigurumi');
+      await settle(env);
+      await act(() => {
+        reportButton()?.click();
+      });
+      // While the dialog loads.
+      await turn();
+      await vi.waitFor(() => {
+        expect(container.querySelector('dialog')?.open).toBe(true);
+      });
+      const comment = container.querySelector('textarea');
+      if (comment === null) throw new Error('no comment');
+      await act(() => {
+        comment.value = 'the reading is of another word';
+        comment.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      // While it is open.
+      await turn();
+      expect(container.querySelector('.nk-task')?.className).toContain('is-coarse');
+      expect(container.querySelector('dialog')?.open).toBe(true);
+      expect(container.querySelector('textarea')?.value).toBe('the reading is of another word');
+      vi.unstubAllGlobals();
+      script.mockRestore();
+    });
+
     it('has the report action disabled offline', async () => {
       const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
       const env = await atWord(['ぬいぐるみ'], KANA);
@@ -1495,6 +1539,8 @@ describe('learning session screen', () => {
       typeRomaji(env.run.keys.map(canonicalFor).join(''));
       await settle(env);
       expect(container.querySelector('.nk-task')?.className).toContain('is-held');
+      // Every kana was right: nothing is red.
+      expect(container.querySelector('.nk-task')?.className).not.toContain('is-wrong');
       // The reference's pair line, in `ui-body` at every width (decision 173).
       const done = container.querySelector('[role="status"] .nk-task__fb-pair');
       expect(done?.textContent).toBe(t('session.run.done'));
@@ -1520,6 +1566,7 @@ describe('learning session screen', () => {
       typeRomaji(env.run.keys.map(canonicalFor).join(''));
       await settle(env);
       flashes.mockRestore();
+      expect(container.querySelector('.nk-task')?.className).toContain('is-wrong');
       const first = env.run.tokens[0] ?? '';
       expect(
         [...container.querySelectorAll('.nk-word__t.is-wrong')].map((token) => token.textContent),
