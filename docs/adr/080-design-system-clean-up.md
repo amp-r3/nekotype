@@ -1,7 +1,7 @@
 # ADR 080: The Design System Keeps Only What the Product Uses
 
 - **Context:** The design artifact had grown parts that nothing in the product uses. The `line` and `silhouette` cats and marks were archived when the `geometry` style was chosen. `RowPicker` left with kana tests (ADR 058) and `VerticalLabel` with Japanese mode labels (design decision 85), but their code, guidelines and previews stayed, marked "not used in the MVP". `KanaChart` carried the `time` and `box` modes next to `state` and `miss`. Four tokens and one text style were referenced by no rule. The `StatsExplorations` sheet of chart variants stayed after its choices were recorded (ADR 076). Every component preview carried the whole demo script of the screens, about 30 KB each, and used a few functions of it. A reader of the system could not tell the reference from the leftovers. The maintainer asked for the clean-up on 15 November 2026.
-- **Decision:** Design decision 125 in [`decisions.md`](../design/source/decisions.md), exported from the design artifact.
+- **Decision:** Design decision 125 in [`decisions.md`](../archive/design-decisions.md), exported from the design artifact.
   1. **Cat.** One style. The six `line` and `silhouette` cat files and the two marks are deleted from the artifact, with their drawings in `bundle.js`, the `variant` prop of `Cat` and the `stroke-cat` token. `grumpy` stays reserved (ADR 065).
   2. **Components.** `RowPicker` and `VerticalLabel` are removed: guidelines, previews, reference code, styles and types.
   3. **`KanaChart`.** Two modes: `state` and `miss`.

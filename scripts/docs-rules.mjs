@@ -10,6 +10,12 @@ export const MAX_BLOCK_CHARS = 1000;
 // Agent instructions are loaded into every agent session: keep them short (ADR 105).
 export const MAX_AGENT_LINES = 100;
 const AGENT_FILE = /(^|\/)(AGENTS|CLAUDE)\.md$/;
+// The design texts say only what the app does not show (ADR 142): the book of principles, a guide
+// per component or folder of assets, and all of `docs/design/` together.
+const DESIGN = 'docs/design/';
+const DESIGN_TEXT = /^docs\/design\/source\/.*\.md$/;
+const DESIGN_BOOK = 'docs/design/source/README.md';
+export const MAX_DESIGN_BYTES = { book: 15 * 1024, guide: 3 * 1024, all: 60 * 1024 };
 
 const ADR_INDEX = 'docs/adr/README.md';
 // Older entries may have no Status line (docs/adr/README.md).
@@ -31,8 +37,6 @@ const PATH_EXCEPTIONS = [
   /^apps\/web\/src\/shared\/lib\/audio$/,
   // The example of a recipe (docs/architecture/input.md).
   /^apps\/web\/src\/pages\/learn\/ui\/touch-keyboard\.tsx$/,
-  // Files of the design system's artifact (docs/design/workflow.md).
-  /^(project|screens|Screen\*)\//,
   // Removed, and named as removed.
   /^pages\/stats$/,
   /^scripts\/p9-jmdict\.py$/,
@@ -45,7 +49,6 @@ const FILE_EXTENSION = /\.(md|[cm]?[jt]sx?|json|css|html|toml|ya?ml|sql|py|sh|sv
 
 /** The class of a Markdown file (docs/README.md, "Classes of documents"); `null`: not checked. */
 export function classOf(file) {
-  if (file.startsWith('docs/design/source/')) return null;
   if (file.startsWith('docs/adr/')) return 'log';
   // The index of a folder of dated files changes with every new one.
   if (INDEXED.some((folder) => file === `${folder}README.md`)) return 'maintained';
@@ -260,7 +263,14 @@ function checkLinks({ file, text, exists, anchorsIn, errors }) {
 /** The limits of a maintained file. */
 function checkSize({ file, text, errors }) {
   const bytes = unpaddedBytes(text);
-  if (bytes > MAX_FILE_BYTES) {
+  if (DESIGN_TEXT.test(file)) {
+    const limit = MAX_DESIGN_BYTES[file === DESIGN_BOOK ? 'book' : 'guide'];
+    if (bytes > limit) {
+      errors.push(
+        `${file}: ${bytes} bytes, the limit is ${limit}: leave out what the app or the spec shows`,
+      );
+    }
+  } else if (bytes > MAX_FILE_BYTES) {
     errors.push(
       `${file}: ${bytes} bytes, the limit is ${MAX_FILE_BYTES}: split it by topic and update the index`,
     );
@@ -270,6 +280,32 @@ function checkSize({ file, text, errors }) {
     errors.push(
       `${file}:${line}: a ${kind} of ${length} characters, the limit is ${MAX_BLOCK_CHARS}: shorten it or split it into a list`,
     );
+  }
+}
+
+/** What a design text does not hold: interface strings, numbers of the closed log, links. */
+function checkDesignText({ file, text, errors }) {
+  text.split('\n').forEach((line, index) => {
+    const where = `${file}:${index + 1}`;
+    if (file !== DESIGN_BOOK && /\p{Script=Cyrillic}/u.test(line)) {
+      errors.push(`${where}: Russian in a guide: the strings are in the code and on the card`);
+    }
+    if (/\bdecisions? \d/i.test(line)) {
+      errors.push(`${where}: a number of a design decision: write the rule itself`);
+    }
+    if (/\]\(/.test(line)) {
+      errors.push(`${where}: a link: the text is read on claude.ai too, name the path instead`);
+    }
+  });
+}
+
+/** The design texts together: many short ones are a second description of the app too. */
+function checkDesignTotal({ files, read, errors }) {
+  const bytes = files
+    .filter((file) => file.startsWith(DESIGN) && file.endsWith('.md'))
+    .reduce((sum, file) => sum + unpaddedBytes(read(file)), 0);
+  if (bytes > MAX_DESIGN_BYTES.all) {
+    errors.push(`${DESIGN}: ${bytes} bytes of texts, the limit is ${MAX_DESIGN_BYTES.all}`);
   }
 }
 
@@ -396,18 +432,20 @@ export function checkDocs({ files, read, exists, only }) {
     if (classOf(file) !== 'maintained') continue;
     checkSize({ file, text, errors });
     checkPaths({ file, text, matcher, errors });
+    if (DESIGN_TEXT.test(file)) checkDesignText({ file, text, errors });
     checkPlanReferences({ file, text, exists, errors });
   }
 
   if (only === undefined) {
     for (const file of files) {
-      if (file.endsWith('.md') || file.startsWith('docs/design/source/')) continue;
+      if (file.endsWith('.md')) continue;
       if (file.startsWith(APPLIED)) continue;
       const text = read(file);
       if (text !== null) checkPlanReferences({ file, text, exists, errors });
     }
     checkAdrIndex({ files, read, errors });
     checkFolderIndexes({ files, read, errors });
+    checkDesignTotal({ files, read, errors });
   }
   return { documents, errors };
 }

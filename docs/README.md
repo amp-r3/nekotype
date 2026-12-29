@@ -5,7 +5,7 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | Folder                                  | Contents                                             | Status                                    |
 | --------------------------------------- | ---------------------------------------------------- | ----------------------------------------- |
 | [spec/](spec/README.md)                 | MVP specification, one file per area                 | Normative: wins over every other document |
-| [design/](design/README.md)             | Design system: tokens, components, assets            | Visual reference; the spec wins           |
+| [design/](design/README.md)             | Design system: principles, guides, tokens, assets    | Maintained; the spec wins                 |
 | [adr/](adr/README.md)                   | Architecture decision records, one file per decision | Append-only log                           |
 | [architecture/](architecture/README.md) | Architecture of the current code                     | Describes the code on `main`              |
 | [guides/](guides/README.md)             | How-to instructions                                  | Maintained with the process it describes  |
@@ -40,7 +40,7 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | What did an audit find?                                                                             | [reports/README.md](reports/README.md)                                       |
 | What was the plan of a closed phase?                                                                | [archive/README.md](archive/README.md)                                       |
 | What does the interface look like? Tokens, components, logo                                         | [design/README.md](design/README.md)                                         |
-| How is the design changed? Design sessions, the workbench artifact, the export                      | [design/workflow.md](design/workflow.md)                                     |
+| How is the design changed? Design sessions, the workbench, the build from the app                   | [design/workflow.md](design/workflow.md)                                     |
 | Why was something decided?                                                                          | [spec/decisions.md](spec/decisions.md) (A-items), then [adr/](adr/README.md) |
 | Which questions are still open?                                                                     | [spec/open-items.md](spec/open-items.md) (O-items)                           |
 | How the current code is structured                                                                  | [architecture/README.md](architecture/README.md)                             |
@@ -54,17 +54,17 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 
 Decisions are recorded by where they were made. Each log has its own numbering; cite an item with its prefix or its log's name, so the numbers never clash.
 
-| Log                                                           | Cited as           | Holds                                                                                       |
-| ------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------- |
-| [spec/README.md](spec/README.md), "Changes from the baseline" | D1…                | What the MVP changes in the v1 code                                                         |
-| [spec/decisions.md](spec/decisions.md)                        | A1…                | Decisions taken while writing the spec                                                      |
-| [spec/open-items.md](spec/open-items.md)                      | O1…                | Questions still open, and the resolved ones                                                 |
-| [adr/](adr/README.md)                                         | ADR 001…           | Decisions taken during implementation that meet its threshold (ADR 133)                     |
-| [design/source/decisions.md](design/source/decisions.md)      | design decision 1… | How each design question was resolved; exported from the design artifact, never edited here |
+| Log                                                           | Cited as           | Holds                                                                                                                          |
+| ------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| [spec/README.md](spec/README.md), "Changes from the baseline" | D1…                | What the MVP changes in the v1 code                                                                                            |
+| [spec/decisions.md](spec/decisions.md)                        | A1…                | Decisions taken while writing the spec                                                                                         |
+| [spec/open-items.md](spec/open-items.md)                      | O1…                | Questions still open, and the resolved ones                                                                                    |
+| [adr/](adr/README.md)                                         | ADR 001…           | Decisions taken during implementation that meet its threshold (ADR 133)                                                        |
+| [archive/design-decisions.md](archive/design-decisions.md)    | design decision 1… | How each design question was resolved until 2026-12-29; closed ([ADR 142](adr/142-the-design-system-is-built-from-the-app.md)) |
 
 - A new decision is an ADR only when it meets a test of [When to write an ADR](adr/README.md#when-to-write-an-adr): hard to reverse, a change of structure, a constraint on later work, an external commitment, the process or the product. When it changes a requirement, the spec changes in the same pull request and gets a one-line A-item that links the ADR (as A56 links [ADR 128](adr/128-errors-and-romaji-inside-a-word.md)); an open question becomes an O-item and moves to "Resolved items" when answered. A superseded A-item moves to the history of the phase that replaced it.
 - Any other decision lives beside what it changes ([ADR 133](adr/133-a-threshold-for-adrs.md)). A rule of the app or the model is the spec item, with its reason in a sentence or two; the pull request description holds the alternatives and the figures.
-- A design decision stays in the design log, and the spec cites it where it changes a requirement. It gets an ADR only when it meets the threshold, as [ADR 080](adr/080-design-system-clean-up.md) does for design decision 125.
+- A design rule lives in the spec, when it is behaviour, or in the [design texts](design/workflow.md#the-texts), and changes in its place; the variants not taken stay in the pull request. It gets an ADR only when it meets the threshold. The numbers of the closed log stay valid as references.
 - Where two logs disagree, the spec wins, then the newest ADR.
 
 ## Conventions
@@ -93,14 +93,14 @@ The reasons are in [ADR 138](adr/138-how-the-documentation-is-kept.md).
 
 ### Classes of documents
 
-| Class      | Files                                                                                               | Held to                                                                                      |
-| ---------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Maintained | Every Markdown file not named below                                                                 | Links; at most 20 KB; no long block; paths in backticks exist                                |
-| History    | `docs/history/`                                                                                     | The limits of a maintained file; append-only: a wrong figure gets a dated correction line    |
-| Log        | `docs/adr/` with its index                                                                          | Links; a record changes only in its Status line                                              |
-| Dated      | `docs/research/`, `docs/reports/`, without their indexes                                            | Links; not split or rewritten once merged, except a plan inside a report until its last step |
-| Archived   | `docs/archive/`, without its index; a phase plan in the root has the same limits while it is in use | Links                                                                                        |
-| Generated  | `packages/content/audit-*.md`; `docs/design/source/`                                                | Links; `docs/design/source/` is not checked at all                                           |
+| Class      | Files                                                                                               | Held to                                                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Maintained | Every Markdown file not named below                                                                 | Links; at most 20 KB; no long block; paths in backticks exist. The [design texts](design/workflow.md#the-texts) have smaller limits |
+| History    | `docs/history/`                                                                                     | The limits of a maintained file; append-only: a wrong figure gets a dated correction line                                           |
+| Log        | `docs/adr/` with its index                                                                          | Links; a record changes only in its Status line                                                                                     |
+| Dated      | `docs/research/`, `docs/reports/`, without their indexes                                            | Links; not split or rewritten once merged, except a plan inside a report until its last step                                        |
+| Archived   | `docs/archive/`, without its index; a phase plan in the root has the same limits while it is in use | Links                                                                                                                               |
+| Generated  | `packages/content/audit-*.md`                                                                       | Links                                                                                                                               |
 
 - The size is measured without the padding Prettier adds to tables.
 - A long block is a paragraph, a list item or a table cell of more than 1,000 characters, its wrapped lines joined and the text of inline code not counted. Split it into a list.
@@ -118,6 +118,7 @@ It **fails** on:
 - a folder of `docs/` with more than one file and no `README.md`;
 - a file of `history/`, `research/`, `reports/` or `archive/` that the folder's index, when it has one, does not link;
 - a maintained file over 20 KB or with a long block: shorten it, or split it by topic;
+- a design text over [its limit](design/workflow.md#the-texts), with Russian in a guide, a link, or the number of a design decision;
 - a path in backticks in a maintained document that names no tracked file or folder. The path may be shortened (`model/log.ts`); a line that says "planned (Pn)" is skipped, and any other path that is not in the repository on purpose goes into the exceptions of `scripts/docs-rules.mjs`;
 - a phase plan named, in the code or in a maintained document, by a path where it no longer is. The applied D1 migrations are left as they are;
 - a fact of the spec that the code contradicts (`scripts/docs-facts.mjs`):

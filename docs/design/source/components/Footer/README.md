@@ -1,6 +1,8 @@
 # Footer
 
-The bottom `about` / `о проекте` link (`/about`).
+The link to `/about` at the bottom of a page.
 
-- `ui-caption` link, centred, `space-8` above and below.
-- Not rendered during a learning session; it returns on the session summary.
+- It is quiet, a caption, because it is read once: the sources, the licences and the authors.
+- A session has no footer. It returns on the screen at the end.
+
+**Do not** add a second row, or a link that the learner needs every day: that one belongs to `Nav`.

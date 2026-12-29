@@ -1,3 +1,5 @@
+> **Archived and closed** on 2026-12-29 ([ADR 142](../adr/142-the-design-system-is-built-from-the-app.md)). The log of the design decisions 1–266, moved here from `docs/design/source/decisions.md`; no new decision is added. The code, the spec and the ADRs cite them as "design decision N". What holds now is in the [specification](../spec/README.md), the app and the [design texts](../design/README.md), which win over a line here.
+
 # Decisions from the brief
 
 Brief of 4 November 2026. The source of truth is `docs/spec/`. Every item marked [spec] was confirmed by the maintainer on 4 November 2026 and is in force; the spec is updated per the table in section 7 of the brief.

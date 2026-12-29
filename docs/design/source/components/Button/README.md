@@ -1,15 +1,22 @@
 # Button
 
-Four variants: `primary`, `secondary`, `text`, `danger`. Three sizes: `sm`, `md`, `lg`.
+An action. Four variants, three sizes.
 
-**In code:** the variants are `primary` / `secondary` / `ghost` / `danger` — `ghost` is this system's `text`. The system keeps its names; the mapping is fixed here.
+| Variant     | Use it for                                                                        |
+| ----------- | --------------------------------------------------------------------------------- |
+| `primary`   | the one thing the screen is for: `continue`, `learn words`, `go home` at an end   |
+| `secondary` | the alternative beside it, and an action inside a block: `take the test`, `retry` |
+| `text`      | what should not pull the eye: `leave session`, `report a problem`                 |
+| `danger`    | what cannot be undone. It opens a `Dialog`, or stands in one                      |
 
-- `primary` — `fur` fill, `on-fur` text. One per screen: `continue` / `продолжить`.
-- `secondary` — `line-strong` border. The alternative next to the primary: `home` / `на главную`, `retry`.
-- `text` (in code: `ghost`) — `fur-dim`. Tertiary actions: `leave session` / `выйти`, `I don't know` under `pointer: coarse`.
-- `danger` — `miss` text and border. Irreversible actions only: reset progress, delete account. Always leads to a `Dialog`.
-- `size="lg"` — `control-h` height with `space-6` padding: `continue`, `home`. `md` — `control-h`, `sm` — `control-h-sm`; at least `touch-min` under `pointer: coarse`. No fixed width.
-- `hint` — the key after the label: `enter` on `continue` in the session summary.
-- `icon` — `reset` (see README, Iconography). Always next to a label, never alone.
+- `lg` is for the main row of a screen, `md` for a dialog and a form, `sm` for an action inside a block or a line.
+- The key that presses the button stands in it after the label: the main button of a screen shows `enter`. On a touch screen the key is hidden.
+- When what is ready to do changes, the primary button changes with it: with only words waiting, `learn words` is the primary one.
+- It is always a real `button`. One that starts a session hands the focus to the hidden field in its own click handler, or a phone does not open its keyboard.
 
-**Buttons that keep the phone keyboard open (ADR 055).** `continue` hands focus to the page's hidden input inside its click handler. It is always a real `<button>` element.
+**Do not**
+
+- put two `primary` buttons on a screen;
+- fix the width: a Russian label is longer;
+- use an icon without a label;
+- leave a disabled button unexplained: a line near it says why, or the status beside it does.

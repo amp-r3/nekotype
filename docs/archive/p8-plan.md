@@ -575,7 +575,7 @@ An agent runs the session by the [design workflow](../design/workflow.md) in a w
 
 ## 7. Pull requests
 
-**Cards 1–6 follow the export** of PR D (decisions 140–152 in [`docs/design/source/decisions.md`](../design/source/decisions.md), [ADR 108](../adr/108-p8-design-export.md)); the maintainer approves them with PR D. A screen is built as the export's `README.md` describes it, with its strings; the previews in the design artifact show every state. No code pull request starts before PR D is merged.
+**Cards 1–6 follow the export** of PR D (decisions 140–152 in [`docs/design/source/decisions.md`](design-decisions.md), [ADR 108](../adr/108-p8-design-export.md)); the maintainer approves them with PR D. A screen is built as the export's `README.md` describes it, with its strings; the previews in the design artifact show every state. No code pull request starts before PR D is merged.
 
 Common to all: the branch is cut from fresh `main`; the acceptance items are those of [phases.md](../spec/phases.md), numbered in the [table at the end](#acceptance-items-and-pull-requests); sizes are changed lines with tests, a guide to what one executor session holds.
 

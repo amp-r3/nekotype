@@ -1,11 +1,15 @@
 # EmptyState
 
-An empty state: cat, title, explanation, one action.
+A screen, or the part of one, with nothing to show yet: the cat, a title, a line, one action.
 
-- `geometry` cat, 112px, `sleep` by default.
-- The `ui-heading` title states the fact, the `ui-body` / `fur-dim` text says what to do. One `primary` action.
+**Use it** when the learner can do something about the emptiness, and for a page that does not exist.
 
-| where | cat | title (en / ru) | text | action |
-| --- | --- | --- | --- | --- |
-| `/progress` without answers and without a started session (decision 130) | `sleep` | `No answers yet` / `Ответов пока нет` | `Finish a learning session: the streak, the activity and the answer times will appear here.` / `Закончите сессию обучения: здесь появятся серия, активность и время ответа.` | `to learning` / `к обучению` → `/` |
-| 404 | `neutral` | `Page not found` / `Страница не найдена` | `There is no such address.` | `go home` |
+- The title states the fact, the line says what will appear and what to do for it, and the one action is `primary` and leads there.
+- What can already be shown stays on the page: before the first answer `/progress` has its table with every kana locked, and the empty state stands under it in place of the figures.
+
+**Do not**
+
+- use it for loading or for a failure: both are a `Notice`;
+- show zeros and empty charts instead of it;
+- use one for each block of a page: one for the page is enough;
+- apologise or joke in the text.

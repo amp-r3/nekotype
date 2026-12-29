@@ -25,4 +25,4 @@
   - [adr/README.md](README.md): "When to write an ADR" with the tests and where else a decision goes; the index in two tables with a Kind column.
   - [docs/README.md](../README.md#decision-logs): the rules of the decision logs follow the threshold, for design decisions too; [docs/design/workflow.md](../design/workflow.md), step 8: an export pull request has an ADR only when a decision meets it.
   - `AGENTS.md`: the line on ADRs names the threshold.
-- **Status:** In force.
+- **Status:** In force; point 2 amended by [ADR 142](142-the-design-system-is-built-from-the-app.md): the log of design decisions is closed, and a design rule lives in the design texts or the spec.

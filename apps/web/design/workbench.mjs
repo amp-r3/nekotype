@@ -33,7 +33,8 @@ for (const file of readdirSync(join(project, 'screens'))) {
   });
 }
 const unknown = wanted.filter((name) => !states.has(name));
-if (session === undefined || !/^[\w-]+$/.test(session + variant) || unknown.length > 0) {
+const named = session !== undefined && /^[\w-]+$/.test(session + variant);
+if (!named || wanted.length === 0 || unknown.length > 0) {
   console.error(
     `Give a session and states of this list. Not in it: ${unknown.join(' | ') || 'none'}`,
   );

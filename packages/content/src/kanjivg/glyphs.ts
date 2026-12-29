@@ -1,7 +1,7 @@
 import { kanaOf, kanaOrigins, type KanaOrigin, type Script } from '@nekotype/engine';
 import type { KanjiVgGlyph } from './read';
 
-/** `StrokeGlyph` of the design reference (`index.d.ts`); the P9 plan, D2. */
+/** The strokes of a glyph as `shared/ui/strokes.tsx` draws them; the P9 plan, D2. */
 export interface StrokeGlyph {
   /** The path data of each stroke in writing order, in KanjiVG's 109 × 109 box, one decimal. */
   s: string[];

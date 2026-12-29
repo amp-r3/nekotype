@@ -143,7 +143,7 @@ Steps 2 and 3 take no key and no tap in their first 0.4 seconds (`MEANING_GUARD_
 The sentences are under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) (A19). It asks for the authors, the licence with a link and what we changed. `/about` has:
 
 - a row of the sources: Tatoeba, the licence with its link, and `we added the spaces between words; a translation without a name is ours` / `пробелы между словами добавили мы; перевод без имени — наш`;
-- the list of the sentences shipped, each with its author, those of its translations where they are Tatoeba's, and a link to `https://tatoeba.org/sentences/show/{id}` (without `show` the site asks the reader to sign in); in pages of 25, loaded when it is opened ([ADR 066](../adr/066-about-page-design.md)).
+- the list of the sentences shipped, each with its author, those of its translations where they are Tatoeba's, and a link to `https://tatoeba.org/sentences/show/{id}` (without `show` the site asks the reader to sign in); in pages of 25, loaded when it is opened, with a `retry` when that fails ([ADR 066](../adr/066-about-page-design.md)).
 
 [NOTICE.md](../../NOTICE.md) names the chunk and the table under "Third-party data". The screens of a reading carry no credit: the licence asks for one reasonable to the medium.
 

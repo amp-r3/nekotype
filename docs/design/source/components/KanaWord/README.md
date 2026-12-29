@@ -1,24 +1,20 @@
 # KanaWord
 
-The stage of a word, a run and a rule's example inside `KanaTask kind="word"` or `"introduction"` (decisions 163, 166, 173), `KanaLine`, the stage of a sentence (decision 247), and `KanaParts`, the stage of a build and a transfer's introduction (decisions 169, 170). Static markup: in the app the task's controller writes the caret, the buffer and the classes on a keystroke; a keystroke renders nothing.
+What stands on the card of a `KanaTask` when more than one kana is read: a word, a run, a row of the placement test, the example of a rule. `KanaLine` is the same for a sentence, `KanaParts` for a kana made of parts.
 
-**KanaWord** — `tokens` (the kana by reading token; a merged っX is one token: `も`, `っと`), `cur`, `buffer`, `missed` (the rejected keys after the buffer), `marks` (per token: `wrong`, `rule`, `eye`), `done`, `reading`, `meaning`, `meaningLang`, `meaningDim`, `lines`, `run`, `place`, `ghost` (`{ text, marks }`), `note`.
+**Use** `KanaWord` for kana typed in one stream, `KanaLine` when they are grouped by word and each group has its reading, `KanaParts` when signs stand between the kana (`+`, `→`).
 
-- **Size** by length: up to 4 kana `jp-solo`, up to 7 `jp-solo-sm`, longer `jp-test-sm`; below 640px up to 5 `jp-solo-sm`, then `jp-test-sm`. A run: `jp-test-sm` in one line, 22px wrapping below 640px.
-- **A row of the placement test** (`place`, decision 183): the row's new kana, shuffled, typed as one stream. From 640px `jp-solo`, `jp-solo-sm` from 7 characters and `jp-test-sm` from 9 (`ヴァ ヴィ ヴ ヴェ ヴォ`, `ティ トゥ ディ ドゥ テュ デュ`), so every row stays one line, with `space-8` between kana; below 640px `jp-cell`, as a run. Typed kana keep `fur`: the whole row stays readable while it is typed and during the pause. A screen reader reads the kana one by one.
-- **Typing:** the `eye` caret before the current token, the buffer under it (`mono-romaji`, `eye`; `mono-small` below 640px); typed tokens `fur-dim`, the rest `fur` — the question is what is left. A rejected key stays after the buffer in `miss`, underlined `miss-dim`, until the next accepted key or Backspace (decision 205); Backspace erases only what the current token has not yet made a kana. The line under the word is reserved: nothing moves when it fills.
-- **Answered:** the word `fur`; the reading in the reserved line (`mono-romaji`, `fur-dim`); the meaning under it (`ui-body`, `fur`, at most 40 characters a line). A word of the set has its meaning in the interface's language (`meaningLang`); any other word has it too, and while the Russian meanings are not loaded it is in English with `англ.` (`ui-caption`, `fur-dim`) after it (decisions 242, 246). `meaningDim`: the line is `fur-dim` and says that the meaning comes later (227).
-- **Marks:** `wrong` — `miss` with a `miss-dim` underline; `rule` — the first character of the token (the っ of っと) the same way; `eye` — the rule's mark of an example.
-- **A rule's example:** the ghost hint (`mono-counter`, `untyped`) with the letters the mark gives in `eye` (`eye-bright` once typed), and `note` — the rule in one line (`ui-body`, `fur-dim`; 14px below 640px).
+- The caret stands before the kana to type and the buffer under it. What is typed goes dim, because the question is what is left. In a row of the test it stays bright: the row is read as a whole.
+- The size follows the length, so that a word stays on one line. A run is one line on a wide screen and wraps on a phone.
+- The place of the reading and of the meaning is kept from the start. No group of a sentence is wider in romaji than in kana, so nothing moves when the reading appears.
+- A sentence breaks only between groups.
+- A wrong kana is marked in its place, in `miss` with its underline; the mark of a rule (`っ`, `ー`) in the same way.
+- The meaning is nowhere on the screen before the answer, for a screen reader neither.
+- A meaning in the other language says so, in a caption after it.
+- A screen reader reads a word or a sentence as one text, and a row of the test kana by kana. The groups are for the eye.
 
-- **A particle inside the word** (`lines`, decision 252): under the meaning, `ui-body` `fur-dim`, 14px on a 20px line below 640px: `は is a particle here: read wa` / `は здесь частица: читается wa`.
+**Do not**
 
-**KanaLine** (decision 247) — `groups` (`{ tokens, reading }`: a word with its particles, its endings and the mark after it), `cur` and `marks` counted over the whole line, `buffer`, `missed`, `done`, `ask` (`{ title, text }`), `meaning`, `meaningLang`, `notes` (`{ term, text, plain }`).
-
-- **Size:** `jp-test-sm` for every line, `space-3` between groups; below 640px `jp-cell`, `space-2`. The line breaks between groups only; every sentence of the table is one row at 360px.
-- **Typing** as in a word: the caret, the buffer under it, typed kana `fur-dim`. The space is not a token: the caret goes over it by itself.
-- **The reading** stands under each group (`mono-romaji`, `mono-small` below 640px, `fur-dim`), its place kept from the start. No group is wider in romaji than in kana, so nothing moves when it appears.
-- **Under the line,** once it is typed (`done`), first the recall (`ask`, decision 259): the cat, 72px or 40px below 640px, and right of it the question (`ui-heading`, `fur`) over what to do (`ui-body`, `fur-dim`). Then in the same place the translation (`meaning`, `ui-heading`, `fur`) and at most three `notes` in two columns (`ui-body`; 14px on a 20px line below 640px): the kana in `fur`, what it is in `fur-dim` — the changed form, the note, the particle (decision 261). `plain`: the term is a word of the interface, `literally` / `дословно`. From 640px the card has room for them from the start; below 640px three notes hide the reading (264).
-- **A screen reader** reads the line as one text; the groups are for the eye.
-
-**KanaParts** — `items`: `{ kana, tone }` (`dim` a part, `q` a part to read, `new` the kana being introduced), `{ op }` (`+`, `→` in `mono-counter`, `fur-dim`), `{ node }` (the origin kanji with `from 加` / `из 加` under it); `typing` and `buffer` (and `missed`) put the caret before the first kana; `ghost` (an introduction) or `reading` (a build once answered).
+- render on a keystroke;
+- put a space where the learner would have to type it: the caret goes over it by itself;
+- show the reading together with the question about the meaning.

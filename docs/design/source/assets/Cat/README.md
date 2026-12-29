@@ -1,6 +1,6 @@
 # Cat
 
-Four cat drawings: `cat-geometry-<mood>.svg`, viewBox 96×96. The product uses `neutral`, `sleep` and `content`; `cat-geometry-grumpy.svg` is drawn but not placed yet (decision 98).
+Four drawings, `cat-geometry-<mood>.svg`, on a field of 96 × 96. The app uses `neutral`, `sleep` and `content`; `grumpy` waits for a place.
 
-- Colours are baked in: fur `#efe9dd` (`fur`), eyes `#a5c8dd` (`eye`), cut-outs `#1c1e21` (`bg`). Place on `bg` only.
-- In the interface use the `Cat` component: it takes its colours from tokens. The files are for places outside the app (OG images, README, social media).
+- The colours are baked in: `fur`, `eye` and `bg`. Place them on `bg` only.
+- In the interface use the `Cat` component, which takes its colours from the tokens. The files are for places outside the app: preview images, the README, social media.

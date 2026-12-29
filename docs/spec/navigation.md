@@ -53,6 +53,6 @@ Accepted: in a tab where nothing was open before the app, the first "Back" after
 
 After an OAuth failure ([Storage and sync](storage-sync.md), "Guest, sign-in and sign-out") the reserved notice line of `/` shows "Sign-in was cancelled" (`auth_error=denied`) or, as an error, "Sign-in failed. Try again in your profile." (`auth_error=failed`), until the next navigation ([ADR 079](../adr/079-account-and-report-states.md)).
 
-The line shows one notice at a time, in this order: the progress load error, a session that failed to load, the progress still loading, storage unavailable, the sign-in notice.
+The line shows one notice at a time, in this order: the progress load error, a session that failed to load, the progress still loading, storage unavailable, the words that did not load, the sign-in notice.
 
 The dialog for signing in to another account with unsent data also opens on `/`; the screen behind it stays in its loading state until the user chooses.
