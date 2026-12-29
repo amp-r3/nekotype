@@ -66,5 +66,6 @@ Under standard FSD, the `widgets/` layer hosts multi-slice compositional blocks.
 ## Styles and design tokens (ADR 034)
 
 - `shared/styles/tokens.css` holds the design-system tokens by hand (colours under `[data-theme='dark']`, scales and text styles in `@theme`); `tokens.test.ts` compares it with `docs/design/source/tokens.json`. The Tailwind default scales are cleared, so only token-based classes (`text-fur`, `text-ui-label`, `font-jp`, `h-control`, …) produce CSS.
+- `apps/web/design/` builds the design system from the production bundle: `screens.spec.ts` plays the app on a stopped clock and keeps each state as HTML (`app.ts`), `build.mjs` puts the states, the stylesheet of the build and `docs/design/source/` together, `check.spec.ts` compares every card with a screenshot of the app. A new screen or state is added to `screens.spec.ts` in the pull request that builds it.
 - `shared/styles/fonts.css` declares the five faces (Golos Text 400/500, JetBrains Mono 400/500, Noto Sans JP 400); `font-synthesis: none`.
 - E2E and DOM tests select by role, label or `data-testid`, not by class. The DOM carries no answers: an e2e test works out the romaji of a task from the kana on screen with the kana table (`e2e/lib/learn.ts`, ADR 045).

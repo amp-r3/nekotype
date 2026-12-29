@@ -118,6 +118,13 @@ pnpm run e2e          # Playwright on the production bundle (Chromium; WebKit in
 pnpm run e2e:latency  # the keystroke latency test (about 1 min)
 ```
 
+The design system is built from the app, by hand ([Design workflow](docs/design/workflow.md#the-build-from-the-app)):
+
+```bash
+pnpm run design:build                                        # plays the app, keeps its screens in apps/web/dist-design/project and compares the two (about 1 min)
+pnpm run design:workbench <session> "ScreenLesson: recall"   # puts states of that build on the page of a design session, .workbench/<session>/index.html
+```
+
 Fonts are subset by hand, not in CI: `pnpm --filter @nekotype/web run fonts` downloads the pinned sources into `apps/web/scripts/font-src/` (ignored by git), checks their SHA-256 and rewrites `glyphs.txt` and the `woff2` files in `apps/web/src/assets/fonts/` (ADR 034).
 
 ### End-to-End Testing (Playwright)

@@ -1,0 +1,77 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Nekotype</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--fur); font-family:var(--font-ui); overflow:hidden; }
+  .cover { position:relative; width:960px; height:288px; overflow:hidden; }
+  .cover svg { position:absolute; inset:0; display:block; }
+  .raised { fill:var(--bg-raised); }
+  .st-mastered { fill:var(--heat-fur-4); }
+  .st-learned { fill:var(--heat-fur-3); }
+  .st-learning { fill:none; stroke:var(--line-strong); stroke-width:1; }
+  .k { font-family:var(--font-jp); font-size:22px; text-anchor:middle; dominant-baseline:central; }
+  .k-on-fur { fill:var(--on-fur); }
+  .k-fur { fill:var(--fur); }
+  .k-faint { fill:var(--fur-faint); }
+  .mark { fill:var(--eye); }
+  .corner { fill:var(--fur); }
+  .tag { position:absolute; left:180px; top:187px; margin:0; font-size:20px; line-height:28px; font-weight:400; color:var(--fur-dim); }
+</style>
+</head>
+<body>
+<div class="cover">
+<svg viewBox="0 0 960 288" width="960" height="288" role="img" aria-label="Nekotype">
+<!--
+  logo     lockup.svg (the main logo) at 1.75×, copied from assets/Logo; space-12 from the left edge
+  tagline  20/28 Golos, fur-dim, space-4 under the logo
+  table    a fragment of the kana table on bg-raised, bled off the right edge: the あ row mastered (heat-fur-4, kana on-fur,
+           the eye mark under each cell), the か row learned (heat-fur-3; け carries the due corner), the さ row: さ し learning
+           (line-strong border), す せ そ locked (fur-faint); cells 40 on a 48 pitch, rows 64 apart, field padding 32
+  axis     the logo block and the table share the horizontal centre line of the cover; the tagline starts under the word
+-->
+<g transform="translate(48 73) scale(1.75)">
+<svg x="0" y="0" width="56" height="56" viewBox="24 6 48 48"><path d="M32 26.75L29.66 14.47A1.6 1.6 0 0 1 32.04 12.79L41.59 18.4A2.2 2.2 0 0 0 43.28 18.63A18 18 0 0 1 52.72 18.63A2.2 2.2 0 0 0 54.41 18.4L63.96 12.79A1.6 1.6 0 0 1 66.34 14.47L64 26.75A2.2 2.2 0 0 0 64.18 28.12A18 18 0 1 1 31.82 28.12A2.2 2.2 0 0 0 32 26.75Z" fill="#efe9dd"></path><circle cx="41" cy="37" r="3.6" fill="#a5c8dd"></circle><rect x="40.25" y="34.6" width="1.5" height="4.8" rx="0.75" fill="#1c1e21"></rect><circle cx="55" cy="37" r="3.6" fill="#a5c8dd"></circle><rect x="54.25" y="34.6" width="1.5" height="4.8" rx="0.75" fill="#1c1e21"></rect></svg><g transform="translate(72 2)"><path d="M3.36 40V18H7.64V22.2H7.72Q7.96 20.28 9.2 19.08Q10.76 17.6 13.52 17.6Q16.8 17.6 18.76 19.7Q20.72 21.8 20.72 25.36V40H16.4V25.84Q16.4 23.68 15.24 22.52Q14.08 21.36 12.08 21.36Q10.04 21.36 8.86 22.58Q7.68 23.8 7.68 26.12V40ZM36 40.4Q33.32 40.4 31.3 39.34Q29.28 38.28 28.2 36.36Q27.12 34.44 27.12 31.88V26.12Q27.12 23.52 28.2 21.62Q29.28 19.72 31.3 18.66Q33.32 17.6 36 17.6Q38.72 17.6 40.72 18.66Q42.72 19.72 43.8 21.62Q44.88 23.52 44.88 26.12V30.04H31.28V31.88Q31.28 34.32 32.5 35.6Q33.72 36.88 36.04 36.88Q37.92 36.88 39.08 36.22Q40.24 35.56 40.52 34.28H44.8Q44.32 37.08 41.92 38.74Q39.52 40.4 36 40.4ZM40.72 27.08V26.08Q40.72 23.68 39.52 22.36Q38.32 21.04 36 21.04Q33.72 21.04 32.5 22.36Q31.28 23.68 31.28 26.12V27.12ZM51.48 40V10.8H55.8V26.84H59.68L65.52 18H70.4L63.4 28.56L70.52 40H65.56L59.68 30.56H55.8V40ZM84 40.36Q81.28 40.36 79.28 39.32Q77.28 38.28 76.2 36.36Q75.12 34.44 75.12 31.84V26.16Q75.12 23.52 76.2 21.62Q77.28 19.72 79.28 18.68Q81.28 17.64 84 17.64Q86.72 17.64 88.72 18.68Q90.72 19.72 91.8 21.62Q92.88 23.52 92.88 26.16V31.84Q92.88 34.44 91.8 36.36Q90.72 38.28 88.72 39.32Q86.72 40.36 84 40.36ZM84 36.56Q86.2 36.56 87.4 35.34Q88.6 34.12 88.6 31.84V26.16Q88.6 23.84 87.4 22.64Q86.2 21.44 84 21.44Q81.84 21.44 80.62 22.64Q79.4 23.84 79.4 26.16V31.84Q79.4 34.12 80.62 35.34Q81.84 36.56 84 36.56ZM110.4 40Q107.4 40 105.72 38.36Q104.04 36.72 104.04 33.8V21.92H97.96V18H104.04V11.8H108.36V18H116.96V21.92H108.36V33.8Q108.36 36.08 110.56 36.08H116.56V40ZM126.88 47.2 130.04 38.72 121.84 18H126.6L131.2 30.4Q131.48 31.2 131.76 32.32Q132.04 33.44 132.24 34.16Q132.4 33.44 132.68 32.32Q132.96 31.2 133.24 30.4L137.56 18H142.16L131.44 47.2ZM147.36 47.2V18H151.64V22.2H151.72Q151.96 20.28 153.28 19.08Q154.88 17.6 157.6 17.6Q160.92 17.6 162.9 19.82Q164.88 22.04 164.88 25.88V32.08Q164.88 34.64 163.98 36.5Q163.08 38.36 161.46 39.38Q159.84 40.4 157.6 40.4Q154.92 40.4 153.28 38.88Q151.96 37.72 151.72 35.8H151.56L151.68 40.92V47.2ZM156.12 36.64Q158.24 36.64 159.42 35.42Q160.6 34.2 160.6 31.88V26.12Q160.6 23.8 159.42 22.58Q158.24 21.36 156.12 21.36Q154.08 21.36 152.88 22.62Q151.68 23.88 151.68 26.12V31.88Q151.68 34.12 152.88 35.38Q154.08 36.64 156.12 36.64ZM180 40.4Q177.32 40.4 175.3 39.34Q173.28 38.28 172.2 36.36Q171.12 34.44 171.12 31.88V26.12Q171.12 23.52 172.2 21.62Q173.28 19.72 175.3 18.66Q177.32 17.6 180 17.6Q182.72 17.6 184.72 18.66Q186.72 19.72 187.8 21.62Q188.88 23.52 188.88 26.12V30.04H175.28V31.88Q175.28 34.32 176.5 35.6Q177.72 36.88 180.04 36.88Q181.92 36.88 183.08 36.22Q184.24 35.56 184.52 34.28H188.8Q188.32 37.08 185.92 38.74Q183.52 40.4 180 40.4ZM184.72 27.08V26.08Q184.72 23.68 183.52 22.36Q182.32 21.04 180 21.04Q177.72 21.04 176.5 22.36Q175.28 23.68 175.28 26.12V27.12Z" fill="#efe9dd"></path><rect x="198" y="10" width="4" height="40" rx="2" fill="#a5c8dd"></rect></g>
+</g>
+<rect class="raised" x="600" y="28" width="400" height="232" rx="2"/>
+<rect class="st-mastered" x="632" y="60" width="40" height="40" rx="2"/>
+<text class="k k-on-fur" x="652" y="81">あ</text>
+<rect class="mark" x="632" y="104" width="40" height="2"/>
+<rect class="st-mastered" x="680" y="60" width="40" height="40" rx="2"/>
+<text class="k k-on-fur" x="700" y="81">い</text>
+<rect class="mark" x="680" y="104" width="40" height="2"/>
+<rect class="st-mastered" x="728" y="60" width="40" height="40" rx="2"/>
+<text class="k k-on-fur" x="748" y="81">う</text>
+<rect class="mark" x="728" y="104" width="40" height="2"/>
+<rect class="st-mastered" x="776" y="60" width="40" height="40" rx="2"/>
+<text class="k k-on-fur" x="796" y="81">え</text>
+<rect class="mark" x="776" y="104" width="40" height="2"/>
+<rect class="st-mastered" x="824" y="60" width="40" height="40" rx="2"/>
+<text class="k k-on-fur" x="844" y="81">お</text>
+<rect class="mark" x="824" y="104" width="40" height="2"/>
+<rect class="st-learned" x="632" y="124" width="40" height="40" rx="2"/>
+<text class="k k-fur" x="652" y="145">か</text>
+<rect class="st-learned" x="680" y="124" width="40" height="40" rx="2"/>
+<text class="k k-fur" x="700" y="145">き</text>
+<rect class="st-learned" x="728" y="124" width="40" height="40" rx="2"/>
+<text class="k k-fur" x="748" y="145">く</text>
+<rect class="st-learned" x="776" y="124" width="40" height="40" rx="2"/>
+<text class="k k-fur" x="796" y="145">け</text>
+<path class="corner" d="M808 124 H816 V132 Z"/>
+<rect class="st-learned" x="824" y="124" width="40" height="40" rx="2"/>
+<text class="k k-fur" x="844" y="145">こ</text>
+<rect class="st-learning" x="632.5" y="188.5" width="39" height="39" rx="2"/>
+<text class="k k-fur" x="652" y="209">さ</text>
+<rect class="st-learning" x="680.5" y="188.5" width="39" height="39" rx="2"/>
+<text class="k k-fur" x="700" y="209">し</text>
+<text class="k k-faint" x="748" y="209">す</text>
+<text class="k k-faint" x="796" y="209">せ</text>
+<text class="k k-faint" x="844" y="209">そ</text>
+</svg>
+<p class="tag">Кана с нуля до автоматизма.</p>
+</div>
+</body>
+</html>

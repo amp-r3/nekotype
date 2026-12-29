@@ -23,8 +23,13 @@ describe('what a change needs from CI (ADR 097)', () => {
     });
   });
 
-  it('the measurement tool and the content tool reach no browser test', () => {
-    expect(ciScope(['apps/bench/scripts/seed.ts', 'packages/content/src/words.ts'])).toEqual({
+  it('the measurement tool, the content tool and the design tool reach no browser test', () => {
+    const tools = [
+      'apps/bench/scripts/seed.ts',
+      'packages/content/src/words.ts',
+      'apps/web/design/build.mjs',
+    ];
+    expect(ciScope(tools)).toEqual({
       docsOnly: false,
       webE2e: false,
       syncE2e: false,

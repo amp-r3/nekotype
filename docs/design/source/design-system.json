@@ -1,0 +1,96 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Cat": {
+      "files": {
+        "cat-geometry-content.svg": {
+          "blob": "8c36bb956c14f9214f276b57211f7fc1",
+          "name": "cat-geometry-content.svg",
+          "size": 970,
+          "type": "image/svg+xml"
+        },
+        "cat-geometry-neutral.svg": {
+          "blob": "197924bd41102348f5b53734424af7e8",
+          "name": "cat-geometry-neutral.svg",
+          "size": 1016,
+          "type": "image/svg+xml"
+        },
+        "cat-geometry-sleep.svg": {
+          "blob": "3b17e5e22b2eff82d6dea643854f8985",
+          "name": "cat-geometry-sleep.svg",
+          "size": 759,
+          "type": "image/svg+xml"
+        },
+        "cat-geometry-grumpy.svg": {
+          "blob": "1a412a5038e2f41c114b50bbe54dc1ff",
+          "name": "cat-geometry-grumpy.svg",
+          "size": 872,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Cat",
+      "order": [
+        "cat-geometry-neutral.svg",
+        "cat-geometry-sleep.svg",
+        "cat-geometry-content.svg",
+        "cat-geometry-grumpy.svg"
+      ],
+      "tile": "m"
+    },
+    "Logo": {
+      "files": {
+        "favicon.svg": {
+          "blob": "4a7fd3f96c2cd026403f2655705bdcb7",
+          "name": "favicon.svg",
+          "size": 597,
+          "type": "image/svg+xml"
+        },
+        "lockup.svg": {
+          "blob": "12a87d0da15e2971ae494b3e214acc42",
+          "name": "lockup.svg",
+          "size": 3562,
+          "type": "image/svg+xml"
+        },
+        "mark-geometry.svg": {
+          "blob": "78d52f29ff862df7b870265f77a75e54",
+          "name": "mark-geometry.svg",
+          "size": 653,
+          "type": "image/svg+xml"
+        },
+        "wordmark.svg": {
+          "blob": "347b85146bd4f62cd382c166fefe1399",
+          "name": "wordmark.svg",
+          "size": 2897,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Logo",
+      "order": [
+        "lockup.svg",
+        "wordmark.svg",
+        "mark-geometry.svg",
+        "favicon.svg"
+      ],
+      "tile": "m"
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-11-02T15:49:47Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [
+    "Logo",
+    "Cat"
+  ],
+  "layout": "files",
+  "libraries": [],
+  "namespace": "Nekotype",
+  "sections": {},
+  "title": "Nekotype",
+  "editing": "code"
+}

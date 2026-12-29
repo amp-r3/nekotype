@@ -26,7 +26,7 @@ const APPLIED = 'apps/api/migrations/';
 // path that is missing on purpose; a file that moved is a reference to fix.
 const PATH_EXCEPTIONS = [
   // Made on the machine and ignored by git.
-  /(^|\/)(dist|node_modules|coverage|test-results|playwright-report|\.cache|\.wrangler|font-src|[\w-]+\.local)(\/|$)/,
+  /(^|\/)(dist|dist-design|node_modules|coverage|test-results|playwright-report|\.cache|\.wrangler|font-src|[\w-]+\.local)(\/|$)/,
   // Planned: the sounds of P10.
   /^apps\/web\/src\/shared\/lib\/audio$/,
   // The example of a recipe (docs/architecture/input.md).

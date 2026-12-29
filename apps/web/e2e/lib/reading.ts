@@ -12,27 +12,34 @@ const HOUR_MS = 3_600_000;
 const kanaOf = (track: 'hiragana' | 'katakana'): string[] =>
   allKanaRows.flatMap((row) => row.entries.flatMap((entry) => entry[track] ?? []));
 
+/** The rules and `kana` learned today and reviewed since, so that none of them is due now. */
+export function settledLog(kana: readonly string[], now: number = Date.now()): EventDraft[] {
+  // Reviewed every 2 hours: by that habit nothing is due before the evening.
+  const base = [...rulesLog(9 * HOUR_MS, now), ...learnedLog(kana, 8 * HOUR_MS, now)];
+  const last = base.slice(-kana.length);
+  const habit = [2, 4, 6].flatMap((hours) =>
+    last.map((event) => ({ ...event, at: event.at + hours * HOUR_MS })),
+  );
+  return [...base, ...habit];
+}
+
 /**
  * A log with nothing to do now, so that `/` offers a reading: every hiragana kana learned today, and
  * the katakana ones when a word of `known` needs them. `known` are words of the set said to be known
  * and answered right, which opens their sentences.
  */
-export function nothingDueLog(known: readonly string[] = []): EventDraft[] {
+export function nothingDueLog(
+  known: readonly string[] = [],
+  now: number = Date.now(),
+): EventDraft[] {
   const kana = known.some((text) => /[ァ-ヺ]/.test(text))
     ? [...kanaOf('hiragana'), ...kanaOf('katakana')]
     : kanaOf('hiragana');
-  // Learned today and reviewed every 2 hours since: by that habit nothing is due before the evening.
-  const base = [...rulesLog(9 * HOUR_MS), ...learnedLog(kana, 8 * HOUR_MS)];
-  const last = base.slice(-kana.length);
-  const habit = [2, 4, 6].flatMap((hours) =>
-    last.map((event) => ({ ...event, at: event.at + hours * HOUR_MS })),
-  );
   // The new words of the day are taken too, or the words would be the main action (P13 plan, D14).
-  const at = Date.now() - 60_000;
+  const at = now - 60_000;
   const taken = set.words.map(({ text }) => text).filter((text) => !known.includes(text));
   return [
-    ...base,
-    ...habit,
+    ...settledLog(kana, now),
     { t: 'words', at, tz: -new Date().getTimezoneOffset() },
     ...taken
       .slice(0, WORDS_NEW[1])

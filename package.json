@@ -21,6 +21,8 @@
     "docs:check": "node --test \"scripts/*.test.mjs\" && node scripts/check-docs.mjs",
     "test": "pnpm -r --workspace-concurrency=1 --if-present run test",
     "fonts": "pnpm --filter @nekotype/web run fonts",
+    "design:build": "pnpm --filter @nekotype/web run design:build",
+    "design:workbench": "pnpm --filter @nekotype/web run design:workbench",
     "budget": "pnpm -r --if-present run budget",
     "e2e": "pnpm -r --if-present run e2e",
     "e2e:sync": "pnpm -r --if-present run e2e:sync",

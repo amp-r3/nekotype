@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nekotype · SESSION</title>
+    <meta
+      name="claude:search"
+      content="Design review board of a Japanese kana app: for each question, the screen as it is now and the proposed variants side by side, on a computer and on a phone, in English or in Russian."
+    />
+    <link rel="stylesheet" href="css/now/tokens.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 72px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fur);
+        font: 16px/1.55 var(--font-ui);
+      }
+      main {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 40px 20px 96px;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        font-weight: 500;
+        line-height: 1.2;
+      }
+      h1 {
+        font-size: 34px;
+      }
+      h2 {
+        font-size: 24px;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      p {
+        max-width: 72ch;
+        margin: 8px 0 0;
+        color: var(--fur-dim);
+      }
+      ol {
+        margin: 24px 0 0;
+        padding: 0;
+        border-top: 1px solid var(--line);
+        list-style: none;
+      }
+      li {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      li span {
+        color: var(--eye);
+      }
+      .bar {
+        position: sticky;
+        z-index: 1;
+        top: 0;
+        display: flex;
+        gap: 8px;
+        margin-top: 32px;
+        padding: 10px 0;
+        background: var(--bg);
+      }
+      button {
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--line-strong);
+        border-radius: 4px;
+        background: none;
+        color: var(--fur-dim);
+        font: inherit;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        border-color: var(--eye);
+        color: var(--fur);
+      }
+      button:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      section {
+        margin-top: 40px;
+        padding-top: 28px;
+        border-top: 1px solid var(--line-strong);
+      }
+      .frames {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--least)), 1fr));
+        gap: 28px 24px;
+        margin-top: 24px;
+      }
+      .frame {
+        position: relative;
+        margin-top: 10px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+      }
+      iframe {
+        display: block;
+        border: 0;
+        transform-origin: 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>SESSION</h1>
+      <p>Замечания пишите в чат, здесь ничего не сохраняется.</p>
+      <!-- A round: its questions and its status, one of: ждёт, нарисован, утверждён. -->
+      <ol>
+        <li>Раунд 1 <span>нарисован</span></li>
+      </ol>
+      <div class="bar" role="group" aria-label="Язык и экран">
+        <button type="button" data-lang="ru">ru</button>
+        <button type="button" data-lang="en">en</button>
+        <button type="button" data-view="desktop">компьютер</button>
+        <button type="button" data-view="phone">телефон</button>
+      </div>
+      <!-- A question. What a variant gives and what it costs: <p data-of="a">…</p>; the variant to
+           choose: data-best="a". -->
+      <!-- the next question -->
+    </main>
+    <script>
+      {
+        const SIZES = { desktop: [1120, 800], phone: [360, 640] };
+        const shown = { lang: 'ru', view: 'desktop' };
+        const fit = new ResizeObserver((entries) => {
+          for (const { target, contentRect } of entries) {
+            const [width, height] = SIZES[shown.view];
+            const scale = Math.min(contentRect.width / width, 1);
+            target.style.height = `${height * scale}px`;
+            target.firstChild.style.transform = `scale(${scale})`;
+          }
+        });
+        const frame = (section, variant) => {
+          const { state, best } = section.dataset;
+          const [width, height] = SIZES[shown.view];
+          const cell = document.createElement('div');
+          const name = document.createElement('h3');
+          name.textContent = variant === 'now' ? 'Сейчас' : `Вариант ${variant.toUpperCase()}`;
+          if (variant === best) name.textContent += ', рекомендую';
+          const box = document.createElement('div');
+          box.className = 'frame';
+          box.style.maxWidth = `${width + 2}px`;
+          const inner = document.createElement('iframe');
+          inner.src = `frames/${state}/${variant}.${shown.view}.${shown.lang}.html`;
+          inner.title = `${section.querySelector('h2').textContent}: ${name.textContent}`;
+          inner.width = width;
+          inner.height = height;
+          box.append(inner);
+          cell.append(name);
+          for (const text of section.querySelectorAll('p[data-of]')) {
+            if (text.dataset.of === variant) cell.append(text.cloneNode(true));
+          }
+          for (const text of cell.querySelectorAll('p')) text.removeAttribute('data-of');
+          cell.append(box);
+          fit.observe(box);
+          return cell;
+        };
+        const draw = () => {
+          for (const button of document.querySelectorAll('.bar button')) {
+            const { lang, view } = button.dataset;
+            button.setAttribute('aria-pressed', String(lang === shown.lang || view === shown.view));
+          }
+          fit.disconnect();
+          for (const section of document.querySelectorAll('section')) {
+            section.querySelector('.frames')?.remove();
+            for (const text of section.querySelectorAll('p[data-of]')) text.hidden = true;
+            const frames = document.createElement('div');
+            frames.className = 'frames';
+            frames.style.setProperty('--least', shown.view === 'phone' ? '300px' : '520px');
+            const variants = section.dataset.variants.split(' ');
+            frames.append(...variants.map((variant) => frame(section, variant)));
+            for (const text of frames.querySelectorAll('p')) text.hidden = false;
+            section.append(frames);
+          }
+        };
+        document.querySelector('.bar').addEventListener('click', ({ target }) => {
+          if (target.matches('button')) {
+            Object.assign(shown, target.dataset);
+            draw();
+          }
+        });
+        draw();
+      }
+    </script>
+  </body>
+</html>

@@ -7,9 +7,9 @@ export const BASIC_HIRAGANA = Array.from(
 );
 
 /** The rules introduced `ago` ms before now: no rule introduction comes before the first word. */
-export function rulesLog(ago: number): EventDraft[] {
+export function rulesLog(ago: number, now: number = Date.now()): EventDraft[] {
   const rules: readonly RuleKey[] = ['rule:sokuon', 'rule:choon'];
-  return rules.map((k) => ({ t: 'intro', at: Date.now() - ago, k }));
+  return rules.map((k) => ({ t: 'intro', at: now - ago, k }));
 }
 
 /**
