@@ -126,7 +126,6 @@ export function SummaryScreen({
               size="lg"
               onClick={onWords}
               hint={t('key.enter')}
-              hintClassName="pointer-coarse:hidden"
               ariaDescribedBy="summary-learn-numbers"
             >
               {t('home.learn')}
@@ -150,9 +149,7 @@ export function SummaryScreen({
               size="lg"
               disabled={!canStart}
               onClick={onContinue}
-              {...(due === null
-                ? { hint: t('key.enter'), hintClassName: 'pointer-coarse:hidden' }
-                : {})}
+              {...(due === null ? { hint: t('key.enter') } : {})}
             >
               {t('session.summary.continue')}
             </Button>
@@ -161,7 +158,7 @@ export function SummaryScreen({
             variant={homeFirst ? 'primary' : 'secondary'}
             size="lg"
             onClick={onHome}
-            {...(homeFirst ? { hint: t('key.enter'), hintClassName: 'pointer-coarse:hidden' } : {})}
+            {...(homeFirst ? { hint: t('key.enter') } : {})}
           >
             {t('session.summary.home')}
           </Button>

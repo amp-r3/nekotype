@@ -387,13 +387,7 @@ function breakStage(
         {back?.line ??
           t(round ? (reading ? 'read.round.line' : 'session.round.line') : 'session.closing.line')}
       </p>
-      <Button
-        variant="primary"
-        size="lg"
-        hint={t('key.enter')}
-        hintClassName="max-sm:hidden"
-        onClick={onStart}
-      >
+      <Button variant="primary" size="lg" hint={t('key.enter')} onClick={onStart}>
         {t('session.start')}
       </Button>
     </>

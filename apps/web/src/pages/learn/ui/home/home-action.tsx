@@ -133,7 +133,6 @@ export function HomeAction({
             disabled={!canStart}
             onClick={onStart}
             hint={t('key.enter')}
-            hintClassName="pointer-coarse:hidden"
             buttonRef={continueRef}
           >
             {t('learn.continue')}

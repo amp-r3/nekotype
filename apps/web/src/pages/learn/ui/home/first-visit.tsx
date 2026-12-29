@@ -54,7 +54,6 @@ export function FirstVisit({
           disabled={!canStart}
           onClick={onStart}
           hint={t('key.enter')}
-          hintClassName="pointer-coarse:hidden"
           buttonRef={startRef}
           {...(reviews === null ? {} : { ariaDescribedBy: 'home-first-caption' })}
         >

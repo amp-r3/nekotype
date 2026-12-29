@@ -76,13 +76,7 @@ export function testOpenStage(
         </p>
         <p className="nk-break__d text-ui-label">{t('test.open.stop')}</p>
       </div>
-      <Button
-        variant="primary"
-        size="lg"
-        hint={t('key.enter')}
-        hintClassName="max-sm:hidden"
-        onClick={onStart}
-      >
+      <Button variant="primary" size="lg" hint={t('key.enter')} onClick={onStart}>
         {t('session.start')}
       </Button>
     </>

@@ -288,13 +288,7 @@ export function wordsBreakProps(
           ))}
         </p>
         <p className="nk-break__d text-ui-label">{t(line())}</p>
-        <Button
-          variant="primary"
-          size="lg"
-          hint={t('key.enter')}
-          hintClassName="max-sm:hidden"
-          onClick={onStart}
-        >
+        <Button variant="primary" size="lg" hint={t('key.enter')} onClick={onStart}>
           {t('session.start')}
         </Button>
       </>
