@@ -11,8 +11,8 @@ const source = join(web, '../../docs/design/source');
 const shots = join(web, 'dist-design/shots');
 const out = join(web, 'dist-design/project');
 const VIEWS = {
-  desktop: { group: 'Screens', width: 1120, height: 800, name: (card) => card },
-  phone: { group: 'Screens · 360', width: 360, height: 640, name: (card) => `${card}Mobile` },
+  desktop: { group: 'Screens', width: 1120, name: (card) => card },
+  phone: { group: 'Screens · 360', width: 360, name: (card) => `${card}Mobile` },
 };
 const GROUPS = {
   Actions: ['Button'],
@@ -33,6 +33,30 @@ const list = (...path) => readdirSync(join(...path)).sort();
 function write(path, text) {
   mkdirSync(join(out, path, '..'), { recursive: true });
   writeFileSync(join(out, path), text);
+}
+
+/** The size of a PNG, from its header. */
+function sizeOf(...path) {
+  const png = readFileSync(join(...path));
+  return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+}
+
+/**
+ * The height of parts that wrap in a card of this width (`.parts` in card.css), or a little less.
+ * The frame of a card grows to fit and never shrinks, and the cards below it move as it grows.
+ */
+function heightOf(sizes, cardWidth) {
+  const [padding, gap, caption] = [32, 48, 44];
+  let [total, x, row] = [2 * padding, 0, 0];
+  for (const { width, height } of sizes) {
+    if (x > 0 && x + width > cardWidth - 2 * padding) {
+      total += row + gap;
+      [x, row] = [0, 0];
+    }
+    x += width + gap;
+    row = Math.max(row, caption + height);
+  }
+  return total + row;
 }
 
 /** The tokens as CSS variables, a class for each text style and the `@font-face` rules. */
@@ -130,6 +154,9 @@ for (const { family, weight, file } of tokens.type.fonts) {
 // What the app gives.
 const css = appCss();
 write('components/bundle.css', css);
+// A card is a snapshot and needs no code, but beside no bundle the artifact runs no script and
+// finds no file that a card names.
+write('components/bundle.js', 'window.Nekotype = {};\n');
 write('screens/phone.css', css.replaceAll('(pointer:coarse)', '(min-width:0)'));
 for (const file of ['card.css', 'card.js'])
   cpSync(join(import.meta.dirname, file), join(out, 'screens', file));
@@ -143,7 +170,8 @@ for (const card of list(shots, 'screens')) {
     );
     return { state: en.state, en: en.html, ru: ru.html };
   });
-  for (const [view, { group, width, height, name }] of Object.entries(VIEWS)) {
+  for (const [view, { group, width, name }] of Object.entries(VIEWS)) {
+    const first = sizeOf(shots, 'screens', card, files[0].replace('.json', `.${view}.png`));
     const data = states.map(({ state, en, ru }) => ({
       state,
       en: local(en[view], '../../'),
@@ -153,7 +181,7 @@ for (const card of list(shots, 'screens')) {
     write(
       `components/${name(card)}/preview.html`,
       page(
-        `group="${group}" height=${height + 48} width=${width} page`,
+        `group="${group}" height=${first.height + 48} width=${width} page`,
         name(card),
         view === 'phone' ? ['phone.css', 'card.css'] : ['card.css'],
         `<div id="card" data-view="${view}"></div>
@@ -164,9 +192,11 @@ for (const card of list(shots, 'screens')) {
   bytes[card] = states.length;
 }
 for (const component of list(shots, 'parts')) {
-  const parts = list(shots, 'parts', component)
-    .filter((file) => file.endsWith('.json'))
-    .map((file) => JSON.parse(read(shots, 'parts', component, file)));
+  const files = list(shots, 'parts', component).filter((file) => file.endsWith('.json'));
+  const parts = files.map((file) => JSON.parse(read(shots, 'parts', component, file)));
+  const sizes = files.map((file) =>
+    sizeOf(shots, 'parts', component, file.replace('.json', '.png')),
+  );
   const figures = parts.map(({ caption, html, width, left, top, ground }) => {
     const style = [
       `--ground:${ground}`,
@@ -177,10 +207,11 @@ for (const component of list(shots, 'parts')) {
 <div class="part" style="${style}">${local(html, '../../')}</div></figure>`;
   });
   const widest = Math.ceil(Math.max(...parts.map(({ width }) => width ?? 0))) + 64;
+  const width = Math.max(widest, 640);
   write(
     `components/${component}/preview.html`,
     page(
-      `group="${groupOf(component)}" height=${120 * parts.length} width=${Math.max(widest, 640)}`,
+      `group="${groupOf(component)}" height=${heightOf(sizes, width)} width=${width}`,
       component,
       ['card.css'],
       `<main class="parts bg-bg text-fur">${figures.join('\n')}</main>`,

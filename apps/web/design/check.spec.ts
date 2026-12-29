@@ -26,7 +26,10 @@ function sizeOf(file: string): { width: number; height: number } {
   return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
 }
 
-/** Serves the project; a preview gets the head the type adds to it. */
+/** The frame of a card grows to fit it, so its height says nothing of the window of the app. */
+const FRAME = 1000;
+
+/** Serves the project; a preview gets the head the type adds to it, and runs only beside a bundle. */
 async function open(page: Page, card: string, hash = ''): Promise<void> {
   await page.route('http://design.test/**', (route) => {
     const path = join(project, new URL(route.request().url()).pathname);
@@ -39,7 +42,8 @@ async function open(page: Page, card: string, hash = ''): Promise<void> {
     const head = ['tokens.css', 'components/bundle.css']
       .map((href) => `<link rel="stylesheet" href="/${href}">`)
       .join('');
-    const body = `<!doctype html><html data-theme="dark"><head>${head}</head><body>${readFileSync(path, 'utf8')}</body></html>`;
+    const bundle = '<script src="/components/bundle.js"></script>';
+    const body = `<!doctype html><html data-theme="dark"><head>${head}${bundle}</head><body>${readFileSync(path, 'utf8')}</body></html>`;
     return route.fulfill({ body, contentType });
   });
   await page.goto(`http://design.test/components/${card}/preview.html${hash}`);
@@ -80,7 +84,7 @@ for (const name of cards.filter((card) => card.startsWith('Screen'))) {
   const phone = name.endsWith('Mobile');
   const card = name.replace(/Mobile$/, '');
   test(name, async ({ page, lang }) => {
-    await page.setViewportSize(phone ? { width: 360, height: 640 } : { width: 1120, height: 800 });
+    await page.setViewportSize({ width: phone ? 360 : 1120, height: FRAME });
     await open(page, name, `#|${lang}`);
     const states = readdirSync(join(shots, 'screens', card));
     for (const file of states.filter((each) => each.endsWith(`.${lang}.json`))) {
