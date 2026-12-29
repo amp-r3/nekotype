@@ -270,8 +270,8 @@ A section between the sources and the terms, `ui/voices-section.tsx`, with the t
 
 - **30 words:** ちょっと, もっと, やっぱり, ゆっくり, がっかり, サッカー, ベッド, コップ, キッチン, マッチ, コーヒー, ビール, ビル, ゲーム, ケーキ, タクシー, ありがとう, おいしい, おはよう, どうぞ, パン, ごめん, たくさん, すみません, もちろん, パソコン, シャツ, シャワー, ニュース, チョコレート: 10 with っ, 13 with ー or a long vowel, 7 with ん, 5 with a small ゃ, ゅ or ょ.
 - **5 sentences:** 7930640 この コーヒーは おいしい。 · 432825 これは いくらですか。 · 9475685 わかった！ ありがとう。 · 202178 テニスを しませんか。 · 3491573 ここは どこ？
-- **How they are read:** with the engine and the samples `calm_q14` and `male_q14` of [kana-sounds](packages/content/kana-sounds/README.md). A reading is five words, each with `。`, or one sentence; five seeds each. The words are cut apart at the four longest silences, not at every one, because っ is a silence too; a wrong cut shows in the recogniser. Each piece is levelled as a kana is.
-- **The first choice** is the agent's: of the five the one that the recogniser writes down with the right phonemes and whose pitch falls where the accent says.
+- **How they are read:** with the engine and the samples `calm_q` and `male_q` of [kana-sounds](packages/content/kana-sounds/README.md); the longer `_q14` leave no room in 8 GB of video memory. A reading is five words, each with `。`, or one sentence; five seeds each. The words are cut apart at the four longest silences, not at every one, because っ is a silence too; a wrong cut shows in the recogniser. Each piece is levelled as a kana is.
+- **The first choice** is the agent's: of the five the one that the recogniser writes down with the right phonemes and whose pitch falls where the accent says; of several, the one nearest to the usual pitch of the voice.
 - **The accent** comes from `data/source_files/raw/accents.txt` of Kanjium at commit `9ebca45`, downloaded into the work folder. Any accent it lists for the word will do. Nothing of it is committed. A sentence is judged by ear alone.
 - **The page,** made in the work folder and opened from the disk, plays each item in both voices, shows the accent as a line over the kana, takes `good` or `bad`, and writes the result as text to paste into the chat.
 - **A second reading:** what was refused is read once more with five new seeds and heard again. Then the result stands, by [the rule of the spec](docs/spec/phases.md#the-trial-of-the-voices).
@@ -683,5 +683,5 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 - **An unsent answer is lost by the reset** of PR 2. M1 comes before its merge.
 - **The answer leaks into the page:** a name, an attribute or the address of a file beside the button. PRs 8, 14 and 15 each have a test that reads the whole page.
 - **The voices misread words,** or say them with another accent. The trial shows it before any code of part B, the dictionary catches what the ear misses, and no file enters the set unheard.
-- **The repository grows** by the 984 files of part B, about 15 MB at the bitrate of the kana. The trial gives the real sizes, and PR 10 names the total before the files are made.
+- **The repository grows** by the 984 files of part B, about 12 MB by the [sizes of the trial](docs/research/2026-12-30-p10-word-voices.md#the-sizes).
 - **The browser tests of today** expect sessions without listening. They keep the switch off (D18); only the tests that need a sound turn it on.
