@@ -12,7 +12,8 @@ The MVP is delivered in sequential phases that end with the release, P14. At the
 - on Dec 21, 2026, P13 was specified and renamed from "Vocabulary": it teaches the frequent words written in kana, with meanings in English and in Russian;
 - on Dec 22, 2026, the words of P13 got a session of their own, in place of the word places of the kana session;
 - on Dec 26, 2026, P15 was specified; the release (P14) was put before it and, the same day, after it again;
-- on Dec 28, 2026, P10 was specified, with the sounds of words and sentences in it, and put before the release.
+- on Dec 28, 2026, P10 was specified, with the sounds of words and sentences in it, and put before the release;
+- on Dec 30, 2026, a list of [open questions](open-items.md#after-p10) was put after P10; which of them come before the release is decided when P10 closes.
 
 ## All phases
 
@@ -121,6 +122,7 @@ Both: every text exists in English and in Russian, and a screen reader can do ev
 
 ## P14 — Polish and release
 
+- **Before it** comes what the maintainer chooses, when P10 closes, from the [open questions put after P10](open-items.md#after-p10).
 - Accessibility pass, device-matrix pass (including the input checks deferred from P2 and the kana sound), updated README and ARCHITECTURE, ADR entries, a stored-data description on `/about` (the [list of the sentences read](learning-sentences.md#storage) included), the release switch of the schema rule (below), the cost tests of the model and the home made gates again (`COSTS_BLOCK`, [ADR 135](../adr/135-the-budgets-are-the-only-lines-and-cost-tests-report-until-p14.md)), release tag.
 - **Search and link previews** ([ADR 130](../adr/130-search-and-link-previews-in-p14.md)), a pull request of its own, after the design session that draws the preview image: the description, Open Graph and Twitter tags in English in `index.html`, the preview image (a brand file), `robots.txt` and `sitemap.xml`, and the SEO category in Lighthouse CI. No prerendering and no landing page ([backlog](backlog.md)).
 - **Release switch** ([ADR 061](../adr/061-schema-reset-before-release.md), [Storage and sync](storage-sync.md#schema-changes)): `SCHEMA_VERSION` is set to 1; after the maintainer has opened the released build once, so that the development database is reset for the last time, a second commit sets `PRE_RELEASE` to `false`; the rule in `AGENTS.md` and the "Schema changes" section change to "migrations are mandatory"; a new ADR supersedes ADR 061.

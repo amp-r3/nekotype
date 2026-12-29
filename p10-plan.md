@@ -210,7 +210,9 @@ In `@nekotype/model/session`:
 - **`SessionPlanDeps.heard?: (key: LearnKanaKey) => boolean`:** the sound can be heard now. Without it none can.
 - **Its place** in `recognitionTask` is after the contrast and "hiragana or katakana?" and before the build. It is given when the feature is on, `heard(key)` is true, the introduced kana of its track have at least `CHOICE_OPTIONS` different `heardAs`, its own among them, and `rng.next() < LISTENING_SHARE`. The draw comes last, so a plan that hears nothing gives the tasks of today, draw for draw.
 - **`SessionPlan.instead(input: PlanInput, now: number): SessionTask | null`** gives the task in place of the last one, when that was by ear: `recognitionTask` again for the same kana. It counts no task. The caller first makes `heard` say no. It is null after any other task, and in the plans of the placement test and of the reading.
-- **`run p10`** (`packages/sim/src/p10.ts`, script `p10`): the production plan with every sound heard and a listening answered as a recognition. It prints the mean number of listening tasks a session on days 1–30 and 14–30, each at least 2, and the lines of P9.
+- **`run p10`** (`packages/sim/src/p10.ts`, script `p10`): the production plan with every sound heard and a listening answered as a recognition. It prints the mean number of listening tasks a session on days 1–30 and 14–30, each at least 2, and the lines of P9. Beside them, with no line to meet, it prints what two [open items](docs/spec/open-items.md#after-p10) ask:
+  - O10: the share of kana with a difficulty of 9 or more and the number of reviews by day 90, with listening and without, because a right listening is graded "hard";
+  - O23: the listening tasks a session of a learner with one sitting a day, for which the harness gets the routine as an option.
 
 ### D13. The listening task
 
@@ -416,6 +418,8 @@ Open the app on every device where you are signed in, with the network on, and c
 
 Ask an agent for the session of §4 and approve its rounds. Part A (states 1–7) blocks PR 5, part B (states 8–12) blocks PR 12, so the second half can wait for the trial.
 
+Before the second half answer [O22](docs/spec/open-items.md#before-or-during-p10): what the learner is told of a long vowel and of です. A new text needs its place in the drawing.
+
 ### M3. The sound on a phone
 
 On the preview of PR 6, once in iOS Safari and once in Android Chrome, from an empty start:
@@ -427,6 +431,11 @@ On the preview of PR 6, once in iOS Safari and once in Android Chrome, from an e
 
 Write the result into the chat; the agent records it in the pull request. Blocks the merge of PR 6.
 
+Two more things can be learned on the way, and they block nothing:
+
+- **On Android with Gboard:** does a letter ever come twice (O26)?
+- **On the iPhone:** open neither the preview nor production in its Safari for 8 days on which Safari is used, then open the same address of the preview. Is the progress still there (O24)? The two count as one site, so this is for a phone you do not learn on.
+
 ### M4. The mnemonics by ear
 
 Take the list of PR 9. For each text open the kana details, press `listen` and read the mnemonic. Say for each: keep it, take the new text, or what is wrong with both. Blocks the merge of PR 9.
@@ -434,6 +443,8 @@ Take the list of PR 9. For each text open the kana details, press `listen` and r
 ### M5. The trial
 
 Before it, say in the chat where the engine, its models and the recogniser are on this computer. Then open the page the agent made, listen to the 35 items in both voices, mark each `good` or `bad`, and paste the result into the chat; once more for what was read again. This can be done at any time. Blocks the merge of PR 10.
+
+Listen for what O22 asks too: is the おう of ありがとう, おはよう and どうぞ one long vowel, and is the `u` of いくらですか silent?
 
 ### M6. The words and the sentences by ear
 
@@ -483,6 +494,7 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 ### PR 2 — Format 7
 
 - **Branch:** `p10-02-format-7`. **Depends on:** M1 before the merge.
+- **Ask first:** which facts of a session the log gets, [O21](docs/spec/open-items.md#before-or-during-p10). The answer is written into D4 before the code; if it is none, D4 stays as it is.
 - **Goal:** D4, D5 and `learnVoice` of D6.
 - **Done when:**
   - unit tests: a document with `sound`, with `targetMs` and without a voice, read from each of the three places; `pair` with a kana and with a rule through the codec, `dictation` refused; a page of format 6 with every kind of event gives the state it gave;
@@ -500,7 +512,7 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 - **Done when:**
   - unit tests (acceptance 4, the plan): the share; a kana with parts asked by ear in place of a part of its builds; the contrast and "hiragana or katakana?" before it; none with three different sounds; without `heard` the same tasks as before from the same seed;
   - unit tests of `instead()`: the task of today for the same kana, under the same count; null after another task and in the other plans;
-  - `run p10` meets its lines (acceptance 3), its output in the description; `run p9` prints what it printed.
+  - `run p10` meets its lines (acceptance 3), its output in the description with the figures for O10 and O23; `run p9` prints what it printed.
 - **Spec:** `learning-sound.md` ("Listening": when; "Architecture notes": the simulator), learning-session.md ("The session plan"), learning.md ("Constants"); `docs/architecture/model-plans.md`; the README of the simulator and the row of `packages/sim` in `README.md`.
 - **Size:** about 550 lines.
 
@@ -657,7 +669,8 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 - **Done when:**
   - every acceptance item has its test or check in the description; the item on a screen reader is checked by the texts of the live regions and the names of the controls;
   - `kana-sounds/tools/` and `listen.html` are gone; the README of `kana-sounds` names the last commit that has them and keeps what a new reading has to respect;
-  - `learning-sound.md` says nothing "planned", and O15 is among the resolved items;
+  - `learning-sound.md` says nothing "planned", and O15, O21 and O22 are among the resolved items;
+  - the maintainer has said which of the questions [after P10](docs/spec/open-items.md#after-p10) come before the release, and phases.md says so;
   - after the merge: M7, and the workbench is deleted.
 - **Spec:** phases.md, `docs/history/p10.md` and `budgets.md`, open-items.md; the opening of `learning-sound.md` and the rows that call it planned in the indexes of the spec; the features in `README.md`.
 - **Size:** about 400 lines.
