@@ -34,6 +34,7 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | What is built in which phase? What must the open ones meet?                                         | [spec/phases.md](spec/phases.md)                                             |
 | The sentences of a reading: which, when they open, their steps                                      | [spec/learning-sentences.md](spec/learning-sentences.md)                     |
 | What will sound, and how are kana and words asked by ear?                                           | [spec/learning-sound.md](spec/learning-sound.md)                             |
+| How is P10 split into pull requests, and which decisions does it take for them?                     | [../p10-plan.md](../p10-plan.md)                                             |
 | What comes after the MVP?                                                                           | [spec/backlog.md](spec/backlog.md)                                           |
 | What did a closed phase have to meet, how did it close, what did the budgets measure?               | [history/README.md](history/README.md)                                       |
 | What did a benchmark, a simulation or an investigation find? Did a phase meet its acceptance items? | [research/README.md](research/README.md)                                     |

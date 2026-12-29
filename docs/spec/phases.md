@@ -42,6 +42,7 @@ In the order they are built. The entries of the open phases are below; the scope
 
 Specified on Dec 28, 2026. Every kana is heard from its introduction and asked by ear, in one of two voices the learner chooses; then the words of the set and the sentences are heard too. The rules are in [Learning: sound](learning-sound.md).
 
+- **The [phase plan](../../p10-plan.md)** says how the phase is built and in which pull requests.
 - **Before the release** (chosen on 2026-12-28), because it changes the log and the settings ([ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md)).
 - **The sounds of the kana are ready** ([ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md)), in [packages/content/kana-sounds](../../packages/content/kana-sounds/README.md). The search for them put P11 and P12 before this phase.
 
