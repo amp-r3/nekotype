@@ -24,6 +24,7 @@ A new note gets its row here in the pull request that adds it; `pnpm run docs:ch
 | Do the rules of the word session of P13 hold for a learner who forgets meanings?                                   | [2026-12-22-p13-word-meanings.md](2026-12-22-p13-word-meanings.md)                         |
 | Which sentences can a learner read after P13, when do they open, and what does their licence ask? (P15)            | [2026-12-26-p15-sentences.md](2026-12-26-p15-sentences.md)                                 |
 | Which sentences does the draft of P15 hold, and on which day does each one open?                                   | [2026-12-26-p15-sentences.tsv](2026-12-26-p15-sentences.tsv)                               |
+| Which open questions deserve a study after P10, and what does a first look say about each?                         | [2026-12-30-questions-after-p10.md](2026-12-30-questions-after-p10.md)                     |
 
 ## Cost: the sync on Cloudflare and the CI runners
 
