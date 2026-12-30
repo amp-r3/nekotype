@@ -1,4 +1,4 @@
-import { allKanaRows, similarKana } from '@nekotype/engine';
+import { allKanaRows, heardAs, similarKana } from '@nekotype/engine';
 import type { LearnKanaKey, Rng, RuleKey, Track } from '@nekotype/shared/types';
 import {
   CHOICE_OPTIONS,
@@ -6,6 +6,7 @@ import {
   FLUENCY_AT,
   FLUENCY_MAX,
   FLUENCY_MIN,
+  LISTENING_SHARE,
   MISMATCH_MAX_KANA,
   RECENT_RECALLS,
   ROUND_MAX,
@@ -57,6 +58,7 @@ export type PlanFeature =
   | 'transfer'
   | 'build'
   | 'script'
+  | 'listening'
   | 'mismatch'
   | 'fluency';
 
@@ -69,6 +71,7 @@ export const PLAN_FEATURES: readonly PlanFeature[] = [
   'transfer',
   'build',
   'script',
+  'listening',
   'mismatch',
   'fluency',
 ];
@@ -97,6 +100,8 @@ export type SessionTask =
   | { readonly kind: 'transfer'; readonly key: LearnKanaKey; readonly from: LearnKanaKey }
   | { readonly kind: 'build'; readonly key: LearnKanaKey }
   | { readonly kind: 'script'; readonly key: LearnKanaKey }
+  /** The kana is played and picked from the introduced ones (P10 plan, D12). */
+  | { readonly kind: 'listening'; readonly key: LearnKanaKey }
   | {
       readonly kind: 'mismatch';
       readonly key: LearnKanaKey;
@@ -131,6 +136,8 @@ export type SessionPlanDeps = {
   readonly rng: Rng;
   /** What the screen can show; a feature left out falls back (D13, D14). Default: all. */
   readonly features?: ReadonlySet<PlanFeature>;
+  /** Whether the sound of a kana can be heard now, asked at each task. Default: none can. */
+  readonly heard?: (key: LearnKanaKey) => boolean;
   /** `SESSION_TASKS` unless a test asks for fewer. */
   readonly tasks?: number;
 };
@@ -141,6 +148,12 @@ export type PlanInput = { readonly state: ModelState; readonly stats: LogStats |
 export interface SessionPlan {
   /** The next task, planned on `input` at `now`; null when the session and its round are over. */
   next(input: PlanInput, now: number): SessionTask | null;
+  /**
+   * The task in place of the last one, when that was by ear and the learner cannot listen: for the
+   * same kana, under the same count. The caller first makes `heard` say no, or it may be by ear
+   * again. Null after any other task.
+   */
+  instead(input: PlanInput, now: number): SessionTask | null;
   /** The kana the last task answered wrong (verdict `wrong`), in the order they were answered. */
   record(wrong: readonly LearnKanaKey[]): void;
   /** Tasks given before the round: the number of the session line. */
@@ -162,6 +175,8 @@ const ALL_FEATURES: ReadonlySet<PlanFeature> = new Set(PLAN_FEATURES);
 
 const NONE_HELD: ReadonlySet<string> = new Set();
 
+const NONE_HEARD = (): boolean => false;
+
 /**
  * One session of the P9 plan (D13): the kana planner's tasks with a word slot after every
  * `WORD_EVERY` of them, a rule introduction in a slot when one is due, the fluency run, the
@@ -174,6 +189,7 @@ class LivePlan implements SessionPlan {
   private readonly held: ReadonlySet<string>;
   private readonly rng: Rng;
   private readonly features: ReadonlySet<PlanFeature>;
+  private readonly heard: (key: LearnKanaKey) => boolean;
   private readonly tasks: number;
 
   private given = 0;
@@ -182,6 +198,8 @@ class LivePlan implements SessionPlan {
   /** Planner tasks since the last word slot that gave a task. */
   private sinceSlot = 0;
   private previous: LearnKanaKey | null = null;
+  /** The kana of the last task when it was by ear: what `instead` asks another way. */
+  private byEar: LearnKanaKey | null = null;
   private closingGiven = false;
   private ruleGiven = false;
   /** "Hiragana or katakana?" and "find the error" come once a session at most (D14). */
@@ -208,6 +226,7 @@ class LivePlan implements SessionPlan {
     this.held = deps.held ?? NONE_HELD;
     this.rng = deps.rng;
     this.features = deps.features ?? ALL_FEATURES;
+    this.heard = deps.heard ?? NONE_HEARD;
     this.tasks = deps.tasks ?? SESSION_TASKS;
   }
 
@@ -233,6 +252,7 @@ class LivePlan implements SessionPlan {
 
   next(input: PlanInput, now: number): SessionTask | null {
     const { state } = input;
+    this.byEar = null;
     this.wordsOpen ??= this.features.has('word') && this.readableCount(state, now) >= WORDS_START;
 
     // The end: the round.
@@ -267,6 +287,13 @@ class LivePlan implements SessionPlan {
     this.see(planned.key);
     this.given += 1;
     return this.mix(state, planned, now);
+  }
+
+  instead({ state }: PlanInput): SessionTask | null {
+    const key = this.byEar;
+    if (key === null) return null;
+    this.byEar = null;
+    return this.recognitionTask(state, key, ITEMS.get(key));
   }
 
   record(wrong: readonly LearnKanaKey[]): void {
@@ -441,12 +468,29 @@ class LivePlan implements SessionPlan {
       this.scriptGiven = true;
       return { kind: 'script', key };
     }
+    if (this.asksByEar(state, key, item)) {
+      this.byEar = key;
+      return { kind: 'listening', key };
+    }
     if (this.features.has('build') && hasParts(item)) return { kind: 'build', key };
     // A choice offers introduced kana only; with too few of them the kana is recalled.
     if (!hasChoice(state, item)) return { kind: 'recall', key, review: false, round: false };
     const from = this.features.has('transfer') ? transferFrom(state, item) : null;
     if (from !== null) return { kind: 'transfer', key, from };
     return { kind: 'recognition', key };
+  }
+
+  /**
+   * Whether the kana is asked by ear. The draw comes last: a plan that hears nothing makes the
+   * draws, and so gives the tasks, of a plan without sound.
+   */
+  private asksByEar(state: ModelState, key: LearnKanaKey, item: KanaItem | undefined): boolean {
+    return (
+      this.features.has('listening') &&
+      this.heard(key) &&
+      hasSounds(state, item) &&
+      this.rng.next() < LISTENING_SHARE
+    );
   }
 
   /**
@@ -526,6 +570,22 @@ function hasChoice(state: ModelState, item: KanaItem | undefined): boolean {
     if (sharesSpelling(item.kana, other.kana)) continue;
     count += 1;
     if (count >= CHOICE_OPTIONS - 1) return true;
+  }
+  return false;
+}
+
+/**
+ * Whether the introduced kana of the track of `item`, itself among them, have `CHOICE_OPTIONS`
+ * different sounds: no two options of a listening task may sound the same.
+ */
+function hasSounds(state: ModelState, item: KanaItem | undefined): boolean {
+  if (item === undefined) return false;
+  const sounds = new Set([heardAs(item.kana)]);
+  for (const key of state.items.keys()) {
+    const other = ITEMS.get(key);
+    if (other === undefined || other.track !== item.track) continue;
+    sounds.add(heardAs(other.kana));
+    if (sounds.size >= CHOICE_OPTIONS) return true;
   }
   return false;
 }

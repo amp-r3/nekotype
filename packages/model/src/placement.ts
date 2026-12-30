@@ -69,6 +69,11 @@ class PlacementPlan implements SessionPlan {
     return null;
   }
 
+  /** No row is asked by ear. */
+  instead(): null {
+    return null;
+  }
+
   record(wrong: readonly LearnKanaKey[]): void {
     const keys = this.last;
     if (keys === null) return;

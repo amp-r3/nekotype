@@ -153,6 +153,24 @@ describe('simulate', () => {
     expect(result.unlocked).toBeGreaterThan(5);
   });
 
+  it('counts the listening tasks of a plan that hears every kana (P10 plan, D12)', () => {
+    const listenings = (sound: boolean): number =>
+      simulate(createProductionPolicy('hiragana', { plan: true, sound }), 'beginner', 1, 5)
+        .load.map((day) => day.listenings)
+        .reduce((a, b) => a + b, 0);
+    expect(listenings(false)).toBe(0);
+    expect(listenings(true)).toBeGreaterThan(10);
+  });
+
+  it('sits down at the hours of `sittings`', () => {
+    const result = simulate(createProductionPolicy(), 'beginner', 1, 8, undefined, {
+      sittings: (day) => (day % 2 === 0 ? [8] : []),
+    });
+    expect(result.load.filter((_, day) => day % 2 === 1).every((d) => d.sessions === 0)).toBe(true);
+    expect(result.sessions).toBeGreaterThan(0);
+    expect(result.difficulties).toHaveLength(result.unlocked);
+  });
+
   it('takes the test before day 1 and starts from what it placed', () => {
     const result = simulate(
       createProductionPolicy('hiragana', { plan: true }),

@@ -44,6 +44,8 @@ export function createReadingPlan({ words, rng, taken = 0 }: ReadingPlanDeps): W
       roundGiven += 1;
       return { kind: 'recall', key, review: false, round: true };
     },
+    // Nothing in a reading is asked by ear.
+    instead: () => null,
     record(keys) {
       if (round !== null) return;
       for (const key of keys) wrong.add(key);

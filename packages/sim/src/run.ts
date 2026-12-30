@@ -56,6 +56,8 @@ export interface SimOptions {
    * must have `placement`.
    */
   readonly placement?: PlacementOptions;
+  /** The hours of the sittings of a day, from 0; `SITTING_HOURS` every day without it (O23). */
+  readonly sittings?: (day: number) => readonly number[];
   /** The word session of P13 after each kana session; the policy must have `meanings`. */
   readonly meanings?: MeaningOptions;
 }
@@ -76,11 +78,16 @@ export interface PlacementRun {
   readonly difficulties: readonly number[];
 }
 
-/** One day of a run: the reviews waiting in the morning, the reviews done and the minutes. */
+/**
+ * One day of a run: the reviews waiting in the morning, the reviews done, the minutes, the sessions
+ * and their listening tasks.
+ */
 export interface DayLoad {
   readonly waiting: number;
   readonly reviews: number;
   readonly minutes: number;
+  readonly sessions: number;
+  readonly listenings: number;
 }
 
 /** The forecasts of one estimator over a run. */
@@ -140,6 +147,8 @@ export interface RunResult {
   readonly firstWordSession: number | undefined;
   /** The placement test, with `SimOptions.placement`. */
   readonly placement: PlacementRun | undefined;
+  /** The model's difficulty of each introduced kana at the end, with `Policy.difficulty`. */
+  readonly difficulties: readonly number[];
   /** Each day's load (index = day − 1); `waiting` with `Policy.due` only, else 0. */
   readonly load: readonly DayLoad[];
   /** The words of each day (index = day − 1), with `SimOptions.meanings`; else empty. */
@@ -200,7 +209,8 @@ export function perform(learner: Learner, items: readonly Item[], task: Task, no
       const answer = { task, ok: r.ok, ms: r.ms, at: now, wrong: r.confusedWith, p: r.p };
       return r.slip === true ? { ...answer, slip: true } : answer;
     }
-    case 'recognition': {
+    case 'recognition':
+    case 'listening': {
       const r = learner.recognize(task.item, task.options, now);
       return { task, ok: r.ok, ms: r.ms, at: now, wrong: r.ok ? undefined : r.chosen };
     }
@@ -414,8 +424,10 @@ export function simulate(
 
     let dayMs = 0;
     let dayReviews = 0;
+    let dayListenings = 0;
+    const sessionsBefore = sessions;
     const waiting = policy.due?.(morning) ?? 0;
-    for (const hour of SITTING_HOURS) {
+    for (const hour of options.sittings?.(day) ?? SITTING_HOURS) {
       if (routine.next() < SKIP_CHANCE) continue;
       let now = start + day * DAY_MS + hour * 3_600_000;
       let end = now + SITTING_MS;
@@ -477,6 +489,7 @@ export function simulate(
             retentionAnswers += 1;
             if (answer.ok) retained += 1;
           }
+          if (task.kind === 'listening') dayListenings += 1;
           if (task.review) {
             reviews += 1;
             dayReviews += 1;
@@ -516,7 +529,13 @@ export function simulate(
       }
     }
     meaningRun?.endDay(dayMs / 60_000);
-    load.push({ waiting, reviews: dayReviews, minutes: dayMs / 60_000 });
+    load.push({
+      waiting,
+      reviews: dayReviews,
+      minutes: dayMs / 60_000,
+      sessions: sessions - sessionsBefore,
+      listenings: dayListenings,
+    });
     if (dayMs > 0 && day < 14) {
       practisedMs += dayMs;
       practisedDays += 1;
@@ -536,6 +555,11 @@ export function simulate(
   }
 
   const end = start + days * DAY_MS;
+  const difficultiesOf = (ids: readonly number[]): number[] =>
+    ids.flatMap((id) => {
+      const d = policy.difficulty?.(id);
+      return d === undefined ? [] : [d];
+    });
   const recalledAt = (t: number): number =>
     items.reduce((sum, item) => sum + learner.recallProbability(item.id, t), 0);
   return {
@@ -574,11 +598,9 @@ export function simulate(
             known: test.known.size,
             falsePlacements: test.falsePlacements,
             knownAsNew,
-            difficulties: test.placed.flatMap((id) => {
-              const d = policy.difficulty?.(id);
-              return d === undefined ? [] : [d];
-            }),
+            difficulties: difficultiesOf(test.placed),
           },
+    difficulties: difficultiesOf(items.map((item) => item.id)),
     load,
     meaningDays: meaningRun?.days ?? [],
   };

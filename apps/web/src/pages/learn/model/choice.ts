@@ -253,6 +253,7 @@ export function choiceTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
     case 'introduction':
     case 'recall':
     case 'build':
+    case 'listening':
     case 'word':
     case 'rule':
     case 'fluency':
