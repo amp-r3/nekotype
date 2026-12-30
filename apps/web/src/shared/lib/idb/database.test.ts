@@ -11,7 +11,7 @@ import { DATABASE_NAME, SCHEMA_VERSION, STORES, STORE_NAMES } from './schema';
  * that format needs a new version too, and no test notices it.
  */
 const SCHEMA_SNAPSHOT = {
-  version: 10,
+  version: 11,
   stores: [
     { name: 'settings' },
     { name: 'log' },
@@ -209,9 +209,9 @@ describe('openDatabase', () => {
     expect(info).toHaveBeenCalledTimes(1);
   });
 
-  it('resets a database of schema 9: its log and outbox are of format 5 (schema 10, P13)', async () => {
+  it('resets a database of schema 10: its log and outbox are of format 6 (schema 11, P10)', async () => {
     const old = await openRaw(factory, DATABASE_NAME, STORES);
-    await old.db.put('meta', 'schemaVersion', 9);
+    await old.db.put('meta', 'schemaVersion', 10);
     await old.db.put('log', 'own:open', { kept: false });
     await old.db.put('outbox', 'current', { seq: 1 });
     await old.db.put('forecasts', 'hiragana:k@1', { kept: false });
@@ -219,11 +219,11 @@ describe('openDatabase', () => {
 
     const db = await openDatabase(factory);
 
-    expect(SCHEMA_VERSION).toBe(10);
+    expect(SCHEMA_VERSION).toBe(11);
     expect(await db.getAll('log')).toEqual([]);
     expect(await db.get('outbox', 'current')).toBeUndefined();
     expect(await db.getAll('forecasts')).toEqual([]);
-    expect(await db.get('meta', 'schemaVersion')).toBe(10);
+    expect(await db.get('meta', 'schemaVersion')).toBe(11);
     expect(info).toHaveBeenCalledTimes(1);
   });
 

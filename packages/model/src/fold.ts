@@ -652,6 +652,13 @@ class LiveFold implements Fold, EffectSink {
         } else {
           data.ignored += 1;
         }
+      } else if (event.task === 'pair' && (kana !== undefined || isRuleKey(event.k))) {
+        // It moves nothing: a task and an answer of the day, its word a recent one (P10 plan, D4).
+        this.beginTask(dev, event.at);
+        this.noteWord(event);
+        if (data.stats !== null) {
+          noteAnswer(data.stats, event, null, null, this.dayOf(dev, event.at), event.ok);
+        }
       } else if (kana !== undefined) {
         this.beginTask(dev, event.at, event.task !== 'place');
         this.noteWord(event);

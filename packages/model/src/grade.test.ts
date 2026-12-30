@@ -190,27 +190,13 @@ describe('grades by task type (ADR 100, point 4)', () => {
     });
   });
 
-  describe('dictation', () => {
-    it('is by time, again when wrong', () => {
-      expect(effectsOf(answer(KA, { task: 'dictation', ms: 100 }), LINE, all)).toEqual([
-        grade(KA, 3),
-      ]);
-      expect(effectsOf(answer(KA, { task: 'dictation', ms: 5000 }), LINE, all)).toEqual([
-        grade(KA, 2),
-      ]);
-      expect(effectsOf(answer(KA, { task: 'dictation', ok: false, wrong: SA }), LINE, all)).toEqual(
-        [grade(KA, 1)],
-      );
-    });
-  });
-
-  describe('pair', () => {
-    it('is hard when correct, again with a confusion when wrong', () => {
-      expect(effectsOf(answer(KA, { task: 'pair', alt: GA }), LINE, all)).toEqual([grade(KA, 2)]);
-      expect(effectsOf(answer(KA, { task: 'pair', ok: false, alt: GA }), LINE, all)).toEqual([
-        grade(KA, 1),
-        confusion(KA, GA, 1),
-      ]);
+  describe('pair (P10 plan, D4)', () => {
+    it('has no effect, right or wrong, of a kana and of a rule', () => {
+      for (const ok of [true, false]) {
+        for (const k of [KA, 'rule:choon'] as const) {
+          expect(effectsOf(answer(k, { task: 'pair', ok, w: 'かき' }), LINE, all)).toEqual([]);
+        }
+      }
     });
   });
 
@@ -296,7 +282,6 @@ describe('grades by task type (ADR 100, point 4)', () => {
       'build',
       'fluency',
       'listening',
-      'dictation',
       'pair',
       'word',
       'mismatch',

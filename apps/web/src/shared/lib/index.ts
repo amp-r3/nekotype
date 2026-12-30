@@ -7,7 +7,7 @@ export { defaultScheduler } from './time/scheduler';
 
 export { cx } from './cx';
 
-export { useMediaQuery } from './use-media-query';
+export { matchesMedia, useMediaQuery } from './use-media-query';
 
 export { useLayer } from './router/use-layer';
 
@@ -49,9 +49,9 @@ export {
 } from './idb/database';
 export { SCHEMA_VERSION, PRE_RELEASE, DATABASE_NAME, STORES } from './idb/schema';
 
-export type { ValidSettings } from '@nekotype/shared/types';
+export type { ValidSettings, Voice } from '@nekotype/shared/types';
 
-export { isObject, isSettings, readSettings } from '@nekotype/shared/runtime';
+export { DEFAULT_VOICE, isObject, isSettings, readSettings } from '@nekotype/shared/runtime';
 
 export type { KeyIntent } from './input/input-adapter';
 export type { InputSource, InputSourceDeps } from './input/input-source';

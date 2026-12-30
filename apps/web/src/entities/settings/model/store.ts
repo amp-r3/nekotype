@@ -3,21 +3,28 @@ import { signal } from '@preact/signals';
 import type { Strictness } from '@nekotype/engine';
 import type { LearnTrack } from './types';
 import type { ValidSettings } from '@/shared/lib';
-import type { ChangeChannel, Clock, Db } from '@/shared/lib';
-import { changeChannel, defaultClock, readSettings, reportWriteFailure } from '@/shared/lib';
+import type { ChangeChannel, Clock, Db, Voice } from '@/shared/lib';
+import {
+  DEFAULT_VOICE,
+  changeChannel,
+  defaultClock,
+  readSettings,
+  reportWriteFailure,
+} from '@/shared/lib';
 
 const SETTINGS_STORE = 'settings';
 const SETTINGS_KEY = 'current';
 
 const _learnStrictness = signal<Strictness>('learner');
 const _learnTrack = signal<LearnTrack>('hiragana');
-// Played after each task from P10; stored so that the document round-trips.
-const _learnSound = signal<boolean>(true);
+const _learnVoice = signal<Voice>(DEFAULT_VOICE);
 const _updatedAt = signal<number>(0);
 const _settingsReady = signal<boolean>(false);
 
 export const learnStrictness: ReadonlySignal<Strictness> = _learnStrictness;
 export const learnTrack: ReadonlySignal<LearnTrack> = _learnTrack;
+/** The voice of the sounds (P10). */
+export const learnVoice: ReadonlySignal<Voice> = _learnVoice;
 /** True once the settings have been read from the database (or defaults were taken). */
 export const settingsReady: ReadonlySignal<boolean> = _settingsReady;
 
@@ -31,7 +38,7 @@ function snapshot(): ValidSettings {
     learn: {
       strictness: _learnStrictness.value,
       track: _learnTrack.value,
-      sound: _learnSound.value,
+      voice: _learnVoice.value,
     },
     updatedAt: _updatedAt.value,
   };
@@ -40,7 +47,7 @@ function snapshot(): ValidSettings {
 function applyDefaults(): void {
   _learnStrictness.value = 'learner';
   _learnTrack.value = 'hiragana';
-  _learnSound.value = true;
+  _learnVoice.value = DEFAULT_VOICE;
   _updatedAt.value = 0;
 }
 
@@ -65,7 +72,7 @@ function persist(): void {
 function apply(saved: ValidSettings): void {
   _learnStrictness.value = saved.learn.strictness;
   _learnTrack.value = saved.learn.track;
-  _learnSound.value = saved.learn.sound;
+  _learnVoice.value = saved.learn.voice;
   _updatedAt.value = saved.updatedAt;
 }
 
@@ -83,8 +90,8 @@ async function reread(): Promise<void> {
 }
 
 /**
- * Reads the settings from the `settings` store; a document of an earlier version is read without
- * its target answer time (ADR 115), any other invalid value is replaced by the defaults (ADR 061).
+ * Reads the settings from the `settings` store; a document of an earlier version is read by
+ * `readSettings`, any other invalid value is replaced by the defaults (ADR 061).
  * Resolves once `settingsReady` is true. Never rejects.
  */
 export async function initSettings(

@@ -4,7 +4,7 @@ import { DAY_MS, GAP_MIN_MS, PACE_MIN, STEP_MS, WORDS_RECENT } from './constants
 import { createFold, foldLog } from './fold';
 import type { Fold, FoldOptions } from './fold';
 import { firstMemory, nextMemory } from './fsrs';
-import { answer, end, intro, start } from './testing';
+import { answer, end, intro, start, testEvent, wordsEvent } from './testing';
 
 const TARGET = 1500;
 const KA = 'hiragana:か';
@@ -425,6 +425,86 @@ describe('rules (P9 plan, D8)', () => {
   });
 });
 
+describe('"which one did you hear?" (P10 plan, D4)', () => {
+  const DAY = 0;
+
+  /** A learned か, a rule with an error, a confusion and a word of the set. */
+  function known() {
+    const s = session(0, { stats: true });
+    s.add((id) => start(0, id));
+    s.intro(KA);
+    for (let i = 0; i < 5; i += 1) s.answer(KA, {}, LATE);
+    s.answer(KA, { task: 'recognition', ok: false, wrong: SA });
+    s.intro('rule:choon');
+    s.answer('rule:choon', { task: 'word', ok: false, w: 'カー' });
+    s.intro('word:ビル');
+    return s;
+  }
+
+  it('changes no kana, rule, word, confusion, outcome or pace, right or wrong', () => {
+    for (const ok of [true, false]) {
+      // か is known, き has not been introduced, and the rule has an error counted.
+      for (const k of [KA, KI, 'rule:choon', 'rule:sokuon'] as const) {
+        const s = known();
+        const before = s.fold.snapshot();
+        s.answer(k, { task: 'pair', ok, w: 'ビル' });
+        const after = s.fold.snapshot();
+        for (const part of ['items', 'rules', 'words', 'confusions', 'wordsBest'] as const) {
+          expect(after.state[part], part).toEqual(before.state[part]);
+        }
+        const { learner } = after.state;
+        expect(learner.observed).toBe(before.state.learner.observed);
+        expect(learner.outcomes).toEqual(before.state.learner.outcomes);
+        expect(learner.pace).toEqual(before.state.learner.pace);
+      }
+    }
+  });
+
+  it('is a task and an answer of the day, and its word is a recent one', () => {
+    for (const k of [KA, 'rule:choon'] as const) {
+      const s = known();
+      const before = s.fold.snapshot();
+      s.answer(k, { task: 'pair', ok: false, w: 'ビル' });
+      const { state, stats } = s.fold.snapshot();
+      expect(state.learner.tasks).toBe(before.state.learner.tasks + 1);
+      expect(state.learner.taskMs).toHaveLength(before.state.learner.taskMs.length + 1);
+      expect(state.learner.words).toEqual([...before.state.learner.words, 'ビル']);
+      const answers = before.stats?.days.get(DAY)?.answers ?? 0;
+      const tasks = before.stats?.dayTasks.get(DAY) ?? 0;
+      expect(stats?.days.get(DAY)?.answers).toBe(answers + 1);
+      expect(stats?.dayTasks.get(DAY)).toBe(tasks + 1);
+      // Nothing else of the statistics moves.
+      expect({ ...stats, days: null, dayTasks: null }).toEqual({
+        ...before.stats,
+        days: null,
+        dayTasks: null,
+      });
+    }
+  });
+
+  it('is ignored for an unknown kana, as every answer', () => {
+    const s = session();
+    s.answer('hiragana:x', { task: 'pair', w: 'ビル' });
+    expect(s.fold.ignored).toBe(1);
+    expect(s.fold.state.learner.tasks).toBe(0);
+  });
+});
+
+describe('the facts of a session and the mnemonic of an introduction (ADR 143)', () => {
+  it('change nothing: no rule reads them', () => {
+    const facts = { sound: true, lang: 'ru', touch: true };
+    const events = (told: boolean): LogEvent[] => [
+      start(60, { at: 1, n: 1, ...(told && { facts }) }),
+      intro(KA, { at: 2, n: 2, ...(told && { mnemonic: true }) }),
+      answer(KA, { at: 3, n: 3 }),
+      testEvent('katakana', 60, { at: 4, n: 4, ...(told && { facts }) }),
+      wordsEvent(60, { at: 5, n: 5, ...(told && { facts }) }),
+    ];
+    const plain = foldLog(events(false), { stats: true }).snapshot();
+    expect(foldLog(events(true), { stats: true }).snapshot()).toEqual(plain);
+  });
+});
+
 describe('one task per moment (P9 plan, D9)', () => {
   /** A word of three kana at one `at`, after an introduction of each and a gap of a second. */
   function word(over: Parameters<typeof answer>[1] = {}) {
@@ -710,11 +790,11 @@ describe('pace (ADR 115)', () => {
     g.recall(9000, { ok: false });
     g.recall(9000, { hint: true });
     g.s.answer(KA, { task: 'recognition', ms: 9000 });
-    g.s.answer(KA, { task: 'dictation', ms: 2000 });
+    g.s.answer(KA, { task: 'listening', ms: 9000 });
+    g.s.answer(KA, { task: 'pair', ms: 9000, w: 'かき' });
     const { pace } = g.s.fold.state.learner;
     expect(pace.get('recall:d1')).toEqual({ level: Math.log(1000), count: 1 });
-    expect(pace.get('dictation:d1')).toEqual({ level: Math.log(2000), count: 1 });
-    expect(pace.has('recognition')).toBe(false);
+    expect([...pace.keys()].sort()).toEqual(['recall', 'recall:d1']);
   });
 
   it('takes an answer of 0 ms as not timed: the builds logged before P16 (P16 plan, D5)', () => {

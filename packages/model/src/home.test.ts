@@ -59,6 +59,7 @@ function statsOf(
     introOrder: new Map(),
     rightInARow,
     dayTasks: new Map(),
+    byEar: new Map(),
   };
 }
 

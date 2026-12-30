@@ -47,6 +47,8 @@ function setup(
   const scheduler = new ManualScheduler();
   const channel = fakeChannel();
   const onWriteFailed = vi.fn();
+  /** What the browser says now; a test changes it. */
+  const facts = { sound: false, lang: 'en', touch: false };
   const store = createLearnStore({
     db: () => Promise.resolve(db),
     clock,
@@ -55,10 +57,11 @@ function setup(
     loadInsights: options.loadInsights ?? (() => import('./insights')),
     newId,
     tz: () => 60,
+    facts: () => ({ ...facts }),
     channel,
     onWriteFailed,
   });
-  return { db, clock, scheduler, store, channel, onWriteFailed };
+  return { db, clock, scheduler, store, channel, onWriteFailed, facts };
 }
 
 async function ready(options: Parameters<typeof setup>[0] = {}) {
@@ -955,6 +958,57 @@ describe('a word session (P13 plan, D10)', () => {
 function stateOfSnapshot(env: Awaited<ReturnType<typeof ready>>): readonly LearnKanaKey[] {
   return [...(env.store.startSnapshot()?.state.items.keys() ?? [])];
 }
+
+describe('the facts of a session (ADR 143)', () => {
+  const factsOf = (events: readonly LogEvent[]): readonly unknown[] =>
+    events.flatMap((e) => ('facts' in e ? [[e.t, e.facts]] : []));
+
+  it('are those of the press that starts it, not of its first event', async () => {
+    const env = await ready();
+    const atStart = { sound: true, lang: 'ru', touch: true };
+    Object.assign(env.facts, atStart);
+    env.store.startSession();
+    Object.assign(env.facts, { sound: false, lang: 'en', touch: false });
+    env.store.introduce(A, true);
+    env.store.endSession();
+    env.store.startWords();
+    env.store.introduce('word:これ');
+    await settle(env);
+    expect(factsOf(await readLog(env.db))).toEqual([
+      ['start', atStart],
+      ['words', { sound: false, lang: 'en', touch: false }],
+    ]);
+  });
+
+  it('stand on a test too, read with its first row', async () => {
+    const env = await ready();
+    env.facts.lang = 'ru';
+    env.store.recordTokens({
+      task: 'place',
+      w: null,
+      answers: [{ key: A, ok: true, hint: false, wrong: null, misses: 0, keystrokes: [] }],
+      test: 'hiragana',
+    });
+    await settle(env);
+    expect(factsOf(await readLog(env.db))).toEqual([
+      ['test', { sound: false, lang: 'ru', touch: false }],
+    ]);
+  });
+
+  it('an introduction says whether it had a mnemonic, and nothing when it was not told', async () => {
+    const env = await ready();
+    env.store.introduce(A, true);
+    env.store.introduce(I, false);
+    env.store.introduce('rule:sokuon');
+    await settle(env);
+    const events = await readLog(env.db);
+    expect(events.map((e) => ('mnemonic' in e ? e.mnemonic : 'absent'))).toEqual([
+      true,
+      false,
+      'absent',
+    ]);
+  });
+});
 
 describe('what the insights hook into', () => {
   it('version grows by one at each publish', async () => {

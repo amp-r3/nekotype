@@ -264,6 +264,7 @@ export function typedTask(task: SessionTask, ctx: TaskContext): BuiltTask | null
   if (task.kind === 'introduction') {
     const { key } = task;
     const romaji = displayRomaji(key);
+    const mnemonic = mnemonicOf(key);
     const view: TaskView = {
       kind: 'introduction',
       n,
@@ -273,9 +274,10 @@ export function typedTask(task: SessionTask, ctx: TaskContext): BuiltTask | null
       romaji,
       row: rowOf(ctx.view, key),
       via: introductionVia(key, task.via, ctx),
-      mnemonic: mnemonicOf(key),
+      mnemonic,
     };
-    return { view, run: introductionRun({ key, romaji, sound: key }, ctx) };
+    const run = introductionRun({ key, romaji, sound: key, mnemonic: mnemonic !== null }, ctx);
+    return { view, run };
   }
   // The mnemonic a reveal shows is taken when the task is shown, as an introduction's (D9).
   if (task.kind === 'recall') {

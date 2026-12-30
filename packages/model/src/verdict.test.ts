@@ -49,6 +49,13 @@ describe('verdictOf (P9 plan, D7)', () => {
     expect(verdictOf(answer(KA, { task: 'script', ok: false }))).toBe('slip');
   });
 
+  it('spares a wrong pair, of a kana and of a rule: it grades nothing (P10 plan, D4)', () => {
+    for (const k of [KA, 'rule:choon'] as const) {
+      expect(verdictOf(answer(k, { task: 'pair', w: 'ビル' }))).toBe('right');
+      expect(verdictOf(answer(k, { task: 'pair', ok: false, w: 'ビル' }))).toBe('slip');
+    }
+  });
+
   it('is right or wrong for a rule', () => {
     const rule = answer('rule:sokuon', { task: 'word', w: 'きって' });
     expect(verdictOf(rule)).toBe('right');

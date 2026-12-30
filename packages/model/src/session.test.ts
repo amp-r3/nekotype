@@ -878,6 +878,7 @@ describe('the fluency run', () => {
     introOrder: new Map(),
     rightInARow: new Map(),
     dayTasks: new Map(),
+    byEar: new Map(),
   });
   const state = mixState({ learning: hiras(...VOWELS), learned: K });
   /** The i-th kana of K takes 1000 + 100·i ms. */

@@ -26,6 +26,7 @@ const EMPTY_STATS: LogStats = {
   introOrder: new Map(),
   rightInARow: new Map(),
   dayTasks: new Map(),
+  byEar: new Map(),
 };
 
 function item(over: Partial<ItemState> & Pick<ItemState, 'phase'>): ItemState {
@@ -121,6 +122,15 @@ describe('describe: statistics of a kana', () => {
   const stats = (recall: { ms: number; ok: boolean }[]): LogStats => ({
     ...EMPTY_STATS,
     kana: new Map([[KA, { recall, recognitions: 4, recognitionErrors: 1 }]]),
+  });
+
+  it('the answers by ear and the wrong ones, 0 without any', () => {
+    const heard = view([], {
+      ...EMPTY_STATS,
+      byEar: new Map([[KA, { answers: 18, errors: 4 }]]),
+    }).kana;
+    expect(heard.get(KA)).toMatchObject({ listenings: 18, listeningErrors: 4, recognitions: 0 });
+    expect(heard.get(KI)).toMatchObject({ listenings: 0, listeningErrors: 0 });
   });
 
   it('median of an odd and of an even count; accuracy; recognition counts', () => {

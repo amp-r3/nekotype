@@ -4,6 +4,7 @@ import {
   settingsReady,
   learnStrictness,
   learnTrack,
+  learnVoice,
   setLearnStrictness,
   setTrack,
 } from './store';
@@ -31,7 +32,7 @@ function countingDb(): { db: Db; puts: () => number } {
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
 const savedDocument = {
-  learn: { strictness: 'ime', track: 'katakana', sound: false },
+  learn: { strictness: 'ime', track: 'katakana', voice: 'male' },
   updatedAt: 42,
 };
 
@@ -47,6 +48,7 @@ describe('settings store: actions and persistence in IndexedDB', () => {
     expect(settingsReady.value).toBe(true);
     expect(learnStrictness.value).toBe('learner');
     expect(learnTrack.value).toBe('hiragana');
+    expect(learnVoice.value).toBe('calm');
   });
 
   it('a change is stored at once, without waiting for pagehide, and loads back', async () => {
@@ -65,7 +67,7 @@ describe('settings store: actions and persistence in IndexedDB', () => {
     setTrack('katakana');
     await flush();
     expect(await counting.db.get('settings', 'current')).toEqual({
-      learn: { strictness: 'learner', track: 'katakana', sound: true },
+      learn: { strictness: 'learner', track: 'katakana', voice: 'calm' },
       updatedAt: 1234,
     });
   });
@@ -79,14 +81,15 @@ describe('settings store: actions and persistence in IndexedDB', () => {
     expect(counting.puts()).toBe(2);
   });
 
-  it('keeps a saved document, including the sound flag it has no control for yet', async () => {
+  it('keeps a saved document, including the voice it has no control for yet', async () => {
     await db.put('settings', 'current', savedDocument);
     await initSettings(Promise.resolve(db));
     expect(learnStrictness.value).toBe('ime');
+    expect(learnVoice.value).toBe('male');
     setTrack('hiragana');
     await flush();
     expect(await db.get('settings', 'current')).toMatchObject({
-      learn: { track: 'hiragana', sound: false },
+      learn: { track: 'hiragana', voice: 'male' },
     });
   });
 
@@ -101,10 +104,26 @@ describe('settings store: actions and persistence in IndexedDB', () => {
     setLearnStrictness('learner');
     await flush();
     expect(await db.get('settings', 'current')).toMatchObject({
-      learn: { strictness: 'learner', track: 'katakana', sound: false },
+      learn: { strictness: 'learner', track: 'katakana', voice: 'male' },
     });
     const saved: unknown = await db.get('settings', 'current');
     expect(isSettings(saved)).toBe(true);
+  });
+
+  it('reads a document with a sound and without a voice in the default one (ADR 143)', async () => {
+    await db.put('settings', 'current', {
+      learn: { strictness: 'ime', track: 'katakana', sound: false },
+      updatedAt: 42,
+    });
+    await initSettings(Promise.resolve(db), fixedClock(50));
+    expect(learnStrictness.value).toBe('ime');
+    expect(learnVoice.value).toBe('calm');
+    setTrack('hiragana');
+    await flush();
+    expect(await db.get('settings', 'current')).toEqual({
+      learn: { strictness: 'ime', track: 'hiragana', voice: 'calm' },
+      updatedAt: 50,
+    });
   });
 
   it('a saved value that fails validation is replaced by the defaults (ADR 061)', async () => {
@@ -162,6 +181,7 @@ describe('settings across tabs and failed writes', () => {
     fake.fire();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(learnTrack.value).toBe('hiragana');
+    expect(learnVoice.value).toBe('calm');
   });
 
   it('posts after a write and reads the document again when another tab posts', async () => {
@@ -173,7 +193,7 @@ describe('settings across tabs and failed writes', () => {
     expect(fake.posts.count).toBe(1);
 
     await db.put('settings', 'current', {
-      learn: { strictness: 'learner', track: 'katakana', sound: true },
+      learn: { strictness: 'learner', track: 'katakana', voice: 'calm' },
       updatedAt: 9,
     });
     fake.fire();

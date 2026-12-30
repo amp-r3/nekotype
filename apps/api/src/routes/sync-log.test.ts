@@ -7,7 +7,7 @@ import { PULL_PAGE_BYTES, PULL_PAGE_ROWS } from '../db/batches';
 import { countingDb, signedInUser } from '../test-support';
 import { testDeps } from '../test-deps';
 
-// Sync format 6 (P7 plan, D11–D15; P13 plan, D2): the log as batches, one D1 row per batch, pulls
+// Sync format 7 (P7 plan, D11–D15; ADR 143): the log as batches, one D1 row per batch, pulls
 // of the rows of other devices. The checks common to every request are in `sync.test.ts`.
 
 const START = 1_700_000_000_000;
@@ -70,7 +70,7 @@ function page(dev: string, n0: number, count: number, at0 = START): LogPage {
 
 function batch(seq: number, over: Partial<SyncRequest> = {}): SyncRequest {
   return {
-    v: 6,
+    v: 7,
     deviceId: A,
     seq,
     after: 0,
@@ -82,7 +82,7 @@ function batch(seq: number, over: Partial<SyncRequest> = {}): SyncRequest {
 
 function settings(updatedAt: number, track: 'hiragana' | 'katakana' = 'hiragana'): ValidSettings {
   return {
-    learn: { strictness: 'learner', track, sound: true },
+    learn: { strictness: 'learner', track, voice: 'calm' },
     updatedAt,
   };
 }
@@ -109,7 +109,7 @@ async function seedRow(userId: string, id: number, dev: string, log: string): Pr
     .run();
 }
 
-describe('POST /api/sync, format 6', () => {
+describe('POST /api/sync, format 7', () => {
   it('stores a batch as one row, answers the last seq and no more', async () => {
     const { id, cookie } = await newUser();
     const body = batch(1);
@@ -400,6 +400,72 @@ describe('GET /api/sync?deviceId=&after=', () => {
     expect((await post(setup(), cookie, batch(1, { log }))).status).toBe(200);
     const rows = await batchRows(id);
     expect(rows.map((row) => row.log)).toEqual([JSON.stringify(log)]);
+  });
+
+  it('stores the facts of a session, a mnemonic and a pair (format 7)', async () => {
+    const { id, cookie } = await newUser();
+    const events: LogEvent[] = [
+      {
+        at: START,
+        dev: A,
+        n: 1,
+        t: 'start',
+        tz: 300,
+        facts: { sound: true, lang: 'ru', touch: true },
+      },
+      { at: START, dev: A, n: 2, t: 'intro', k: 'hiragana:あ', mnemonic: true },
+      {
+        at: START + 900,
+        dev: A,
+        n: 3,
+        t: 'answer',
+        task: 'pair',
+        k: 'rule:choon',
+        ok: false,
+        ms: 900,
+        hint: false,
+        wrong: null,
+        alt: null,
+        misses: 0,
+        w: 'ビール',
+      },
+    ];
+    const log = encodePage(events);
+    expect((await post(setup(), cookie, batch(1, { log }))).status).toBe(200);
+    const rows = await batchRows(id);
+    expect(rows.map((row) => row.log)).toEqual([JSON.stringify(log)]);
+  });
+
+  it('refuses the settings of format 6 and passes on a stored document as it is', async () => {
+    const { id, cookie } = await newUser();
+    const old = JSON.stringify({
+      learn: { strictness: 'ime', track: 'katakana', sound: false },
+      updatedAt: 7,
+    });
+    const settings: unknown = JSON.parse(old);
+    expect((await post(setup(), cookie, { ...batch(1), settings })).status).toBe(400);
+    await env.DB.prepare('INSERT INTO user_settings (user_id, json, updated_at) VALUES (?, ?, 7)')
+      .bind(id, old)
+      .run();
+    const response = await get(setup(), cookie, `deviceId=${A}&after=0`);
+    expect(await response.text()).toContain(`"settings":${old}`);
+  });
+
+  it('serves a row of format 6 as it was stored', async () => {
+    const { id, cookie } = await newUser();
+    const stored = JSON.stringify({
+      dev: B,
+      n0: 1,
+      at0: START,
+      e: [
+        [0, 's', 300],
+        [0, 'i', 'hiragana:あ'],
+        [9, 'm', 'word:これ', 'check', 'right', 900, ''],
+      ],
+    });
+    await seedRow(id, 1, B, stored);
+    const response = await get(setup(), cookie, `deviceId=${A}&after=0`);
+    expect(await response.text()).toContain(`"log":${stored}`);
   });
 
   it('serves a row of format 5 as it was stored', async () => {
