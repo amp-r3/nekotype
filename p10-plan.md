@@ -199,8 +199,10 @@ export interface AudioProvider {
 - **`heard`,** what the plan is told: `(key) => !muted && soundOn.value && audio.canPlay(key)`. `muted` lasts until the session ends.
 - **The switch.** Turned off, it stops the sound; during a task by ear it also does what `can't listen now` does, and then none comes in this session even after it is turned on. Turned off at another moment, tasks by ear come back with it. Turned on, it calls `openAudio()` and `askForSounds()` inside the press.
 - **With the switch off** no task has `listen again`, and `Space` does nothing in an introduction: a key pressed by chance must not sound in a bus.
-- **Where the switch stands:** in the line of every session but the placement test, which has no sound.
-- **The frame** (`KanaTask`) gains two props: `barEnd?: ComponentChildren`, what stands in the session line beside `leave`, and `listen?: { hint, label, onClick }`, drawn as `second` is: a key and its name, or a button on a touch screen.
+- **Where the switch stands:** in the line of every session but the placement test, which has no sound. It is a speaker without a word, crossed when off; its state in words (`sound is on`) shows under the pointer and with the focus of the keyboard.
+- **`listen again` has no line of its own among the keys,** because on a phone it did not fit above the keyboard. In an introduction it is a speaker beside the romaji, in a task by ear the large button.
+- **The frame** (`KanaTask`) gains two props: `barEnd?: ComponentChildren`, what stands in the session line beside `leave`, and `listen?: { hint, label, onClick }`, the speaker of an introduction: `label` is its name, and the key `hint` stands after it but on a touch screen.
+- **The signs** are `SoundIcon` and `SoundOffIcon` of `shared/ui/icons.tsx`, drawn as on the approved cards.
 
 ### D12. Listening in the plan
 
@@ -220,16 +222,19 @@ In `@nekotype/model/session`:
 - **The options:** `listeningOptions` of `lib/distractors.ts`, with the input of `recognitionOptions` without the strictness, takes the wrong ones in [the order of the spec](docs/spec/learning-sound.md#listening). "Differs only by ゛ or ゜" is: equal to the asked kana after `normalize('NFD')` without U+3099 and U+309A; of two such kana one is drawn. Each option has a `heardAs` of its own. With fewer than three wrong ones the task is a recall (`asRecall`).
 - **The run** is a `pickRun` of `model/choice.ts`. The event is `{ task: 'listening', key, ok, ms, hint: false, wrong, alt: null, misses: 0 }`; `ms` runs from the start of the sound and is never below 0.
 - **After a wrong choice** the answer is held, and `Answered.key` plays the right kana. The error is `choiceError(key, chosen)`, the line on how the two differ included.
-- **Comparing.** While it is held, the card chosen and the right one stay enabled, and `choose(index)` of either, by its number, a click or a tap, plays its kana, also with the switch off, because the learner asks for it. The other two cards do nothing. `use-session-input.ts` passes the digits on in `waiting` for this task.
+- **Comparing.** While it is held, the card chosen and the right one stay enabled, and `choose(index)` of either, by its number, a click or a tap, plays its kana, also with the switch off, because the learner asks for it. The other two cards do nothing. A speaker beside the romaji of a card says that it plays, so no line explains it. `use-session-input.ts` passes the digits on in `waiting` for this task.
 - **The screen** is `KanaTask` with the kind `recognition`:
-  - its `stage` is the button that plays, with the test id `task-listen`;
+  - its `stage` is the button that plays, a speaker alone, with the test id `task-listen`; under the speaker stands `space` but on a touch screen;
+  - after a right choice the button stays, and after a wrong one the romaji of the right kana takes its place, as after a recognition;
+  - below 640px the notice line is not shown, or a held answer would not fit above the keyboard;
   - `step` is `'ear'`, or the task that takes its place would keep its controller;
   - `options.ear` keeps `labels.show` and `showTouch`, here `can't listen now`, in the key line until the answer, as `options.meaning` keeps `I don't know`.
 - **Before the answer** nothing in the page names the kana asked: no text, name, attribute or address.
 
 ### D14. The kana details
 
-- **`listen`** is `ui/kana-listen.tsx` of `features/kana-details`, in a slot of `StrokeOrder` beside `draw`. It is there also when the strokes did not load.
+- **`listen`** is `ui/kana-listen.tsx` of `features/kana-details`, in a slot of `StrokeOrder` before `draw`, a secondary button of the same size with `SoundIcon` (D11). It is there also when the strokes did not load.
+  - Both buttons stand under the mnemonic. Below 640px, and at any width for a kana of two characters, which has two boxes, they stand in a row of their own under the boxes and the mnemonic. This also repairs `draw` of such a kana on a phone in Russian: it needs 126px, has 90, and the edge of the dialog cuts it.
   - When the dialog opens: `loadSounds(learnVoice.peek())`, then `load([key])`. The button is enabled once `has(key)`.
   - A press: `openAudio()`, then `play(key, () => true)`, because the audio may start to run a moment after the press.
   - Closing the dialog stops the sound.
@@ -237,13 +242,14 @@ In `@nekotype/model/session`:
 
 ### D15. The profile
 
-- **The rows** stand in `Learning()` after the strictness: `sound`, a `Switch` over `soundOn`, and `voice`, a `Segmented` over `learnVoice`. The voice can be chosen while the switch is off.
+- **The rows** stand in `Learning()` after the strictness: `sound`, a `Switch` over `soundOn`, and `voice`, a `Segmented` over `learnVoice`. The voice can be chosen while the switch is off. Each voice has `SoundIcon` before its name (`content` of the option), which says that a press is heard, so the hint does not.
+- **`Switch`** grows to 44px on a touch screen, knob and frame, where only its target should. No screen shows it yet, so it is repaired with its first use.
 - **`Segmented`** gains `onPress?: (value: T) => void`, called after `onChange` with the option of every click and arrow key, the chosen one too.
 - **A press on a voice:** `openAudio()`, `loadSounds(voice)`, `load(['hiragana:か'])`, then `play` with a `late` that is true while this voice is the last one pressed. A failure is silent.
 
 ### D16. The voices on `/about`
 
-A section between the sources and the terms, `ui/voices-section.tsx`, with the texts of §4 and links to both models: [Irodori-TTS](https://huggingface.co/Aratako/Irodori-TTS-v4-Small) (MIT) and [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) (Apache-2.0). It comes with the first sound the app plays ([ADR 140](docs/adr/140-kana-sounds-from-designed-voices-under-cc0.md)).
+A section between the sources and the terms, `ui/voices-section.tsx`, with the texts of §4: one sentence and three of the `Row`s that the sources have. A model is a link by its name, with its licence as text: [Irodori-TTS](https://huggingface.co/Aratako/Irodori-TTS-v4-Small) (MIT) and [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) (Apache-2.0). The sounds have a link to [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). It comes with the first sound the app plays ([ADR 140](docs/adr/140-kana-sounds-from-designed-voices-under-cc0.md)).
 
 ### D17. The mnemonics
 
@@ -352,49 +358,37 @@ export function wrongSpellings(text: string): readonly WrongSpelling[];
 
 ## 4. Design brief
 
-For the design session (M2), by the [design workflow](docs/design/workflow.md#a-design-session). Every state is drawn in both languages, at 1120px and at 360px; a state of a session at 360px has the 280px above the keyboard. Once the session is approved, a pull request removes this section and links the approved cards from the pull requests that build them.
+For the design session (M2), by the [design workflow](docs/design/workflow.md#a-design-session). Every state is drawn in both languages, at 1120px and at 360px; a state of a session at 360px has the 280px above the keyboard.
 
-**Two questions for the first round,** where the spec and the [book](docs/design/README.md) disagree; the book changes with the answer:
-
-- The switch in the session line is an icon alone, and the book allows an icon only next to a label. Recommended: an exception, because on a phone the line has no room for a word.
-- The largest thing of a listening task is the button that plays, and the book gives that place to the kana. Recommended: an exception for the tasks by ear, where the kana is what must not be shown.
-
-**Part A:**
-
-1. **The session line** with the switch, on and off: in a kana session, its round, a reading and a word session; on a phone beside `leave session`.
-2. **An introduction** with `listen again`: plain, with its row and mnemonic; of a kana with parts; of a katakana beside its hiragana. The same with the switch off, without it.
-3. **Listening** before the answer: four kana, one of them a yōon; `can't listen now` and `listen again`.
-4. **Listening answered:** right; wrong and held, with the romaji under the card chosen and the right one, a sign that these two play when pressed, the line on how they differ, with and without it, the promise and `next`.
-5. **The kana details:** `listen` beside `draw`, enabled and disabled; with the mnemonic column and without it; without the strokes; the row `by ear` with answers and without.
-6. **The profile:** the rows `sound` and `voice` after the strictness; the switch on and off, each voice chosen.
-7. **`/about`:** the section of the voices.
-
-**Part B:**
+Part A is approved: the cards of PRs 5–8 link its cards in the [workbench](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA). A card is also a file there, `frames/<card>/<variant>.<desktop or phone>.<en or ru>.html`, and `css/draft.css` holds what the app does not have yet. Part B is still to be drawn, with what part A decided on `listen again` (D11); once it is approved, a pull request does the same with it.
 
 8. **`Which one did you hear?`** before the answer, right, and wrong with each of its three lines; the longest spelling has 9 characters (ガソーリンスタンド).
-9. **The question by ear:** the word hidden, the four meanings, and three controls in the key line (`I don't know`, `listen again`, `can't listen now`), all of them buttons on a phone. Its answers are those of today.
+9. **The question by ear:** the word hidden and the large button in its place, the four meanings, and two controls in the key line (`I don't know`, `can't listen now`), both of them buttons on a phone. Its answers are those of today.
 10. **A rule introduction** with `listen again`.
 11. **The word card** with `listen` after the reading, enabled and disabled; before the reading, and for a word without a sound, it has no button.
 12. **A sentence,** its recall and its translation, each with `listen again`; on a phone their last row is full already.
 
 **Two states there are not.** Listening "with no sound", which phases.md lists, looks as any other: the task is given only when its sound is in, and a page cannot find out that a phone is silent, so `can't listen now` is always in sight. And nothing tells the screen that a sound is playing now.
 
-The texts the spec does not have:
+The texts the spec does not have, those of part A as approved:
 
-| Where                                          | English                                                                                                                         | Russian                                                                                                |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Profile, hint of `sound`                       | `Only on this device. Off also leaves out the tasks by ear.`                                                                    | `Только на этом устройстве. Если выключить, не будет и заданий на слух.`                               |
-| Profile, hint of `voice`                       | `Press a voice to hear it. A session already begun keeps its own.`                                                              | `Нажмите на голос, чтобы его услышать. Начатое занятие сохраняет свой.`                                |
-| Live region, listening                         | `which kana do you hear? keys 1 to 4, space to listen again`                                                                    | `какую кану вы слышите? клавиши от 1 до 4, пробел — ещё раз`                                           |
-| Name of a card that plays after a wrong choice | `{kana}, wrong, listen` and `{kana}, the right answer, listen`                                                                  | `{kana}, неверно, послушать` and `{kana}, правильный ответ, послушать`                                 |
-| `/about`, title                                | `Voices`                                                                                                                        | `Голоса`                                                                                               |
-| `/about`, text                                 | `The voices are synthetic: no recording of a person is in them. They were designed with Irodori-TTS and are read by Qwen3-TTS.` | `Голоса синтезированы: записей людей в них нет. Их создали с помощью Irodori-TTS, а читает Qwen3-TTS.` |
-| `/about`, licence of the sounds                | `the sounds are free for any use`                                                                                               | `звуки можно использовать как угодно`                                                                  |
-| Live region, `Which one did you hear?`         | `which one did you hear? keys 1 to 3, space to listen again`                                                                    | `что вы услышали? клавиши от 1 до 3, пробел — ещё раз`                                                 |
-| Its line for っ                                | `{long} doubles the consonant of {kana}, {short} does not`                                                                      | `в {long} согласная {kana} удвоена, в {short} — нет`                                                   |
-| Its line for a long vowel                      | `{long} has a long {kana}, {short} a short one`                                                                                 | `в {long} — долгая {kana}, в {short} — короткая`                                                       |
-| Its line for the voicing                       | `{word} has {kana}, {chosen} has {other}`                                                                                       | `в {word} — {kana}, в {chosen} — {other}`                                                              |
-| Live region, the question by ear               | `what does the word you hear mean? keys 1 to {count}, space to listen again`                                                    | `что значит слово, которое вы слышите? клавиши от 1 до {count}, пробел — ещё раз`                      |
+| Where                                                | English                                                                      | Russian                                                                           |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Session line, the state of the switch                | `sound is on`, `sound is off`                                                | `звук включён`, `звук выключен`                                                   |
+| Profile, hint of `sound`                             | `Only on this device. Off also leaves out the tasks by ear.`                 | `Только на этом устройстве. Если выключить, не будет и заданий на слух.`          |
+| Profile, hint of `voice`                             | `A session already begun keeps its own voice.`                               | `Начатое занятие сохраняет прежний голос.`                                        |
+| Live region, listening                               | `which kana do you hear? keys 1 to 4, space to listen again`                 | `какую кану вы слышите? клавиши от 1 до 4, пробел — ещё раз`                      |
+| Name of a card that plays after a wrong choice       | `{kana}, wrong, listen` and `{kana}, the right answer, listen`               | `{kana}, неверно, послушать` and `{kana}, правильный ответ, послушать`            |
+| `/about`, title                                      | `Voices`                                                                     | `Голоса`                                                                          |
+| `/about`, text                                       | `The voices are synthetic: no recording of a person is in them.`             | `Голоса синтезированы: записей людей в них нет.`                                  |
+| `/about`, under Irodori-TTS                          | `the design of the voices`                                                   | `создание голосов`                                                                |
+| `/about`, under Qwen3-TTS                            | `the reading of the kana`                                                    | `чтение каны`                                                                     |
+| `/about`, the row of the sounds and what is under it | `sounds`, `free for any use`                                                 | `звуки`, `можно использовать как угодно`                                          |
+| Live region, `Which one did you hear?`               | `which one did you hear? keys 1 to 3, space to listen again`                 | `что вы услышали? клавиши от 1 до 3, пробел — ещё раз`                            |
+| Its line for っ                                      | `{long} doubles the consonant of {kana}, {short} does not`                   | `в {long} согласная {kana} удвоена, в {short} — нет`                              |
+| Its line for a long vowel                            | `{long} has a long {kana}, {short} a short one`                              | `в {long} — долгая {kana}, в {short} — короткая`                                  |
+| Its line for the voicing                             | `{word} has {kana}, {chosen} has {other}`                                    | `в {word} — {kana}, в {chosen} — {other}`                                         |
+| Live region, the question by ear                     | `what does the word you hear mean? keys 1 to {count}, space to listen again` | `что значит слово, которое вы слышите? клавиши от 1 до {count}, пробел — ещё раз` |
 
 ## 5. Rules of the phase
 
@@ -416,7 +410,7 @@ Open the app on every device where you are signed in, with the network on, and c
 
 ### M2. The design session
 
-Ask an agent for the session of §4 and approve its rounds. Part A (states 1–7) blocks PR 5, part B (states 8–12) blocks PR 12, so the second half can wait for the trial.
+Ask an agent for the session of §4 and approve its rounds. Part A blocks PRs 5–8 and was approved on 2026-12-30. Part B (states 8–12) blocks PR 12, so it can wait for the trial.
 
 Before the second half answer [O22](docs/spec/open-items.md#before-or-during-p10): what the learner is told of a long vowel and of です. A new text needs its place in the drawing.
 
@@ -531,24 +525,26 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 
 - **Branch:** `p10-05-listen`. **Depends on:** PR 4, M2 (part A).
 - **Goal:** the first sound of the app: D14 without the row `by ear`, D16, `fakeSound` of D18 and the last check of D3.
+- **Approved cards:** [the details](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#details), [of a kana of two characters](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#details-two), [without a mnemonic and after a failure](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#details-others); [`/about`](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#about).
 - **Done when:**
   - unit tests of the button: disabled until the sound is in and after a failure, asked again at the next opening, there without the strokes; closing the dialog stops the sound;
   - e2e with `fakeSound` (acceptance 7): `listen` with `Tab`, `Enter` and `Space` from the table, the home, the summary and the word card, the focus staying on it, in the voice of the settings;
-  - `check-budget.mjs` fails on a build without sounds; `lazy-chunks.spec.ts`: no first load asks for a sound or an address; budgets before and after; `design:build` with the states 5 and 7;
+  - `check-budget.mjs` fails on a build without sounds; `lazy-chunks.spec.ts`: no first load asks for a sound or an address; budgets before and after; `design:build` with the states of its cards;
   - preview: `listen` in Chromium and Safari, and `/about` names both models (acceptance 10, its first half).
-- **Spec:** `learning-sound.md` ("The kana details"), progress.md ("Kana details"), content.md ("Attribution and reporting"), navigation.md ("Screens"), quality.md ("Budgets", "Tests"); `docs/architecture/pages.md` and `quality-gates.md`.
+- **Spec:** `learning-sound.md` ("The kana details"), progress.md ("Kana details"), content.md ("Attribution and reporting"), navigation.md ("Screens"), quality.md ("Budgets", "Tests"); the book (a third icon); `docs/architecture/pages.md` and `quality-gates.md`.
 - **Size:** about 600 lines.
 
 ### PR 6 — The sounds of a session
 
 - **Branch:** `p10-06-session-sounds`. **Depends on:** PR 5, M3 before the merge.
 - **Goal:** D9, D10, `soundOn` of D6, the switch of D11, and of D18 `soundOff`, `fakeAudio()` and the latency test. Every kana is heard; none is asked by ear.
+- **Approved cards:** the switch [in a session](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#session-line) and [in the other ones](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#session-line-elsewhere).
 - **Done when:**
   - unit tests with `fakeAudio()` (acceptance 2): each row of the [spec's table](docs/spec/learning-sound.md#what-is-heard-in-a-session) but listening, after a right, a wrong and a revealed answer; the sound of an introduction waits for the end of the last one and for its file, and is dropped by an answer; nothing by itself with the switch off; the test silent;
   - unit tests (acceptance 8): with a sound that is missing, fails or is late the phases change at the times of a silent session;
   - unit tests of `soundGroups` and `askForSounds`: the order, `saveData`, the switch off and turned on; the switch survives "Reset progress" and changes no document (acceptance 6, the switch);
   - e2e: the first session plays あ as it appears; `listen` of the details sounds with the switch off (acceptance 7); `e2e:latency` with the switch on and off (acceptance 8);
-  - budgets before and after; `design:build` with the state 1; preview: M3 (acceptance 9), its result in the description.
+  - budgets before and after; `design:build` with the states of its cards; preview: M3 (acceptance 9), its result in the description.
 - **Spec:** `learning-sound.md` ("What is heard in a session", "Loading and playing"), learning.md ("Audio"), storage-sync.md ("Local storage (D18)"), frontend.md ("Loading"), quality.md ("Latency measurement"), architecture.md ("Key technical decisions"); the book (an icon alone); `docs/architecture/learn-session.md` and `learn-screens.md`.
 - **Size:** about 900 lines.
 
@@ -556,26 +552,28 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 
 - **Branch:** `p10-07-controls`. **Depends on:** PR 6.
 - **Goal:** D15, `setLearnVoice` of D6, and `listen again` of D11 in an introduction. The hint of `sound` has its first sentence alone; PR 8 adds the second.
+- **Approved cards:** [an introduction](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#introduction) and [its other forms](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#introduction-others); [the profile](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#profile) and [the same with the switch off](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#profile-others).
 - **Done when:**
   - unit tests (acceptance 6): a press on either voice plays か in it, the chosen one too, by a click and by the arrows, also with the switch off; the last one pressed is heard; the voice goes with the next batch and arrives by a pull; a session that runs keeps its voice;
   - unit tests of an introduction: `Space` and the button play its sound again, a key held down once; neither is there with the switch off; no component renders;
-  - budgets before and after; `design:build` with the states 2 and 6;
+  - budgets before and after; `design:build` with the states of its cards; the box of `Switch` is as high on a touch screen as with a mouse, its target 44px;
   - preview: both voices, then a session in the other one with `Space` in its introductions; the sound off here and on in another browser.
-- **Spec:** `learning-sound.md` ("The voice and the switch", "The controls in a session"), navigation.md ("The profile"), learning-tasks.md ("Introductions and mnemonics"), frontend.md ("Keyboard"); the guides of `Switch` and `Segmented`; `docs/architecture/pages.md`, `entities.md` and `learn-screens.md`.
+- **Spec:** `learning-sound.md` ("The voice and the switch", "The controls in a session"), navigation.md ("The profile"), learning-tasks.md ("Introductions and mnemonics"), frontend.md ("Keyboard"); the book (the speaker beside a romaji stands alone); the guides of `Switch` and `Segmented`; `docs/architecture/pages.md`, `entities.md` and `learn-screens.md`.
 - **Size:** about 650 lines.
 
 ### PR 8 — Listening
 
 - **Branch:** `p10-08-listening`. **Depends on:** PRs 3, 7.
 - **Goal:** D13, `can't listen now` of D11, the row `by ear` of D14 and `answer()` of D18: the tasks by ear are on.
+- **Approved cards:** [before the answer](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#listening), [right](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#listening-right), [wrong](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#listening-wrong), [wrong with the line on how the two differ](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#listening-wrong-line); the row `by ear` in [the details](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#details).
 - **Done when:**
   - unit tests of the options (acceptance 4): their order, か among those of が, no two that sound the same, in either strictness, a recall when there are too few;
   - unit tests of the task (acceptance 2, its row): the event and its time from the start of the sound; after a wrong choice the right kana plays and each of the two cards plays its own; nothing in the page names the kana before the answer, in both languages;
   - unit tests of `can't listen now` (acceptance 5) by `Esc`, by the button and by the switch: no event, no error, the build か + ゛ in place of が under the same number, none by ear afterwards; the row `by ear` with answers and without;
   - e2e with `fakeSound`: a session by the keyboard alone, and one by taps (`@mobile`), each with a right, a wrong and a refused listening; both states of the held answer above 280px at 360px, in both languages;
-  - budgets and `e2e:latency` before and after; `design:build` with the states 3 and 4 and the row of 5;
+  - budgets and `e2e:latency` before and after; `design:build` with the states of its cards;
   - preview: the first session asks by ear once four kana are introduced; in it `can't listen now`, and the switch turned off during a task by ear.
-- **Spec:** `learning-sound.md` ("Listening", "The controls in a session"), learning-tasks.md ("Choices"), learning.md ("Recognition options"), learning-session.md ("The course of a session"), progress.md ("Kana details"); the book (the largest thing of a task by ear); `docs/architecture/learn-session.md`, `learn-screens.md` and `pages.md`.
+- **Spec:** `learning-sound.md` ("Listening", "The controls in a session"), learning-tasks.md ("Choices"), learning.md ("Recognition options"), learning-session.md ("The course of a session"), progress.md ("Kana details"); the book (the largest thing of a task by ear, and the speaker on a card that plays); `docs/architecture/learn-session.md`, `learn-screens.md` and `pages.md`.
 - **Size:** about 900 lines.
 
 ### PR 9 — The mnemonics by ear
