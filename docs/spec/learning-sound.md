@@ -1,6 +1,6 @@
 # Learning: sound
 
-How kana, words and sentences are heard, and how they are asked by ear. **Everything here is planned (P10); none of it is built.** What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
+How kana, words and sentences are heard, and how they are asked by ear. **Of this only the ground is built:** the names of the sounds and the files of the kana in the app. Nothing plays yet; the rest is planned (P10). What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
 
 Until P10 a learner meets every kana and word through romaji and never hears one. The kana come first (part A of the phase); [the words and the sentences](#words-and-sentences) are its part B, which waits for [a trial of the voices](phases.md#the-trial-of-the-voices).
 
@@ -114,10 +114,10 @@ Each word introduced in the session comes back once in its round ([The word sess
 
 ## Architecture notes
 
-- **`packages/engine`:** a kana entry has a `sound`, the name of its file. It is its first spelling, except ぢ, づ and を. The matcher never reads it.
+- **`packages/engine`:** a kana entry has a `sound`, the name of its file. It is its first spelling, except ぢ, づ and を. The matcher never reads it. `soundOf` gives the name of a kana, and `heardAs` one name for the kana that sound alike.
 - **`packages/model`:** the listening task in the session plan, its count in the statistics, `pair` without effects. The plan is told which sounds can be heard and asks nothing of the browser.
 - **`packages/sim`:** `run p10`, planned (P10), prints the lines of [acceptance 3](phases.md#acceptance) with listening answered as a recognition.
-- **`packages/content`:** the build takes the files of `kana-sounds/mp3` and stops when a kana of the table has no file in a voice.
+- **`packages/content`:** the build copies the files of `kana-sounds/mp3` into the app and stops on a missing one and on one that no kana names ([content.md](content.md#build-checks)).
 - **`apps/web`:** the provider in `shared/lib/audio`, planned (P10), is a chunk of its own in place of the silent one. `play` stays without a result and without an error.
   - **Tests by ear.** The e2e tests (`e2e/lib/learn.ts`) and the scenarios of the design build (`design/app.ts`) find the right option by the romaji on the screen, and [listening](#listening) shows none. They need a provider that plays nothing and says which kana was asked, by a way that does not put the answer into the page. The sound is on by default, so the tests there are now run with the switch off, or listening takes the place of the tasks they expect.
   - **The voice** plays when it is pressed again, and `Segmented` reports only a change: it needs a way to say that the chosen option was pressed.

@@ -11,7 +11,7 @@ nekotype/
 ├── functions/
 │   └── api/[[route]].ts   Pages Functions entry point; imports apps/api
 ├── packages/
-│   ├── engine/     @nekotype/engine: input engine, kana tables (with the sound of each kana from P10), visually-similar kana table; zero dependencies
+│   ├── engine/     @nekotype/engine: input engine, kana tables (with the name of each kana's sound), visually-similar kana table; zero dependencies
 │   ├── model/      @nekotype/model: the knowledge model of P7 (FSRS-6, items, grades, the fold of the answer log, the planner, statistics and the learn view, the forecast); pure TypeScript for the browser, a Worker and Node; entry points: . and /testing (event builders and the synthetic log, for tests and measurements)
 │   ├── content/    @nekotype/content: dictionary build scripts → JSON chunks; not part of the runtime
 │   ├── shared/     @nekotype/shared; entry points: /types, /runtime (type guards, the codec of log pages, the settings merge, sync constants), /schemas (valibot, server only), /testing (generated test data; for tests and measurements only)

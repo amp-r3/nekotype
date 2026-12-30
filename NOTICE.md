@@ -8,7 +8,7 @@ This repository contains material under four different terms. A file is covered 
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------- |
 | The Nekotype brand and mascot (list below)                  | All rights reserved                                                                            | [BRAND.md](BRAND.md)                   |
 | Fonts                                                       | SIL Open Font License 1.1 (`OFL-1.1`)                                                          | the `OFL-*.txt` file next to each font |
-| The kana sounds: `packages/content/kana-sounds/mp3/`        | Creative Commons Zero 1.0 (`CC0-1.0`)                                                          | [below](#kana-sounds)                  |
+| The kana sounds ([files](#kana-sounds))                     | Creative Commons Zero 1.0 (`CC0-1.0`)                                                          | [below](#kana-sounds)                  |
 | Everything else: source code, tests, tooling, documentation | GNU Affero General Public License v3.0 only (`AGPL-3.0-only`), with the additional terms below | [LICENSE](LICENSE)                     |
 
 ## The brand and mascot
@@ -35,7 +35,7 @@ Not covered by the AGPL. Each font keeps the copyright of its authors and is lic
 
 ## Kana sounds
 
-Not covered by the AGPL. The files in `packages/content/kana-sounds/mp3/` are synthetic voices made for the project with Irodori-TTS and Qwen3-TTS; no recording of a person was used. To the extent possible under law, amp-r3 has waived all copyright and related rights to them under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
+Not covered by the AGPL. The files in `packages/content/kana-sounds/mp3/` and their copies in `apps/web/src/entities/prompt/content/sounds/` are synthetic voices made for the project with Irodori-TTS and Qwen3-TTS; no recording of a person was used. To the extent possible under law, amp-r3 has waived all copyright and related rights to them under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
 
 ## Mirrored content sources
 

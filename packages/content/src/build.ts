@@ -19,6 +19,7 @@ import {
 import { hintParticles, parseWordParticles } from './particles';
 import { RUSSIAN_FILES, buildRussian, readRussianTable, russianCounts } from './russian-meanings';
 import { SENTENCES_FILE, buildSentences, readSentenceTable, type SentenceRow } from './sentences';
+import { SOUND_SOURCE, SOUND_TARGET, readSounds, writeSounds } from './sounds';
 import { loadSources, type Sources } from './sources';
 import { bzip2Lines, checkAgainstExport } from './tatoeba';
 import {
@@ -37,7 +38,9 @@ import { SET_FILE, buildWordSet, readSetTables, setCounts } from './word-set';
 // reports, and the chunks of the hand-written tables: the set of words, the sentences and the
 // Russian meanings of the other words. Run by hand, never in CI (it needs .cache/). `--strokes`
 // builds the stroke chunks alone, `--set` the chunks of the tables alone (without .cache/); both
-// keep the other committed chunks. The full build alone compares the sentences with Tatoeba.
+// keep the other committed chunks. The full build alone compares the sentences with Tatoeba. Every
+// mode copies the kana sounds into the app, and `--sounds` does nothing else; the manifest and its
+// `contentVersion` leave them out.
 const CACHE = new URL('../.cache/', import.meta.url);
 const PACKAGE = new URL('../', import.meta.url);
 const CONTENT = new URL('../../../apps/web/src/entities/prompt/content/', import.meta.url);
@@ -187,7 +190,21 @@ function buildSetContent(words: ReadonlyMap<string, string>): SetContent {
 async function main(): Promise<void> {
   const setOnly = process.argv.includes('--set');
   const strokesOnly = process.argv.includes('--strokes');
-  if (setOnly && strokesOnly) throw new Error('give --set or --strokes, not both');
+  const soundsOnly = process.argv.includes('--sounds');
+  if ([setOnly, strokesOnly, soundsOnly].filter(Boolean).length > 1) {
+    throw new Error('give one of --set, --strokes and --sounds');
+  }
+
+  // Read before the other steps: a missing or an extra file stops the build before it writes.
+  const sounds = readSounds(SOUND_SOURCE);
+  const copySounds = (): void => {
+    writeSounds(SOUND_TARGET, sounds);
+    console.log(`kana sounds:      ${sounds.size} files`);
+  };
+  if (soundsOnly) {
+    copySounds();
+    return;
+  }
 
   const strokes = setOnly
     ? { ...committed(STROKE_FILES, countKeys(STROKE_FILES)), audit: null }
@@ -226,6 +243,7 @@ async function main(): Promise<void> {
     await writeFile(new URL('audit-origins.svg', PACKAGE), strokes.audit);
   }
   await words.writeReports(manifest.contentVersion, sizes);
+  copySounds();
 
   console.log(`contentVersion:   ${manifest.contentVersion}`);
   for (const [name, size] of Object.entries(sizes)) {
