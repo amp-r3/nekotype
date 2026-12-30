@@ -12,5 +12,5 @@ export const basicRows: readonly KanaRow[] = rowsOf('basic', [
   ['m', 'まマ ma|みミ mi|むム mu|めメ me|もモ mo'],
   ['y', 'やヤ ya|ゆユ yu|よヨ yo'],
   ['r', 'らラ ra|りリ ri|るル ru|れレ re|ろロ ro'],
-  ['w_n', "わワ wa|をヲ wo/o|んン nn,n'/n", 'Wa - Wo - N'],
+  ['w_n', "わワ wa|をヲ wo/o o|んン nn,n'/n", 'Wa - Wo - N'],
 ]);

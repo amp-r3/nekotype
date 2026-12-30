@@ -12,12 +12,17 @@ export const BUDGETS = {
   totalFirstLoadKb: 160,
   lazyRouteGzipKb: 25,
   contentGzipKb: 40,
+  kanaSoundKb: 10,
 };
 
 // A lazy chunk is a content chunk when its source lives under a `content` directory (the generated
 // JSON of `entities/prompt/content/`); every other lazy chunk is a route chunk. A content chunk has
 // its own limit, and is loaded by a dynamic import that no first load and no screen waits for.
 const CONTENT_SOURCE = /(^|\/)content\//;
+
+// A sound is a file of its own, listed in the manifest by its source under `content/sounds/`, with
+// the folder of its voice. Each is fetched alone, and none with the first load (P10 plan, D3).
+const SOUND_SOURCE = /(^|\/)content\/sounds\/([^/]+)\//;
 
 // The global the probe publishes; it appears in no other place of the application.
 export const PROBE_MARKER = '__nekotypeProbe';
@@ -187,6 +192,9 @@ export function checkBudget(distDir) {
     for (const asset of chunk.assets ?? []) {
       if (asset.endsWith('.woff2')) initialFonts.add(asset);
       if (asset.endsWith('.svg')) initialSvgs.add(asset);
+      if (asset.endsWith('.mp3')) {
+        failures.push(`The sound ${asset} is in the initial chunk: no sound is in the first load`);
+      }
     }
   }
   for (const css of cssFiles) {
@@ -337,7 +345,26 @@ export function checkBudget(distDir) {
     }
   }
 
-  // 5. The kana font is preloaded. A preload that is missing makes the first frame wait to find
+  // 5. The sounds, by their size on the disk: they are compressed already.
+  const voices = new Map();
+  for (const [key, chunk] of Object.entries(manifest)) {
+    const source = chunk.src ?? key;
+    const voice = SOUND_SOURCE.exec(source)?.[2];
+    if (voice === undefined) continue;
+    const bytes = statSync(join(distDir, chunk.file)).size;
+    const { files, largest } = voices.get(voice) ?? { files: 0, largest: 0 };
+    voices.set(voice, { files: files + 1, largest: Math.max(largest, bytes) });
+    if (kb(bytes) > BUDGETS.kanaSoundKb) {
+      failures.push(
+        `Sound ${source} exceeded budget (${kb(bytes).toFixed(2)} KB > ${BUDGETS.kanaSoundKb} KB)`,
+      );
+    }
+  }
+  for (const [voice, { files, largest }] of voices) {
+    log(`[sound] ${voice}: ${files} files, the largest ${fmt(largest)}`);
+  }
+
+  // 6. The kana font is preloaded. A preload that is missing makes the first frame wait to find
   // out that it needs the font; one that names a file that is not there, or lacks `crossorigin`
   // (a font is fetched in CORS mode, so without it the file is requested twice), is worse.
   if (existsSync(htmlPath)) {
@@ -363,7 +390,7 @@ export function checkBudget(distDir) {
     }
   }
 
-  // 6. The latency probe belongs to the test build (docs/spec/quality.md). It is behind a build
+  // 7. The latency probe belongs to the test build (docs/spec/quality.md). It is behind a build
   // constant and must be gone from what is deployed: it adds a frame callback and a task per key.
   const assetFiles = existsSync(assetsDir) ? readdirSync(assetsDir) : [];
   for (const file of assetFiles.filter((name) => name.endsWith('.js'))) {

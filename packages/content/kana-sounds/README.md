@@ -1,6 +1,6 @@
 # Kana sounds
 
-The sound of every kana in two synthetic voices, **male** and **calm** (female), with the record of how each file was made and the tools that make it. P10 takes its sounds from here (planned (P10)): the app, the build and the tests do not read this folder yet. How the voices were found and judged is in the [research note](../../../docs/research/2026-12-28-p10-kana-voices.md); why they are the sounds of P10, in [ADR 140](../../../docs/adr/140-kana-sounds-from-designed-voices-under-cc0.md).
+The sound of every kana in two synthetic voices, **male** and **calm** (female), with the record of how each file was made and the tools that make it. These are the sounds of P10: the content build copies `mp3/` into the app ([Kana sounds](../README.md#kana-sounds)), which does not play them yet (planned (P10)). How the voices were found and judged is in the [research note](../../../docs/research/2026-12-28-p10-kana-voices.md); why they are the sounds of P10, in [ADR 140](../../../docs/adr/140-kana-sounds-from-designed-voices-under-cc0.md).
 
 ## State
 
@@ -32,7 +32,7 @@ For the next time `tools/offer.py` puts new variants on the page:
 - **Names** are the romaji of the kana table. The less obvious ones: `nn` is ん, `who` ウォ, `thi` ティ, `dhi` ディ, `twu` トゥ, `dwu` ドゥ, `thu` テュ, `dhu` デュ.
 - **State** in `sounds.tsv`: `accepted` was heard by the maintainer, `waiting` is variant 1 until one is chosen, `variant` is a file of `calm-variants`.
 - **`place`** is the number of the sound in its reading, from 1.
-- **The tools are research scripts.** They leave with the pull request that records the decision on the sounds, or with the next one ([ADR 134](../../../docs/adr/134-staged-checks-before-a-commit-and-research-scripts-removed.md)).
+- **The tools are research scripts.** They stay until P10 closes, for the trial of the voices on words and sentences ([Phases](../../../docs/spec/phases.md#the-trial-of-the-voices)).
 
 ## Set up
 
@@ -113,7 +113,7 @@ The finished sounds are in the folder `final` of the work folder, as WAV and MP3
 ## Change the files
 
 - **Another format or bitrate:** run `render.py`, which leaves every sound as WAV in the folder `again` of the work folder, and encode those. The files in `mp3/` were made with `ffmpeg -i ve.wav -ac 1 -c:a libmp3lame -b:a 96k ve.mp3`.
-- **After any change** `python3 tools/levels.py` prints the loudness, the start and the size of every folder. Every file has one loudness (−19.5 dB, K-weighted, over its loudest 170 ms), starts within 40 ms and is under 10 KB.
+- **After any change** run `pnpm --filter @nekotype/content run generate --sounds` and commit the copies, or a test fails. `python3 tools/levels.py` prints the loudness, the start and the size of every folder. Every file has one loudness (−19.5 dB, K-weighted, over its loudest 170 ms), starts within 40 ms and is under 10 KB.
 
 ## Licence
 

@@ -74,6 +74,9 @@ type Fixture = {
   sessionPlan?: 'lazy' | 'initial' | 'route' | 'model' | 'absent';
   // A content chunk where it may not be: folded into the first load, or a static import of a route.
   content?: 'initial' | 'route';
+  // Sound files, an asset each, named by the chunk that holds their addresses: a lazy one, or the
+  // initial one.
+  sounds?: { voice: string; kb: number; initial?: boolean }[];
 };
 
 const dirs: string[] = [];
@@ -311,6 +314,24 @@ function makeDist(f: Fixture): string {
         src: 'src/pages/about/index.ts',
         isDynamicEntry: true,
         imports: [src],
+      };
+    }
+  }
+  for (const [i, sound] of (f.sounds ?? []).entries()) {
+    const src = `src/entities/prompt/content/sounds/${sound.voice}/kana${i}.mp3`;
+    const file = `assets/kana${i}.mp3`;
+    write(root, file, blob(sound.kb));
+    manifest[src] = { file, src };
+    if (sound.initial === true) {
+      entry.assets = [...(entry.assets ?? []), file];
+    } else {
+      write(root, `assets/${sound.voice}.js`, blob(1));
+      const addresses = `src/entities/prompt/model/sounds/${sound.voice}.ts`;
+      manifest[addresses] = {
+        file: `assets/${sound.voice}.js`,
+        src: addresses,
+        isDynamicEntry: true,
+        assets: [...(manifest[addresses]?.assets ?? []), file],
       };
     }
   }
@@ -620,6 +641,42 @@ describe('check-budget', () => {
     // the old check looked for "words" or "phrases" in the file name
     expect(failuresFor({ lazy: [{ src: 'src/pages/wordsmith/index.ts', kb: 30 }] })).toEqual([
       expect.stringContaining('Lazy route chunk'),
+    ]);
+  });
+
+  it('reports the sounds of each voice: their number and the largest', () => {
+    const { failures, lines } = checkBudget(
+      makeDist({
+        sounds: [
+          { voice: 'calm', kb: 4 },
+          { voice: 'calm', kb: 9 },
+          { voice: 'male', kb: 2 },
+        ],
+      }),
+    );
+    expect(failures).toEqual([]);
+    expect(lines.filter((line) => line.startsWith('[sound]'))).toEqual([
+      '[sound] calm: 2 files, the largest 9.00 KB',
+      '[sound] male: 1 files, the largest 2.00 KB',
+    ]);
+  });
+
+  it('fails for a sound over 10 KB and names it', () => {
+    expect(
+      failuresFor({
+        sounds: [
+          { voice: 'calm', kb: 10 },
+          { voice: 'male', kb: 11 },
+        ],
+      }),
+    ).toEqual([
+      'Sound src/entities/prompt/content/sounds/male/kana1.mp3 exceeded budget (11.00 KB > 10 KB)',
+    ]);
+  });
+
+  it('fails when a sound is in the initial chunk', () => {
+    expect(failuresFor({ sounds: [{ voice: 'calm', kb: 4, initial: true }] })).toEqual([
+      'The sound assets/kana0.mp3 is in the initial chunk: no sound is in the first load',
     ]);
   });
 

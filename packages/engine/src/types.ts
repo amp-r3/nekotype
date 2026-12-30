@@ -20,11 +20,14 @@ export type KanaEntry = {
   readonly learner: readonly string[];
 };
 
+// A kana of a selectable row has a sound: the name of its file. The matcher never reads it.
+export type SoundedEntry = KanaEntry & { readonly sound: string };
+
 export type KanaRow = {
   readonly id: RowId;
   readonly name: string;
   readonly category: RowCategory;
-  readonly entries: readonly KanaEntry[];
+  readonly entries: readonly SoundedEntry[];
 };
 
 export type KanaTable = readonly KanaRow[];

@@ -9,31 +9,36 @@
           "hiragana": "あ",
           "katakana": "ア",
           "ime": ["a"],
-          "learner": []
+          "learner": [],
+          "sound": "a"
         },
         {
           "hiragana": "い",
           "katakana": "イ",
           "ime": ["i"],
-          "learner": []
+          "learner": [],
+          "sound": "i"
         },
         {
           "hiragana": "う",
           "katakana": "ウ",
           "ime": ["u"],
-          "learner": []
+          "learner": [],
+          "sound": "u"
         },
         {
           "hiragana": "え",
           "katakana": "エ",
           "ime": ["e"],
-          "learner": []
+          "learner": [],
+          "sound": "e"
         },
         {
           "hiragana": "お",
           "katakana": "オ",
           "ime": ["o"],
-          "learner": []
+          "learner": [],
+          "sound": "o"
         }
       ]
     },
@@ -46,31 +51,36 @@
           "hiragana": "か",
           "katakana": "カ",
           "ime": ["ka"],
-          "learner": []
+          "learner": [],
+          "sound": "ka"
         },
         {
           "hiragana": "き",
           "katakana": "キ",
           "ime": ["ki"],
-          "learner": []
+          "learner": [],
+          "sound": "ki"
         },
         {
           "hiragana": "く",
           "katakana": "ク",
           "ime": ["ku"],
-          "learner": []
+          "learner": [],
+          "sound": "ku"
         },
         {
           "hiragana": "け",
           "katakana": "ケ",
           "ime": ["ke"],
-          "learner": []
+          "learner": [],
+          "sound": "ke"
         },
         {
           "hiragana": "こ",
           "katakana": "コ",
           "ime": ["ko"],
-          "learner": []
+          "learner": [],
+          "sound": "ko"
         }
       ]
     },
@@ -83,31 +93,36 @@
           "hiragana": "さ",
           "katakana": "サ",
           "ime": ["sa"],
-          "learner": []
+          "learner": [],
+          "sound": "sa"
         },
         {
           "hiragana": "し",
           "katakana": "シ",
           "ime": ["shi", "si"],
-          "learner": []
+          "learner": [],
+          "sound": "shi"
         },
         {
           "hiragana": "す",
           "katakana": "ス",
           "ime": ["su"],
-          "learner": []
+          "learner": [],
+          "sound": "su"
         },
         {
           "hiragana": "せ",
           "katakana": "セ",
           "ime": ["se"],
-          "learner": []
+          "learner": [],
+          "sound": "se"
         },
         {
           "hiragana": "そ",
           "katakana": "ソ",
           "ime": ["so"],
-          "learner": []
+          "learner": [],
+          "sound": "so"
         }
       ]
     },
@@ -120,31 +135,36 @@
           "hiragana": "た",
           "katakana": "タ",
           "ime": ["ta"],
-          "learner": []
+          "learner": [],
+          "sound": "ta"
         },
         {
           "hiragana": "ち",
           "katakana": "チ",
           "ime": ["chi", "ti"],
-          "learner": []
+          "learner": [],
+          "sound": "chi"
         },
         {
           "hiragana": "つ",
           "katakana": "ツ",
           "ime": ["tsu", "tu"],
-          "learner": []
+          "learner": [],
+          "sound": "tsu"
         },
         {
           "hiragana": "て",
           "katakana": "テ",
           "ime": ["te"],
-          "learner": []
+          "learner": [],
+          "sound": "te"
         },
         {
           "hiragana": "と",
           "katakana": "ト",
           "ime": ["to"],
-          "learner": []
+          "learner": [],
+          "sound": "to"
         }
       ]
     },
@@ -157,31 +177,36 @@
           "hiragana": "な",
           "katakana": "ナ",
           "ime": ["na"],
-          "learner": []
+          "learner": [],
+          "sound": "na"
         },
         {
           "hiragana": "に",
           "katakana": "ニ",
           "ime": ["ni"],
-          "learner": []
+          "learner": [],
+          "sound": "ni"
         },
         {
           "hiragana": "ぬ",
           "katakana": "ヌ",
           "ime": ["nu"],
-          "learner": []
+          "learner": [],
+          "sound": "nu"
         },
         {
           "hiragana": "ね",
           "katakana": "ネ",
           "ime": ["ne"],
-          "learner": []
+          "learner": [],
+          "sound": "ne"
         },
         {
           "hiragana": "の",
           "katakana": "ノ",
           "ime": ["no"],
-          "learner": []
+          "learner": [],
+          "sound": "no"
         }
       ]
     },
@@ -194,31 +219,36 @@
           "hiragana": "は",
           "katakana": "ハ",
           "ime": ["ha"],
-          "learner": []
+          "learner": [],
+          "sound": "ha"
         },
         {
           "hiragana": "ひ",
           "katakana": "ヒ",
           "ime": ["hi"],
-          "learner": []
+          "learner": [],
+          "sound": "hi"
         },
         {
           "hiragana": "ふ",
           "katakana": "フ",
           "ime": ["fu", "hu"],
-          "learner": []
+          "learner": [],
+          "sound": "fu"
         },
         {
           "hiragana": "へ",
           "katakana": "ヘ",
           "ime": ["he"],
-          "learner": []
+          "learner": [],
+          "sound": "he"
         },
         {
           "hiragana": "ほ",
           "katakana": "ホ",
           "ime": ["ho"],
-          "learner": []
+          "learner": [],
+          "sound": "ho"
         }
       ]
     },
@@ -231,31 +261,36 @@
           "hiragana": "ま",
           "katakana": "マ",
           "ime": ["ma"],
-          "learner": []
+          "learner": [],
+          "sound": "ma"
         },
         {
           "hiragana": "み",
           "katakana": "ミ",
           "ime": ["mi"],
-          "learner": []
+          "learner": [],
+          "sound": "mi"
         },
         {
           "hiragana": "む",
           "katakana": "ム",
           "ime": ["mu"],
-          "learner": []
+          "learner": [],
+          "sound": "mu"
         },
         {
           "hiragana": "め",
           "katakana": "メ",
           "ime": ["me"],
-          "learner": []
+          "learner": [],
+          "sound": "me"
         },
         {
           "hiragana": "も",
           "katakana": "モ",
           "ime": ["mo"],
-          "learner": []
+          "learner": [],
+          "sound": "mo"
         }
       ]
     },
@@ -268,19 +303,22 @@
           "hiragana": "や",
           "katakana": "ヤ",
           "ime": ["ya"],
-          "learner": []
+          "learner": [],
+          "sound": "ya"
         },
         {
           "hiragana": "ゆ",
           "katakana": "ユ",
           "ime": ["yu"],
-          "learner": []
+          "learner": [],
+          "sound": "yu"
         },
         {
           "hiragana": "よ",
           "katakana": "ヨ",
           "ime": ["yo"],
-          "learner": []
+          "learner": [],
+          "sound": "yo"
         }
       ]
     },
@@ -293,31 +331,36 @@
           "hiragana": "ら",
           "katakana": "ラ",
           "ime": ["ra"],
-          "learner": []
+          "learner": [],
+          "sound": "ra"
         },
         {
           "hiragana": "り",
           "katakana": "リ",
           "ime": ["ri"],
-          "learner": []
+          "learner": [],
+          "sound": "ri"
         },
         {
           "hiragana": "る",
           "katakana": "ル",
           "ime": ["ru"],
-          "learner": []
+          "learner": [],
+          "sound": "ru"
         },
         {
           "hiragana": "れ",
           "katakana": "レ",
           "ime": ["re"],
-          "learner": []
+          "learner": [],
+          "sound": "re"
         },
         {
           "hiragana": "ろ",
           "katakana": "ロ",
           "ime": ["ro"],
-          "learner": []
+          "learner": [],
+          "sound": "ro"
         }
       ]
     },
@@ -330,19 +373,22 @@
           "hiragana": "わ",
           "katakana": "ワ",
           "ime": ["wa"],
-          "learner": []
+          "learner": [],
+          "sound": "wa"
         },
         {
           "hiragana": "を",
           "katakana": "ヲ",
           "ime": ["wo"],
-          "learner": ["o"]
+          "learner": ["o"],
+          "sound": "o"
         },
         {
           "hiragana": "ん",
           "katakana": "ン",
           "ime": ["nn", "n'"],
-          "learner": ["n"]
+          "learner": ["n"],
+          "sound": "nn"
         }
       ]
     }
@@ -357,31 +403,36 @@
           "hiragana": "が",
           "katakana": "ガ",
           "ime": ["ga"],
-          "learner": []
+          "learner": [],
+          "sound": "ga"
         },
         {
           "hiragana": "ぎ",
           "katakana": "ギ",
           "ime": ["gi"],
-          "learner": []
+          "learner": [],
+          "sound": "gi"
         },
         {
           "hiragana": "ぐ",
           "katakana": "グ",
           "ime": ["gu"],
-          "learner": []
+          "learner": [],
+          "sound": "gu"
         },
         {
           "hiragana": "げ",
           "katakana": "ゲ",
           "ime": ["ge"],
-          "learner": []
+          "learner": [],
+          "sound": "ge"
         },
         {
           "hiragana": "ご",
           "katakana": "ゴ",
           "ime": ["go"],
-          "learner": []
+          "learner": [],
+          "sound": "go"
         }
       ]
     },
@@ -394,31 +445,36 @@
           "hiragana": "ざ",
           "katakana": "ザ",
           "ime": ["za"],
-          "learner": []
+          "learner": [],
+          "sound": "za"
         },
         {
           "hiragana": "じ",
           "katakana": "ジ",
           "ime": ["ji", "zi"],
-          "learner": []
+          "learner": [],
+          "sound": "ji"
         },
         {
           "hiragana": "ず",
           "katakana": "ズ",
           "ime": ["zu"],
-          "learner": []
+          "learner": [],
+          "sound": "zu"
         },
         {
           "hiragana": "ぜ",
           "katakana": "ゼ",
           "ime": ["ze"],
-          "learner": []
+          "learner": [],
+          "sound": "ze"
         },
         {
           "hiragana": "ぞ",
           "katakana": "ゾ",
           "ime": ["zo"],
-          "learner": []
+          "learner": [],
+          "sound": "zo"
         }
       ]
     },
@@ -431,31 +487,36 @@
           "hiragana": "だ",
           "katakana": "ダ",
           "ime": ["da"],
-          "learner": []
+          "learner": [],
+          "sound": "da"
         },
         {
           "hiragana": "ぢ",
           "katakana": "ヂ",
           "ime": ["di"],
-          "learner": ["ji", "zi", "dzi"]
+          "learner": ["ji", "zi", "dzi"],
+          "sound": "ji"
         },
         {
           "hiragana": "づ",
           "katakana": "ヅ",
           "ime": ["du"],
-          "learner": ["zu", "dzu"]
+          "learner": ["zu", "dzu"],
+          "sound": "zu"
         },
         {
           "hiragana": "で",
           "katakana": "デ",
           "ime": ["de"],
-          "learner": []
+          "learner": [],
+          "sound": "de"
         },
         {
           "hiragana": "ど",
           "katakana": "ド",
           "ime": ["do"],
-          "learner": []
+          "learner": [],
+          "sound": "do"
         }
       ]
     },
@@ -468,31 +529,36 @@
           "hiragana": "ば",
           "katakana": "バ",
           "ime": ["ba"],
-          "learner": []
+          "learner": [],
+          "sound": "ba"
         },
         {
           "hiragana": "び",
           "katakana": "ビ",
           "ime": ["bi"],
-          "learner": []
+          "learner": [],
+          "sound": "bi"
         },
         {
           "hiragana": "ぶ",
           "katakana": "ブ",
           "ime": ["bu"],
-          "learner": []
+          "learner": [],
+          "sound": "bu"
         },
         {
           "hiragana": "べ",
           "katakana": "ベ",
           "ime": ["be"],
-          "learner": []
+          "learner": [],
+          "sound": "be"
         },
         {
           "hiragana": "ぼ",
           "katakana": "ボ",
           "ime": ["bo"],
-          "learner": []
+          "learner": [],
+          "sound": "bo"
         }
       ]
     },
@@ -505,31 +571,36 @@
           "hiragana": "ぱ",
           "katakana": "パ",
           "ime": ["pa"],
-          "learner": []
+          "learner": [],
+          "sound": "pa"
         },
         {
           "hiragana": "ぴ",
           "katakana": "ピ",
           "ime": ["pi"],
-          "learner": []
+          "learner": [],
+          "sound": "pi"
         },
         {
           "hiragana": "ぷ",
           "katakana": "プ",
           "ime": ["pu"],
-          "learner": []
+          "learner": [],
+          "sound": "pu"
         },
         {
           "hiragana": "ぺ",
           "katakana": "ペ",
           "ime": ["pe"],
-          "learner": []
+          "learner": [],
+          "sound": "pe"
         },
         {
           "hiragana": "ぽ",
           "katakana": "ポ",
           "ime": ["po"],
-          "learner": []
+          "learner": [],
+          "sound": "po"
         }
       ]
     }
@@ -544,19 +615,22 @@
           "hiragana": "きゃ",
           "katakana": "キャ",
           "ime": ["kya"],
-          "learner": []
+          "learner": [],
+          "sound": "kya"
         },
         {
           "hiragana": "きゅ",
           "katakana": "キュ",
           "ime": ["kyu"],
-          "learner": []
+          "learner": [],
+          "sound": "kyu"
         },
         {
           "hiragana": "きょ",
           "katakana": "キョ",
           "ime": ["kyo"],
-          "learner": []
+          "learner": [],
+          "sound": "kyo"
         }
       ]
     },
@@ -569,19 +643,22 @@
           "hiragana": "しゃ",
           "katakana": "シャ",
           "ime": ["sha", "sya"],
-          "learner": []
+          "learner": [],
+          "sound": "sha"
         },
         {
           "hiragana": "しゅ",
           "katakana": "シュ",
           "ime": ["shu", "syu"],
-          "learner": []
+          "learner": [],
+          "sound": "shu"
         },
         {
           "hiragana": "しょ",
           "katakana": "ショ",
           "ime": ["sho", "syo"],
-          "learner": []
+          "learner": [],
+          "sound": "sho"
         }
       ]
     },
@@ -594,19 +671,22 @@
           "hiragana": "ちゃ",
           "katakana": "チャ",
           "ime": ["cha", "tya"],
-          "learner": ["cya"]
+          "learner": ["cya"],
+          "sound": "cha"
         },
         {
           "hiragana": "ちゅ",
           "katakana": "チュ",
           "ime": ["chu", "tyu"],
-          "learner": ["cyu"]
+          "learner": ["cyu"],
+          "sound": "chu"
         },
         {
           "hiragana": "ちょ",
           "katakana": "チョ",
           "ime": ["cho", "tyo"],
-          "learner": ["cyo"]
+          "learner": ["cyo"],
+          "sound": "cho"
         }
       ]
     },
@@ -619,19 +699,22 @@
           "hiragana": "にゃ",
           "katakana": "ニャ",
           "ime": ["nya"],
-          "learner": []
+          "learner": [],
+          "sound": "nya"
         },
         {
           "hiragana": "にゅ",
           "katakana": "ニュ",
           "ime": ["nyu"],
-          "learner": []
+          "learner": [],
+          "sound": "nyu"
         },
         {
           "hiragana": "にょ",
           "katakana": "ニョ",
           "ime": ["nyo"],
-          "learner": []
+          "learner": [],
+          "sound": "nyo"
         }
       ]
     },
@@ -644,19 +727,22 @@
           "hiragana": "ひゃ",
           "katakana": "ヒャ",
           "ime": ["hya"],
-          "learner": []
+          "learner": [],
+          "sound": "hya"
         },
         {
           "hiragana": "ひゅ",
           "katakana": "ヒュ",
           "ime": ["hyu"],
-          "learner": []
+          "learner": [],
+          "sound": "hyu"
         },
         {
           "hiragana": "ひょ",
           "katakana": "ヒョ",
           "ime": ["hyo"],
-          "learner": []
+          "learner": [],
+          "sound": "hyo"
         }
       ]
     },
@@ -669,19 +755,22 @@
           "hiragana": "みゃ",
           "katakana": "ミャ",
           "ime": ["mya"],
-          "learner": []
+          "learner": [],
+          "sound": "mya"
         },
         {
           "hiragana": "みゅ",
           "katakana": "ミュ",
           "ime": ["myu"],
-          "learner": []
+          "learner": [],
+          "sound": "myu"
         },
         {
           "hiragana": "みょ",
           "katakana": "ミョ",
           "ime": ["myo"],
-          "learner": []
+          "learner": [],
+          "sound": "myo"
         }
       ]
     },
@@ -694,19 +783,22 @@
           "hiragana": "りゃ",
           "katakana": "リャ",
           "ime": ["rya"],
-          "learner": []
+          "learner": [],
+          "sound": "rya"
         },
         {
           "hiragana": "りゅ",
           "katakana": "リュ",
           "ime": ["ryu"],
-          "learner": []
+          "learner": [],
+          "sound": "ryu"
         },
         {
           "hiragana": "りょ",
           "katakana": "リョ",
           "ime": ["ryo"],
-          "learner": []
+          "learner": [],
+          "sound": "ryo"
         }
       ]
     },
@@ -719,19 +811,22 @@
           "hiragana": "ぎゃ",
           "katakana": "ギャ",
           "ime": ["gya"],
-          "learner": []
+          "learner": [],
+          "sound": "gya"
         },
         {
           "hiragana": "ぎゅ",
           "katakana": "ギュ",
           "ime": ["gyu"],
-          "learner": []
+          "learner": [],
+          "sound": "gyu"
         },
         {
           "hiragana": "ぎょ",
           "katakana": "ギョ",
           "ime": ["gyo"],
-          "learner": []
+          "learner": [],
+          "sound": "gyo"
         }
       ]
     },
@@ -744,19 +839,22 @@
           "hiragana": "じゃ",
           "katakana": "ジャ",
           "ime": ["ja", "zya", "jya"],
-          "learner": []
+          "learner": [],
+          "sound": "ja"
         },
         {
           "hiragana": "じゅ",
           "katakana": "ジュ",
           "ime": ["ju", "zyu", "jyu"],
-          "learner": []
+          "learner": [],
+          "sound": "ju"
         },
         {
           "hiragana": "じょ",
           "katakana": "ジョ",
           "ime": ["jo", "zyo", "jyo"],
-          "learner": []
+          "learner": [],
+          "sound": "jo"
         }
       ]
     },
@@ -769,19 +867,22 @@
           "hiragana": "びゃ",
           "katakana": "ビャ",
           "ime": ["bya"],
-          "learner": []
+          "learner": [],
+          "sound": "bya"
         },
         {
           "hiragana": "びゅ",
           "katakana": "ビュ",
           "ime": ["byu"],
-          "learner": []
+          "learner": [],
+          "sound": "byu"
         },
         {
           "hiragana": "びょ",
           "katakana": "ビョ",
           "ime": ["byo"],
-          "learner": []
+          "learner": [],
+          "sound": "byo"
         }
       ]
     },
@@ -794,19 +895,22 @@
           "hiragana": "ぴゃ",
           "katakana": "ピャ",
           "ime": ["pya"],
-          "learner": []
+          "learner": [],
+          "sound": "pya"
         },
         {
           "hiragana": "ぴゅ",
           "katakana": "ピュ",
           "ime": ["pyu"],
-          "learner": []
+          "learner": [],
+          "sound": "pyu"
         },
         {
           "hiragana": "ぴょ",
           "katakana": "ピョ",
           "ime": ["pyo"],
-          "learner": []
+          "learner": [],
+          "sound": "pyo"
         }
       ]
     }
@@ -820,22 +924,26 @@
         {
           "katakana": "ファ",
           "ime": ["fa"],
-          "learner": ["fua", "huxa"]
+          "learner": ["fua", "huxa"],
+          "sound": "fa"
         },
         {
           "katakana": "フィ",
           "ime": ["fi"],
-          "learner": ["fui", "huxi"]
+          "learner": ["fui", "huxi"],
+          "sound": "fi"
         },
         {
           "katakana": "フェ",
           "ime": ["fe"],
-          "learner": ["fue", "huxe"]
+          "learner": ["fue", "huxe"],
+          "sound": "fe"
         },
         {
           "katakana": "フォ",
           "ime": ["fo"],
-          "learner": ["fuo", "huxo"]
+          "learner": ["fuo", "huxo"],
+          "sound": "fo"
         }
       ]
     },
@@ -847,27 +955,32 @@
         {
           "katakana": "ヴァ",
           "ime": ["va"],
-          "learner": ["buxa"]
+          "learner": ["buxa"],
+          "sound": "va"
         },
         {
           "katakana": "ヴィ",
           "ime": ["vi"],
-          "learner": ["buxi"]
+          "learner": ["buxi"],
+          "sound": "vi"
         },
         {
           "katakana": "ヴ",
           "ime": ["vu"],
-          "learner": []
+          "learner": [],
+          "sound": "vu"
         },
         {
           "katakana": "ヴェ",
           "ime": ["ve"],
-          "learner": ["buxe"]
+          "learner": ["buxe"],
+          "sound": "ve"
         },
         {
           "katakana": "ヴォ",
           "ime": ["vo"],
-          "learner": ["buxo"]
+          "learner": ["buxo"],
+          "sound": "vo"
         }
       ]
     },
@@ -879,17 +992,20 @@
         {
           "katakana": "ウィ",
           "ime": ["wi"],
-          "learner": ["whi", "uxi"]
+          "learner": ["whi", "uxi"],
+          "sound": "wi"
         },
         {
           "katakana": "ウェ",
           "ime": ["we"],
-          "learner": ["whe", "uxe"]
+          "learner": ["whe", "uxe"],
+          "sound": "we"
         },
         {
           "katakana": "ウォ",
           "ime": ["who"],
-          "learner": ["wo", "uxo"]
+          "learner": ["wo", "uxo"],
+          "sound": "who"
         }
       ]
     },
@@ -901,32 +1017,38 @@
         {
           "katakana": "ティ",
           "ime": ["thi"],
-          "learner": ["ti", "texi"]
+          "learner": ["ti", "texi"],
+          "sound": "thi"
         },
         {
           "katakana": "トゥ",
           "ime": ["twu"],
-          "learner": ["tu", "toxu"]
+          "learner": ["tu", "toxu"],
+          "sound": "twu"
         },
         {
           "katakana": "ディ",
           "ime": ["dhi"],
-          "learner": ["di", "dexi"]
+          "learner": ["di", "dexi"],
+          "sound": "dhi"
         },
         {
           "katakana": "ドゥ",
           "ime": ["dwu"],
-          "learner": ["du", "doxu"]
+          "learner": ["du", "doxu"],
+          "sound": "dwu"
         },
         {
           "katakana": "テュ",
           "ime": ["thu"],
-          "learner": ["texyu"]
+          "learner": ["texyu"],
+          "sound": "thu"
         },
         {
           "katakana": "デュ",
           "ime": ["dhu"],
-          "learner": ["dexyu"]
+          "learner": ["dexyu"],
+          "sound": "dhu"
         }
       ]
     },
@@ -938,17 +1060,20 @@
         {
           "katakana": "シェ",
           "ime": ["she"],
-          "learner": ["sye", "sixe"]
+          "learner": ["sye", "sixe"],
+          "sound": "she"
         },
         {
           "katakana": "ジェ",
           "ime": ["je"],
-          "learner": ["zye", "jye", "zixe"]
+          "learner": ["zye", "jye", "zixe"],
+          "sound": "je"
         },
         {
           "katakana": "チェ",
           "ime": ["che"],
-          "learner": ["tye", "cye", "tixe"]
+          "learner": ["tye", "cye", "tixe"],
+          "sound": "che"
         }
       ]
     }

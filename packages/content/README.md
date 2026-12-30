@@ -24,6 +24,7 @@ Refreshing the mirror: `fetch --upstream` downloads every file from its upstream
 pnpm --filter @nekotype/content run generate   # the full build on .cache/; prints counts and chunk sizes
 pnpm --filter @nekotype/content run generate --strokes  # the stroke chunks alone (seconds); keeps the others
 pnpm --filter @nekotype/content run generate --set      # the chunks of the tables alone, without .cache/; keeps the others
+pnpm --filter @nekotype/content run generate --sounds   # the copies of the kana sounds alone, without .cache/; every mode makes them
 pnpm --filter @nekotype/web run fonts          # then: rebuild glyphs.txt and the Noto subset (ADR 071)
 ```
 
@@ -85,7 +86,7 @@ A word that joins the set leaves this table, and a word that leaves the set need
 
 ## Kana sounds
 
-[kana-sounds/](kana-sounds/README.md) holds the sound of every kana in two voices for P10 (planned (P10)), a page to listen to them, and the scripts that make them. They run on Python and a video card, by hand; the pipeline does not read the folder yet.
+[kana-sounds/](kana-sounds/README.md) holds the sound of every kana in two voices, a page to listen to them, and the scripts that make them. They run on Python and a video card, by hand. The build copies `kana-sounds/mp3/` into `apps/web/src/entities/prompt/content/sounds/` (commit the copies) and stops, naming the file, when a sound of the kana table has no file in a voice or a folder holds a file that no kana names (`src/sounds.ts`). `contentVersion` does not cover the sounds.
 
 ## The JMdict format
 
