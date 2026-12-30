@@ -109,6 +109,17 @@
   gap: var(--space-6);
   min-width: 0;
 }
+/* The boxes and the mnemonic, with the buttons under both (P10 plan, D14). */
+.nk-stroke-order__row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-6);
+}
+.nk-stroke-order__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 .nk-stroke-order__aside {
   display: flex;
   flex-direction: column;
@@ -152,7 +163,8 @@
     font-size: 14px;
     line-height: 20px;
   }
-  .nk-stroke-order.is-aside {
+  .nk-stroke-order.is-aside,
+  .nk-stroke-order__row {
     gap: var(--space-4);
   }
   .nk-strokes.is-origin svg {

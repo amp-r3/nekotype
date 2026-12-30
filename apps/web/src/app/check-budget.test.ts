@@ -75,7 +75,7 @@ type Fixture = {
   // A content chunk where it may not be: folded into the first load, or a static import of a route.
   content?: 'initial' | 'route';
   // Sound files, an asset each, named by the chunk that holds their addresses: a lazy one, or the
-  // initial one.
+  // initial one. One small file by default.
   sounds?: { voice: string; kb: number; initial?: boolean }[];
 };
 
@@ -317,7 +317,7 @@ function makeDist(f: Fixture): string {
       };
     }
   }
-  for (const [i, sound] of (f.sounds ?? []).entries()) {
+  for (const [i, sound] of (f.sounds ?? [{ voice: 'calm', kb: 1 }]).entries()) {
     const src = `src/entities/prompt/content/sounds/${sound.voice}/kana${i}.mp3`;
     const file = `assets/kana${i}.mp3`;
     write(root, file, blob(sound.kb));
@@ -362,6 +362,12 @@ describe('check-budget', () => {
     expect(text).toMatch(/assets\/index\.js: .*\(gzip\), .*\(brotli\)/);
     expect(text).toMatch(/assets\/index\.css: .*\(gzip\), .*\(brotli\)/);
     expect(text).toMatch(/Initial JS \(gzip\).*brotli/);
+  });
+
+  it('fails when the build holds no sound', () => {
+    const { failures } = checkBudget(makeDist({ sounds: [] }));
+
+    expect(failures).toEqual(['No sound is in the manifest: the sounds cannot be checked']);
   });
 
   it('passes with the kana font preloaded and reports it', () => {

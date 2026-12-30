@@ -118,4 +118,4 @@ She is not beside a kana that is being typed or chosen, not on the home in any o
 
 ## Iconography
 
-Everything is text: navigation and actions are words, keys are `Kbd`, the arrow between two blocks of the path and the `✕` of a dialog are characters. An icon is allowed only next to a label, never alone. There are two, `reset` and `play` (the drawing of the strokes): linear SVG on a grid of 24, a stroke of 2 with round caps, the colour of the text, drawn at `space-4`. A new one follows the same rules.
+Everything is text: navigation and actions are words, keys are `Kbd`, the arrow between two blocks of the path and the `✕` of a dialog are characters. An icon is allowed only next to a label, never alone. There are three, `reset`, `play` (the drawing of the strokes) and `sound` (`listen`): linear SVG on a grid of 24, a stroke of 2 with round caps, the colour of the text, drawn at `space-4`. A new one follows the same rules.

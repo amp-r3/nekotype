@@ -9,6 +9,7 @@ import { Mnemonic } from '@/shared/ui/mnemonic';
 import { loadStylesheet } from '@/shared/ui/stylesheet';
 import strokeStyles from '@/shared/ui/strokes.css?url';
 import { detailsRows } from '../lib/lines';
+import { KanaListen } from './kana-listen';
 import { KanaStrokes } from './kana-strokes';
 import { KanaWords } from './kana-words';
 import type { KanaWordsProps } from './kana-words';
@@ -89,13 +90,14 @@ export function KanaDetailsDialog({
     >
       {key !== null && view !== undefined && view.state !== 'locked' && (
         // What is about the kana itself, over the rows about the learner (decisions 174, 186):
-        // the strokes and, right of them, the mnemonic; `listen` (P10) will stand by `draw`.
-        <div className="mb-2 flex items-start gap-6">
+        // the strokes and, right of them, the mnemonic; `listen` stands before `draw`.
+        <div className="mb-2">
           {/* A kana of its own state: one kana's strokes and `draw` never carry to the next. */}
           <KanaStrokes
             key={key}
             kanaKey={key}
             open={kanaKey !== null}
+            listen={<KanaListen key={key} kanaKey={key} open={kanaKey !== null} />}
             {...(mnemonic === null
               ? {}
               : {

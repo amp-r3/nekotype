@@ -1,6 +1,6 @@
 # Learning: sound
 
-How kana, words and sentences are heard, and how they are asked by ear. **Of this only the ground is built:** the names of the sounds, the files of the kana in the app, the format of the log and the settings, the listening task in the session plan and the player, which no screen asks for yet. Nothing plays yet; the rest is planned (P10). What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
+How kana, words and sentences are heard, and how they are asked by ear. **Of this the ground is built,** the names of the sounds, the files of the kana in the app, the format of the log and the settings, the listening task in the session plan and the player, **and `listen` of [the kana details](#the-kana-details)**, without its row `by ear`. Nothing else plays yet; the rest is planned (P10). What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
 
 Until P10 a learner meets every kana and word through romaji and never hears one. The kana come first (part A of the phase); [the words and the sentences](#words-and-sentences) are its part B, which waits for [a trial of the voices](phases.md#the-trial-of-the-voices).
 
@@ -26,7 +26,8 @@ The dialog of a kana ([Progress](progress.md#kana-details)) opens from the table
   - Opening the dialog plays nothing.
   - The sound loads when the dialog opens. Until it is in, and after a failure, the button is disabled, and the next opening asks again, as for `draw`.
   - It is reached with `Tab` and pressed with `Enter` or `Space`; the focus stays on it, so another press repeats the sound.
-- **The row `by ear` / `на слух`,** after the recognition: the share of right answers of the listening tasks, as `78% · 14 of 18, all time`. Without an answer it says so, as every row does.
+- **Where it stands:** before `draw`, both under the mnemonic; below 640px, and at any width for a kana of two characters, in a row of their own under the boxes and the mnemonic.
+- **The row `by ear` / `на слух`,** planned (P10), after the recognition: the share of right answers of the listening tasks, as `78% · 14 of 18, all time`. Without an answer it says so, as every row does.
 
 ぢ, づ and を sound as じ, ず and お, and their details play those files.
 

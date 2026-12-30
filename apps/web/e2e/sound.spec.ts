@@ -1,0 +1,77 @@
+import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { putRecord, seedLog } from './lib/app';
+import { learnedLog } from './lib/kana';
+import { homeReady, startFromHome } from './lib/learn';
+import { fakeSound } from './lib/sound';
+import { answerSession } from './lib/sync';
+
+// `listen` of the kana details (docs/spec/learning-sound.md, "The kana details"), with the audio of
+// the page replaced: what is checked is the keyboard, the focus and which sound starts.
+
+/** Reaches `listen` of the open details with `Tab` and presses it with `Enter` and `Space`. */
+async function listenByKeys(page: Page, played: () => Promise<readonly string[]>): Promise<void> {
+  const listen = page.getByRole('dialog').getByRole('button', { name: 'listen' });
+  await expect(listen).toBeEnabled();
+  for (let tab = 0; tab < 8; tab += 1) {
+    if (await listen.evaluate((button) => button === document.activeElement)) break;
+    await page.keyboard.press('Tab');
+  }
+  await expect(listen).toBeFocused();
+  const before = (await played()).length;
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await played()).length).toBe(before + 1);
+  await page.keyboard.press('Space');
+  await expect.poll(async () => (await played()).length).toBe(before + 2);
+  await expect(listen).toBeFocused();
+  const [first, second] = (await played()).slice(before);
+  expect(second).toBe(first);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+}
+
+test('`listen` is pressed from the table, in the voice of the settings', async ({ page }) => {
+  const played = await fakeSound(page);
+  const voices: string[] = [];
+  page.on('request', (request) => {
+    const voice = /\/assets\/(calm|male)-[^/]+\.js$/.exec(request.url())?.[1];
+    if (voice !== undefined) voices.push(voice);
+  });
+  await seedLog(page, '/progress', learnedLog(['く'], 20 * 60_000));
+  await putRecord(page, 'settings', 'current', {
+    learn: { strictness: 'learner', track: 'hiragana', voice: 'male' },
+    updatedAt: 1,
+  });
+  await page.reload();
+  await page.locator('[data-testid="kana-cell"][data-kana="く"]').click();
+  // Opening the dialog plays nothing.
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'listen' })).toBeEnabled();
+  expect(await played()).toEqual([]);
+  await listenByKeys(page, played);
+  expect(await played()).toEqual(['ku', 'ku']);
+  expect(voices).toEqual(['male']);
+});
+
+test('`listen` is pressed from the summary, the word card and the home', async ({ page }) => {
+  // A session of thirty tasks, as in learn-session.spec.ts.
+  test.setTimeout(60_000);
+  const played = await fakeSound(page);
+  await page.goto('/');
+  await expect(homeReady(page)).toBeVisible();
+  await expect(page.getByTestId('home-block-basic')).toBeVisible();
+  await startFromHome(page);
+  await answerSession(page);
+
+  await page.getByTestId('summary-introduced').getByTestId('summary-cell').first().press('Enter');
+  await listenByKeys(page, played);
+
+  await page.getByTestId('summary-words').getByTestId('word-tile').first().press('Enter');
+  await expect(page.getByTestId('word-card')).toBeVisible();
+  await page.keyboard.press('Space');
+  await page.getByTestId('word-card-kana').first().press('Enter');
+  await listenByKeys(page, played);
+
+  await page.getByRole('button', { name: 'home' }).click();
+  await page.getByTestId('home-stronger').getByTestId('since-cell').first().press('Enter');
+  await listenByKeys(page, played);
+});

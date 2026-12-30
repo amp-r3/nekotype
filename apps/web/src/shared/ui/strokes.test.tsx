@@ -113,6 +113,19 @@ describe('strokes', () => {
     expect(button().disabled).toBe(true);
   });
 
+  it('puts `listen` before `draw` under the aside, in a row under both beside two boxes', async () => {
+    const extra = <button type="button">listen</button>;
+    await mount(<StrokeOrder glyphs={[NU]} drawLabel="draw" aside="hint" listen={extra} />);
+    const names = (): (string | null)[] =>
+      [...container.querySelectorAll('.nk-stroke-order__buttons button')].map((b) => b.textContent);
+    expect(names()).toEqual(['listen', 'draw']);
+    expect(container.querySelector('.nk-stroke-order__aside button')).not.toBeNull();
+    await mount(<StrokeOrder glyphs={YOON} drawLabel="draw" aside="hint" listen={extra} pair />);
+    expect(container.querySelector('.nk-stroke-order__aside button')).toBeNull();
+    expect(container.querySelector('.nk-stroke-order > .nk-stroke-order__buttons')).not.toBeNull();
+    expect(names()).toEqual(['listen', 'draw']);
+  });
+
   it('sets no timing when still', async () => {
     await mount(<StrokeOrder glyphs={[NU]} still drawLabel="draw" />);
     expect(container.querySelector('.nk-strokes.is-still')).not.toBeNull();
