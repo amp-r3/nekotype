@@ -33,8 +33,6 @@ const APPLIED = 'apps/api/migrations/';
 const PATH_EXCEPTIONS = [
   // Made on the machine and ignored by git.
   /(^|\/)(dist|dist-design|node_modules|coverage|test-results|playwright-report|\.cache|\.wrangler|font-src|[\w-]+\.local)(\/|$)/,
-  // Planned: the sounds of P10.
-  /^apps\/web\/src\/shared\/lib\/audio$/,
   // The example of a recipe (docs/architecture/input.md).
   /^apps\/web\/src\/pages\/learn\/ui\/touch-keyboard\.tsx$/,
   // Removed, and named as removed.
