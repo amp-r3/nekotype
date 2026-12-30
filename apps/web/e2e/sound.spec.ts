@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { putRecord, seedLog } from './lib/app';
 import { learnedLog } from './lib/kana';
 import { homeReady, startFromHome } from './lib/learn';
@@ -9,8 +9,17 @@ import { answerSession } from './lib/sync';
 // `listen` of the kana details (docs/spec/learning-sound.md, "The kana details"), with the audio of
 // the page replaced: what is checked is the keyboard, the focus and which sound starts.
 
-/** Reaches `listen` of the open details with `Tab` and presses it with `Enter` and `Space`. */
-async function listenByKeys(page: Page, played: () => Promise<readonly string[]>): Promise<void> {
+/**
+ * Reaches `listen` of the open details with `Tab`, presses it with `Enter` and `Space` and closes
+ * the dialog by its `✕`, then waits for the focus on `opener`. Not by `Esc`: there the browser gives
+ * the focus back at once and the dialog once more on its `close` event, a moment later, which would
+ * take it from whatever the test focuses next.
+ */
+async function listenByKeys(
+  page: Page,
+  played: () => Promise<readonly string[]>,
+  opener: Locator,
+): Promise<void> {
   const listen = page.getByRole('dialog').getByRole('button', { name: 'listen' });
   await expect(listen).toBeEnabled();
   for (let tab = 0; tab < 8; tab += 1) {
@@ -26,8 +35,9 @@ async function listenByKeys(page: Page, played: () => Promise<readonly string[]>
   await expect(listen).toBeFocused();
   const [first, second] = (await played()).slice(before);
   expect(second).toBe(first);
-  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').getByRole('button', { name: 'close' }).press('Enter');
   await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(opener).toBeFocused();
 }
 
 test('`listen` is pressed from the table, in the voice of the settings', async ({ page }) => {
@@ -43,11 +53,12 @@ test('`listen` is pressed from the table, in the voice of the settings', async (
     updatedAt: 1,
   });
   await page.reload();
-  await page.locator('[data-testid="kana-cell"][data-kana="く"]').click();
+  const cell = page.locator('[data-testid="kana-cell"][data-kana="く"]');
+  await cell.click();
   // Opening the dialog plays nothing.
   await expect(page.getByRole('dialog').getByRole('button', { name: 'listen' })).toBeEnabled();
   expect(await played()).toEqual([]);
-  await listenByKeys(page, played);
+  await listenByKeys(page, played, cell);
   expect(await played()).toEqual(['ku', 'ku']);
   expect(voices).toEqual(['male']);
 });
@@ -62,17 +73,20 @@ test('`listen` is pressed from the summary, the word card and the home', async (
   await startFromHome(page);
   await answerSession(page);
 
-  await page.getByTestId('summary-introduced').getByTestId('summary-cell').first().press('Enter');
-  await listenByKeys(page, played);
+  const cell = page.getByTestId('summary-introduced').getByTestId('summary-cell').first();
+  await cell.press('Enter');
+  await listenByKeys(page, played, cell);
 
-  await page.getByTestId('summary-words').getByTestId('word-tile').first().press('Enter');
+  const word = page.getByTestId('summary-words').getByTestId('word-tile').first();
+  await word.press('Enter');
   // `Space` shows the reading once the card has put the focus on its button.
   await expect(page.getByRole('button', { name: 'show the reading' })).toBeFocused();
   await page.keyboard.press('Space');
   await page.getByTestId('word-card-kana').first().press('Enter');
-  await listenByKeys(page, played);
+  await listenByKeys(page, played, word);
 
   await page.getByRole('button', { name: 'home' }).click();
-  await page.getByTestId('home-stronger').getByTestId('since-cell').first().press('Enter');
-  await listenByKeys(page, played);
+  const stronger = page.getByTestId('home-stronger').getByTestId('since-cell').first();
+  await stronger.press('Enter');
+  await listenByKeys(page, played, stronger);
 });
