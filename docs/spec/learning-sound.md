@@ -1,6 +1,6 @@
 # Learning: sound
 
-How kana, words and sentences are heard, and how they are asked by ear. **Of this only the ground is built:** the names of the sounds, the files of the kana in the app, the format of the log and the settings, and the listening task in the session plan, which no screen asks for yet. Nothing plays yet; the rest is planned (P10). What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
+How kana, words and sentences are heard, and how they are asked by ear. **Of this only the ground is built:** the names of the sounds, the files of the kana in the app, the format of the log and the settings, the listening task in the session plan and the player, which no screen asks for yet. Nothing plays yet; the rest is planned (P10). What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
 
 Until P10 a learner meets every kana and word through romaji and never hears one. The kana come first (part A of the phase); [the words and the sentences](#words-and-sentences) are its part B, which waits for [a trial of the voices](phases.md#the-trial-of-the-voices).
 
@@ -118,7 +118,10 @@ Each word introduced in the session comes back once in its round ([The word sess
 - **`packages/model`:** the listening task in the session plan, its count in the statistics, `pair` without effects. The plan is told which sounds can be heard and asks nothing of the browser.
 - **`packages/sim`:** `run p10` prints the lines of [acceptance 3](phases.md#acceptance) with listening answered as a recognition.
 - **`packages/content`:** the build copies the files of `kana-sounds/mp3` into the app and stops on a missing one and on one that no kana names ([content.md](content.md#build-checks)).
-- **`apps/web`:** the provider in `shared/lib/audio`, planned (P10), is a chunk of its own in place of the silent one. `play` stays without a result and without an error.
+- **`apps/web`:** `play` has no result and never fails.
+  - **`shared/lib/audio`:** `openAudio()`, which a press calls, belongs to the first load; the player, one sound at a time, loads later.
+  - **`entities/prompt`** knows the files of each voice, a chunk for a voice, and plays both on one player.
+  - **The provider of a session,** planned (P10), takes the place of the silent one.
   - **Tests by ear.** The e2e tests (`e2e/lib/learn.ts`) and the scenarios of the design build (`design/app.ts`) find the right option by the romaji on the screen, and [listening](#listening) shows none. They need a provider that plays nothing and says which kana was asked, by a way that does not put the answer into the page. The sound is on by default, so the tests there are now run with the switch off, or listening takes the place of the tasks they expect.
   - **The voice** plays when it is pressed again, and `Segmented` reports only a change: it needs a way to say that the chosen option was pressed.
 - **Budgets** ([Budgets and quality](quality.md)): a kana file at most 10 KB, a word 20 KB, a sentence 40 KB, the last two confirmed by the trial. No sound is in the first load.
