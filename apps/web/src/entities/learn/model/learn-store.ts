@@ -9,6 +9,7 @@ import type {
   MeaningEvent,
   RuleKey,
   Scheduler,
+  SessionFacts,
   TaskKind,
   TimeoutHandle,
   Track,
@@ -22,10 +23,12 @@ import {
   defaultClock,
   defaultScheduler,
   getDatabase,
+  matchesMedia,
   reportWriteFailure,
   typedChannel,
   uuidv7,
 } from '@/shared/lib';
+import { locale } from '@/shared/i18n';
 import {
   ANSWER_TIME_CAP_MS,
   K_WINDOW,
@@ -112,6 +115,8 @@ export type LearnStoreDeps = {
   readonly newId: () => string;
   /** The device's UTC offset in minutes east of UTC, for the `start` and `test` events. */
   readonly tz: () => number;
+  /** What a session is learned with (ADR 143), read when it starts; of a test, with its first row. */
+  readonly facts: () => SessionFacts;
   /** The other tabs of the device. */
   readonly channel?: TypedChannel<LearnMessage>;
   /** A write failed (quota, a closed connection). */
@@ -159,8 +164,11 @@ export interface LearnStore {
   startWords: () => void;
   /** Writes the `end` of a session that has its `start`; a word session has no end event. */
   endSession: () => void;
-  /** A kana, a rule of P9 once its example is typed, or a word once its meaning is shown. */
-  introduce: (key: LearnKanaKey | RuleKey | WordKey) => void;
+  /**
+   * A kana, a rule of P9 once its example is typed, or a word once its meaning is shown. `mnemonic`:
+   * of a kana, whether its introduction had one (ADR 143).
+   */
+  introduce: (key: LearnKanaKey | RuleKey | WordKey, mnemonic?: boolean) => void;
   /** The verdict the answer gets, computed before it is applied (P9 plan, D7); null until ready. */
   recordAnswer: (input: AnswerInput) => Verdict | null;
   /**
@@ -225,6 +233,8 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
    * `none` once its `words` is written, because it has no end event (P13 plan, D10).
    */
   let session: 'none' | 'start' | 'words' | 'started' = 'none';
+  /** The facts of the marked session, read when it was marked. */
+  let facts: SessionFacts | null = null;
 
   const publish = (): void => {
     if (model === null || fold === null) return;
@@ -333,7 +343,7 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
     if ((session !== 'start' && session !== 'words') || status.value !== 'ready') return;
     const mark = session;
     session = mark === 'start' ? 'started' : 'none';
-    add({ t: mark, at, tz: deps.tz() });
+    add({ t: mark, at, tz: deps.tz(), facts: facts ?? deps.facts() });
   };
 
   const markSession = (mark: 'start' | 'words'): void => {
@@ -342,6 +352,8 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
     // The event waits for the session's first one (P16 plan, D2): a session entered and left
     // without one is no session, and "since the last session" stays as it was.
     session = mark;
+    // Read at the press that starts it, not in the key handler that writes the event.
+    facts = deps.facts();
   };
 
   /** A typed answer's time (A37) with the device's K, before the answer's own intervals join it. */
@@ -551,10 +563,10 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
       if (started) emit({ t: 'end', at: deps.clock.now() });
     },
 
-    introduce(key) {
+    introduce(key, mnemonic) {
       const at = deps.clock.now();
       openSession(at);
-      emit({ t: 'intro', at, k: key });
+      emit({ t: 'intro', at, k: key, ...(mnemonic !== undefined && { mnemonic }) });
     },
 
     recordAnswer(input) {
@@ -599,7 +611,7 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
         openSession(at);
       } else {
         if (session !== 'started') session = 'none';
-        add({ t: 'test', at, tz: deps.tz(), track: input.test });
+        add({ t: 'test', at, tz: deps.tz(), track: input.test, facts: deps.facts() });
       }
       for (const token of input.answers) {
         const rule = loaded.isRuleKey(token.key);
@@ -690,6 +702,12 @@ const store = createLearnStore({
   loadInsights: () => import('./insights'),
   newId: () => uuidv7(defaultClock.now()),
   tz: () => -new Date().getTimezoneOffset(),
+  // Nothing plays yet: the switch of the sound comes with the sounds of a session, planned (P10).
+  facts: () => ({
+    sound: false,
+    lang: locale.peek(),
+    touch: matchesMedia('(pointer: coarse)'),
+  }),
   channel: typedChannel('nekotype:learn', isLearnMessage),
   onWriteFailed: reportWriteFailure,
 });

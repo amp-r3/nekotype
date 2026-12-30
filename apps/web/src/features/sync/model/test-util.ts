@@ -350,7 +350,7 @@ export async function appendOwn(db: Db, count: number, dev = LOG_DEV): Promise<v
 
 export function settingsAt(updatedAt: number): ValidSettings {
   return {
-    learn: { strictness: 'learner', track: 'hiragana', sound: true },
+    learn: { strictness: 'learner', track: 'hiragana', voice: 'calm' },
     updatedAt,
   };
 }

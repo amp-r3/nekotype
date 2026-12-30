@@ -65,6 +65,31 @@ describe('statistics: kana', () => {
     });
   });
 
+  it('counts listenings and their errors in byEar alone (P10 plan, D5)', () => {
+    const events = log(1000, [
+      (id) => answer(KA, { ...id, task: 'listening' }),
+      (id) => answer(KA, { ...id, task: 'listening', ok: false, wrong: KI }),
+      (id) => answer(KA, { ...id, task: 'listening' }),
+      (id) => answer(KI, { ...id, task: 'recognition' }),
+      (id) => answer(KI, { ...id, task: 'pair', ok: false, w: 'かき' }),
+    ]);
+    const stats = folded(events);
+    expect([...stats.byEar]).toEqual([[KA, { answers: 3, errors: 1 }]]);
+    expect([...stats.kana.keys()]).toEqual([KI]);
+    expect(stats.days.get(0)?.answers).toBe(5);
+  });
+
+  it('keeps byEar of a snapshot and a clone apart from the fold', () => {
+    const fold = createFold({ stats: true });
+    fold.apply(answer(KA, { at: 1, n: 1, task: 'listening' }));
+    const { stats } = fold.snapshot();
+    const clone = fold.clone();
+    fold.apply(answer(KA, { at: 2, n: 2, task: 'listening', ok: false }));
+    expect(stats?.byEar.get(KA)).toEqual({ answers: 1, errors: 0 });
+    expect(clone.stats?.byEar.get(KA)).toEqual({ answers: 1, errors: 0 });
+    expect(fold.stats?.byEar.get(KA)).toEqual({ answers: 2, errors: 1 });
+  });
+
   it('ignores tasks that are neither recall nor recognition, introductions and rules', () => {
     const events = log(1000, [
       (id) => intro(KA, id),

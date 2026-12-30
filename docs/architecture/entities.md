@@ -4,7 +4,7 @@ Part of the [architecture description](README.md) of the current code.
 
 ## `entities/settings`
 
-- Holds the learning settings (`learnStrictness`, `learnTrack`; the sound flag is stored only) as `ReadonlySignal`s, and the actions that change them (`setLearnStrictness`, `setTrack`). `Settings` is `{ learn, updatedAt }` ([ADR 096](../adr/096-learning-only-data-and-sync-format-2.md)).
+- Holds the learning settings (`learnStrictness`, `learnTrack`, and `learnVoice`, which nothing reads or changes yet) as `ReadonlySignal`s, and the actions that change them (`setLearnStrictness`, `setTrack`). `Settings` is `{ learn, updatedAt }` ([ADR 096](../adr/096-learning-only-data-and-sync-format-2.md)).
   - `initSettings(db)` reads the `settings` record (`current`) from IndexedDB, replaces a value that fails `isSettings` with the defaults and sets `settingsReady`; `app/route-view.tsx` shows the loading line until then.
   - Each action writes the whole `Settings` document at once (no debounce, nothing waits for `pagehide`) and sets `updatedAt` from the `Clock`, then posts on the `BroadcastChannel` `nekotype:settings` (another tab reads the document again); a failed write calls `reportWriteFailure()`.
   - `LearnTrack` derives from `ValidSettings`, so the slice imports no other.
@@ -13,7 +13,7 @@ Part of the [architecture description](README.md) of the current code.
 ## `entities/learn`
 
 - **The screens read the log store (P7, [ADR 103](../adr/103-log-on-the-client.md), [ADR 104](../adr/104-learning-on-the-model.md)).**
-  - **The log.** `model/log.ts` keeps the learning log in the IndexedDB store `log` (since schema 10 with events of log format 6): `appendEvents` gives events their `n` and `at` inside one transaction, `readLog` reads and de-duplicates the pages, `readUnsent` finds the own events after `sentN` (the sync engine reads them through the index), `clearLog` empties the log and the forecast history. An event time is an integer: the clock's fraction is rounded when the event is made.
+  - **The log.** `model/log.ts` keeps the learning log in the IndexedDB store `log` (since schema 11 with events of log format 7): `appendEvents` gives events their `n` and `at` inside one transaction, `readLog` reads and de-duplicates the pages, `readUnsent` finds the own events after `sentN` (the sync engine reads them through the index), `clearLog` empties the log and the forecast history. An event time is an integer: the clock's fraction is rounded when the event is made.
   - **The store.** `model/learn-store.ts` loads the log and the `@nekotype/model` chunk together, folds the log and applies each action to the fold at once. It writes later through the `Scheduler`, once for a burst, and folds again on an event out of order, on a pull and when another tab took the same `n`. No action touches IndexedDB, so a keystroke handler never does.
   - **What it exposes to read:** `learnView` (`describe` of the fold, `null` until ready), `liveModelState()` for the planner (the live state, changed in place by the next event: read at once, never kept), `logStats()` (the fold's live statistics), `learnStatus` and `learnReady`.
   - **Its actions:** `initLearn()`, `retryLearn`, `startSession`, `startWords`, `endSession`, `introduce` (a kana, a rule `rule:sokuon` / `rule:choon`, or a word `word:…`), `recordAnswer`, `recordTokens`, `recordMeaning`, `resetLearning`, `reloadLearning` and `flushLearning`.

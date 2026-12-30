@@ -60,7 +60,7 @@ describe('storage: KeyValueStore implementations and guards', () => {
 
   it('guards validate valid settings and reject invalid/corrupted payloads', () => {
     const valid = {
-      learn: { strictness: 'learner', track: 'hiragana', sound: true },
+      learn: { strictness: 'learner', track: 'hiragana', voice: 'calm' },
       updatedAt: 0,
     };
     expect(isSettings(valid)).toBe(true);

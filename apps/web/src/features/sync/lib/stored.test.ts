@@ -6,7 +6,7 @@ import { lastNOf, readOutbox } from './stored';
 const outbox = () => ({
   seq: 1,
   request: {
-    v: 6,
+    v: 7,
     deviceId: 'dev',
     seq: 1,
     after: 0,
@@ -46,9 +46,24 @@ describe('stored records', () => {
     expect(batch?.request.log).toEqual(base.request.log);
   });
 
-  it('rejects an outbox of format 2', () => {
+  it('reads the settings of a batch with a sound and without a voice (ADR 143)', () => {
+    const base = outbox();
+    const settings = {
+      learn: { strictness: 'ime', track: 'katakana', sound: false },
+      updatedAt: 4,
+    };
+    const batch = readOutbox({ ...base, request: { ...base.request, settings } });
+    expect(batch?.request.settings).toEqual({
+      learn: { strictness: 'ime', track: 'katakana', voice: 'calm' },
+      updatedAt: 4,
+    });
+  });
+
+  it('rejects an outbox of formats 2 and 6', () => {
     const old = outbox();
-    expect(readOutbox({ ...old, request: { ...old.request, v: 2 } })).toBeNull();
+    for (const v of [2, 6]) {
+      expect(readOutbox({ ...old, request: { ...old.request, v } })).toBeNull();
+    }
   });
 
   it('knows the last `n` of a batch', () => {

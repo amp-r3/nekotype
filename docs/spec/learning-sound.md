@@ -1,6 +1,6 @@
 # Learning: sound
 
-How kana, words and sentences are heard, and how they are asked by ear. **Of this only the ground is built:** the names of the sounds and the files of the kana in the app. Nothing plays yet; the rest is planned (P10). What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
+How kana, words and sentences are heard, and how they are asked by ear. **Of this only the ground is built:** the names of the sounds, the files of the kana in the app and the format of the log and the settings. Nothing plays yet; the rest is planned (P10). What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
 
 Until P10 a learner meets every kana and word through romaji and never hears one. The kana come first (part A of the phase); [the words and the sentences](#words-and-sentences) are its part B, which waits for [a trial of the voices](phases.md#the-trial-of-the-voices).
 
@@ -107,10 +107,10 @@ Each word introduced in the session comes back once in its round ([The word sess
 
 ## Data and storage
 
-- **Settings:** `learn.voice` (`'calm'` for the female voice, `'male'`) comes in and `learn.sound` goes out. A document with the old key is read without it and one without a voice gets the default, on the client and the server.
-- **The switch** is a key of `localStorage`, `nekotype:sound`, beside the language, and "Reset progress" keeps it.
-- **The log:** `listening` is used as it is. `pair` becomes the event of `Which one did you hear?`: `k` is the kana or the rule in which the spellings differ, `w` the word. `dictation` leaves the list of tasks. The formats of the log and the sync get new numbers; the local data are reset, as before the release ([ADR 061](../adr/061-schema-reset-before-release.md)).
-- **Statistics** keep for each kana the number of its listening answers and of the wrong ones.
+- **Settings:** `learn.voice` is `'calm'` for the female voice or `'male'`. The client reads an older document without its `learn.sound` and gives one without a voice the default; the server passes on what it holds ([Storage and sync](storage-sync.md#local-storage-d18)). Nothing changes the voice yet.
+- **The switch,** planned (P10), is a key of `localStorage`, `nekotype:sound`, beside the language, and "Reset progress" keeps it.
+- **The log** is of format 7 ([ADR 143](../adr/143-log-and-sync-format-7-and-the-facts-of-a-session.md)). `listening` was there before; `pair` is the event of `Which one did you hear?`: `k` is the kana or the rule in which the spellings differ, `w` the word. A session says whether the switch was on ([Metrics](metrics.md#data-model)).
+- **Statistics** keep for each kana the number of its listening answers and of the wrong ones (`byEar`).
 
 ## Architecture notes
 

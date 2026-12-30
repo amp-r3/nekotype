@@ -28,6 +28,9 @@ export type KanaView = {
   readonly accuracy: number;
   readonly recognitions: number;
   readonly recognitionErrors: number;
+  /** Its answers of task `listening` and the wrong ones among them (`LogStats.byEar`). */
+  readonly listenings: number;
+  readonly listeningErrors: number;
   /** Its typed answers in a row not judged `wrong` (`LogStats.rightInARow`); 0 while locked. */
   readonly rightInARow: number;
   /** Kana given instead of this one, highest count first, then track order. */
@@ -88,6 +91,7 @@ function confusionsOf(state: ModelState, key: LearnKanaKey): KanaView['confusion
 function viewOf(state: ModelState, stats: LogStats, key: LearnKanaKey): KanaView {
   const item = state.items.get(key);
   const log = stats.kana.get(key);
+  const ear = stats.byEar.get(key);
   const recall = log?.recall ?? [];
   const known = item?.phase === 'learned';
   const chart: ChartState =
@@ -111,6 +115,8 @@ function viewOf(state: ModelState, stats: LogStats, key: LearnKanaKey): KanaView
     accuracy: recall.length === 0 ? 0 : recall.filter((r) => r.ok).length / recall.length,
     recognitions: log?.recognitions ?? 0,
     recognitionErrors: log?.recognitionErrors ?? 0,
+    listenings: ear?.answers ?? 0,
+    listeningErrors: ear?.errors ?? 0,
     rightInARow: stats.rightInARow.get(key) ?? 0,
     confusions: confusionsOf(state, key),
   };

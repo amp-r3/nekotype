@@ -18,16 +18,10 @@ export type LivePace = { level: number; count: number };
  * The tasks whose correct answers are graded by time (ADR 100, point 4): a kana of a word has a pace
  * of its own (ADR 117, point 1; P9 plan, D10).
  */
-export type TimedTask = 'recall' | 'build' | 'fluency' | 'dictation' | 'word';
+export type TimedTask = 'recall' | 'build' | 'fluency' | 'word';
 
 export function isTimed(task: TaskKind): task is TimedTask {
-  return (
-    task === 'recall' ||
-    task === 'build' ||
-    task === 'fluency' ||
-    task === 'dictation' ||
-    task === 'word'
-  );
+  return task === 'recall' || task === 'build' || task === 'fluency' || task === 'word';
 }
 
 /** The key of the pace of every device for `task`. */

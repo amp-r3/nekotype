@@ -7,6 +7,7 @@ import type {
   MeaningEvent,
   MeaningKey,
   RuleKey,
+  SessionFacts,
   SpareKey,
   TaskKind,
   Track,
@@ -30,6 +31,8 @@ const MAX_MS = 10_000;
 export const MISSES_MAX = 9;
 const WORD_TEXT_MAX = 32;
 const ANSWER_FIELDS = 9;
+/** The fields of `SessionFacts`, at the end of a `start`, a `test` and a `words`. */
+const FACT_FIELDS = 3;
 const MIN_TZ = -720;
 const MAX_TZ = 840;
 
@@ -41,7 +44,6 @@ const TASKS: ReadonlySet<string> = new Set<TaskKind>([
   'build',
   'fluency',
   'listening',
-  'dictation',
   'pair',
   'word',
   'mismatch',
@@ -49,6 +51,8 @@ const TASKS: ReadonlySet<string> = new Set<TaskKind>([
   'place',
 ]);
 
+/** Any language, so that a new one of the interface needs no new format. */
+const LANG = /^[a-z]{2}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function isTask(value: unknown): value is TaskKind {
@@ -110,9 +114,22 @@ function isInt(value: unknown, min: number, max: number): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
 }
 
-/** The `k` of an answer: a kana; for `word` also a rule. */
+/** The `k` of an answer: a kana; for `word` and `pair` also a rule. */
 function isAnswerKey(task: TaskKind, value: unknown): boolean {
-  return isKanaKey(value) || (task === 'word' && isRuleKey(value));
+  return isKanaKey(value) || ((task === 'word' || task === 'pair') && isRuleKey(value));
+}
+
+/** The end of an event from the field `from` on: nothing, or the three facts of a session. */
+function isFactsTail(event: readonly unknown[], from: number): boolean {
+  if (event.length === from) return true;
+  const lang = event[from + 1];
+  return (
+    event.length === from + FACT_FIELDS &&
+    isFlag(event[from]) &&
+    typeof lang === 'string' &&
+    LANG.test(lang) &&
+    isFlag(event[from + 2])
+  );
 }
 
 /** The fields after `alt`, each of them optional: `misses`, then `w`. */
@@ -138,6 +155,7 @@ function isEncodedEvent(value: unknown): value is EncodedEvent {
   if (!isInt(event[0], 0, Number.MAX_SAFE_INTEGER)) return false;
   switch (event[1]) {
     case 'i':
+      if (event.length === 4) return isKanaKey(event[2]) && isFlag(event[3]);
       return (
         event.length === 3 && (isKanaKey(event[2]) || isRuleKey(event[2]) || isWordKey(event[2]))
       );
@@ -154,11 +172,11 @@ function isEncodedEvent(value: unknown): value is EncodedEvent {
       );
     case 's':
     case 'w':
-      return event.length === 3 && isInt(event[2], MIN_TZ, MAX_TZ);
+      return isInt(event[2], MIN_TZ, MAX_TZ) && isFactsTail(event, 3);
     case 'e':
       return event.length === 2;
     case 't':
-      return event.length === 4 && isInt(event[2], MIN_TZ, MAX_TZ) && isTrack(event[3]);
+      return isInt(event[2], MIN_TZ, MAX_TZ) && isTrack(event[3]) && isFactsTail(event, 4);
     case 'm':
       return (
         event.length === 7 &&
@@ -193,6 +211,10 @@ export function isLogPage(value: unknown): value is LogPage {
   return Number.isSafeInteger(n0 + events.length);
 }
 
+function factsOf(sound: 0 | 1, lang: string, touch: 0 | 1): { readonly facts: SessionFacts } {
+  return { facts: { sound: sound === 1, lang, touch: touch === 1 } };
+}
+
 /** The events of a page; null when it is not a valid page. */
 export function decodePage(value: unknown): readonly LogEvent[] | null {
   if (!isLogPage(value)) return null;
@@ -203,7 +225,11 @@ export function decodePage(value: unknown): readonly LogEvent[] | null {
     const id = { at, dev: value.dev, n: value.n0 + index };
     switch (event[1]) {
       case 'i':
-        events.push({ ...id, t: 'intro', k: event[2] });
+        events.push(
+          event.length === 4
+            ? { ...id, t: 'intro', k: event[2], mnemonic: event[3] === 1 }
+            : { ...id, t: 'intro', k: event[2] },
+        );
         break;
       case 'a':
         events.push({
@@ -221,16 +247,32 @@ export function decodePage(value: unknown): readonly LogEvent[] | null {
         });
         break;
       case 's':
-        events.push({ ...id, t: 'start', tz: event[2] });
+        events.push({
+          ...id,
+          t: 'start',
+          tz: event[2],
+          ...(event.length === 6 && factsOf(event[3], event[4], event[5])),
+        });
         break;
       case 'e':
         events.push({ ...id, t: 'end' });
         break;
       case 't':
-        events.push({ ...id, t: 'test', tz: event[2], track: event[3] });
+        events.push({
+          ...id,
+          t: 'test',
+          tz: event[2],
+          track: event[3],
+          ...(event.length === 7 && factsOf(event[4], event[5], event[6])),
+        });
         break;
       case 'w':
-        events.push({ ...id, t: 'words', tz: event[2] });
+        events.push({
+          ...id,
+          t: 'words',
+          tz: event[2],
+          ...(event.length === 6 && factsOf(event[3], event[4], event[5])),
+        });
         break;
       case 'm':
         events.push({
@@ -248,10 +290,16 @@ export function decodePage(value: unknown): readonly LogEvent[] | null {
   return events;
 }
 
+function factFields({ sound, lang, touch }: SessionFacts): [0 | 1, string, 0 | 1] {
+  return [sound ? 1 : 0, lang, touch ? 1 : 0];
+}
+
 function encodeEvent(event: LogEvent, dt: number): EncodedEvent {
   switch (event.t) {
     case 'intro':
-      return [dt, 'i', event.k];
+      // The store gives the field to a kana alone; the guard refuses it on any other key.
+      if (event.mnemonic === undefined || !isLearnKanaKey(event.k)) return [dt, 'i', event.k];
+      return [dt, 'i', event.k, event.mnemonic ? 1 : 0];
     case 'answer': {
       const fields = [
         dt,
@@ -269,13 +317,16 @@ function encodeEvent(event: LogEvent, dt: number): EncodedEvent {
       return event.misses === 0 ? fields : [...fields, event.misses];
     }
     case 'start':
-      return [dt, 's', event.tz];
+      if (event.facts === undefined) return [dt, 's', event.tz];
+      return [dt, 's', event.tz, ...factFields(event.facts)];
     case 'end':
       return [dt, 'e'];
     case 'test':
-      return [dt, 't', event.tz, event.track];
+      if (event.facts === undefined) return [dt, 't', event.tz, event.track];
+      return [dt, 't', event.tz, event.track, ...factFields(event.facts)];
     case 'words':
-      return [dt, 'w', event.tz];
+      if (event.facts === undefined) return [dt, 'w', event.tz];
+      return [dt, 'w', event.tz, ...factFields(event.facts)];
     case 'meaning':
       return [dt, 'm', event.k, event.q, event.a, event.ms, event.wrong ?? ''];
   }

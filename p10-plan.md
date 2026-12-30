@@ -77,9 +77,10 @@ export function heardAs(kana: string): string | null;
 
 - **Numbers:** `SYNC_FORMAT_VERSION` and `SyncRequest.v` are 7, `SCHEMA_VERSION` is 11.
 - **The voice:** `Voice` = `'calm' | 'male'` in `packages/shared/src/types.ts`. `ValidSettings.learn` is `{ strictness, track, voice }`, by default `'calm'`; `sound` goes out.
-- **`readSettings`** drops `targetMs` and `sound`, and gives a document without a voice the default. It reads the local document, one of an `outbox` and one of a pulled page. The API stays strict and passes on what it holds; the spec says "on the client and the server", and PR 2 corrects it.
+- **`readSettings`** drops `targetMs` and `sound`, and gives a document without a voice the default. It reads the local document, one of an `outbox` and one of a pulled page. The API stays strict and passes on what it holds.
 - **The tasks of the log:** `dictation` leaves `TaskKind`. An answer of the task `pair` has the kana or the rule in which the spellings differ as `k` and the text of the word as `w`, so `isAnswerKey` allows a rule for `word` and for `pair`.
 - **`pair` moves nothing.** `grade.ts` gives it no effect, as it gives `script`. `applyNew` of the fold has a branch for it before those of a kana and of a rule: `beginTask`, `noteWord`, then `noteAnswer` without a kana. So it is a task and an answer of the day, and its word is a recent one.
+- **The facts of a session** (O21, decided on 2026-12-30): `start`, `words` and `test` take `facts?: { sound: boolean; lang: string; touch: boolean }`, three fields at the end of the event. The store reads them through `LearnStoreDeps.facts()` when a session starts, for a test with its first row. An `intro` of a kana takes `mnemonic?: boolean`, whether its introduction had one. No rule reads them. `sound` is false until PR 6, which gives the store the switch.
 - **No D1 migration:** a page of format 6 is a page of format 7.
 - **ADR 143,** a short one, amends [ADR 139](docs/adr/139-log-and-sync-format-6-and-the-meaning-event.md).
 
@@ -183,6 +184,7 @@ export interface AudioProvider {
 ```
 
 - **The provider of a session** is `voiceAudio(voice)` of `pages/learn/lib/audio.ts`, made for `learnVoice` when the session opens, so the session keeps its voice. Until the chunk of the voice is in nothing can be played, and a `play` with `late` waits for it. The kana session, the reading and the word session have it; the placement test keeps `silentAudio`.
+- **The log** learns of the switch: `facts()` of the learn store (D4) gives `soundOn`. The two are slices of one layer, so the switch reaches the store from above, not by an import.
 - **`LearnSessionDeps`** gains `soundOn: ReadonlySignal<boolean>` and `setSound: (on: boolean) => void`.
 - **`BuiltTask.sound?: LearnKanaKey`** is what a task plays when it is shown and on `listen again`: an introduction has its kana, a listening task the kana asked.
 - **When it starts.** The first `attach()` of a task with a sound, while the switch is on, takes `wait = audio.left()` and plays the sound after `wait` through the `Scheduler`, with a `late` that is true until this task is answered. An answer before that drops it. `TaskRun.attach(port, wait?)` passes the time on: the answer time of a listening task runs from the start of its sound.
@@ -488,15 +490,15 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 ### PR 2 — Format 7
 
 - **Branch:** `p10-02-format-7`. **Depends on:** M1 before the merge.
-- **Ask first:** which facts of a session the log gets, [O21](docs/spec/open-items.md#before-or-during-p10). The answer is written into D4 before the code; if it is none, D4 stays as it is.
 - **Goal:** D4, D5 and `learnVoice` of D6.
 - **Done when:**
   - unit tests: a document with `sound`, with `targetMs` and without a voice, read from each of the three places; `pair` with a kana and with a rule through the codec, `dictation` refused; a page of format 6 with every kind of event gives the state it gave;
   - unit tests of the fold (acceptance 12, the state): a `pair`, right and wrong, changes no kana, rule, word or confusion, and counts as D4 says; a `listening` counts in `byEar` alone;
   - the API tests in format 7: a batch of format 6 gets `400`, stored documents are passed on as they are;
+  - unit tests of the facts: read at the press that starts the session; an introduction with a mnemonic and without one; no rule reads them;
   - the outputs of `fold.digest.test.ts` do not change, and `run p9` prints what it printed;
   - preview: the app opens with an empty database, and a session is recorded.
-- **Spec:** ADR 143, the Status line and the index row of ADR 139; `learning-sound.md` ("Data and storage"), metrics.md, storage-sync.md ("Local storage (D18)", "Schema changes", "Settings", "Batches"), backend.md ("Sync format 6"); `docs/architecture/sync.md` and `model.md`.
+- **Spec:** ADR 143, the Status line and the index row of ADR 139; `learning-sound.md` ("Data and storage"), metrics.md, storage-sync.md ("Local storage (D18)", "Schema changes", "Settings"), backend.md ("Sync format 7"); `docs/architecture/sync.md` and `model.md`.
 - **Size:** about 700 lines.
 
 ### PR 3 — Listening in the plan
@@ -540,7 +542,7 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 - **Goal:** D9, D10, `soundOn` of D6, the switch of D11, and of D18 `soundOff`, `fakeAudio()` and the latency test. Every kana is heard; none is asked by ear.
 - **Approved cards:** the switch [in a session](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#session-line) and [in the other ones](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#session-line-elsewhere).
 - **Done when:**
-  - unit tests with `fakeAudio()` (acceptance 2): each row of the [spec's table](docs/spec/learning-sound.md#what-is-heard-in-a-session) but listening, after a right, a wrong and a revealed answer; the sound of an introduction waits for the end of the last one and for its file, and is dropped by an answer; nothing by itself with the switch off; the test silent;
+  - unit tests with `fakeAudio()` (acceptance 2): each row of the [spec's table](docs/spec/learning-sound.md#what-is-heard-in-a-session) but listening, after a right, a wrong and a revealed answer; the sound of an introduction waits for the end of the last one and for its file, and is dropped by an answer; nothing by itself with the switch off; the test silent; the `start` of the log says whether the switch was on;
   - unit tests (acceptance 8): with a sound that is missing, fails or is late the phases change at the times of a silent session;
   - unit tests of `soundGroups` and `askForSounds`: the order, `saveData`, the switch off and turned on; the switch survives "Reset progress" and changes no document (acceptance 6, the switch);
   - e2e: the first session plays あ as it appears; `listen` of the details sounds with the switch off (acceptance 7); `e2e:latency` with the switch on and off (acceptance 8);
@@ -667,7 +669,7 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 - **Done when:**
   - every acceptance item has its test or check in the description; the item on a screen reader is checked by the texts of the live regions and the names of the controls;
   - `kana-sounds/tools/` and `listen.html` are gone; the README of `kana-sounds` names the last commit that has them and keeps what a new reading has to respect;
-  - `learning-sound.md` says nothing "planned", and O15, O21 and O22 are among the resolved items;
+  - `learning-sound.md` says nothing "planned", and O15 and O22 are among the resolved items;
   - the maintainer has said which of the questions [after P10](docs/spec/open-items.md#after-p10) come before the release, and phases.md says so;
   - after the merge: M7, and the workbench is deleted.
 - **Spec:** phases.md, `docs/history/p10.md` and `budgets.md`, open-items.md; the opening of `learning-sound.md` and the rows that call it planned in the indexes of the spec; the features in `README.md`.

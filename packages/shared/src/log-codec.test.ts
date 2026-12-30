@@ -94,6 +94,19 @@ const badMeanings: readonly (readonly [string, ...unknown[]])[] = [
   ],
 ];
 
+/** The facts of a session, each list with one fault. */
+const badFacts: readonly (readonly [string, ...unknown[]])[] = [
+  ['the sound alone', 1],
+  ['without the touch', 1, 'en'],
+  ['a fact more', 1, 'en', 0, 0],
+  ['sound true', true, 'en', 0],
+  ['no language', 1, '', 0],
+  ['a region', 1, 'en-US', 0],
+  ['a language in capitals', 1, 'EN', 0],
+  ['a language that is a number', 1, 1, 0],
+  ['touch 2', 1, 'en', 2],
+];
+
 describe('log codec', () => {
   it('round-trips every kind of event, with relative times and null as an empty string', () => {
     const encoded = page();
@@ -173,6 +186,18 @@ describe('log codec', () => {
       ['words tz too low', { ...ok, e: [[0, 'w', -721]] }],
       ['words tz too high', { ...ok, e: [[0, 'w', 841]] }],
       ['words tz fraction', { ...ok, e: [[0, 'w', 0.5]] }],
+      ['task dictation', { ...ok, e: [[0, 'a', 'dictation', 'hiragana:あ', 1, 5, 0, '', '']] }],
+      ['pair of a word', { ...ok, e: [[0, 'a', 'pair', 'word:ビル', 1, 5, 0, '', '']] }],
+      ['pair of an unknown rule', { ...ok, e: [[0, 'a', 'pair', 'rule:x', 1, 5, 0, '', '']] }],
+      ['mnemonic true', { ...ok, e: [[0, 'i', 'hiragana:あ', true]] }],
+      ['mnemonic of a rule', { ...ok, e: [[0, 'i', 'rule:sokuon', 0]] }],
+      ['mnemonic of a word', { ...ok, e: [[0, 'i', 'word:バカ', 1]] }],
+      ['intro with a field more', { ...ok, e: [[0, 'i', 'hiragana:あ', 1, 1]] }],
+      ...badFacts.flatMap(([name, ...facts]): [string, unknown][] => [
+        [`start: ${name}`, { ...ok, e: [[0, 's', 0, ...facts]] }],
+        [`words: ${name}`, { ...ok, e: [[0, 'w', 0, ...facts]] }],
+        [`test: ${name}`, { ...ok, e: [[0, 't', 0, 'hiragana', ...facts]] }],
+      ]),
       ...badMeanings.map(([name, ...fields]): [string, unknown] => [
         `meaning: ${name}`,
         { ...ok, e: [[0, 'm', ...fields]] },
@@ -292,6 +317,70 @@ describe('log codec', () => {
     ]);
     expect(isLogPage(encoded)).toBe(true);
     expect(decodePage(JSON.parse(JSON.stringify(encoded)))).toEqual(session);
+  });
+
+  it('round-trips the events of format 7: the facts, the mnemonic and a pair', () => {
+    const id = (n: number) => ({ at: 2_000, dev: DEV, n });
+    const pair = {
+      t: 'answer',
+      task: 'pair',
+      ms: 1_200,
+      hint: false,
+      wrong: null,
+      alt: null,
+      misses: 0,
+      w: 'ビール',
+    } as const;
+    const facts = { sound: true, lang: 'ru', touch: false };
+    const session: readonly LogEvent[] = [
+      { ...id(1), t: 'start', tz: 180, facts },
+      { ...id(2), t: 'intro', k: 'hiragana:あ', mnemonic: true },
+      { ...id(3), t: 'intro', k: 'hiragana:い', mnemonic: false },
+      { ...id(4), t: 'intro', k: 'rule:choon' },
+      { ...id(5), ...pair, k: 'rule:choon', ok: false },
+      { ...id(6), ...pair, k: 'katakana:ビ', ok: true },
+      { ...id(7), t: 'words', tz: 0, facts: { sound: false, lang: 'en', touch: true } },
+      { ...id(8), t: 'test', tz: 0, track: 'katakana', facts },
+    ];
+    const encoded = encodePage(session);
+    expect(encoded.e).toEqual([
+      [0, 's', 180, 1, 'ru', 0],
+      [0, 'i', 'hiragana:あ', 1],
+      [0, 'i', 'hiragana:い', 0],
+      [0, 'i', 'rule:choon'],
+      [0, 'a', 'pair', 'rule:choon', 0, 1_200, 0, '', '', 0, 'ビール'],
+      [0, 'a', 'pair', 'katakana:ビ', 1, 1_200, 0, '', '', 0, 'ビール'],
+      [0, 'w', 0, 0, 'en', 1],
+      [0, 't', 0, 'katakana', 1, 'ru', 0],
+    ]);
+    expect(isLogPage(encoded)).toBe(true);
+    expect(decodePage(JSON.parse(JSON.stringify(encoded)))).toEqual(session);
+  });
+
+  it('reads a page of format 6 and writes its bytes again', () => {
+    const stored = JSON.stringify({
+      dev: DEV,
+      n0: 1,
+      at0: 1_000,
+      e: [
+        [0, 's', 180],
+        [0, 'i', 'hiragana:あ'],
+        [9, ...answer],
+        [2, 'e'],
+        [0, 't', 180, 'katakana'],
+        [5, 'w', 180],
+        [0, 'i', 'word:バカ'],
+        [7, 'm', 'word:これ', 'check', 'wrong', 900, 'word:バカ'],
+      ],
+    });
+    const events = decodePage(JSON.parse(stored));
+    expect(events).toHaveLength(8);
+    // What it does not say is absent, not `false`.
+    for (const event of events ?? []) {
+      expect(event).not.toHaveProperty('facts');
+      expect(event).not.toHaveProperty('mnemonic');
+    }
+    expect(JSON.stringify(encodePage(events ?? []))).toBe(stored);
   });
 
   it('reads a page of format 5 and writes its bytes again', () => {

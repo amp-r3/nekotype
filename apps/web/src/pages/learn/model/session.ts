@@ -413,7 +413,8 @@ export type SessionStore = {
   /** A word session: `words` is written with its first event, and it has no end event. */
   readonly startWords: () => void;
   readonly endSession: () => void;
-  readonly introduce: (key: LearnKanaKey | RuleKey | WordKey) => void;
+  /** `mnemonic`: of a kana, whether its introduction had one. */
+  readonly introduce: (key: LearnKanaKey | RuleKey | WordKey, mnemonic?: boolean) => void;
   /** The verdict of the answer, computed before it is applied; null when the store is not ready. */
   readonly recordAnswer: (input: AnswerInput) => Verdict | null;
   /** The verdicts of the kana of a word, in order; null when the store is not ready. */

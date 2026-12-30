@@ -11,6 +11,8 @@ export type KanaLog = {
   readonly recognitions: number;
   readonly recognitionErrors: number;
 };
+/** Answers of task `listening`, all of them; no decay. */
+export type EarLog = { readonly answers: number; readonly errors: number };
 export type DayLog = {
   /** Answers of any task on the day: a day with one is active (A41). */
   readonly answers: number;
@@ -51,6 +53,8 @@ export type LogStats = {
    * the events of one task count once (P16 plan, D21). Beside `DayLog`, as `rightInARow`.
    */
   readonly dayTasks: ReadonlyMap<number, number>;
+  /** Kana → its answers by ear (P10 plan, D5). Beside `KanaLog`, as `rightInARow`. */
+  readonly byEar: ReadonlyMap<LearnKanaKey, EarLog>;
 };
 
 /** The tasks whose answer is typed: their right answers in a row end a weak kana's mix-ups. */
@@ -60,7 +64,6 @@ function isTyped(task: TaskKind): boolean {
     case 'word':
     case 'build':
     case 'fluency':
-    case 'dictation':
     case 'place':
       return true;
     case 'recognition':
@@ -116,6 +119,8 @@ export type StatsData = {
   /** `rightInARow` as `liveStats` gives it, made on demand; null after any change of `runs`. */
   runCounts: Map<LearnKanaKey, number> | null;
   readonly dayTasks: Map<number, number>;
+  /** An entry is replaced, never changed: a copy of the map shares it. */
+  readonly byEar: Map<LearnKanaKey, EarLog>;
 };
 
 export function emptyStats(): StatsData {
@@ -134,6 +139,7 @@ export function emptyStats(): StatsData {
     runs: new Map(),
     runCounts: null,
     dayTasks: new Map(),
+    byEar: new Map(),
   };
 }
 
@@ -179,6 +185,7 @@ export function copyStats(s: StatsData): StatsData {
     runs: new Map([...s.runs].map(([key, run]) => [key, { n: run.n }])),
     runCounts: null,
     dayTasks: new Map(s.dayTasks),
+    byEar: new Map(s.byEar),
   };
 }
 
@@ -204,7 +211,7 @@ function ownedDay(s: StatsData, day: number): MutableDay {
 
 /**
  * An answer of the fold, on the local `day` of its device. `kana` is the kana asked and `track` its
- * track (from `ITEMS`); both are null for a rule. `ok`: its verdict is not `wrong`.
+ * track (from `ITEMS`); both are null for a rule and for a `pair`, which counts for the day alone. `ok`: its verdict is not `wrong`.
  */
 export function noteAnswer(
   s: StatsData,
@@ -234,6 +241,9 @@ export function noteAnswer(
     const log = kanaLog(s, kana);
     log.recognitions += 1;
     if (!a.ok) log.recognitionErrors += 1;
+  } else if (a.task === 'listening') {
+    const { answers, errors } = s.byEar.get(kana.key) ?? { answers: 0, errors: 0 };
+    s.byEar.set(kana.key, { answers: answers + 1, errors: a.ok ? errors : errors + 1 });
   }
 }
 
@@ -323,6 +333,7 @@ export function liveStats(s: StatsData): LogStats {
       return (s.runCounts ??= countsOf(s.runs));
     },
     dayTasks: s.dayTasks,
+    byEar: s.byEar,
   };
 }
 
@@ -341,5 +352,6 @@ export function snapshotStats(s: StatsData): LogStats {
     introOrder: new Map(s.introOrder),
     rightInARow: countsOf(s.runs),
     dayTasks: new Map(s.dayTasks),
+    byEar: new Map(s.byEar),
   };
 }
