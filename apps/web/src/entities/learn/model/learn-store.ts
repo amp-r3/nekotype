@@ -702,7 +702,7 @@ const store = createLearnStore({
   loadInsights: () => import('./insights'),
   newId: () => uuidv7(defaultClock.now()),
   tz: () => -new Date().getTimezoneOffset(),
-  // Nothing plays yet: the switch of the sound comes with the sounds of a session, planned (P10).
+  // No session plays yet: the switch of the sound comes with the sounds of a session, planned (P10).
   facts: () => ({
     sound: false,
     lang: locale.peek(),

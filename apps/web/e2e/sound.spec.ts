@@ -66,7 +66,8 @@ test('`listen` is pressed from the summary, the word card and the home', async (
   await listenByKeys(page, played);
 
   await page.getByTestId('summary-words').getByTestId('word-tile').first().press('Enter');
-  await expect(page.getByTestId('word-card')).toBeVisible();
+  // `Space` shows the reading once the card has put the focus on its button.
+  await expect(page.getByRole('button', { name: 'show the reading' })).toBeFocused();
   await page.keyboard.press('Space');
   await page.getByTestId('word-card-kana').first().press('Enter');
   await listenByKeys(page, played);

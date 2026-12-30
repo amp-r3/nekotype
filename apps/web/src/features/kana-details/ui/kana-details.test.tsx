@@ -224,16 +224,16 @@ describe('the kana details dialog', () => {
     it('stands right of the strokes under its caption, with `draw` under it', async () => {
       mnemonic.text = 'あ looks like an antenna: a';
       await open(KEY_A);
-      const aside = dialog()?.querySelector('.nk-stroke-order__aside');
+      const aside = dialog()?.querySelector('.nk-stroke-order__text');
       expect(aside?.textContent).toContain(t('details.mnemonic'));
       expect(aside?.querySelector('[data-testid="mnemonic"]')?.textContent).toBe(mnemonic.text);
       expect(aside?.querySelector('[data-testid="mnemonic"] [lang="ja"]')?.textContent).toBe('あ');
-      expect(aside?.contains(drawButton() ?? null)).toBe(true);
+      expect(aside?.nextElementSibling?.contains(drawButton() ?? null)).toBe(true);
     });
 
     it('has no column while the part is not loaded', async () => {
       await open(KEY_A);
-      expect(dialog()?.querySelector('.nk-stroke-order__aside')).toBeNull();
+      expect(dialog()?.querySelector('.nk-stroke-order__text')).toBeNull();
       expect(drawButton()).toBeDefined();
     });
   });

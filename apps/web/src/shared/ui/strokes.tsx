@@ -177,26 +177,16 @@ export function StrokeOrder({
   const size = narrow ? 'sm' : 'md';
   const beside = aside !== undefined && aside !== null;
   const stacked = beside && (narrow || pair);
-  const buttons = (
-    <div className="nk-stroke-order__buttons">
-      {listen}
-      <Button
-        size="sm"
-        disabled={glyphs === null}
-        onClick={() => {
-          setRun((value) => value + 1);
-        }}
-      >
-        <PlayIcon />
-        {drawLabel}
-      </Button>
-    </div>
-  );
-  const boxes = (
-    <>
+  const empty = <svg viewBox="0 0 109 109" />;
+
+  // The same elements in every layout, which the stylesheet alone moves: a mnemonic that arrives
+  // late or a turned phone must not take the focus from a button or start the drawing over.
+  return (
+    <div className={cx('nk-stroke-order', beside && 'is-aside', stacked && 'is-stacked')}>
       {glyphs === null ? (
         <span className={`nk-strokes is-boxed is-empty is-${size}`} aria-hidden="true">
-          <svg viewBox="0 0 109 109" />
+          {empty}
+          {pair && empty}
         </span>
       ) : (
         <Strokes
@@ -209,19 +199,20 @@ export function StrokeOrder({
           {...(label !== undefined ? { label } : {})}
         />
       )}
-      {beside && (
-        <div className="nk-stroke-order__aside">
-          <div className="nk-stroke-order__text">{aside}</div>
-          {!stacked && buttons}
-        </div>
-      )}
-    </>
-  );
-
-  return (
-    <div className={beside && !stacked ? 'nk-stroke-order is-aside' : 'nk-stroke-order'}>
-      {stacked ? <div className="nk-stroke-order__row">{boxes}</div> : boxes}
-      {(!beside || stacked) && buttons}
+      {beside && <div className="nk-stroke-order__text">{aside}</div>}
+      <div className="nk-stroke-order__buttons">
+        {listen}
+        <Button
+          size="sm"
+          disabled={glyphs === null}
+          onClick={() => {
+            setRun((value) => value + 1);
+          }}
+        >
+          <PlayIcon />
+          {drawLabel}
+        </Button>
+      </div>
     </div>
   );
 }
