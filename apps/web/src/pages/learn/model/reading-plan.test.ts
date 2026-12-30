@@ -43,6 +43,7 @@ describe('the plan of a reading session (P12 plan, D10)', () => {
     expect(read.some((text) => /[ア-ン]/.test(text))).toBe(true);
     expect(read.some((text) => /[あ-ん]/.test(text))).toBe(true);
     expect(plan.count).toBe(READ_WORDS);
+    expect(plan.instead(NOTHING, 0)).toBeNull();
     expect(plan.roundSize).toBeNull();
     expect(next(plan)).toBeNull();
     expect(plan.roundSize).toBe(0);

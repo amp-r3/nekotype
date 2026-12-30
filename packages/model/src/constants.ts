@@ -42,6 +42,11 @@ export const HORIZON_DEFAULT_MS = 43_200_000;
 export const SESSION_TASKS = 30;
 /** Recognition on a learning kana. */
 export const RECOGNITION_SHARE = 0.25;
+/**
+ * Choices on a learning kana asked by ear when its sound can be heard (P10 plan, D12). A change
+ * needs a run of `pnpm --filter @nekotype/sim run p10`.
+ */
+export const LISTENING_SHARE = 0.5;
 /** Introduced kana the other track may lag. */
 export const TRACK_LAG = 10;
 /**

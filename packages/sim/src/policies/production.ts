@@ -80,6 +80,8 @@ export interface ProductionOptions {
    * options above (`words`, `recheck`, `slips`, `endRound`) stay outside this path.
    */
   readonly plan?: boolean | undefined;
+  /** With `plan`: the sound of every kana can be heard, so the plan asks by ear too (P10). */
+  readonly sound?: boolean | undefined;
   /** The set of the word session of P13 beside the kana session, which then leaves its words alone. */
   readonly meanings?: WordSet | undefined;
 }
@@ -219,6 +221,7 @@ export function createProductionPolicy(
       rng,
       words: planWords(),
       held,
+      heard: options.sound === true ? (): boolean => true : undefined,
       track: () => trackOf(fold.state),
       idOf,
       keyOfId,

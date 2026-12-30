@@ -12,7 +12,8 @@ import type { Outcome, PolicyFactory, RunResult, SimOptions } from './run';
  * the committed words, the 3% slips of part 3, the kinds the plan gives. `PART=main|forecast|slow`
  * picks one table; without it all are printed and the lines of D19 are checked at the end. A slow
  * learner's line is one-sided: its review retention may be above its P7 value (ADR 127).
- * `SEEDS` (50), `DAYS` (60) and `SLOW_SEEDS` (30) change the sizes.
+ * `SEEDS` (50), `DAYS` (60) and `SLOW_SEEDS` (30) change the sizes. With `SOUND=1` every kana can be
+ * heard and the plan asks by ear too: the first half of `run p10`.
  */
 
 const PART = process.env['PART'];
@@ -22,6 +23,7 @@ const DAYS = Number(process.env['DAYS'] ?? 60);
 const SLOW_SEEDS = Number(process.env['SLOW_SEEDS'] ?? 30);
 const SLOW_DAYS = 30;
 const FORECAST_DAYS = 30;
+const SOUND = process.env['SOUND'] === '1';
 /** Part 3, table 5. */
 const SLIP = 0.03;
 
@@ -37,12 +39,12 @@ function following(plan: boolean): PolicyFactory {
       katakana ||= BASIC_HIRAGANA.every((key) => state.items.get(key)?.phase === 'learned');
       return katakana ? 'katakana' : 'hiragana';
     };
-    return createProductionPolicy(track, { plan })(items, rng);
+    return createProductionPolicy(track, { plan, sound: SOUND })(items, rng);
   };
 }
 
 const HIRAGANA_P7 = createProductionPolicy();
-const HIRAGANA_PLAN = createProductionPolicy('hiragana', { plan: true });
+const HIRAGANA_PLAN = createProductionPolicy('hiragana', { plan: true, sound: SOUND });
 
 const lines = (header: readonly string[], rows: readonly (readonly string[])[]): string =>
   [
@@ -92,6 +94,8 @@ const check = (name: string, ok: boolean, value: string): void => {
 };
 
 const WITH_SLIPS: ReferenceParams = { ...REFERENCE, slip: SLIP };
+
+if (SOUND) console.log('\nEvery sound is heard: the production plan asks by ear too.');
 
 if (want('main')) {
   const cases: readonly (readonly [string, PolicyFactory, ReferenceParams, SimOptions])[] = [

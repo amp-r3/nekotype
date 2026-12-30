@@ -8,15 +8,24 @@ import type { Track } from './items';
  * `rule`, `script` and `run` are the production plan's (P9 plan, D19): a rule introduction and
  * "hiragana or katakana?", which the harness answers and the memory does not hear, and a fluency
  * run, whose kana (`word`) are recalled one by one. `place` is a row of the placement test (P11
- * plan, D4), its kana (`word`) recalled one by one too.
+ * plan, D4), its kana (`word`) recalled one by one too. `listening` is a recognition by ear (P10
+ * plan, D12): the learner answers it as a recognition, and the harness counts it.
  */
 export type TaskKind =
-  'introduction' | 'recall' | 'recognition' | 'word' | 'rule' | 'script' | 'run' | 'place';
+  | 'introduction'
+  | 'recall'
+  | 'recognition'
+  | 'listening'
+  | 'word'
+  | 'rule'
+  | 'script'
+  | 'run'
+  | 'place';
 
 export interface Task {
   readonly item: number;
   readonly kind: TaskKind;
-  /** The 4 options of a recognition task, the answer among them. */
+  /** The 4 options of a recognition or a listening task, the answer among them. */
   readonly options: readonly number[];
   /** A scheduled review of a kana the policy holds as learned: what the retention goal counts. */
   readonly review: boolean;

@@ -1,4 +1,4 @@
-import { similarKana } from '@nekotype/engine';
+import { heardAs, similarKana } from '@nekotype/engine';
 import type { LearnKanaKey, LogEvent, Rng, RuleKey, TaskKind } from '@nekotype/shared/types';
 import { describe, expect, it } from 'vitest';
 import {
@@ -8,6 +8,7 @@ import {
   FLUENCY_AT,
   FLUENCY_MAX,
   FLUENCY_MIN,
+  LISTENING_SHARE,
   MISMATCH_MAX_KANA,
   ROUND_MAX,
   RULE_WORDS,
@@ -156,6 +157,7 @@ describe('the features', () => {
       'transfer',
       'build',
       'script',
+      'listening',
       'mismatch',
       'fluency',
     ]);
@@ -791,6 +793,178 @@ describe('the options of a choice', () => {
   });
 });
 
+describe('listening (P10 plan, D12)', () => {
+  const heard = (): boolean => true;
+  type Over = {
+    readonly track?: 'hiragana' | 'katakana';
+    readonly features?: readonly PlanFeature[];
+    readonly heard?: (key: LearnKanaKey) => boolean;
+    readonly rng?: Rng;
+    readonly tasks?: number;
+    readonly words?: readonly WordEntry[];
+  };
+  /** A plan that hears every kana and whose every draw is 0, unless `over` says otherwise. */
+  const ears = (over: Over = {}): SessionPlan =>
+    createSessionPlan({
+      track: over.track ?? 'hiragana',
+      words: over.words ?? [],
+      rng: over.rng ?? { next: () => 0 },
+      heard: over.heard ?? heard,
+      ...(over.features === undefined ? {} : { features: new Set(over.features) }),
+      ...(over.tasks === undefined ? {} : { tasks: over.tasks }),
+    });
+  const ask = (state: ModelState, over: Over = {}): SessionTask | null =>
+    ears(over).next({ state, stats: null }, NOW);
+
+  const A = hira('あ');
+  const four = mixState({ learning: [A], learned: hiras('い', 'う', 'え') });
+  const GA = hira('が');
+  const withParts = mixState({ learning: [GA], learned: hiras('か', 'き', 'く') });
+
+  it('takes the place of a recognition, of a transfer and of a build', () => {
+    expect(ask(four)).toEqual({ kind: 'listening', key: A });
+    expect(ask(withParts)).toEqual({ kind: 'listening', key: GA });
+    expect(ask(withParts, { heard: () => false })).toEqual({ kind: 'build', key: GA });
+    const [KATA_A = A, ...others] = katas('ア', 'イ', 'ウ', 'エ');
+    const katakana = mixState({ learning: [KATA_A], learned: [...others, A] });
+    const track = 'katakana';
+    const features = without('script');
+    expect(ask(katakana, { track, features })).toEqual({ kind: 'listening', key: KATA_A });
+    expect(ask(katakana, { track, features, heard: () => false })?.kind).toBe('transfer');
+  });
+
+  it('comes after the contrast and "hiragana or katakana?"', () => {
+    const NE = hira('ね');
+    const confused = mixState({
+      learning: [NE],
+      learned: [...hiras('れ', 'あ', 'い'), ...katas('ア')],
+      confusions: [[NE, hira('れ'), 2]],
+    });
+    expect(ask(confused)?.kind).toBe('contrast');
+    expect(ask(confused, { features: without('contrast') })?.kind).toBe('script');
+    expect(ask(confused, { features: without('contrast', 'script') })?.kind).toBe('listening');
+  });
+
+  it('is given for the kana that can be heard, with its feature on', () => {
+    expect(ask(four, { heard: (key) => key === A })?.kind).toBe('listening');
+    expect(ask(four, { heard: (key) => key !== A })?.kind).toBe('recognition');
+    expect(ask(four, { features: without('listening') })?.kind).toBe('recognition');
+  });
+
+  it('needs four kana of the track that sound different, its own among them', () => {
+    // お and を, じ and ぢ, ヴ and ブ are one sound each; the katakana are of the other track.
+    const none = [
+      mixState({ learning: [A], learned: hiras('い', 'う') }),
+      mixState({ learning: [A], learned: hiras('い', 'お', 'を') }),
+      mixState({ learning: hiras('お'), learned: hiras('を', 'い', 'う') }),
+      mixState({ learning: [A], learned: [...hiras('い', 'う'), ...katas('エ', 'オ')] }),
+    ];
+    for (const state of none) {
+      expect(ask(state, { features: without('script') })?.kind).not.toBe('listening');
+    }
+    const BU = katas('ブ');
+    const bu = (...others: string[]): SessionTask | null =>
+      ask(mixState({ learning: BU, learned: katas(...others) }), { track: 'katakana' });
+    expect(bu('ヴ', 'カ', 'キ')?.kind).not.toBe('listening');
+    expect(bu('ヴ', 'カ', 'キ', 'ク')?.kind).toBe('listening');
+  });
+
+  it('leaves a review and a learning recall as they are', () => {
+    const review = mixState({ due: [A], learned: hiras('い', 'う', 'え') });
+    expect(ask(review)).toEqual({ kind: 'recall', key: A, review: true, round: false });
+    // The planner's own draw makes this one a recall.
+    expect(ask(four, { rng: { next: () => 0.9 } })?.kind).toBe('recall');
+  });
+
+  it('takes LISTENING_SHARE of the choices, builds included', () => {
+    for (const state of [four, withParts]) {
+      let choices = 0;
+      let byEar = 0;
+      for (let seed = 1; seed <= 4000; seed += 1) {
+        const task = ask(state, { rng: seededRng(seed) });
+        if (task === null || task.kind === 'recall') continue;
+        choices += 1;
+        if (task.kind === 'listening') byEar += 1;
+      }
+      expect(choices).toBeGreaterThan(800);
+      expect(Math.abs(byEar / choices - LISTENING_SHARE)).toBeLessThan(0.05);
+    }
+  });
+
+  it('gives the tasks of a plan without it, draw for draw, when nothing is heard', () => {
+    const state = mixState({
+      learning: hiras('あ', 'い', 'が'),
+      learned: hiras('う', 'え', 'お', 'か', 'き'),
+    });
+    let byEar = 0;
+    for (let seed = 1; seed <= 50; seed += 1) {
+      const session = (
+        over: Partial<Parameters<typeof createSessionPlan>[0]>,
+      ): { readonly tasks: SessionTask[]; readonly draws: readonly number[] } => {
+        const rng = recording(seed);
+        const p = createSessionPlan({ track: 'hiragana', words: VOWEL_WORDS, rng, ...over });
+        return { tasks: run(p, state), draws: rng.draws };
+      };
+      const before = session({ features: new Set(without('listening')) });
+      expect(session({})).toEqual(before);
+      expect(session({ heard: () => false })).toEqual(before);
+      byEar += session({ heard }).tasks.filter((task) => task.kind === 'listening').length;
+    }
+    expect(byEar).toBeGreaterThan(50);
+  });
+
+  describe('instead', () => {
+    const input = (state: ModelState): { state: ModelState; stats: null } => ({
+      state,
+      stats: null,
+    });
+
+    it('gives the task without sound for the same kana, under the same count, once', () => {
+      for (const [state, kind] of [
+        [four, 'recognition'],
+        [withParts, 'build'],
+      ] as const) {
+        let muted = false;
+        const p = ears({ heard: () => !muted });
+        const task = p.next(input(state), NOW);
+        expect(task?.kind).toBe('listening');
+        const seen = [...p.seen];
+        muted = true;
+        expect(p.instead(input(state), NOW)).toEqual({ ...task, kind });
+        expect(p.count).toBe(1);
+        expect(p.seen).toEqual(seen);
+        expect(p.instead(input(state), NOW)).toBeNull();
+      }
+    });
+
+    it('leaves the rest of the session its length, with nothing by ear once muted', () => {
+      const state = mixState({ learning: hiras('あ', 'い'), learned: hiras('う', 'え', 'か') });
+      let muted = false;
+      const p = ears({ heard: () => !muted, tasks: 12 });
+      const kinds = kindsOf(
+        run(p, state, (task) => {
+          if (task.kind !== 'listening') return;
+          muted = true;
+          expect(p.instead(input(state), NOW)?.kind).toBe('recognition');
+        }),
+      );
+      expect(kinds).toHaveLength(12);
+      expect(kinds.filter((kind) => kind === 'listening')).toHaveLength(1);
+    });
+
+    it('is null before the first task, after another one and after the end', () => {
+      const p = ears({ tasks: 1 });
+      expect(p.instead(input(four), NOW)).toBeNull();
+      expect(p.next(input(four), NOW)?.kind).toBe('listening');
+      expect(p.next(input(four), NOW)).toBeNull();
+      expect(p.instead(input(four), NOW)).toBeNull();
+      const silent = ears({ heard: () => false });
+      expect(silent.next(input(four), NOW)?.kind).toBe('recognition');
+      expect(silent.instead(input(four), NOW)).toBeNull();
+    });
+  });
+});
+
 describe('find the error', () => {
   const NE = hira('ね');
   const others = hiras('れ', 'こ', 'ま');
@@ -1034,7 +1208,9 @@ describe('a property over 200 seeded sessions', () => {
       // Hiragana first, then katakana beside it, so that both tracks hold learned kana.
       const track = session < 100 ? 'hiragana' : 'katakana';
       const rng = recording(session + 1);
-      const p = createSessionPlan({ track, words: words[track], rng });
+      // Every second session hears every kana.
+      const heard = (): boolean => session % 2 === 1;
+      const p = createSessionPlan({ track, words: words[track], rng, heard });
       let previous: LearnKanaKey | null = null;
       let calls = 0;
       const ofSession = new Map<string, number>();
@@ -1117,6 +1293,16 @@ describe('a property over 200 seeded sessions', () => {
           case 'script':
             answerKana(task.key, task.kind, null);
             break;
+          case 'listening': {
+            expect(heard()).toBe(true);
+            const kana = [...state.items.keys()].flatMap((key) => {
+              const item = ITEMS.get(key);
+              return item?.track === ITEMS.get(task.key)?.track ? [item?.kana ?? ''] : [];
+            });
+            expect(new Set(kana.map(heardAs)).size).toBeGreaterThanOrEqual(CHOICE_OPTIONS);
+            answerKana(task.key, 'listening', null);
+            break;
+          }
           case 'contrast':
             expect(task.options[0]).toBe(task.key);
             expect(task.options).toContain(task.alt);
@@ -1166,6 +1352,7 @@ describe('a property over 200 seeded sessions', () => {
         'introduction:build',
         'introduction:plain',
         'introduction:transfer',
+        'listening',
         'mismatch',
         'recall',
         'recognition',
