@@ -151,11 +151,17 @@ export type StrokeOrderProps = {
   readonly still?: boolean;
   // What stands right of the boxes; `draw` then stands under it (design decision 186).
   readonly aside?: ComponentChildren;
+  // The button that stands before `draw`: `listen` of the kana details (P10 plan, D14).
+  readonly listen?: ComponentChildren;
+  // Two boxes, also while `glyphs` is null: a kana of two characters.
+  readonly pair?: boolean;
 };
 
 /**
  * The stroke order of a kana in its details (design decisions 174, 188): each glyph boxed and numbered,
  * drawn on appearing and again by `draw`; under reduced motion it appears still and only `draw` draws it.
+ * With `aside` the buttons stand under it; where there is no room for them, below 640px and beside
+ * two boxes, they stand in a row under the boxes and the aside.
  */
 export function StrokeOrder({
   glyphs,
@@ -163,29 +169,24 @@ export function StrokeOrder({
   drawLabel,
   still = false,
   aside,
+  listen,
+  pair = false,
 }: StrokeOrderProps): JSX.Element {
   const [run, setRun] = useState(0);
   const narrow = useMediaQuery(NARROW);
   const size = narrow ? 'sm' : 'md';
   const beside = aside !== undefined && aside !== null;
-  const draw = (
-    <Button
-      size="sm"
-      disabled={glyphs === null}
-      onClick={() => {
-        setRun((value) => value + 1);
-      }}
-    >
-      <PlayIcon />
-      {drawLabel}
-    </Button>
-  );
+  const stacked = beside && (narrow || pair);
+  const empty = <svg viewBox="0 0 109 109" />;
 
+  // The same elements in every layout, which the stylesheet alone moves: a mnemonic that arrives
+  // late or a turned phone must not take the focus from a button or start the drawing over.
   return (
-    <div className={beside ? 'nk-stroke-order is-aside' : 'nk-stroke-order'}>
+    <div className={cx('nk-stroke-order', beside && 'is-aside', stacked && 'is-stacked')}>
       {glyphs === null ? (
         <span className={`nk-strokes is-boxed is-empty is-${size}`} aria-hidden="true">
-          <svg viewBox="0 0 109 109" />
+          {empty}
+          {pair && empty}
         </span>
       ) : (
         <Strokes
@@ -198,14 +199,20 @@ export function StrokeOrder({
           {...(label !== undefined ? { label } : {})}
         />
       )}
-      {beside ? (
-        <div className="nk-stroke-order__aside">
-          <div className="nk-stroke-order__text">{aside}</div>
-          {draw}
-        </div>
-      ) : (
-        draw
-      )}
+      {beside && <div className="nk-stroke-order__text">{aside}</div>}
+      <div className="nk-stroke-order__buttons">
+        {listen}
+        <Button
+          size="sm"
+          disabled={glyphs === null}
+          onClick={() => {
+            setRun((value) => value + 1);
+          }}
+        >
+          <PlayIcon />
+          {drawLabel}
+        </Button>
+      </div>
     </div>
   );
 }

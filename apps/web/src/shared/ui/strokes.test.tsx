@@ -113,6 +113,32 @@ describe('strokes', () => {
     expect(button().disabled).toBe(true);
   });
 
+  it('puts `listen` before `draw` and keeps both and the drawing through a change of layout', async () => {
+    const extra = <button type="button">listen</button>;
+    const show = (aside: string | null, pair: boolean): Promise<void> =>
+      mount(
+        <StrokeOrder glyphs={[NU]} drawLabel="draw" aside={aside} listen={extra} pair={pair} />,
+      );
+    await show(null, false);
+    const buttons = [...container.querySelectorAll('button')];
+    const drawn = paths()[0];
+    expect(buttons.map((each) => each.textContent)).toEqual(['listen', 'draw']);
+    for (const [pair, classes] of [
+      [false, 'nk-stroke-order is-aside'],
+      [true, 'nk-stroke-order is-aside is-stacked'],
+    ] as const) {
+      await show('hint', pair);
+      expect(container.firstElementChild?.className).toBe(classes);
+      expect([...container.querySelectorAll('button')]).toEqual(buttons);
+      expect(paths()[0]).toBe(drawn);
+    }
+  });
+
+  it('keeps two places without data for a kana of two characters', async () => {
+    await mount(<StrokeOrder glyphs={null} drawLabel="draw" pair />);
+    expect(container.querySelectorAll('.nk-strokes.is-empty svg')).toHaveLength(2);
+  });
+
   it('sets no timing when still', async () => {
     await mount(<StrokeOrder glyphs={[NU]} still drawLabel="draw" />);
     expect(container.querySelector('.nk-strokes.is-still')).not.toBeNull();

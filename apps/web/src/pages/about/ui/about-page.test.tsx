@@ -23,6 +23,7 @@ describe('about page', () => {
     const headings = [...container.querySelectorAll('h2')].map((h) => h.textContent);
     expect(headings).toEqual([
       t('about.sources.title'),
+      t('about.voices.title'),
       t('about.terms.title'),
       t('about.credits.title'),
     ]);
@@ -66,6 +67,16 @@ describe('about page', () => {
         'https://creativecommons.org/licenses/by/2.0/fr/',
         `${t('about.sources.tatoebaAuthors')} · ${t('about.sources.tatoeba')}`,
       ],
+    ]);
+    // The two models of the voices and the licence of the sounds (ADR 140).
+    const voices = [...container.querySelectorAll('#about-voices ~ ul a')].map((a) => [
+      a.textContent,
+      a.getAttribute('href'),
+    ]);
+    expect(voices).toEqual([
+      ['Irodori-TTS', 'https://huggingface.co/Aratako/Irodori-TTS-v4-Small'],
+      ['Qwen3-TTS', 'https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base'],
+      ['CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/'],
     ]);
     expect(container.textContent).toContain('AGPL-3.0-only');
     expect(container.textContent).toContain('OFL-1.1');

@@ -96,3 +96,24 @@ test.describe('the sentences are for a reading and the credits', () => {
     await expect.poll(() => asked).toEqual(['kana-sentences']);
   });
 });
+
+test.describe('the sounds are fetched when they are needed', () => {
+  test('no first load asks for a sound or an address of one, also after the idle prefetch', async ({
+    page,
+  }) => {
+    const asked: string[] = [];
+    page.on('request', (request) => {
+      const { pathname } = new URL(request.url());
+      if (/\.mp3$|\/assets\/(calm|male)-/.test(pathname)) asked.push(pathname);
+    });
+    await seedLog(page, '/', learnedLog(['あ', 'い', 'う', 'え', 'お'], 30 * 864e5));
+    await expect(page.getByRole('button', { name: /^continue/ })).toBeVisible();
+    // Past the idle prefetch.
+    await page.waitForTimeout(3000);
+    for (const path of ['/progress', '/profile', '/about']) {
+      await page.goto(path);
+      await page.waitForTimeout(1000);
+    }
+    expect(asked).toEqual([]);
+  });
+});

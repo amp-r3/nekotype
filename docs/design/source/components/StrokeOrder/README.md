@@ -7,6 +7,7 @@ How a kana is written: its strokes in their order, numbered, drawn one after ano
 - The pen moves at one speed, so a long stroke takes longer, and there is a pause between strokes. The stroke being drawn is `eye`.
 - A kana of two characters is two boxes, and the small one is drawn small, where it stands in writing.
 - In the origin of a katakana the strokes it kept are `eye` and the rest dim.
+- `listen` stands before `draw`, under the mnemonic; below 640px, and beside the two boxes of a yōon, both stand in a row under the boxes and the mnemonic.
 - `draw` shows the strokes again. Under reduced motion they stand complete at first, and `draw` still draws them: the learner asked for it.
 - While the strokes load, and after a failure, the box keeps its size and stays empty.
 

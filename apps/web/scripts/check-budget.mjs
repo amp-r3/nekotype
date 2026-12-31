@@ -360,6 +360,8 @@ export function checkBudget(distDir) {
       );
     }
   }
+  // A build without one would pass the two checks above on nothing.
+  if (voices.size === 0) failures.push('No sound is in the manifest: the sounds cannot be checked');
   for (const [voice, { files, largest }] of voices) {
     log(`[sound] ${voice}: ${files} files, the largest ${fmt(largest)}`);
   }
