@@ -4,7 +4,7 @@ import { signal } from '@preact/signals';
 import { DAY_MS } from '@nekotype/model';
 import type { LearnView } from '@nekotype/model';
 import type { LearnKanaKey, Track, Voice } from '@nekotype/shared/types';
-import { askForSoundsWhenReady, saveData } from './ask-for-sounds';
+import { askForSoundsWhenReady, askWhenTurnedOn, saveData } from './ask-for-sounds';
 import type { SoundsAheadDeps } from './ask-for-sounds';
 import { soundGroups } from './sound-groups';
 import { LEARN_GAPS, intro, key, learnedEvents, viewOfEvents } from './test-util';
@@ -121,6 +121,21 @@ describe('askForSoundsWhenReady', () => {
     askForSoundsWhenReady(deps);
     await settled();
     expect(load).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('askWhenTurnedOn', () => {
+  it('asks each time the switch goes on, not for how it stood', () => {
+    const soundOn = signal(true);
+    const ask = vi.fn<() => void>();
+    askWhenTurnedOn(soundOn, ask);
+    expect(ask).not.toHaveBeenCalled();
+    soundOn.value = false;
+    expect(ask).not.toHaveBeenCalled();
+    soundOn.value = true;
+    soundOn.value = false;
+    soundOn.value = true;
+    expect(ask).toHaveBeenCalledTimes(2);
   });
 });
 

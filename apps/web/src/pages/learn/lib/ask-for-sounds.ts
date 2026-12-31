@@ -23,6 +23,16 @@ export function saveData(): boolean {
   return isObject(connection) && connection['saveData'] === true;
 }
 
+/** Calls `ask` each time the switch goes on, wherever it is turned: the profile only sets it. */
+export function askWhenTurnedOn(soundOn: ReadonlySignal<boolean>, ask: () => void): void {
+  let was = soundOn.peek();
+  soundOn.subscribe((on) => {
+    const turnedOn = on && !was;
+    was = on;
+    if (turnedOn) ask();
+  });
+}
+
 async function load(deps: SoundsAheadDeps, view: LearnView): Promise<void> {
   const { next, rest } = soundGroups(view, deps.track.peek(), deps.now());
   const sounds = await deps.loadSounds(deps.voice.peek());

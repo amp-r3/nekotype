@@ -13,6 +13,8 @@ import { ProfilePage } from './profile-page';
 // acceptance 6). The files of a voice and the audio of the page are replaced.
 
 await loadDictionaryPart('profile');
+// The press loads this chunk by `import()`: in hand, so that a press settles in one turn.
+await import('./voice-sample');
 
 type Audio = {
   readonly opened: Mock<() => void>;

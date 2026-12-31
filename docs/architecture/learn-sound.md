@@ -11,7 +11,7 @@ Part of the [architecture description](README.md) of the current code: how `page
 
 ## Loading
 
-- The runtime's `askForSounds()` is called by the idle prefetch of `session-loader.ts`, by every opening of a session but a test, and by `setSound(true)`: `lib/ask-for-sounds.ts` waits for the learn store and loads the two groups of `lib/sound-groups.ts` one after the other.
+- The runtime's `askForSounds()` is called by the idle prefetch of `session-loader.ts`, by every opening of a session but a test, and, from the first of those calls, whenever the switch is turned on, in the profile too (`askWhenTurnedOn`): `lib/ask-for-sounds.ts` waits for the learn store and loads the two groups of `lib/sound-groups.ts` one after the other.
 - `lib/audio.ts` has the providers: `voiceAudio(voice)` over `loadSounds` of `entities/prompt`, which keeps the last `late` sound until the voice is in, and `silentAudio` of a placement test. The page calls `openAudio()` in the press that starts a session, with the focus of the field, since the runtime may still be loading.
 - The runtime imports `loadSounds` statically, unlike the rest of `entities/prompt`: by `import()` the bundler merged the chunks of the home and of the report dialog, and each loaded code it does not run.
 

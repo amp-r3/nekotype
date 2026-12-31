@@ -126,6 +126,13 @@ describe('learn page: the sound', () => {
     expect(soundOn.value).toBe(true);
     expect(audio.asked).toHaveLength(5);
     expect(audio.played).toHaveLength(1);
+
+    // As the switch of the profile turns it, which only sets it.
+    audio.asked.length = 0;
+    setSoundOn(false);
+    setSoundOn(true);
+    await act(settle);
+    expect(audio.asked).toHaveLength(5);
   });
 
   it('is not opened, asked for or played while the switch is off', async () => {
