@@ -33,6 +33,7 @@ Nekotype is a keyboard-first web app for learning Japanese kana, engineered arou
 | [learn-screens.md](learn-screens.md)         | The learning home, and what a session and its summary draw                                                     |
 | [learn-session.md](learn-session.md)         | The core of a session and its mechanics, the placement test, the word session, the chunks                      |
 | [learn-reading.md](learn-reading.md)         | The reading session and its sentences                                                                          |
+| [learn-sound.md](learn-sound.md)             | The sound of a session: what the core plays, the loading of the files, the switch                              |
 | [sync.md](sync.md)                           | The sync engine and the account flows of `features/sync`, `entities/user`, `shared/api`, `requestSync`         |
 | [extension-recipes.md](extension-recipes.md) | Adding a kana row, changing the vocabulary, adding a locale                                                    |
 | [quality-gates.md](quality-gates.md)         | What `pnpm run verify` runs, the budgets as measured, the e2e tests                                            |

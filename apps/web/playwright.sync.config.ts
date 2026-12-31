@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { soundOff } from './e2e/lib/sound';
 
 // The sync tests (ADR 091) run against the production bundle served by `wrangler pages dev`
 // together with the real API code, a local D1 and a fake OAuth provider: `e2e/sync-server/` builds
@@ -20,6 +21,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL,
+    storageState: soundOff(baseURL),
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

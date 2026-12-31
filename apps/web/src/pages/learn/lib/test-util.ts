@@ -1,7 +1,10 @@
 import { describe, foldLog } from '@nekotype/model';
 import type { LearnView, SetWord, SpareMeaning } from '@nekotype/model';
 import { LEARN_GAPS, answer, intro, learnAts } from '@nekotype/model/testing';
+import { signal } from '@preact/signals';
+import { vi } from 'vitest';
 import type {
+  AudioProvider,
   Clock,
   LearnKanaKey,
   LogEvent,
@@ -46,6 +49,28 @@ export const noWords: Pick<LearnSessionDeps, 'words' | 'items' | 'features'> = {
   items: new Map(),
   features: SESSION_FEATURES,
 };
+
+/** An audio provider of mocks that can play everything, with nothing playing. */
+export function fakeAudio() {
+  return {
+    play: vi.fn<AudioProvider['play']>(),
+    canPlay: vi.fn<AudioProvider['canPlay']>(() => true),
+    left: vi.fn<AudioProvider['left']>(() => 0),
+    stop: vi.fn<AudioProvider['stop']>(),
+  };
+}
+
+/** The sound of a session in a test: the provider and the switch. */
+export function fakeSound(on = true) {
+  const soundOn = signal(on);
+  return {
+    audio: fakeAudio(),
+    soundOn,
+    setSound: (next: boolean) => {
+      soundOn.value = next;
+    },
+  };
+}
 
 /** As many copies as open the words of a session (`WORDS_START` of the model). */
 const COPIES = 25;

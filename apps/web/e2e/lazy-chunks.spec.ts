@@ -3,7 +3,11 @@ import type { Page } from '@playwright/test';
 import { seedLog } from './lib/app';
 import { learnedLog } from './lib/kana';
 import { nothingDueLog, readOffer } from './lib/reading';
+import { fakeSound } from './lib/sound';
 import { playLearningSession } from './lib/sync';
+
+const repeated = (name: string, times: number): string[] =>
+  Array.from({ length: times }, () => name);
 
 const RU_CHUNK = '**/assets/ru-*.js';
 
@@ -98,15 +102,34 @@ test.describe('the sentences are for a reading and the credits', () => {
 });
 
 test.describe('the sounds are fetched when they are needed', () => {
-  test('no first load asks for a sound or an address of one, also after the idle prefetch', async ({
-    page,
-  }) => {
-    const asked: string[] = [];
+  /** The chunks and the sounds asked for, by name, in their order. */
+  const soundRequests = (page: Page): string[] => {
+    const names: string[] = [];
     page.on('request', (request) => {
       const { pathname } = new URL(request.url());
-      if (/\.mp3$|\/assets\/(calm|male)-/.test(pathname)) asked.push(pathname);
+      const name = /\/assets\/(session-runtime|calm|male)-[^/]+\.js$/.exec(pathname)?.[1];
+      if (name !== undefined) names.push(name);
+      else if (pathname.endsWith('.mp3')) names.push('sound');
     });
-    await seedLog(page, '/', learnedLog(['あ', 'い', 'う', 'え', 'お'], 30 * 864e5));
+    return names;
+  };
+  const log = learnedLog(['あ', 'い', 'う', 'え', 'お'], 30 * 864e5);
+
+  test('with the switch on after the session runtime, in one voice', async ({ page }) => {
+    await fakeSound(page);
+    const asked = soundRequests(page);
+    await page.goto('/');
+    // あ to お, which the first session brings.
+    await expect.poll(() => asked).toEqual(['session-runtime', 'calm', ...repeated('sound', 5)]);
+    asked.length = 0;
+    await seedLog(page, '/', log);
+    // The five that are due, and か to こ.
+    await expect.poll(() => asked.filter((name) => name === 'sound').length).toBe(10);
+  });
+
+  test('with the switch off no page asks for a sound or an address of one', async ({ page }) => {
+    const asked = soundRequests(page);
+    await seedLog(page, '/', log);
     await expect(page.getByRole('button', { name: /^continue/ })).toBeVisible();
     // Past the idle prefetch.
     await page.waitForTimeout(3000);
@@ -114,6 +137,6 @@ test.describe('the sounds are fetched when they are needed', () => {
       await page.goto(path);
       await page.waitForTimeout(1000);
     }
-    expect(asked).toEqual([]);
+    expect(asked.filter((name) => name !== 'session-runtime')).toEqual([]);
   });
 });

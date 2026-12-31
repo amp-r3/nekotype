@@ -35,6 +35,7 @@ export {
   logStats,
   liveModelState,
   onLearnReset,
+  readSoundWith,
   recordAnswer,
   recordMeaning,
   recordTokens,

@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { soundOff } from '../e2e/lib/sound';
 
 // The snapshots of the design system (docs/design/workflow.md): run by `pnpm run design:build`.
 process.env['TZ'] = 'UTC';
@@ -17,6 +18,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: url,
+    storageState: soundOff(url),
     viewport: { width: 1120, height: 800 },
     timezoneId: 'UTC',
     contextOptions: { reducedMotion: 'reduce' },

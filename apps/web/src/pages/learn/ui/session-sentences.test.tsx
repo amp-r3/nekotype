@@ -9,7 +9,15 @@ import { loadDictionaryPart, setLocale } from '@/shared/i18n';
 import { MEANING_GUARD_MS } from '../lib/constants';
 import type { Strictness } from '../lib/prompt';
 import { clearReadIds, readIds } from '../lib/read-sentences';
-import { Clock0, Timers, learnKana, noWords, readyStore, seededRng } from '../lib/test-util';
+import {
+  Clock0,
+  Timers,
+  learnKana,
+  noWords,
+  readyStore,
+  seededRng,
+  fakeSound,
+} from '../lib/test-util';
 import { createSentenceKit } from '../model/sentences';
 import { createLearnSession } from '../model/session';
 import { streamLine } from '../model/stream';
@@ -84,7 +92,7 @@ describe('a sentence of a reading on the screen', () => {
       clock,
       scheduler: timers,
       rng: seededRng(5),
-      audio: { play: vi.fn() },
+      ...fakeSound(),
       strictness: () => strictness,
     });
     const ref = createRef<HTMLInputElement>();

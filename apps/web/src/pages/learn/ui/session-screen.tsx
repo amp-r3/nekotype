@@ -32,6 +32,7 @@ import type { ReportRequested } from './session-report';
 import { withKana } from '@/shared/ui/with-kana';
 import { jp, kanaOfKey, mono, particleSentence, rich } from './session-text';
 import { buildStage, introductionStage } from './session-parts';
+import { SoundSwitch } from './session-sound';
 import { placeProps, testLine, testOpenStage } from './session-test';
 import { sentencesUi } from './sentences-loader';
 import type { RoundText } from './session-sentences';
@@ -778,6 +779,8 @@ export function SessionScreen({
         kind={taskKind(task)}
         {...shown()}
         session={line}
+        // A placement test has no sound.
+        {...(test ? {} : { barEnd: <SoundSwitch onToggle={session.toggleSound} /> })}
         labels={{ ...labels(session, test), ...meaningLabels(task, word) }}
         answered={wrong ? 'wrong' : right ? 'right' : null}
         held={held}

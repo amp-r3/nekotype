@@ -4,7 +4,8 @@ Part of the [architecture description](README.md) of the current code.
 
 ## `entities/settings`
 
-- Holds the learning settings (`learnStrictness`, `learnTrack`, and `learnVoice`, which nothing reads or changes yet) as `ReadonlySignal`s, and the actions that change them (`setLearnStrictness`, `setTrack`). `Settings` is `{ learn, updatedAt }` ([ADR 096](../adr/096-learning-only-data-and-sync-format-2.md)).
+- Holds the learning settings (`learnStrictness`, `learnTrack`, and `learnVoice`, which nothing changes yet) as `ReadonlySignal`s, and the actions that change them (`setLearnStrictness`, `setTrack`). `Settings` is `{ learn, updatedAt }` ([ADR 096](../adr/096-learning-only-data-and-sync-format-2.md)).
+  - `soundOn` and `setSoundOn` (`model/sound.ts`) are the switch of the sound, over `localStorage` and no part of `Settings`. The learn store reads it for the facts of a session through `readSoundWith`, which `app/init.ts` calls, since the two are slices of one layer.
   - `initSettings(db)` reads the `settings` record (`current`) from IndexedDB, replaces a value that fails `isSettings` with the defaults and sets `settingsReady`; `app/route-view.tsx` shows the loading line until then.
   - Each action writes the whole `Settings` document at once (no debounce, nothing waits for `pagehide`) and sets `updatedAt` from the `Clock`, then posts on the `BroadcastChannel` `nekotype:settings` (another tab reads the document again); a failed write calls `reportWriteFailure()`.
   - `LearnTrack` derives from `ValidSettings`, so the slice imports no other.

@@ -83,7 +83,7 @@ The kana whose state rose, or that stayed learned or mastered with their stabili
 
 ## Audio
 
-The session plays the sound of a task's kana through the injected `AudioProvider` ([Architecture](architecture.md)), which plays nothing until P10. What is heard then, and when, is in [Learning: sound](learning-sound.md#what-is-heard-in-a-session). A sound never delays the next task.
+The session plays the sound of a task's kana through the injected `AudioProvider` ([Architecture](architecture.md)), unless the learner has turned the sound off. What is heard, and when, is in [Learning: sound](learning-sound.md#what-is-heard-in-a-session). A sound never delays the next task.
 
 ## Constants
 

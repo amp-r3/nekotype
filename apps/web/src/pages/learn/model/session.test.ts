@@ -18,6 +18,7 @@ import {
   noWords,
   readyStore,
   seededRng,
+  fakeSound,
 } from '../lib/test-util';
 
 // The lines of the similar pairs are in the session's part of the dictionary.
@@ -54,7 +55,6 @@ async function setup(
   const scheduler = new Timers();
   const store = await readyStore(clock, scheduler);
   options.seedLog?.(store, clock);
-  const play = vi.fn();
   const session = createLearnSession({
     track: 'hiragana',
     ...noWords,
@@ -62,11 +62,11 @@ async function setup(
     clock,
     scheduler,
     rng: seededRng(options.seed ?? 7),
-    audio: { play },
+    ...fakeSound(),
     strictness: () => options.strictness ?? 'learner',
     ...(options.tasks === undefined ? {} : { tasks: options.tasks }),
   });
-  return { clock, scheduler, store, session, play };
+  return { clock, scheduler, store, session };
 }
 
 /** Puts the task on screen the way the view does, and returns its port. */
@@ -193,13 +193,6 @@ describe('learning session: introductions', () => {
     expect(p.calls).toEqual(['reject', 'type:1', 'finish:correct']);
   });
 
-  it('plays the kana after every task, introductions included', async () => {
-    const env = await setup();
-    env.session.start();
-    answerRight(env);
-    expect(env.play).toHaveBeenCalledWith(hira('あ'));
-  });
-
   it('takes only the romaji the introduction shows: hu is not fu', async () => {
     // ふ is the one kana left that the planner can introduce when the earlier ones are learned.
     const env = await setup({
@@ -323,7 +316,7 @@ describe('learning session: flow', () => {
       clock,
       scheduler: new Timers(),
       rng: seededRng(1),
-      audio: { play: vi.fn() },
+      ...fakeSound(),
       strictness: () => 'learner',
     });
     session.start();
@@ -816,7 +809,7 @@ describe('learning session: misses and the forecast before (P8 D9, D13)', () => 
       clock,
       scheduler,
       rng: seededRng(1),
-      audio: { play: vi.fn() },
+      ...fakeSound(),
       strictness: () => 'learner',
       forecastBefore: () => {
         order.push('forecast');

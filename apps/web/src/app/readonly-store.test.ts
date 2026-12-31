@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { learnReady, learnView } from '@/entities/learn';
+import type { soundOn } from '@/entities/settings';
 import { locale } from '@/shared/i18n';
 
 // Compile-checked type helper: verifies property 'value' is readonly without @ts-expect-error
@@ -13,6 +14,7 @@ type AssertFalse<T extends false> = T;
 // Static type assertions: these fail compilation (tsc --noEmit) if .value is writable
 export type _CheckLearnView = AssertFalse<IsWritable<typeof learnView, 'value'>>;
 export type _CheckLearnReady = AssertFalse<IsWritable<typeof learnReady, 'value'>>;
+export type _CheckSoundOn = AssertFalse<IsWritable<typeof soundOn, 'value'>>;
 export type _CheckLocale = AssertFalse<IsWritable<typeof locale, 'value'>>;
 
 describe('store state: ReadonlySignal guarantees', () => {

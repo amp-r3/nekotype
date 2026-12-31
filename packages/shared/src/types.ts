@@ -19,10 +19,15 @@ export interface Scheduler {
   clearInterval(handle: TimeoutHandle): void;
 }
 
-/** Plays the sound of a kana; a provider that plays nothing stands in until P6 (learning.md, "Audio"). */
+/** Plays the sounds of a session, one at a time (learning-sound.md, "What is heard in a session"). */
 export interface AudioProvider {
-  /** Never throws and never waits: a sound that fails is skipped. */
-  play(key: LearnKanaKey): void;
+  /** Never throws. A sound that cannot start now is skipped, or with `late` starts once it can. */
+  play(key: LearnKanaKey, late?: () => boolean): void;
+  /** The sound is in and the page may play. */
+  canPlay(key: LearnKanaKey): boolean;
+  /** The ms until the last sound is no longer heard. */
+  left(): number;
+  stop(): void;
 }
 
 /** `calm` is the female voice of the kana, `male` the male one (learning-sound.md). */

@@ -9,3 +9,5 @@ export {
   setLearnStrictness,
   setTrack,
 } from './model/store';
+
+export { setSoundOn, soundOn } from './model/sound';

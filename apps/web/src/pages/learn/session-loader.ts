@@ -1,6 +1,7 @@
 import { loadDictionaryPart } from '@/shared/i18n';
 import { requestMnemonics } from '@/entities/learn';
 import type {
+  askForSounds,
   loadTestResult,
   loadWords,
   openReading,
@@ -18,6 +19,7 @@ import type {
 import type { TestResultScreen } from './ui/session-test-result';
 
 type SessionRuntime = {
+  readonly askForSounds: typeof askForSounds;
   readonly openSession: typeof openSession;
   readonly openTest: typeof openTest;
   readonly openReading: typeof openReading;
@@ -93,10 +95,11 @@ export async function loadTestRuntime(): Promise<TestRuntime | null> {
 /**
  * Fetches the session code, its strings and its stylesheet ahead of time, and then the result of a
  * test and the code of a word session, so that both can be taken without the network, and the word
- * chunks of the tracks with an introduced kana (P9 plan, D20); a failure is ignored.
+ * chunks of the tracks with an introduced kana (P9 plan, D20) and the sounds; a failure is ignored.
  */
 export async function prefetchSessionRuntime(): Promise<void> {
   const runtime = await fetchRuntime();
   runtime?.prefetchWords();
+  runtime?.askForSounds();
   await Promise.allSettled([runtime?.loadTestResult(), runtime?.loadWords()]);
 }

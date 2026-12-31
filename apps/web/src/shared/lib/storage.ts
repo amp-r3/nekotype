@@ -63,6 +63,8 @@ export const STORAGE_KEYS = {
   SETTINGS: 'kanaflow:settings:v1',
   LOCALE: 'nekotype:locale',
   READ_SENTENCES: 'nekotype:read-sentences',
+  /** `on` or `off`: the switch of the sound, of this device alone (learning-sound.md). */
+  SOUND: 'nekotype:sound',
 } as const;
 
 /**

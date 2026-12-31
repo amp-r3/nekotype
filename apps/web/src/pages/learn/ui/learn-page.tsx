@@ -4,6 +4,7 @@ import type { RowId } from '@nekotype/model';
 import type { Track } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
 import { useLayer } from '@/shared/lib';
+import { openAudio } from '@/shared/lib/audio';
 import {
   initLearn,
   learnReady,
@@ -12,12 +13,17 @@ import {
   takePlacementRequest,
 } from '@/entities/learn';
 import type { PlacementRequest } from '@/entities/learn';
-import { learnTrack } from '@/entities/settings';
+import { learnTrack, soundOn } from '@/entities/settings';
 import type { LearnSession } from '../model/session';
 import type { SummaryModel } from '../model/summary';
 import { loadSessionRuntime, loadTestRuntime } from '../session-loader';
 import type { SessionRuntime, TestRuntime } from '../session-loader';
 import { HomeScreen } from './home/home-screen';
+
+/** Inside the press that starts a session, or an iPhone plays nothing in it (learning-sound.md). */
+function openSound(): void {
+  if (soundOn.peek()) openAudio();
+}
 
 type View = 'home' | 'loading' | 'session' | 'summary' | 'result' | 'read' | 'words';
 
@@ -61,6 +67,7 @@ export function LearnPage(): JSX.Element {
   // the chunk is awaited, so a phone keeps its keyboard.
   const startSession = useCallback(async () => {
     inputRef.current?.focus();
+    openSound();
     endSummary();
     setLoadFailed(false);
     setFailedTest(null);
@@ -109,6 +116,7 @@ export function LearnPage(): JSX.Element {
   // A reading session runs on the session core too (P12 plan, D10), on the words of both tracks.
   const startReading = useCallback(async () => {
     inputRef.current?.focus();
+    openSound();
     setLoadFailed(false);
     setFailedTest(null);
     setView('loading');
@@ -129,6 +137,7 @@ export function LearnPage(): JSX.Element {
   // answers of another device since the home counted them, stays idle: the home stays too.
   const startWords = useCallback(async () => {
     inputRef.current?.focus();
+    openSound();
     endSummary();
     setLoadFailed(false);
     setFailedTest(null);

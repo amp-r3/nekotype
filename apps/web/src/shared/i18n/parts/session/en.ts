@@ -256,6 +256,10 @@ export const sessionEn = {
   'session.blur': 'return to the window to continue',
   'session.focus': 'click to focus',
   'session.leave': 'leave session',
+  // The switch in the session line; its state in words under the pointer (P10 plan, §4).
+  'session.sound': 'sound',
+  'session.sound.on': 'sound is on',
+  'session.sound.off': 'sound is off',
   'session.options': 'Options',
   'session.option.correct': '{kana}, right',
   'session.option.wrong': '{kana}, wrong',

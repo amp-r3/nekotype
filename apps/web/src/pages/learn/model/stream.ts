@@ -542,6 +542,6 @@ export function streamTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
   const { marks, letters } = marksOfRule(matcher, key);
   return {
     view: { kind: 'rule', n, round, key, again, text, tokens, marks, romaji, letters },
-    run: introductionRun({ key, romaji, sound: null }, ctx),
+    run: introductionRun({ key, romaji }, ctx),
   };
 }

@@ -1,6 +1,6 @@
 # Learning: sound
 
-How kana, words and sentences are heard, and how they are asked by ear. **Of this the ground is built,** the names of the sounds, the files of the kana in the app, the format of the log and the settings, the listening task in the session plan and the player, **and `listen` of [the kana details](#the-kana-details)**, without its row `by ear`. Nothing else plays yet; the rest is planned (P10). What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
+How kana, words and sentences are heard, and how they are asked by ear. **Built are** `listen` of [the kana details](#the-kana-details), without its row `by ear`, [what is heard in a session](#what-is-heard-in-a-session), without listening, and the switch in the session line; of listening the task in the session plan. The rest is planned (P10). What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
 
 Until P10 a learner meets every kana and word through romaji and never hears one. The kana come first (part A of the phase); [the words and the sentences](#words-and-sentences) are its part B, which waits for [a trial of the voices](phases.md#the-trial-of-the-voices).
 
@@ -44,7 +44,8 @@ The dialog of a kana ([Progress](progress.md#kana-details)) opens from the table
 
 - **The sound never gives the answer:** before it, only an introduction and a task by ear play anything.
 - **One sound at a time.** A new sound stops the one before. Only the sound of an introduction or of a task by ear waits for the end of the last one, which is about 0.1 s at most: the task itself is on the screen at once.
-- **Nothing waits for a sound.** One that has not loaded or fails is skipped.
+- **Nothing waits for a sound.** One that has not loaded or fails is skipped. That of an introduction still plays when it arrives before the answer.
+- **An answer drops the sound of its introduction** when it has not started yet, and leaving the session stops the one that plays. The sound of the last answer goes on over the summary.
 
 ## Listening
 
@@ -64,16 +65,16 @@ The dialog of a kana ([Progress](progress.md#kana-details)) opens from the table
 
 - **`listen again` / `ещё раз`:** `Space`, and a button. In an introduction, where `Space` does nothing today, and in every task by ear before its answer. On a held answer `Space` goes on, as everywhere.
 - **`can't listen now` / `не могу слушать`:** `Esc`, and a button, in every task by ear. The task the plan would give without sound takes its place, for the same kana. Nothing is recorded, no error is counted, and no other task by ear comes until the session ends. It does not turn the switch.
-- **The switch** stands in the session line as an icon, the same switch as in the profile. Turned off during a task by ear, it does what `can't listen now` does.
+- **The switch** stands in the session line, before `leave`, of every session but the placement test, which has no sound. It is a speaker without a word, crossed when off; `sound is on` / `звук включён` or `sound is off` / `звук выключен` shows under the pointer and with the focus of the keyboard. Turned off, it stops what plays at once. It is the same switch as in the profile, and turned off during a task by ear, it does what `can't listen now` does.
 
-Until P10 a session has no sound controls. A phone needs them most: on an iPhone the silent mode mutes the sound of a page, and the page cannot find out.
+The switch is built, the rest is planned (P10). A phone needs these controls most: on an iPhone the silent mode mutes the sound of a page, and the page cannot find out; on Android it does not mute it, so the switch and the volume of the media are what silences a session.
 
 ## Loading and playing
 
 - **The files** are served from `/assets/` under names with a hash, so a sound is fetched once and a new version of it always arrives. The first load asks for none.
-- **What is fetched.** While the switch is on, on idle after the session runtime, in the chosen voice: first the kana the next session can ask for (due, learning, the next five new ones), then the other introduced ones. With the browser's data saver only the first group.
+- **What is fetched.** While the switch is on, on idle after the session runtime, in the chosen voice: first the kana the next session can ask for (due, learning, the next five new ones), then the other introduced ones. With the browser's data saver only the first group. The start of a session asks again for what is not in, since it can come before the idle time, and so does turning the switch on. With the switch off nothing is asked for.
 - **The first sound.** A browser lets a page play only after an action. So the code of the sound loads on idle while the home is open, and the press that starts a session also opens the sound; otherwise the first introduction on an iPhone could be silent.
-- **Silent mode and music.** The page asks for the `ambient` kind of sound where the browser knows it: the silent mode is respected and the music of another app goes on. Checked by hand on a phone.
+- **Silent mode and music.** The page asks for the `ambient` kind of sound where the browser knows it: the silent mode is respected and the music of another app goes on. Chrome on Android does not know it: there a kana is heard in the silent mode too, and the music goes on. Checked by hand on Android; on an iPhone not yet.
 - **Offline** a session has the sounds already loaded, and ordinary tasks in place of those by ear for the rest.
 - **The hot path stays:** a key that ends an answer only starts a sound that is ready. Decoding, fetching and choosing happen outside the key handler ([Frontend](frontend.md#hot-path-d16)).
 
@@ -124,7 +125,7 @@ Each word introduced in the session comes back once in its round ([The word sess
 ## Data and storage
 
 - **Settings:** `learn.voice` is `'calm'` for the female voice or `'male'`. The client reads an older document without its `learn.sound` and gives one without a voice the default; the server passes on what it holds ([Storage and sync](storage-sync.md#local-storage-d18)). Nothing changes the voice yet.
-- **The switch,** planned (P10), is a key of `localStorage`, `nekotype:sound`, beside the language, and "Reset progress" keeps it.
+- **The switch** is a key of `localStorage`, `nekotype:sound`, `on` or `off`, beside the language; any other value, and none, is on. "Reset progress" and sign-out keep it. Another open tab follows from its next load.
 - **The log** is of format 7 ([ADR 143](../adr/143-log-and-sync-format-7-and-the-facts-of-a-session.md)). `listening` was there before; `pair` is the event of `Which one did you hear?`: `k` is the kana or the rule in which the spellings differ, `w` the word. A session says whether the switch was on ([Metrics](metrics.md#data-model)).
 - **Statistics** keep for each kana the number of its listening answers and of the wrong ones (`byEar`).
 
@@ -137,8 +138,8 @@ Each word introduced in the session comes back once in its round ([The word sess
 - **`apps/web`:** `play` has no result and never fails.
   - **`shared/lib/audio`:** `openAudio()`, which a press calls, belongs to the first load; the player, one sound at a time, loads later.
   - **`entities/prompt`** knows the files of each voice, a chunk for a voice, and plays both on one player.
-  - **The provider of a session,** planned (P10), takes the place of the silent one.
-  - **Tests by ear.** The e2e tests (`e2e/lib/learn.ts`) and the scenarios of the design build (`design/app.ts`) find the right option by the romaji on the screen, and [listening](#listening) shows none. They need a provider that plays nothing and says which kana was asked, by a way that does not put the answer into the page. The sound is on by default, so the tests there are now run with the switch off, or listening takes the place of the tasks they expect.
+  - **The provider of a session** plays in the voice chosen when it opens; the placement test has a silent one. The core gives an introduction `late`, true until its answer, so its sound may arrive after the task; the sound of an answer has none and plays only when it is ready.
+  - **Tests by ear.** The e2e tests (`e2e/lib/learn.ts`) and the scenarios of the design build (`design/app.ts`) find the right option by the romaji on the screen, and [listening](#listening) shows none. They need a provider that plays nothing and says which kana was asked, by a way that does not put the answer into the page. The sound is on by default, so all four configurations of Playwright turn the switch off (`soundOff` of `e2e/lib/sound.ts`), or listening would take the place of the tasks the tests expect; a test of the sound turns it on.
   - **The voice** plays when it is pressed again, and `Segmented` reports only a change: it needs a way to say that the chosen option was pressed.
 - **Budgets** ([Budgets and quality](quality.md)): a kana file at most 10 KB, a word 20 KB, a sentence 40 KB, the last two confirmed by the trial. No sound is in the first load.
 
@@ -150,6 +151,7 @@ Each word introduced in the session comes back once in its round ([The word sess
 | が is being learned, か is known                      | "ga" is played and か is among the options                                                     |
 | `can't listen now` on が                              | The build か + ゛ takes its place, and no task by ear comes until the end of the session       |
 | The iPhone is in silent mode                          | Nothing is heard; `can't listen now` saves the task without an error                           |
+| An Android phone is in silent mode                    | The kana is heard: the silent mode there does not mute a page                                  |
 | The switch is off, `listen` is pressed in the details | The kana is heard                                                                              |
 | The voice is changed on the phone                     | The computer has it after a sync, from the next session on                                     |
 | The sound is turned off on the phone                  | The computer goes on sounding                                                                  |

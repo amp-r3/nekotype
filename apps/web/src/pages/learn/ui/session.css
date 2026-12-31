@@ -71,8 +71,54 @@
   font-variant-numeric: tabular-nums;
 }
 
+.nk-task__end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .nk-task__leave {
   margin-right: calc(-1 * var(--space-2));
+}
+
+/* The switch of the sound (P10 plan, D11): a speaker, and its state in words under the pointer and
+   with the focus of the keyboard. */
+.nk-sound {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  color: var(--fur-dim);
+  cursor: pointer;
+}
+
+.nk-sound:hover {
+  background: var(--bg-hover);
+  color: var(--fur);
+}
+
+.nk-sound__tip {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 8px);
+  right: 0;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--fur);
+  color: var(--on-fur);
+  font-family: var(--font-ui);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nk-sound:hover .nk-sound__tip,
+.nk-sound:focus-visible .nk-sound__tip {
+  opacity: 1;
 }
 
 .nk-task__stage {
@@ -629,6 +675,20 @@
 /* Touch targets stay at touch-min, also when the touch layout is forced. */
 .nk-task.is-coarse .nk-task__bar {
   min-height: var(--touch-min);
+}
+
+.nk-task.is-coarse .nk-task__end {
+  gap: 0;
+}
+
+.nk-task.is-coarse .nk-sound {
+  min-width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+}
+
+.nk-task.is-coarse .nk-sound__tip {
+  display: none;
 }
 
 .nk-task.is-coarse .nk-task__leave,

@@ -311,6 +311,45 @@ describe('find the error (decision 171)', () => {
   });
 });
 
+describe('the sound of a choice (learning-sound.md, "What is heard in a session")', () => {
+  const katakana = ['カ', 'キ', 'ク', 'ケ', 'コ'].map((kana) => key(kana));
+  const view = viewOfEvents(
+    [...katakana, NU, ME, SHI, CHI].map((each, i) => intro(each, { at: 1000 * (i + 1) })),
+  );
+  const word = wordEntry('しち');
+  if (word === null) throw new Error('no word');
+
+  it.each<[SessionTask]>([
+    [{ kind: 'recognition', key: NU }],
+    [{ kind: 'contrast', key: NU, options: [NU, ME, SHI], alt: ME }],
+    [{ kind: 'transfer', key: key('カ'), from: key('か') }],
+    [{ kind: 'script', key: KATA_RI }],
+    [{ kind: 'mismatch', key: SHI, alt: CHI, word, index: 0 }],
+  ])('is the kana asked, whichever card is chosen: $kind', (plan) => {
+    for (const index of [0, 1]) {
+      const { task, answers } = built(plan, view);
+      expect(task.view.kind).toBe(plan.kind);
+      expect(task.sound).toBeUndefined();
+      task.run.choose(index);
+      expect(answers[0]?.key).toBe('key' in plan ? plan.key : null);
+    }
+  });
+
+  it.each([
+    [1500, 1380],
+    // Answered before its sound started.
+    [100, 0],
+  ])('that starts 120 ms later is timed from its start: after %i ms it took %i', (after, took) => {
+    const { task, answers, clock } = built({ kind: 'recognition', key: NU }, view);
+    task.run.attach(port, 120);
+    clock.time += after;
+    task.run.choose(0);
+    const store = fakeStore('right');
+    settle(answers, store);
+    expect(store.inputs[0]).toMatchObject({ ms: took });
+  });
+});
+
 describe('the kinds that are not choices', () => {
   it('are left to the other mechanics', () => {
     const clock = new Clock0();

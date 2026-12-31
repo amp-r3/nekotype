@@ -24,7 +24,8 @@ function Icon({ size = 16, className = '', d }: IconProps & { readonly d: string
   );
 }
 
-// Linear, on a 24 grid, stroke 2, always next to a label (design README, "Iconography").
+// Linear, on a 24 grid, stroke 2, next to a label but for the switch of the sound in a session
+// (design README, "Iconography").
 export function ResetIcon(props: IconProps): JSX.Element {
   return <Icon {...props} d="M4 12a8 8 0 1 0 2.34-5.66M4 4v5h5" />;
 }
@@ -42,4 +43,9 @@ export function SoundIcon(props: IconProps): JSX.Element {
       d="M4 9.5v5h3.5l5 4v-13l-5 4zM16 9.2a4 4 0 0 1 0 5.6M18.7 6.5a7.8 7.8 0 0 1 0 11"
     />
   );
+}
+
+/** The sound is off, on its switch in a session. */
+export function SoundOffIcon(props: IconProps): JSX.Element {
+  return <Icon {...props} d="M4 9.5v5h3.5l5 4v-13l-5 4zM16.5 9l6 6M22.5 9l-6 6" />;
 }

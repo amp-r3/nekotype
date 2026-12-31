@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { vi } from 'vitest';
 import { trackRows } from '@nekotype/model';
 import type { RowId } from '@nekotype/model';
 import type { LearnKanaKey } from '@nekotype/shared/types';
@@ -17,6 +16,7 @@ import {
   noWords,
   readyStore,
   seededRng,
+  fakeSound,
 } from '../lib/test-util';
 
 // The placement test on the session core (P11 plan, D6): its opening screen, its rows, the `test`
@@ -55,7 +55,7 @@ async function setup(seedLog?: (store: LearnStore, clock: Clock0) => void, gate?
     clock,
     scheduler,
     rng: seededRng(7),
-    audio: { play: vi.fn() },
+    ...fakeSound(),
     strictness: () => 'learner',
   });
   return { clock, scheduler, store, session };

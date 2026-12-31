@@ -8,6 +8,7 @@ import { act } from 'preact/test-utils';
 import { createMemoryDb, immersive, recordWrites } from '@/shared/lib';
 import type { LearnStore } from '@/entities/learn';
 import { canonicalFor } from '@/entities/learn';
+import { setSoundOn, soundOn } from '@/entities/settings';
 import { loadDictionaryPart, t } from '@/shared/i18n';
 import { createLearnSession } from '../model/session';
 import type { Choice, LearnSession, LearnSessionDeps, TaskView } from '../model/session';
@@ -23,6 +24,7 @@ import {
   readyStore,
   seededRng,
   wordsOf,
+  fakeSound,
 } from '../lib/test-util';
 import { SessionScreen } from './session-screen';
 
@@ -54,7 +56,7 @@ async function setup(
     clock,
     scheduler: timers,
     rng: seededRng(seed),
-    audio: { play: vi.fn() },
+    ...fakeSound(),
     strictness: () => 'learner',
     ...(tasks === undefined ? {} : { tasks }),
     ...extra,
@@ -231,6 +233,22 @@ describe('learning session screen', () => {
 
   const renders = (names: readonly string[], name: string): number =>
     names.filter((each) => each === name).length;
+
+  it('renders its switch alone when the sound is turned off, and keeps the field focused', async () => {
+    const env = await setup(3, undefined, undefined, noWords, { soundOn, setSound: setSoundOn });
+    await mount(env.session);
+    const speaker = container.querySelector<HTMLButtonElement>('.nk-task__bar [role="switch"]');
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    speaker?.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+    const names = await rendered(() => {
+      speaker?.click();
+    });
+    expect(soundOn.value).toBe(false);
+    expect([...new Set(names)].sort()).toEqual(['Icon', 'SoundOffIcon', 'SoundSwitch']);
+    expect(document.activeElement).toBe(input);
+    setSoundOn(true);
+  });
 
   it('renders nothing for a recall keystroke or its right answer; one render for the next task', async () => {
     const env = await setup(11);

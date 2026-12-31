@@ -55,9 +55,9 @@ export function pickRun(
   let shownAt = 0;
   let done = false;
   return {
-    attach(next) {
+    attach(next, wait = 0) {
       port = next;
-      shownAt = ctx.clock.now();
+      shownAt = ctx.clock.now() + wait;
     },
     type: () => undefined,
     reveal: () => null,
@@ -66,7 +66,8 @@ export function pickRun(
       if (port === null || done || !Number.isInteger(index) || index < 0 || index >= count) return;
       done = true;
       const correct = index === right;
-      const ms = ctx.clock.now() - shownAt;
+      // Answered before its sound started, it took no time.
+      const ms = Math.max(0, ctx.clock.now() - shownAt);
       ctx.answered({
         key,
         record: (store) => ({

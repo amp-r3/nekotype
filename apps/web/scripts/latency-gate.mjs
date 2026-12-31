@@ -3,12 +3,14 @@ import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 // Paths whose change can move keystroke latency, or what the latency test measures through: the
-// input source, the learning session and the screen the test answers on (recall), the prompts, the
+// input source, the sound a key starts, the learning session and the screen the test answers on (recall), the prompts, the
 // lazy loading of the dictionary and the routes, the engine, the test itself and the build. A pull request that touches one runs the latency gate in CI; the others do not
 // (ADR 074, narrowed by ADR 075). Prefixes of repository paths. Stylesheets, unit tests and
 // documents under them never count (`LATENCY_IGNORED`).
 export const LATENCY_PATHS = [
   'apps/web/src/shared/lib/input/',
+  'apps/web/src/shared/lib/audio/',
+  'apps/web/src/entities/prompt/model/sounds/',
   'apps/web/src/pages/learn/',
   'apps/web/src/shared/ui/kana-task.tsx',
   'apps/web/src/shared/ui/task-controller.ts',

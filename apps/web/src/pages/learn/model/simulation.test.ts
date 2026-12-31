@@ -1,11 +1,11 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { trackItems } from '@nekotype/model';
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import { dependenciesOf } from '@/entities/learn';
 import { canonicalFor } from '@/entities/learn';
 import { createLearnSession } from './session';
 import type { LearnSession, TaskPort } from './session';
-import { Clock0, Timers, noWords, readyStore, seededRng } from '../lib/test-util';
+import { Clock0, Timers, noWords, readyStore, seededRng, fakeSound } from '../lib/test-util';
 
 const KEY_MS = 250;
 /**
@@ -74,7 +74,7 @@ async function simulate() {
       clock,
       scheduler: timers,
       rng,
-      audio: { play: vi.fn() },
+      ...fakeSound(),
       strictness: () => 'learner',
     });
     session.start();
