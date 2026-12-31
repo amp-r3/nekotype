@@ -423,14 +423,16 @@ O22 is answered: [one line after the first such word](docs/spec/learning-sound.m
 
 ### M3. The sound on a phone
 
-On the preview of PR 6, once in iOS Safari and once in Android Chrome, from an empty start:
+**Android: passed on 2026-12-31. The iPhone: open,** until the maintainer has one at hand; it blocks no pull request (decided on 2026-12-31). [Acceptance 9](docs/spec/phases.md#acceptance) still asks for it when P10 closes.
+
+Once in iOS Safari and once in Android Chrome, from an empty start, on the preview of PR 6 or, once it is merged, on production:
 
 1. Start the first session: あ is heard as it appears. Go on through three introductions.
 2. On the iPhone turn the silent mode on: nothing is heard, and the session goes on. On Android the kana is heard all the same, which is right.
 3. Play music in another app, then start a session: the music goes on.
 4. Lock the phone during a session and come back: the next sound is heard after the first touch.
 
-Write the result into the chat; the agent records it in the pull request. Blocks the merge of PR 6.
+Write the result into the chat; the agent records it in the pull request.
 
 Two more things can be learned on the way, and they block nothing:
 
@@ -464,7 +466,7 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 | 3   | `p10-03-listening-plan` | PRs 1, 2                       | strong   | `/code-review high`         |
 | 4   | `p10-04-player`         | PRs 1, 2                       | strong   | `/code-review high`         |
 | 5   | `p10-05-listen`         | PR 4, M2 (part A)              | weaker   | `/code-review medium`       |
-| 6   | `p10-06-session-sounds` | PR 5, M3 before the merge      | strong   | `/code-review high`         |
+| 6   | `p10-06-session-sounds` | PR 5, M3 on Android            | strong   | `/code-review high`         |
 | 7   | `p10-07-controls`       | PR 6                           | weaker   | `/code-review medium`       |
 | 8   | `p10-08-listening`      | PRs 3, 7                       | strong   | `/code-review high`         |
 | 9   | `p10-09-mnemonics`      | PR 5, M4 before the merge      | strong   | none                        |
@@ -543,7 +545,7 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 
 ### PR 6 — The sounds of a session
 
-- **Branch:** `p10-06-session-sounds`. **Depends on:** PR 5, M3 before the merge.
+- **Branch:** `p10-06-session-sounds`. **Depends on:** PR 5, M3 on Android.
 - **Goal:** D9, D10, `soundOn` of D6, the switch of D11, and of D18 `soundOff`, `fakeAudio()` and the latency test. Every kana is heard; none is asked by ear.
 - **Approved cards:** the switch [in a session](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#session-line) and [in the other ones](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#session-line-elsewhere).
 - **Done when:**
@@ -683,8 +685,8 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 
 ## 8. Risks
 
-- **An iPhone may stay silent** although WebKit played: the emulation has no silent mode and no other app. PR 6 is not merged before M3, and nothing is asked by ear before PR 8.
-- **The session runtime nears its line** (22.30 of 25 KB with the prototype of listening, before its styles). If a pull request finds it over, `ui/session-meaning.tsx`, which only a word session draws, moves to the chunk `session-words`, behind an accessor like `wordsEndScreen()`.
+- **An iPhone may stay silent** although WebKit played: the emulation has no silent mode and no other app. It was not at hand for M3, so this stays open while the next pull requests go on. A session without sound goes on as before, but from PR 8 a task by ear needs it: if the page believes that it plays, only `can't listen now` and the switch help until the check.
+- **The session runtime nears its line** (22.30 of 25 KB with the prototype of listening, before its styles; 22.18 KB after PR 6, because the bundler put small chunks into it that a session loaded anyway). If a pull request finds it over, `ui/session-meaning.tsx`, which only a word session draws, moves to the chunk `session-words`, behind an accessor like `wordsEndScreen()`.
 - **The first introduction comes before its sound** on a slow network. It then starts late, while the kana is still unanswered (D10), and nothing waits for it.
 - **An unsent answer is lost by the reset** of PR 2. M1 comes before its merge.
 - **The answer leaks into the page:** a name, an attribute or the address of a file beside the button. PRs 8, 14 and 15 each have a test that reads the whole page.
