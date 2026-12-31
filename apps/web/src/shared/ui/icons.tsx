@@ -33,3 +33,13 @@ export function ResetIcon(props: IconProps): JSX.Element {
 export function PlayIcon(props: IconProps): JSX.Element {
   return <Icon {...props} d="M7 4.5v15l12-7.5z" />;
 }
+
+/** `listen`: the sound of a kana (P10 plan, D11). */
+export function SoundIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon
+      {...props}
+      d="M4 9.5v5h3.5l5 4v-13l-5 4zM16 9.2a4 4 0 0 1 0 5.6M18.7 6.5a7.8 7.8 0 0 1 0 11"
+    />
+  );
+}

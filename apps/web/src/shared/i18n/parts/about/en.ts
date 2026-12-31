@@ -11,6 +11,12 @@ export const aboutEn = {
   'about.sources.tatoebaAuthors': 'the authors in the list below',
   'about.sources.tatoeba':
     'we added the spaces between words; a translation without a name is ours',
+  'about.voices.title': 'Voices',
+  'about.voices.text': 'The voices are synthetic: no recording of a person is in them.',
+  'about.voices.design': 'the design of the voices',
+  'about.voices.reading': 'the reading of the kana',
+  'about.voices.sounds': 'sounds',
+  'about.voices.free': 'free for any use',
   'about.terms.title': 'Nekotype',
   'about.terms.code': 'code',
   'about.terms.codeHolder': 'Copyright (C) 2026 amp-r3 · source code:',

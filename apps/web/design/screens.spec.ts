@@ -311,6 +311,7 @@ test('progress of a month', async ({ app }) => {
   await app.part('Segmented', 'the track', '[role="radiogroup"]');
   await app.part('Stat', 'the totals', 'div:has(> div > [data-testid="stats-started"])');
   await app.click('[data-testid="kana-cell"][data-kana="く"]', '[data-testid="kana-details"]');
+  await app.listenReady(true);
   await app.shot('ScreenProgress', 'the details of a kana');
   await app.part('Dialog', 'the details of a kana', 'dialog[open]');
   await app.part('StrokeOrder', 'in the details of a kana', 'dialog[open] .nk-strokes');
@@ -322,6 +323,21 @@ test('progress of a month', async ({ app }) => {
   await app.pass(500);
   await app.click('[role="radio"] >> nth=1', '[data-kana="ア"]');
   await app.shot('ScreenProgress', 'katakana');
+});
+
+test('the details of a kana of two characters', async ({ app }) => {
+  await app.open('/progress', learned(['きゃ'], HOUR), { ready: '[data-testid="kana-chart"]' });
+  await app.click('[data-testid="kana-cell"][data-kana="きゃ"]', '[data-testid="kana-details"]');
+  await app.listenReady(true);
+  await app.shot('ScreenProgress', 'the details of a kana of two characters');
+});
+
+test('the details of a kana whose sound does not load', async ({ app }) => {
+  await app.page.route('**/*.mp3', (route) => route.abort());
+  await app.open('/progress', learned(['く'], HOUR), { ready: '[data-testid="kana-chart"]' });
+  await app.click('[data-testid="kana-cell"][data-kana="く"]', '[data-testid="kana-details"]');
+  await app.listenReady(false);
+  await app.shot('ScreenProgress', 'the details of a kana without its sound');
 });
 
 test('profile', async ({ app }) => {

@@ -75,6 +75,7 @@ Part of the [architecture description](README.md) of the current code. The learn
 - Right of the stroke order, `StrokeOrder aside` holds the mnemonic (`mnemonicOf`, `shared/ui/mnemonic.tsx`) once its part is in; `lib/loader.ts` and the session loader ask for the part (`requestMnemonics`) and wait for neither.
 - In a session the `introduction` view and `TaskError` carry the text (P11 PR 6).
 - `ui/kana-words.tsx` (P12 PR 4, design decision 195): the words with the kana, under the rows. It asks `loadWordIndex(track)` when the dialog opens; `wordsWithKana(index, stats, key)` of `lib/words.ts` takes the first `WORDS_DETAILS` = 5 readable words of `byKana` with the statistics of `logStats()`, and the view tells the component when they have changed. The tiles are `shared/ui/word-tiles.tsx`, each made by `wordTile` of `entities/prompt` under its `MeaningsNote`, as in every list of words.
+- `ui/kana-listen.tsx`: `listen`, handed to `StrokeOrder` through `KanaStrokes`. When the dialog opens it calls `loadSounds(learnVoice.peek())` and `load([key])`; it is enabled once `has(key)`, a press calls `openAudio()` and then `play(key, () => true)`, and closing the dialog stops the sound.
 - `check-budget.mjs` fails when the dialog's chunk (`DETAILS_ENTRY`) is missing from the manifest, in the initial chunk or a static import of a route chunk.
 
 ### The strokes
@@ -107,9 +108,9 @@ Part of the [architecture description](README.md) of the current code. The learn
 
 ## The about screen (`pages/about`)
 
-- `pages/about` (a lazy route; ADR 066) shows the sources of the shipped data (`ui/sources-section.tsx`: JMdict, the JLPT lists and their mapping, KanjiVG, Tatoeba), the terms of Nekotype (`ui/terms-section.tsx`: code, name and cat, fonts) and, last, the credit of each sentence (`ui/sentence-credits.tsx`, design decision 254). All three are made of one row (`ui/row.tsx`): a name, what stands at its right, and a line under both.
+- `pages/about` (a lazy route; ADR 066) shows the sources of the shipped data (`ui/sources-section.tsx`: JMdict, the JLPT lists and their mapping, KanjiVG, Tatoeba), the voices of the sounds (`ui/voices-section.tsx`), the terms of Nekotype (`ui/terms-section.tsx`: code, name and cat, fonts) and, last, the credit of each sentence (`ui/sentence-credits.tsx`, design decision 254). All four are made of one row (`ui/row.tsx`): a name, what stands at its right, and a line under both.
 - The list of credits is closed at first. Its button imports `entities/prompt` and calls `loadSentences()`, so the route has no lazy chunk until then. A button that goes away or turns off under the focus hands it on: `show the list` and `retry` to the section's heading, `previous` and `next` at an end to the range. The import is dynamic because the slice's chunk imports the model, which `check-budget.mjs` keeps out of a route's static imports.
-- The kana audio (P10) and stored data (P14) sections are not rendered yet.
+- The stored data section (P14) is not rendered yet.
 
 ## The profile screen (`pages/profile`)
 

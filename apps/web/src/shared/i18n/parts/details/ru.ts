@@ -4,6 +4,7 @@ export const detailsRu = {
   'details.close': 'закрыть',
   'details.strokes.label': 'порядок черт: {kana}',
   'details.strokes.draw': 'как писать',
+  'details.listen': 'послушать',
   'details.mnemonic': 'как запомнить',
   'details.row.state': 'состояние',
   'details.row.memory': 'память',

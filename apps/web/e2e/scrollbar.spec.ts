@@ -5,8 +5,8 @@ import type { Page } from '@playwright/test';
 // the page. The option belongs to the browser, hence a file of its own.
 test.use({
   launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
-  // About is some 700 px tall and Progress 2500: neither is near the line between the two cases.
-  viewport: { width: 1280, height: 1200 },
+  // About is some 1350 px tall and Progress 2500: neither is near the line between the two cases.
+  viewport: { width: 1280, height: 1800 },
 });
 
 const scrolls = (page: Page): Promise<boolean> =>

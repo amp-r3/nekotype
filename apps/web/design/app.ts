@@ -103,6 +103,15 @@ export class App {
     await this.settle(this.page.locator(shown).first());
   }
 
+  /** Waits until `listen` of the open details has its sound, or has given it up. */
+  async listenReady(enabled: boolean): Promise<void> {
+    const name = this.lang === 'ru' ? 'послушать' : 'listen';
+    const button = this.page.getByRole('dialog').getByRole('button', { name });
+    await this.page.waitForLoadState('networkidle');
+    await expect(button).toBeEnabled({ enabled });
+    await this.pass(100);
+  }
+
   /** Opens `path` with this log, and stops the clock once `ready` is on screen. */
   async open(
     path: string,

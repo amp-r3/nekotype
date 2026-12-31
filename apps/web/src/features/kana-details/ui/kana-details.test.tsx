@@ -27,6 +27,32 @@ const words = vi.hoisted((): { load: ((track: string) => Promise<unknown>) | nul
 }));
 const openWord = vi.fn<(word: { readonly track: string; readonly id: string }) => void>();
 
+// A voice whose files arrive when `load` settles; `fails` makes a file not come.
+type Audio = {
+  fails: boolean;
+  held: Promise<void> | null;
+  loaded: string[];
+  played: string[];
+  stops: number;
+  opened: number;
+};
+
+const audio = vi.hoisted((): Audio => ({
+  fails: false,
+  held: null,
+  loaded: [],
+  played: [],
+  stops: 0,
+  opened: 0,
+}));
+
+vi.mock('@/shared/lib/audio', async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  openAudio: () => {
+    audio.opened += 1;
+  },
+}));
+
 vi.mock('@/entities/prompt', async (original) => {
   const actual = await original<typeof Prompt>();
   return {
@@ -35,6 +61,20 @@ vi.mock('@/entities/prompt', async (original) => {
       strokes.calls.push(track);
       return strokes.load();
     },
+    loadSounds: (voice: string) =>
+      Promise.resolve({
+        load: async (keys: readonly string[]) => {
+          audio.loaded.push(...keys.map((key) => `${voice} ${key}`));
+          await audio.held;
+        },
+        has: () => !audio.fails,
+        play: (key: string) => {
+          audio.played.push(key);
+        },
+        stop: () => {
+          audio.stops += 1;
+        },
+      }),
     loadWordIndex: (track: 'hiragana' | 'katakana') =>
       words.load === null ? actual.loadWordIndex(track) : words.load(track),
   };
@@ -184,16 +224,16 @@ describe('the kana details dialog', () => {
     it('stands right of the strokes under its caption, with `draw` under it', async () => {
       mnemonic.text = 'あ looks like an antenna: a';
       await open(KEY_A);
-      const aside = dialog()?.querySelector('.nk-stroke-order__aside');
+      const aside = dialog()?.querySelector('.nk-stroke-order__text');
       expect(aside?.textContent).toContain(t('details.mnemonic'));
       expect(aside?.querySelector('[data-testid="mnemonic"]')?.textContent).toBe(mnemonic.text);
       expect(aside?.querySelector('[data-testid="mnemonic"] [lang="ja"]')?.textContent).toBe('あ');
-      expect(aside?.contains(drawButton() ?? null)).toBe(true);
+      expect(aside?.nextElementSibling?.contains(drawButton() ?? null)).toBe(true);
     });
 
     it('has no column while the part is not loaded', async () => {
       await open(KEY_A);
-      expect(dialog()?.querySelector('.nk-stroke-order__aside')).toBeNull();
+      expect(dialog()?.querySelector('.nk-stroke-order__text')).toBeNull();
       expect(drawButton()).toBeDefined();
     });
   });
@@ -252,6 +292,90 @@ describe('the kana details dialog', () => {
       await vi.waitFor(() => {
         expect(tiles().length).toBeGreaterThan(0);
       });
+    });
+  });
+
+  describe('listen', () => {
+    beforeEach(() => {
+      Object.assign(audio, { fails: false, held: null, stops: 0, opened: 0 });
+      audio.loaded.length = 0;
+      audio.played.length = 0;
+    });
+
+    const listen = (): HTMLButtonElement | undefined =>
+      [...(dialog()?.querySelectorAll('button') ?? [])].find(
+        (button) => button.textContent === t('details.listen'),
+      );
+    const reopen = async (key: typeof KEY_A): Promise<void> => {
+      await act(() => {
+        closeKanaDetails();
+      });
+      await act(() => {
+        openKanaDetails(key);
+      });
+    };
+
+    it('is disabled until the sound is in, and plays nothing by itself', async () => {
+      let arrive = (): void => undefined;
+      audio.held = new Promise((resolve) => {
+        arrive = resolve;
+      });
+      await open(KEY_A);
+      expect(listen()?.disabled).toBe(true);
+      await vi.waitFor(() => {
+        expect(audio.loaded).toEqual([`calm ${KEY_A}`]);
+      });
+      await act(() => {
+        arrive();
+      });
+      await vi.waitFor(() => {
+        expect(listen()?.disabled).toBe(false);
+      });
+      expect(audio.played).toEqual([]);
+    });
+
+    it('plays the kana at each press, and closing the dialog stops it', async () => {
+      await open(KEY_A);
+      await vi.waitFor(() => {
+        expect(listen()?.disabled).toBe(false);
+      });
+      await act(() => {
+        listen()?.click();
+        listen()?.click();
+      });
+      expect(audio.played).toEqual([KEY_A, KEY_A]);
+      expect(audio.opened).toBe(2);
+      expect(audio.stops).toBe(0);
+      await act(() => {
+        closeKanaDetails();
+      });
+      expect(audio.stops).toBe(1);
+    });
+
+    it('is disabled after a failure, and the next opening asks again', async () => {
+      audio.fails = true;
+      await open(KEY_A);
+      await vi.waitFor(() => {
+        expect(audio.loaded).toHaveLength(1);
+      });
+      expect(listen()?.disabled).toBe(true);
+      audio.fails = false;
+      await reopen(KEY_A);
+      await vi.waitFor(() => {
+        expect(listen()?.disabled).toBe(false);
+      });
+      expect(audio.loaded).toHaveLength(2);
+    });
+
+    it('is there before `draw` also when the strokes do not load', async () => {
+      const good = strokes.load;
+      strokes.load = () => Promise.reject(new Error('offline'));
+      await open(KEY_A);
+      const names = [...(dialog()?.querySelectorAll('.nk-stroke-order__buttons button') ?? [])].map(
+        (button) => button.textContent,
+      );
+      expect(names).toEqual([t('details.listen'), t('details.strokes.draw')]);
+      strokes.load = good;
     });
   });
 

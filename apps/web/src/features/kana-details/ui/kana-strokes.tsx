@@ -11,6 +11,8 @@ export type KanaStrokesProps = {
   readonly open: boolean;
   /** What stands right of the boxes (decision 186). */
   readonly aside?: ComponentChildren;
+  /** The button before `draw`. */
+  readonly listen?: ComponentChildren;
 };
 
 /** A glyph for each character of a kana (a yōon gives two), or null if the chunk lacks one. */
@@ -28,7 +30,7 @@ function glyphsOf(chunk: StrokeChunk, kana: string): readonly StrokeGlyph[] | nu
  * The stroke order of the kana of the details: the chunk of its track loads when the dialog opens.
  * Until then, and after a failure, the place is empty; the next opening asks again.
  */
-export function KanaStrokes({ kanaKey, open, aside }: KanaStrokesProps): JSX.Element {
+export function KanaStrokes({ kanaKey, open, aside, listen }: KanaStrokesProps): JSX.Element {
   const [glyphs, setGlyphs] = useState<readonly StrokeGlyph[] | null>(null);
   const kana = kanaKey.slice(kanaKey.indexOf(':') + 1);
   const loaded = glyphs !== null;
@@ -53,6 +55,8 @@ export function KanaStrokes({ kanaKey, open, aside }: KanaStrokesProps): JSX.Ele
       label={t('details.strokes.label', { kana })}
       drawLabel={t('details.strokes.draw')}
       aside={aside}
+      listen={listen}
+      pair={kana.length > 1}
     />
   );
 }

@@ -26,7 +26,7 @@ For the next time `tools/offer.py` puts new variants on the page:
 | `readings.tsv` | one row per request to the engine, in the order they ran: the sample of the voice, the text and the seed |
 | `voices/`      | the samples that tell the engine whose voice to read in, each with the text said in it                   |
 | `listen.html`  | the page to listen to the sounds, to mark the bad ones and to choose the variants                        |
-| `tools/`       | the scripts of the sections below; `tools/voice/` designs a voice and reads a whole set in it            |
+| `tools/`       | the scripts below; `tools/voice/` designs a voice and reads a set in it, `tools/words/` reads words      |
 
 - **122 sounds.** Hiragana and katakana of one kana share a file. ぢ, づ and を have none: they use the files of じ, ず and お.
 - **Names** are the romaji of the kana table. The less obvious ones: `nn` is ん, `who` ウォ, `thi` ティ, `dhi` ディ, `twu` トゥ, `dwu` ドゥ, `thu` テュ, `dhu` デュ.
@@ -109,6 +109,19 @@ The finished sounds are in the folder `final` of the work folder, as WAV and MP3
 
 - **calm, seed 2:** 落ち着いた若い女性の声。柔らかく澄んだ声質。日本語教師のように、一音ずつ、はっきりと丁寧に発音している。静かなスタジオで録音された、ノイズのないクリアな音質。
 - **male, seed 1:** 落ち着いた大人の男性の声。低めで柔らかい声質。日本語教師のように、一音ずつ、はっきりと丁寧に発音している。静かなスタジオで録音された、ノイズのないクリアな音質。
+
+## Read words and sentences
+
+[The trial of the voices](../../../docs/spec/phases.md#the-trial-of-the-voices): 30 words and 5 sentences in both voices, with the samples `calm_q` and `male_q`. What came of it, and what a reading of words has to respect, is in its [research note](../../../docs/research/2026-12-30-p10-word-voices.md). The work folder also needs `accents.txt`, the [list of accents](https://raw.githubusercontent.com/mifunetoshiro/kanjium/9ebca45/data/source_files/raw/accents.txt) of Kanjium. It stays there: its licence is CC BY-SA.
+
+```bash
+python3 tools/words/read.py <work folder> calm 1-5      # each reading with five seeds, about 3 minutes; then male
+python3 tools/words/hear.py <work folder> calm <folder of the recogniser>    # writes down the phonemes; then male
+python3 tools/words/pick.py <work folder>               # takes the best of the five by phonemes and accent
+python3 tools/words/page.py <work folder>               # listen.html, with the sounds inside
+```
+
+For a second reading name what was refused, `read.py <work folder> calm 6-10 ビル 432825`, and run the other three again: the page then has only these.
 
 ## Change the files
 

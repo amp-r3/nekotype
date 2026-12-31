@@ -102,20 +102,33 @@
   align-items: flex-start;
   gap: var(--space-2);
 }
-/* The mnemonic right of the box, draw under it, the column as high as the box (decision 186). */
+/* The mnemonic right of the box, the buttons under it, the column as high as the box (decision
+   186). */
 .nk-stroke-order.is-aside {
-  flex-direction: row;
-  align-items: stretch;
-  gap: var(--space-6);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: var(--space-3) var(--space-6);
+  justify-items: start;
   min-width: 0;
 }
-.nk-stroke-order__aside {
+.nk-stroke-order.is-aside > .nk-strokes {
+  grid-row: span 2;
+}
+/* No room for the buttons beside the boxes: a row under the boxes and the mnemonic (P10 plan, D14). */
+.nk-stroke-order.is-stacked {
+  grid-template-rows: auto auto;
+}
+.nk-stroke-order.is-stacked > .nk-strokes {
+  grid-row: auto;
+}
+.nk-stroke-order.is-stacked > .nk-stroke-order__buttons {
+  grid-column: 1 / -1;
+}
+.nk-stroke-order__buttons {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 .nk-stroke-order__text {
   display: flex;
@@ -153,7 +166,7 @@
     line-height: 20px;
   }
   .nk-stroke-order.is-aside {
-    gap: var(--space-4);
+    column-gap: var(--space-4);
   }
   .nk-strokes.is-origin svg {
     width: 56px;
