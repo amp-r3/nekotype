@@ -67,14 +67,14 @@ The dialog of a kana ([Progress](progress.md#kana-details)) opens from the table
 - **`can't listen now` / `не могу слушать`:** `Esc`, and a button, in every task by ear. The task the plan would give without sound takes its place, for the same kana. Nothing is recorded, no error is counted, and no other task by ear comes until the session ends. It does not turn the switch.
 - **The switch** stands in the session line, before `leave`, of every session but the placement test, which has no sound. It is a speaker without a word, crossed when off; `sound is on` / `звук включён` or `sound is off` / `звук выключен` shows under the pointer and with the focus of the keyboard. Turned off, it stops what plays at once. It is the same switch as in the profile, and turned off during a task by ear, it does what `can't listen now` does.
 
-The switch is built, the rest is planned (P10). A phone needs these controls most: on an iPhone the silent mode mutes the sound of a page, and the page cannot find out.
+The switch is built, the rest is planned (P10). A phone needs these controls most: on an iPhone the silent mode mutes the sound of a page, and the page cannot find out; on Android it does not mute it, so the switch and the volume of the media are what silences a session.
 
 ## Loading and playing
 
 - **The files** are served from `/assets/` under names with a hash, so a sound is fetched once and a new version of it always arrives. The first load asks for none.
 - **What is fetched.** While the switch is on, on idle after the session runtime, in the chosen voice: first the kana the next session can ask for (due, learning, the next five new ones), then the other introduced ones. With the browser's data saver only the first group. The start of a session asks again for what is not in, since it can come before the idle time, and so does turning the switch on. With the switch off nothing is asked for.
 - **The first sound.** A browser lets a page play only after an action. So the code of the sound loads on idle while the home is open, and the press that starts a session also opens the sound; otherwise the first introduction on an iPhone could be silent.
-- **Silent mode and music.** The page asks for the `ambient` kind of sound where the browser knows it: the silent mode is respected and the music of another app goes on. Checked by hand on a phone.
+- **Silent mode and music.** The page asks for the `ambient` kind of sound where the browser knows it: the silent mode is respected and the music of another app goes on. Chrome on Android does not know it: there a kana is heard in the silent mode too, and the music goes on. Checked by hand on Android; on an iPhone not yet.
 - **Offline** a session has the sounds already loaded, and ordinary tasks in place of those by ear for the rest.
 - **The hot path stays:** a key that ends an answer only starts a sound that is ready. Decoding, fetching and choosing happen outside the key handler ([Frontend](frontend.md#hot-path-d16)).
 
@@ -151,6 +151,7 @@ Each word introduced in the session comes back once in its round ([The word sess
 | が is being learned, か is known                      | "ga" is played and か is among the options                                                     |
 | `can't listen now` on が                              | The build か + ゛ takes its place, and no task by ear comes until the end of the session       |
 | The iPhone is in silent mode                          | Nothing is heard; `can't listen now` saves the task without an error                           |
+| An Android phone is in silent mode                    | The kana is heard: the silent mode there does not mute a page                                  |
 | The switch is off, `listen` is pressed in the details | The kana is heard                                                                              |
 | The voice is changed on the phone                     | The computer has it after a sync, from the next session on                                     |
 | The sound is turned off on the phone                  | The computer goes on sounding                                                                  |

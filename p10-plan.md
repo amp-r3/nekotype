@@ -426,7 +426,7 @@ O22 is answered: [one line after the first such word](docs/spec/learning-sound.m
 On the preview of PR 6, once in iOS Safari and once in Android Chrome, from an empty start:
 
 1. Start the first session: あ is heard as it appears. Go on through three introductions.
-2. On the iPhone turn the silent mode on: nothing is heard, and the session goes on.
+2. On the iPhone turn the silent mode on: nothing is heard, and the session goes on. On Android the kana is heard all the same, which is right.
 3. Play music in another app, then start a session: the music goes on.
 4. Lock the phone during a session and come back: the next sound is heard after the first touch.
 
