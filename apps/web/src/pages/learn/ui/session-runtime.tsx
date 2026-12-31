@@ -1,4 +1,4 @@
-import { learnStrictness, learnTrack } from '@/entities/settings';
+import { learnStrictness, learnTrack, learnVoice, setSoundOn, soundOn } from '@/entities/settings';
 import {
   endSession,
   insights,
@@ -17,12 +17,15 @@ import {
   startWords,
   wordClock,
 } from '@/entities/learn';
+// Not by `import()`: the bundler would then merge the chunks of the home and of the report dialog.
+import { loadSounds } from '@/entities/prompt';
 import type { Sentence, WordItem } from '@/entities/prompt';
 import { wordEntry } from '@nekotype/model/session';
 import type { WordEntry } from '@nekotype/model/session';
 import type { WordSet } from '@nekotype/model';
-import type { Track } from '@nekotype/shared/types';
+import type { AudioProvider, Track } from '@nekotype/shared/types';
 import { defaultClock, defaultRng, defaultScheduler } from '@/shared/lib';
+import { openAudio } from '@/shared/lib/audio';
 import { SESSION_FEATURES } from '../lib/constants';
 import { createLearnSession } from '../model/session';
 import { createSummaryModel } from '../model/summary';
@@ -30,7 +33,8 @@ import { createWordsNow } from '../model/words-now';
 import type { SummaryModel } from '../model/summary';
 import type { LearnSession, SentenceKit, WordKit } from '../model/session';
 import { forecastBeforeOf } from '../lib/summary';
-import { silentAudio } from '../lib/audio';
+import { askForSoundsWhenReady, saveData } from '../lib/ask-for-sounds';
+import { silentAudio, voiceAudio } from '../lib/audio';
 import { heldNow } from '../lib/held-words';
 import { prefetchWordsWhenReady } from '../lib/prefetch-words';
 import { loadStylesheet } from '@/shared/ui/stylesheet';
@@ -100,6 +104,23 @@ export function prefetchWords(): void {
 }
 
 /**
+ * Asks for the sounds the next session can play, in the voice of the settings: after the runtime, at
+ * the start of a session, which can come before the idle time, and when the switch is turned on.
+ */
+export function askForSounds(): void {
+  askForSoundsWhenReady({
+    ready: learnReady,
+    view: learnView,
+    track: learnTrack,
+    voice: learnVoice,
+    soundOn,
+    now: () => defaultClock.now(),
+    saveData,
+    loadSounds,
+  });
+}
+
+/**
  * The items of the word chunk of `track`; a chunk that fails to load gives a session without words,
  * never a blocked start (P9 plan, D20). The content slice is a chunk of its own.
  */
@@ -125,6 +146,7 @@ function loadSet(): Promise<WordSet | null> {
  * of the track is dropped (D20). The words it leaves to the word session are worked out now, once.
  */
 export async function openSession(track: Track): Promise<LearnSession> {
+  askForSounds();
   const [items, origins, set] = await Promise.all([
     loadWordItems(track),
     loadOrigins(track),
@@ -156,10 +178,10 @@ const NO_ORIGINS: Origins = { origins: {}, originOf: () => null };
 
 /**
  * The session core for a placement test of `track` (P11 plan, D6): no words and no origins, which a
- * test does not ask for. The page calls `startTest` on it.
+ * test does not ask for, and no sound. The page calls `startTest` on it.
  */
 export function openTest(track: Track): LearnSession {
-  return sessionOf(track, []);
+  return coreOf(track, [], new Map(), NO_ORIGINS, new Set(), silentAudio);
 }
 
 /** A reading session to start: the page calls `session.startReading(words, sentences)`. */
@@ -196,6 +218,7 @@ export async function prefetchReading(): Promise<void> {
 export async function openReading(): Promise<Reading | null> {
   const view = learnView.peek();
   if (view === null) return null;
+  askForSounds();
   const tracks = (['hiragana', 'katakana'] as const).filter((track) => view.introduced[track] > 0);
   const [found, set, ofSentences] = await Promise.all([
     import('@/entities/prompt')
@@ -239,6 +262,7 @@ export type WordSession = { readonly session: LearnSession; readonly kit: WordKi
 export async function openWords(): Promise<WordSession | null> {
   const view = learnView.peek();
   if (view === null) return null;
+  askForSounds();
   const track = learnTrack.peek();
   const tracks = (['hiragana', 'katakana'] as const).filter((each) => view.introduced[each] > 0);
   // The slice by `then`, as everywhere here: the bundler sees which exports are used, and the rest
@@ -282,13 +306,14 @@ export function sessionOf(
   return coreOf(track, words, byText, origins, held);
 }
 
-/** The session core on the app's store, clock and settings. */
+/** The session core on the app's store, clock and settings; it keeps the voice it is opened with. */
 function coreOf(
   track: Track,
   words: readonly WordEntry[],
   items: ReadonlyMap<string, WordItem>,
   origins: Origins = NO_ORIGINS,
   held: ReadonlySet<string> = new Set(),
+  audio: AudioProvider = voiceAudio(learnVoice.peek()),
 ): LearnSession {
   return createLearnSession({
     track,
@@ -313,7 +338,14 @@ function coreOf(
     clock: defaultClock,
     scheduler: defaultScheduler,
     rng: defaultRng,
-    audio: silentAudio,
+    audio,
+    soundOn,
+    setSound: (on) => {
+      setSoundOn(on);
+      if (!on) return;
+      openAudio();
+      askForSounds();
+    },
     strictness: () => learnStrictness.value,
   });
 }

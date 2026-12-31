@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { soundOff } from './e2e/lib/sound';
 
 // WebKit in mobile emulation runs next to Chromium (docs/spec/quality.md). It needs its own
 // system libraries (`playwright install --with-deps chromium webkit`); a machine without them
@@ -32,6 +33,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL,
+    storageState: soundOff(baseURL),
     trace: 'retain-on-failure',
   },
   projects: [

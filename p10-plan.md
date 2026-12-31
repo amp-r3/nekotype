@@ -166,6 +166,7 @@ export function loadSounds(voice: Voice): Promise<Sounds>;
 - **`askForSounds()`** of the session runtime loads `next` and then `rest` in `learnVoice`. It waits for the learn store to be ready, as `prefetchWords` does. It does nothing while the switch is off, and leaves `rest` out with `navigator.connection.saveData`.
 - **It is called** by `prefetchSessionRuntime()` after the runtime, by `openSession`, `openReading` and `openWords`, because a session can start before the idle time, and when the switch is turned on.
 - **Nothing waits for it:** a session starts with the sounds that are in.
+- **The runtime imports `loadSounds` statically,** not by `import()` as the rest of `entities/prompt`: the bundler then merged the chunks around it, and the report dialog loaded 27 KB in place of 5.
 
 ### D10. The sound in the session core
 
@@ -272,7 +273,7 @@ A section between the sources and the terms, `ui/voices-section.tsx`, with the t
 
 - **`answer()`** of `e2e/lib/learn.ts` and the driver of `design/app.ts`, on a screen with `task-listen`, take the option whose `soundOf` is the last name played. Without a fake they press `Escape`.
 - **`fakeAudio()`** of `pages/learn/lib/test-util.ts`, an `AudioProvider` of mocks that can play everything, takes the place of the literals `{ play: vi.fn() }`.
-- **The latency test** plays its sessions as today, and once more with the switch on and the real player.
+- **The latency test** plays its sessions as today, and once more with the switch on (`soundOn(page)`) and the real player, whose starts it counts. `LATENCY_PATHS` of `scripts/latency-gate.mjs` gains `shared/lib/audio/` and `entities/prompt/model/sounds/`, which a key now runs.
 
 ### D19. The trial of the voices
 
@@ -551,7 +552,7 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
   - unit tests of `soundGroups` and `askForSounds`: the order, `saveData`, the switch off and turned on; the switch survives "Reset progress" and changes no document (acceptance 6, the switch);
   - e2e: the first session plays あ as it appears; `listen` of the details sounds with the switch off (acceptance 7); `e2e:latency` with the switch on and off (acceptance 8);
   - budgets before and after; `design:build` with the states of its cards; preview: M3 (acceptance 9), its result in the description.
-- **Spec:** `learning-sound.md` ("What is heard in a session", "Loading and playing"), learning.md ("Audio"), storage-sync.md ("Local storage (D18)"), frontend.md ("Loading"), quality.md ("Latency measurement"), architecture.md ("Key technical decisions"); the book (an icon alone); `docs/architecture/learn-session.md` and `learn-screens.md`.
+- **Spec:** `learning-sound.md` ("What is heard in a session", "Loading and playing"), learning.md ("Audio"), storage-sync.md ("Local storage (D18)"), frontend.md ("Loading"), quality.md ("Latency measurement"), architecture.md ("Key technical decisions"); the book (an icon alone); `docs/architecture/learn-session.md`, `learn-screens.md`, `entities.md` and a new `learn-sound.md`, because the first is at its size limit.
 - **Size:** about 900 lines.
 
 ### PR 7 — The controls of the sound

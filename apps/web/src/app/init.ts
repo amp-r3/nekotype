@@ -6,10 +6,10 @@ import {
   getDatabase,
   removeLegacyKeys,
 } from '@/shared/lib';
-import { onLearnReset } from '@/entities/learn';
+import { onLearnReset, readSoundWith } from '@/entities/learn';
 import { initLocale, locale, t } from '@/shared/i18n';
 import { currentPath } from '@/shared/lib';
-import { initSettings } from '@/entities/settings';
+import { initSettings, soundOn } from '@/entities/settings';
 import { startSyncBootstrap } from './sync-bootstrap';
 
 // The tab title follows the screen; `t()` reads the language, so it follows that too.
@@ -34,6 +34,7 @@ export function initApp(): Promise<void> {
   onLearnReset(() => {
     store.remove(STORAGE_KEYS.READ_SENTENCES);
   });
+  readSoundWith(() => soundOn.peek());
 
   // Opens the database (and resets it if the schema changed), then loads the settings. The shell
   // does not wait for it: a screen that needs the settings shows the loading line until they are in.

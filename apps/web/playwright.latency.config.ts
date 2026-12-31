@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { soundOff } from './e2e/lib/sound';
 
 // The latency test needs a production-like build with the probe in it, served by `vite preview`: a
 // development server is not what a user gets. It has its own configuration and port, so the other
@@ -20,6 +21,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL,
+    storageState: soundOff(baseURL),
     trace: 'on-first-retry',
   },
   projects: [

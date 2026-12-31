@@ -18,6 +18,7 @@ import {
   readyStore,
   seededRng,
   wordsOf,
+  fakeSound,
 } from '../lib/test-util';
 import { SessionScreen } from './session-screen';
 
@@ -46,7 +47,7 @@ async function setup(seedLog?: (store: LearnStore, clock: Clock0) => void, words
     clock,
     scheduler: timers,
     rng: seededRng(11),
-    audio: { play: vi.fn() },
+    ...fakeSound(),
     strictness: () => 'learner',
   });
   return { timers, session, introduced };

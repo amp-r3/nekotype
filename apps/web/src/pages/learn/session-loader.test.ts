@@ -1,19 +1,28 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type * as Loader from './session-loader';
 
-const { loadPart, loadStyles, loadTestResult, loadWords, prefetchWords, requestMnemonics } =
-  vi.hoisted(() => ({
-    requestMnemonics: vi.fn<() => void>(),
-    loadPart: vi.fn<(part: string) => Promise<void>>(),
-    loadStyles: vi.fn<() => Promise<void>>(),
-    loadTestResult: vi.fn<() => Promise<{ TestResultScreen: () => null }>>(),
-    loadWords: vi.fn<() => Promise<object>>(),
-    prefetchWords: vi.fn<() => void>(),
-  }));
+const {
+  askForSounds,
+  loadPart,
+  loadStyles,
+  loadTestResult,
+  loadWords,
+  prefetchWords,
+  requestMnemonics,
+} = vi.hoisted(() => ({
+  askForSounds: vi.fn<() => void>(),
+  requestMnemonics: vi.fn<() => void>(),
+  loadPart: vi.fn<(part: string) => Promise<void>>(),
+  loadStyles: vi.fn<() => Promise<void>>(),
+  loadTestResult: vi.fn<() => Promise<{ TestResultScreen: () => null }>>(),
+  loadWords: vi.fn<() => Promise<object>>(),
+  prefetchWords: vi.fn<() => void>(),
+}));
 
 vi.mock('@/shared/i18n', () => ({ loadDictionaryPart: loadPart }));
 vi.mock('@/entities/learn', () => ({ requestMnemonics }));
 vi.mock('./ui/session-runtime', () => ({
+  askForSounds,
   loadSessionStyles: loadStyles,
   loadTestResult,
   loadWords,
@@ -36,6 +45,7 @@ beforeEach(() => {
   loadWords.mockReset();
   loadWords.mockResolvedValue({});
   prefetchWords.mockReset();
+  askForSounds.mockReset();
   requestMnemonics.mockReset();
 });
 
@@ -99,12 +109,14 @@ describe('loadSessionRuntime', () => {
     expect(requestMnemonics).toHaveBeenCalledTimes(2);
   });
 
-  it('starts the prefetch of the words once the runtime is in; opening a session does not', async () => {
+  it('starts the prefetch of the words and the sounds once the runtime is in; opening a session does not', async () => {
     const { loadSessionRuntime, prefetchSessionRuntime } = await freshLoader();
     await loadSessionRuntime();
     expect(prefetchWords).not.toHaveBeenCalled();
+    expect(askForSounds).not.toHaveBeenCalled();
     await prefetchSessionRuntime();
     expect(prefetchWords).toHaveBeenCalledTimes(1);
+    expect(askForSounds).toHaveBeenCalledTimes(1);
   });
 
   it('leaves the code of a word session to the prefetch, which ignores its failure', async () => {

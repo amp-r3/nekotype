@@ -1,6 +1,6 @@
 # The learning session: the core and its mechanics
 
-Part of the [architecture description](README.md) of the current code. The sessions of `pages/learn`: the model and the runtime. What they draw is in [learn-screens.md](learn-screens.md), the reading session in [learn-reading.md](learn-reading.md).
+Part of the [architecture description](README.md) of the current code. The sessions of `pages/learn`: the model and the runtime. What they draw is in [learn-screens.md](learn-screens.md), the reading session in [learn-reading.md](learn-reading.md), and its sound in [learn-sound.md](learn-sound.md).
 
 ## The core
 
@@ -32,7 +32,7 @@ The types are in `model/session.ts`. A mechanic imports only types from it, so t
 
 The core calls a `TaskRun` only while the task waits for its answer, and a mechanic ignores what is not its own (a choice ignores letters). A `TaskRun` takes the input once the screen has attached the task's controller:
 
-- `attach(port)`: its time runs from now.
+- `attach(port, wait)`: its time runs from now, that of a choice from `wait` ms later, when its sound starts.
 - `type(char)`.
 - `reveal()`: the romaji for the notice and the token it is for, 0 for one kana, or null. It takes the rejected keys shown away, and a second one logs nothing.
 - `erase()`: Backspace, the last rejected key shown, one a press, then a letter not yet a kana. The run keeps the engine states its accepted keys passed through, drops the erased keystroke and logs one that is not accepted, which breaks the intervals.
@@ -46,7 +46,7 @@ A recall and a build carry the `mnemonic` a reveal shows, a word and a run their
 ### Recording the answer
 
 - When its answer is complete the run calls `ctx.answered({ key, record })` once, in the key handler, having written the controller (a clean recall is finished there; one with an error waits for its verdict).
-- The core plays the kana, stops taking keys and calls `record(store)` in `scheduler.setTimeout(…, 0)`, also when the learner has left. `record` writes the events (`introduce`, `recordAnswer`, `recordTokens`) and returns a `Judged`:
+- The core plays `key` with the switch on ([learn-sound.md](learn-sound.md)), stops taking keys and calls `record(store)` in `scheduler.setTimeout(…, 0)`, also when the learner has left. `record` writes the events (`introduce`, `recordAnswer`, `recordTokens`) and returns a `Judged`:
   - the kana its verdicts judged `wrong`;
   - whether the tick turns `miss`;
   - whether the answer is held;

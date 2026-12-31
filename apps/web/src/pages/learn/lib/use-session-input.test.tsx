@@ -5,7 +5,7 @@ import { act } from 'preact/test-utils';
 import { signal } from '@preact/signals';
 import { createLearnSession } from '../model/session';
 import type { LearnSession, Phase, WordScreen } from '../model/session';
-import { Clock0, Timers, noWords, readyStore, seededRng } from './test-util';
+import { Clock0, Timers, noWords, readyStore, seededRng, fakeSound } from './test-util';
 import { useSessionInput } from './use-session-input';
 
 function Probe({ session }: { session: LearnSession }) {
@@ -36,7 +36,7 @@ describe('useSessionInput', () => {
       clock,
       scheduler: timers,
       rng: seededRng(1),
-      audio: { play: vi.fn() },
+      ...fakeSound(),
       strictness: () => 'learner',
       tasks: 1,
     });
@@ -78,7 +78,7 @@ describe('useSessionInput', () => {
       clock,
       scheduler: timers,
       rng: seededRng(1),
-      audio: { play: vi.fn() },
+      ...fakeSound(),
       strictness: () => 'learner',
     });
     const word = signal<WordScreen | null>({ kind: 'later', marks: {} });
@@ -114,7 +114,7 @@ describe('useSessionInput', () => {
       clock,
       scheduler: timers,
       rng: seededRng(1),
-      audio: { play: vi.fn() },
+      ...fakeSound(),
       strictness: () => 'learner',
     });
     const phase = signal<Phase>('task');

@@ -19,6 +19,7 @@ import {
   noWords,
   readyStore,
   seededRng,
+  fakeSound,
 } from '../lib/test-util';
 import type { SetRow } from '../lib/test-util';
 import type { Strictness } from '../lib/prompt';
@@ -121,7 +122,7 @@ async function open({ rows, due = [], rules = [], kana = '', strictness = 'learn
     clock,
     scheduler: timers,
     rng,
-    audio: { play: () => undefined },
+    ...fakeSound(),
     strictness: () => strictness,
   });
   const ref = createRef<HTMLInputElement>();

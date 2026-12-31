@@ -8,7 +8,16 @@ import { createMemoryDb, onSyncRequest, recordWrites } from '@/shared/lib';
 import { MEANING_GUARD_MS, READ_WORDS } from '../lib/constants';
 import type { Strictness } from '../lib/prompt';
 import { clearReadIds, readIds } from '../lib/read-sentences';
-import { Clock0, Timers, key, learnKana, noWords, readyStore, seededRng } from '../lib/test-util';
+import {
+  Clock0,
+  Timers,
+  key,
+  learnKana,
+  noWords,
+  readyStore,
+  seededRng,
+  fakeSound,
+} from '../lib/test-util';
 import { createSentenceKit } from './sentences';
 import { createLearnSession } from './session';
 import type { LearnSession, TaskPort, TaskView } from './session';
@@ -73,7 +82,7 @@ async function setup(strictness: Strictness = 'learner') {
     clock,
     scheduler: timers,
     rng: seededRng(5),
-    audio: { play: vi.fn() },
+    ...fakeSound(),
     strictness: () => strictness,
   });
   return { clock, timers, db, writes, store, session };

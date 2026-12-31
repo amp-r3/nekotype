@@ -690,6 +690,14 @@ export function createLearnStore(deps: LearnStoreDeps): LearnStore {
   };
 }
 
+/** Whether the switch of the sound is on: it is of another slice, so the app tells it. */
+let soundIsOn = (): boolean => false;
+
+/** Gives the log the switch of the sound, for the facts of a session (ADR 143). */
+export function readSoundWith(read: () => boolean): void {
+  soundIsOn = read;
+}
+
 const store = createLearnStore({
   db: getDatabase,
   clock: defaultClock,
@@ -702,9 +710,8 @@ const store = createLearnStore({
   loadInsights: () => import('./insights'),
   newId: () => uuidv7(defaultClock.now()),
   tz: () => -new Date().getTimezoneOffset(),
-  // No session plays yet: the switch of the sound comes with the sounds of a session, planned (P10).
   facts: () => ({
-    sound: false,
+    sound: soundIsOn(),
     lang: locale.peek(),
     touch: matchesMedia('(pointer: coarse)'),
   }),

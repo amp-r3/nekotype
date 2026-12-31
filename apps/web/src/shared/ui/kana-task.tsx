@@ -90,6 +90,8 @@ export type KanaTaskProps = {
   readonly session: TaskSession;
   // The session line's text in place of `7 of 30` (the screen before the round).
   readonly progress?: ComponentChildren;
+  // What stands in the session line before `leave`: the switch of the sound.
+  readonly barEnd?: ComponentChildren;
   // The verdict, once answered: `wrong` turns the card's border to `miss-dim`.
   readonly answered?: 'right' | 'slip' | 'wrong' | null;
   // Recall answered wrong: the learner's kana left of the right one, in the stage.
@@ -191,6 +193,7 @@ export function KanaTask({
   stage,
   session,
   progress,
+  barEnd,
   answered,
   compare,
   feedback,
@@ -472,11 +475,14 @@ export function KanaTask({
         <span className="nk-task__progress" data-testid="task-session">
           {progress ?? sessionLine()}
         </span>
-        {onLeave !== undefined && (
-          <Button variant="text" size="sm" className="nk-task__leave" onClick={onLeave}>
-            {labels.leave}
-          </Button>
-        )}
+        <span className="nk-task__end">
+          {barEnd}
+          {onLeave !== undefined && (
+            <Button variant="text" size="sm" className="nk-task__leave" onClick={onLeave}>
+              {labels.leave}
+            </Button>
+          )}
+        </span>
       </div>
       {session.total > 0 && (
         // Decorative: the session line says `7 of 30`. One tick per task; the answered ones keep

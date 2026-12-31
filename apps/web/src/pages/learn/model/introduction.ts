@@ -18,19 +18,16 @@ export const NOTHING_WRONG: Judged = {
 /**
  * An introduction takes only the romaji it shows (ADR 062): another spelling is a rejected key, so
  * the ghost hint and the typed letters always agree. Nothing is timed or judged; typed in full, it is
- * an `intro` of `key`. `sound`: the kana played after it, none for a rule. `mnemonic`: whether the
- * introduction of a kana has one, for the log.
+ * an `intro` of `key`. `mnemonic`: whether the introduction of a kana has one, for the log.
  */
 export function introductionRun(
   {
     key,
     romaji,
-    sound,
     mnemonic,
   }: {
     readonly key: LearnKanaKey | RuleKey;
     readonly romaji: string;
-    readonly sound: LearnKanaKey | null;
     readonly mnemonic?: boolean;
   },
   ctx: TaskContext,
@@ -64,7 +61,8 @@ export function introductionRun(
       if (typed < romaji.length) return;
       port.finish('correct');
       ctx.answered({
-        key: sound,
+        // Heard when it was shown.
+        key: null,
         record: (store) => {
           if (mnemonic === undefined) store.introduce(key);
           else store.introduce(key, mnemonic);

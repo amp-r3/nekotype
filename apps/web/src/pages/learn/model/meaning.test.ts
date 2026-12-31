@@ -16,6 +16,7 @@ import {
   noWords,
   readyStore,
   seededRng,
+  fakeSound,
 } from '../lib/test-util';
 import type { SetRow } from '../lib/test-util';
 import { createWordKit } from './meaning';
@@ -108,7 +109,8 @@ async function setup({ rows, due = [], rules = [], seed = 3 }: Setup) {
     ]),
   );
   const { store: logged, log } = logging(store);
-  const play = vi.fn();
+  const sound = fakeSound();
+  const { play } = sound.audio;
   const session = createLearnSession({
     track: 'hiragana',
     ...noWords,
@@ -117,7 +119,7 @@ async function setup({ rows, due = [], rules = [], seed = 3 }: Setup) {
     clock,
     scheduler: timers,
     rng: seededRng(seed),
-    audio: { play },
+    ...sound,
     strictness: () => 'learner',
   });
   const kit = createWordKit({ loaded, track: 'hiragana', rng: seededRng(seed), tz: TZ });

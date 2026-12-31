@@ -7,7 +7,16 @@ import type { AnswerInput, LearnStore, TokenAnswer, TokensInput } from '@/entiti
 import type { WordItem } from '@/entities/prompt';
 import { createMemoryDb, onSyncRequest, recordWrites } from '@/shared/lib';
 import { READ_WORDS } from '../lib/constants';
-import { Clock0, Timers, key, learnKana, noWords, readyStore, seededRng } from '../lib/test-util';
+import {
+  Clock0,
+  Timers,
+  key,
+  learnKana,
+  noWords,
+  readyStore,
+  seededRng,
+  fakeSound,
+} from '../lib/test-util';
 import { sandboxStore } from './sandbox';
 import { createLearnSession } from './session';
 import type { LearnSession, TaskPort } from './session';
@@ -58,7 +67,7 @@ async function setup() {
     clock,
     scheduler: timers,
     rng: seededRng(5),
-    audio: { play: vi.fn() },
+    ...fakeSound(),
     strictness: () => 'learner',
   });
   return { clock, timers, db, writes, store, session, words: TEXTS.map(entry) };

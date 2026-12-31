@@ -12,6 +12,7 @@ import {
   readyStore,
   seededRng,
   wordsOf,
+  fakeSound,
 } from '../lib/test-util';
 import { createLearnSession } from './session';
 import type { LearnSession, TaskPort, TaskView } from './session';
@@ -45,7 +46,7 @@ async function setup(options: {
     clock,
     scheduler,
     rng: seededRng(7),
-    audio: { play: vi.fn() },
+    ...fakeSound(),
     strictness: () => options.strictness ?? 'learner',
     ...(options.tasks === undefined ? {} : { tasks: options.tasks }),
   });
@@ -650,7 +651,7 @@ describe('a rule introduction (D15, decision 166)', () => {
       clock,
       scheduler,
       rng: seededRng(7),
-      audio: { play: vi.fn() },
+      ...fakeSound(),
       strictness: () => 'learner',
     });
     session.start();
@@ -676,7 +677,7 @@ describe('the fluency run (D16, D25, decision 173)', () => {
       clock,
       scheduler,
       rng: seededRng(7),
-      audio: { play: vi.fn() },
+      ...fakeSound(),
       strictness: () => 'learner',
     });
     const env = { clock, scheduler, store, session };

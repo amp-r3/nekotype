@@ -96,6 +96,11 @@ test('the first session', async ({ app }) => {
   await app.part('KanaTask', 'introduction', '.nk-task');
   await app.part('Mnemonic', 'under the kana', '.nk-mnemo');
   await app.part('Button', 'a text button', '.nk-task__leave');
+  await app.part('SoundSwitch', 'off', '.nk-task__end');
+  await app.page.getByRole('switch').click();
+  await app.shot('ScreenLesson', 'introduction, the sound on');
+  await app.part('SoundSwitch', 'on', '.nk-task__end');
+  await app.page.getByRole('switch').click();
   await app.playTo(({ kind }) => kind === 'recognition');
   await app.shot('ScreenLesson', 'choice');
   await app.part('KanaTask', 'choice', '.nk-task');

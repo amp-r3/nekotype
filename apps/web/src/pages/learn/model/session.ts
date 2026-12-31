@@ -427,8 +427,11 @@ export type SessionStore = {
 
 /** A task on screen as its mechanic runs it; the core hands it the keys once it is attached. */
 export interface TaskRun {
-  /** The task is on screen: its time runs from now, and keys are taken. */
-  attach(port: TaskPort): void;
+  /**
+   * The task is on screen: keys are taken, and its time runs from now, or from `wait` ms later, when
+   * its sound starts.
+   */
+  attach(port: TaskPort, wait?: number): void;
   /** A letter typed (a typed task; a choice ignores it). */
   type(char: string): void;
   /**
@@ -498,7 +501,7 @@ export type Judged = {
 
 /** An answer the mechanic is done with. */
 export type Answered = {
-  /** The kana the sound plays; null for a word and a rule. */
+  /** The kana played now; null for a word, a rule and what was heard when it was shown. */
   readonly key: LearnKanaKey | null;
   /**
    * Writes the task's events: the core calls it in its deferred callback (D21), never in a key
@@ -530,7 +533,12 @@ export type TaskContext = {
 };
 
 /** A task a mechanic built: what the screen shows and how it takes its answer. */
-export type BuiltTask = { readonly view: TaskView; readonly run: TaskRun };
+export type BuiltTask = {
+  readonly view: TaskView;
+  readonly run: TaskRun;
+  /** The kana played when the task is shown. */
+  readonly sound?: LearnKanaKey;
+};
 
 /** What the end of a word session is made from, besides the answers its kit has seen. */
 export type WordsEndInput = {
@@ -593,6 +601,10 @@ export type LearnSessionDeps = {
   readonly scheduler: Scheduler;
   readonly rng: Rng;
   readonly audio: AudioProvider;
+  /** The switch of the sound: while it is off nothing plays by itself. */
+  readonly soundOn: ReadonlySignal<boolean>;
+  /** Turns it, inside the press. */
+  readonly setSound: (on: boolean) => void;
   /** Read at each task, so a change of the setting applies to the next one. */
   readonly strictness: () => Strictness;
   readonly tasks?: number;
@@ -686,6 +698,8 @@ export interface LearnSession {
   advance: (keep?: boolean) => void;
   /** `I already know it`, on the screen `new` of a word: its question comes at once (230). */
   second: () => void;
+  /** Turns the switch of the sound; off, it stops the sound. */
+  toggleSound: () => void;
   /** The tab was hidden during a task: it starts over. */
   restart: () => void;
   /**
@@ -707,7 +721,7 @@ const ofRound = (task: SessionTask | SentenceTask): boolean => 'round' in task &
  * `feedback`, the ticks), in one batch; a keystroke changes none of them.
  */
 export function createLearnSession(deps: LearnSessionDeps): LearnSession {
-  const { track, store, clock, scheduler, rng, audio } = deps;
+  const { track, store, clock, scheduler, rng, audio, soundOn } = deps;
   const total = deps.tasks ?? SESSION_TASKS;
 
   const task = signal<TaskView | null>(null);
@@ -731,6 +745,10 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   let given: SessionTask | SentenceTask | null = null;
   let run: TaskRun | null = null;
   let attached = false;
+  /** The sound of the task on screen until it is attached, once. */
+  let unheard: LearnKanaKey | null = null;
+  /** The sound of a task that waits for the end of the last one. */
+  let soundTimer: TimeoutHandle | null = null;
   /** Shows the round's first task, or the closing word, which stands behind its screen. */
   let pending: (() => void) | null = null;
   /** The screens of an answered word still to show. */
@@ -798,6 +816,25 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const clearTimer = (): void => {
     if (timer !== null) scheduler.clearTimeout(timer);
     timer = null;
+  };
+
+  const dropSound = (): void => {
+    if (soundTimer !== null) scheduler.clearTimeout(soundTimer);
+    soundTimer = null;
+  };
+
+  const silence = (): void => {
+    dropSound();
+    audio.stop();
+  };
+
+  // The sound of an introduction, heard as it appears: after the end of the last one, and also late,
+  // when its file or the audio of the page comes, until the task is answered.
+  const playShown = (key: LearnKanaKey, wait: number, of: TaskRun): void => {
+    soundTimer = scheduler.setTimeout(() => {
+      soundTimer = null;
+      audio.play(key, () => run === of && phase.peek() === 'task');
+    }, wait);
   };
 
   /** Nothing is on screen any more: no task, no screen behind it, no timer. */
@@ -891,9 +928,15 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     phase.value = 'summary';
   };
 
-  const show = (view: TaskView, next: TaskRun | null, waiting: boolean): void => {
+  const show = (
+    view: TaskView,
+    next: TaskRun | null,
+    waiting: boolean,
+    sound: LearnKanaKey | null = null,
+  ): void => {
     run = next;
     attached = false;
+    unheard = sound;
     screens = [];
     follow = null;
     other = null;
@@ -988,7 +1031,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
         if (!ticks.value.includes(at)) ticks.value = [...ticks.value, at];
       }
       if (next !== undefined && first === undefined) {
-        show(next.view, next.run, false);
+        show(next.view, next.run, false, next.sound);
         return;
       }
       screens = rest;
@@ -1029,7 +1072,9 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       const into = target;
       if (from === null || view === null || phase.value !== 'task') return;
       phase.value = 'answered';
-      if (answered.key !== null) audio.play(answered.key);
+      dropSound();
+      // Without `late`: a key handler only starts a sound that is ready.
+      if (answered.key !== null && soundOn.peek()) audio.play(answered.key);
       // The record is deferred: a key handler does no fold, grade or IndexedDB call (D21). The
       // pause starts once the verdict is known.
       recording = true;
@@ -1059,7 +1104,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       return;
     }
     given = next;
-    show(built.view, built.run, false);
+    show(built.view, built.run, false, built.sound);
   };
 
   // The round and the closing word open with a screen of their own (decisions 162, 165).
@@ -1109,7 +1154,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     const round = items === null ? null : { n: wordPlan.roundCount, size: items.length };
     const presentWord = (): void => {
       const built = from.build(next, context(wordPlan.count, round));
-      show(built.view, built.run, false);
+      show(built.view, built.run, false, built.sound);
     };
     if (items === null || round?.n !== 1) {
       presentWord();
@@ -1182,7 +1227,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       return;
     }
     if (follow !== null) {
-      show(follow.view, follow.run, false);
+      show(follow.view, follow.run, false, follow.sound);
       return;
     }
     const next = pending;
@@ -1303,24 +1348,33 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     attach(port) {
       if (run === null || phase.value !== 'task') return;
       attached = true;
+      // Read before it plays: the answer time of a task by ear runs from the start of its sound.
+      const sound = unheard;
+      unheard = null;
+      const heard = sound !== null && soundOn.peek();
+      const wait = heard ? audio.left() : 0;
+      if (heard) playShown(sound, wait, run);
       // The rejected keys on screen, for Enter (D7). An introduction has no answer to show: its
       // rejected keys never set it.
       const kind = task.value?.kind;
       if (kind === 'introduction' || kind === 'rule') {
-        run.attach(port);
+        run.attach(port, wait);
         return;
       }
-      run.attach({
-        ...port,
-        setMissed: (keys) => {
-          rejected.value = keys !== '';
-          port.setMissed(keys);
+      run.attach(
+        {
+          ...port,
+          setMissed: (keys) => {
+            rejected.value = keys !== '';
+            port.setMissed(keys);
+          },
+          reset: () => {
+            rejected.value = false;
+            port.reset();
+          },
         },
-        reset: () => {
-          rejected.value = false;
-          port.reset();
-        },
-      });
+        wait,
+      );
     },
 
     handleIntent(intent) {
@@ -1341,7 +1395,13 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
 
     second() {
       if (phase.value !== 'waiting' || other === null) return;
-      show(other.view, other.run, false);
+      show(other.view, other.run, false, other.sound);
+    },
+
+    toggleSound() {
+      const on = !soundOn.peek();
+      deps.setSound(on);
+      if (!on) silence();
     },
 
     restart() {
@@ -1352,6 +1412,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     leave() {
       // An end is kept: leaving after it must not wipe it.
       if (['summary', 'result', 'read', 'words'].includes(phase.value)) return;
+      silence();
       if (testTrack !== null || readTotal !== null) {
         // Leave once a row is recorded shows the result (D6), and once a word is read or a
         // translation shown the end of the reading; an answer being recorded settles first.
