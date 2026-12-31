@@ -1,5 +1,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { cx } from '../lib';
+import { ListenAgain } from './listen-again';
+import type { ListenAgainProps } from './listen-again';
 
 export type KanaPartsItem =
   // `dim`: a part; `q`: a part to read (the default); `new`: the kana being introduced.
@@ -14,6 +16,8 @@ export type KanaPartsProps = {
   readonly typing?: boolean;
   // An introduction: the hint typed once.
   readonly ghost?: string;
+  // Beside that hint: the sound of the new kana.
+  readonly listen?: ListenAgainProps | undefined;
   // A build once answered.
   readonly reading?: string;
 };
@@ -23,7 +27,13 @@ export type KanaPartsProps = {
  * (design decisions 169, 170). Static markup: the task's controller writes the buffer and the
  * letters of the hint.
  */
-export function KanaParts({ items, typing = false, ghost, reading }: KanaPartsProps): JSX.Element {
+export function KanaParts({
+  items,
+  typing = false,
+  ghost,
+  listen,
+  reading,
+}: KanaPartsProps): JSX.Element {
   const caret = (
     <span data-task-caret className="nk-caret nk-word__caret" aria-hidden="true">
       <span data-task-flash className="nk-caret__reject" />
@@ -86,6 +96,7 @@ export function KanaParts({ items, typing = false, ghost, reading }: KanaPartsPr
             </span>
           ))}
           {caret}
+          {listen !== undefined && <ListenAgain {...listen} />}
         </span>
       ) : (
         <span className="nk-word__reading text-mono-romaji font-mono">

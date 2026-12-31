@@ -242,6 +242,8 @@ export const sessionRu = {
   'session.sound': 'звук',
   'session.sound.on': 'звук включён',
   'session.sound.off': 'звук выключен',
+  'session.listenAgain': 'ещё раз',
+  'session.key.space': 'space',
   'session.options': 'Варианты',
   'session.option.correct': '{kana}, верно',
   'session.option.wrong': '{kana}, неверно',

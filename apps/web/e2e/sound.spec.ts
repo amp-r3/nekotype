@@ -18,8 +18,13 @@ test('the first session plays あ as it appears, then each kana, until the switc
   await startFromHome(page);
   await expect(page.getByTestId('kana-task')).toHaveAttribute('data-kind', 'introduction');
   await expect.poll(played).toEqual(['a']);
+  // `listen again`, by its key and by the speaker beside the romaji, which leaves the field its focus.
+  await page.keyboard.press('Space');
+  await expect.poll(played).toEqual(['a', 'a']);
+  await page.getByRole('button', { name: 'listen again' }).click();
+  await expect.poll(played).toEqual(['a', 'a', 'a']);
   await answer(page, false);
-  await expect.poll(played).toEqual(['a', 'i']);
+  await expect.poll(played).toEqual(['a', 'a', 'a', 'i']);
 
   const speaker = page.getByRole('switch', { name: 'sound' });
   await expect(speaker).toBeChecked();
@@ -30,7 +35,7 @@ test('the first session plays あ as it appears, then each kana, until the switc
   await expect(page.getByTestId('task-session')).toHaveText('learning · 3 of 30');
   await answer(page, false);
   await expect(page.getByTestId('task-session')).toHaveText('learning · 4 of 30');
-  expect(await played()).toEqual(['a', 'i']);
+  expect(await played()).toEqual(['a', 'a', 'a', 'i']);
 });
 
 /**
@@ -116,4 +121,34 @@ test('`listen` is pressed from the summary, the word card and the home, with the
   const stronger = page.getByTestId('home-stronger').getByTestId('since-cell').first();
   await stronger.press('Enter');
   await listenByKeys(page, played, stronger);
+});
+
+test('a voice pressed in the profile is heard, the chosen one too', async ({ page }) => {
+  const played = await fakeSound(page);
+  await page.goto('/profile');
+  const female = page.getByRole('radio', { name: 'female' });
+  await female.click();
+  await expect.poll(played).toEqual(['ka']);
+  await female.press('ArrowRight');
+  await expect.poll(played).toEqual(['ka', 'ka']);
+  await expect(page.getByRole('radio', { name: 'male', exact: true })).toBeChecked();
+});
+
+test('the switch of the profile keeps its box on a touch screen, with a target of 44px @mobile', async ({
+  page,
+  hasTouch,
+}) => {
+  test.skip(!hasTouch, 'a mouse has no wider target');
+  await page.goto('/profile');
+  const speaker = page.getByRole('switch', { name: 'sound' });
+  // As the configuration leaves it.
+  await expect(speaker).not.toBeChecked();
+  // A tap takes a point of the window, so the switch is brought into it.
+  await speaker.scrollIntoViewIfNeeded();
+  const box = await speaker.boundingBox();
+  if (box === null) throw new Error('no switch');
+  expect(box).toMatchObject({ width: 34, height: 20 });
+  // Above the box, inside its target.
+  await page.touchscreen.tap(box.x + box.width / 2, box.y - 10);
+  await expect(speaker).toBeChecked();
 });

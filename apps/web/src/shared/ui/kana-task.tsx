@@ -5,6 +5,8 @@ import type { ReadonlySignal } from '@preact/signals';
 import { cx, useMediaQuery } from '../lib';
 import { Button } from './button';
 import { Kbd } from './kbd';
+import { ListenAgain } from './listen-again';
+import type { ListenAgainProps } from './listen-again';
 import { createTaskController } from './task-controller';
 import type { TaskController, TaskKind } from './task-controller';
 
@@ -92,6 +94,9 @@ export type KanaTaskProps = {
   readonly progress?: ComponentChildren;
   // What stands in the session line before `leave`: the switch of the sound.
   readonly barEnd?: ComponentChildren;
+  // The introduction of a kana that can be heard: the speaker beside its romaji. A stage of its own
+  // draws the speaker itself.
+  readonly listen?: ListenAgainProps | undefined;
   // The verdict, once answered: `wrong` turns the card's border to `miss-dim`.
   readonly answered?: 'right' | 'slip' | 'wrong' | null;
   // Recall answered wrong: the learner's kana left of the right one, in the stage.
@@ -194,6 +199,7 @@ export function KanaTask({
   session,
   progress,
   barEnd,
+  listen,
   answered,
   compare,
   feedback,
@@ -293,6 +299,7 @@ export function KanaTask({
               </span>
             ))}
             {caret}
+            {listen !== undefined && <ListenAgain {...listen} />}
           </span>
           {row !== undefined && (
             <span

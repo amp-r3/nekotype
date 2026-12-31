@@ -22,7 +22,7 @@ export function Switch({
   const labelId = useId();
   const descriptionId = useId();
   return (
-    <div className="flex items-center justify-between gap-6 select-none max-sm:flex-col max-sm:items-start">
+    <div className="flex w-full items-center justify-between gap-6 select-none max-sm:flex-col max-sm:items-start max-sm:gap-3">
       <label
         htmlFor={controlId}
         className={cx(
@@ -52,7 +52,9 @@ export function Switch({
           onChange(!checked);
         }}
         className={cx(
-          'bg-bg-raised hover:border-fur-dim pointer-coarse:min-h-touch-min disabled:hover:border-line relative h-5 w-[34px] shrink-0 cursor-pointer rounded-sm border transition-colors disabled:cursor-default',
+          'bg-bg-raised hover:border-fur-dim disabled:hover:border-line relative h-5 w-[34px] shrink-0 cursor-pointer rounded-sm border transition-colors disabled:cursor-default',
+          // On a touch screen the target grows to 44px around the box, which stays as with a mouse.
+          "pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1.5 pointer-coarse:before:-inset-y-[13px] pointer-coarse:before:content-['']",
           disabled ? 'border-line' : 'border-line-strong',
         )}
       >

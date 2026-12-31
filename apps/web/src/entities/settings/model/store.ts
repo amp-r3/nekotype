@@ -124,6 +124,11 @@ export function setLearnStrictness(strictness: Strictness): void {
   persist();
 }
 
+export function setLearnVoice(voice: Voice): void {
+  _learnVoice.value = voice;
+  persist();
+}
+
 export function setTrack(track: LearnTrack): void {
   _learnTrack.value = track;
   persist();

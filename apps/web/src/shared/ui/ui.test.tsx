@@ -148,6 +148,29 @@ describe('Segmented', () => {
   });
 });
 
+describe('Segmented onPress', () => {
+  it('hears every click and arrow, the chosen option too, after onChange', () => {
+    const calls: string[] = [];
+    mount(
+      <Segmented
+        options={[
+          { value: 'a', label: 'A' },
+          { value: 'b', label: 'B' },
+        ]}
+        value="a"
+        onChange={(value) => calls.push(`change ${value}`)}
+        onPress={(value) => calls.push(`press ${value}`)}
+        ariaLabel="group"
+      />,
+    );
+    const [first, second] = container.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+    first?.click();
+    second?.click();
+    first?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(calls).toEqual(['press a', 'change b', 'press b', 'change b', 'press b']);
+  });
+});
+
 describe('Segmented options with content', () => {
   it('shows the content, keeps the label as the name, and the arrows still move between options', () => {
     const onChange = vi.fn();

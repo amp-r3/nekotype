@@ -169,6 +169,46 @@
   margin-top: -0.55em;
 }
 
+/* `listen again` of an introduction (P10 plan, D11): a speaker beside the romaji, which stays in the
+   middle. */
+.nk-say {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-h);
+  margin-left: var(--space-3);
+  padding: 0 var(--space-2);
+  transform: translateY(-50%);
+  border-radius: var(--radius-sm);
+  color: var(--fur-dim);
+  cursor: pointer;
+}
+
+.nk-say:hover {
+  background: var(--bg-hover);
+  color: var(--fur);
+}
+
+.nk-task.is-coarse .nk-say {
+  min-width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+}
+
+.nk-task.is-coarse .nk-say__key {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .nk-say {
+    margin-left: var(--space-1);
+  }
+}
+
 /* The line of the buffer is reserved: nothing moves when it fills. */
 .nk-task__line {
   position: relative;

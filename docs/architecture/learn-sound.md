@@ -6,6 +6,7 @@ Part of the [architecture description](README.md) of the current code: how `page
 
 - A mechanic says it twice: `BuiltTask.sound` is the kana heard when the task is shown (an introduction), and `key` of its answer the kana heard when the answer ends, null for an introduction, a word, a run and a rule.
 - The first `attach` of a task with a `sound` waits `audio.left()` through the `Scheduler` and plays it with `late`, true while the task waits for its answer. An answer, `leave()` and the switch turned off drop what waits; the last two stop the sound too.
+- `listen()` (`listen again`) plays that sound once more, with `late` as at first, and drops the one that still waits. `hears` is the switch on, a task with a `sound` and no answer yet; Space (`lib/use-session-input.ts`) reads it. The speaker of the frame follows the switch alone, so an answer renders nothing for it, and `listen()` is then nothing.
 - `toggleSound()` turns the switch by `setSound` of the deps and reads it as `soundOn`; the core asks for no file.
 
 ## Loading

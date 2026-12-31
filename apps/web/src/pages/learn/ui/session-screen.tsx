@@ -5,6 +5,7 @@ import type { RefObject } from 'preact';
 import { useComputed, useSignal, useSignalEffect } from '@preact/signals';
 import { locale, pluralForm, t, tPlural } from '@/shared/i18n';
 import { shownMeaning } from '@/entities/prompt';
+import { soundOn } from '@/entities/settings';
 import { cx, setImmersive, useMediaQuery } from '@/shared/lib';
 import { Button, Notice } from '@/shared/ui';
 import { Cat } from '@/shared/ui/cat';
@@ -419,6 +420,8 @@ export function SessionScreen({
   // A notice takes the mnemonic's place (decision 185). A signal bound to the DOM: a wrong layout
   // shows on a keystroke, which renders nothing.
   const noticed = useComputed(() => notice.value !== '');
+  // With the switch off no task has `listen again`.
+  const silent = useComputed(() => !soundOn.value);
   // The lead and the answer are two signals: the line is text nodes.
   const revealed = useComputed(() => {
     const current = session.notice.value;
@@ -588,7 +591,13 @@ export function SessionScreen({
         };
       case 'mismatch':
         return { caption: t('session.caption.mismatch'), options: { find: true } };
-      case 'introduction':
+      case 'introduction': {
+        const listen = {
+          hint: t('session.key.space'),
+          label: t('session.listenAgain'),
+          onClick: session.listen,
+          hidden: silent,
+        };
         return task.via === null
           ? {
               kana: task.kana,
@@ -596,6 +605,7 @@ export function SessionScreen({
               // `new kana · the m row`: the caption names the row the introduction shows.
               caption: t('session.caption.newKana', { row: rowLabel(task.row.id) }),
               row: task.row,
+              listen,
             }
           : {
               kana: task.kana,
@@ -604,8 +614,9 @@ export function SessionScreen({
               ...(task.via.kind === 'transfer'
                 ? { caption: t('session.caption.transferIntro') }
                 : {}),
-              stage: introductionStage(task),
+              stage: introductionStage(task, listen),
             };
+      }
       case 'recall': {
         const compare = feedback?.compare ?? null;
         return {

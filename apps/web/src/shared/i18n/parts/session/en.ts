@@ -260,6 +260,9 @@ export const sessionEn = {
   'session.sound': 'sound',
   'session.sound.on': 'sound is on',
   'session.sound.off': 'sound is off',
+  // The speaker beside a new kana, and its key.
+  'session.listenAgain': 'listen again',
+  'session.key.space': 'space',
   'session.options': 'Options',
   'session.option.correct': '{kana}, right',
   'session.option.wrong': '{kana}, wrong',

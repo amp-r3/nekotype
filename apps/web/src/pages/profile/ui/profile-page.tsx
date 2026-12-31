@@ -1,15 +1,43 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { Voice } from '@nekotype/shared/types';
 import { t } from '@/shared/i18n';
 import type { Strictness } from '@nekotype/engine';
-import { Button, Dialog, Notice, ResetIcon, Segmented } from '@/shared/ui';
+import { Button, Dialog, Notice, ResetIcon, Segmented, Switch } from '@/shared/ui';
+import { SoundIcon } from '@/shared/ui/icons';
 import { resetLearning } from '@/entities/learn';
 import { authAvailable, beginSignIn, userId } from '@/entities/user';
-import { learnStrictness, setLearnStrictness } from '@/entities/settings';
+import {
+  learnStrictness,
+  learnVoice,
+  setLearnStrictness,
+  setLearnVoice,
+  setSoundOn,
+  soundOn,
+} from '@/entities/settings';
 import { Section, SettingRow, YouBlock } from './parts';
+import { useVoiceSample } from './use-voice-sample';
 import type * as AccountModule from './account-panel';
 
+const VOICES: readonly Voice[] = ['calm', 'male'];
+
+/** A voice by its name, with the speaker that says a press is heard. */
+function voiceOption(voice: Voice) {
+  const name = t(`profile.learn.voice.${voice}`);
+  return {
+    value: voice,
+    label: name,
+    content: (
+      <span className="inline-flex items-center gap-1.5">
+        <SoundIcon />
+        {name}
+      </span>
+    ),
+  };
+}
+
 function Learning(): JSX.Element {
+  const playSample = useVoiceSample();
   return (
     <Section title={t('profile.learn.title')}>
       <SettingRow label={t('profile.learn.strictness')} hint={t('profile.learn.strictnessHint')}>
@@ -21,6 +49,21 @@ function Learning(): JSX.Element {
           value={learnStrictness.value}
           onChange={setLearnStrictness}
           ariaLabel={t('profile.learn.strictness')}
+        />
+      </SettingRow>
+      <Switch
+        label={t('profile.learn.sound')}
+        description={t('profile.learn.soundHint')}
+        checked={soundOn.value}
+        onChange={setSoundOn}
+      />
+      <SettingRow label={t('profile.learn.voice')} hint={t('profile.learn.voiceHint')}>
+        <Segmented<Voice>
+          options={VOICES.map(voiceOption)}
+          value={learnVoice.value}
+          onChange={setLearnVoice}
+          onPress={playSample}
+          ariaLabel={t('profile.learn.voice')}
         />
       </SettingRow>
     </Section>

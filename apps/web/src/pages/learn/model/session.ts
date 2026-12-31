@@ -1,4 +1,4 @@
-import { batch, signal } from '@preact/signals';
+import { batch, computed, signal } from '@preact/signals';
 import type { ReadonlySignal } from '@preact/signals';
 import { trackRows, verdictOf } from '@nekotype/model';
 import { createPlacementPlan, createSessionPlan } from '@nekotype/model/session';
@@ -698,6 +698,10 @@ export interface LearnSession {
   advance: (keep?: boolean) => void;
   /** `I already know it`, on the screen `new` of a word: its question comes at once (230). */
   second: () => void;
+  /** The switch is on and the task on screen has a sound and no answer yet: Space plays it again. */
+  readonly hears: ReadonlySignal<boolean>;
+  /** The sound of the task on screen again (`listen again`); nothing while `hears` is false. */
+  listen: () => void;
   /** Turns the switch of the sound; off, it stops the sound. */
   toggleSound: () => void;
   /** The tab was hidden during a task: it starts over. */
@@ -738,6 +742,9 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const words = signal<WordsEnd | null>(null);
   const misses = signal<readonly number[]>([]);
   const roundMisses = signal<readonly number[]>([]);
+  /** The sound of the task on screen. */
+  const sound = signal<LearnKanaKey | null>(null);
+  const hears = computed(() => soundOn.value && sound.value !== null && phase.value === 'task');
   let forecastBefore: ShownForecast | null = null;
 
   let plan: SessionPlan | ReadingPlan | null = null;
@@ -828,12 +835,17 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     audio.stop();
   };
 
-  // The sound of an introduction, heard as it appears: after the end of the last one, and also late,
-  // when its file or the audio of the page comes, until the task is answered.
+  // The sound of a task, also late, when its file or the audio of the page comes, until the task is
+  // answered.
+  const playTask = (key: LearnKanaKey, of: TaskRun): void => {
+    audio.play(key, () => run === of && phase.peek() === 'task');
+  };
+
+  // An introduction is heard as it appears, after the end of the last sound.
   const playShown = (key: LearnKanaKey, wait: number, of: TaskRun): void => {
     soundTimer = scheduler.setTimeout(() => {
       soundTimer = null;
-      audio.play(key, () => run === of && phase.peek() === 'task');
+      playTask(key, of);
     }, wait);
   };
 
@@ -932,17 +944,18 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     view: TaskView,
     next: TaskRun | null,
     waiting: boolean,
-    sound: LearnKanaKey | null = null,
+    heard: LearnKanaKey | null = null,
   ): void => {
     run = next;
     attached = false;
-    unheard = sound;
+    unheard = heard;
     screens = [];
     follow = null;
     other = null;
     guardedTo = 0;
     batch(() => {
       task.value = view;
+      sound.value = heard;
       choice.value = null;
       feedback.value = null;
       word.value = null;
@@ -1349,11 +1362,11 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       if (run === null || phase.value !== 'task') return;
       attached = true;
       // Read before it plays: the answer time of a task by ear runs from the start of its sound.
-      const sound = unheard;
+      const first = unheard;
       unheard = null;
-      const heard = sound !== null && soundOn.peek();
+      const heard = first !== null && soundOn.peek();
       const wait = heard ? audio.left() : 0;
-      if (heard) playShown(sound, wait, run);
+      if (heard) playShown(first, wait, run);
       // The rejected keys on screen, for Enter (D7). An introduction has no answer to show: its
       // rejected keys never set it.
       const kind = task.value?.kind;
@@ -1396,6 +1409,16 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     second() {
       if (phase.value !== 'waiting' || other === null) return;
       show(other.view, other.run, false, other.sound);
+    },
+
+    hears,
+
+    listen() {
+      const key = sound.peek();
+      if (run === null || !attached || key === null || !hears.peek()) return;
+      // The one that still waits for the end of the last sound would cut this one.
+      dropSound();
+      playTask(key, run);
     },
 
     toggleSound() {

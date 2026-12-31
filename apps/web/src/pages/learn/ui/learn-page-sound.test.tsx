@@ -5,7 +5,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import type { LearnKanaKey } from '@nekotype/shared/types';
 import type * as Prompt from '@/entities/prompt';
-import { setSoundOn, soundOn } from '@/entities/settings';
+import { setLearnVoice, setSoundOn, soundOn } from '@/entities/settings';
 import { t } from '@/shared/i18n';
 import { key } from '../lib/test-util';
 import { LearnPage } from './learn-page';
@@ -21,11 +21,14 @@ type Audio = {
   readonly voices: string[];
   readonly asked: string[];
   readonly played: string[];
+  /** The voice of each of those. */
+  readonly playedIn: string[];
 };
 const audio = vi.hoisted((): Audio => ({
   voices: [],
   asked: [],
   played: [],
+  playedIn: [],
   opened: vi.fn<() => void>(),
   stopped: vi.fn<() => void>(),
 }));
@@ -46,6 +49,7 @@ vi.mock('@/entities/prompt', async (original) => ({
       canPlay: () => true,
       play: (each: LearnKanaKey) => {
         audio.played.push(each);
+        audio.playedIn.push(voice);
       },
       left: () => 0,
       stop: audio.stopped,
@@ -62,7 +66,7 @@ describe('learn page: the sound', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     audio.opened.mockClear();
-    for (const list of [audio.voices, audio.asked, audio.played]) list.length = 0;
+    for (const list of [audio.voices, audio.asked, audio.played, audio.playedIn]) list.length = 0;
   });
 
   afterEach(() => {
@@ -133,6 +137,16 @@ describe('learn page: the sound', () => {
     expect(audio.opened).not.toHaveBeenCalled();
     expect(audio.asked).toEqual([]);
     expect(audio.played).toEqual([]);
+  });
+
+  it('keeps the voice the session began with', async () => {
+    await press(t('learn.first.zero'));
+    await until('.nk-task');
+    await act(settle);
+    setLearnVoice('male');
+    await act(() => container.querySelector<HTMLButtonElement>('.nk-say')?.click());
+    expect(audio.playedIn).toEqual(['calm', 'calm']);
+    setLearnVoice('calm');
   });
 
   it('is not in a placement test, nor is the switch', async () => {
