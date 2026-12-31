@@ -87,7 +87,7 @@ Each event is applied by the rules of D5 in the [P7 plan](../archive/p7-plan.md#
 - **Words.** The first answer of a task with a `w` adds the word to `learner.words`, but not in a word session: the kana session and its outline read that list.
 - **The state of a word.** `nextWord` moves it by an introduction or a `meaning` event, by the rules of [Learning: words](../spec/learning-words.md#learning-a-word): a check counts once a local day and at least `WORD_GAP_MS` = 6 h after the last one or the introduction; any other changes nothing, so two devices that checked a word offline move it once, and a right answer on a `known` word counts only from the third day on. A `WordState` is replaced, never changed in place, so a snapshot shares it.
 - **Rules.** A rule's introduction sets its errors to 0; a rule's answer introduces it, then sets 0 or adds 1.
-- **Time.** A timed answer on a kana (recall, build, fluency, dictation, a kana of a word) is graded against its line, the pace of its task on its device before it ([ADR 115](../adr/115-answer-time-graded-against-the-learners-pace.md)); a correct one without a hint then moves that pace and the pace of every device (`LearnerState.pace`, keyed `recall:<dev>` and `recall`).
+- **Time.** A timed answer on a kana (recall, build, fluency, a kana of a word) is graded against its line, the pace of its task on its device before it ([ADR 115](../adr/115-answer-time-graded-against-the-learners-pace.md)); a correct one without a hint then moves that pace and the pace of every device (`LearnerState.pace`, keyed `recall:<dev>` and `recall`).
 - **A fixed line.** `FoldOptions.line` replaces the line and leaves the pace to follow the answers: the forecast's plays grade every correct answer good with it, and so does the seeded log of the model-cost test.
 
 Statistics are kept only with `stats: true` (otherwise `fold.stats` is null). How the fold is kept fast is in [model-plans.md](model-plans.md#how-the-cost-is-kept-down).
@@ -106,9 +106,11 @@ With `stats: true` the fold also keeps `LogStats` (`fold.stats`, live and valid 
 - **per track** the `test` events (`tested`) and the row of the last `place` answer (`testedTo`);
 - the numbers of session starts and ends.
 
-An introduction is not an answer, so a day with only introductions is not active; a word answer counts in `answers` and in no kana. Days are never dropped. A day is shared between a snapshot or a clone and the live fold until the live fold changes it, and is copied then: a snapshot costs O(kana + days), not O(answers).
+An introduction is not an answer, so a day with only introductions is not active; a word answer counts in `answers` and in no kana, and so does a `pair`. Days are never dropped. A day is shared between a snapshot or a clone and the live fold until the live fold changes it, and is copied then: a snapshot costs O(kana + days), not O(answers).
 
-Two counts stand beside these logs, not in them, so the digests of the fold keep their input (P16): `rightInARow`, per kana its typed answers in a row not judged `wrong` (a right choice leaves the count, any error sets it to 0; also in the kana's view), and `dayTasks`, per local day its tasks by the fold's count, introductions and rows of a placement test included.
+Three counts stand beside these logs, not in them, so the digests of the fold keep their input: `rightInARow`, per kana its typed answers in a row not judged `wrong` (a right choice leaves the count, any error sets it to 0; also in the kana's view); `dayTasks`, per local day its tasks by the fold's count, introductions and rows of a placement test included; and `byEar`, per kana its `listening` answers and the wrong ones (`listenings` and `listeningErrors` of the view).
+
+A `pair` moves nothing else ([ADR 143](../adr/143-log-and-sync-format-7-and-the-facts-of-a-session.md)): the fold begins its task, notes its word among the recent ones and counts an answer of the day. The facts of a session and the mnemonic of an introduction are read by no rule.
 
 ### The learn view
 

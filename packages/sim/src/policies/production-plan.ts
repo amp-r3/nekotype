@@ -21,6 +21,8 @@ export interface PlanHost {
   readonly words: readonly WordEntry[];
   /** The words the kana session leaves to the word session, worked out when it opens (P13). */
   readonly held: ReadonlySet<string>;
+  /** Whether the sound of a kana can be heard (`SessionPlanDeps.heard`); none can without it. */
+  readonly heard?: ((key: LearnKanaKey) => boolean) | undefined;
   /** The track selected when a session starts. */
   readonly track: () => Track;
   readonly idOf: (key: LearnKanaKey) => number;
@@ -55,9 +57,12 @@ export function adapter(host: PlanHost): {
   /** The harness's task of a plan task, and the plan task kept to log its answer. */
   const convert = (task: SessionTask): Task => {
     const id = (key: LearnKanaKey): number => host.idOf(key);
-    const choice = (key: LearnKanaKey): Task => ({
+    const choice = (
+      key: LearnKanaKey,
+      kind: 'recognition' | 'listening' = 'recognition',
+    ): Task => ({
       item: id(key),
-      kind: 'recognition',
+      kind,
       options: recognitionOptions(host.items, id(key), host.introduced, host.rng),
       review: false,
     });
@@ -72,6 +77,8 @@ export function adapter(host: PlanHost): {
       case 'transfer':
       case 'mismatch':
         return choice(task.key);
+      case 'listening':
+        return choice(task.key, 'listening');
       case 'contrast':
         return {
           item: id(task.key),
@@ -179,6 +186,7 @@ export function adapter(host: PlanHost): {
       case 'recognition':
       case 'contrast':
       case 'transfer':
+      case 'listening':
       case 'mismatch': {
         const chosen = answer.ok ? null : keyOrNull(answer.wrong);
         const alt = shape.kind === 'contrast' || shape.kind === 'mismatch' ? shape.alt : null;
@@ -266,6 +274,7 @@ export function planSession(host: PlanHost): Session {
     words: host.words,
     held: host.held,
     rng: host.rng,
+    ...(host.heard === undefined ? {} : { heard: host.heard }),
   });
   const { convert, apply, eventsOf } = adapter(host);
   const shapes = new WeakMap<Task, SessionTask>();

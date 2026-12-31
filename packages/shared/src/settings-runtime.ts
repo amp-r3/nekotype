@@ -1,5 +1,8 @@
-import type { ValidSettings } from './types';
+import type { ValidSettings, Voice } from './types';
 import { isObject } from './object';
+
+/** The voice of a learner who has chosen none. */
+export const DEFAULT_VOICE: Voice = 'calm';
 
 function isLearnSettings(value: unknown): value is ValidSettings['learn'] {
   if (!isObject(value)) return false;
@@ -8,12 +11,12 @@ function isLearnSettings(value: unknown): value is ValidSettings['learn'] {
   const track = value['track'];
   if (track !== 'hiragana' && track !== 'katakana') return false;
   if (Object.keys(value).length !== 3) return false;
-  return typeof value['sound'] === 'boolean';
+  return value['voice'] === 'calm' || value['voice'] === 'male';
 }
 
 /**
- * Strict: a document with any other key (the `typing` block of earlier versions, or `learn.targetMs`
- * before ADR 115) is not valid.
+ * Strict: a document with any other key (the `typing` block of earlier versions, `learn.targetMs`
+ * before ADR 115 or `learn.sound` before ADR 143) is not valid.
  */
 export function isSettings(value: unknown): value is ValidSettings {
   if (!isObject(value)) return false;
@@ -25,21 +28,23 @@ export function isSettings(value: unknown): value is ValidSettings {
 }
 
 /**
- * A stored or received settings document in the current form, or null. Documents written before
- * ADR 115 carry `learn.targetMs`: the reader drops it (whatever its value) and keeps the rest, so a
- * device's settings, an outbox batch and a pulled page of an earlier version stay readable.
+ * A stored or received settings document in the current form, or null. An earlier one may carry
+ * `learn.targetMs` (before ADR 115) and `learn.sound` (before ADR 143), and has no `learn.voice`: the
+ * reader drops the first two, whatever their value, gives it the default voice and keeps the rest.
+ * So a device's settings, an outbox batch and a pulled page of an earlier version stay readable.
  */
 export function readSettings(value: unknown): ValidSettings | null {
   if (isSettings(value)) return value;
   if (!isObject(value)) return null;
   const learn = value['learn'];
-  if (!isObject(learn) || !('targetMs' in learn)) return null;
-  const current: Record<string, unknown> = { ...value, learn: withoutTargetMs(learn) };
+  if (!isObject(learn)) return null;
+  const current: Record<string, unknown> = { ...value, learn: currentLearn(learn) };
   return isSettings(current) ? current : null;
 }
 
-function withoutTargetMs(learn: Record<string, unknown>): Record<string, unknown> {
-  const copy = { ...learn };
+function currentLearn(learn: Record<string, unknown>): Record<string, unknown> {
+  const copy: Record<string, unknown> = { voice: DEFAULT_VOICE, ...learn };
   delete copy['targetMs'];
+  delete copy['sound'];
   return copy;
 }

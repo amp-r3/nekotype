@@ -6,7 +6,7 @@ import { deviceIdSchema, reportRequestSchema, settingsSchema, syncRequestSchema 
 const ID = '0192f0a0-0000-7000-8000-000000000001';
 
 const settings = {
-  learn: { strictness: 'learner', track: 'hiragana', sound: true },
+  learn: { strictness: 'learner', track: 'hiragana', voice: 'calm' },
   updatedAt: 0,
 };
 
@@ -18,7 +18,11 @@ describe('the schemas agree with the guards of shared/runtime', () => {
     { ...settings, learn: { ...settings.learn, targetMs: 1500 } },
     { ...settings, learn: { ...settings.learn, extra: 1 } },
     { ...settings, learn: { ...settings.learn, track: 'both' } },
-    { ...settings, learn: { ...settings.learn, sound: 1 } },
+    { ...settings, learn: { ...settings.learn, voice: 'male' } },
+    { ...settings, learn: { ...settings.learn, voice: 'loud' } },
+    { ...settings, learn: { ...settings.learn, sound: true } },
+    { ...settings, learn: { strictness: 'learner', track: 'hiragana' } },
+    { ...settings, learn: { strictness: 'learner', track: 'hiragana', sound: true } },
     { ...settings, updatedAt: '0' },
     { ...settings, typing: { script: 'both' } },
     { ...settings, extra: 1 },
@@ -34,9 +38,9 @@ describe('the schemas agree with the guards of shared/runtime', () => {
   );
 });
 
-describe('syncRequestSchema (format 6)', () => {
+describe('syncRequestSchema (format 7)', () => {
   const page = { dev: ID, n0: 1, at0: 5, e: [[0, 'e']] };
-  const batch = { v: 6, deviceId: ID, seq: 1, after: 0, log: page, settings: null };
+  const batch = { v: 7, deviceId: ID, seq: 1, after: 0, log: page, settings: null };
 
   it('accepts a batch with a log, with settings and with neither', () => {
     expect(ok(syncRequestSchema, batch)).toBe(true);
@@ -45,7 +49,7 @@ describe('syncRequestSchema (format 6)', () => {
   });
 
   it('rejects the delta format and any other version', () => {
-    for (const version of [1, 2, 3, 4, 5, 7])
+    for (const version of [1, 2, 3, 4, 5, 6, 8])
       expect(ok(syncRequestSchema, { ...batch, v: version })).toBe(false);
     expect(ok(syncRequestSchema, { v: 2, deviceId: ID, seq: 1, delta: {} })).toBe(false);
   });

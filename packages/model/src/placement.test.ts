@@ -183,4 +183,10 @@ describe('createPlacementPlan', () => {
     expect(p.roundCount).toBe(0);
     expect(p.seen).toEqual([]);
   });
+
+  it('has nothing by ear to replace', () => {
+    const p = plan();
+    p.next(input(), 0);
+    expect(p.instead(input(), 0)).toBeNull();
+  });
 });

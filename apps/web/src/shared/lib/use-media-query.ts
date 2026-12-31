@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 
-function matches(query: string): boolean {
+/** Whether a media query holds now; false where the browser cannot say. */
+export function matchesMedia(query: string): boolean {
   try {
     return window.matchMedia(query).matches;
   } catch {
@@ -10,7 +11,7 @@ function matches(query: string): boolean {
 
 /** Whether a media query holds. It renders again when the answer changes, and only then. */
 export function useMediaQuery(query: string): boolean {
-  const [holds, setHolds] = useState(() => matches(query));
+  const [holds, setHolds] = useState(() => matchesMedia(query));
 
   useEffect(() => {
     let list: MediaQueryList;

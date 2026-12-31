@@ -12,7 +12,7 @@ describe('shared/runtime guards', () => {
 
   describe('isSettings', () => {
     const valid = {
-      learn: { strictness: 'learner', track: 'hiragana', sound: true },
+      learn: { strictness: 'learner', track: 'hiragana', voice: 'calm' },
       updatedAt: 0,
     };
     const withLearn = (patch: Record<string, unknown>): unknown => ({
@@ -35,10 +35,16 @@ describe('shared/runtime guards', () => {
       expect(isSettings(withLearn({ extra: true }))).toBe(false);
     });
 
+    it('rejects the sound of format 6, beside a voice or in its place (ADR 143)', () => {
+      expect(isSettings(withLearn({ sound: true }))).toBe(false);
+      const learn = { strictness: 'learner', track: 'hiragana', sound: true };
+      expect(isSettings({ ...valid, learn })).toBe(false);
+    });
+
     it('checks the learning fields and updatedAt', () => {
       expect(isSettings(withLearn({ track: 'both' }))).toBe(false);
       expect(isSettings(withLearn({ strictness: 'x' }))).toBe(false);
-      expect(isSettings(withLearn({ sound: 1 }))).toBe(false);
+      expect(isSettings(withLearn({ voice: 'loud' }))).toBe(false);
       expect(isSettings({ ...valid, updatedAt: '0' })).toBe(false);
       expect(isSettings({ updatedAt: 0 })).toBe(false);
       expect(isSettings({ learn: valid.learn })).toBe(false);
@@ -47,7 +53,7 @@ describe('shared/runtime guards', () => {
 
   describe('readSettings', () => {
     const current = {
-      learn: { strictness: 'ime', track: 'katakana', sound: false },
+      learn: { strictness: 'ime', track: 'katakana', voice: 'male' },
       updatedAt: 42,
     };
     const legacy = (patch: Record<string, unknown> = {}): unknown => ({
@@ -63,6 +69,19 @@ describe('shared/runtime guards', () => {
       expect(readSettings(legacy())).toEqual(current);
       expect(readSettings(legacy({ targetMs: 'x' }))).toEqual(current);
       expect(isSettings(legacy())).toBe(false);
+    });
+
+    it('drops the sound of format 6 and gives a document without a voice the default', () => {
+      const learn = { strictness: 'ime', track: 'katakana' };
+      const read = { learn: { ...learn, voice: 'calm' }, updatedAt: 42 };
+      expect(readSettings({ learn: { ...learn, sound: false }, updatedAt: 42 })).toEqual(read);
+      expect(
+        readSettings({ learn: { ...learn, sound: true, targetMs: 1500 }, updatedAt: 42 }),
+      ).toEqual(read);
+      expect(readSettings({ learn, updatedAt: 42 })).toEqual(read);
+      // A voice chosen stays, and one that does not exist is not replaced in silence.
+      expect(readSettings(legacy({ sound: true }))).toEqual(current);
+      expect(readSettings(legacy({ voice: 'loud' }))).toBeNull();
     });
 
     it('rejects anything else that is not a current document', () => {

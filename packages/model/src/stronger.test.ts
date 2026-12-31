@@ -21,6 +21,7 @@ const STATS: LogStats = {
   introOrder: new Map(),
   rightInARow: new Map(),
   dayTasks: new Map(),
+  byEar: new Map(),
 };
 
 function viewOf(entries: [LearnKanaKey, ItemState['phase'], number][]) {

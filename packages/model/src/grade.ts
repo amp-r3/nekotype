@@ -53,7 +53,7 @@ export function isSlip(answer: AnswerEvent): boolean {
 /**
  * Whether the main grade of an answer on a kana that is not `ok` is "again": the one rule the fold
  * and `verdictOf` share. A slip spares a recall, a build (P16 plan, D4), a word's kana, a fluency
- * kana and a `place` answer; `script` grades nothing.
+ * kana and a `place` answer; `script` and `pair` grade nothing.
  */
 export function isAgain(answer: AnswerEvent): boolean {
   switch (answer.task) {
@@ -64,13 +64,12 @@ export function isAgain(answer: AnswerEvent): boolean {
     case 'place':
       return !isSlip(answer);
     case 'script':
+    case 'pair':
       return false;
     case 'recognition':
     case 'contrast':
     case 'transfer':
     case 'listening':
-    case 'dictation':
-    case 'pair':
     case 'mismatch':
       return true;
   }
@@ -133,7 +132,6 @@ export function eachKanaEffect(
         if (given !== null) sink.confusion(k, given, 1);
         return;
       }
-      case 'pair':
       case 'mismatch':
         sink.gradeAsked(k, 1);
         if (answer.alt !== null) sink.confusion(k, answer.alt, 1);
@@ -156,9 +154,9 @@ export function eachKanaEffect(
         if (answer.wrong !== null) sink.confusion(k, answer.wrong, 1);
         return;
       case 'script':
+      case 'pair':
         return;
       case 'transfer':
-      case 'dictation':
         sink.gradeAsked(k, 1);
         return;
     }
@@ -182,9 +180,6 @@ export function eachKanaEffect(
       sink.gradeAsked(k, 2);
       if (answer.alt !== null) sink.confusion(k, answer.alt, -1);
       return;
-    case 'pair':
-      sink.gradeAsked(k, 2);
-      return;
     case 'transfer': {
       sink.gradeAsked(k, 2);
       const pair = item?.pairSlot ?? null;
@@ -198,10 +193,8 @@ export function eachKanaEffect(
       // Not timed, and no credit (P11 plan, D2).
       sink.gradeAsked(k, 3);
       return;
-    case 'dictation':
-      sink.gradeAsked(k, byTime);
-      return;
     case 'script':
+    case 'pair':
       return;
   }
 }
@@ -213,7 +206,8 @@ export function eachKanaEffect(
  *
  * "By time" is good (3) when `ms <= line` and no hint, else hard (2). `line` is the answer's
  * pace in ms (ADR 115), which the fold works out; Infinity for a task not graded by time. A wrong
- * answer is "again" (1) on the kana asked unless `isAgain` spares it (a slip; `script`). Credit and
+ * answer is "again" (1) on the kana asked unless `isAgain` spares it (a slip; `script`; `pair`).
+ * Credit and
  * pair reviews are `main: false`.
  */
 export function effectsOf(

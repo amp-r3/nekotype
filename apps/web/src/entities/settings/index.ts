@@ -3,6 +3,7 @@ export type { LearnTrack } from './model/types';
 export {
   learnStrictness,
   learnTrack,
+  learnVoice,
   settingsReady,
   initSettings,
   setLearnStrictness,

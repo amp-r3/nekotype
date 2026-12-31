@@ -1,6 +1,6 @@
 // Re-exports only. A barrel with code of its own sits in the initial chunk, and so does every module
 // it re-exports, with each export any lazy chunk uses (apps/web/vite.config.ts).
-export { isSettings, readSettings } from './settings-runtime';
+export { DEFAULT_VOICE, isSettings, readSettings } from './settings-runtime';
 export { isObject } from './object';
 
 export {

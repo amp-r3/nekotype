@@ -1,6 +1,6 @@
 # Learning: sound
 
-How kana, words and sentences are heard, and how they are asked by ear. **Everything here is planned (P10); none of it is built.** What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
+How kana, words and sentences are heard, and how they are asked by ear. **Of this only the ground is built:** the names of the sounds, the files of the kana in the app, the format of the log and the settings, the listening task in the session plan and the player, which no screen asks for yet. Nothing plays yet; the rest is planned (P10). What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
 
 Until P10 a learner meets every kana and word through romaji and never hears one. The kana come first (part A of the phase); [the words and the sentences](#words-and-sentences) are its part B, which waits for [a trial of the voices](phases.md#the-trial-of-the-voices).
 
@@ -49,7 +49,7 @@ The dialog of a kana ([Progress](progress.md#kana-details)) opens from the table
 
 - **The task.** The caption `which kana do you hear?` / `какую кану вы слышите?`, a large button in the place of the prompt that plays the sound again, and four kana, chosen with `1`–`4`, a click or a tap. No romaji stands anywhere before the answer, for a screen reader neither.
 - **After a right choice** the session goes on as after a recognition. **After a wrong one** the answer is held: the kana chosen and the right one have their romaji, the right one is played, and pressing either card or its number plays that kana, so the two can be compared. `Enter`, `Space`, `next` and a click elsewhere go on.
-- **When.** Where the plan gives a learning kana a choice in place of a recall, and neither a contrast nor "hiragana or katakana?" takes that place, half of these tasks are listening, drawn with the session's `Rng`. So a kana with parts (が, きゃ) is asked by ear too, in place of a part of its builds. A review stays a recall.
+- **When.** Where the plan gives a learning kana a choice in place of a recall, and neither a contrast nor "hiragana or katakana?" takes that place, half of these tasks (`LISTENING_SHARE`) are listening, drawn with the session's `Rng`. So a kana with parts (が, きゃ) is asked by ear too, in place of a part of its builds. A review stays a recall.
 - **Only when it can be heard:** the switch is on, the browser lets the page play, and the sound has loaded. Otherwise the plan gives the task it gives today.
 - **The options** are introduced kana of the same track, taken in this order:
   1. at most one it was confused with, the most frequent first;
@@ -107,18 +107,21 @@ Each word introduced in the session comes back once in its round ([The word sess
 
 ## Data and storage
 
-- **Settings:** `learn.voice` (`'calm'` for the female voice, `'male'`) comes in and `learn.sound` goes out. A document with the old key is read without it and one without a voice gets the default, on the client and the server.
-- **The switch** is a key of `localStorage`, `nekotype:sound`, beside the language, and "Reset progress" keeps it.
-- **The log:** `listening` is used as it is. `pair` becomes the event of `Which one did you hear?`: `k` is the kana or the rule in which the spellings differ, `w` the word. `dictation` leaves the list of tasks. The formats of the log and the sync get new numbers; the local data are reset, as before the release ([ADR 061](../adr/061-schema-reset-before-release.md)).
-- **Statistics** keep for each kana the number of its listening answers and of the wrong ones.
+- **Settings:** `learn.voice` is `'calm'` for the female voice or `'male'`. The client reads an older document without its `learn.sound` and gives one without a voice the default; the server passes on what it holds ([Storage and sync](storage-sync.md#local-storage-d18)). Nothing changes the voice yet.
+- **The switch,** planned (P10), is a key of `localStorage`, `nekotype:sound`, beside the language, and "Reset progress" keeps it.
+- **The log** is of format 7 ([ADR 143](../adr/143-log-and-sync-format-7-and-the-facts-of-a-session.md)). `listening` was there before; `pair` is the event of `Which one did you hear?`: `k` is the kana or the rule in which the spellings differ, `w` the word. A session says whether the switch was on ([Metrics](metrics.md#data-model)).
+- **Statistics** keep for each kana the number of its listening answers and of the wrong ones (`byEar`).
 
 ## Architecture notes
 
-- **`packages/engine`:** a kana entry has a `sound`, the name of its file. It is its first spelling, except ぢ, づ and を. The matcher never reads it.
+- **`packages/engine`:** a kana entry has a `sound`, the name of its file. It is its first spelling, except ぢ, づ and を. The matcher never reads it. `soundOf` gives the name of a kana, and `heardAs` one name for the kana that sound alike.
 - **`packages/model`:** the listening task in the session plan, its count in the statistics, `pair` without effects. The plan is told which sounds can be heard and asks nothing of the browser.
-- **`packages/sim`:** `run p10`, planned (P10), prints the lines of [acceptance 3](phases.md#acceptance) with listening answered as a recognition.
-- **`packages/content`:** the build takes the files of `kana-sounds/mp3` and stops when a kana of the table has no file in a voice.
-- **`apps/web`:** the provider in `shared/lib/audio`, planned (P10), is a chunk of its own in place of the silent one. `play` stays without a result and without an error.
+- **`packages/sim`:** `run p10` prints the lines of [acceptance 3](phases.md#acceptance) with listening answered as a recognition.
+- **`packages/content`:** the build copies the files of `kana-sounds/mp3` into the app and stops on a missing one and on one that no kana names ([content.md](content.md#build-checks)).
+- **`apps/web`:** `play` has no result and never fails.
+  - **`shared/lib/audio`:** `openAudio()`, which a press calls, belongs to the first load; the player, one sound at a time, loads later.
+  - **`entities/prompt`** knows the files of each voice, a chunk for a voice, and plays both on one player.
+  - **The provider of a session,** planned (P10), takes the place of the silent one.
   - **Tests by ear.** The e2e tests (`e2e/lib/learn.ts`) and the scenarios of the design build (`design/app.ts`) find the right option by the romaji on the screen, and [listening](#listening) shows none. They need a provider that plays nothing and says which kana was asked, by a way that does not put the answer into the page. The sound is on by default, so the tests there are now run with the switch off, or listening takes the place of the tasks they expect.
   - **The voice** plays when it is pressed again, and `Segmented` reports only a change: it needs a way to say that the chosen option was pressed.
 - **Budgets** ([Budgets and quality](quality.md)): a kana file at most 10 KB, a word 20 KB, a sentence 40 KB, the last two confirmed by the trial. No sound is in the first load.

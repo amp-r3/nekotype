@@ -116,6 +116,7 @@ function sentencePlan(
       backGiven += 1;
       return { kind: 'sentence', sentence: again, round: true };
     },
+    instead: () => null,
     record(wrong) {
       ofWords.record(wrong);
     },

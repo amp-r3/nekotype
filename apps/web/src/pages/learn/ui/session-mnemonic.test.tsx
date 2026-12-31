@@ -32,17 +32,24 @@ async function setup(seedLog?: (store: LearnStore, clock: Clock0) => void, words
   const timers = new Timers();
   const store = await readyStore(clock, timers);
   seedLog?.(store, clock);
+  const introduced: (boolean | undefined)[] = [];
   const session = createLearnSession({
     track: 'hiragana',
     ...words,
-    store,
+    store: {
+      ...store,
+      introduce: (each, mnemonic) => {
+        introduced.push(mnemonic);
+        store.introduce(each, mnemonic);
+      },
+    },
     clock,
     scheduler: timers,
     rng: seededRng(11),
     audio: { play: vi.fn() },
     strictness: () => 'learner',
   });
-  return { timers, session };
+  return { timers, session, introduced };
 }
 
 /** Kana learned a month ago: the session starts with their recalls. */
@@ -108,6 +115,17 @@ describe('the mnemonics of a session', () => {
     return names;
   }
 
+  /** Types the romaji of the introduction on screen and lets its record run. */
+  async function answerIntroduction(env: Awaited<ReturnType<typeof setup>>): Promise<void> {
+    const task = env.session.task.value;
+    if (task?.kind !== 'introduction') throw new Error('not an introduction');
+    await act(async () => {
+      for (const letter of task.romaji) press(letter);
+      env.timers.flush();
+      await tick();
+    });
+  }
+
   const section = (): Element | null => container.querySelector('[data-testid="kana-task"]');
   const line = (): HTMLElement | null =>
     container.querySelector('.nk-task__notice [data-testid="mnemonic"]');
@@ -121,6 +139,9 @@ describe('the mnemonics of a session', () => {
     // The line keeps its two lines.
     expect(section()?.classList.contains('is-notice-2')).toBe(true);
     expect(line()).toBeNull();
+    // The log is told so (ADR 143).
+    await answerIntroduction(env);
+    expect(env.introduced).toEqual([false]);
   });
 
   it('shows the mnemonic of a new kana, and the row in both places', async () => {
@@ -137,6 +158,8 @@ describe('the mnemonics of a session', () => {
     expect(container.querySelector('.nk-task__row.is-up')?.textContent).toBe(
       task.row.kana.join(''),
     );
+    await answerIntroduction(env);
+    expect(env.introduced).toEqual([true]);
   });
 
   it('gives the line to a layout notice, with no render', async () => {

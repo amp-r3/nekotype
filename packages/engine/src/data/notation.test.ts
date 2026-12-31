@@ -20,7 +20,15 @@ describe('kana table notation', () => {
         id: 'ch',
         name: 'Cha',
         category: 'yoon',
-        entries: [{ hiragana: 'ちゃ', katakana: 'チャ', ime: ['cha', 'tya'], learner: ['cya'] }],
+        entries: [
+          {
+            hiragana: 'ちゃ',
+            katakana: 'チャ',
+            ime: ['cha', 'tya'],
+            learner: ['cya'],
+            sound: 'cha',
+          },
+        ],
       },
     ]);
   });
@@ -28,10 +36,18 @@ describe('kana table notation', () => {
   it('leaves out hiragana for a katakana-only entry', () => {
     const [row] = rowsOf('extended', [['ext_fa', 'ファ fa/fua,huxa|フィ fi']]);
     expect(row?.entries).toEqual([
-      { katakana: 'ファ', ime: ['fa'], learner: ['fua', 'huxa'] },
-      { katakana: 'フィ', ime: ['fi'], learner: [] },
+      { katakana: 'ファ', ime: ['fa'], learner: ['fua', 'huxa'], sound: 'fa' },
+      { katakana: 'フィ', ime: ['fi'], learner: [], sound: 'fi' },
     ]);
     expect(row?.entries[0]).not.toHaveProperty('hiragana');
+  });
+
+  it('reads the name of a sound that is not the canonical spelling', () => {
+    const [row] = rowsOf('basic', [['w_n', 'をヲ wo/o o|んン nn,n']]);
+    expect(row?.entries.map((entry) => [entry.learner, entry.sound])).toEqual([
+      [['o'], 'o'],
+      [[], 'nn'],
+    ]);
   });
 
   it('names a row after its canonical spellings unless it has a name of its own', () => {

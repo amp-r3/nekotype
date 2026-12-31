@@ -198,6 +198,7 @@ export async function readyStore(
     loadModel: () => import('@nekotype/model'),
     newId: () => `018f0000-0000-7000-8000-${String(ids++).padStart(12, '0')}`,
     tz: () => -new Date().getTimezoneOffset(),
+    facts: () => ({ sound: false, lang: 'en', touch: false }),
   });
   await store.init();
   return store;

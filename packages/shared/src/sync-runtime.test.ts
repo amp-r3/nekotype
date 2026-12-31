@@ -4,7 +4,7 @@ import type { ValidSettings } from './types';
 
 function settings(updatedAt: number, track: 'hiragana' | 'katakana' = 'hiragana'): ValidSettings {
   return {
-    learn: { strictness: 'learner', track, sound: true },
+    learn: { strictness: 'learner', track, voice: 'male' },
     updatedAt,
   };
 }
@@ -37,12 +37,21 @@ describe('guards', () => {
     expect(readPullResponse(null)).toBeNull();
   });
 
-  it('readPullResponse reads settings of earlier versions without the target answer time', () => {
+  it('readPullResponse reads settings of earlier versions: no target answer time, no sound, a voice', () => {
     const body = { last: 4, more: false, settings: settings(7, 'katakana'), rows: [] };
     expect(readPullResponse(body)?.settings).toEqual(settings(7, 'katakana'));
     const learn = { ...settings(7, 'katakana').learn, targetMs: 1500 };
     const legacy = { ...body, settings: { learn, updatedAt: 7 } };
     expect(readPullResponse(legacy)?.settings).toEqual(settings(7, 'katakana'));
+    // The account's document as format 6 left it in D1.
+    const format6 = {
+      learn: { strictness: 'learner', track: 'katakana', sound: false },
+      updatedAt: 7,
+    };
+    expect(readPullResponse({ ...body, settings: format6 })?.settings).toEqual({
+      learn: { strictness: 'learner', track: 'katakana', voice: 'calm' },
+      updatedAt: 7,
+    });
     const other = { ...body, settings: { learn: { ...learn, extra: 1 }, updatedAt: 7 } };
     expect(readPullResponse(other)).toBeNull();
   });
