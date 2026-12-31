@@ -8,10 +8,6 @@ Grouped by when each is taken up, a maintainer decision of Dec 30, 2026.
 
 ### Before or during P10
 
-- **O22.** Decide what the learner is told where a word is not said as its romaji reads, before the words are drawn in the second half of P10's design session. おう and えい are one long vowel, and the `u` of です and ます is nearly silent ([how often](../research/2026-12-30-questions-after-p10.md#long-and-silent-vowels)). With the sound of P10 the learner types `arigatou` and hears a long "o", and [`Which one did you hear?`](learning-sound.md#which-one-did-you-hear) asks さようなら against さよなら. Only the line after a wrong choice there speaks of a long vowel, and nothing speaks of です. The candidates:
-  - one line after the first such word, as for the particles は, へ and を (O18);
-  - an introduction of the rule, as for っ and ー;
-  - nothing before the line that follows a wrong choice.
 - **O15.** Tie the mnemonics to the sound when P10 brings it (O6): a mnemonic built on a sound is stronger when the sound plays. Each text of P11 is checked against its sound in [P10](phases.md#p10--sound), the Russian ones of し, ち and つ first: the romaji `shi` pulls a Russian text toward "ши", while the sound is nearer "щи" or "си".
 
 ### After P10
@@ -72,3 +68,4 @@ O1, O2 and O4 were checked against primary sources on Nov 1, 2026; the others ar
 - **O18 — を and a long line.** A maintainer decision on Dec 26, 2026: は, へ and を as particles are read `wa`, `e` and `o` in both modes, relaxed mode takes both spellings and strict mode that of an input method, and one line after the answer explains it ([Learning: sentences](learning-sentences.md#particles)). A typo needs no rule of its own: a rejected key stands at the caret at once (#332), a line has at most 12 kana, and no comparison follows it ([Learning: sentences](learning-sentences.md#errors-in-the-line)).
 - **O19 — The language of the translations.** A maintainer decision on Dec 26, 2026: English and Russian, both chosen or written by hand in the table and reviewed with it. Tatoeba has a Russian translation of about one sentence in five; where a translation is word for word one of Tatoeba's, its author is credited too ([Learning: sentences](learning-sentences.md#credits)).
 - **O21 — What the log knows about a session.** A maintainer decision on Dec 30, 2026: whether the sound was on, the language of the interface and a touch screen, on `start`, `words` and `test`, and on the introduction of a kana whether it had a mnemonic ([ADR 143](../adr/143-log-and-sync-format-7-and-the-facts-of-a-session.md)).
+- **O22 — Long and silent vowels.** A maintainer decision on Dec 31, 2026: one line after the first word heard that is not said as its romaji reads, for おう, えい and the `u` of です and ます ([Learning: sound](learning-sound.md#long-and-silent-vowels)). Not taken: an introduction of the rule, as for っ and ー, and nothing before the line that follows a wrong choice in `Which one did you hear?`, which never speaks of です.

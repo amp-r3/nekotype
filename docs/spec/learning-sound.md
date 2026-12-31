@@ -88,6 +88,21 @@ All the words of [the set](learning-words.md#the-set) and all the [sentences](le
 - **A sentence** in the reading session: when its line is typed, before its translation, with `listen again` as a button in both steps that follow.
 - Both spellings of a word (ばか and バカ) share a sound. A word without one is silent and has no button.
 
+### Long and silent vowels
+
+The learner types `arigatou` and `desu` and hears a long "o" and "des". One line says so after the first word that differs (O22), planned (P10):
+
+| Written                                             | What the line says        |
+| --------------------------------------------------- | ------------------------- |
+| おう: う after a kana that ends in "o" (ありがとう) | the vowel is one long "o" |
+| えい: い after a kana that ends in "e" (たいてい)   | the vowel is one long "e" |
+| です and ます in a sentence                         | the `u` is hardly heard   |
+
+- **Once for each of the three on a device,** unlike the line on a particle, which stands there every time: the keys do not change, so nothing has to be looked up again. What was told is kept in `localStorage`, as the list of the sentences read is, and "Reset progress" clears it.
+- **Only after a sound:** a word that was not played shows no line, and the next one that is played does.
+- **Its place** is that of the line on a particle: with the meaning of a word, among the notes of a sentence, after the others. In a word session it comes after the question.
+- **One at a time.** An answer shows one such line at most, and a sentence that has three notes already shows none, because a phone has no room for a fourth. The next word or sentence shows it then.
+
 ### `Which one did you hear?`
 
 - **The task.** A word of the set is played; the learner picks its spelling from three, with `1`–`3`: ビール, ビル, ピール. The caption is `which one did you hear?` / `что вы услышали?`.

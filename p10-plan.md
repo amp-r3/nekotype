@@ -301,6 +301,7 @@ A section between the sources and the terms, `ui/voices-section.tsx`, with the t
 - **A sentence** has `s:<id>` as the `Answered.key` of its line. In both steps that follow a button `listen again` calls `listen()` (D11); `Space` stays what it is there.
 - **A rule introduction** has the word of its example as `BuiltTask.sound`. `SessionPlanDeps.sounding?: ReadonlySet<string>` holds the texts with a sound, both spellings; `dueRule` draws from the examples in it, and from all when there is none.
 - **Loading.** `AudioProvider` gains `prepare(key)`, which asks for a file, and `BuiltTask` gains `after?: SoundKey`, the sound its answer will play. The core prepares it when the task is shown. One that is still not in when the answer ends is skipped.
+- **The line on a long or a silent vowel** ([the rule](docs/spec/learning-sound.md#long-and-silent-vowels)) is found in the text by its kana, so the content build marks nothing: う after a kana whose romaji ends in `o`, い after one in `e`, です and ます in a sentence. In no word of the set and in no sentence are these kana said otherwise. What was told is a key of `STORAGE_KEYS` beside `READ_SENTENCES`, written after the answer and never in the key handler.
 - **The word card** has `listen` once the reading is shown, for a word of the set. The button of D14 moves to `entities/prompt/ui/listen-button.tsx`, for both cards.
 
 ### D22. The wrong spellings of a word
@@ -369,6 +370,7 @@ Part A is approved: the cards of PRs 5–8 link its cards in the [workbench](htt
 10. **A rule introduction** with `listen again`.
 11. **The word card** with `listen` after the reading, enabled and disabled; before the reading, and for a word without a sound, it has no button.
 12. **A sentence,** its recall and its translation, each with `listen again`; on a phone their last row is full already.
+13. **The line on a long or a silent vowel** ([the rule](docs/spec/learning-sound.md#long-and-silent-vowels)): under the meaning of a word (ありがとう), in a kana session and in a word session after its question; as the third note of a sentence (よく なっていますよ。).
 
 **Two states there are not.** Listening "with no sound", which phases.md lists, looks as any other: the task is given only when its sound is in, and a page cannot find out that a phone is silent, so `can't listen now` is always in sight. And nothing tells the screen that a sound is playing now.
 
@@ -391,6 +393,8 @@ The texts the spec does not have, those of part A as approved:
 | Its line for a long vowel                            | `{long} has a long {kana}, {short} a short one`                              | `в {long} — долгая {kana}, в {short} — короткая`                                  |
 | Its line for the voicing                             | `{word} has {kana}, {chosen} has {other}`                                    | `в {word} — {kana}, в {chosen} — {other}`                                         |
 | Live region, the question by ear                     | `what does the word you hear mean? keys 1 to {count}, space to listen again` | `что значит слово, которое вы слышите? клавиши от 1 до {count}, пробел — ещё раз` |
+| Line on おう, えい                                   | `{kana} has a long {vowel}, typed {typed}`                                   | `{kana} — с долгим {vowel}, вводится {typed}`                                     |
+| Line on です, ます                                   | `the u of {word} is hardly heard`                                            | `u в {word} почти не слышно`                                                      |
 
 ## 5. Rules of the phase
 
@@ -412,9 +416,9 @@ Open the app on every device where you are signed in, with the network on, and c
 
 ### M2. The design session
 
-Ask an agent for the session of §4 and approve its rounds. Part A blocks PRs 5–8 and was approved on 2026-12-30. Part B (states 8–12) blocks PR 12, so it can wait for the trial.
+Ask an agent for the session of §4 and approve its rounds. Part A blocks PRs 5–8 and was approved on 2026-12-30. Part B (states 8–13) blocks PR 12, so it can wait for the trial.
 
-Before the second half answer [O22](docs/spec/open-items.md#before-or-during-p10): what the learner is told of a long vowel and of です. A new text needs its place in the drawing.
+O22 is answered: [one line after the first such word](docs/spec/learning-sound.md#long-and-silent-vowels), the state 13.
 
 ### M3. The sound on a phone
 
@@ -619,10 +623,11 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 - **Done when:**
   - unit tests for each line of ["Where words are heard"](docs/spec/learning-sound.md#where-words-are-heard): a word in the three sessions, in a word session before its question; both spellings; a word without a sound silent; the sound asked for when the task is shown, and skipped when it is late;
   - unit tests of the plan: an example with a sound before one without; without `sounding` the same tasks as before from the same seed;
+  - unit tests of the line on a long or a silent vowel: each of the three once, none without a sound, one at a time, none as a fourth note, again after "Reset progress"; over the whole set, the words that have it;
   - unit tests of the word card: no `listen` before the reading, nor for a word outside the set;
   - e2e with `fakeSound`: a word session, and a reading with a sentence, whose two steps stay above 280px at 360px in both languages (acceptance 14);
-  - budgets and `e2e:latency` before and after; `design:build` with the states 10–12; preview: take the placement test of hiragana, then a session, a word session and a word card.
-- **Spec:** `learning-sound.md` ("Where words are heard"), learning-tasks.md ("Words"), learning-words.md ("The word session"), learning-sentences.md ("The steps of a sentence", "Screens"), progress.md ("The word card"); `docs/architecture/learn-session.md`, `learn-reading.md` and `pages.md`.
+  - budgets and `e2e:latency` before and after; `design:build` with the states 10–13; preview: take the placement test of hiragana, then a session, a word session and a word card.
+- **Spec:** `learning-sound.md` ("Where words are heard", "Long and silent vowels"), learning-tasks.md ("Words"), learning-words.md ("The word session"), learning-sentences.md ("The steps of a sentence", "Screens"), progress.md ("The word card"); `docs/architecture/learn-session.md`, `learn-reading.md` and `pages.md`.
 - **Size:** about 850 lines.
 
 ### PR 13 — `Which one did you hear?` in the plan
@@ -669,7 +674,7 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 - **Done when:**
   - every acceptance item has its test or check in the description; the item on a screen reader is checked by the texts of the live regions and the names of the controls;
   - `kana-sounds/tools/` and `listen.html` are gone; the README of `kana-sounds` names the last commit that has them and keeps what a new reading has to respect;
-  - `learning-sound.md` says nothing "planned", and O15 and O22 are among the resolved items;
+  - `learning-sound.md` says nothing "planned", and O15 is among the resolved items;
   - the maintainer has said which of the questions [after P10](docs/spec/open-items.md#after-p10) come before the release, and phases.md says so;
   - after the merge: M7, and the workbench is deleted.
 - **Spec:** phases.md, `docs/history/p10.md` and `budgets.md`, open-items.md; the opening of `learning-sound.md` and the rows that call it planned in the indexes of the spec; the features in `README.md`.
