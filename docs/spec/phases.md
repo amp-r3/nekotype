@@ -58,7 +58,7 @@ Specified on Dec 28, 2026. Every kana is heard from its introduction and asked b
 5. The mnemonics of the 46 basic kana of both scripts, English and Russian, are read beside their sounds (O15), し, ち, つ, ふ and the ら row first, and a text that suggests another sound is written again. Claude lists the doubtful texts, the maintainer decides on each by ear.
 6. `/about` says that the voices are synthetic.
 
-**Part B, the words and the sentences.** It begins only after the trial below.
+**Part B, the words and the sentences.** The [trial](#the-trial-of-the-voices) before it has passed.
 
 7. The words of the set and the sentences are [heard where they are read](learning-sound.md#where-words-are-heard).
 8. [`Which one did you hear?`](learning-sound.md#which-one-did-you-hear): a word is played, the learner picks its spelling.
@@ -66,7 +66,9 @@ Specified on Dec 28, 2026. Every kana is heard from its introduction and asked b
 
 ### The trial of the voices
 
-These voices read kana well; nobody has heard them read words. So part B begins with a trial, before any of its code:
+**It passed on 2026-12-31** ([the result](../research/2026-12-30-p10-word-voices.md)): of 30 words the maintainer accepted 29 in calm and 30 in male, and all 5 sentences in both. キッチン of calm needs another reading in part B.
+
+These voices read kana well, but nobody had heard them read words. So part B began with a trial, before any of its code:
 
 - **30 words of the set and 5 sentences** in both voices: at least 8 words with っ, 8 with ー or a long vowel, 6 with ん and 4 with a small ゃ, ゅ or ょ.
 - **The accent is checked against a dictionary** of Japanese pitch accent, besides the ear. The dictionary only checks, and nothing of it is shipped.

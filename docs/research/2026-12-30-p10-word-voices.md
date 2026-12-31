@@ -1,13 +1,12 @@
 # P10 research: the two voices read words and sentences
 
-Written on 2026-12-30 for [the trial of the voices](../spec/phases.md#the-trial-of-the-voices), with which part B of P10 begins. The voices `calm` and `male` read 30 words of the set and 5 sentences, as D19 of the [plan of P10](../../p10-plan.md) says. No sound is in the repository: the scripts of [kana-sounds](../../packages/content/kana-sounds/README.md#read-words-and-sentences) make the same files again from the seeds of the [table](#the-result).
-
-**This is a draft: the marks of the maintainer are not in it yet.** The columns "by ear" and the lines marked _to fill in_ wait for them.
+Written on 2026-12-30, with the marks of the maintainer added on 2026-12-31, for [the trial of the voices](../spec/phases.md#the-trial-of-the-voices), with which part B of P10 begins. The voices `calm` and `male` read 30 words of the set and 5 sentences, as D19 of the [plan of P10](../../p10-plan.md) says. No sound is in the repository: the scripts of [kana-sounds](../../packages/content/kana-sounds/README.md#read-words-and-sentences) make the same files again from the seeds of the [table](#the-result).
 
 ## In short
 
-- **Did the trial pass?** _To fill in._ It does when in each voice the maintainer accepts at least 27 of the words and 4 of the sentences, after at most one new reading of each.
-- **Nothing speaks against 63 of the 70 chosen recordings:** the recogniser writes down the right phonemes, and the pitch of a word falls where the dictionary says. The [other seven](#the-doubtful-ones) are ベッド and ありがとう in both voices, and コップ, おはよう and シャワー in calm.
+- **The trial passed,** already with the first reading: the maintainer accepted 27 of 30 words in calm, 30 of 30 in male, and all 5 sentences in both. After the second reading calm has 29; キッチン stays refused. It passes when in each voice the maintainer accepts at least 27 of the words and 4 of the sentences, after at most one new reading of each.
+- **The checks and the ear disagree.** All seven recordings that the scripts doubted were accepted, and the scripts had nothing against the [three that were refused](#what-the-ear-refused).
+- **By the scripts, nothing speaks against 63 of the 70 chosen recordings:** the recogniser writes down the right phonemes, and the pitch of a word falls where the dictionary says. The [other seven](#the-doubtful-ones) are ベッド and ありがとう in both voices, and コップ, おはよう and シャワー in calm.
 - **おう is one long "o", and the `u` of ですか has no voice,** in every reading of both voices that was cut right ([O22](#the-long-o-and-the-silent-u)).
 - **The accent is the weak side of these voices.** The model is not told it, so it comes by chance, and a word like ありがとう hardly ever gets it.
 - **The files are smaller than planned:** about 12 MB for the 984 files of part B, against the 15 MB of the plan. Both limits of D3 hold.
@@ -18,48 +17,60 @@ Five seeds of each item and voice were read. "Phonemes, accent" is how many of t
 
 | Item                       | calm: seed | phonemes, accent | by ear, 1 | by ear, 2 | male: seed | phonemes, accent | by ear, 1 | by ear, 2 |
 | -------------------------- | ---------- | ---------------- | --------- | --------- | ---------- | ---------------- | --------- | --------- |
-| ちょっと                   | 4          | 5, 5             |           |           | 1          | 5, 5             |           |           |
-| もっと                     | 1          | 5, 4             |           |           | 2          | 5, 3             |           |           |
-| やっぱり                   | 1          | 4, 4             |           |           | 1          | 4, 4             |           |           |
-| ゆっくり                   | 2          | 4, 5             |           |           | 4          | 4, 5             |           |           |
-| がっかり                   | 5          | 5, 5             |           |           | 5          | 4, 5             |           |           |
-| サッカー                   | 3          | 4, 5             |           |           | 5          | 5, 5             |           |           |
-| ベッド                     | 3 *        | 0, 4             |           |           | 5 *        | 1, 4             |           |           |
-| コップ                     | 3 *        | 3, 0             |           |           | 5          | 5, 2             |           |           |
-| キッチン                   | 4          | 5, 5             |           |           | 1          | 5, 3             |           |           |
-| マッチ                     | 2          | 3, 3             |           |           | 3          | 5, 3             |           |           |
-| コーヒー                   | 1          | 5, 4             |           |           | 2          | 5, 5             |           |           |
-| ビール                     | 2          | 5, 5             |           |           | 5          | 5, 5             |           |           |
-| ビル                       | 5          | 5, 4             |           |           | 2          | 5, 5             |           |           |
-| ゲーム                     | 4          | 5, 5             |           |           | 5          | 5, 5             |           |           |
-| ケーキ                     | 4          | 5, 5             |           |           | 4          | 5, 5             |           |           |
-| タクシー                   | 1          | 5, 4             |           |           | 5          | 4, 4             |           |           |
-| ありがとう                 | 4 *        | 5, 0             |           |           | 5 *        | 4, 1             |           |           |
-| おいしい                   | 3          | 5, 5             |           |           | 3          | 4, 5             |           |           |
-| おはよう                   | 2 *        | 5, 0             |           |           | 4          | 4, 2             |           |           |
-| どうぞ                     | 4          | 5, 5             |           |           | 5          | 4, 5             |           |           |
-| ごめん                     | 3          | 5, 2             |           |           | 1          | 5, 5             |           |           |
-| パン                       | 3          | 5, 5             |           |           | 1          | 5, 4             |           |           |
-| たくさん                   | 4          | 5, 1             |           |           | 4          | 5, 1             |           |           |
-| すみません                 | 5          | 5, 5             |           |           | 2          | 5, 4             |           |           |
-| もちろん                   | 4          | 5, 2             |           |           | 4          | 5, 5             |           |           |
-| パソコン                   | 4          | 5, 4             |           |           | 4          | 5, 5             |           |           |
-| シャツ                     | 4          | 5, 4             |           |           | 1          | 5, 3             |           |           |
-| シャワー                   | 5 *        | 0, 5             |           |           | 4          | 4, 5             |           |           |
-| ニュース                   | 4          | 5, 5             |           |           | 3          | 5, 5             |           |           |
-| チョコレート               | 4          | 4, 4             |           |           | 3          | 3, 5             |           |           |
-| この コーヒーは おいしい。 | 1          | 5                |           |           | 2          | 5                |           |           |
-| これは いくらですか。      | 1          | 5                |           |           | 5          | 5                |           |           |
-| わかった！ ありがとう。    | 3          | 1                |           |           | 2          | 4                |           |           |
-| テニスを しませんか。      | 1          | 5                |           |           | 1          | 5                |           |           |
-| ここは どこ？              | 1          | 5                |           |           | 2          | 5                |           |           |
+| ちょっと                   | 4          | 5, 5             | good      |           | 1          | 5, 5             | good      |           |
+| もっと                     | 1          | 5, 4             | good      |           | 2          | 5, 3             | good      |           |
+| やっぱり                   | 1          | 4, 4             | good      |           | 1          | 4, 4             | good      |           |
+| ゆっくり                   | 2          | 4, 5             | good      |           | 4          | 4, 5             | good      |           |
+| がっかり                   | 5          | 5, 5             | good      |           | 5          | 4, 5             | good      |           |
+| サッカー                   | 3          | 4, 5             | good      |           | 5          | 5, 5             | good      |           |
+| ベッド                     | 3 *        | 0, 4             | good      |           | 5 *        | 1, 4             | good      |           |
+| コップ                     | 3 *        | 3, 0             | good      |           | 5          | 5, 2             | good      |           |
+| キッチン                   | 4          | 5, 5             | bad       | 6: bad    | 1          | 5, 3             | good      |           |
+| マッチ                     | 2          | 3, 3             | good      |           | 3          | 5, 3             | good      |           |
+| コーヒー                   | 1          | 5, 4             | bad       | 10: good  | 2          | 5, 5             | good      |           |
+| ビール                     | 2          | 5, 5             | good      |           | 5          | 5, 5             | good      |           |
+| ビル                       | 5          | 5, 4             | good      |           | 2          | 5, 5             | good      |           |
+| ゲーム                     | 4          | 5, 5             | good      |           | 5          | 5, 5             | good      |           |
+| ケーキ                     | 4          | 5, 5             | good      |           | 4          | 5, 5             | good      |           |
+| タクシー                   | 1          | 5, 4             | good      |           | 5          | 4, 4             | good      |           |
+| ありがとう                 | 4 *        | 5, 0             | good      |           | 5 *        | 4, 1             | good      |           |
+| おいしい                   | 3          | 5, 5             | good      |           | 3          | 4, 5             | good      |           |
+| おはよう                   | 2 *        | 5, 0             | good      |           | 4          | 4, 2             | good      |           |
+| どうぞ                     | 4          | 5, 5             | bad       | 10: good  | 5          | 4, 5             | good      |           |
+| ごめん                     | 3          | 5, 2             | good      |           | 1          | 5, 5             | good      |           |
+| パン                       | 3          | 5, 5             | good      |           | 1          | 5, 4             | good      |           |
+| たくさん                   | 4          | 5, 1             | good      |           | 4          | 5, 1             | good      |           |
+| すみません                 | 5          | 5, 5             | good      |           | 2          | 5, 4             | good      |           |
+| もちろん                   | 4          | 5, 2             | good      |           | 4          | 5, 5             | good      |           |
+| パソコン                   | 4          | 5, 4             | good      |           | 4          | 5, 5             | good      |           |
+| シャツ                     | 4          | 5, 4             | good      |           | 1          | 5, 3             | good      |           |
+| シャワー                   | 5 *        | 0, 5             | good      |           | 4          | 4, 5             | good      |           |
+| ニュース                   | 4          | 5, 5             | good      |           | 3          | 5, 5             | good      |           |
+| チョコレート               | 4          | 4, 4             | good      |           | 3          | 3, 5             | good      |           |
+| この コーヒーは おいしい。 | 1          | 5                | good      |           | 2          | 5                | good      |           |
+| これは いくらですか。      | 1          | 5                | good      |           | 5          | 5                | good      |           |
+| わかった！ ありがとう。    | 3          | 1                | good      |           | 2          | 4                | good      |           |
+| テニスを しませんか。      | 1          | 5                | good      |           | 1          | 5                | good      |           |
+| ここは どこ？              | 1          | 5                | good      |           | 2          | 5                | good      |           |
 
-|                          | calm         | male         |
-| ------------------------ | ------------ | ------------ |
-| Words accepted, of 30    | _to fill in_ | _to fill in_ |
-| Sentences accepted, of 5 | _to fill in_ | _to fill in_ |
+|                          | calm        | male |
+| ------------------------ | ----------- | ---- |
+| Words accepted, of 30    | 27, then 29 | 30   |
+| Sentences accepted, of 5 | 5           | 5    |
+
+## What the ear refused
+
+キッチン, コーヒー and どうぞ, all in calm. The recogniser and the accent had nothing against any of them. Five new seeds of each gave a good コーヒー and a good どうぞ.
+
+**キッチン of calm is heard as "kitin", not "kicchin".** The recogniser writes a "ch" in both choices.
+
+- **The noise of "ch" is weak in calm:** over the readings of キッチン that have it, its loudest 10 ms lie 14 to 24 dB under the peak of the word, and in male 0 to 6 dB.
+- **This gives no filter:** the accepted マッチ of calm has a noise just as weak, 25 dB under the peak.
+- **For part B:** キッチン of calm needs another reading. The words of calm with ち, ちゃ, ちゅ and ちょ, after っ above all, are to be heard with care.
 
 ## The doubtful ones
+
+The scripts doubted these seven before anybody had heard them. The maintainer accepted all of them.
 
 - **ベッド, both voices.** They say "betto": in 9 of the 10 readings the closure before ド has no voice. Speakers of Japanese may do the same in a loanword with two voiced consonants ([Kawahara](https://roa.rutgers.edu/content/article/files/1321_kawahara_1.pdf)), so it can still be a good reading. The one with a real "d" is the choice for male, but its accent is weak.
 - **ありがとう, both voices.** The pitch stays high through が and falls at と in every reading that was cut right, and in the sentence too. The dictionary gives another accent.
@@ -77,7 +88,7 @@ This is for O22 of the [open items](../spec/open-items.md): what the learner is 
 - **Its length** is 135 to 320 ms at the end of a word and 120 to 160 ms in どうぞ.
 - **The `u` of ですか is silent.** In all ten readings of これは いくらですか。 nothing between "s" and "k" has a voice, for 50 to 110 ms, and the recogniser writes a voiceless vowel.
 - **The same happens inside words:** by the recogniser the く of たくさん has no voice in any reading, nor has that of タクシー, and the last vowel of ケーキ has none in 7 of 10.
-- **By ear:** _to fill in._
+- **By ear** the question was not answered on its own. The maintainer accepted ありがとう, おはよう and いくらですか in both voices with the first reading, and どうぞ in male with the first and in calm with the second.
 
 So a learner who types `arigatou` and `desuka` hears "arigatoo" and "deska" in both voices.
 
