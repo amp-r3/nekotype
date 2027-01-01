@@ -26,7 +26,7 @@ The baseline budgets are retained and extended with latency and lazy-chunk budge
 | Fold of 40,000 answers (both tracks, statistics on) at 4× CPU throttling      | ≤ 100 ms                    | `e2e/model-cost.spec.ts`, standard runner (ADR 125), report (135) |
 | Forecast of the next row at the same slowdown                                 | ≤ 200 ms                    | `e2e/model-cost.spec.ts`, standard runner (ADR 125), report (135) |
 | Home: forecast, "since the last session" and words after store is ready, 4×   | ≤ 300 ms                    | `e2e/home-cost.spec.ts`, standard runner (ADR 125), report (135)  |
-| Checks of a pull request, from `scope` to the end of `deploy`                 | ≤ 240 s                     | the last step of `deploy.yml`, report (ADR 145)                   |
+| Checks of a pull request, from `scope` to the end of `deploy`                 | ≤ 60 s                      | the last step of `deploy.yml`, report (ADR 145)                   |
 
 What each phase measured when it closed is in [the history of the budgets](../history/budgets.md); `pnpm run budget` prints the sizes of the current build.
 
