@@ -9,7 +9,7 @@ const SCRIPT_LETTER: Readonly<Record<Track, string>> = { hiragana: 'h', katakana
 
 /**
  * The mnemonic of a kana's shape (P11 plan, D8): its own text for a basic kana, the shared hint of
- * its parts for a kana with ゛ or ゜ (by canonical decomposition, as `dependenciesOf` takes it) and
+ * its parts for a kana with ゛ or ゜ (by canonical decomposition, as the model takes its parts) and
  * for a kana of two characters. Null while the optional `mnemonics` part is not loaded, and for a
  * kana with no text.
  */

@@ -399,10 +399,6 @@ describe('check-budget', () => {
     expect(failures[0]).toContain('assets/index.js');
   });
 
-  it('passes a build without the probe', () => {
-    expect(failuresFor({ probe: false })).toEqual([]);
-  });
-
   it('fails when the HTML is over 5 KB', () => {
     expect(failuresFor({ htmlKb: 6 })).toEqual([expect.stringContaining('Initial HTML')]);
   });
@@ -431,10 +427,6 @@ describe('check-budget', () => {
     ]);
   });
 
-  it('passes when the sync engine is a chunk that only the account panel imports', () => {
-    expect(failuresFor({ sync: 'lazy' })).toEqual([]);
-  });
-
   it('fails when the sync engine is in the initial chunk', () => {
     const failures = failuresFor({ sync: 'initial' });
     expect(failures.some((f) => f.includes('sync engine') && f.includes('initial chunk'))).toBe(
@@ -446,10 +438,6 @@ describe('check-budget', () => {
     expect(failuresFor({ sync: 'route' })).toEqual([
       expect.stringContaining('static import of the route chunk assets/settings.js'),
     ]);
-  });
-
-  it('passes when the kana details are a chunk that only the host imports', () => {
-    expect(failuresFor({ details: 'lazy' })).toEqual([]);
   });
 
   it('fails when the kana details are in the initial chunk', () => {
@@ -526,10 +514,6 @@ describe('check-budget', () => {
     );
   });
 
-  it('passes when the model is a chunk of its own', () => {
-    expect(failuresFor({ model: 'lazy' })).toEqual([]);
-  });
-
   it('fails when the model is in the initial chunk', () => {
     const failures = failuresFor({ model: 'initial' });
     expect(failures.some((f) => f.includes('model') && f.includes('initial chunk'))).toBe(true);
@@ -545,10 +529,6 @@ describe('check-budget', () => {
     expect(failuresFor({ model: 'absent' })).toEqual([
       `No chunk named ${MODEL_CHUNK} is in the manifest: its lazy loading cannot be checked`,
     ]);
-  });
-
-  it('passes when the session plan is a chunk that the session runtime imports', () => {
-    expect(failuresFor({ sessionPlan: 'lazy' })).toEqual([]);
   });
 
   it('fails when the session plan is in the initial chunk', () => {

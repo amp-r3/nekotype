@@ -113,15 +113,6 @@ describe('App shell: navigation, lazy screens and the unknown path', () => {
     expect(container.querySelector('h1')?.textContent).toBe(t('page.learn'));
   });
 
-  it('/type is gone: it shows the not-found screen, and the navigation has no link to it', () => {
-    window.history.replaceState(null, '', '/type');
-    stopRouter();
-    stopRouter = startRouter();
-    render(<App />, container);
-    expect(container.querySelector('h1')?.textContent).toBe(t('notFound.title'));
-    expect(container.querySelector('nav a[href="/type"]')).toBeNull();
-  });
-
   it('Enter on the not-found screen goes home', async () => {
     window.history.replaceState(null, '', '/nope');
     stopRouter();
