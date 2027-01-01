@@ -25,7 +25,7 @@ import {
   seededRng,
   wordsOf,
 } from '../lib/test-util';
-import { ANSWER_PAUSE_MS, SESSION_FEATURES } from '../lib/constants';
+import { ANSWER_PAUSE_MS, REFUSAL_GUARD_MS, SESSION_FEATURES } from '../lib/constants';
 import { createLearnSession } from './session';
 import type { LearnSession, LearnSessionDeps, TaskPort, TaskView } from './session';
 
@@ -563,6 +563,20 @@ describe('a task by ear', () => {
         expect(heard(env).length).toBeGreaterThan(0);
       },
     );
+
+    it('pressed twice does not say `I do not know` of the task in its place', async () => {
+      const { env } = await byEar(withGa, isGa);
+      env.session.attach(noPort);
+      env.session.handleIntent({ kind: 'reveal' });
+      env.session.attach(noPort);
+      env.line.pass(REFUSAL_GUARD_MS - 1);
+      env.session.handleIntent({ kind: 'reveal' });
+      env.session.reveal();
+      expect(env.session.notice.value.kind).toBe('none');
+      env.line.pass(1);
+      env.session.reveal();
+      expect(env.session.notice.value.kind).toBe('revealed');
+    });
 
     it('lasts for one session', async () => {
       const { env } = await byEar();

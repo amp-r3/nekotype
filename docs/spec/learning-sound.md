@@ -64,7 +64,7 @@ The dialog of a kana ([Progress](progress.md#kana-details)) opens from the table
 ## The controls in a session
 
 - **`listen again` / `ещё раз`:** `Space`, and a button. In an introduction, where `Space` does nothing today, and in every task by ear before its answer. On a held answer `Space` goes on, as everywhere.
-- **`can't listen now` / `не могу слушать`:** `Esc`, and a button, in every task by ear. The task the plan would give without sound takes its place, for the same kana. Nothing is recorded, no error is counted, and no other task by ear comes until the session ends. It does not turn the switch.
+- **`can't listen now` / `не могу слушать`:** `Esc`, and a button, in every task by ear. The task the plan would give without sound takes its place, for the same kana. Nothing is recorded, no error is counted, and no other task by ear comes until the session ends. For 400 ms the task in its place shows no answer, so a double press is not `I don't know`. It does not turn the switch.
 - **The switch** stands in the session line, before `leave`, of every session but the placement test, which has no sound. It is a speaker without a word, crossed when off; `sound is on` / `звук включён` or `sound is off` / `звук выключен` shows under the pointer and with the focus of the keyboard. Turned off, it stops what plays at once. It is the same switch as in the profile, and turned off during a task by ear, it does what `can't listen now` does.
 
 A phone needs these controls most: on an iPhone the silent mode mutes the sound of a page, and the page cannot find out; on Android it does not mute it, so the switch and the volume of the media are what silences a session.

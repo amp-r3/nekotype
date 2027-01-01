@@ -38,7 +38,12 @@ import type {
 import type { KanaWordMark } from '@/shared/ui/kana-word';
 import type { StrokeChunk, StrokeGlyph } from '@/shared/ui/strokes';
 import type { Strictness } from '../lib/prompt';
-import { ANSWER_PAUSE_MS, MEANING_GUARD_MS, SESSION_TASKS } from '../lib/constants';
+import {
+  ANSWER_PAUSE_MS,
+  REFUSAL_GUARD_MS,
+  MEANING_GUARD_MS,
+  SESSION_TASKS,
+} from '../lib/constants';
 import { promised } from '../lib/feedback';
 import type { Feedback, TaskError } from '../lib/feedback';
 import { summarize } from '../lib/summary';
@@ -769,8 +774,8 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   let unheard: LearnKanaKey | null = null;
   /** The sound of a task that waits for the end of the last one. */
   let soundTimer: TimeoutHandle | null = null;
-  /** `can't listen now`: no task by ear until the session ends. */
-  let muted = false;
+  /** When `can't listen now` was said: no task by ear until the session ends. */
+  let refusedAt: number | null = null;
   /** Shows the round's first task, or the closing word, which stands behind its screen. */
   let pending: (() => void) | null = null;
   /** The screens of an answered word still to show. */
@@ -886,7 +891,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     typedErrors.length = 0;
     mixups.length = 0;
     readWords.length = 0;
-    muted = false;
+    refusedAt = null;
     sentences = null;
     misses.value = [];
     roundMisses.value = [];
@@ -1228,7 +1233,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   // `can't listen now`: the task the plan gives without sound, for the same kana, under the same
   // number. Nothing is recorded.
   const cannotListen = (): void => {
-    muted = true;
+    refusedAt = clock.now();
     silence();
     const state = store.liveModelState();
     const next =
@@ -1257,6 +1262,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
       cannotListen();
       return;
     }
+    if (refusedAt !== null && clock.now() - refusedAt < REFUSAL_GUARD_MS) return;
     const answer = run.reveal();
     if (answer !== null) notice.value = { kind: 'revealed', ...answer };
   };
@@ -1345,7 +1351,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
         ...(deps.held === undefined ? {} : { held: deps.held }),
         rng,
         features: deps.features,
-        heard: (key) => !muted && soundOn.peek() && audio.canPlay(key),
+        heard: (key) => refusedAt === null && soundOn.peek() && audio.canPlay(key),
         tasks: total,
       });
       reset();

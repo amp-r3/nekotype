@@ -9,6 +9,11 @@ export const ANSWER_PAUSE_MS = 400;
  * sentence: a double tap or a held key belongs to the screen before it (P13 plan, D11; P15 plan, D10).
  */
 export const MEANING_GUARD_MS = 400;
+/**
+ * The task in the place of one by ear shows no answer for so long: a second press of `can't listen
+ * now` would count as `I don't know`, which the same key and button then mean.
+ */
+export const REFUSAL_GUARD_MS = 400;
 /** Words of a reading session (P12 plan, D10). */
 export const READ_WORDS = 20;
 /** The rejected keys shown after the buffer, the latest (design decision 205). */

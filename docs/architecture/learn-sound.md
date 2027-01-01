@@ -13,7 +13,7 @@ Part of the [architecture description](README.md) of the current code: how `page
 
 - **The plan** is given `heard(key)`: the switch is on, `audio.canPlay(key)`, and the learner has not said in this session that they cannot listen.
 - **The task** is a case of `choiceTask` (`model/choice.ts`) with a view of its own, `listening`; `listeningOptions` of `lib/distractors.ts` picks the kana. When fewer than `CHOICE_OPTIONS` sound apart the builder gives a recall, as for a recognition.
-- **`can't listen now`** is `cannotListen()`, called by the reveal (`Esc`, the button) and by the switch turned off: it stops the sound, makes `heard` say no until the next `start()`, asks `plan.instead()` and shows its task under the same number. Nothing is recorded.
+- **`can't listen now`** is `cannotListen()`, called by the reveal (`Esc`, the button) and by the switch turned off: it stops the sound, makes `heard` say no until the next `start()`, asks `plan.instead()` and shows its task under the same number. Nothing is recorded, and `reveal()` does nothing for `REFUSAL_GUARD_MS` after it.
 - **Two cards to compare.** In `waiting`, `choose(index)` of a task by ear plays the kana of the chosen card or of the right one (`compare`) and nothing for another, with the switch off too. So the digits reach `choose` there.
 - **The screen** is `KanaTask kind="recognition"` with `options.ear`: its stage is `listeningStage` of `ui/session-parts.tsx`, the button and after a wrong choice the romaji, and the marked `OptionCard`s have `plays`.
 
