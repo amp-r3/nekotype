@@ -20,11 +20,13 @@ Every commit and pull request must satisfy `pnpm run verify`, which CI also runs
    - `playwright test`: Chromium and WebKit (iPhone 13 emulation) against the production bundle (`vite build` into `dist-e2e`, served by `vite preview` on a port of its own, 5273; ADR 045);
    - the sync tests (`playwright.sync.config.ts`, `e2e/sync/`): Chromium against `wrangler pages dev` with the real API, a local D1 and a fake OAuth provider, on port 5274 (ADR 091).
 
+`pnpm run verify:quick` is steps 1–7 in three lanes at once ([ADR 144](../adr/144-ci-splits-its-longest-jobs-and-the-local-check-runs-in-lanes.md)): `lint`, `test`, and the other five one after another (`verify:rest`). pnpm marks each line of output with its lane, and a step that fails stops the other lanes. `pnpm run verify:static` is the same without the unit tests.
+
 `apps/api` takes part in every step that applies to it: its tests run in the Workers runtime on a local D1 (`@cloudflare/vitest-plugin`, [ADR 083](../adr/083-api-package-and-pages-configuration.md)), so `pnpm test` needs no network and no Cloudflare account. In CI, the migrations are applied to the preview database before a preview deployment and to production before the production deployment, and the smoke test requests `/api/unknown` and `/api/me` on every deployment, and `/api/auth/google`: a redirect to Google on production (`--production`), a `404` on a preview.
 
 ## The latency test and the cost tests
 
-`pnpm run e2e:latency` (`playwright.latency.config.ts`) is not part of `verify`: it runs in a CI job of its own ([when it runs](../spec/quality.md#latency-measurement)). It takes a probe build (`pnpm run build:probe`, `vite preview`) with 4× CPU throttling.
+`pnpm run e2e:latency` (`playwright.latency.config.ts`) is not part of `verify`: it runs in two CI jobs of its own ([when it runs](../spec/quality.md#latency-measurement)). It takes a probe build (`pnpm run build:probe`, `vite preview`) with 4× CPU throttling.
 
 - **Keystrokes.** Over two learning sessions of recall, of words of 8 to 10 kana and of a fluency run each, it checks the p95 budgets and a ceiling on the worst keystroke (ADR 043, 048, 095). The test puts its own words in place of the shipped chunk (`e2e/lib/words.ts`, P9 PRs 17 and 20).
 - **The model:** `model-cost.spec.ts` times the fold and the forecast.
@@ -39,7 +41,10 @@ CI does not run the same steps for every change ([ADR 097](../adr/097-ci-scope-a
 - **The scope of a change.** A `scope` job (`apps/web/scripts/ci-scope.mjs`) reads the changed files: Markdown files only need `format:check` and `docs:check`; a change to `apps/api` alone skips the Chromium and WebKit tests; `apps/bench` and `packages/content` skip every browser test; any other path runs everything.
 - **A tree verified once.** A pull request run that passes uploads the artifact `verified-<git tree hash>`. A push to `main` whose tree has that artifact (from a run of this repository, not expired) builds, deploys and smoke-tests without repeating the tests and the latency test. A push to `main` with any other tree runs everything, and `workflow_dispatch` too.
 - **Markdown on `main`.** A push to `main` of Markdown files only starts no run at all (`paths-ignore: ['**.md']`, the same rule as `docsOnly`): it would deploy nothing, and as the newer run of the `pages-<ref>` concurrency group it would cancel the deployment of the push before it.
-- **The jobs.** The steps in `deploy.yml` are the steps of `verify` one by one, and `app/ci-scope.test.ts` keeps them equal to the scripts. They run as parallel jobs ([ADR 098](../adr/098-parallel-ci-jobs.md)): `checks` (`verify:quick`, on the plain runner), `e2e-web`, `e2e-sync` and `latency` (in the Playwright image, each building the bundle it tests), and `deploy`, which waits for all of them and runs when none failed.
+- **The jobs.** The steps in `deploy.yml` are the steps of `verify`, and `app/ci-scope.test.ts` keeps them equal to the scripts. They run as parallel jobs ([ADR 098](../adr/098-parallel-ci-jobs.md), [144](../adr/144-ci-splits-its-longest-jobs-and-the-local-check-runs-in-lanes.md)):
+  - `static` (`verify:static`), `unit-1` (the unit tests of `apps/web`) and `unit-2` (those of the other packages), on the plain runner;
+  - `e2e-web-1` and `-2` (a shard each), `e2e-sync`, `latency-1` and `-2` (a shard each), in the Playwright image, each building the bundle it tests;
+  - `deploy`, which needs each of them by name and runs when none failed or was cancelled.
 
 Git hooks run the same checks earlier (`pre-commit`: no commit to `main`, Prettier and ESLint on staged files; `commit-msg`: the form of the message; `pre-push`: `verify:quick`, which is `verify` without the browser tests).
 
