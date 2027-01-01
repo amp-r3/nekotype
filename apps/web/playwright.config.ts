@@ -25,7 +25,9 @@ export default defineConfig({
     /home-cost\.spec\.ts/,
     /[\\/]sync[\\/]/,
   ],
-  timeout: 30000,
+  // A whole session in real time does not fit: a test that plays one owns the clock of its page
+  // (e2e/lib/clock.ts). A test that needs longer gives its reason in app/e2e-time.test.ts (ADR 145).
+  timeout: 15_000,
   expect: {
     timeout: 5000,
   },

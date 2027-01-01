@@ -124,7 +124,7 @@ It **fails** on:
 - a phase plan named, in the code or in a maintained document, by a path where it no longer is. The applied D1 migrations are left as they are;
 - a fact of the spec that the code contradicts (`scripts/docs-facts.mjs`):
   - a constant that a maintained document, the history aside, gives with its value, written as `SESSION_TASKS` = 30, `CHOICE_OPTIONS` − 1 = 3 or `REPLAN_MS` (60 s), and that has another value in the code or is not there. Only these three forms are read: give the value of a constant in one of them;
-  - a limit in the table of [Budgets](spec/quality.md#budgets) that is not the one of `check-budget.mjs`, or a row of the table that is gone;
+  - a limit in the table of [Budgets](spec/quality.md#budgets) that is not the one of `check-budget.mjs`, or of `deploy.yml` for the time of the checks, or a row of the table that is gone;
   - a table or an index of the [D1 schema](spec/backend.md#d1-schema) that differs from what the migrations leave.
 
 The table of accepted input in [Input engine rules](spec/engine.md) is compared with its golden tests by review only.

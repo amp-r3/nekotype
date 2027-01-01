@@ -44,7 +44,8 @@ CI does not run the same steps for every change ([ADR 097](../adr/097-ci-scope-a
 - **The jobs.** The steps in `deploy.yml` are the steps of `verify`, and `app/ci-scope.test.ts` keeps them equal to the scripts. They run as parallel jobs ([ADR 098](../adr/098-parallel-ci-jobs.md), [144](../adr/144-ci-splits-its-longest-jobs-and-the-local-check-runs-in-lanes.md)):
   - `static` (`verify:static`), `unit-1` (the unit tests of `apps/web`) and `unit-2` (those of the other packages), on the plain runner;
   - `e2e-web-1` and `-2` (a shard each), `e2e-sync`, `latency-1` and `-2` (a shard each), in the Playwright image, each building the bundle it tests;
-  - `deploy`, which needs each of them by name and runs when none failed or was cancelled.
+  - `deploy`, which needs each of them by name and deploys when none failed or was cancelled. Anywhere but on `main` it also starts when one did, and its first step fails: `main` requires this job alone, and GitHub counts a skipped one as passed ([ADR 145](../adr/145-the-checks-have-a-time-budget-and-a-red-one-blocks-the-merge.md)).
+- **The time of a run.** `scope` records when it starts, and the last step of `deploy` in a pull request warns when the run is over [its budget](../spec/quality.md#budgets). A second attempt is not measured.
 
 Git hooks run the same checks earlier (`pre-commit`: no commit to `main`, Prettier and ESLint on staged files; `commit-msg`: the form of the message; `pre-push`: `verify:quick`, which is `verify` without the browser tests).
 
@@ -52,3 +53,4 @@ Git hooks run the same checks earlier (`pre-commit`: no commit to `main`, Pretti
 
 - `@playwright/test` is a `devDependency` of `apps/web`, invoked via `pnpm run e2e` and run as the last step of `pnpm run verify`, locally and in CI (Chromium, and WebKit in mobile emulation; CI takes the browsers from the Playwright image, ADR 054).
 - The tests in `apps/web/e2e/` cover browser-native behaviour: the input source on recall (layout and IME notices, keys that belong to the browser), a learning session by keyboard and by tap (`learn-session.spec.ts`), a word and its error over a phone's keyboard (`learn-words.spec.ts`), a fluency run (`fluency.spec.ts`), the placement test from the first visit (`placement.spec.ts`), a reading session that leaves the log as it was (`reading.spec.ts`), the word card from the summary and from the kana details, the home and `/progress`, `listen` of the kana details (`sound.spec.ts`), the tasks by ear (`listening.spec.ts`), routes and the lazy chunks, and the sync flows (`e2e/sync/`, the report dialog among them).
+- **Their time.** Each configuration sets [the limit of a test](../spec/quality.md#tests). `app/e2e-time.test.ts` reads the files of `e2e/` and compares the fixed waits (`waitForTimeout`, timers, a `delay` between keys) and the raised limits with its list of reasons.

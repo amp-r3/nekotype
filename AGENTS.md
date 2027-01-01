@@ -55,7 +55,9 @@ A keystroke of a recall task renders no component (at most one when it finishes 
 
 ## Testing
 
-- Write an e2e test only for what needs a real browser (focus, IME, layout, the production bundle): they are slow, and a unit test covers the rest.
+- Write an e2e test only for what needs a real browser (focus, IME, layout, the production bundle): they are slow, and a unit test covers the rest. A test that plays a session calls `ownClock` (`e2e/lib/clock.ts`).
+- Before adding a test, break the behaviour on purpose: if a test already fails, add none. Test a rule once, at its lowest layer; the screen tests only what it adds. Write no test for a constant, a removed feature, or what types, lint or `docs:check` already report.
+- A test that something does not happen first waits for the moment by which it would have happened.
 - Fix the code, not the test, unless the spec has changed the behaviour the test encodes; then cite the spec item in the commit message.
 
 ## Data and deployment
