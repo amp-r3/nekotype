@@ -19,7 +19,7 @@ const text = (row: ReturnType<typeof detailsRows>[number]): string =>
   row.value.map((run) => run.text).join('');
 
 describe('detailsRows', () => {
-  it('gives the five rows of decision 147 in order', () => {
+  it('gives the rows of decision 147 in order, then the one by ear', () => {
     const rows = detailsRows(view(KEY_A), T0);
     expect(rows.map((row) => row.id)).toEqual([
       'state',
@@ -27,6 +27,7 @@ describe('detailsRows', () => {
       'recall',
       'mixups',
       'recognition',
+      'listening',
     ]);
     expect(rows.map((row) => row.caption)).toEqual([
       'state',
@@ -34,6 +35,7 @@ describe('detailsRows', () => {
       'recall',
       'mixed up with',
       'recognition',
+      'by ear',
     ]);
   });
 
@@ -64,6 +66,26 @@ describe('detailsRows', () => {
     expect(text(rows[2] ?? never())).toBe('no recall answers yet');
     expect(text(rows[3] ?? never())).toBe('none yet');
     expect(text(rows[4] ?? never())).toBe('no answers yet');
+  });
+
+  it('counts the answers by ear apart from the recognitions', () => {
+    const none = detailsRows(view(KEY_A), T0)[5];
+    expect(none?.id).toBe('listening');
+    expect(text(none ?? never())).toBe('no answers yet');
+    const heard = viewOfEvents([
+      intro(KEY_I, { at: T0 }),
+      ...Array.from({ length: 18 }, (_, n) =>
+        answer(KEY_I, {
+          at: T0 + 1000 * (n + 1),
+          task: 'listening',
+          ok: n >= 4,
+          wrong: n >= 4 ? null : KEY_A,
+        }),
+      ),
+    ]);
+    const rows = detailsRows(heard.kana.get(KEY_I) ?? never(), T0 + 60_000);
+    expect(text(rows[4] ?? never())).toBe('no answers yet');
+    expect(text(rows[5] ?? never())).toBe('78% · 14 of 18, all time');
   });
 
   it('names the window of the accuracy, the number of answers it is taken over', () => {

@@ -60,8 +60,11 @@ export function fakeAudio() {
   };
 }
 
-/** The sound of a session in a test: the provider and the switch. */
-export function fakeSound(on = true) {
+/**
+ * The sound of a session in a test: the provider and the switch. Off, as in the browser tests: on, a
+ * listening takes the place of half the recognitions, so only a test of the sound turns it on.
+ */
+export function fakeSound(on = false) {
   const soundOn = signal(on);
   return {
     audio: fakeAudio(),

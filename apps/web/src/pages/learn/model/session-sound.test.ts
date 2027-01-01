@@ -1,5 +1,5 @@
 import { effect } from '@preact/signals';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DAY_MS } from '@nekotype/model';
 import type { WordEntry } from '@nekotype/model/session';
 import { wordEntry } from '@nekotype/model/session';
@@ -25,7 +25,7 @@ import {
   seededRng,
   wordsOf,
 } from '../lib/test-util';
-import { ANSWER_PAUSE_MS } from '../lib/constants';
+import { ANSWER_PAUSE_MS, REFUSAL_GUARD_MS, SESSION_FEATURES } from '../lib/constants';
 import { createLearnSession } from './session';
 import type { LearnSession, LearnSessionDeps, TaskPort, TaskView } from './session';
 
@@ -143,8 +143,10 @@ function answer(session: LearnSession, task: TaskView, how: How): void {
     case 'recognition':
     case 'contrast':
     case 'transfer':
+    case 'listening':
       session.choose(
-        how === 'right'
+        // `can't listen now` has tests of its own.
+        how === 'right' || (task.kind === 'listening' && how === 'revealed')
           ? task.options.indexOf(task.key)
           : task.options.findIndex((each) => each !== task.key),
       );
@@ -216,9 +218,10 @@ describe('what is heard in a learning session', () => {
         seedLog: learned(...HIRAGANA),
         words: wordsOf(['あい', 'ねこ', 'いぬ', 'さけ', 'たこ']),
       })),
-      { seedLog: learned(...HIRAGANA, 'が', 'ぎ') },
-      // From zero: introductions.
-      {},
+      // が and ぎ are still to be learned: a build, or by ear.
+      ...[1, 2, 3, 4].map((seed) => ({ seed, seedLog: learned(...HIRAGANA, 'が', 'ぎ') })),
+      // From zero: introductions, then the first choices.
+      ...[7, 8, 9].map((seed) => ({ seed })),
     ];
     for (const options of plays) {
       const env = await setup(options);
@@ -228,23 +231,39 @@ describe('what is heard in a learning session', () => {
         env.sound.play.mockClear();
         const own = 'key' in task ? task.key : null;
         const silent = ['word', 'run', 'rule'].includes(task.kind);
-        const now = task.kind === 'introduction' ? 'shown' : 'answered';
+        const now =
+          task.kind === 'introduction'
+            ? ['shown']
+            : task.kind === 'listening'
+              ? ['shown', ...(how === 'wrong' ? ['answered'] : [])]
+              : ['answered'];
         expect(played, `${task.kind}, ${how}, ${step}`).toEqual(
-          silent || step !== now ? [] : [[own, step === 'shown']],
+          silent || !now.includes(step) ? [] : [[own, step === 'shown']],
         );
         heard.set(task.kind, (heard.get(task.kind) ?? new Set()).add(how));
       });
     }
     expect([...heard.keys()].sort()).toEqual(
-      expect.arrayContaining(['build', 'introduction', 'recall', 'recognition', 'run', 'word']),
+      expect.arrayContaining([
+        'build',
+        'introduction',
+        'listening',
+        'recall',
+        'recognition',
+        'run',
+        'word',
+      ]),
     );
-    for (const kind of ['recall', 'recognition']) expect(heard.get(kind)?.size, kind).toBe(3);
+    for (const kind of ['listening', 'recall', 'recognition'])
+      expect(heard.get(kind)?.size, kind).toBe(3);
   });
 
   it('is nothing by itself while the switch is off', async () => {
     const env = await setup({ seedLog: learned(...VOWELS), on: false });
     env.session.start();
-    play(env);
+    play(env, (task) => {
+      expect(task.kind).not.toBe('listening');
+    });
     expect(env.session.phase.value).toBe('summary');
     expect(env.sound.play).not.toHaveBeenCalled();
   });
@@ -353,6 +372,250 @@ describe('`listen again` (acceptance 6)', () => {
   });
 });
 
+describe('a task by ear', () => {
+  type Env = Awaited<ReturnType<typeof setup>>;
+  type Listening = Extract<TaskView, { kind: 'listening' }>;
+  const heard = (env: Env): readonly LearnKanaKey[] =>
+    env.sound.play.mock.calls.map(([each]) => each);
+
+  /** Plays on, right, to the next task by ear; null when the session has no other. */
+  function nextByEar(env: Env): Listening | null {
+    const { line, session } = env;
+    for (let n = 0; !ENDED.includes(session.phase.value); n++) {
+      if (n > 200) throw new Error('the session does not end');
+      const task = session.task.value;
+      if (task === null) throw new Error('no task');
+      if (session.phase.value === 'waiting') {
+        session.advance();
+        continue;
+      }
+      if (task.kind === 'listening') return task;
+      session.attach(noPort);
+      line.pass(300);
+      answer(session, task, 'right');
+      line.pass(ANSWER_PAUSE_MS);
+    }
+    return null;
+  }
+
+  /** A session whose first task by ear is on screen, for a kana of `wanted`; its sound not yet heard. */
+  async function byEar(
+    options: Options = {},
+    wanted: (key: LearnKanaKey) => boolean = () => true,
+  ): Promise<{ readonly env: Env; readonly task: Listening }> {
+    for (let seed = 1; seed < 80; seed++) {
+      const env = await setup({ seed, ...options });
+      const recorded = vi.spyOn(env.store, 'recordAnswer');
+      env.session.start();
+      const task = nextByEar(env);
+      if (task === null || !wanted(task.key)) continue;
+      env.sound.play.mockClear();
+      env.sound.stop.mockClear();
+      recorded.mockClear();
+      return { env, task };
+    }
+    throw new Error('no such task by ear');
+  }
+  const isGa = (each: LearnKanaKey): boolean => each === key('が');
+  /** か is learned and が introduced: が is next to be learned. */
+  const withGa: Options = {
+    seedLog: (store, clock) => {
+      learned(...HIRAGANA)(store, clock);
+      store.introduce(key('が'));
+      clock.time += 60_000;
+    },
+  };
+
+  it('is heard as it appears, after the last sound, and its time runs from there', async () => {
+    const { env, task } = await byEar();
+    env.sound.left.mockReturnValue(120);
+    env.session.attach(noPort);
+    env.line.pass(119);
+    expect(heard(env)).toEqual([]);
+    env.line.pass(1);
+    expect(heard(env)).toEqual([task.key]);
+    expect(env.session.hears.value).toBe(true);
+    env.line.pass(500);
+    env.session.listen();
+    expect(heard(env)).toEqual([task.key, task.key]);
+    env.line.pass(400);
+    env.session.choose(task.options.indexOf(task.key));
+    env.line.pass(0);
+    expect(env.store.recordAnswer).toHaveBeenCalledExactlyOnceWith({
+      task: 'listening',
+      key: task.key,
+      ok: true,
+      ms: 900,
+      hint: false,
+      wrong: null,
+      alt: null,
+      misses: 0,
+    });
+    // Right: nothing more is heard, and the session goes on by itself.
+    env.line.pass(ANSWER_PAUSE_MS);
+    expect(heard(env)).toEqual([task.key, task.key]);
+    expect(env.session.task.value?.n).toBe(task.n + 1);
+  });
+
+  it('answered before its sound has started took no time', async () => {
+    const { env, task } = await byEar();
+    env.sound.left.mockReturnValue(120);
+    env.session.attach(noPort);
+    env.line.pass(50);
+    env.session.choose(task.options.indexOf(task.key));
+    env.line.pass(0);
+    expect(env.store.recordAnswer).toHaveBeenCalledWith(expect.objectContaining({ ms: 0 }));
+    env.line.pass(300);
+    expect(heard(env)).toEqual([]);
+  });
+
+  it('plays the right kana after a wrong choice, then the one of each marked card', async () => {
+    const { env, task } = await byEar();
+    env.session.attach(noPort);
+    env.line.pass(600);
+    const right = task.options.indexOf(task.key);
+    const wrong = (right + 1) % 4;
+    const chosen = task.options[wrong];
+    env.sound.play.mockClear();
+    env.session.choose(wrong);
+    expect(heard(env)).toEqual([task.key]);
+    // A key handler starts only a sound that is ready.
+    expect(env.sound.play.mock.calls[0]?.[1]).toBeUndefined();
+    env.line.pass(0);
+    expect(env.store.recordAnswer).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ task: 'listening', ok: false, wrong: chosen, ms: 600 }),
+    );
+    expect(env.session.phase.value).toBe('waiting');
+    expect(env.session.feedback.value?.pair?.kind).toBe('chosen');
+    expect(env.session.hears.value).toBe(false);
+
+    // The switch does not matter: the learner asks for it.
+    env.session.toggleSound();
+    env.sound.play.mockClear();
+    for (const index of [0, 1, 2, 3]) env.session.choose(index);
+    expect(new Set(heard(env))).toEqual(new Set([task.key, chosen]));
+    expect(heard(env)).toHaveLength(2);
+    env.session.choose(wrong);
+    expect(heard(env).at(-1)).toBe(chosen);
+    // One that is not in may come late, until the session goes on.
+    const late = env.sound.play.mock.lastCall?.[1];
+    expect(late?.()).toBe(true);
+    expect(env.store.recordAnswer).toHaveBeenCalledTimes(1);
+    env.session.advance();
+    expect(late?.()).toBe(false);
+  });
+
+  describe("`can't listen now` (acceptance 5)", () => {
+    const refusals: readonly (readonly [string, (session: LearnSession) => void])[] = [
+      [
+        'Esc',
+        (session) => {
+          session.handleIntent({ kind: 'reveal' });
+        },
+      ],
+      [
+        'the button',
+        (session) => {
+          session.reveal();
+        },
+      ],
+      [
+        'the switch',
+        (session) => {
+          session.toggleSound();
+        },
+      ],
+    ];
+
+    it.each(refusals)(
+      'by %s asks が without sound, and nothing is recorded',
+      async (by, refuse) => {
+        const { env, task } = await byEar(withGa, isGa);
+        env.sound.left.mockReturnValue(120);
+        env.session.attach(noPort);
+        env.line.pass(0);
+        const before = env.store.view.value?.kana.get(task.key);
+        refuse(env.session);
+        expect(env.session.task.value).toMatchObject({
+          kind: 'build',
+          key: key('が'),
+          parts: ['か', '゛'],
+          n: task.n,
+          round: null,
+        });
+        expect(env.session.phase.value).toBe('task');
+        expect(env.session.notice.value.kind).toBe('none');
+        // The sound that waited never comes.
+        env.line.pass(500);
+        expect(heard(env)).toEqual([]);
+        expect(env.sound.stop).toHaveBeenCalled();
+        expect(env.store.recordAnswer).not.toHaveBeenCalled();
+        expect(env.store.view.value?.kana.get(task.key)).toEqual(before);
+        expect(env.session.misses.value).not.toContain(task.n - 1);
+        expect(env.soundOn.value).toBe(by !== 'the switch');
+        // None by ear until the session ends, also with the switch turned on again.
+        if (!env.soundOn.value) env.session.toggleSound();
+        env.sound.left.mockReturnValue(0);
+        env.sound.play.mockClear();
+        expect(nextByEar(env)).toBeNull();
+        expect(env.session.phase.value).toBe('summary');
+        // The other sounds go on.
+        expect(heard(env).length).toBeGreaterThan(0);
+      },
+    );
+
+    it('pressed twice does not say `I do not know` of the task in its place', async () => {
+      const { env } = await byEar(withGa, isGa);
+      env.session.attach(noPort);
+      env.session.handleIntent({ kind: 'reveal' });
+      env.session.attach(noPort);
+      env.line.pass(REFUSAL_GUARD_MS - 1);
+      env.session.handleIntent({ kind: 'reveal' });
+      env.session.reveal();
+      expect(env.session.notice.value.kind).toBe('none');
+      env.line.pass(1);
+      env.session.reveal();
+      expect(env.session.notice.value.kind).toBe('revealed');
+    });
+
+    it('lasts for one session', async () => {
+      const { env } = await byEar();
+      env.session.attach(noPort);
+      env.session.reveal();
+      expect(nextByEar(env)).toBeNull();
+      let again = 0;
+      for (let n = 0; n < 5; n++) {
+        env.session.start();
+        if (nextByEar(env) !== null) again += 1;
+        env.session.leave();
+      }
+      expect(again).toBeGreaterThan(0);
+    });
+
+    it('is not what the switch does at another moment: the tasks by ear come back with it', async () => {
+      let back = 0;
+      for (let seed = 1; seed <= 8; seed++) {
+        const env = await setup({ seed, seedLog: learned(...VOWELS) });
+        env.session.start();
+        expect(env.session.task.value?.kind).not.toBe('listening');
+        env.session.toggleSound();
+        env.session.toggleSound();
+        if (nextByEar(env) !== null) back += 1;
+      }
+      expect(back).toBeGreaterThan(0);
+    });
+  });
+
+  it('is not given while its sound cannot be heard', async () => {
+    for (let seed = 1; seed <= 8; seed++) {
+      const env = await setup({ seed });
+      env.sound.canPlay.mockReturnValue(false);
+      env.session.start();
+      expect(nextByEar(env)).toBeNull();
+    }
+  });
+});
+
 describe('the switch and the end of a session', () => {
   it('turned off stops the sound and what waits; turned on the next task is heard', async () => {
     const env = await setup();
@@ -436,9 +699,15 @@ describe('the other sessions', () => {
 });
 
 describe('nothing waits for a sound (acceptance 8)', () => {
+  // A task by ear, which only a sound that plays brings, would change the plan.
+  const words = {
+    ...noWords,
+    features: new Set([...SESSION_FEATURES].filter((feature) => feature !== 'listening')),
+  };
+
   /** When each phase began, from the start of the session, and with which task. */
   async function phases(options: Options): Promise<readonly string[]> {
-    const env = await setup({ seedLog: learned(...VOWELS), ...options });
+    const env = await setup({ seedLog: learned(...VOWELS), words, ...options });
     const start = env.line.time;
     const seen: string[] = [];
     const stop = effect(() => {

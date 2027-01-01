@@ -38,7 +38,12 @@ import type {
 import type { KanaWordMark } from '@/shared/ui/kana-word';
 import type { StrokeChunk, StrokeGlyph } from '@/shared/ui/strokes';
 import type { Strictness } from '../lib/prompt';
-import { ANSWER_PAUSE_MS, MEANING_GUARD_MS, SESSION_TASKS } from '../lib/constants';
+import {
+  ANSWER_PAUSE_MS,
+  REFUSAL_GUARD_MS,
+  MEANING_GUARD_MS,
+  SESSION_TASKS,
+} from '../lib/constants';
 import { promised } from '../lib/feedback';
 import type { Feedback, TaskError } from '../lib/feedback';
 import { summarize } from '../lib/summary';
@@ -173,6 +178,15 @@ export type TaskView =
       readonly key: LearnKanaKey;
       /** The hiragana shown, as the prompt. */
       readonly from: LearnKanaKey;
+      readonly options: readonly LearnKanaKey[];
+    }
+  | {
+      /** The kana is played and picked from four (learning-sound.md, "Listening"). */
+      readonly kind: 'listening';
+      readonly n: number;
+      readonly round: RoundPlace | null;
+      /** The kana asked, which the page must not name before the answer. */
+      readonly key: LearnKanaKey;
       readonly options: readonly LearnKanaKey[];
     }
   | {
@@ -685,11 +699,15 @@ export interface LearnSession {
   attach: (port: TaskPort) => void;
   handleIntent: (intent: KeyIntent) => void;
   /**
-   * A typed task: shows the romaji (Esc, the button on a touch screen, or Enter after a rejected
-   * key); counts as an error.
+   * Esc, or the button on a touch screen. A typed task, by Enter after a rejected key too: shows the
+   * romaji; counts as an error. A task by ear: `can't listen now`, the same kana asked without sound
+   * in its place, nothing recorded and no other by ear until the session ends.
    */
   reveal: () => void;
-  /** A choice: the option at `index`. */
+  /**
+   * A choice: the option at `index`. After a wrong one of a task by ear: plays the kana of the card
+   * chosen or of the right one, also with the switch off.
+   */
   choose: (index: number) => void;
   /**
    * A held answer or a screen of its own: on to the word's next screen or to the next task. A screen
@@ -702,7 +720,7 @@ export interface LearnSession {
   readonly hears: ReadonlySignal<boolean>;
   /** The sound of the task on screen again (`listen again`); nothing while `hears` is false. */
   listen: () => void;
-  /** Turns the switch of the sound; off, it stops the sound. */
+  /** Turns the switch of the sound; off, it stops the sound, and is `can't listen now` of a task by ear. */
   toggleSound: () => void;
   /** The tab was hidden during a task: it starts over. */
   restart: () => void;
@@ -756,6 +774,8 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   let unheard: LearnKanaKey | null = null;
   /** The sound of a task that waits for the end of the last one. */
   let soundTimer: TimeoutHandle | null = null;
+  /** When `can't listen now` was said: no task by ear until the session ends. */
+  let refusedAt: number | null = null;
   /** Shows the round's first task, or the closing word, which stands behind its screen. */
   let pending: (() => void) | null = null;
   /** The screens of an answered word still to show. */
@@ -841,7 +861,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     audio.play(key, () => run === of && phase.peek() === 'task');
   };
 
-  // An introduction is heard as it appears, after the end of the last sound.
+  // An introduction and a task by ear are heard as they appear, after the end of the last sound.
   const playShown = (key: LearnKanaKey, wait: number, of: TaskRun): void => {
     soundTimer = scheduler.setTimeout(() => {
       soundTimer = null;
@@ -871,6 +891,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     typedErrors.length = 0;
     mixups.length = 0;
     readWords.length = 0;
+    refusedAt = null;
     sentences = null;
     misses.value = [];
     roundMisses.value = [];
@@ -1206,8 +1227,42 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     present(next);
   }
 
+  /** A task by ear waits for its answer. */
+  const asksByEar = (): boolean => phase.peek() === 'task' && task.peek()?.kind === 'listening';
+
+  // `can't listen now`: the task the plan gives without sound, for the same kana, under the same
+  // number. Nothing is recorded.
+  const cannotListen = (): void => {
+    refusedAt = clock.now();
+    silence();
+    const state = store.liveModelState();
+    const next =
+      plan === null || state === null
+        ? null
+        : plan.instead({ state, stats: store.stats() }, clock.now());
+    if (next === null) showNext();
+    else present(next);
+  };
+
+  // After a wrong choice of a task by ear the two marked cards play their kana, to be compared. The
+  // learner asks for it, so the switch does not matter and a sound that is not in may come late.
+  const compare = (index: number): void => {
+    const view = task.peek();
+    const marks = choice.peek();
+    if (view?.kind !== 'listening' || marks === null) return;
+    const key = view.options[index];
+    if (key === undefined || (index !== marks.index && index !== marks.right)) return;
+    const of = run;
+    audio.play(key, () => run === of && phase.peek() === 'waiting');
+  };
+
   const reveal = (): void => {
     if (run === null || !attached || phase.value !== 'task') return;
+    if (asksByEar()) {
+      cannotListen();
+      return;
+    }
+    if (refusedAt !== null && clock.now() - refusedAt < REFUSAL_GUARD_MS) return;
     const answer = run.reveal();
     if (answer !== null) notice.value = { kind: 'revealed', ...answer };
   };
@@ -1296,6 +1351,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
         ...(deps.held === undefined ? {} : { held: deps.held }),
         rng,
         features: deps.features,
+        heard: (key) => refusedAt === null && soundOn.peek() && audio.canPlay(key),
         tasks: total,
       });
       reset();
@@ -1400,6 +1456,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     reveal,
 
     choose(index) {
+      if (phase.peek() === 'waiting') compare(index);
       if (run === null || !attached || phase.value !== 'task') return;
       run.choose(index);
     },
@@ -1424,7 +1481,9 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     toggleSound() {
       const on = !soundOn.peek();
       deps.setSound(on);
-      if (!on) silence();
+      if (on) return;
+      silence();
+      if (asksByEar()) cannotListen();
     },
 
     restart() {

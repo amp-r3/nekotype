@@ -6,7 +6,7 @@ import { locale, t, tPlural } from '@/shared/i18n';
 export type DetailsRun = { readonly text: string; readonly kana?: true };
 
 export type DetailsRow = {
-  readonly id: 'state' | 'memory' | 'recall' | 'mixups' | 'recognition';
+  readonly id: 'state' | 'memory' | 'recall' | 'mixups' | 'recognition' | 'listening';
   readonly caption: string;
   readonly value: readonly DetailsRun[];
   /** The memory row only: the stability against the 21 days of mastery, 0 to 1. */
@@ -75,22 +75,15 @@ function mixupsRow(view: KanaView): DetailsRow {
   return { id: 'mixups', caption, value };
 }
 
-function recognitionRow(view: KanaView): DetailsRow {
-  const caption = t('details.row.recognition');
-  if (view.recognitions === 0) {
-    return { id: 'recognition', caption, value: text(t('details.noRecognition')) };
-  }
-  const ok = view.recognitions - view.recognitionErrors;
+/** The share of right answers among all the choices of a kind: of a kana read, or heard. */
+function choicesRow(id: 'recognition' | 'listening', total: number, errors: number): DetailsRow {
+  const caption = t(`details.row.${id}`);
+  if (total === 0) return { id, caption, value: text(t('details.noRecognition')) };
+  const ok = total - errors;
   return {
-    id: 'recognition',
+    id,
     caption,
-    value: text(
-      t('details.recognition', {
-        accuracy: percent(ok / view.recognitions),
-        ok,
-        total: view.recognitions,
-      }),
-    ),
+    value: text(t('details.recognition', { accuracy: percent(ok / total), ok, total })),
   };
 }
 
@@ -101,6 +94,7 @@ export function detailsRows(view: KanaView, now: number): readonly DetailsRow[] 
     memoryRow(view),
     recallRow(view),
     mixupsRow(view),
-    recognitionRow(view),
+    choicesRow('recognition', view.recognitions, view.recognitionErrors),
+    choicesRow('listening', view.listenings, view.listeningErrors),
   ];
 }

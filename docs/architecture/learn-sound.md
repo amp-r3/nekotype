@@ -4,10 +4,18 @@ Part of the [architecture description](README.md) of the current code: how `page
 
 ## In the core
 
-- A mechanic says it twice: `BuiltTask.sound` is the kana heard when the task is shown (an introduction), and `key` of its answer the kana heard when the answer ends, null for an introduction, a word, a run and a rule.
+- A mechanic says it twice: `BuiltTask.sound` is the kana heard when the task is shown (an introduction, a task by ear), and `key` of its answer the kana heard when the answer ends, null for an introduction, a right choice by ear, a word, a run and a rule.
 - The first `attach` of a task with a `sound` waits `audio.left()` through the `Scheduler` and plays it with `late`, true while the task waits for its answer. An answer, `leave()` and the switch turned off drop what waits; the last two stop the sound too.
 - `listen()` (`listen again`) plays that sound once more, with `late` as at first, and drops the one that still waits. `hears` is the switch on, a task with a `sound` and no answer yet; Space (`lib/use-session-input.ts`) reads it. The speaker of the frame follows the switch alone, so an answer renders nothing for it, and `listen()` is then nothing.
 - `toggleSound()` turns the switch by `setSound` of the deps and reads it as `soundOn`; the core asks for no file.
+
+## A task by ear
+
+- **The plan** is given `heard(key)`: the switch is on, `audio.canPlay(key)`, and the learner has not said in this session that they cannot listen.
+- **The task** is a case of `choiceTask` (`model/choice.ts`) with a view of its own, `listening`; `listeningOptions` of `lib/distractors.ts` picks the kana. When fewer than `CHOICE_OPTIONS` sound apart the builder gives a recall, as for a recognition.
+- **`can't listen now`** is `cannotListen()`, called by the reveal (`Esc`, the button) and by the switch turned off: it stops the sound, makes `heard` say no until the next `start()`, asks `plan.instead()` and shows its task under the same number. Nothing is recorded, and `reveal()` does nothing for `REFUSAL_GUARD_MS` after it.
+- **Two cards to compare.** In `waiting`, `choose(index)` of a task by ear plays the kana of the chosen card or of the right one (`compare`) and nothing for another, with the switch off too. So the digits reach `choose` there.
+- **The screen** is `KanaTask kind="recognition"` with `options.ear`: its stage is `listeningStage` of `ui/session-parts.tsx`, the button and after a wrong choice the romaji, and the marked `OptionCard`s have `plays`.
 
 ## Loading
 

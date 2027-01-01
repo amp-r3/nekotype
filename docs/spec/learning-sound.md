@@ -1,6 +1,6 @@
 # Learning: sound
 
-How kana, words and sentences are heard, and how they are asked by ear. **Built are** [the two rows of the profile](#the-voice-and-the-switch); `listen` of [the kana details](#the-kana-details), without its row `by ear`; [what is heard in a session](#what-is-heard-in-a-session), without listening; the switch in the session line and `listen again` of an introduction; of listening the task in the session plan. The rest is planned (P10). What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
+How kana, words and sentences are heard, and how they are asked by ear. **The kana are built;** [the words and the sentences](#words-and-sentences) are planned (P10). What the phase must deliver, in which order, and its acceptance items are in [Phases](phases.md#p10--sound). Why the tasks are these is in [ADR 141](../adr/141-sound-tasks-listening-words-by-ear-and-no-dictation.md), where the sounds come from in [ADR 140](../adr/140-kana-sounds-from-designed-voices-under-cc0.md).
 
 Until P10 a learner meets every kana and word through romaji and never hears one. The kana come first (part A of the phase); [the words and the sentences](#words-and-sentences) are its part B, which waits for [a trial of the voices](phases.md#the-trial-of-the-voices).
 
@@ -27,7 +27,7 @@ The dialog of a kana ([Progress](progress.md#kana-details)) opens from the table
   - The sound loads when the dialog opens. Until it is in, and after a failure, the button is disabled, and the next opening asks again, as for `draw`.
   - It is reached with `Tab` and pressed with `Enter` or `Space`; the focus stays on it, so another press repeats the sound.
 - **Where it stands:** before `draw`, both under the mnemonic; below 640px, and at any width for a kana of two characters, in a row of their own under the boxes and the mnemonic.
-- **The row `by ear` / `на слух`,** planned (P10), after the recognition: the share of right answers of the listening tasks, as `78% · 14 of 18, all time`. Without an answer it says so, as every row does.
+- **The row `by ear` / `на слух`,** after the recognition: the share of right answers of the listening tasks, as `78% · 14 of 18, all time`. Without an answer it says so, as every row does.
 
 ぢ, づ and を sound as じ, ず and お, and their details play those files.
 
@@ -50,7 +50,7 @@ The dialog of a kana ([Progress](progress.md#kana-details)) opens from the table
 ## Listening
 
 - **The task.** The caption `which kana do you hear?` / `какую кану вы слышите?`, a large button in the place of the prompt that plays the sound again, and four kana, chosen with `1`–`4`, a click or a tap. No romaji stands anywhere before the answer, for a screen reader neither.
-- **After a right choice** the session goes on as after a recognition. **After a wrong one** the answer is held: the kana chosen and the right one have their romaji, the right one is played, and pressing either card or its number plays that kana, so the two can be compared. `Enter`, `Space`, `next` and a click elsewhere go on.
+- **After a right choice** the session goes on as after a recognition. **After a wrong one** the answer is held: the kana chosen and the right one have their romaji, the right one is played, and pressing either card or its number plays that kana, also with the switch off, so the two can be compared. The romaji of the kana asked takes the place of the button, and a pair that looks alike has its difference named, as after a recognition. `Enter`, `Space`, `next` and a click elsewhere go on.
 - **When.** Where the plan gives a learning kana a choice in place of a recall, and neither a contrast nor "hiragana or katakana?" takes that place, half of these tasks (`LISTENING_SHARE`) are listening, drawn with the session's `Rng`. So a kana with parts (が, きゃ) is asked by ear too, in place of a part of its builds. A review stays a recall.
 - **Only when it can be heard:** the switch is on, the browser lets the page play, and the sound has loaded. Otherwise the plan gives the task it gives today.
 - **The options** are introduced kana of the same track, taken in this order:
@@ -64,10 +64,10 @@ The dialog of a kana ([Progress](progress.md#kana-details)) opens from the table
 ## The controls in a session
 
 - **`listen again` / `ещё раз`:** `Space`, and a button. In an introduction, where `Space` does nothing today, and in every task by ear before its answer. On a held answer `Space` goes on, as everywhere.
-- **`can't listen now` / `не могу слушать`:** `Esc`, and a button, in every task by ear. The task the plan would give without sound takes its place, for the same kana. Nothing is recorded, no error is counted, and no other task by ear comes until the session ends. It does not turn the switch.
+- **`can't listen now` / `не могу слушать`:** `Esc`, and a button, in every task by ear. The task the plan would give without sound takes its place, for the same kana. Nothing is recorded, no error is counted, and no other task by ear comes until the session ends. For 400 ms the task in its place shows no answer, so a double press is not `I don't know`. It does not turn the switch.
 - **The switch** stands in the session line, before `leave`, of every session but the placement test, which has no sound. It is a speaker without a word, crossed when off; `sound is on` / `звук включён` or `sound is off` / `звук выключен` shows under the pointer and with the focus of the keyboard. Turned off, it stops what plays at once. It is the same switch as in the profile, and turned off during a task by ear, it does what `can't listen now` does.
 
-The switch and `listen again` of an introduction are built, the rest is planned (P10). A phone needs these controls most: on an iPhone the silent mode mutes the sound of a page, and the page cannot find out; on Android it does not mute it, so the switch and the volume of the media are what silences a session.
+A phone needs these controls most: on an iPhone the silent mode mutes the sound of a page, and the page cannot find out; on Android it does not mute it, so the switch and the volume of the media are what silences a session.
 
 ## Loading and playing
 
@@ -139,7 +139,7 @@ Each word introduced in the session comes back once in its round ([The word sess
   - **`shared/lib/audio`:** `openAudio()`, which a press calls, belongs to the first load; the player, one sound at a time, loads later.
   - **`entities/prompt`** knows the files of each voice, a chunk for a voice, and plays both on one player.
   - **The provider of a session** plays in the voice chosen when it opens; the placement test has a silent one. The core gives an introduction `late`, true until its answer, so its sound may arrive after the task; the sound of an answer has none and plays only when it is ready.
-  - **Tests by ear.** The e2e tests (`e2e/lib/learn.ts`) and the scenarios of the design build (`design/app.ts`) find the right option by the romaji on the screen, and [listening](#listening) shows none. They need a provider that plays nothing and says which kana was asked, by a way that does not put the answer into the page. The sound is on by default, so all four configurations of Playwright turn the switch off (`soundOff` of `e2e/lib/sound.ts`), or listening would take the place of the tasks the tests expect; a test of the sound turns it on.
+  - **Tests by ear.** The e2e tests (`e2e/lib/learn.ts`) and the scenarios of the design build (`design/app.ts`) find the right option by the romaji on the screen, and [listening](#listening) shows none. So they replace the audio of the page with one that plays nothing and keeps the names of the files asked for (`fakeSound` of `e2e/lib/sound.ts`), outside the page; without it a task by ear is refused. The sound is on by default, so all four configurations of Playwright turn the switch off (`soundOff` of `e2e/lib/sound.ts`), or listening would take the place of the tasks the tests expect; a test of the sound turns it on.
   - **The voice** plays when it is pressed again: `Segmented` reports each press (`onPress`), the chosen option too.
 - **Budgets** ([Budgets and quality](quality.md)): a kana file at most 10 KB, a word 20 KB, a sentence 40 KB, the last two confirmed by the trial. No sound is in the first load.
 

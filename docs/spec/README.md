@@ -30,7 +30,7 @@ This document specifies the Nekotype MVP: required behaviour, data models, inter
 | [learning-home.md](learning-home.md)           | The `/` screen and the session summary                                  |
 | [learning-words.md](learning-words.md)         | The words learned with their meanings                                   |
 | [learning-sentences.md](learning-sentences.md) | The sentences that open a reading session, their table and credits      |
-| [learning-sound.md](learning-sound.md)         | What is heard, the tasks by ear and the voices, planned (P10)           |
+| [learning-sound.md](learning-sound.md)         | What is heard, the tasks by ear and the voices                          |
 | [progress.md](progress.md)                     | The `/progress` screen, the kana details, the word card                 |
 | [content.md](content.md)                       | Content pipeline: sources, strokes, mnemonics, chunks, checks, credit   |
 | [content-selection.md](content-selection.md)   | Which words are selected, their readings and meanings                   |
@@ -46,7 +46,7 @@ Item prefixes: **D** — change from the baseline (this file); **A** — design 
 
 ## Product scope
 
-Nekotype teaches Japanese, starting with hiragana and katakana from zero, and tracks the learner's progress ([ADR 093](../adr/093-learning-only-words-in-learning.md)). Kana are practised by recall (kana → romaji), recognition (romaji → kana) and, once kana have sounds, listening (sound → kana), and kept by reviews; an adaptive knowledge model sets the pace by what the learner shows (P7).
+Nekotype teaches Japanese, starting with hiragana and katakana from zero, and tracks the learner's progress ([ADR 093](../adr/093-learning-only-words-in-learning.md)). Kana are practised by recall (kana → romaji), recognition (romaji → kana) and listening (sound → kana), and kept by reviews; an adaptive knowledge model sets the pace by what the learner shows (P7).
 
 The learning home on `/` says what to do next and why, when the next kana unlocks and what got stronger, and the kana chart moves to the progress screen (P8). Beyond recall and recognition, learning uses contrast tasks for similar kana, feedback that teaches, hiragana → katakana transfer, building composite kana, short fluency runs and a stroke-order view for every kana (P9; [ADR 099](../adr/099-learning-home-methods-and-phases-after-p6.md)), with "find the error", "hiragana or katakana?" and the rules of っ and ー, the task types interleaved in a session ([ADR 116](../adr/116-words-written-in-kana-and-varied-tasks-in-p9.md)). The sound of each kana is part of learning from the first kana, and words and sentences are heard too ([Learning: sound](learning-sound.md)). A beginner meets each kana with a mnemonic for its shape, and a placement test lets a learner who already knows kana start where they are (P11).
 

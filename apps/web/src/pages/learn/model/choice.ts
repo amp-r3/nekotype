@@ -3,7 +3,7 @@ import { CHOICE_OPTIONS } from '@nekotype/model';
 import type { LearnView } from '@nekotype/model';
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import { displayRomaji, trackOfKey } from '@/entities/learn';
-import { recognitionOptions } from '../lib/distractors';
+import { listeningOptions, recognitionOptions } from '../lib/distractors';
 import { choiceError, mismatchError, scriptError, transferError } from '../lib/feedback';
 import { shuffled } from '../lib/shuffle';
 import { typedTask } from './typed';
@@ -18,8 +18,8 @@ import type {
 } from './session';
 
 // The choice mechanic of a session (P9 plan, D21): a task answered by picking one of its options,
-// by number or by a click: a recognition, a contrast, a transfer, hiragana or katakana? and find the
-// error. The pick is recorded in the core's deferred callback, and its marks
+// by number or by a click: a recognition, a contrast, a transfer, hiragana or katakana?, find the
+// error and a listening. The pick is recorded in the core's deferred callback, and its marks
 // are drawn there with the feedback, so a choice renders once.
 
 /** The kana of a track that are not locked, for the filler of the options. */
@@ -42,7 +42,8 @@ type Settle = (
 
 /**
  * A task of `count` options whose right one is at `right`. `key` is the kana the sound plays, if any;
- * `settle` is the kind's own part: its event and what it shows after a wrong pick.
+ * `settle` is the kind's own part: its event and what it shows after a wrong pick. `byEar`: the kana
+ * was heard before the answer, so only a wrong pick plays it.
  */
 export function pickRun(
   count: number,
@@ -50,6 +51,7 @@ export function pickRun(
   key: LearnKanaKey | null,
   ctx: TaskContext,
   settle: Settle,
+  byEar = false,
 ): TaskRun {
   let port: TaskPort | null = null;
   let shownAt = 0;
@@ -69,7 +71,7 @@ export function pickRun(
       // Answered before its sound started, it took no time.
       const ms = Math.max(0, ctx.clock.now() - shownAt);
       ctx.answered({
-        key,
+        key: byEar && correct ? null : key,
         record: (store) => ({
           ...settle(store, index, correct, ms),
           choice: { index, right, correct },
@@ -84,11 +86,11 @@ function recognitionRun(
   key: LearnKanaKey,
   options: readonly LearnKanaKey[],
   ctx: TaskContext,
-  task: 'recognition' | 'contrast' | 'transfer',
+  task: 'recognition' | 'contrast' | 'transfer' | 'listening',
   alt: LearnKanaKey | null,
   from: LearnKanaKey | null = null,
 ): TaskRun {
-  return pickRun(options.length, options.indexOf(key), key, ctx, (store, index, correct, ms) => {
+  const settle: Settle = (store, index, correct, ms) => {
     const chosen = options[index] ?? key;
     const verdict = store.recordAnswer({
       task,
@@ -113,7 +115,8 @@ function recognitionRun(
           : transferError(key, chosen, from),
       mixup: correct ? null : { key, chosen },
     };
-  });
+  };
+  return pickRun(options.length, options.indexOf(key), key, ctx, settle, task === 'listening');
 }
 
 /** The scripts of hiragana or katakana?, in the order of its two cards. */
@@ -177,7 +180,7 @@ function mismatchRun(task: Extract<SessionTask, { kind: 'mismatch' }>, ctx: Task
 
 /**
  * A recall of the kana in place of a choice the screen cannot ask:
- * - a recognition or a transfer the view cannot fill: the plan gives a choice only when three
+ * - a recognition, a transfer or a listening the view cannot fill: the plan gives a choice only when three
  *   introduced kana can stand beside the answer (`CHOICE_OPTIONS`), so this is for a view that lags
  *   the plan, never a choice of one or two cards;
  * - "find the error" in a word with a particle, whose は could be `ha` or `wa`.
@@ -227,6 +230,19 @@ export function choiceTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
       const view: TaskView = { kind: 'transfer', ...base, key, from, options };
       return { view, run: recognitionRun(key, options, ctx, 'transfer', null, from) };
     }
+    case 'listening': {
+      const { key } = task;
+      const options = listeningOptions({
+        track: trackOfKey(key),
+        answer: key,
+        introduced: introducedOf(ctx.view, trackOfKey(key)),
+        confusions: ctx.view?.kana.get(key)?.confusions ?? [],
+        rng: ctx.rng,
+      });
+      if (options.length < CHOICE_OPTIONS) return asRecall(key, ctx);
+      const view: TaskView = { kind: 'listening', ...base, key, options };
+      return { view, run: recognitionRun(key, options, ctx, 'listening', null), sound: key };
+    }
     case 'script': {
       const view: TaskView = {
         kind: 'script',
@@ -254,7 +270,6 @@ export function choiceTask(task: SessionTask, ctx: TaskContext): BuiltTask | nul
     case 'introduction':
     case 'recall':
     case 'build':
-    case 'listening':
     case 'word':
     case 'rule':
     case 'fluency':

@@ -34,7 +34,7 @@ const kanaOf = (key: LearnKanaKey): string => key.slice(key.indexOf(':') + 1);
  * every answer to 2 %, each task takes 4 s and every key 250 ms. Forty sessions of hiragana from zero, two a
  * day, show that the planner neither introduces a kana before its parts are learned nor stalls.
  */
-async function simulate() {
+async function simulate(sound: boolean) {
   const clock = new Clock0();
   const timers = new Timers();
   const store = await readyStore(clock, timers);
@@ -74,7 +74,7 @@ async function simulate() {
       clock,
       scheduler: timers,
       rng,
-      ...fakeSound(),
+      ...fakeSound(sound),
       strictness: () => 'learner',
     });
     session.start();
@@ -137,24 +137,33 @@ async function simulate() {
 }
 
 describe('simulation: 40 learning sessions of hiragana from zero', () => {
-  it('never introduces a kana before its parts are learned, and does not stall', async () => {
-    const result = await simulate();
-    // Measured with seededRng(1): 53 kana introduced after 40 sessions (all 104 after 37 before
-    // ADR 131, when quick recalls within one session learned a kana; 95 after 40 before ADR 127,
-    // when a slip slower than the pace sent its kana back), none of them early, and at most two
-    // sessions in a row without a new kana.
-    expect(result.violations).toEqual([]);
-    expect(result.introduced.at(-1)).toBeGreaterThanOrEqual(45);
-    // A stall: a run of sessions that introduce nothing while the track has a kana to introduce.
-    const all = trackItems('hiragana').length;
-    let stalled = 0;
-    let longest = 0;
-    for (let i = 1; i < result.introduced.length; i++) {
-      if (result.introduced[i - 1] === all) break;
-      const grew = (result.introduced[i] ?? 0) > (result.introduced[i - 1] ?? 0);
-      stalled = grew ? 0 : stalled + 1;
-      longest = Math.max(longest, stalled);
-    }
-    expect(longest).toBeLessThanOrEqual(2);
-  });
+  // With the sound on, tasks by ear take the place of half the choices. Measured with 60 seeds in two
+  // time zones, whose days cut the sittings differently: 52.1 kana on average in place of 52.6, and a
+  // run of three sessions without a new kana is rare in both (12 of 120 and 7 of 120).
+  it.each([
+    ['without sound', false, 2],
+    ['with tasks by ear', true, 3],
+  ])(
+    'never introduces a kana before its parts are learned, and does not stall: %s',
+    async (_, sound, stall) => {
+      const result = await simulate(sound);
+      // Measured with seededRng(1) and no sound: 53 kana introduced after 40 sessions (all 104 after 37 before
+      // ADR 131, when quick recalls within one session learned a kana; 95 after 40 before ADR 127,
+      // when a slip slower than the pace sent its kana back), none of them early, and at most two
+      // sessions in a row without a new kana.
+      expect(result.violations).toEqual([]);
+      expect(result.introduced.at(-1)).toBeGreaterThanOrEqual(45);
+      // A stall: a run of sessions that introduce nothing while the track has a kana to introduce.
+      const all = trackItems('hiragana').length;
+      let stalled = 0;
+      let longest = 0;
+      for (let i = 1; i < result.introduced.length; i++) {
+        if (result.introduced[i - 1] === all) break;
+        const grew = (result.introduced[i] ?? 0) > (result.introduced[i - 1] ?? 0);
+        stalled = grew ? 0 : stalled + 1;
+        longest = Math.max(longest, stalled);
+      }
+      expect(longest).toBeLessThanOrEqual(stall);
+    },
+  );
 });

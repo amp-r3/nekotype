@@ -11,6 +11,7 @@ export const detailsRu = {
   'details.row.recall': 'вспоминание',
   'details.row.mixups': 'путали с',
   'details.row.recognition': 'узнавание',
+  'details.row.listening': 'на слух',
   'details.due': 'пора повторить',
   'details.nextReview': 'повторение: {date}',
   'details.holds.one': 'держится около {count} дня',

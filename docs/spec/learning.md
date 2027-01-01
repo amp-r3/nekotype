@@ -11,7 +11,7 @@ This file holds what the model decides: tracks, unlocking, memory and the foreca
 | [learning-placement.md](learning-placement.md) | The placement test                                                         |
 | [learning-home.md](learning-home.md)           | The `/` screen and the session summary                                     |
 | [learning-words.md](learning-words.md)         | The words learned with their meanings, and their session                   |
-| [learning-sound.md](learning-sound.md)         | What is heard, the tasks by ear and the voices, planned (P10)              |
+| [learning-sound.md](learning-sound.md)         | What is heard, the tasks by ear and the voices                             |
 
 ## Tracks
 
@@ -58,6 +58,8 @@ Three distractors are picked in this order, skipping duplicates and any kana tha
 4. from the other kana of the track, drawn at random with `Rng`.
 
 A distractor MUST be an introduced kana of the same script and MUST NOT share any accepted spelling with the correct answer in the current strictness (for example じ/ぢ, ず/づ, お/を in relaxed mode). Spellings come from `spellingsFor`. Option positions are shuffled with `Rng`. A kana the learner has not met is never an option: a beginner could only rule it out, so the choice would test elimination, not recognition. The session plan gives a recognition or a transfer only when three such kana exist (see "The mix" in [The session plan](learning-session.md#the-session-plan)), so every choice has `CHOICE_OPTIONS` = 4 options; a contrast has its own (2–4).
+
+A task by ear picks its options in another order, by what sounds alike: [Learning: sound](learning-sound.md#listening).
 
 ## Forecast
 

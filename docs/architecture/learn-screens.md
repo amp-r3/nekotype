@@ -84,6 +84,7 @@ These files of `ui/home/` are in the initial chunk; their words are in `lib/home
 
 - Contrast, hiragana or katakana? and find the error are `KanaTask kind="recognition"` with their own caption (design decisions 168, 171, 172, P9 PR 18), and `taskKind` of `ui/session-screen.tsx` maps them.
 - `KanaTask` gains `promptKana` (a kana as the prompt) and `options` (`count` 2 or 3, `large`, `find`: the classes of the options' grid); `OptionCard` gains `text` (a word in the heading face) and `sub` (the romaji under a kana).
+- A task by ear is a recognition with a stage of its own ([learn-sound.md](learn-sound.md#a-task-by-ear)).
 - A `Choice` is the position picked and the right one (`index`, `right`, `correct`), so a word that holds a kana twice has two cards of it and a script has two; the cards take their states from it.
 - The keys 1–9 reach `choose(index)`, which ignores a position the task has no card for.
 - A task's own line (a script, find the error) is a `TaskLine` of `lib/feedback.ts`, values only; the screen holds the strings.

@@ -1,8 +1,10 @@
-import { syntheticLog } from '@nekotype/model/testing';
+import { soundOf } from '@nekotype/engine';
+import { intro, syntheticLog } from '@nekotype/model/testing';
 import type { AnswerEvent, EventDraft, LearnKanaKey } from '@nekotype/shared/types';
 import { putRecord } from '../e2e/lib/app';
 import { learnedLog } from '../e2e/lib/kana';
 import { nothingDueLog, settledLog } from '../e2e/lib/reading';
+import { fakeSound } from '../e2e/lib/sound';
 import { BASIC_HIRAGANA, rulesLog } from '../e2e/lib/words';
 import { NOW, test } from './app';
 import type { App } from './app';
@@ -131,6 +133,43 @@ test('the first session', async ({ app }) => {
   await app.page.keyboard.press('Enter');
   await app.pass(500);
   await app.shot('ScreenLearn', 'kana to finish learning');
+});
+
+test('tasks by ear', async ({ app }) => {
+  await fakeSound(app.page);
+  // Four to choose from that look alike, and the others that do not.
+  const alike = ['ぬ', 'め', 'ね', 'れ'];
+  const met = [...alike, 'あ', 'い', 'う'];
+  await app.open(
+    '/',
+    met.map((kana, at) => intro(`hiragana:${kana}`, { at: NOW - HOUR + at * 1000 })),
+  );
+  await app.start();
+  await app.page.waitForLoadState('networkidle');
+  const isAlike = (heard: string): boolean => alike.some((kana) => soundOf(kana) === heard);
+  await app.playToCaption('session.caption.listening');
+  await app.shot('ScreenLesson', 'by ear');
+  await app.part('KanaTask', 'by ear', '.nk-task');
+  await app.answer();
+  await app.shot('ScreenLesson', 'by ear, right');
+  await app.goOn();
+  const plain = await app.playTo(
+    ({ heard, options }) =>
+      heard !== '' && options.some(({ label }) => !alike.includes(label) || !isAlike(heard)),
+  );
+  await app.choose(
+    (label) => soundOf(label) !== plain.heard && !(isAlike(plain.heard) && alike.includes(label)),
+  );
+  await app.shot('ScreenLesson', 'by ear, wrong');
+  await app.part('OptionCard', 'two that play their kana', '.nk-task__options');
+  await app.goOn();
+  const similar = await app.playTo(
+    ({ heard, options }) =>
+      isAlike(heard) &&
+      options.some(({ label }) => alike.includes(label) && soundOf(label) !== heard),
+  );
+  await app.choose((label) => alike.includes(label) && soundOf(label) !== similar.heard);
+  await app.shot('ScreenLesson', 'by ear, taken for a similar kana');
 });
 
 test('reviews', async ({ app }) => {

@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test as base } from '@playwright/test';
 import type { CDPSession, Locator, Page } from '@playwright/test';
-import { createEngine, engineTable } from '@nekotype/engine';
+import { createEngine, engineTable, soundOf } from '@nekotype/engine';
 import type { EventDraft, Track } from '@nekotype/shared/types';
 import sentences from '../src/entities/prompt/content/kana-sentences.json' with { type: 'json' };
 import set from '../src/entities/prompt/content/kana-words.json' with { type: 'json' };
@@ -50,6 +50,8 @@ type Task = {
   readonly sentence: string;
   readonly prompt: string;
   readonly ghost: string;
+  /** The sound heard last, in a task by ear: the page itself names its kana nowhere. */
+  readonly heard: string;
   /** The steps after the line of a sentence: the recall, then two answers, which alone go on. */
   readonly answers: boolean;
   readonly options: readonly { readonly label: string; readonly sub: string }[];
@@ -166,6 +168,10 @@ export class App {
         sentence: label('.nk-line'),
         prompt: text(root, '[data-testid="task-prompt"]'),
         ghost: label('.nk-task__ghost, .nk-word__ghost, .nk-parts__ghost'),
+        heard:
+          root.querySelector('[data-testid="task-listen"]') === null
+            ? ''
+            : ((window as { __played?: string[] }).__played?.at(-1) ?? ''),
         answers: root.classList.contains('nk-task--answers'),
         options: [...root.querySelectorAll('.nk-task__card .nk-opt')].map((option) => ({
           label: text(option, '.nk-opt__label'),
@@ -181,6 +187,7 @@ export class App {
       const track = /[ァ-ヺ]/.test(task.prompt) ? 'katakana' : 'hiragana';
       return label === this.say(`learn.track.${track}`);
     }
+    if (task.heard !== '') return soundOf(label) === task.heard;
     if (task.word !== '') return label === this.meanings.get(task.word);
     return romajiOf.get(label) === (romajiOf.get(task.prompt) ?? task.prompt);
   }
@@ -227,6 +234,14 @@ export class App {
     await this.pass(450);
     const at = task.options.findIndex((option) => this.isRight(task, option) === right);
     await this.page.keyboard.press(`Digit${String(at < 0 ? task.options.length : at + 1)}`);
+    await this.pass(20);
+  }
+
+  /** Chooses the first card that is `wanted`, by its number. */
+  async choose(wanted: (label: string) => boolean): Promise<void> {
+    const at = (await this.look())?.options.findIndex(({ label }) => wanted(label)) ?? -1;
+    if (at < 0) throw new Error('no such card');
+    await this.page.keyboard.press(`Digit${String(at + 1)}`);
     await this.pass(20);
   }
 

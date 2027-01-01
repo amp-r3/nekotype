@@ -1,9 +1,10 @@
+import { heardAs } from '@nekotype/engine';
 import { describe, expect, it } from 'vitest';
 import type { LearnKanaKey, Track } from '@nekotype/shared/types';
 import { keyOf, keysOfTrack } from '@/entities/learn';
 import { spellingsFor } from './prompt';
 import type { Strictness } from './prompt';
-import { distractorsFor, recognitionOptions } from './distractors';
+import { distractorsFor, listeningOptions, recognitionOptions } from './distractors';
 import { key, seededRng } from './test-util';
 
 const STRICTNESS: Strictness[] = ['learner', 'ime'];
@@ -205,5 +206,91 @@ describe('recognition options', () => {
       positions.add(options('hiragana', key('か'), 'learner', keys, [], seed).indexOf(key('か')));
     }
     expect(positions.size).toBe(4);
+  });
+});
+
+describe('the options of a listening task (P10, acceptance 4)', () => {
+  const listening = (
+    answer: string,
+    introduced: readonly LearnKanaKey[],
+    confusions: readonly { key: LearnKanaKey; count: number }[] = [],
+    seed = 1,
+  ): readonly LearnKanaKey[] =>
+    listeningOptions({
+      track: answer >= 'ァ' ? 'katakana' : 'hiragana',
+      answer: key(answer),
+      introduced,
+      confusions,
+      rng: seededRng(seed),
+    });
+  const SEEDS = Array.from({ length: 30 }, (_, at) => at + 1);
+  const ALL = keysOfTrack('hiragana');
+
+  it('are introduced kana of the track, four that sound apart, in every state of it', () => {
+    for (const track of ['hiragana', 'katakana'] as const) {
+      const keys = keysOfTrack(track);
+      for (let count = 4; count <= keys.length; count += 7) {
+        const introduced = keys.slice(0, count);
+        for (const answer of introduced) {
+          const list = listening(answer.slice(answer.indexOf(':') + 1), introduced);
+          expect(list).toHaveLength(4);
+          expect(list).toContain(answer);
+          expect(list.every((option) => introduced.includes(option))).toBe(true);
+          const sounds = list.map((option) => heardAs(option.slice(option.indexOf(':') + 1)));
+          expect(new Set(sounds).size, list.join(' ')).toBe(4);
+        }
+      }
+    }
+  });
+
+  it('never hold two that sound the same beside another kana: お and を, ず and づ, ヴ and ブ', () => {
+    const few = ['あ', 'い', 'お', 'を', 'ず', 'づ'].map(key);
+    for (const seed of SEEDS) {
+      const list = listening('あ', few, [], seed);
+      expect(list).toHaveLength(4);
+      expect(list.filter((each) => each === key('お') || each === key('を'))).toHaveLength(1);
+      expect(list.filter((each) => each === key('ず') || each === key('づ'))).toHaveLength(1);
+      expect(listening('ヴ', keysOfTrack('katakana'), [], seed)).not.toContain(key('ブ'));
+    }
+  });
+
+  it('have か among those of が, and one of ば and ぱ among those of は', () => {
+    const both = new Set<LearnKanaKey>();
+    for (const seed of SEEDS) {
+      expect(listening('が', ALL, [], seed)).toContain(key('か'));
+      expect(listening('か', ALL, [], seed)).toContain(key('が'));
+      expect(listening('ぎゃ', ALL, [], seed)).toContain(key('きゃ'));
+      const ofHa = listening('は', ALL, [], seed).filter(
+        (each) => each === key('ば') || each === key('ぱ'),
+      );
+      expect(ofHa).toHaveLength(1);
+      for (const each of ofHa) both.add(each);
+    }
+    expect(both.size).toBe(2);
+  });
+
+  it('take a confusion, a ゛, a look-alike, then the row', () => {
+    for (const seed of SEEDS) {
+      // さ: confused with へ most, ざ by its mark, ち the first that looks like it.
+      const mixups = [
+        { key: key('へ'), count: 3 },
+        { key: key('ふ'), count: 1 },
+      ];
+      expect([...listening('さ', ALL, mixups, seed)].sort()).toEqual(
+        ['さ', 'へ', 'ざ', 'ち'].map(key).sort(),
+      );
+      // Without the confusion the third is of its row.
+      const [third, ...more] = listening('さ', ALL, [], seed).filter(
+        (each) => !['さ', 'ざ', 'ち'].map(key).includes(each),
+      );
+      expect(more).toEqual([]);
+      expect(['し', 'す', 'せ', 'そ'].map(key)).toContain(third);
+    }
+  });
+
+  it('are fewer when fewer sounds are introduced', () => {
+    expect([...listening('お', ['お', 'を', 'あ'].map(key))].sort()).toEqual(
+      ['お', 'あ'].map(key).sort(),
+    );
   });
 });

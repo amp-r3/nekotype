@@ -253,7 +253,7 @@ describe('learning session screen', () => {
     });
 
     it('plays by Space, once for a key held down, and by the speaker, rendering nothing', async () => {
-      const env = await setup(3);
+      const env = await setup(3, undefined, undefined, noWords, fakeSound(true));
       await mount(env.session);
       await settle(env);
       const played = env.session.task.value;
@@ -285,7 +285,7 @@ describe('learning session screen', () => {
     });
 
     it('plays the kana of the task', async () => {
-      const sound = fakeSound();
+      const sound = fakeSound(true);
       const env = await setup(3, undefined, undefined, noWords, sound);
       await mount(env.session);
       await settle(env);

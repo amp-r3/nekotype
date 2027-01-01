@@ -9,7 +9,7 @@ export const profileEn = {
   'profile.learn.relaxed': 'relaxed',
   'profile.learn.strictIme': 'strict IME',
   'profile.learn.sound': 'sound',
-  'profile.learn.soundHint': 'Only on this device.',
+  'profile.learn.soundHint': 'Only on this device. Off also leaves out the tasks by ear.',
   'profile.learn.voice': 'voice',
   'profile.learn.voiceHint': 'A session already begun keeps its own voice.',
   'profile.learn.voice.calm': 'female',

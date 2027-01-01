@@ -445,3 +445,48 @@ describe('transfer (P9 plan, D24; decision 169)', () => {
     expect(judged.mixup).toEqual({ key: KATA_KA, chosen: other });
   });
 });
+
+describe('a task by ear (learning-sound.md, "Listening")', () => {
+  const plan: SessionTask = { kind: 'listening', key: SHI };
+  const introduced = (...kana: string[]): LearnView =>
+    viewOfEvents(kana.map((each, at) => intro(key(each), { at: at + 1 })));
+
+  it('is heard when it is shown, and holds four kana and no romaji', () => {
+    const { task } = built(plan, introduced('あ', 'い', 'し', 'ち', 'ぬ'));
+    expect(task.sound).toBe(SHI);
+    expect(Object.keys(task.view).sort()).toEqual(['key', 'kind', 'n', 'options', 'round']);
+    expect(task.view).toMatchObject({ kind: 'listening', key: SHI, n: 3 });
+  });
+
+  it('plays nothing more after a right pick, and the right kana after a wrong one', () => {
+    for (const right of [true, false]) {
+      const { task, answers } = built(plan, introduced('あ', 'い', 'し', 'ち', 'ぬ'));
+      if (task.view.kind !== 'listening') throw new Error('not by ear');
+      const { options } = task.view;
+      task.run.choose(right ? options.indexOf(SHI) : options.findIndex((each) => each !== SHI));
+      expect(answers[0]?.key).toBe(right ? null : SHI);
+      expect(settle(answers, fakeStore('wrong'))).toMatchObject({ held: !right, miss: !right });
+    }
+  });
+
+  it('names the difference of a similar pair after a wrong pick', () => {
+    const { task, answers } = built(
+      { kind: 'listening', key: NU },
+      introduced('あ', 'い', 'ぬ', 'め'),
+    );
+    if (task.view.kind !== 'listening') throw new Error('not by ear');
+    task.run.choose(task.view.options.indexOf(ME));
+    const judged = settle(answers, fakeStore('wrong'));
+    expect(judged.error?.difference).not.toBeNull();
+    expect(judged.mixup).toEqual({ key: NU, chosen: ME });
+  });
+
+  it('is a recall when too few sounds are introduced', () => {
+    const { task } = built(
+      { kind: 'listening', key: key('お') },
+      introduced('お', 'を', 'あ', 'い'),
+    );
+    expect(task.view.kind).toBe('recall');
+    expect(task.sound).toBeUndefined();
+  });
+});

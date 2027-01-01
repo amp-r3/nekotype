@@ -42,7 +42,7 @@ After `nextTask`, `mix` turns the planner's task into the first kind of its rows
 
 A choice becomes a `listening` task (P10) after the contrast and the script and before the build: `heard(key)`, asked at each task, says that the kana can be heard now, the introduced kana of its track have `CHOICE_OPTIONS` different `heardAs` of the engine, and a draw is below `LISTENING_SHARE`. The draw comes last, so a plan that hears nothing gives the tasks, draw for draw, of one without the feature.
 
-`instead(input, now)` is for a learner who cannot listen: after a listening task it asks the rows of the mix again for the same kana, and the count, `seen` and `previous` stay. The caller first makes `heard` say no. It gives null after any other task, and always in the placement plan and in the plan of a reading. The app gives the plan no `heard` and leaves `listening` out of `SESSION_FEATURES` until its screen is built.
+`instead(input, now)` is for a learner who cannot listen: after a listening task it asks the rows of the mix again for the same kana, and the count, `seen` and `previous` stay. The caller first makes `heard` say no. It gives null after any other task, and always in the placement plan and in the plan of a reading.
 
 The run takes the 15th slot before the word slot: it reads `stats` (without them there is none), times a kana by the median `describe` shows, shuffles its kana by `rng` and leaves `previous` and the word slot's count as they were.
 

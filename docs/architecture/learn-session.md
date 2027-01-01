@@ -10,7 +10,7 @@ Part of the [architecture description](README.md) of the current code. The sessi
 - How a task takes its answer is its mechanic's:
   - `model/typed.ts` (one kana typed: an introduction, which takes only the romaji it shows, and a recall);
   - `model/stream.ts` (a word typed token by token, the line of a sentence, a rule introduction on its example, P9 PR 17, and the fluency run, PR 20);
-  - `model/choice.ts` (an option picked: a recognition, a contrast, hiragana or katakana? and find the error, P9 PR 18; one `pickRun` takes the pick and each kind gives its own `settle`: its event and what it shows).
+  - `model/choice.ts` (an option picked: a recognition, a contrast, hiragana or katakana? and find the error, P9 PR 18, and [a task by ear](learn-sound.md#a-task-by-ear); one `pickRun` takes the pick and each kind gives its own `settle`: its event and what it shows).
 - An introduction of either kind is `model/introduction.ts`.
 - A recall's record holds its rejected keys, at most 9, and `hint` when the romaji was revealed; both outlive a restart of the task.
 - `start()` writes the `start` event; the end of the session, after the round, writes `end` and asks for a sync; leaving early, in the round too, writes no `end`.
