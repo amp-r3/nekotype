@@ -10,6 +10,7 @@ export const detailsEn = {
   'details.row.recall': 'recall',
   'details.row.mixups': 'mixed up with',
   'details.row.recognition': 'recognition',
+  'details.row.listening': 'by ear',
   'details.due': 'review due',
   'details.nextReview': 'next review: {date}',
   'details.holds.one': 'holds about {count} day',

@@ -35,13 +35,14 @@ The statistics stand on four equal columns (two below 640 px), so the width of a
 
 ## Kana details
 
-A dialog (design decision 147) with the kana and its romaji as its title and five rows under its strokes. A row without data says so.
+A dialog (design decision 147) with the kana and its romaji as its title and six rows under its strokes. A row without data says so.
 
 - **State:** the state with the date of the next review, or "review due".
 - **Memory:** the model's stability: "holds about n days", or "holds less than a day", then "mastered from 21 days" (`MASTERED_STABILITY_DAYS` = 21) until the kana is mastered, with a stroke that is full at 21 days.
 - **Recall:** the median answer time and the accuracy over the last `RECENT_RECALLS` = 10 recall answers, the accuracy followed by its window, `over the last 5 answers` / `за последние 5 ответов`, also at 10 (design decision 219).
 - **Mixed up with:** the kana it was mixed up with, most first.
 - **Recognition:** the recognition accuracy, as `78% · 14 of 18, all time`.
+- **By ear** (P10): the same share for the listening tasks.
 
 Around the rows:
 

@@ -143,7 +143,14 @@ describe('the kana details dialog', () => {
     expect(title?.querySelector('[lang="ja"]')?.textContent).toBe('あ');
     expect(dialog()?.getAttribute('aria-labelledby')).toBe(title?.id);
     const captions = Array.from(dialog()?.querySelectorAll('dt') ?? []).map((dt) => dt.textContent);
-    expect(captions).toEqual(['state', 'memory', 'recall', 'mixed up with', 'recognition']);
+    expect(captions).toEqual([
+      'state',
+      'memory',
+      'recall',
+      'mixed up with',
+      'recognition',
+      'by ear',
+    ]);
     expect(dialog()?.querySelector('[data-testid="kana-details-memory"]')).not.toBeNull();
   });
 

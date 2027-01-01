@@ -272,7 +272,7 @@ A section between the sources and the terms, `ui/voices-section.tsx`, with the t
 
   The bundle knows nothing of it.
 
-- **`answer()`** of `e2e/lib/learn.ts` and the driver of `design/app.ts`, on a screen with `task-listen`, take the option whose `soundOf` is the last name played. Without a fake they press `Escape`.
+- **`answer()`** of `e2e/lib/learn.ts` and the driver of `design/app.ts`, on a screen with `task-listen`, take the option whose `soundOf` is the last name played. Without a fake `answer()` presses `Escape`, and so does the latency test; the design scenarios have the sound off but for the one that plays by ear. `fakeSound()` of the unit tests is off unless asked, because a task by ear changes the draws of a session.
 - **`fakeAudio()`** of `pages/learn/lib/test-util.ts`, an `AudioProvider` of mocks that can play everything, takes the place of the literals `{ play: vi.fn() }`.
 - **The latency test** plays its sessions as today, and once more with the switch on (`soundOn(page)`) and the real player, whose starts it counts. `LATENCY_PATHS` of `scripts/latency-gate.mjs` gains `shared/lib/audio/` and `entities/prompt/model/sounds/`, which a key now runs.
 

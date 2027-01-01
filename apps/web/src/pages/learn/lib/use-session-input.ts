@@ -27,11 +27,11 @@ function isLinkOrControl(target: EventTarget | null): boolean {
 
 /**
  * Binds a learning session to the keyboard: letters through the input source (also Esc and
- * Backspace), the numbers 1–9 and Enter or Space for the choice and the pause after a wrong one,
- * Enter for the answer while a rejected key stands (P16 plan, D7), 1 for `I already know it`, Space
- * for the sound of a task that has one,
- * and the markers of a task that lost the window or the field. The hidden field belongs to the page and keeps the
- * focus through the session. Nothing here sets component state, so a key renders nothing.
+ * Backspace), the numbers 1–9 for the choice, which after a wrong one by ear play the two kana, and
+ * Enter or Space for the pause after a wrong one, Enter for the answer while a rejected key stands
+ * (P16 plan, D7), 1 for `I already know it`, Space for the sound of a task that has one, and the
+ * markers of a task that lost the window or the field. The hidden field belongs to the page and
+ * keeps the focus through the session. Nothing here sets component state, so a key renders nothing.
  */
 export function useSessionInput(
   session: LearnSession,
@@ -82,7 +82,9 @@ export function useSessionInput(
         if (!event.repeat) session.second();
         return;
       }
-      if (index >= 0 && session.phase.value === 'task') {
+      const compares =
+        session.phase.value === 'waiting' && session.task.value?.kind === 'listening';
+      if (index >= 0 && (session.phase.value === 'task' || compares)) {
         event.preventDefault();
         if (event.repeat) return;
         session.choose(index);

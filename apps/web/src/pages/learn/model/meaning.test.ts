@@ -109,7 +109,7 @@ async function setup({ rows, due = [], rules = [], seed = 3 }: Setup) {
     ]),
   );
   const { store: logged, log } = logging(store);
-  const sound = fakeSound();
+  const sound = fakeSound(true);
   const { play } = sound.audio;
   const session = createLearnSession({
     track: 'hiragana',

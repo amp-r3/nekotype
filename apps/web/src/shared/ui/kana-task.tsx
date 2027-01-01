@@ -134,7 +134,8 @@ export type KanaTaskProps = {
   // that gives the romaji after a wrong choice (decision 211), `meaning` the four meanings of a word
   // two by two, with `labels.show` in the key line until the answer (decisions 226, 228). `answers`,
   // with the kind `word`: under a sentence the one card of its recall, then its two answers
-  // (decisions 257, 259).
+  // (decisions 257, 259). `ear`: a task by ear, which keeps `labels.show` as `meaning` does, and below
+  // 640px has no notice line.
   readonly options?: {
     readonly count?: 2 | 3;
     readonly large?: boolean;
@@ -142,6 +143,7 @@ export type KanaTaskProps = {
     readonly romaji?: boolean;
     readonly meaning?: boolean;
     readonly answers?: boolean;
+    readonly ear?: boolean;
   };
   // With `options.answers`: the question over the two answers, and the name of their group (decision
   // 262). Without it, at the recall, its line stands empty, so the cards of both steps share one place.
@@ -266,6 +268,7 @@ export function KanaTask({
   const ofWords = session.kind === 'words';
   const meanings = options?.meaning === true;
   const answers = options?.answers === true;
+  const byEar = options?.ear === true;
   const hasPromise = promise !== undefined && promise !== null && promise !== false;
   const rowUp =
     noticeLines === 2 && kind === 'introduction' && stage === undefined && row !== undefined;
@@ -408,8 +411,8 @@ export function KanaTask({
         </span>
       );
     }
-    // The question about a meaning asks until it is answered.
-    const asks = meanings && (answered ?? null) === null;
+    // The question about a meaning and a task by ear ask until they are answered.
+    const asks = (meanings || byEar) && (answered ?? null) === null;
     if (kind !== 'recall' && kind !== 'word' && !asks) return null;
     const ask = isCoarse ? (
       <Button
@@ -472,6 +475,7 @@ export function KanaTask({
         ofWords && 'nk-task--words',
         meanings && 'nk-task--meaning',
         answers && 'nk-task--answers',
+        byEar && 'nk-task--ear',
         noticeLines === 2 && 'is-notice-2',
         isCoarse && 'is-coarse',
         isWrong && 'is-wrong',

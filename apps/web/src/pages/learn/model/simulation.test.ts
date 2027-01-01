@@ -74,7 +74,7 @@ async function simulate() {
       clock,
       scheduler: timers,
       rng,
-      ...fakeSound(),
+      ...fakeSound(true),
       strictness: () => 'learner',
     });
     session.start();

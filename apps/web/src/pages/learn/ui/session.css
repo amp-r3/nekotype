@@ -209,6 +209,60 @@
   }
 }
 
+/* A task by ear (P10 plan, D13): the button that plays stands in the place of the prompt, which has
+   one height before and after the answer. */
+.nk-ear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96px;
+}
+
+.nk-ear__play {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 96px;
+  height: 96px;
+  border: var(--stroke-hair) solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--fur);
+  cursor: pointer;
+}
+
+.nk-ear__play:hover {
+  background: var(--bg-hover);
+  border-color: var(--fur-dim);
+}
+
+.nk-task.is-coarse .nk-ear__key {
+  display: none;
+}
+
+/* On a phone the whole task, with a wrong answer and its line, has 280px above the keyboard: the line
+   of notices gives its place. */
+@media (max-width: 639px) {
+  .nk-ear {
+    height: 59px;
+    align-items: flex-start;
+  }
+  .nk-ear__play {
+    width: 80px;
+    height: 50px;
+    margin-top: 2px;
+  }
+  .nk-ear__play svg {
+    width: 36px;
+    height: 36px;
+  }
+  .nk-task--ear .nk-task__notice {
+    display: none;
+  }
+}
+
 /* The line of the buffer is reserved: nothing moves when it fills. */
 .nk-task__line {
   position: relative;
@@ -1193,6 +1247,33 @@
   .nk-task__options--romaji .nk-opt.is-reveal::after {
     top: 1px;
     bottom: auto;
+  }
+}
+
+/* A card that plays its kana, after a wrong choice by ear: the speaker beside its romaji. Its border
+   keeps the mark under the pointer, which stays on a card that was tapped. */
+.nk-opt--plays .nk-opt__sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nk-opt.nk-opt--plays.is-wrong:hover {
+  border-color: var(--miss);
+}
+
+.nk-opt.nk-opt--plays.is-reveal:hover {
+  border-color: var(--fur);
+}
+
+@media (max-width: 639px) {
+  .nk-opt--plays .nk-opt__sub {
+    justify-content: center;
+    gap: var(--space-1);
+  }
+  .nk-opt--plays svg {
+    width: 12px;
+    height: 12px;
   }
 }
 

@@ -28,6 +28,7 @@ export const SESSION_FEATURES: ReadonlySet<PlanFeature> = /* @__PURE__ */ new Se
   'mismatch',
   'transfer',
   'build',
+  'listening',
   'fluency',
 ]);
 

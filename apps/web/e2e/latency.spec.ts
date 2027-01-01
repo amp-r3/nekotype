@@ -94,6 +94,13 @@ async function answerTask(page: Page, typed: Typed): Promise<void> {
     await page.keyboard.press('Enter');
     return;
   }
+  if (kind === 'recognition' && (await page.getByTestId('task-listen').count()) > 0) {
+    // By ear, which the real player does not tell the test: refused, so none comes in this session.
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('task-listen')).toHaveCount(0);
+    await answerTask(page, typed);
+    return;
+  }
   if (kind === 'recognition') {
     const wanted = (await page.getByTestId('task-prompt').textContent()) ?? '';
     const labels = await page.locator('.nk-opt .nk-opt__label').allTextContents();

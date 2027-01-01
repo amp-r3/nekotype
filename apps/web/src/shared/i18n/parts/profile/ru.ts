@@ -10,7 +10,8 @@ export const profileRu = {
   'profile.learn.relaxed': 'мягкая',
   'profile.learn.strictIme': 'строгая IME',
   'profile.learn.sound': 'звук',
-  'profile.learn.soundHint': 'Только на этом устройстве.',
+  'profile.learn.soundHint':
+    'Только на этом устройстве. Если выключить, не будет и заданий на слух.',
   'profile.learn.voice': 'голос',
   'profile.learn.voiceHint': 'Начатое занятие сохраняет прежний голос.',
   'profile.learn.voice.calm': 'женский',

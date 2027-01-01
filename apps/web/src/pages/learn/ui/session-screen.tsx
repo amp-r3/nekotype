@@ -32,7 +32,7 @@ import { ReportAction, SessionReport } from './session-report';
 import type { ReportRequested } from './session-report';
 import { withKana } from '@/shared/ui/with-kana';
 import { jp, kanaOfKey, mono, particleSentence, rich } from './session-text';
-import { buildStage, introductionStage } from './session-parts';
+import { buildStage, introductionStage, listeningStage } from './session-parts';
 import { SoundSwitch } from './session-sound';
 import { placeProps, testLine, testOpenStage } from './session-test';
 import { sentencesUi } from './sentences-loader';
@@ -74,6 +74,8 @@ function announce(task: TaskView, session: LearnSession, coarse: boolean): strin
       return t('session.ask.recall', { kana: task.kana });
     case 'recognition':
       return t('session.ask.recognition', { romaji: task.romaji });
+    case 'listening':
+      return t('session.ask.listening');
     case 'transfer':
       return t('session.ask.transfer', {
         kana: kanaOfKey(task.from),
@@ -128,6 +130,7 @@ function taskKind(task: TaskView): KanaTaskProps['kind'] {
       return 'introduction';
     case 'transfer':
     case 'contrast':
+    case 'listening':
     case 'script':
     case 'mismatch':
     case 'meaning':
@@ -207,6 +210,7 @@ function mnemonicsOf(task: TaskView): readonly (string | null)[] | null {
     case 'recognition':
     case 'contrast':
     case 'transfer':
+    case 'listening':
     case 'script':
     case 'mismatch':
     case 'meaning':
@@ -527,15 +531,26 @@ export function SessionScreen({
     return index === choice.right && !choice.correct ? 'reveal' : 'idle';
   };
 
-  // What a screen reader hears of a card after the answer; `name` is its kana or its word.
+  const byEar = task.kind === 'listening';
+
+  // What a screen reader hears of a card after the answer; `name` is its kana or its word. The two
+  // marked ones of a task by ear play their kana.
   const labelProp = (index: number, name: string): { ariaLabel?: string } => {
     switch (optionState(index)) {
       case 'correct':
         return { ariaLabel: t('session.option.correct', { kana: name }) };
       case 'wrong':
-        return { ariaLabel: t('session.option.wrong', { kana: name }) };
+        return {
+          ariaLabel: t(byEar ? 'session.option.wrongListen' : 'session.option.wrong', {
+            kana: name,
+          }),
+        };
       case 'reveal':
-        return { ariaLabel: t('session.option.reveal', { kana: name }) };
+        return {
+          ariaLabel: t(byEar ? 'session.option.revealListen' : 'session.option.reveal', {
+            kana: name,
+          }),
+        };
       case 'idle':
         return {};
     }
@@ -556,7 +571,7 @@ export function SessionScreen({
   const wrong =
     (feedback !== null && !done && !(task.kind === 'meaning' && choice === null)) ||
     (answers && Object.keys(task.marks).length > 0);
-  const right = task.kind === 'meaning' && choice?.correct === true;
+  const right = (task.kind === 'meaning' || byEar) && choice?.correct === true;
 
   // A click hands over its event, which `advance` would take for `keep`.
   const start = (): void => {
@@ -569,6 +584,14 @@ export function SessionScreen({
       // The line under each kana gives the romaji after a wrong choice (decision 211).
       case 'recognition':
         return { romaji: task.romaji, options: { romaji: true, ...countOf(task.options.length) } };
+      case 'listening':
+        return {
+          caption: t('session.caption.listening'),
+          stage: listeningStage(task, choice?.correct === false, session.listen),
+          // The task that takes its place has the same number.
+          step: 'ear',
+          options: { romaji: true, ear: true },
+        };
       case 'transfer':
         return {
           promptKana: kanaOfKey(task.from),
@@ -700,6 +723,10 @@ export function SessionScreen({
       ? displayRomaji(option)
       : '\u00a0';
 
+  // After a wrong choice by ear the two marked cards play their kana, to be compared.
+  const plays = (index: number): boolean =>
+    byEar && ['wrong', 'reveal'].includes(optionState(index));
+
   const noticeLine = (): JSX.Element => {
     if (intro !== null) {
       return (
@@ -792,7 +819,11 @@ export function SessionScreen({
         session={line}
         // A placement test has no sound.
         {...(test ? {} : { barEnd: <SoundSwitch onToggle={session.toggleSound} /> })}
-        labels={{ ...labels(session, test), ...meaningLabels(task, word) }}
+        labels={{
+          ...labels(session, test),
+          ...meaningLabels(task, word),
+          ...(byEar ? { show: t('session.cantListen'), showTouch: t('session.cantListen') } : {}),
+        }}
         answered={wrong ? 'wrong' : right ? 'right' : null}
         held={held}
         {...(lines === null ? {} : { feedback: lines })}
@@ -811,7 +842,10 @@ export function SessionScreen({
         }}
         onReady={onReady}
       >
-        {(task.kind === 'recognition' || task.kind === 'contrast' || task.kind === 'transfer') &&
+        {(task.kind === 'recognition' ||
+          task.kind === 'contrast' ||
+          task.kind === 'transfer' ||
+          byEar) &&
           task.options.map((option, index) => (
             <OptionCard
               key={option}
@@ -819,7 +853,8 @@ export function SessionScreen({
               kana
               state={optionState(index)}
               {...labelProp(index, kanaOfKey(option))}
-              disabled={choice !== null}
+              disabled={choice !== null && !plays(index)}
+              plays={plays(index)}
               sub={romajiSub(index, option)}
               onClick={() => {
                 session.choose(index);

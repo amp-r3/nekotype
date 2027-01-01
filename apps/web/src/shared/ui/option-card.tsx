@@ -1,5 +1,6 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { cx } from '../lib';
+import { SoundIcon } from './icons';
 import { Kbd } from './kbd';
 
 export type OptionState = 'idle' | 'correct' | 'wrong' | 'reveal';
@@ -21,6 +22,8 @@ export type OptionCardProps = {
   readonly caption?: string;
   // Find the error: the romaji the kana wears, under it (decision 171).
   readonly sub?: ComponentChildren;
+  // A press plays the kana of the card: a speaker beside `sub` says so.
+  readonly plays?: boolean;
   readonly state?: OptionState;
   readonly disabled?: boolean;
   readonly onClick?: () => void;
@@ -37,6 +40,7 @@ export function OptionCard({
   detail,
   caption,
   sub,
+  plays = false,
   state = 'idle',
   disabled = false,
   onClick,
@@ -52,7 +56,13 @@ export function OptionCard({
   const card = (
     <button
       type="button"
-      className={cx('nk-opt', `is-${state}`, text && 'nk-opt--text', meaning && 'nk-opt--meaning')}
+      className={cx(
+        'nk-opt',
+        `is-${state}`,
+        text && 'nk-opt--text',
+        meaning && 'nk-opt--meaning',
+        plays && 'nk-opt--plays',
+      )}
       disabled={disabled}
       onClick={onClick}
       aria-label={ariaLabel}
@@ -67,7 +77,12 @@ export function OptionCard({
           </>
         )}
       </span>
-      {sub !== undefined && <span className="nk-opt__sub text-mono-romaji font-mono">{sub}</span>}
+      {sub !== undefined && (
+        <span className="nk-opt__sub text-mono-romaji font-mono">
+          {sub}
+          {plays && <SoundIcon />}
+        </span>
+      )}
     </button>
   );
   if (caption === undefined) return card;
