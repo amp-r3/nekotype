@@ -6,6 +6,7 @@ import {
   learnTrack,
   learnVoice,
   setLearnStrictness,
+  setLearnVoice,
   setTrack,
 } from './store';
 import { createMemoryDb, databaseMode, isSettings } from '@/shared/lib';
@@ -199,6 +200,20 @@ describe('settings across tabs and failed writes', () => {
     fake.fire();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(learnTrack.value).toBe('katakana');
+  });
+
+  it('writes the voice chosen with its time and tells the other tabs', async () => {
+    const db = createMemoryDb();
+    const fake = fakeChannel();
+    await initSettings(Promise.resolve(db), { now: () => 7 }, fake.channel);
+    setLearnVoice('male');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(learnVoice.value).toBe('male');
+    expect(await db.get('settings', 'current')).toMatchObject({
+      learn: { voice: 'male' },
+      updatedAt: 7,
+    });
+    expect(fake.posts.count).toBe(1);
   });
 
   it('switches the database to memory when a write fails', async () => {

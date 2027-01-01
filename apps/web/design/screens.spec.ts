@@ -195,6 +195,9 @@ test('dakuten', async ({ app }) => {
   await app.shot('ScreenLearn', 'the next row');
   await app.start();
   await app.shot('ScreenLesson', 'introduction of a kana with a mark');
+  await app.page.getByRole('switch').click();
+  await app.shot('ScreenLesson', 'introduction of a kana with a mark, the sound on');
+  await app.page.getByRole('switch').click();
   await app.playToCaption('session.caption.rule');
   await app.shot('ScreenLesson', 'rule');
   await app.playToCaption('session.caption.build');
@@ -208,6 +211,9 @@ test('katakana', async ({ app }) => {
   await app.shot('ScreenLearn', 'first visit of katakana');
   await app.start('learn.first.zero');
   await app.shot('ScreenLesson', 'introduction of a katakana');
+  await app.page.getByRole('switch').click();
+  await app.shot('ScreenLesson', 'introduction of a katakana, the sound on');
+  await app.page.getByRole('switch').click();
   await app.playToCaption('session.caption.transfer');
   await app.shot('ScreenLesson', 'the same kana in katakana');
 });
@@ -348,6 +354,10 @@ test('the details of a kana whose sound does not load', async ({ app }) => {
 test('profile', async ({ app }) => {
   await app.open('/profile', [], { ready: 'h1' });
   await app.shot('ScreenProfile', 'a guest');
+  await app.part('Switch', 'off', '[role="switch"] >> xpath=..');
+  await app.page.getByRole('switch').click();
+  await app.shot('ScreenProfile', 'a guest, the sound on');
+  await app.part('Switch', 'on', '[role="switch"] >> xpath=..');
   await app.click(`role=button[name="${app.say('profile.data.resetAction')}"]`, 'dialog[open]');
   await app.shot('ScreenProfile', 'reset the progress');
   await app.part('Dialog', 'a question before a loss', 'dialog[open]');

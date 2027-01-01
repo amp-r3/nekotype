@@ -14,6 +14,8 @@ export type SegmentedProps<T extends string | number> = {
   readonly options: readonly SegmentedOption<T>[];
   readonly value: T;
   readonly onChange: (value: T) => void;
+  /** Every click and arrow key, the option already chosen too; after `onChange`. */
+  readonly onPress?: (value: T) => void;
   readonly ariaLabel?: string;
   readonly disabled?: boolean;
   readonly size?: 'sm' | 'md' | 'lg';
@@ -32,6 +34,7 @@ export function Segmented<T extends string | number>({
   options,
   value,
   onChange,
+  onPress,
   ariaLabel,
   disabled = false,
   size = 'sm',
@@ -50,6 +53,11 @@ export function Segmented<T extends string | number>({
       ? 'text-ui-heading'
       : 'text-ui-label';
 
+  const press = (next: T): void => {
+    if (next !== value) onChange(next);
+    onPress?.(next);
+  };
+
   // ← → move the choice and the focus inside the group, wrapping at the ends; the group is one
   // Tab stop (the selected option).
   const handleKeyDown = (e: KeyboardEvent, index: number): void => {
@@ -58,7 +66,7 @@ export function Segmented<T extends string | number>({
     e.preventDefault();
     const target = options[(index + step + options.length) % options.length];
     if (target === undefined) return;
-    if (target.value !== value) onChange(target.value);
+    press(target.value);
     const items = e.currentTarget instanceof HTMLElement ? e.currentTarget.parentElement : null;
     const next = items?.children[(index + step + options.length) % options.length];
     if (next instanceof HTMLElement) next.focus();
@@ -87,9 +95,7 @@ export function Segmented<T extends string | number>({
             tabIndex={isSelected ? 0 : -1}
             disabled={disabled}
             onClick={() => {
-              if (opt.value !== value) {
-                onChange(opt.value);
-              }
+              press(opt.value);
             }}
             onKeyDown={(e) => {
               handleKeyDown(e, index);

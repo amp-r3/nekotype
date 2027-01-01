@@ -234,6 +234,80 @@ describe('learning session screen', () => {
   const renders = (names: readonly string[], name: string): number =>
     names.filter((each) => each === name).length;
 
+  describe('`listen again` of an introduction (P10, acceptance 6)', () => {
+    const speaker = (): HTMLButtonElement | null => container.querySelector('.nk-say');
+    const space = (repeat = false): KeyboardEvent => {
+      const event = new KeyboardEvent('keydown', {
+        key: ' ',
+        repeat,
+        bubbles: true,
+        cancelable: true,
+      });
+      input.dispatchEvent(event);
+      return event;
+    };
+    const switches = { soundOn, setSound: setSoundOn };
+
+    afterEach(() => {
+      setSoundOn(true);
+    });
+
+    it('plays by Space, once for a key held down, and by the speaker, rendering nothing', async () => {
+      const env = await setup(3);
+      await mount(env.session);
+      await settle(env);
+      const played = env.session.task.value;
+      if (played?.kind !== 'introduction') throw new Error('not an introduction');
+      const audio = vi.spyOn(env.session, 'listen');
+      expect(speaker()?.getAttribute('aria-label')).toBe(t('session.listenAgain'));
+      expect(speaker()?.textContent).toBe(t('session.key.space'));
+      expect(speaker()?.hidden).toBe(false);
+
+      let event: KeyboardEvent | null = null;
+      expect(
+        await rendered(() => {
+          event = space();
+          space(true);
+        }),
+      ).toEqual([]);
+      expect(event).toMatchObject({ defaultPrevented: true });
+      expect(audio).toHaveBeenCalledTimes(1);
+
+      const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+      speaker()?.dispatchEvent(down);
+      expect(down.defaultPrevented).toBe(true);
+      expect(
+        await rendered(() => {
+          speaker()?.click();
+        }),
+      ).toEqual([]);
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('plays the kana of the task', async () => {
+      const sound = fakeSound();
+      const env = await setup(3, undefined, undefined, noWords, sound);
+      await mount(env.session);
+      await settle(env);
+      sound.audio.play.mockClear();
+      space();
+      expect(sound.audio.play.mock.calls.map(([each]) => each)).toEqual([kanaKey('あ')]);
+    });
+
+    it('is not there while the switch is off, and Space does nothing', async () => {
+      const env = await setup(3, undefined, undefined, noWords, switches);
+      const play = vi.spyOn(env.session, 'listen');
+      await mount(env.session);
+      await act(() => {
+        container.querySelector<HTMLButtonElement>('.nk-task__bar [role="switch"]')?.click();
+      });
+      expect(speaker()?.hidden).toBe(true);
+      space();
+      expect(play).not.toHaveBeenCalled();
+      expect(env.session.phase.value).toBe('task');
+    });
+  });
+
   it('renders its switch alone when the sound is turned off, and keeps the field focused', async () => {
     const env = await setup(3, undefined, undefined, noWords, { soundOn, setSound: setSoundOn });
     await mount(env.session);

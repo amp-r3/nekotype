@@ -33,7 +33,7 @@ import { createWordsNow } from '../model/words-now';
 import type { SummaryModel } from '../model/summary';
 import type { LearnSession, SentenceKit, WordKit } from '../model/session';
 import { forecastBeforeOf } from '../lib/summary';
-import { askForSoundsWhenReady, saveData } from '../lib/ask-for-sounds';
+import { askForSoundsWhenReady, askWhenTurnedOn, saveData } from '../lib/ask-for-sounds';
 import { silentAudio, voiceAudio } from '../lib/audio';
 import { heldNow } from '../lib/held-words';
 import { prefetchWordsWhenReady } from '../lib/prefetch-words';
@@ -103,11 +103,18 @@ export function prefetchWords(): void {
   });
 }
 
+let watchingSwitch = false;
+
 /**
  * Asks for the sounds the next session can play, in the voice of the settings: after the runtime, at
- * the start of a session, which can come before the idle time, and when the switch is turned on.
+ * the start of a session, which can come before the idle time, and, from the first of those calls,
+ * whenever the switch is turned on.
  */
 export function askForSounds(): void {
+  if (!watchingSwitch) {
+    watchingSwitch = true;
+    askWhenTurnedOn(soundOn, askForSounds);
+  }
   askForSoundsWhenReady({
     ready: learnReady,
     view: learnView,
@@ -342,9 +349,7 @@ function coreOf(
     soundOn,
     setSound: (on) => {
       setSoundOn(on);
-      if (!on) return;
-      openAudio();
-      askForSounds();
+      if (on) openAudio();
     },
     strictness: () => learnStrictness.value,
   });

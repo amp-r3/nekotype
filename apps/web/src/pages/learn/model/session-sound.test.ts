@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { DAY_MS } from '@nekotype/model';
 import type { WordEntry } from '@nekotype/model/session';
 import { wordEntry } from '@nekotype/model/session';
-import type { AudioProvider, Clock, Scheduler, TimeoutHandle } from '@nekotype/shared/types';
+import type {
+  AudioProvider,
+  Clock,
+  LearnKanaKey,
+  Scheduler,
+  TimeoutHandle,
+} from '@nekotype/shared/types';
 import { loadDictionaryPart } from '@/shared/i18n';
 import { canonicalFor } from '@/entities/learn';
 import type { LearnStore } from '@/entities/learn';
@@ -287,6 +293,62 @@ describe('the sound of an introduction', () => {
     env.session.attach(noPort);
     typeRomaji(env.session, 'a');
     env.line.pass(ANSWER_PAUSE_MS);
+    expect(env.sound.play).not.toHaveBeenCalled();
+  });
+});
+
+describe('`listen again` (acceptance 6)', () => {
+  const heard = (env: Awaited<ReturnType<typeof setup>>): readonly LearnKanaKey[] =>
+    env.sound.play.mock.calls.map(([each]) => each);
+
+  it('plays the sound of an introduction again, until its answer', async () => {
+    const env = await setup();
+    env.session.start();
+    env.session.attach(noPort);
+    env.line.pass(0);
+    expect(env.session.hears.value).toBe(true);
+    env.session.listen();
+    expect(heard(env)).toEqual([key('あ'), key('あ')]);
+    // As the first time, it may come late.
+    const late = env.sound.play.mock.calls[1]?.[1];
+    expect(late?.()).toBe(true);
+    typeRomaji(env.session, 'a');
+    expect(late?.()).toBe(false);
+    expect(env.session.hears.value).toBe(false);
+    env.session.listen();
+    expect(heard(env)).toHaveLength(2);
+  });
+
+  it('takes the place of the sound that still waits for the last one', async () => {
+    const env = await setup();
+    env.session.start();
+    env.sound.left.mockReturnValue(120);
+    env.session.attach(noPort);
+    env.session.listen();
+    env.line.pass(500);
+    expect(heard(env)).toEqual([key('あ')]);
+  });
+
+  it('is nothing while the switch is off, and is back with it', async () => {
+    const env = await setup({ on: false });
+    env.session.start();
+    env.session.attach(noPort);
+    expect(env.session.hears.value).toBe(false);
+    env.session.listen();
+    expect(env.sound.play).not.toHaveBeenCalled();
+    env.session.toggleSound();
+    expect(env.session.hears.value).toBe(true);
+    env.session.listen();
+    expect(heard(env)).toEqual([key('あ')]);
+  });
+
+  it('is nothing on a task that is not heard before its answer', async () => {
+    const env = await setup({ seedLog: learned(...VOWELS) });
+    env.session.start();
+    env.session.attach(noPort);
+    expect(env.session.task.value?.kind).not.toBe('introduction');
+    expect(env.session.hears.value).toBe(false);
+    env.session.listen();
     expect(env.sound.play).not.toHaveBeenCalled();
   });
 });

@@ -7,6 +7,7 @@ export {
   settingsReady,
   initSettings,
   setLearnStrictness,
+  setLearnVoice,
   setTrack,
 } from './model/store';
 

@@ -231,6 +231,26 @@ describe('settings', () => {
     expect(rig.server.settings()?.updatedAt).toBe(300);
   });
 
+  it('sends the voice with the next batch and takes another from a pull', async () => {
+    const voiced = (voice: 'calm' | 'male', updatedAt: number): ValidSettings => {
+      const settings = settingsAt(updatedAt);
+      return { ...settings, learn: { ...settings.learn, voice } };
+    };
+    const here = await createRig();
+    await here.db.put('settings', 'current', voiced('male', 100));
+    await here.db.put('meta', 'lastSeq', 1);
+    here.server.setLastSeq('dev-a', 1);
+    await sync(here);
+    expect(body(here.server.posts()[0] ?? { body: null }).settings?.learn.voice).toBe('male');
+    expect(here.server.settings()?.learn.voice).toBe('male');
+
+    const there = await createRig();
+    there.server.setSettings(voiced('male', 200));
+    await there.db.put('settings', 'current', voiced('calm', 100));
+    await sync(there);
+    expect(await there.db.get('settings', 'current')).toEqual(voiced('male', 200));
+  });
+
   it('the account settings win on the first batch of a sign-in: the pull brings them', async () => {
     const rig = await createRig();
     rig.server.setSettings(settingsAt(40));

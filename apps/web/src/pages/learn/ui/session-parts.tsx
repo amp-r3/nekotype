@@ -3,6 +3,7 @@ import { t } from '@/shared/i18n';
 import { displayRomaji } from '@/entities/learn';
 import type { KanaPartsItem } from '@/shared/ui/kana-parts';
 import { KanaParts } from '@/shared/ui/kana-parts';
+import type { ListenAgainProps } from '@/shared/ui/listen-again';
 import { Strokes } from '@/shared/ui/strokes';
 import type { TaskView } from '../model/session';
 
@@ -20,13 +21,14 @@ function joined(parts: readonly string[], tone: 'dim' | 'q'): KanaPartsItem[] {
 }
 
 /** A build's introduction, `か + ゛ → が`, or a transfer's: the origin kanji, `→`, the hiragana, the katakana. */
-export function introductionStage(task: Introduction): ComponentChildren {
+export function introductionStage(task: Introduction, listen: ListenAgainProps): ComponentChildren {
   const { via } = task;
   if (via === null) return undefined;
   if (via.kind === 'build') {
     return (
       <KanaParts
         ghost={task.romaji}
+        listen={listen}
         items={[...joined(via.parts, 'dim'), { op: '→' }, { kana: task.kana, tone: 'new' }]}
       />
     );
@@ -52,6 +54,7 @@ export function introductionStage(task: Introduction): ComponentChildren {
   return (
     <KanaParts
       ghost={task.romaji}
+      listen={listen}
       items={[...start, { kana: via.from, tone: 'dim' }, { kana: task.kana, tone: 'new' }]}
     />
   );

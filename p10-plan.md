@@ -205,6 +205,7 @@ export interface AudioProvider {
 - **Where the switch stands:** in the line of every session but the placement test, which has no sound. It is a speaker without a word, crossed when off; its state in words (`sound is on`) shows under the pointer and with the focus of the keyboard.
 - **`listen again` has no line of its own among the keys,** because on a phone it did not fit above the keyboard. In an introduction it is a speaker beside the romaji, in a task by ear the large button.
 - **The frame** (`KanaTask`) gains two props: `barEnd?: ComponentChildren`, what stands in the session line beside `leave`, and `listen?: { hint, label, onClick }`, the speaker of an introduction: `label` is its name, and the key `hint` stands after it but on a touch screen.
+- **The speaker of an introduction** is `shared/ui/listen-again.tsx`, which `KanaParts` draws too, in the stage of a kana with parts. Its `listen` has `hidden`, a signal of the switch, so neither the switch nor an answer renders the screen; the button stays through the pause after the answer and does nothing there.
 - **The signs** are `SoundIcon` and `SoundOffIcon` of `shared/ui/icons.tsx`, drawn as on the approved cards.
 
 ### D12. Listening in the plan
@@ -248,7 +249,7 @@ In `@nekotype/model/session`:
 - **The rows** stand in `Learning()` after the strictness: `sound`, a `Switch` over `soundOn`, and `voice`, a `Segmented` over `learnVoice`. The voice can be chosen while the switch is off. Each voice has `SoundIcon` before its name (`content` of the option), which says that a press is heard, so the hint does not.
 - **`Switch`** grows to 44px on a touch screen, knob and frame, where only its target should. No screen shows it yet, so it is repaired with its first use.
 - **`Segmented`** gains `onPress?: (value: T) => void`, called after `onChange` with the option of every click and arrow key, the chosen one too.
-- **A press on a voice:** `openAudio()`, `loadSounds(voice)`, `load(['hiragana:か'])`, then `play` with a `late` that is true while this voice is the last one pressed. A failure is silent.
+- **A press on a voice:** `openAudio()`, `loadSounds(voice)`, `load(['hiragana:か'])`, then `play` with a `late` that is true while this voice is the last one pressed. A failure is silent. All but `openAudio()` is in `pages/profile/ui/voice-sample.ts`, a chunk the press loads: a static import of `loadSounds` brought the model into the chunk of the profile, and `import()` of the content slice made the report dialog load 27 KB in place of 5.
 
 ### D16. The voices on `/about`
 

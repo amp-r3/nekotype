@@ -114,9 +114,10 @@ Part of the [architecture description](README.md) of the current code. The learn
 
 ## The profile screen (`pages/profile`)
 
-- `pages/profile` (a lazy route, `ui/profile-page.tsx`) is the person first (design decisions 189–191): the "you" block (`ui/parts.tsx` `YouBlock`: the cat mark, the name, what is under it, sign-out on the right), then the `Learning` section (the learning strictness as a `Segmented`), then the account. Each row (`SettingRow`) has the name and what it does on the left and the control on the right, under the text below 640 px; its optional reserved line says why a control is disabled.
+- `pages/profile` (a lazy route, `ui/profile-page.tsx`) is the person first (design decisions 189–191): the "you" block (`ui/parts.tsx` `YouBlock`: the cat mark, the name, what is under it, sign-out on the right), then the `Learning` section (the learning strictness as a `Segmented`, the sound as a `Switch`, the voice as a `Segmented`), then the account. Each row (`SettingRow`) has the name and what it does on the left and the control on the right, under the text below 640 px; its optional reserved line says why a control is disabled.
 - A guest's page is in the route chunk and imports `entities/user` only: the block named `guest` with the sign-in buttons (none on a preview), then `Data` (reset progress, with a confirmation `Dialog` and a `Notice` of its outcome under the row).
 - A signed-in user's page loads `ui/account-panel.tsx`, a chunk with the sync engine ([sync.md](sync.md)); it frames the learning section, so until it has loaded only the title shows and nothing moves when it arrives.
+- A press on a voice plays か in it, the chosen one too (`onPress` of `Segmented`): `ui/use-voice-sample.ts` opens the audio inside the press and loads `ui/voice-sample.ts` by `import()`, a chunk that imports `loadSounds` statically. The profile itself imports neither: statically it would bring the model into its chunk, and by `import()` of `entities/prompt` the bundler merged the chunks of the home and of the report dialog. The last press wins, and leaving the page counts as one.
 
 ## Presentational components (`shared/ui`)
 
