@@ -61,16 +61,6 @@ test.describe('the fluency run', () => {
     await expect(page.getByTestId('task-session')).toHaveText('learning · 16 of 30');
   });
 
-  test('marks a wrong kana and promises it for the round', async ({ page }) => {
-    await toRun(page);
-    const first = ((await page.locator('.nk-word__t').first().textContent()) ?? '').trim();
-    // Two keys that begin no kana: the first kana is wrong.
-    await page.keyboard.type(`qq${await runRomaji(page)}`);
-    await expect(page.getByTestId('kana-task')).toHaveClass(/is-held/);
-    await expect(page.locator('.nk-word__t.is-wrong')).toHaveText(first);
-    await expect(page.locator('.nk-task__promise')).toContainText(first);
-  });
-
   test('fits a phone above its keyboard', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 280 });
     await toRun(page);

@@ -3,7 +3,8 @@ import type { Page } from '@playwright/test';
 import { romajiOf } from './lib/kana';
 import { FIELD } from './lib/learn';
 
-// The placement test from its two entries (P11 plan, D7): the first visit of `/` and "Progress".
+// The placement test from the first visit of `/` (P11 plan, D7). Its other entry, "Progress", is in
+// the unit tests of both pages (test-entry, learning-section-data and learn-page-test).
 
 /** The kana of the row on screen, in the order of the line. */
 async function rowKana(page: Page, n: number): Promise<string[]> {
@@ -60,16 +61,5 @@ test.describe('the placement test', () => {
     await expect(page.getByTestId('test-entry')).toContainText(
       'The last test stopped at the t row',
     );
-  });
-
-  test('of katakana starts from "Progress"', async ({ page }) => {
-    await page.goto('/progress');
-    await page.getByRole('radio', { name: 'katakana' }).click();
-    await page.getByRole('button', { name: 'take the test' }).click();
-    await expect(page).toHaveURL('/');
-    await expect(page.getByRole('heading', { name: 'Test: katakana' })).toBeVisible();
-    await page.getByRole('button', { name: /^start/ }).click();
-    const kana = await rowKana(page, 1);
-    expect([...kana].sort()).toEqual(['ア', 'イ', 'ウ', 'エ', 'オ'].sort());
   });
 });

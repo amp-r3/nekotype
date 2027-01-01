@@ -69,9 +69,7 @@ const FORECAST: Readonly<Record<string, Forecast>> = {
 };
 
 /**
- * FNV-1a in 32 bits beside a second hash of 32 bits that mixes its high bits down at every step:
- * the second half of `fold.format3.test.ts`'s hash multiplies by an even number at every odd
- * index, so it keeps only the end of the text.
+ * FNV-1a in 32 bits beside a second hash of 32 bits that mixes its high bits down at every step.
  */
 function hash(text: string): string {
   let h1 = 0x811c9dc5;
