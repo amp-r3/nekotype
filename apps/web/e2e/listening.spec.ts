@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { soundOf } from '@nekotype/engine';
 import { intro } from '@nekotype/model/testing';
 import { seedLog } from './lib/app';
+import { ownClock } from './lib/clock';
 import { FIELD, answer, goOn, heardOption, refuseToListen } from './lib/learn';
 import { fakeSound } from './lib/sound';
 
@@ -46,6 +47,8 @@ async function toListening(page: Page, touch: boolean, from: number): Promise<nu
   }
   throw new Error('the session asks nothing by ear');
 }
+
+test.beforeEach(({ page }) => ownClock(page));
 
 test('a session asks by ear: right, wrong and refused, by the keys or by taps @mobile', async ({
   page,

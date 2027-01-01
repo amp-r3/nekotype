@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { ownClock } from '../lib/clock';
 import {
   answerSession,
   expectSyncStatus,
@@ -16,7 +17,7 @@ test.describe('a session answered offline (storage-sync.md, "Sync triggers")', (
   }) => {
     const user = uniqueUser('offline');
     // The client sends at most one request per 10 seconds: the clock jumps over the wait.
-    await page.clock.install();
+    await ownClock(page);
     await signIn(page, user);
     await expectSyncStatus(page, 'synced');
 

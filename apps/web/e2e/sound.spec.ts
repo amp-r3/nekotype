@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { putRecord, seedLog } from './lib/app';
+import { ownClock } from './lib/clock';
 import { learnedLog } from './lib/kana';
 import { answer, homeReady, startFromHome } from './lib/learn';
 import { fakeSound } from './lib/sound';
@@ -81,7 +82,10 @@ test('`listen` is pressed from the table, in the voice of the settings', async (
     learn: { strictness: 'learner', track: 'hiragana', voice: 'male' },
     updatedAt: 1,
   });
-  await page.reload();
+  // Only what the last load asks for counts: the loads that write the records have the default voice.
+  await page.goto('about:blank');
+  voices.length = 0;
+  await page.goto('/progress');
   const cell = page.locator('[data-testid="kana-cell"][data-kana="く"]');
   await cell.click();
   // Opening the dialog plays nothing.
@@ -95,8 +99,7 @@ test('`listen` is pressed from the table, in the voice of the settings', async (
 test('`listen` is pressed from the summary, the word card and the home, with the switch off', async ({
   page,
 }) => {
-  // A session of thirty tasks, as in learn-session.spec.ts.
-  test.setTimeout(60_000);
+  await ownClock(page);
   const played = await fakeSound(page, 'off');
   await page.goto('/');
   await expect(homeReady(page)).toBeVisible();

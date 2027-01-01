@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { seedLog } from '../lib/app';
+import { ownClock } from '../lib/clock';
 import { learnedLog, romajiOfWord } from '../lib/kana';
 import { answer } from '../lib/learn';
 import { BASIC_HIRAGANA, rulesLog } from '../lib/words';
@@ -20,6 +21,7 @@ const TURNSTILE = `
 test.describe('a report from a word task (P9 plan, PR 17; decision 167)', () => {
   test('is sent with Turnstile and answered by the server; the session waits', async ({ page }) => {
     let scripts = 0;
+    await ownClock(page);
     await page.route('https://challenges.cloudflare.com/**', (route) => {
       scripts += 1;
       return route.fulfill({ contentType: 'text/javascript', body: TURNSTILE });

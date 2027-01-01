@@ -6,6 +6,7 @@ import { tokenReading, wordPrompt } from '../src/entities/prompt/lib/word-romaji
 import { sentencesEn } from '../src/shared/i18n/parts/sentences/en';
 import { sentencesRu } from '../src/shared/i18n/parts/sentences/ru';
 import { seedLog } from './lib/app';
+import { ownClock, pass } from './lib/clock';
 import { answer, FIELD } from './lib/learn';
 import { nothingDueLog, readOffer, stored } from './lib/reading';
 
@@ -55,7 +56,7 @@ async function onScreen(page: Page): Promise<Row> {
 }
 
 /** Past the first 0.4 seconds of a step, which take no key. */
-const pastGuard = (page: Page) => page.waitForTimeout(450);
+const pastGuard = (page: Page) => pass(page, 450);
 
 /** Types the line on screen, after `before`, and goes on to its translation by keyboard. */
 async function toTranslation(page: Page, before = ''): Promise<Row> {
@@ -72,7 +73,7 @@ async function toTranslation(page: Page, before = ''): Promise<Row> {
 test('a reading by keyboard alone: the sentences, the words, the round, the end, what is kept', async ({
   page,
 }) => {
-  test.setTimeout(60_000);
+  await ownClock(page);
   await seedLog(page, '/', nothingDueLog(['いい', 'おかしい', 'かっこいい']));
   await expect(readOffer(page)).toBeVisible();
   const before = await stored(page);
@@ -96,7 +97,7 @@ test('a reading by keyboard alone: the sentences, the words, the round, the end,
   await expect(recall(page)).toBeVisible();
   for (let i = 0; i < 15; i++) {
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(100);
+    await pass(page, 100);
   }
   await expect(translation(page)).toHaveText(first.translation.en);
   await expect(line(page)).toHaveText('reading · 1 of 20');
@@ -265,6 +266,7 @@ async function openReading(page: Page, shown: readonly Row[]): Promise<void> {
 test('from 640px the card of the recall and the two answers stand in one place', async ({
   page,
 }) => {
+  await ownClock(page);
   const bare = rows.find((row) => notesOf(row, 'en').length === 0);
   const [full] = FULL;
   if (bare === undefined || full === undefined) throw new Error('no such sentences');
@@ -279,7 +281,7 @@ test('from 640px the card of the recall and the two answers stand in one place',
     tops.push(...at);
   };
   for (const row of rows.filter((each) => each === bare || each === full)) {
-    expect(await onScreen(page)).toEqual(row);
+    await expect(sentence(page)).toHaveAttribute('aria-label', row.text);
     await page.keyboard.type(keysOf(row));
     await expect(recall(page)).toBeVisible();
     await cardsAt();
@@ -303,6 +305,7 @@ test.describe('on a phone', () => {
       page,
     }) => {
       expect(FULL.length).toBeGreaterThan(1);
+      await ownClock(page);
       await page.addInitScript((value) => {
         localStorage.setItem('nekotype:locale', value);
       }, locale);
