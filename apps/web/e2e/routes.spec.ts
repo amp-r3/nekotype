@@ -34,7 +34,7 @@ test.describe('routes: direct visits, navigation without a reload, profile', () 
     page,
   }) => {
     await page.goto('/404.html');
-    await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Broken on purpose' })).toBeVisible();
     await expect(page.getByRole('link', { name: /^go home/ })).toHaveAttribute('href', '/');
 
     await page.evaluate(() => {
