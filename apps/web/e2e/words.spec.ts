@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import type { EventDraft, WordKey } from '@nekotype/shared/types';
 import set from '../src/entities/prompt/content/kana-words.json' with { type: 'json' };
 import { seedLog } from './lib/app';
+import { ownClock, pass } from './lib/clock';
 import { learnedLog, romajiOfWord } from './lib/kana';
 import { answer, FIELD } from './lib/learn';
 import { BASIC_HIRAGANA, rulesLog } from './lib/words';
@@ -54,7 +55,7 @@ async function answerMeaning(page: Page, word: string, right: boolean): Promise<
   const at = labels.findIndex((label) => (label === meaningOf.get(word)) === right);
   expect(at).toBeGreaterThanOrEqual(0);
   // The question takes no answer in its first 0.4 seconds.
-  await page.waitForTimeout(450);
+  await pass(page, 450);
   await page.keyboard.press(`Digit${String(at + 1)}`);
   return labels[at] ?? '';
 }
@@ -62,6 +63,7 @@ async function answerMeaning(page: Page, word: string, right: boolean): Promise<
 test('a word session by keyboard alone: new words, checks, a wrong meaning, the round, the end', async ({
   page,
 }) => {
+  await ownClock(page);
   await seedLog(page, '/', [
     ...rulesLog(MONTH_MS + 1000),
     ...learnedLog(BASIC_HIRAGANA, MONTH_MS),
@@ -164,8 +166,7 @@ test('a learner of both tracks takes a word session offline, once the prefetch i
 });
 
 test('a kana session leads into the words with one Enter', async ({ page }) => {
-  // Thirty tasks with their pauses take 25–27 s in CI.
-  test.setTimeout(60_000);
+  await ownClock(page);
   await seedLog(page, '/', learnedLog(['あ', 'い', 'う', 'え', 'お'], MONTH_MS));
   await expect(page.getByRole('button', { name: /^continue/ })).toBeFocused();
   await page.keyboard.press('Enter');

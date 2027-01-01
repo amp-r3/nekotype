@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { seedLog } from './lib/app';
+import { ownClock } from './lib/clock';
 import { learnedLog, romajiOf } from './lib/kana';
 import { answer, FIELD } from './lib/learn';
 
@@ -28,6 +29,8 @@ async function runRomaji(page: Page): Promise<string> {
 }
 
 test.describe('the fluency run', () => {
+  test.beforeEach(({ page }) => ownClock(page));
+
   test('is the 15th task: the slowest kana in one line, typed to its end with no timer or count', async ({
     page,
   }) => {

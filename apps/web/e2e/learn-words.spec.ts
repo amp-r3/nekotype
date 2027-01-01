@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { seedLog } from './lib/app';
+import { ownClock } from './lib/clock';
 import { learnedLog, romajiOfWord } from './lib/kana';
 import { answer, FIELD } from './lib/learn';
 import { BASIC_HIRAGANA, rulesLog, serveWords, wordsFrom } from './lib/words';
@@ -22,6 +23,8 @@ async function playTo(page: Page, n: number, touch = false, from = 1): Promise<v
 }
 
 test.describe('words in a session (P9 plan, PR 17; decisions 163–166)', () => {
+  test.beforeEach(({ page }) => ownClock(page));
+
   test('a rule comes on an example after 5 kana tasks, then a shipped word with its meaning', async ({
     page,
   }) => {

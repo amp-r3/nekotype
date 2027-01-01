@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { seedLog } from './lib/app';
+import { ownClock } from './lib/clock';
 import { learnedLog, romajiOf } from './lib/kana';
 import { FIELD, answer, homeReady, openRecall, startFromHome } from './lib/learn';
 
@@ -23,8 +24,7 @@ test.describe('learning session on /', () => {
     page,
     isMobile,
   }) => {
-    // Thirty tasks with their pauses take 25–27 s in CI, too close to the 30 s of the config.
-    test.setTimeout(60_000);
+    await ownClock(page);
     await page.goto('/');
     await expect(homeReady(page)).toBeVisible();
     // The forecast is the summary's "before": it is kept only when it was ready at the click. A
@@ -103,6 +103,7 @@ test.describe('an error in a session (P9 plan, D23; decisions 160, 162)', () => 
   test('a session with an error ends with its round, which brings the kana back', async ({
     page,
   }) => {
+    await ownClock(page);
     await openRecall(page, 'は');
     // `ho`: the `o` is rejected, and `ho` is ほ: the answer compares the two and waits.
     await page.keyboard.type('hoa');
@@ -238,6 +239,7 @@ test.describe('the frame of a task', () => {
     page,
     isMobile,
   }) => {
+    await ownClock(page);
     // What is left of 360 × 640 above the on-screen keyboard (design decision 161).
     await page.setViewportSize({ width: 360, height: 280 });
     await page.goto('/');
@@ -265,6 +267,7 @@ test.describe('the frame of a task', () => {
     page,
     isMobile,
   }) => {
+    await ownClock(page);
     await page.setViewportSize({ width: 360, height: 280 });
     await page.goto('/');
     await startFromHome(page);
