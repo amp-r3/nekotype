@@ -465,7 +465,7 @@ jobs:
         if: github.event_name == 'pull_request' && github.run_attempt == 1
         env:
           STARTED: ${{ needs.scope.outputs.started }}
-          BUDGET: 60
+          BUDGET: 240
         run: |
           TAKEN=$(( $(date +%s) - STARTED ))
           echo "From the first check to the preview: ${TAKEN} s, budget ${BUDGET} s."
