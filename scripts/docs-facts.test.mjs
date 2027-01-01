@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkBudgets, checkConstants, checkFacts, checkSchema } from './docs-facts.mjs';
+import {
+  checkBudgets,
+  checkConstants,
+  checkFacts,
+  checkSchema,
+  checkTimeBudget,
+} from './docs-facts.mjs';
 
 /** Runs one comparison on a made-up repository: path → text. */
 function run(compare, repo) {
@@ -102,6 +108,19 @@ test('the budget table holds each limit of the script', () => {
   assert.match(spec(/\| Golos.*\n/, '')[0], /no row "Golos Text"/);
 });
 
+test('the time budget of the checks is one number in the spec and the workflow', () => {
+  const time = (row, step) =>
+    run(checkTimeBudget, {
+      'docs/spec/quality.md': row,
+      '.github/workflows/deploy.yml': `        env:\n          ${step}\n`,
+    });
+  const row = '| Checks of a pull request, from `scope` | ≤ 240 s   | `deploy.yml` |';
+  assert.deepEqual(time(row, 'BUDGET: 240'), []);
+  assert.match(time(row, 'BUDGET: 300')[0], /have 240 s, but 300 s/);
+  assert.match(time(row.replace('240 s', '4 min'), 'BUDGET: 240')[0], /no row/);
+  assert.match(time(row, 'LIMIT: 240')[0], /no BUDGET/);
+});
+
 const schema = (sql, migrations) =>
   run(checkSchema, {
     'docs/spec/backend.md': `## D1 schema\n\n\`\`\`sql\n${sql}\n\`\`\`\n\n## API\n\n\`\`\`sql\nSELECT ?;\n\`\`\`\n`,
@@ -131,6 +150,6 @@ test('the schema of the spec is what all the migrations leave', () => {
 });
 
 test('a fact whose source has moved is an error, not a check that stops', () => {
-  assert.equal(checkFacts({ files: [], read: () => '' }).length, 2);
+  assert.equal(checkFacts({ files: [], read: () => '' }).length, 4);
   assert.match(budgets(ROWS, '')[0], /no limits found/);
 });

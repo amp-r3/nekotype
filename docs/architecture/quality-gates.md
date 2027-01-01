@@ -44,7 +44,9 @@ CI does not run the same steps for every change ([ADR 097](../adr/097-ci-scope-a
 - **The jobs.** The steps in `deploy.yml` are the steps of `verify`, and `app/ci-scope.test.ts` keeps them equal to the scripts. They run as parallel jobs ([ADR 098](../adr/098-parallel-ci-jobs.md), [144](../adr/144-ci-splits-its-longest-jobs-and-the-local-check-runs-in-lanes.md)):
   - `static` (`verify:static`), `unit-1` (the unit tests of `apps/web`) and `unit-2` (those of the other packages), on the plain runner;
   - `e2e-web-1` and `-2` (a shard each), `e2e-sync`, `latency-1` and `-2` (a shard each), in the Playwright image, each building the bundle it tests;
-  - `deploy`, which needs each of them by name and runs when none failed or was cancelled.
+  - `deploy`, which needs each of them by name and deploys when none failed or was cancelled. Anywhere but on `main` it also starts when one did, and its first step fails: `main` requires this job alone, and GitHub counts a skipped one as passed ([ADR 145](../adr/145-the-checks-have-a-time-budget-and-a-red-one-blocks-the-merge.md)).
+- **The time of a run.** `scope` records when it starts, and the last step of `deploy` in a pull request warns when the run is over [its budget](../spec/quality.md#budgets). A second attempt is not measured.
+- **The time of a browser test.** Each configuration sets [the limit of a test](../spec/quality.md#tests). `app/e2e-time.test.ts` reads the files of `e2e/` and compares the fixed waits (`waitForTimeout`, timers, a `delay` between keys) and the raised limits with its list of reasons.
 
 Git hooks run the same checks earlier (`pre-commit`: no commit to `main`, Prettier and ESLint on staged files; `commit-msg`: the form of the message; `pre-push`: `verify:quick`, which is `verify` without the browser tests).
 

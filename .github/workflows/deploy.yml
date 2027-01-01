@@ -49,7 +49,13 @@ jobs:
       latency: ${{ github.event_name != 'pull_request' && 'true' || steps.latency.outputs.needed || 'true' }}
       verified: ${{ steps.verified.outputs.verified || 'false' }}
       tree: ${{ steps.tree.outputs.tree }}
+      started: ${{ steps.started.outputs.at }}
     steps:
+      # The time budget of a run is counted from here ("The time of the checks" in `deploy`).
+      - name: The time the checks start
+        id: started
+        run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -76,7 +82,7 @@ jobs:
         run: node apps/web/scripts/latency-gate.mjs HEAD^1 HEAD
 
       # A pull request run that passed every check it needed leaves the artifact `verified-<tree>`
-      # (last step below). The tree of `main` after a squash merge is the same tree when `main` did
+      # (the end of `deploy`). The tree of `main` after a squash merge is the same tree when `main` did
       # not move since that run. Only an artifact of a run of this repository counts, never a fork's.
       - name: Did this tree pass its pull request
         id: verified
@@ -309,16 +315,27 @@ jobs:
 
   # Waits for every check above: a failed one stops the deployment, and so does a cancelled one (it
   # ran out of its `timeout-minutes`); a skipped one (the change cannot reach it, or the tree is
-  # verified) does not (ADR 097, 098). Nothing to build or deploy for a
-  # change of Markdown files. No browser runs here, so no container.
+  # verified) does not (ADR 097, 098). Nothing to build or deploy for a change of Markdown files.
+  # No browser runs here, so no container.
+  # `main` requires this job alone, and GitHub counts a skipped job as passed. So anywhere but on
+  # `main` (a pull request, and a manual run on its branch) the job starts also when a check did not
+  # pass, and its first step fails (ADR 145).
   deploy:
     needs: [scope, static, unit-1, unit-2, e2e-web-1, e2e-web-2, e2e-sync, latency-1, latency-2]
     if: >-
-      ${{ !cancelled() && needs.scope.result == 'success' && !contains(needs.*.result, 'failure') &&
-      !contains(needs.*.result, 'cancelled') && needs.scope.outputs.docs_only != 'true' }}
+      ${{ !cancelled() && (needs.scope.result == 'success' && !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled') && needs.scope.outputs.docs_only != 'true' ||
+      github.ref != 'refs/heads/main' && (contains(needs.*.result, 'failure') ||
+      contains(needs.*.result, 'cancelled'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Every check has passed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "::error::A check did not pass: see the red jobs of the run."
+          exit 1
+
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
@@ -428,8 +445,9 @@ jobs:
             --fallback "https://${CLOUDFLARE_PROJECT_NAME}.pages.dev"
 
       # What a push to `main` looks for (ADR 097): this tree passed every check this run needed.
-      # Last, and this job runs only when no check job failed, so a failure leaves no artifact. A
-      # skipped job counts as passed: it was skipped because the files of this change cannot reach it.
+      # After the deployment, and the first step stops this job when a check failed, so a failure
+      # leaves no artifact. A skipped job counts as passed: it was skipped because the files of this
+      # change cannot reach it.
       - name: Record the tree as verified
         if: success() && github.event_name == 'pull_request'
         run: echo "${{ needs.scope.outputs.tree }}" > verified-tree.txt
@@ -439,3 +457,18 @@ jobs:
           name: verified-${{ needs.scope.outputs.tree }}
           path: verified-tree.txt
           retention-days: 14
+
+      # A warning and not a failure: the runners of GitHub differ by about 12% (ADR 145). Only the
+      # first attempt is measured: a re-run of the failed jobs keeps the start of the run before it.
+      # `docs:check` compares the budget with the one of the spec.
+      - name: The time of the checks
+        if: github.event_name == 'pull_request' && github.run_attempt == 1
+        env:
+          STARTED: ${{ needs.scope.outputs.started }}
+          BUDGET: 240
+        run: |
+          TAKEN=$(( $(date +%s) - STARTED ))
+          echo "From the first check to the preview: ${TAKEN} s, budget ${BUDGET} s."
+          if [ "$TAKEN" -gt "$BUDGET" ]; then
+            echo "::warning title=The checks are over their time budget::${TAKEN} s, budget ${BUDGET} s (docs/spec/quality.md, \"Budgets\"). Look for the longest job first."
+          fi

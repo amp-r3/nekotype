@@ -12,7 +12,9 @@ const baseURL = `http://localhost:${String(port)}`;
 
 export default defineConfig({
   testDir: './e2e/sync',
-  timeout: 60000,
+  // Two devices and a server: more than the 15 s of the other tests, less than a session in real
+  // time (ADR 145).
+  timeout: 20_000,
   expect: {
     timeout: 8000,
   },

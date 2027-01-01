@@ -186,10 +186,43 @@ describe('the workflow', () => {
     const needs = /needs: \[(.*)\]/.exec(jobs.get('deploy') ?? '')?.[1]?.split(', ');
     expect(needs).toEqual([...jobs.keys()].filter((job) => job !== 'deploy'));
     expect(needs).toHaveLength(9);
-    expect(workflow).toContain("!cancelled() && needs.scope.result == 'success'");
-    expect(workflow).toContain("!contains(needs.*.result, 'failure')");
-    // A job out of its `timeout-minutes` is cancelled, not failed.
-    expect(workflow).toContain("!contains(needs.*.result, 'cancelled')");
+    // The whole condition: a clause more could deploy a tree that did not pass. A job out of its
+    // `timeout-minutes` is cancelled, not failed.
+    const condition = /\n {4}if: >-\n([\s\S]*?)\n {4}runs-on:/.exec(jobs.get('deploy') ?? '')?.[1];
+    expect(condition?.trim().replace(/\s+/g, ' ')).toBe(
+      "${{ !cancelled() && (needs.scope.result == 'success' && !contains(needs.*.result, 'failure') && " +
+        "!contains(needs.*.result, 'cancelled') && needs.scope.outputs.docs_only != 'true' || " +
+        "github.ref != 'refs/heads/main' && (contains(needs.*.result, 'failure') || " +
+        "contains(needs.*.result, 'cancelled'))) }}",
+    );
+  });
+
+  it('fails the required check when another one is red, before any other step (ADR 145)', () => {
+    // `main` requires `deploy` alone, and GitHub counts a skipped job as passed.
+    const deploy = jobs.get('deploy') ?? '';
+    const [first, ...others] = deploy
+      .slice(deploy.indexOf('    steps:\n'))
+      .split(/\n(?= {6}- )/)
+      .slice(1);
+    expect(first?.trim().split(/\n\s*/)).toEqual([
+      '- name: Every check has passed',
+      "if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')",
+      'run: |',
+      'echo "::error::A check did not pass: see the red jobs of the run."',
+      'exit 1',
+    ]);
+    // No other step runs after it: each has the `success()` GitHub adds to a condition without one.
+    for (const step of others) expect(step).not.toMatch(/always\(\)|failure\(\)|cancelled\(\)/);
+    expect(deploy).not.toContain('continue-on-error');
+  });
+
+  it('measures the time of a pull request from the start of its `scope` (ADR 145)', () => {
+    const scope = jobs.get('scope') ?? '';
+    expect(scope).toContain('started: ${{ steps.started.outputs.at }}\n');
+    expect(scope).toMatch(
+      /\n {8}id: started\n {8}run: echo "at=\$\(date \+%s\)" >> "\$GITHUB_OUTPUT"\n/,
+    );
+    expect(jobs.get('deploy')).toContain('STARTED: ${{ needs.scope.outputs.started }}\n');
   });
 
   it('gives the traces of each browser job an artifact name of its own', () => {

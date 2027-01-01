@@ -16,4 +16,4 @@
   - _The unit tests of several packages at once_ on one runner: they share the cache of Vitest and failed on it (#17), and they compete for the CPU.
   - _Oxlint for the rules with types and TypeScript 7 for `typecheck`:_ `verify:quick` in 21 s, but two linters and two compilers to keep equal. Possible later.
 - **Consequences:** `app/ci-scope.test.ts` checks that the jobs are the steps of `verify`, that no part of a split job is left out, and that `deploy` needs every other job. [Budgets and quality](../spec/quality.md#ci), [Verification gates](../architecture/quality-gates.md#what-ci-runs).
-- **Status:** In force. Amends [ADR 098](098-parallel-ci-jobs.md): `checks` is three jobs, `e2e-web` and `latency` are two each, and a cancelled job stops the deployment.
+- **Status:** In force. Amended by [ADR 145](145-the-checks-have-a-time-budget-and-a-red-one-blocks-the-merge.md): anywhere but on `main` `deploy` starts, and fails, when a check did not pass. Amends [ADR 098](098-parallel-ci-jobs.md): `checks` is three jobs, `e2e-web` and `latency` are two each, and a cancelled job stops the deployment.

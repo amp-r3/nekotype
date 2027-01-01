@@ -6,6 +6,7 @@ import { classOf, proseLines } from './docs-rules.mjs';
 
 const BUDGET_SPEC = 'docs/spec/quality.md';
 const BUDGET_CODE = 'apps/web/scripts/check-budget.mjs';
+const WORKFLOW = '.github/workflows/deploy.yml';
 const SCHEMA_SPEC = 'docs/spec/backend.md';
 const MIGRATION = /^apps\/api\/migrations\/\d{4}_[^/]+\.sql$/;
 
@@ -127,6 +128,19 @@ export function checkBudgets({ files, read, errors }) {
   }
 }
 
+/** The time budget of the checks is one number in the spec and in the workflow that measures it. */
+export function checkTimeBudget({ files, read, errors }) {
+  const numberIn = (file, pattern) =>
+    files.includes(file) ? pattern.exec(read(file))?.[1] : undefined;
+  const stated = numberIn(BUDGET_SPEC, /^\| Checks of a pull request[^|]*\| ≤ (\d+) s +\|/m);
+  const measured = numberIn(WORKFLOW, /^ +BUDGET: (\d+)$/m);
+  if (stated === undefined) errors.push(`${BUDGET_SPEC}: no row "Checks of a pull request" in s`);
+  if (measured === undefined) errors.push(`${WORKFLOW}: no BUDGET of the time of the checks`);
+  if (stated !== undefined && measured !== undefined && stated !== measured) {
+    errors.push(`${BUDGET_SPEC}: the checks have ${stated} s, but ${measured} s in ${WORKFLOW}`);
+  }
+}
+
 /** The tables and indexes that SQL statements leave: name → definition without its layout. */
 function schemaOf(statements) {
   const database = new DatabaseSync(':memory:');
@@ -197,6 +211,7 @@ export function checkFacts({ files, read }) {
   const errors = [];
   checkConstants({ files, read, errors });
   checkBudgets({ files, read, errors });
+  checkTimeBudget({ files, read, errors });
   checkSchema({ files, read, errors });
   return errors;
 }
