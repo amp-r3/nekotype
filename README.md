@@ -101,7 +101,8 @@ Run the full verification pipeline ([what each step checks](docs/architecture/qu
 
 ```bash
 pnpm run verify         # what CI runs on a pull request
-pnpm run verify:quick   # the same without e2e (what the pre-push hook runs)
+pnpm run verify:quick   # the same without e2e (what the pre-push hook runs), in three lanes at once
+pnpm run verify:static  # verify:quick without the unit tests
 ```
 
 To run individual verification gates:

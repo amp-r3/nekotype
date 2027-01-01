@@ -27,7 +27,9 @@
     "e2e": "pnpm -r --if-present run e2e",
     "e2e:sync": "pnpm -r --if-present run e2e:sync",
     "e2e:latency": "pnpm -r --if-present run e2e:latency",
-    "verify:quick": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run docs:check && pnpm run test && pnpm run build && pnpm run budget",
+    "verify:rest": "pnpm run typecheck && pnpm run format:check && pnpm run docs:check && pnpm run build && pnpm run budget",
+    "verify:static": "pnpm run \"/^(lint|verify:rest)$/\"",
+    "verify:quick": "pnpm run \"/^(lint|verify:rest|test)$/\"",
     "verify": "pnpm run verify:quick && pnpm run e2e",
     "prepare": "git config core.hooksPath .githooks"
   },

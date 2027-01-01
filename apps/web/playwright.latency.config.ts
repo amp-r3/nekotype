@@ -16,8 +16,9 @@ export default defineConfig({
     timeout: 5000,
   },
   // One worker: the three files measure CPU time under throttling and must not compete for the CPU.
+  // So `fullyParallel` runs nothing at once: it lets `--shard` split a file by its tests (ADR 144).
   workers: 1,
-  fullyParallel: false,
+  fullyParallel: true,
   reporter: 'list',
   use: {
     baseURL,

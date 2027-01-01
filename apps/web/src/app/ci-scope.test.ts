@@ -84,9 +84,52 @@ describe('the workflow', () => {
     expect(root['verify']).toBe('pnpm run verify:quick && pnpm run e2e');
     expect(root['e2e']).toBe('pnpm -r --if-present run e2e');
     expect(web['e2e']).toBe('playwright test && playwright test -c playwright.sync.config.ts');
-    expect(workflow).toContain('run: pnpm run verify:quick');
-    expect(workflow).toContain('run: pnpm --filter @nekotype/web exec playwright test');
-    expect(workflow).toContain('run: pnpm run e2e:sync');
+    expect(root['verify:static']).toBe('pnpm run "/^(lint|verify:rest)$/"');
+    expect(root['verify:quick']).toBe('pnpm run "/^(lint|verify:rest|test)$/"');
+    // pnpm runs the scripts that match and says nothing of a name that matches none.
+    expect(root['lint']).toBe('pnpm -r --if-present run lint');
+    expect(root['verify:rest']).toBe(
+      'pnpm run typecheck && pnpm run format:check && pnpm run docs:check && pnpm run build && pnpm run budget',
+    );
+    // CI runs the unit tests by package and not by this script: a step added here must go there too.
+    expect(root['test']).toBe('pnpm -r --workspace-concurrency=1 --if-present run test');
+    expect(workflow).toContain('run: pnpm run verify:static\n');
+    expect(workflow).toContain(
+      'run: pnpm $PACKAGES --workspace-concurrency=1 --if-present run test\n',
+    );
+    expect(workflow).toContain('run: pnpm --filter @nekotype/web exec playwright test --shard=');
+    expect(workflow).toContain('run: pnpm run e2e:sync\n');
+    expect(workflow).toContain('run: pnpm run e2e:latency --shard=');
+  });
+
+  /** The text of each job, by its name. */
+  const jobs = new Map(
+    workflow
+      .slice(workflow.indexOf('\njobs:\n'))
+      .split(/\n(?= {2}[a-z][a-z0-9-]*:\n)/)
+      .slice(1)
+      .map((text) => [text.slice(2, text.indexOf(':')), text]),
+  );
+
+  it('leaves no part out of a job that it splits (ADR 144)', () => {
+    // The unit tests: the second part is every package but the first and the root.
+    expect(jobs.get('unit-1')).toContain("PACKAGES: '--filter @nekotype/web'\n");
+    expect(jobs.get('unit-2')).toContain(
+      "PACKAGES: '--filter !@nekotype/web --filter !nekotype'\n",
+    );
+    // The browser tests: part n of the name runs shard n, and the total is the number of the parts.
+    for (const name of ['e2e-web', 'latency']) {
+      const parts = [...jobs].filter(([job]) => job.startsWith(`${name}-`));
+      expect(parts.length).toBeGreaterThan(1);
+      parts.forEach(([job, text], at) => {
+        expect(job).toBe(`${name}-${String(at + 1)}`);
+        expect(text).toContain(`PART: ${String(at + 1)}\n`);
+        if (at > 0) expect(text).toContain(`steps: *${name}-steps\n`);
+      });
+      expect(parts[0]?.[1]).toContain(`--shard=$PART/${String(parts.length)}\n`);
+    }
+    // GitHub has reported a matrix with a failed part as successful.
+    expect(workflow).not.toMatch(/^ +matrix:/m);
   });
 
   it('starts no run for a push of Markdown files only, so it cancels no deployment', () => {
@@ -139,16 +182,24 @@ describe('the workflow', () => {
   });
 
   it('deploys only after every check job, and a skipped one does not stop it (ADR 098)', () => {
-    expect(workflow).toContain('needs: [scope, checks, e2e-web, e2e-sync, latency]');
+    // Every job but itself: a job that is missing here cannot stop the deployment.
+    const needs = /needs: \[(.*)\]/.exec(jobs.get('deploy') ?? '')?.[1]?.split(', ');
+    expect(needs).toEqual([...jobs.keys()].filter((job) => job !== 'deploy'));
+    expect(needs).toHaveLength(9);
     expect(workflow).toContain("!cancelled() && needs.scope.result == 'success'");
     expect(workflow).toContain("!contains(needs.*.result, 'failure')");
+    // A job out of its `timeout-minutes` is cancelled, not failed.
+    expect(workflow).toContain("!contains(needs.*.result, 'cancelled')");
   });
 
   it('gives the traces of each browser job an artifact name of its own', () => {
-    const names = [...workflow.matchAll(/name: (playwright-test-results\S*)/g)].map(
+    const names = [...workflow.matchAll(/name: (playwright-test-results.*)$/gm)].map(
       (match) => match[1],
     );
-    expect(names).toHaveLength(3);
-    expect(new Set(names).size).toBe(names.length);
+    expect(names).toEqual([
+      'playwright-test-results-web-${{ env.PART }}',
+      'playwright-test-results-sync',
+      'playwright-test-results-latency-${{ env.PART }}',
+    ]);
   });
 });

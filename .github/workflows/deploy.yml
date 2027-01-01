@@ -24,9 +24,12 @@ env:
   CLOUDFLARE_PROJECT_NAME: nekotype
 
 jobs:
-  # The jobs (ADR 098): `scope` decides what the change needs; `checks`, `e2e-web`, `e2e-sync` and
-  # `latency` run side by side on runners of their own; `deploy` waits for all of them. Together
-  # they are the steps of `verify` plus the latency gate, as one job ran them one after another.
+  # The jobs (ADR 098, 144): `scope` decides what the change needs; `static`, `unit`, `e2e-web`,
+  # `e2e-sync` and `latency` run side by side on runners of their own, the longest of them split into
+  # numbered parts; `deploy` waits for all of them. Together they are the steps of `verify` plus the
+  # latency gate (app/ci-scope.test.ts keeps them equal). The parts are jobs that share their steps
+  # by a YAML alias, not a matrix: GitHub has reported a matrix with a failed part as successful, and
+  # `deploy` must see the result of each part (ADR 144).
 
   # What the change needs (ADR 097): the files it changes, and on `main` whether this exact tree
   # already passed every check in its pull request. It runs without the container and without
@@ -88,10 +91,10 @@ jobs:
           echo "Artifacts verified-${TREE} of this repository: ${found}"
           if [ "${found:-0}" -gt 0 ]; then echo "verified=true" >> "$GITHUB_OUTPUT"; fi
 
-  # typecheck + lint + Prettier + `docs:check` + unit tests with coverage + build + size budget. No
-  # browser runs here, so the job needs no container (ADR 098). Markdown files only need Prettier and
-  # `docs:check`, and on `main` not even those (ADR 097).
-  checks:
+  # `verify:quick` in two jobs, here without the unit tests: typecheck, lint, Prettier, `docs:check`,
+  # build and size budget. No browser runs in either, so they need no container (ADR 098). Markdown
+  # files only need Prettier and `docs:check`, and on `main` not even those (ADR 097).
+  static:
     needs: scope
     if: >-
       needs.scope.outputs.verified != 'true' &&
@@ -115,10 +118,43 @@ jobs:
         if: needs.scope.outputs.docs_only == 'true'
         run: pnpm run format:check && pnpm run docs:check
 
-      # `verify` is this step and the two browser jobs below (app/ci-scope.test.ts keeps them equal).
-      - name: Verify without the browser tests
+      - name: Static checks, build and size budget
         if: needs.scope.outputs.docs_only != 'true'
-        run: pnpm run verify:quick
+        run: pnpm run verify:static
+
+  # The unit tests with coverage: those of the web application, and those of every other package. The
+  # second part excludes the first, so a new package is in it. It excludes the root too, which pnpm
+  # takes in when a filter only excludes: the root's `test` runs the tests of every package.
+  unit-1:
+    needs: scope
+    if: &unit-if needs.scope.outputs.docs_only != 'true' && needs.scope.outputs.verified != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PACKAGES: '--filter @nekotype/web'
+    steps: &unit-steps
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Unit tests
+        run: pnpm $PACKAGES --workspace-concurrency=1 --if-present run test
+
+  unit-2:
+    needs: scope
+    if: *unit-if
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PACKAGES: '--filter !@nekotype/web --filter !nekotype'
+    steps: *unit-steps
 
   # The browser jobs run in the Playwright image: Chromium, WebKit and their system libraries are in
   # it, so no browser is downloaded and no package is installed per run (ADR 054). The tag must be
@@ -127,18 +163,22 @@ jobs:
   # waits for another. They run on `main` always, unless the tree is verified, and on a pull request
   # when its files can reach them (ADR 097).
 
-  # Chromium, and the `@mobile` tests on WebKit, against the production bundle.
-  e2e-web:
+  # Chromium, and the `@mobile` tests on WebKit, against the production bundle. Playwright splits the
+  # files between the parts. When they are the longest jobs again, add `e2e-web-3`, raise the total in
+  # the step and name the job in `needs` of `deploy` (ADR 144).
+  e2e-web-1:
     needs: scope
-    if: >-
+    if: &e2e-web-if >-
       needs.scope.outputs.docs_only != 'true' && needs.scope.outputs.verified != 'true' &&
       (github.event_name != 'pull_request' || needs.scope.outputs.web_e2e == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    container:
+    container: &playwright
       image: mcr.microsoft.com/playwright:v1.64.1-noble
       options: --init --ipc=host
-    steps:
+    env:
+      PART: 1
+    steps: &e2e-web-steps
       - uses: actions/checkout@v4
 
       # The workspace belongs to the runner's user and the container runs as root, so git refuses it
@@ -156,7 +196,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Browser tests
-        run: pnpm --filter @nekotype/web exec playwright test
+        run: pnpm --filter @nekotype/web exec playwright test --shard=$PART/2
 
       # A failed browser test leaves its trace and page snapshot here; a flaky one cannot be
       # reproduced on a fast machine, so this is the only way to see what the page did. Each job
@@ -165,10 +205,20 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-test-results-web
+          name: playwright-test-results-web-${{ env.PART }}
           path: apps/web/test-results/
           retention-days: 7
           if-no-files-found: ignore
+
+  e2e-web-2:
+    needs: scope
+    if: *e2e-web-if
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: *playwright
+    env:
+      PART: 2
+    steps: *e2e-web-steps
 
   # The sync tests: Chromium against `wrangler pages dev` with the real API and a local D1 (ADR 091).
   e2e-sync:
@@ -178,9 +228,7 @@ jobs:
       (github.event_name != 'pull_request' || needs.scope.outputs.sync_e2e == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble
-      options: --init --ipc=host
+    container: *playwright
     steps:
       - uses: actions/checkout@v4
 
@@ -210,19 +258,19 @@ jobs:
 
   # The keystroke latency gate (ADR 052, 074): on `main` and by hand always, unless the tree is
   # verified, and on a pull request when `scope` says so. A failure stops the workflow before the
-  # candidate and production. It has a runner of its own, so nothing else takes its CPU while it
-  # measures.
-  latency:
+  # candidate and production. Each part has a runner of its own, so nothing else takes its CPU while
+  # it measures, and each test measures the speed of the runner it is on.
+  latency-1:
     needs: scope
-    if: >-
+    if: &latency-if >-
       needs.scope.outputs.docs_only != 'true' && needs.scope.outputs.verified != 'true' &&
       (github.event_name != 'pull_request' || needs.scope.outputs.latency == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble
-      options: --init --ipc=host
-    steps:
+    container: *playwright
+    env:
+      PART: 1
+    steps: &latency-steps
       - uses: actions/checkout@v4
 
       - name: Trust the workspace
@@ -238,25 +286,36 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Keystroke latency gate
-        run: pnpm run e2e:latency
+        run: pnpm run e2e:latency --shard=$PART/2
 
       - name: Upload the traces of a failed latency test
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-test-results-latency
+          name: playwright-test-results-latency-${{ env.PART }}
           path: apps/web/test-results/
           retention-days: 7
           if-no-files-found: ignore
 
-  # Waits for every check above: a failed one stops the deployment, a skipped one (the change cannot
-  # reach it, or the tree is verified) does not (ADR 097, 098). Nothing to build or deploy for a
+  latency-2:
+    needs: scope
+    if: *latency-if
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: *playwright
+    env:
+      PART: 2
+    steps: *latency-steps
+
+  # Waits for every check above: a failed one stops the deployment, and so does a cancelled one (it
+  # ran out of its `timeout-minutes`); a skipped one (the change cannot reach it, or the tree is
+  # verified) does not (ADR 097, 098). Nothing to build or deploy for a
   # change of Markdown files. No browser runs here, so no container.
   deploy:
-    needs: [scope, checks, e2e-web, e2e-sync, latency]
+    needs: [scope, static, unit-1, unit-2, e2e-web-1, e2e-web-2, e2e-sync, latency-1, latency-2]
     if: >-
       ${{ !cancelled() && needs.scope.result == 'success' && !contains(needs.*.result, 'failure') &&
-      needs.scope.outputs.docs_only != 'true' }}
+      !contains(needs.*.result, 'cancelled') && needs.scope.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -271,7 +330,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # The bundle that is deployed, with its size budget checked once more; `checks` built the same
+      # The bundle that is deployed, with its size budget checked once more; `static` built the same
       # one (a second of work, not worth an artifact between the jobs).
       - name: Build
         run: pnpm run build && pnpm run budget
