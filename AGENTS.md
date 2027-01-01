@@ -9,7 +9,7 @@ The spec in `docs/spec/` wins over every other document. Start at `docs/README.m
 
 ## Commands
 
-Root scripts run in every package; one package: `pnpm --filter @nekotype/web run <script>`. All scripts are in `README.md`; the ones with a catch:
+Root scripts run in every package; one package: `pnpm --filter @nekotype/web run <script>`. All scripts are in `docs/guides/development.md`; the ones with a catch:
 
 ```bash
 pnpm run dev:api      # API on :8788 with a local D1; `pnpm run dev` (Vite) proxies /api to it

@@ -46,7 +46,7 @@ Start here. Each folder with more than one file has its own `README.md` with an 
 | Which questions are still open?                                                                     | [spec/open-items.md](spec/open-items.md) (O-items)                           |
 | How the current code is structured                                                                  | [architecture/README.md](architecture/README.md)                             |
 | Licences of the code, brand and fonts                                                               | [../NOTICE.md](../NOTICE.md), [../BRAND.md](../BRAND.md)                     |
-| Setup, scripts, git hooks                                                                           | [../README.md](../README.md)                                                 |
+| Setup, scripts, git hooks                                                                           | [guides/development.md](guides/development.md)                               |
 | How is it deployed? One-time setup, secrets, manual deploy                                          | [guides/deployment.md](guides/deployment.md)                                 |
 | How is a phase plan written, and how does an executor work from it?                                 | [guides/phase-plans.md](guides/phase-plans.md)                               |
 | Rules for AI agents                                                                                 | [../AGENTS.md](../AGENTS.md)                                                 |

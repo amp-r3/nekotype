@@ -18,7 +18,7 @@ Not covered by the AGPL. Copyright (C) 2026 amp-r3. All rights reserved.
 - The name "Nekotype" and "ねこタイプ", used as the name of a product or service.
 - `apps/web/public/favicon.svg`
 - `apps/web/src/assets/logo/` (the lockup)
-- `docs/design/readme-banner.svg`
+- `docs/design/readme-banner.svg`, and the logo shown in `docs/design/readme-progress.png`
 - `docs/design/source/assets/` (logo, wordmark, marks, favicon and cat drawings) and the drawing in `docs/design/source/components/Cover/preview.html`
 - The cat drawings in code: the shapes (the `path`, `circle` and `rect` geometry) in `apps/web/src/shared/ui/cat.tsx` and `apps/web/src/shared/ui/cat-mark.tsx`. The code around them is under the AGPL.
 - Any other drawing of the Nekotype cat or logo, in any style or format, including later versions of the files above.
