@@ -8,7 +8,7 @@
   4. **Anywhere but on `main`, `deploy` also starts when a check failed or was cancelled, and its first step fails.** Not in pull requests alone: a manual run on the branch of one reports on the same commit. On `main` the condition is what it was.
 - **Justification:**
   - **15 and 20 s.** The longest browser test takes 7.2 s in CI, and in ten runs 99% of the times were within 1.56 of the median of their test: 11.2 s. A session in real time takes 20.8–27.3 s. The longest sync test took 10.2–14.9 s in eight runs, by the runner it got, and its session in real time takes 26.8 s.
-  - **240 s.** A run takes 142–160 s by this measure and the runners of GitHub differ by about 12%, so growth at the old pace is reported after three or four weeks and noise is not.
+  - **240 s.** A run takes 142–171 s by this measure and the runners of GitHub differ by about 12%, so growth at the old pace is reported after three or four weeks and noise is not.
   - **A warning.** The time of a run depends on the runner and its queue, which the author of a change cannot fix.
   - **The required check.** The ruleset stays as it is, and a job added or split later is covered, because `deploy` needs every job by its name.
 - **Rejected alternatives:**
