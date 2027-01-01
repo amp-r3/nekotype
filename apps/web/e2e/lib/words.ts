@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { EventDraft, RuleKey } from '@nekotype/shared/types';
+import set from '../../src/entities/prompt/content/kana-words.json' with { type: 'json' };
 
 /** The basic hiragana: with them learned, far more than 25 of the shipped words are readable. */
 export const BASIC_HIRAGANA = Array.from(
@@ -35,8 +36,12 @@ export async function serveWords(
   );
 }
 
-/** Every word of two or three of `kana`, in order, at most `count` of them. */
+/**
+ * Every pair of two different `kana`, in order, at most `count` of them. Without the words of the
+ * word sessions (こう among them): the app shows their own meaning, not the one `serveWords` gives.
+ */
 export function wordsFrom(kana: readonly string[], count: number): string[] {
   const words = kana.flatMap((a) => kana.flatMap((b) => (a === b ? [] : [`${a}${b}`])));
-  return words.slice(0, count);
+  const shipped = new Set(set.words.map(({ text }) => text));
+  return words.filter((text) => !shipped.has(text)).slice(0, count);
 }

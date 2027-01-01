@@ -2,6 +2,7 @@ import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { soundOf } from '@nekotype/engine';
 import { seedLog } from './app';
+import { passPause } from './clock';
 import { learnedLog, romajiOf, romajiOfWord } from './kana';
 
 /** The hidden field of a learning session, in either language: every key of recall goes through it. */
@@ -66,8 +67,13 @@ export async function refuseToListen(page: Page, touch: boolean): Promise<void> 
 }
 
 // Plays one task of whatever kind is on screen, correctly; a task by ear needs `fakeSound`, and
-// without it is asked another way.
+// without it is asked another way. On a page whose clock the test owns the next task follows at once.
 export async function answer(page: Page, tapOptions: boolean): Promise<void> {
+  await answerTask(page, tapOptions);
+  await passPause(page);
+}
+
+async function answerTask(page: Page, tapOptions: boolean): Promise<void> {
   const task = page.getByTestId('kana-task');
   const kind = await task.getAttribute('data-kind');
   if (kind === 'introduction') {
@@ -87,12 +93,12 @@ export async function answer(page: Page, tapOptions: boolean): Promise<void> {
     // The screen of the closing word (the round's is its test's own), then the word.
     await page.getByRole('button', { name: 'start' }).click();
     await expect(task).not.toHaveAttribute('data-kind', 'break');
-    await answer(page, tapOptions);
+    await answerTask(page, tapOptions);
   } else {
     const byEar = (await page.getByTestId('task-listen').count()) > 0;
     if (byEar && (await played(page)) === undefined) {
       await refuseToListen(page, tapOptions);
-      await answer(page, tapOptions);
+      await answerTask(page, tapOptions);
       return;
     }
     const options = page.locator('.nk-opt');

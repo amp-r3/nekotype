@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { seedLog } from './lib/app';
+import { ownClock } from './lib/clock';
 import { learnedLog } from './lib/kana';
 import { nothingDueLog, readOffer } from './lib/reading';
 import { fakeSound } from './lib/sound';
@@ -51,6 +52,7 @@ test.describe('the sync engine is for signed-in users', () => {
     page.on('request', (request) => {
       paths.push(new URL(request.url()).pathname);
     });
+    await ownClock(page);
     await page.goto('/profile');
     await playLearningSession(page);
     // Past the idle prefetch (a 1.5 s timer where there is no requestIdleCallback) and the 10 s

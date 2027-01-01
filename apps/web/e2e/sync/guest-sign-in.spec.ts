@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { ownClock } from '../lib/clock';
 import {
   chooseAccount,
   expectSyncStatus,
@@ -14,6 +15,7 @@ test.describe('a guest signs in (storage-sync.md, "Guest, sign-in and sign-out")
     browser,
   }) => {
     const user = uniqueUser('guest');
+    await ownClock(page);
 
     await playLearningSession(page);
 

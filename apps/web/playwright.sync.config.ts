@@ -6,7 +6,7 @@ import { soundOff } from './e2e/lib/sound';
 // and starts it. Chromium only; two devices are covered below the browser (ADR 052). A test
 // signs in as the user named in the cookie `e2e_user`; every test uses a name of its own, because
 // the database lives for the whole run. That makes the tests independent, so two run at once on
-// the one server: each plays real learning sessions, about 20 seconds apiece (ADR 098).
+// the one server (ADR 098). Their learning sessions jump over the pauses (`e2e/lib/clock.ts`).
 const port = Number(process.env['E2E_SYNC_PORT'] ?? 5274);
 const baseURL = `http://localhost:${String(port)}`;
 

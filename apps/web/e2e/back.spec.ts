@@ -60,7 +60,8 @@ test.describe('"Back"', () => {
     page,
     isMobile,
   }) => {
-    // Thirty tasks with their pauses take 25–27 s in CI.
+    // The one whole session in real time (`lib/clock.ts`), in a file that starts early: its thirty
+    // tasks take 25–27 s in CI.
     test.setTimeout(60_000);
     await page.goto('/');
     await expect(homeReady(page)).toBeVisible();

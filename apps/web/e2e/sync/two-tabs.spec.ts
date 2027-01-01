@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { ownClock } from '../lib/clock';
 import {
   expectSyncStatus,
   playLearningSession,
@@ -14,12 +15,11 @@ test.describe('two tabs of one device (storage-sync.md, "Batches")', () => {
     browser,
   }) => {
     const user = uniqueUser('tabs');
-    await page.clock.install();
+    await ownClock(page);
     await signIn(page, user);
     await expectSyncStatus(page, 'synced');
 
     const second = await context.newPage();
-    await second.clock.install();
 
     await Promise.all([playLearningSession(page), playLearningSession(second)]);
 

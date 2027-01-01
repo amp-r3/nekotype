@@ -145,9 +145,10 @@ async function measure(page: Page, sound: 'off' | 'on'): Promise<void> {
 
   for (let session = 1; session <= SESSIONS; session++) {
     for (let n = 1; n <= SESSION_TASKS; n++) {
-      await expect(page.getByTestId('task-session')).toHaveText(
-        `learning · ${String(n)} of ${String(SESSION_TASKS)}`,
-      );
+      // In real time (`lib/clock.ts`), but asked often: `toHaveText` would notice a task 0.4 s late.
+      await expect
+        .poll(() => page.getByTestId('task-session').textContent(), { intervals: [50] })
+        .toBe(`learning · ${String(n)} of ${String(SESSION_TASKS)}`);
       await answerTask(page, typed);
     }
     await expect(page.getByRole('heading', { name: 'session summary' })).toBeVisible();
