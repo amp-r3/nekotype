@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { trackItems } from '@nekotype/model';
+import { ITEMS, trackItems } from '@nekotype/model';
 import type { LearnKanaKey } from '@nekotype/shared/types';
-import { dependenciesOf } from '@/entities/learn';
 import { canonicalFor } from '@/entities/learn';
 import { createLearnSession } from './session';
 import type { LearnSession, TaskPort } from './session';
@@ -27,8 +26,6 @@ const noPort: TaskPort = {
   reset: () => undefined,
 };
 
-const kanaOf = (key: LearnKanaKey): string => key.slice(key.indexOf(':') + 1);
-
 /**
  * A learner who gets better with practice: the chance of a mistake on a kana falls from 30 % with
  * every answer to 2 %, each task takes 4 s and every key 250 ms. Forty sessions of hiragana from zero, two a
@@ -50,7 +47,7 @@ async function simulate(sound: boolean) {
     for (const [key, kana] of view.kana) {
       if (kana.state === 'locked' || seen.has(key)) continue;
       seen.add(key);
-      for (const dep of dependenciesOf('hiragana', kanaOf(key))) {
+      for (const dep of ITEMS.get(key)?.parts ?? []) {
         const state = view.kana.get(dep)?.state;
         if (state !== 'learned' && state !== 'mastered') {
           violations.push(`${key} introduced before ${dep} was learned`);

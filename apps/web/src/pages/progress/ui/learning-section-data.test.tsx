@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { t, loadDictionaryPart } from '@/shared/i18n';
 import { learnTrack } from '@/entities/settings';
-import { initLearn, localDay } from '@/entities/learn';
+import { initLearn, localDay, takePlacementRequest } from '@/entities/learn';
 import { seedStatsLog } from '../lib/test-util';
 import { ProgressPage } from './progress-page';
 
@@ -131,7 +131,16 @@ describe('learning section: with answers', () => {
     });
     expect(container.textContent).toContain(t('stats.learn.noTrackAnswers.katakana'));
     expect(container.querySelector('[data-testid="stats-median-chart"]')).toBeNull();
-    expect(container.querySelector('[data-testid="kana-chart"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="kana-cell"]')?.textContent).toContain('ア');
     expect(learnTrack.value).toBe('hiragana');
+
+    // The test on the page is of the track it shows.
+    const test = Array.from(container.querySelectorAll('button')).find(
+      (el) => el.textContent === t('stats.test.take'),
+    );
+    await act(() => {
+      test?.click();
+    });
+    expect(takePlacementRequest()).toEqual({ track: 'katakana', from: null });
   });
 });

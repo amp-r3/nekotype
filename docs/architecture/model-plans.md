@@ -113,7 +113,7 @@ With `words: true` its sessions have the shapes of P9:
 - a run of 12 learned kana at the 15th task, and a round of the kana answered wrong after the 30th task;
 - one recall in 30 a slip; a learned kana of a word or a run is read right with its retrievability.
 
-Two tests hold the fold to digests of these logs. `fold.format3.test.ts` checks that the log without words folds to the digests recorded before the fold of P9. `fold.digest.test.ts` holds digests of every field of the state and the statistics, recorded before the work on the fold's cost (those of the words logs again when their longest word grew to 11 kana, and when ADR 127 changed the rules of the fold): both logs for three seeds, the incremental fold with snapshots, a clone without statistics, `foldFromState` and `forecastRow`; a change of the fold's inner workings keeps them all.
+`fold.digest.test.ts` holds the fold to digests of these logs. They cover every field of the state and the statistics and were recorded before the work on the fold's cost (those of the words logs again when their longest word grew to 11 kana, and when ADR 127 changed the rules of the fold): both logs for three seeds, the incremental fold with snapshots, a clone without statistics, `foldFromState` and `forecastRow`; a change of the fold's inner workings keeps them all.
 
 ## The cost
 

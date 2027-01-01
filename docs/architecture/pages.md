@@ -62,7 +62,7 @@ Part of the [architecture description](README.md) of the current code. The learn
 
 - `lib/*.test.ts` cover the pure functions.
 - `ui/*.test.tsx` are per widget and page (`progress-page`, `progress-page-error`, `learning-section`, `learning-section-data`, `stats-chart`, `activity-map`, `word-set`, `word-list`).
-- `e2e/progress.spec.ts` seeds a log and checks the map on a phone and on a desktop, the streak, totals and chart, and the table: a cell opens the details by mouse, `Enter` and `Space`, `Esc` and `✕` give the focus back, and the switch leaves the learning track alone.
+- `e2e/progress.spec.ts` seeds a log and checks the map on a phone and on a desktop, and the table: a cell opens the details by mouse, `Enter` and `Space`, `Esc` and `✕` give the focus back, and the strokes are drawn. The streak, the totals, the chart and the track switch are in the unit tests (`learning-section-data.test.tsx`).
 
 ## The kana details (`features/kana-details`)
 

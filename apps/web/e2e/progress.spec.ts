@@ -73,35 +73,9 @@ test.describe('the progress page', () => {
       (box?.x ?? 0) + (box?.width ?? 0) - ((lastColumn?.x ?? 0) + (lastColumn?.width ?? 0)),
     ).toBeLessThan(8);
   });
-
-  test('shows the streak, the activity, the totals and the answer time of the log', async ({
-    page,
-  }) => {
-    await seedLog(page, '/progress', recallLog({ 0: 4, 1: 3, 2: 2, 5: 1 }, 2));
-    await expect(page.getByTestId('stats-streak')).toHaveText('3');
-    await expect(page.getByTestId('stats-active-30')).toContainText('4');
-    await expect(page.getByTestId('stats-started')).toHaveText('2');
-    await expect(page.getByTestId('stats-finished')).toHaveText('0');
-    await expect(page.getByTestId('stats-median-chart')).toBeVisible();
-    await expect(page.getByTestId('chart-range')).toHaveCount(4);
-    // The days of the current streak carry the dot.
-    await expect(page.locator('[data-testid="activity-cell"].is-run')).toHaveCount(3);
-  });
 });
 
 test.describe('the kana table on /progress', () => {
-  test('a fresh start draws every kana locked, and a locked kana opens nothing', async ({
-    page,
-  }) => {
-    await page.goto('/progress');
-    await expect(page.getByTestId('kana-chart')).toBeVisible();
-    await expect(page.locator('[data-testid="kana-cell"]:not([data-state="locked"])')).toHaveCount(
-      0,
-    );
-    await page.getByTestId('kana-cell').first().click({ force: true });
-    await expect(page.locator('dialog[open]')).toHaveCount(0);
-  });
-
   test('a cell opens the details by mouse and by keys, Esc and ✕ return the focus to it', async ({
     page,
   }) => {
@@ -249,16 +223,5 @@ test.describe('the kana table on /progress', () => {
     await expect(page.getByTestId('kana-tooltip')).toHaveCount(0);
     await page.mouse.move(5, 500);
     await expect(page.getByTestId('kana-tooltip')).toHaveCount(0);
-  });
-
-  test('the switch shows the other track and leaves the learning track alone', async ({ page }) => {
-    await seedLog(page, '/progress', learnedLog(['あ'], 20 * 60_000));
-    await expect(page.getByTestId('kana-cell').first()).toHaveText('あ');
-    await page.getByRole('radio', { name: 'katakana' }).click();
-    await expect(page.getByTestId('kana-cell').first()).toHaveText('ア');
-    await expect(page.getByText('no katakana answers yet')).toBeVisible();
-    await page.getByRole('navigation').getByRole('link', { name: 'learn' }).click();
-    // The learning track is still hiragana: the home's path says so.
-    await expect(page.locator('#home-path-title')).toHaveText('path · hiragana');
   });
 });

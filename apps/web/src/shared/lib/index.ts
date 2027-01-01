@@ -13,7 +13,7 @@ export { useLayer } from './router/use-layer';
 
 export { useEnterForNext } from './input/use-enter-for-next';
 
-export { isApplePlatform, useOnline } from './platform';
+export { useOnline } from './platform';
 
 export {
   currentPath,

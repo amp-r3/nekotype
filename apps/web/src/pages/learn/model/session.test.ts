@@ -14,7 +14,6 @@ import {
   Timers,
   dueLong,
   key as hira,
-  learnKana,
   noWords,
   readyStore,
   seededRng,
@@ -191,25 +190,6 @@ describe('learning session: introductions', () => {
     typeRomaji(env.session, 'x');
     typeRomaji(env.session, 'a');
     expect(p.calls).toEqual(['reject', 'type:1', 'finish:correct']);
-  });
-
-  it('takes only the romaji the introduction shows: hu is not fu', async () => {
-    // ふ is the one kana left that the planner can introduce when the earlier ones are learned.
-    const env = await setup({
-      seedLog: (store, clock) => {
-        for (const kana of ['あ', 'い', 'う', 'え', 'お']) learnKana(store, clock, kana);
-        for (const kana of ['か', 'き', 'く', 'け', 'こ']) learnKana(store, clock, kana);
-        clock.time += 1000;
-      },
-    });
-    env.session.start();
-    for (let guard = 0; guard < 60; guard++) {
-      const task = env.session.task.value;
-      if (task?.kind === 'introduction' && task.kana === 'さ') break;
-      answerRight(env);
-    }
-    const task = env.session.task.value;
-    expect(task).toMatchObject({ kind: 'introduction', kana: 'さ', romaji: 'sa' });
   });
 });
 

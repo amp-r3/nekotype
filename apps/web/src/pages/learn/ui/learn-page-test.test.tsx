@@ -126,4 +126,16 @@ describe('learn page: the placement test', () => {
       t('test.open.title', { track: t('learn.track.katakana') }),
     );
   });
+
+  it('starts a test asked for before the page opened, as "Progress" asks', async () => {
+    requestPlacement('katakana');
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    render(<LearnPage />, container);
+    await until(container, '.nk-task--break');
+    expect(placementRequest.value).toBeNull();
+    expect(container.querySelector('h2')?.textContent).toBe(
+      t('test.open.title', { track: t('learn.track.katakana') }),
+    );
+  });
 });
