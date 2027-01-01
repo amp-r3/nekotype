@@ -49,8 +49,29 @@ describe('profile page: reset progress', () => {
     });
     await act(settle);
 
+    expect(container.querySelector('dialog')?.open).toBe(false);
     expect(learnView.value?.kana.get(key)?.state).toBe('locked');
     expect(container.textContent).toContain(t('reset.done'));
+  });
+
+  it('asks first, and `cancel` closes the question and clears nothing', async () => {
+    const reset = vi.spyOn(learn, 'resetLearning').mockResolvedValue(true);
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    render(<ProfilePage />, container);
+    await act(() => {
+      button(container, t('profile.data.resetAction')).click();
+    });
+    const dialog = container.querySelector('dialog');
+    if (dialog === null) throw new Error('no dialog');
+    expect(dialog.open).toBe(true);
+    expect(dialog.textContent).toContain(t('reset.confirm'));
+    await act(() => {
+      button(dialog, t('reset.cancel')).click();
+    });
+    expect(dialog.open).toBe(false);
+    expect(reset).not.toHaveBeenCalled();
+    reset.mockRestore();
   });
 
   it('says so when the stored log could not be cleared (decision 222)', async () => {

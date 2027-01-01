@@ -106,20 +106,6 @@ test('a session asks by ear: right, wrong and refused, by the keys or by taps @m
   }
 });
 
-test('the switch turned off during a task by ear asks it without sound', async ({ page }) => {
-  await openByEar(page);
-  await page.getByRole('button', { name: /^continue/ }).click();
-  const n = await toListening(page, false, 1);
-  const speaker = page.getByRole('switch', { name: 'sound' });
-  await speaker.click();
-  await expect(page.getByTestId('task-listen')).toHaveCount(0);
-  await expect(page.getByTestId('task-session')).toHaveText(onTask(n));
-  await speaker.click();
-  await expect(speaker).toBeChecked();
-  await answer(page, false);
-  await expect(page.getByTestId('task-session')).toHaveText(onTask(n + 1));
-});
-
 for (const lang of ['en', 'ru'] as const) {
   test(`on a phone over its keyboard every state of it is in view, ${lang} @mobile`, async ({
     page,

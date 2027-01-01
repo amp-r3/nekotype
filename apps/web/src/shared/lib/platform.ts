@@ -1,10 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
 
-/** Whether the keyboard has Cmd rather than Ctrl as its command key: Mac, iPhone and iPad. */
-export function isApplePlatform(): boolean {
-  return typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
-}
-
 /** `navigator.onLine`, kept current. */
 export function useOnline(): boolean {
   const [online, setOnline] = useState(() => navigator.onLine);

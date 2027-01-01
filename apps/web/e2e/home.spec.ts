@@ -2,10 +2,9 @@ import { test, expect } from '@playwright/test';
 import type { EventDraft } from '@nekotype/shared/types';
 import { seedLog } from './lib/app';
 import { learnedLog } from './lib/kana';
-import { answer } from './lib/learn';
 
-// The learning home on `/` (docs/spec/learning-home.md, "`/` screen"): what Continue does and why, the
-// path and what got stronger. The reason's wording per state is in the unit tests of the page.
+// The learning home on `/` (docs/spec/learning-home.md, "`/` screen"): where its parts stand and the
+// way of Tab through them. What they say and do is in the unit tests of the page.
 
 /** A session that started a day ago and taught the five vowels, so the home has a "since". */
 function vowelsSession(): EventDraft[] {
@@ -16,65 +15,6 @@ function vowelsSession(): EventDraft[] {
 }
 
 test.describe('the learning home', () => {
-  test('a first visit asks, has a map for a path and `start from zero` begins with the vowels', async ({
-    page,
-  }) => {
-    await page.goto('/');
-    await expect(page.getByTestId('home-first')).toBeVisible();
-    await expect(page.getByTestId('home-block-basic')).toBeVisible();
-    await expect(page.getByTestId('home-forecast')).toHaveCount(0);
-    await expect(page.getByTestId('kana-chart')).toHaveCount(0);
-    await expect(page.getByTestId('home-stronger')).toHaveCount(0);
-    // `start from zero` has the focus: Enter starts the session, which opens on the first vowel.
-    await expect(page.getByRole('button', { name: /^start from zero/ })).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(page.getByTestId('kana-task')).toHaveAttribute('data-kind', 'introduction');
-    await expect(page.locator('[data-task-kana]').first()).toHaveText('あ');
-  });
-
-  test('shows the path and opens another block by keyboard', async ({ page }) => {
-    await seedLog(page, '/', vowelsSession());
-    await expect(page.getByTestId('home-forecast')).toBeVisible();
-    const basic = page.getByTestId('home-block-basic');
-    const voiced = page.getByTestId('home-block-dakuten');
-    await expect(basic).toHaveAttribute('aria-checked', 'true');
-    await voiced.focus();
-    await page.keyboard.press('Enter');
-    await expect(voiced).toHaveAttribute('aria-checked', 'true');
-    await expect(basic).toHaveAttribute('aria-checked', 'false');
-    await expect(page.locator('#home-path-dakuten')).toBeVisible();
-    await expect(page.locator('#home-path-basic')).toHaveCount(0);
-  });
-
-  test('what got stronger lists the kana as cells that open their details, and Esc gives the focus back', async ({
-    page,
-  }) => {
-    await seedLog(page, '/', vowelsSession());
-    await expect(page.getByTestId('home-stronger')).toBeVisible();
-    const cells = page.getByTestId('since-cell');
-    await expect(cells).toHaveCount(5);
-    const first = cells.first();
-    await expect(first).toHaveAttribute('aria-label', /^あ, a, learned: details$/);
-
-    await first.focus();
-    await page.keyboard.press('Enter');
-    await expect(page.getByTestId('kana-details')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('dialog[open]')).toHaveCount(0);
-    await expect(first).toBeFocused();
-  });
-
-  test('Continue runs a session from the home and leaving returns to it', async ({ page }) => {
-    await seedLog(page, '/', vowelsSession());
-    await expect(page.getByTestId('home-reason')).toBeVisible();
-    await page.getByRole('button', { name: /^continue/ }).click();
-    await expect(page.getByTestId('kana-task')).toBeVisible();
-    await answer(page, false);
-    await page.getByRole('button', { name: 'leave session' }).click();
-    await expect(page.getByTestId('home-reason')).toBeVisible();
-    await expect(page.getByTestId('home-forecast')).toBeVisible();
-  });
-
   test('on a desktop three bands: the action beside since the last session, the words, the path, and the home stands high', async ({
     page,
   }) => {

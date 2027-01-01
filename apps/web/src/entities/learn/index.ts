@@ -11,7 +11,7 @@ export {
 } from './lib/answer-time';
 
 export { keyOf, trackOfKey } from './lib/keys';
-export { dependenciesOf, keysOfTrack } from './lib/tracks';
+export { keysOfTrack } from './lib/tracks';
 export { dayOf, dayStart, localDay, wordClock } from './lib/day';
 export type {
   AnswerInput,

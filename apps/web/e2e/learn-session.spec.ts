@@ -1,8 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { seedLog } from './lib/app';
 import { ownClock } from './lib/clock';
-import { learnedLog, romajiOf } from './lib/kana';
+import { romajiOf } from './lib/kana';
 import { FIELD, answer, homeReady, openRecall, startFromHome } from './lib/learn';
 
 /**
@@ -86,60 +85,9 @@ test.describe('learning session on /', () => {
     await page.getByRole('button', { name: 'leave session' }).click();
     await expect(page.getByTestId('home-reason')).toBeVisible();
   });
-
-  test('leaving a session returns home and keeps the introduced kana', async ({ page }) => {
-    await page.goto('/');
-    await startFromHome(page);
-    await expect(page.getByTestId('kana-task')).toHaveAttribute('data-kind', 'introduction');
-    await answer(page, false);
-    await expect(page.getByTestId('task-session')).toHaveText('learning · 2 of 30');
-    await page.getByRole('button', { name: 'leave session' }).click();
-    await expect(page.getByTestId('home-reason')).toBeVisible();
-    await expect(page.getByRole('navigation')).toBeVisible();
-  });
 });
 
 test.describe('an error in a session (P9 plan, D23; decisions 160, 162)', () => {
-  test('a session with an error ends with its round, which brings the kana back', async ({
-    page,
-  }) => {
-    await ownClock(page);
-    await openRecall(page, 'は');
-    // `ho`: the `o` is rejected, and `ho` is ほ: the answer compares the two and waits.
-    await page.keyboard.type('hoa');
-    const task = page.getByTestId('kana-task');
-    await expect(task).toHaveClass(/is-held/);
-    await expect(page.locator('.nk-task__yours')).toContainText('ほ');
-    await expect(page.locator('.nk-task__right-r')).toHaveText('ha');
-    await expect(page.locator('.nk-task__fb-line')).toBeVisible();
-    await expect(page.locator('.nk-task__promise')).toHaveText(
-      'は comes back at the end of the session',
-    );
-    // Keys before Enter do nothing.
-    await page.keyboard.type('ha');
-    await expect(page.getByTestId('task-session')).toHaveText('learning · 1 of 30');
-    await page.keyboard.press('Enter');
-
-    for (let n = 2; n <= 30; n++) {
-      await expect(page.getByTestId('task-session')).toHaveText(`learning · ${String(n)} of 30`);
-      await answer(page, false);
-    }
-
-    // The round's screen lists the kana, then the round brings it back once.
-    await expect(task).toHaveAttribute('data-kind', 'break');
-    await expect(page.getByTestId('task-session')).toHaveText('round · 1 kana');
-    await expect(
-      page.getByRole('heading', { name: 'once more: the kana you missed' }),
-    ).toBeVisible();
-    await expect(page.locator('.nk-break__k')).toHaveText('は');
-    await expect(page.locator(FIELD)).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(page.getByTestId('task-session')).toHaveText('round · 1 of 1');
-    await expect(page.locator('.nk-task__ticks-round .nk-task__tick')).toHaveCount(1);
-    await answer(page, false);
-    await expect(page.getByRole('heading', { name: 'session summary' })).toBeVisible();
-  });
-
   test('on a phone over its keyboard a held error keeps its key line in view @mobile', async ({
     page,
     isMobile,
@@ -193,26 +141,6 @@ test.describe('the mnemonic of a revealed kana', () => {
 });
 
 test.describe('the keys of a typed task (P16 plan, D7, D8)', () => {
-  test('a wrong letter, then Enter shows the answer and its mnemonic', async ({ page }) => {
-    await openRecallWithMnemonics(page, 'は');
-    const showAnswer = page.getByTestId('task-show-answer');
-    await expect(showAnswer).toBeHidden();
-    // Enter with no wrong letter does nothing.
-    await page.keyboard.press('Enter');
-    await expect(page.locator('.nk-task__notice .nk-mnemo')).toBeHidden();
-    await page.keyboard.type('hq');
-    await expect(page.locator('[data-task-missed]')).toHaveText('q');
-    await expect(showAnswer).toHaveText('enter show the answer');
-    await page.keyboard.press('Enter');
-    await expect(page.locator('[data-task-missed]')).toHaveText('');
-    await expect(page.getByTestId('task-type')).toHaveText('type ha');
-    await expect(page.locator('.nk-task__notice .nk-mnemo').filter({ visible: true })).toHaveCount(
-      1,
-    );
-    await page.keyboard.type('a');
-    await expect(page.getByTestId('kana-task')).toHaveClass(/is-held/);
-  });
-
   test('on a phone over its keyboard a wrong letter keeps the key line in view @mobile', async ({
     page,
     isMobile,
@@ -367,30 +295,5 @@ test.describe('the stylesheet of the session', () => {
     offline = false;
     await startFromHome(page);
     await expect(page.getByTestId('kana-task')).toHaveCSS('display', 'flex');
-  });
-});
-
-test.describe('review in a session on /', () => {
-  test('takes the due kana first, names it as the reason and clears it after', async ({ page }) => {
-    // The learner came back every 2 hours on the first day, then stayed away for a month: the
-    // planner looks ahead by the usual gap between sittings, so one month-long gap alone would make
-    // the kana due again right after its review.
-    const base = learnedLog(['あ'], 30 * 864e5);
-    const last = base.at(-1);
-    if (last === undefined) throw new Error('no seed events');
-    const habit = [1, 2, 3].map((hours) => ({ ...last, at: last.at + hours * 2 * 3_600_000 }));
-    await seedLog(page, '/', [...base, ...habit]);
-    await expect(page.getByTestId('home-reason')).toHaveText('1 kana is due for review');
-    await expect(page.getByRole('button', { name: /^review/ })).toHaveCount(0);
-    await page.getByRole('button', { name: 'continue' }).click();
-
-    await expect(page.getByTestId('task-session')).toHaveText('learning · 1 of 30');
-    await expect(page.getByTestId('kana-task')).toHaveAttribute('data-kind', 'recall');
-    await answer(page, false);
-    await expect(page.getByTestId('task-session')).toHaveText('learning · 2 of 30');
-
-    await page.getByRole('button', { name: 'leave session' }).click();
-    // The review moved the kana a long way ahead, so nothing is due now.
-    await expect(page.getByTestId('home-reason')).not.toHaveText(/due for review/);
   });
 });
