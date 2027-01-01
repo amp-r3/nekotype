@@ -1,16 +1,17 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render } from 'preact';
-import { act } from 'preact/test-utils';
 import { ProgressPage } from './progress-page';
 import { t } from '@/shared/i18n';
 
-const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 /** Waits until the loading line is gone: the log and the lazy model chunk both have to arrive. */
-async function loaded(container: HTMLElement): Promise<void> {
-  for (let i = 0; i < 200 && container.textContent.includes(t('route.loading')); i++) {
-    await sleep(10);
-  }
+function loaded(container: HTMLElement): Promise<void> {
+  return vi.waitFor(
+    () => {
+      expect(container.textContent).not.toContain(t('route.loading'));
+    },
+    { timeout: 4000 },
+  );
 }
 
 describe('progress page: nothing learned yet', () => {
@@ -25,7 +26,7 @@ describe('progress page: nothing learned yet', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     render(<ProgressPage />, container);
-    await act(() => loaded(container));
+    await loaded(container);
 
     expect(container.querySelector('h1')?.textContent).toBe(t('page.progress'));
     expect(container.textContent).toContain(t('stats.empty.title'));

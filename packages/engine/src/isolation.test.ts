@@ -2,7 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { ESLint } from 'eslint';
 
 describe('engine isolation (lint)', { timeout: 20000 }, () => {
-  const eslint = new ESLint();
+  // These rules read no types, and the types take most of the time of a lint.
+  const eslint = new ESLint({
+    overrideConfig: { languageOptions: { parserOptions: { projectService: false } } },
+    ruleFilter: ({ ruleId }) => ruleId.startsWith('no-restricted-'),
+  });
 
   async function ruleIds(code: string): Promise<(string | null)[]> {
     const [result] = await eslint.lintText(code, { filePath: 'src/matcher/step.ts' });

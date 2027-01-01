@@ -33,6 +33,20 @@ export async function seedLog(
   await page.reload();
 }
 
+/**
+ * Waits past the idle prefetch: the code of a word session, which it brings last, is in, and no
+ * request has ended for half a second. What the prefetch must not bring has been asked for by then;
+ * what a timer would bring later has not. For a page in real time: `ownClock` hides the timing.
+ */
+export async function prefetched(page: Page): Promise<void> {
+  await page.waitForFunction(() => {
+    const files = performance.getEntriesByType('resource');
+    const last = files.find(({ name }) => name.includes('/session-words-'));
+    const end = Math.max(...files.map((file) => file.startTime + file.duration));
+    return last !== undefined && performance.now() - end > 500;
+  });
+}
+
 /** Writes the `learn.track` setting (the other settings are the defaults) and reloads. */
 export async function seedTrack(page: Page, track: 'hiragana' | 'katakana'): Promise<void> {
   await putRecord(page, 'settings', 'current', {

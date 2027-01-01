@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { EventDraft } from '@nekotype/shared/types';
 import { seedLog } from './lib/app';
+import { endAnimations } from './lib/clock';
 import { learnedLog } from './lib/kana';
 
 const DAY_MS = 864e5;
@@ -178,6 +179,7 @@ test.describe('the kana table on /progress', () => {
     );
     expect(durations[2]).toBeGreaterThan(durations[0] ?? Infinity);
     // The stylesheet is linked: the drawing ends with every stroke in place.
+    await endAnimations(page);
     await expect(strokes.last()).toHaveCSS('stroke-dashoffset', '0px');
 
     const running = (): Promise<number> =>
@@ -192,8 +194,10 @@ test.describe('the kana table on /progress', () => {
     expect(await running()).toBeGreaterThan(0);
 
     // Opening the dialog again draws them again.
+    await endAnimations(page);
     await expect.poll(running).toBe(0);
     await page.keyboard.press('Escape');
+    await expect(page.getByTestId('kana-cell').first()).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(image).toBeVisible();
     expect(await running()).toBeGreaterThan(0);
@@ -220,14 +224,17 @@ test.describe('the kana table on /progress', () => {
     const last = image.locator('.nk-strokes__s').last();
     await expect(last).toHaveCSS('animation-name', 'nk-stroke');
     // At the pen's speed, not cut to nothing by the global reduced-motion rule: the loop of あ
-    // takes over a second, and a moment after the press it is not drawn yet.
+    // takes over a second, and a moment after the press it is not drawn yet, while the first stroke
+    // moves. (`endAnimations` would end a drawing that stands still, too.)
     const duration = await last.evaluate((path) =>
       Number.parseFloat(getComputedStyle(path).animationDuration),
     );
     expect(duration).toBeGreaterThan(1);
     await page.waitForTimeout(300);
+    await expect(image.locator('.nk-strokes__s').first()).not.toHaveCSS('stroke-dashoffset', '1px');
     await expect(last).not.toHaveCSS('stroke-dashoffset', '0px');
-    await expect(last).toHaveCSS('stroke-dashoffset', '0px', { timeout: 5000 });
+    await endAnimations(page);
+    await expect(last).toHaveCSS('stroke-dashoffset', '0px');
   });
 
   test('the tooltip does not stay after the details are closed with the mouse', async ({

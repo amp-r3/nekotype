@@ -2,7 +2,19 @@ import { describe, it, expect } from 'vitest';
 import { ESLint } from 'eslint';
 
 describe('lint-rules: strict TypeScript and architecture enforcement', { timeout: 20000 }, () => {
-  const eslint = new ESLint();
+  // These rules read no types, and the types take most of the time of a lint.
+  const TESTED = new Set([
+    '@typescript-eslint/no-explicit-any',
+    '@typescript-eslint/consistent-type-assertions',
+    '@typescript-eslint/ban-ts-comment',
+    '@typescript-eslint/no-non-null-assertion',
+    'no-restricted-syntax',
+    'no-restricted-imports',
+  ]);
+  const eslint = new ESLint({
+    overrideConfig: { languageOptions: { parserOptions: { projectService: false } } },
+    ruleFilter: ({ ruleId }) => TESTED.has(ruleId),
+  });
 
   async function getLintErrors(code: string) {
     const [result] = await eslint.lintText(code, { filePath: 'src/app/main.tsx' });

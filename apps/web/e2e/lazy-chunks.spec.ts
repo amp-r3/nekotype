@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { seedLog } from './lib/app';
-import { ownClock } from './lib/clock';
+import { prefetched, seedLog } from './lib/app';
+import { ownClock, pass } from './lib/clock';
 import { learnedLog } from './lib/kana';
 import { nothingDueLog, readOffer } from './lib/reading';
 import { fakeSound } from './lib/sound';
@@ -55,9 +55,10 @@ test.describe('the sync engine is for signed-in users', () => {
     await ownClock(page);
     await page.goto('/profile');
     await playLearningSession(page);
-    // Past the idle prefetch (a 1.5 s timer where there is no requestIdleCallback) and the 10 s
-    // wait of a sync after a session would be much longer: the engine must not even be loaded.
-    await page.waitForTimeout(3000);
+    // Past the idle prefetch and the 10 s wait of a sync after a session, then half a second for a
+    // chunk that only a loaded one asks for. `networkidle` would not wait: it comes once per page.
+    await pass(page, 15_000);
+    await page.waitForTimeout(500);
 
     expect(paths.filter((path) => path.startsWith('/api'))).toEqual([]);
     expect(
@@ -82,8 +83,7 @@ test.describe('the sentences are for a reading and the credits', () => {
     const asked = sentenceChunks(page);
     await seedLog(page, '/', learnedLog(['あ', 'い', 'う', 'え', 'お'], 30 * 864e5));
     await expect(page.getByRole('button', { name: /^continue/ })).toBeVisible();
-    // Past the idle prefetch.
-    await page.waitForTimeout(3000);
+    await prefetched(page);
     expect(asked).toEqual([]);
 
     await seedLog(page, '/', nothingDueLog());
@@ -96,7 +96,7 @@ test.describe('the sentences are for a reading and the credits', () => {
     await page.goto('/about');
     const show = page.getByRole('button', { name: 'show the list' });
     await expect(show).toBeVisible();
-    await page.waitForTimeout(3000);
+    await prefetched(page);
     expect(asked).toEqual([]);
     await show.click();
     await expect.poll(() => asked).toEqual(['kana-sentences']);
@@ -133,11 +133,10 @@ test.describe('the sounds are fetched when they are needed', () => {
     const asked = soundRequests(page);
     await seedLog(page, '/', log);
     await expect(page.getByRole('button', { name: /^continue/ })).toBeVisible();
-    // Past the idle prefetch.
-    await page.waitForTimeout(3000);
+    await prefetched(page);
     for (const path of ['/progress', '/profile', '/about']) {
       await page.goto(path);
-      await page.waitForTimeout(1000);
+      await prefetched(page);
     }
     expect(asked.filter((name) => name !== 'session-runtime')).toEqual([]);
   });

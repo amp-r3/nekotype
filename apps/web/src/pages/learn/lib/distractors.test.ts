@@ -29,22 +29,27 @@ function options(
 
 describe('recognition options', () => {
   it('has 4 distinct introduced options in every state of both tracks with 4 kana introduced', () => {
+    // An exhaustive walk, some 27,000 states: an `expect` in each would take most of the time.
+    const wrong: string[] = [];
     for (const track of ['hiragana', 'katakana'] as const) {
       const keys = keysOfTrack(track);
       for (let count = 4; count <= keys.length; count++) {
-        const introduced = keys.slice(0, count);
+        const introduced = new Set(keys.slice(0, count));
         for (const answer of introduced) {
           for (const strictness of STRICTNESS) {
-            const list = options(track, answer, strictness, introduced);
-            expect(list).toHaveLength(4);
-            expect(new Set(list).size).toBe(4);
-            expect(list).toContain(answer);
-            expect(list.every((option) => introduced.includes(option))).toBe(true);
+            const list = options(track, answer, strictness, [...introduced]);
+            const right =
+              list.length === 4 &&
+              new Set(list).size === 4 &&
+              list.includes(answer) &&
+              list.every((option) => introduced.has(option));
+            if (!right)
+              wrong.push(`${answer} of ${String(count)}, ${strictness}: ${list.join(' ')}`);
           }
         }
       }
     }
-    // An exhaustive walk over both tracks: it takes about 5 s on a slow machine, the default limit.
+    expect(wrong).toEqual([]);
   }, 30_000);
 
   it('keeps the same script', () => {

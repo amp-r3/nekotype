@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { romajiOf } from './lib/kana';
+import { ownClock, passPause } from './lib/clock';
 import { FIELD } from './lib/learn';
 
 // The placement test from its two entries (P11 plan, D7): the first visit of `/` and "Progress".
@@ -17,6 +18,7 @@ async function typeRow(page: Page, n: number): Promise<void> {
   for (const kana of await rowKana(page, n)) {
     await page.keyboard.type(romajiOf.get(kana) ?? '');
   }
+  await passPause(page);
 }
 
 /** A row the learner does not know: Esc shows the romaji of each kana, which is then typed. */
@@ -25,12 +27,14 @@ async function skipRow(page: Page, n: number): Promise<void> {
     await page.keyboard.press('Escape');
     await page.keyboard.type(romajiOf.get(kana) ?? '');
   }
+  await passPause(page);
 }
 
 test.describe('the placement test', () => {
   test('from a first visit: two rows known, two not, the result and "Progress"', async ({
     page,
   }) => {
+    await ownClock(page);
     await page.goto('/');
     await page.getByRole('button', { name: 'take the test' }).click();
     await page.getByRole('button', { name: /^start/ }).click();
