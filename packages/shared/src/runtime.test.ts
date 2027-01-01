@@ -97,7 +97,11 @@ describe('shared/runtime guards', () => {
 });
 
 describe('shared/runtime import restrictions', { timeout: 20000 }, () => {
-  const eslint = new ESLint();
+  // This rule reads no types, and the types take most of the time of a lint.
+  const eslint = new ESLint({
+    overrideConfig: { languageOptions: { parserOptions: { projectService: false } } },
+    ruleFilter: ({ ruleId }) => ruleId.startsWith('no-restricted-'),
+  });
 
   it('rejects importing valibot or schemas', async () => {
     const [result] = await eslint.lintText(

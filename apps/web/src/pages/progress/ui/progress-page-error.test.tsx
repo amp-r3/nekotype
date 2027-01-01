@@ -20,13 +20,15 @@ vi.mock('@/shared/lib', async () => {
 
 const { ProgressPage } = await import('./progress-page');
 
-const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
-const settle = (): Promise<void> => sleep(30);
+const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 30));
 /** Waits until the loading line is gone: the log and the lazy model chunk both have to arrive. */
-async function loaded(container: HTMLElement): Promise<void> {
-  for (let i = 0; i < 200 && container.textContent.includes(t('route.loading')); i++) {
-    await sleep(10);
-  }
+function loaded(container: HTMLElement): Promise<void> {
+  return vi.waitFor(
+    () => {
+      expect(container.textContent).not.toContain(t('route.loading'));
+    },
+    { timeout: 4000 },
+  );
 }
 
 describe('stats page: loading and error', () => {
@@ -57,7 +59,7 @@ describe('stats page: loading and error', () => {
     await act(() => {
       retry?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
-    await act(() => loaded(container));
+    await loaded(container);
     expect(container.textContent).not.toContain(t('learn.loadError'));
     expect(container.textContent).toContain(t('stats.empty.title'));
   });

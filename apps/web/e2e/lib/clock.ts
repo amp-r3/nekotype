@@ -6,9 +6,10 @@ import { ANSWER_PAUSE_MS } from '../../src/pages/learn/lib/constants';
 // a minute. A test that owns the clock of its page jumps over the pauses instead.
 //
 // The clock also takes the place of `performance`, and it does not hurry the network. So a test that
-// reads the resource timing stays in real time, and one that checks that no request comes waits for
-// it with `waitForTimeout`. The latency test and one whole session on Chromium (`back.spec.ts`) stay
-// in real time too: they play as a learner does.
+// reads the resource timing stays in real time (`prefetched` in `app.ts` does), and one that owns the
+// clock and checks that no request comes gives the network half a second with `waitForTimeout`. The
+// latency test and one whole session on Chromium (`back.spec.ts`) stay in real time too: they play as
+// a learner does.
 
 const owned = new WeakSet<BrowserContext>();
 
@@ -25,8 +26,12 @@ export async function pass(page: Page, ms: number): Promise<void> {
     return;
   }
   await page.clock.runFor(ms);
-  // CSS animations follow the time of the browser, not this clock: without this a test would measure
-  // a card that is still sliding in.
+  // Without this a test would measure a card that is still sliding in.
+  await endAnimations(page);
+}
+
+/** Ends every animation that has an end: CSS follows the time of the browser, not this clock. */
+export async function endAnimations(page: Page): Promise<void> {
   await page.evaluate(() => {
     for (const animation of document.getAnimations())
       if (animation.effect?.getComputedTiming().endTime !== Infinity) animation.finish();
