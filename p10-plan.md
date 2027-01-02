@@ -258,7 +258,7 @@ A section between the sources and the terms, `ui/voices-section.tsx`, with the t
 ### D17. The mnemonics
 
 - **The agent** reads the 184 texts (46 basic kana, two scripts, two languages) against the sounds and the [rules of a mnemonic](docs/spec/content.md#mnemonics), and lists the doubtful ones: the text, the sound it suggests, a new text. The texts of し, ち, つ, ふ and of the ら row stand first in the list, doubtful or not.
-- **The maintainer** hears each one in the kana details, beside its text, and decides (M4).
+- **The maintainer** hears each one beside its text, on a page made for it, and decides (M4).
 
 ### D18. The tests by ear
 
@@ -442,7 +442,7 @@ Two more things can be learned on the way, and they block nothing:
 
 ### M4. The mnemonics by ear
 
-Take the list of PR 9. For each text open the kana details, press `listen` and read the mnemonic. Say for each: keep it, take the new text, or what is wrong with both. Blocks the merge of PR 9.
+Open the page the agent made from the list of PR 9, from the disk: it plays each kana in both voices beside its old and its new text, because the details of a kana that is still locked do not open. Say for each: keep it, take the new text, or what is wrong with both, and paste the result into the chat. Blocks the merge of PR 9.
 
 ### M5. The trial
 
