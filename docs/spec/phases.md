@@ -120,6 +120,10 @@ Part B:
 13. The question by ear records what the question of the round records today, and the lines of `run p13` hold.
 14. Every step fits 280px above the on-screen keyboard at 360px, in both languages.
 
+Before the phase closes:
+
+15. The sounds of the kana in doubt were heard again by the maintainer, and each was kept or read anew ([M8 of the plan](../../p10-plan.md#m8-the-sounds-of-the-kana-in-doubt)).
+
 Both: every text exists in English and in Russian, and a screen reader can do every task by ear without being told the answer.
 
 ## P14 — Polish and release

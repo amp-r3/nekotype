@@ -54,7 +54,9 @@ describe('mnemonicOf', () => {
 
   it('gives a basic kana its own text, by its romaji as learning shows it', async () => {
     await loadDictionaryPart('mnemonics');
-    expect(mnemonicOf(keyOf('hiragana', 'し'))).toBe('a fishhook on a line: shi, as in "she"');
+    expect(mnemonicOf(keyOf('hiragana', 'し'))).toBe(
+      'a fishhook on a line: shi, between "see" and "she"',
+    );
     expect(mnemonicOf(keyOf('katakana', 'ン'))).toContain(': n,');
     expect(mnemonicOf(keyOf('hiragana', 'を'))).toContain(': wo,');
   });
