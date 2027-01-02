@@ -33,7 +33,7 @@ export const mnemonicsEn = {
   'mnemonic.h.no': 'one stroke curling round itself, a snail that says "no": no',
   'mnemonic.h.ha': 'like け, with one bar and a loop at the bottom: ha, a short laugh',
   'mnemonic.h.hi': 'a wide grin giggling "hee hee": hi',
-  'mnemonic.h.fu': 'a hook with a dot on top and one at each side: fu, a puff through the lips',
+  'mnemonic.h.fu': 'a hook with a dot on top and one at each side: fu, between "foo" and "who"',
   'mnemonic.h.he': 'one stroke rising and falling, the back of a hen: he, as in "hen"',
   'mnemonic.h.ho': 'は with one more bar on top, a lid held down: ho, as in "hold"',
   'mnemonic.h.ma': 'two crossbars on a post that loops at the bottom: ma, as in "mama"',
@@ -80,7 +80,7 @@ export const mnemonicsEn = {
   'mnemonic.k.no': 'one slash down to the left: no, as in "nose"',
   'mnemonic.k.ha': 'two strokes spreading apart, a mouth open in a laugh: ha, as in "ha ha"',
   'mnemonic.k.hi': 'a short bar and a post that turns right, a heel: hi, as in "heel"',
-  'mnemonic.k.fu': 'one bar bending down: fu, a puff through the lips, softer than in "food"',
+  'mnemonic.k.fu': 'one bar bending down: fu, between "foo" and "who"',
   'mnemonic.k.he': 'the same shape as へ, the back of a hen: he, as in "hen"',
   'mnemonic.k.ho': 'a cross with a dash on each side below: ho, as in "home"',
   'mnemonic.k.ma':
