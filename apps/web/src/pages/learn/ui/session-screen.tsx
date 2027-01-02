@@ -790,10 +790,14 @@ export function SessionScreen({
         }
       }}
       onClick={(event) => {
+        // The path as it was at the press: a button may have drawn its content anew by now, as the
+        // switch of the sound does with its sign, and the target is then in the page no more.
+        const path = event.composedPath();
+        const within = (selector: string): boolean =>
+          path.some((node) => node instanceof Element && node.matches(selector));
+        if (within('.nk-task__leave')) return;
         // The buttons of the task act for themselves; the field keeps the focus.
-        const target = event.target;
-        if (target instanceof Element && target.closest('.nk-task__leave') !== null) return;
-        if (target instanceof Element && target.closest('button') !== null) {
+        if (within('button')) {
           inputRef.current?.focus({ preventScroll: true });
           return;
         }
@@ -801,8 +805,7 @@ export function SessionScreen({
         // or one on the feedback, neither goes on nor moves the focus.
         if (
           (session.phase.value === 'waiting' || answers) &&
-          ((target instanceof Element && target.closest('.nk-task__feedback') !== null) ||
-            document.getSelection()?.isCollapsed === false)
+          (within('.nk-task__feedback') || document.getSelection()?.isCollapsed === false)
         ) {
           return;
         }
