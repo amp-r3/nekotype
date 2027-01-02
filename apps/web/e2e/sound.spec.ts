@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { putRecord, seedLog } from './lib/app';
 import { ownClock } from './lib/clock';
 import { learnedLog } from './lib/kana';
-import { answer, homeReady, startFromHome } from './lib/learn';
+import { FIELD, answer, homeReady, openRecall, startFromHome } from './lib/learn';
 import { fakeSound } from './lib/sound';
 import { answerSession } from './lib/sync';
 
@@ -37,6 +37,26 @@ test('the first session plays あ as it appears, then each kana, until the switc
   await answer(page, false);
   await expect(page.getByTestId('task-session')).toHaveText('learning · 4 of 30');
   expect(await played()).toEqual(['a', 'a', 'a', 'i']);
+});
+
+// Only a browser draws the new sign between the handlers of one click, which takes the pressed sign
+// out of the page before the screen asks where the click was.
+test('the switch pressed on its sign leaves a held answer on screen', async ({ page }) => {
+  await fakeSound(page);
+  await openRecall(page, 'し');
+  await page.keyboard.press('Escape');
+  await page.keyboard.type('shi');
+  const task = page.getByTestId('kana-task');
+  await expect(task).toHaveClass(/is-held/);
+
+  const speaker = page.getByRole('switch', { name: 'sound' });
+  await speaker.locator('svg').click();
+  await expect(speaker).not.toBeChecked();
+  await expect(page.locator(FIELD)).toBeFocused();
+  await expect(task).toHaveClass(/is-held/);
+  // A click beside the buttons still goes on.
+  await page.locator('.nk-task__stage').click();
+  await expect(page.getByTestId('task-session')).toHaveText('learning · 2 of 30');
 });
 
 /**
