@@ -84,6 +84,8 @@ const SPEC_ROWS = [
   ['Lazy route chunk (gzip)', 'lazyRouteGzipKb'],
   ['Content chunk (gzip)', 'contentGzipKb'],
   ['Kana sound file', 'kanaSoundKb'],
+  ['Word sound file', 'wordSoundKb'],
+  ['Sentence sound file', 'sentenceSoundKb'],
 ];
 const ROWS = SPEC_ROWS.map(([item]) => `| ${item} | ≤ 5 KB | \`check-budget.mjs\` |`).join('\n');
 const LIMITS = [...new Set(SPEC_ROWS.map(([, key]) => `  ${key}: 5,`))].join('\n');

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>The trial of the voices</title>
+    <title>Words and sentences by ear</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       :root {
@@ -167,19 +167,17 @@
       <p>
         Press a voice to hear it, then <kbd>good</kbd> or <kbd>bad</kbd> below: the next one plays
         at once. Keys: <kbd>space</kbd> again, <kbd>g</kbd> good, <kbd>b</kbd> bad, <kbd>←</kbd>
-        <kbd>→</kbd> the one before and after. The marks stay in this browser.
+        <kbd>→</kbd> the one before and after. The marks stay in this browser. A word is good when
+        its kana, its long vowels and its っ are heard as they are written.
       </p>
       <p>
         The line over a word is the accent of the dictionary: high under the line, low without it,
-        and the pitch falls at the step. Two forms mean that both are right.
-      </p>
-      <p id="open">
-        Listen for this too, and write the answer under the result: is the おう of ありがとう,
-        おはよう and どうぞ one long “o”, and is the “u” of いくらですか silent?
+        and the pitch falls at the step. Two forms mean that both are right. A word without a line
+        is not in the dictionary.
       </p>
       <section id="list"></section>
       <h2>The result</h2>
-      <p>Copy it into the chat.</p>
+      <p>Copy it into the chat. What is wrong with a bad one can be added in words.</p>
       <textarea id="result" readonly aria-label="The result"></textarea>
       <button id="copy">copy</button>
     </main>
@@ -191,26 +189,34 @@
       <button id="bad">bad</button>
     </footer>
     <script>
-      // Filled in by page.py: the number of the reading and [item, text, accents, { voice: sound }].
-      const { reading, items } = { reading: 1, items: [] };
+      // Filled in by page.py: the part and [item, text, accents, { voice: [seed, sound] }].
+      const { part, parts, items } = { part: 1, parts: 1, items: [] };
 
       const $ = (id) => document.getElementById(id);
-      const isWord = (item) => !/^\d+$/.test(item);
       const all = items.flatMap(([item, text, , sounds]) =>
-        Object.entries(sounds).map(([voice, sound]) => ({ item, text, voice, sound })),
+        Object.entries(sounds).map(([voice, [seed, sound]]) => ({
+          item,
+          text,
+          voice,
+          seed,
+          sound,
+        })),
       );
-      const KEY = `nekotype-word-voices-${reading}`;
-      const marks = (() => {
+      // One key for all the parts: a mark belongs to a voice, an item and a seed.
+      const KEY = 'nekotype-word-sounds';
+      const stored = () => {
         try {
           return JSON.parse(localStorage.getItem(KEY)) ?? {};
         } catch {
           return {};
         }
-      })();
+      };
+      const marks = stored();
       const player = new Audio();
       let now = -1;
 
-      const markOf = ({ voice, item }) => marks[`${voice} ${item}`];
+      const nameOf = ({ item, seed }) => `${item}=${seed}`;
+      const markOf = (one) => marks[`${one.voice} ${nameOf(one)}`];
 
       function play(at) {
         now = at;
@@ -229,9 +235,11 @@
 
       function mark(value) {
         if (now < 0) return;
-        marks[`${all[now].voice} ${all[now].item}`] = value;
+        const key = `${all[now].voice} ${nameOf(all[now])}`;
+        marks[key] = value;
         try {
-          localStorage.setItem(KEY, JSON.stringify(marks));
+          // Another part may be open in another tab.
+          localStorage.setItem(KEY, JSON.stringify({ ...stored(), [key]: value }));
         } catch {
           // Without a storage the marks live as long as the page.
         }
@@ -240,20 +248,17 @@
         if (left.length) go(left.find((at) => at > now) ?? left[0]);
       }
 
+      /** What mark.py reads: a voice, a mark and the items with their seeds. */
       function result() {
-        const names = (list) => list.map(({ text }) => text).join(', ') || 'none';
-        const lines = [`The trial of the voices, reading ${reading}`];
-        for (const voice of [...new Set(all.map((one) => one.voice))]) {
-          const mine = all.filter((one) => one.voice === voice);
-          const by = (value) => mine.filter((one) => markOf(one) === value);
-          const count = (kind, list) =>
-            `${by('good').filter(list).length} of ${mine.filter(list).length} ${kind} good`;
-          lines.push(
-            '',
-            `${voice}: ${count('words', (one) => isWord(one.item))}, ${count('sentences', (one) => !isWord(one.item))}`,
-            `${voice}, bad: ${names(by('bad'))}`,
-          );
-          if (by(undefined).length) lines.push(`${voice}, not marked: ${names(by(undefined))}`);
+        const left = all.filter((one) => !markOf(one)).length;
+        const lines = [`Part ${part} of ${parts}, ${left} not marked`];
+        for (const voice of new Set(all.map((one) => one.voice))) {
+          for (const value of ['good', 'bad']) {
+            const names = all
+              .filter((one) => one.voice === voice && markOf(one) === value)
+              .map(nameOf);
+            if (names.length) lines.push([voice, value, ...names].join(' '));
+          }
         }
         return lines.join('\n');
       }
@@ -309,8 +314,7 @@
         $('list').append(row);
       }
 
-      $('title').textContent = `The trial of the voices, reading ${reading}`;
-      $('open').hidden = reading > 1;
+      $('title').textContent = `Words and sentences by ear, part ${part} of ${parts}`;
       $('again').onclick = () => play(now);
       $('good').onclick = () => mark('good');
       $('bad').onclick = () => mark('bad');

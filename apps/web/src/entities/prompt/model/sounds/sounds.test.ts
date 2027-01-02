@@ -8,7 +8,18 @@ const VOICES: readonly Voice[] = ['calm', 'male'];
 const KEYS = (['hiragana', 'katakana'] as const).flatMap((track) =>
   kanaOf(track).map((kana): LearnKanaKey => `${track}:${kana}`),
 );
-const real = { calm: () => import('./calm'), male: () => import('./male') };
+/** Made-up addresses of words and sentences; those of the kana are the real ones. */
+const files = (...names: string[]) => ({
+  files: Object.fromEntries(names.map((name) => [`x/${name}.mp3`, `/x/${name}.mp3`])),
+});
+const made = {
+  words: () => Promise.resolve(files('bi-ru', 'choqto', 'mama')),
+  sentences: () => Promise.resolve(files('s432825')),
+};
+const real = {
+  calm: { kana: () => import('./calm'), ...made },
+  male: { kana: () => import('./male'), ...made },
+};
 
 /** A player that loads a file when the test says so. */
 function fakePlayer() {
@@ -45,7 +56,7 @@ function fakePlayer() {
 /** Lets the workers take their next files. */
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-const names = (urls: Iterable<string>) => [...urls].map((url) => /(\w+)\.mp3/.exec(url)?.[1]);
+const names = (urls: Iterable<string>) => [...urls].map((url) => /([\w-]+)\.mp3/.exec(url)?.[1]);
 
 describe('loadSounds', () => {
   it.each(VOICES)('has an address for every learnable kana in the voice %s', async (voice) => {
@@ -124,10 +135,76 @@ describe('loadSounds', () => {
       .fn<() => Promise<{ files: Record<string, string> }>>()
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValue({ files: { 'x/ka.mp3': '/ka' } });
-    const load = createSoundLoader({ ...real, calm }, fakePlayer().player);
+    const load = createSoundLoader({ ...real, calm: { kana: calm, ...made } }, fakePlayer().player);
     await expect(load('calm')).rejects.toThrow('offline');
     const sounds = await load('calm');
     expect(await load('calm')).toBe(sounds);
     expect(calm).toHaveBeenCalledTimes(2);
+  });
+
+  it('brings the addresses of the words and of the sentences with the first key of each', async () => {
+    const words = vi.fn(made.words);
+    const sentences = vi.fn(made.sentences);
+    const { player, pending } = fakePlayer();
+    const calm = { ...real.calm, words, sentences };
+    const sounds = await createSoundLoader({ ...real, calm }, player)('calm');
+    void sounds.load(['hiragana:か']);
+    expect(words).not.toHaveBeenCalled();
+    void sounds.load(['word:ビール', 'word:ちょっと', 'word:ねこ']);
+    await settled();
+    expect(names(pending.keys())).toEqual(['ka', 'bi-ru', 'choqto']);
+    expect(sentences).not.toHaveBeenCalled();
+    void sounds.load(['s:432825', 'word:ビール']);
+    await settled();
+    expect(names(pending.keys())).toEqual(['ka', 'bi-ru', 'choqto', 's432825']);
+    for (const { done } of pending.values()) done();
+    expect(sounds.canPlay('word:ビール')).toBe(true);
+    expect(sounds.has('s:432825')).toBe(true);
+    expect(sounds.has('word:ねこ')).toBe(false);
+    expect(words).toHaveBeenCalledTimes(1);
+    expect(sentences).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks again for the addresses of the words after a failure, which rejects nothing', async () => {
+    const words = vi.fn(made.words).mockRejectedValueOnce(new Error('offline'));
+    const { player } = fakePlayer();
+    const calm = { ...real.calm, words };
+    const sounds = await createSoundLoader({ ...real, calm }, player)('calm');
+    await expect(sounds.load(['word:ビール'])).resolves.toBeUndefined();
+    expect(player.load).not.toHaveBeenCalled();
+    void sounds.load(['word:ビール']);
+    await settled();
+    expect(player.load).toHaveBeenCalledTimes(1);
+  });
+
+  it('plays a word late once its addresses are in, unless another sound or a stop came', async () => {
+    const { player } = fakePlayer();
+    const load = createSoundLoader(real, player);
+    const [calm, male] = await Promise.all([load('calm'), load('male')]);
+    // Without `late` nothing is asked for, and the sound before stops all the same.
+    calm.play('word:ビール');
+    await settled();
+    expect(player.stop).toHaveBeenCalledTimes(1);
+    expect(calm.has('word:ビール')).toBe(false);
+    expect(player.load).not.toHaveBeenCalled();
+
+    calm.play('word:ビール', () => true);
+    male.play('hiragana:か');
+    await settled();
+    expect(names(player.play.mock.calls.map(([url]) => url))).toEqual(['ka']);
+
+    male.play('word:ビール', () => true);
+    calm.stop();
+    await settled();
+    male.play('s:432825', () => false);
+    await settled();
+    expect(player.play).toHaveBeenCalledTimes(1);
+
+    const late = () => true;
+    const other = await createSoundLoader(real, player)('calm');
+    other.play('word:ちょっと', late);
+    await settled();
+    expect(player.play).toHaveBeenLastCalledWith('/x/choqto.mp3', late);
+    expect(names(player.load.mock.calls.map(([url]) => url))).toEqual(['choqto']);
   });
 });

@@ -6,6 +6,8 @@ export const BUDGETS: {
   readonly totalFirstLoadKb: number;
   readonly lazyRouteGzipKb: number;
   readonly kanaSoundKb: number;
+  readonly wordSoundKb: number;
+  readonly sentenceSoundKb: number;
 };
 
 export const PROBE_MARKER: string;

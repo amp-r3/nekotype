@@ -1,6 +1,6 @@
 # Kana sounds
 
-The sound of every kana in two synthetic voices, **male** and **calm** (female), with the record of how each file was made and the tools that make it. These are the sounds of P10: the content build copies `mp3/` into the app ([Kana sounds](../README.md#kana-sounds)), which does not play them yet (planned (P10)). How the voices were found and judged is in the [research note](../../../docs/research/2026-12-28-p10-kana-voices.md); why they are the sounds of P10, in [ADR 140](../../../docs/adr/140-kana-sounds-from-designed-voices-under-cc0.md).
+The sound of every kana in two synthetic voices, **male** and **calm** (female), with the record of how each file was made and the tools that make it. These are the sounds of P10: the content build copies `mp3/` into the app ([Sounds](../README.md#sounds)), which does not play them yet (planned (P10)). How the voices were found and judged is in the [research note](../../../docs/research/2026-12-28-p10-kana-voices.md); why they are the sounds of P10, in [ADR 140](../../../docs/adr/140-kana-sounds-from-designed-voices-under-cc0.md).
 
 ## State
 
@@ -112,16 +112,20 @@ The finished sounds are in the folder `final` of the work folder, as WAV and MP3
 
 ## Read words and sentences
 
-[The trial of the voices](../../../docs/spec/phases.md#the-trial-of-the-voices): 30 words and 5 sentences in both voices, with the samples `calm_q` and `male_q`. What came of it, and what a reading of words has to respect, is in its [research note](../../../docs/research/2026-12-30-p10-word-voices.md). The work folder also needs `accents.txt`, the [list of accents](https://raw.githubusercontent.com/mifunetoshiro/kanjium/9ebca45/data/source_files/raw/accents.txt) of Kanjium. It stays there: its licence is CC BY-SA.
+Every word of the set and every sentence in both voices, with the samples `calm_q` and `male_q`, into [word-sounds/](../word-sounds/README.md). What a reading of words has to respect is in the [note of the trial](../../../docs/research/2026-12-30-p10-word-voices.md), whose own scripts, with its 30 words, are at commit `c49bef02`. The work folder also needs `accents.txt`, the [list of accents](https://raw.githubusercontent.com/mifunetoshiro/kanjium/9ebca45/data/source_files/raw/accents.txt) of Kanjium. It stays there: its licence is CC BY-SA.
 
 ```bash
-python3 tools/words/read.py <work folder> calm 1-5      # each reading with five seeds, about 3 minutes; then male
+python3 tools/words/read.py <work folder> calm 1-5      # everything with five seeds, about 25 minutes; then male
 python3 tools/words/hear.py <work folder> calm <folder of the recogniser>    # writes down the phonemes; then male
-python3 tools/words/pick.py <work folder>               # takes the best of the five by phonemes and accent
-python3 tools/words/page.py <work folder>               # listen.html, with the sounds inside
+python3 tools/words/pick.py <work folder>               # the best of each by phonemes and accent, into word-sounds/
+python3 tools/words/page.py <folder> [accents.txt]      # listen-1.html, ...: 50 items on a page, with the sounds inside
+python3 tools/words/mark.py <file with the result of a page>                 # accepted, or refused and without a file
 ```
 
-For a second reading name what was refused, `read.py <work folder> calm 6-10 ビル 432825`, and run the other three again: the page then has only these.
+- **`read.py` goes on where it stopped** when it is run again with the same words.
+- **Another reading** of what was refused: `read.py <work folder> calm 6-10 refused`, or the words and the numbers of the sentences in place of `refused`. Each first seed puts a word into another row, because a wrong accent often comes from the row. Then run the other steps again: a page has only what waits.
+- **A refused seed is never offered again,** and an accepted sound is left alone.
+- **The last two steps need Python alone,** without the engine, the recogniser and the work folder, so the sounds can be heard on another computer. With `accents.txt` the page shows the accents, and the packages above are needed.
 
 ## Change the files
 

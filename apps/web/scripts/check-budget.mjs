@@ -13,6 +13,8 @@ export const BUDGETS = {
   lazyRouteGzipKb: 25,
   contentGzipKb: 40,
   kanaSoundKb: 10,
+  wordSoundKb: 20,
+  sentenceSoundKb: 40,
 };
 
 // A lazy chunk is a content chunk when its source lives under a `content` directory (the generated
@@ -20,9 +22,15 @@ export const BUDGETS = {
 // its own limit, and is loaded by a dynamic import that no first load and no screen waits for.
 const CONTENT_SOURCE = /(^|\/)content\//;
 
-// A sound is a file of its own, listed in the manifest by its source under `content/sounds/`, with
-// the folder of its voice. Each is fetched alone, and none with the first load (P10 plan, D3).
-const SOUND_SOURCE = /(^|\/)content\/sounds\/([^/]+)\//;
+// A sound is a file of its own, listed in the manifest by its source: the folder of its kind under
+// `content/`, then that of its voice. Each is fetched alone, and none with the first load (P10 plan,
+// D3).
+const SOUND_SOURCE = /(?:^|\/)content\/(sounds|word-sounds|sentence-sounds)\/([^/]+)\//;
+const SOUND_KINDS = {
+  sounds: { name: 'kana', limitKb: BUDGETS.kanaSoundKb },
+  'word-sounds': { name: 'words', limitKb: BUDGETS.wordSoundKb },
+  'sentence-sounds': { name: 'sentences', limitKb: BUDGETS.sentenceSoundKb },
+};
 
 // The global the probe publishes; it appears in no other place of the application.
 export const PROBE_MARKER = '__nekotypeProbe';
@@ -346,24 +354,24 @@ export function checkBudget(distDir) {
   }
 
   // 5. The sounds, by their size on the disk: they are compressed already.
-  const voices = new Map();
+  const sounds = new Map();
   for (const [key, chunk] of Object.entries(manifest)) {
     const source = chunk.src ?? key;
-    const voice = SOUND_SOURCE.exec(source)?.[2];
-    if (voice === undefined) continue;
+    const [, folder, voice] = SOUND_SOURCE.exec(source) ?? [];
+    if (folder === undefined) continue;
+    const { name, limitKb } = SOUND_KINDS[folder];
     const bytes = statSync(join(distDir, chunk.file)).size;
-    const { files, largest } = voices.get(voice) ?? { files: 0, largest: 0 };
-    voices.set(voice, { files: files + 1, largest: Math.max(largest, bytes) });
-    if (kb(bytes) > BUDGETS.kanaSoundKb) {
-      failures.push(
-        `Sound ${source} exceeded budget (${kb(bytes).toFixed(2)} KB > ${BUDGETS.kanaSoundKb} KB)`,
-      );
+    const group = `${voice}, ${name}`;
+    const { files, largest } = sounds.get(group) ?? { files: 0, largest: 0 };
+    sounds.set(group, { files: files + 1, largest: Math.max(largest, bytes) });
+    if (kb(bytes) > limitKb) {
+      failures.push(`Sound ${source} exceeded budget (${kb(bytes).toFixed(2)} KB > ${limitKb} KB)`);
     }
   }
   // A build without one would pass the two checks above on nothing.
-  if (voices.size === 0) failures.push('No sound is in the manifest: the sounds cannot be checked');
-  for (const [voice, { files, largest }] of voices) {
-    log(`[sound] ${voice}: ${files} files, the largest ${fmt(largest)}`);
+  if (sounds.size === 0) failures.push('No sound is in the manifest: the sounds cannot be checked');
+  for (const [group, { files, largest }] of sounds) {
+    log(`[sound] ${group}: ${files} files, the largest ${fmt(largest)}`);
   }
 
   // 6. The kana font is preloaded. A preload that is missing makes the first frame wait to find

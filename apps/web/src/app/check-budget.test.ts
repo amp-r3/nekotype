@@ -76,7 +76,7 @@ type Fixture = {
   content?: 'initial' | 'route';
   // Sound files, an asset each, named by the chunk that holds their addresses: a lazy one, or the
   // initial one. One small file by default.
-  sounds?: { voice: string; kb: number; initial?: boolean }[];
+  sounds?: { voice: string; kb: number; initial?: boolean; folder?: string }[];
 };
 
 const dirs: string[] = [];
@@ -318,7 +318,8 @@ function makeDist(f: Fixture): string {
     }
   }
   for (const [i, sound] of (f.sounds ?? [{ voice: 'calm', kb: 1 }]).entries()) {
-    const src = `src/entities/prompt/content/sounds/${sound.voice}/kana${i}.mp3`;
+    const folder = sound.folder ?? 'sounds';
+    const src = `src/entities/prompt/content/${folder}/${sound.voice}/kana${i}.mp3`;
     const file = `assets/kana${i}.mp3`;
     write(root, file, blob(sound.kb));
     manifest[src] = { file, src };
@@ -630,33 +631,41 @@ describe('check-budget', () => {
     ]);
   });
 
-  it('reports the sounds of each voice: their number and the largest', () => {
+  it('reports the sounds of each voice and kind: their number and the largest', () => {
     const { failures, lines } = checkBudget(
       makeDist({
         sounds: [
           { voice: 'calm', kb: 4 },
           { voice: 'calm', kb: 9 },
           { voice: 'male', kb: 2 },
+          { voice: 'male', kb: 20, folder: 'word-sounds' },
+          { voice: 'male', kb: 40, folder: 'sentence-sounds' },
         ],
       }),
     );
     expect(failures).toEqual([]);
     expect(lines.filter((line) => line.startsWith('[sound]'))).toEqual([
-      '[sound] calm: 2 files, the largest 9.00 KB',
-      '[sound] male: 1 files, the largest 2.00 KB',
+      '[sound] calm, kana: 2 files, the largest 9.00 KB',
+      '[sound] male, kana: 1 files, the largest 2.00 KB',
+      '[sound] male, words: 1 files, the largest 20.00 KB',
+      '[sound] male, sentences: 1 files, the largest 40.00 KB',
     ]);
   });
 
-  it('fails for a sound over 10 KB and names it', () => {
+  it('fails for a sound over the limit of its kind and names it', () => {
     expect(
       failuresFor({
         sounds: [
           { voice: 'calm', kb: 10 },
           { voice: 'male', kb: 11 },
+          { voice: 'calm', kb: 21, folder: 'word-sounds' },
+          { voice: 'calm', kb: 41, folder: 'sentence-sounds' },
         ],
       }),
     ).toEqual([
       'Sound src/entities/prompt/content/sounds/male/kana1.mp3 exceeded budget (11.00 KB > 10 KB)',
+      'Sound src/entities/prompt/content/word-sounds/calm/kana2.mp3 exceeded budget (21.00 KB > 20 KB)',
+      'Sound src/entities/prompt/content/sentence-sounds/calm/kana3.mp3 exceeded budget (41.00 KB > 40 KB)',
     ]);
   });
 

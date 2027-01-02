@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { heardAs, soundOf } from './sounds';
+import { heardAs, soundName, soundOf } from './sounds';
 import { standaloneRows } from './standalone';
 import { kanaOf } from './tracks';
 
@@ -61,5 +61,20 @@ describe('the sounds of the kana', () => {
       expect(soundOf(kana), kana).toBeNull();
       expect(heardAs(kana), kana).toBeNull();
     }
+  });
+});
+
+describe('the name of the sound of a word', () => {
+  it('joins the sounds of its kana, with a sign for っ and for ー', () => {
+    const names = ['ちょっと', 'コーヒー', 'ベッド', 'こんにちは', 'パーティー'].map(soundName);
+    expect(names).toEqual(['choqto', 'ko-hi-', 'beqdo', 'konnnichiha', 'pa-thi-']);
+  });
+
+  it('is one for both scripts, so a name does not tell which word has the sound', () => {
+    expect(soundName('まま')).toBe(soundName('ママ'));
+  });
+
+  it('is null for a character without a sound', () => {
+    for (const text of ['', '犬', 'いい？', 'ょ', 'a']) expect(soundName(text), text).toBeNull();
   });
 });

@@ -21,6 +21,7 @@ import type {
   Rng,
   RuleKey,
   Scheduler,
+  SoundKey,
   TimeoutHandle,
   Track,
   WordKey,
@@ -515,8 +516,8 @@ export type Judged = {
 
 /** An answer the mechanic is done with. */
 export type Answered = {
-  /** The kana played now; null for a word, a rule and what was heard when it was shown. */
-  readonly key: LearnKanaKey | null;
+  /** What is played now; null for a word, a rule and what was heard when it was shown. */
+  readonly key: SoundKey | null;
   /**
    * Writes the task's events: the core calls it in its deferred callback (D21), never in a key
    * handler, even when the learner has left the session.
@@ -550,8 +551,8 @@ export type TaskContext = {
 export type BuiltTask = {
   readonly view: TaskView;
   readonly run: TaskRun;
-  /** The kana played when the task is shown. */
-  readonly sound?: LearnKanaKey;
+  /** What is played when the task is shown. */
+  readonly sound?: SoundKey;
 };
 
 /** What the end of a word session is made from, besides the answers its kit has seen. */
@@ -761,7 +762,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   const misses = signal<readonly number[]>([]);
   const roundMisses = signal<readonly number[]>([]);
   /** The sound of the task on screen. */
-  const sound = signal<LearnKanaKey | null>(null);
+  const sound = signal<SoundKey | null>(null);
   const hears = computed(() => soundOn.value && sound.value !== null && phase.value === 'task');
   let forecastBefore: ShownForecast | null = null;
 
@@ -771,7 +772,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
   let run: TaskRun | null = null;
   let attached = false;
   /** The sound of the task on screen until it is attached, once. */
-  let unheard: LearnKanaKey | null = null;
+  let unheard: SoundKey | null = null;
   /** The sound of a task that waits for the end of the last one. */
   let soundTimer: TimeoutHandle | null = null;
   /** When `can't listen now` was said: no task by ear until the session ends. */
@@ -857,12 +858,12 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
 
   // The sound of a task, also late, when its file or the audio of the page comes, until the task is
   // answered.
-  const playTask = (key: LearnKanaKey, of: TaskRun): void => {
+  const playTask = (key: SoundKey, of: TaskRun): void => {
     audio.play(key, () => run === of && phase.peek() === 'task');
   };
 
   // An introduction and a task by ear are heard as they appear, after the end of the last sound.
-  const playShown = (key: LearnKanaKey, wait: number, of: TaskRun): void => {
+  const playShown = (key: SoundKey, wait: number, of: TaskRun): void => {
     soundTimer = scheduler.setTimeout(() => {
       soundTimer = null;
       playTask(key, of);
@@ -965,7 +966,7 @@ export function createLearnSession(deps: LearnSessionDeps): LearnSession {
     view: TaskView,
     next: TaskRun | null,
     waiting: boolean,
-    heard: LearnKanaKey | null = null,
+    heard: SoundKey | null = null,
   ): void => {
     run = next;
     attached = false;

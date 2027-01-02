@@ -131,13 +131,13 @@ Each word introduced in the session comes back once in its round ([The word sess
 
 ## Architecture notes
 
-- **`packages/engine`:** a kana entry has a `sound`, the name of its file. It is its first spelling, except ぢ, づ and を. The matcher never reads it. `soundOf` gives the name of a kana, and `heardAs` one name for the kana that sound alike.
+- **`packages/engine`:** a kana entry has a `sound`, the name of its file. It is its first spelling, except ぢ, づ and を. The matcher never reads it. `soundOf` gives the name of a kana, `soundName` that of a word, and `heardAs` one name for the kana that sound alike.
 - **`packages/model`:** the listening task in the session plan, its count in the statistics, `pair` without effects. The plan is told which sounds can be heard and asks nothing of the browser.
 - **`packages/sim`:** `run p10` prints the lines of [acceptance 3](phases.md#acceptance) with listening answered as a recognition.
-- **`packages/content`:** the build copies the files of `kana-sounds/mp3` into the app and stops on a missing one and on one that no kana names ([content.md](content.md#build-checks)).
+- **`packages/content`:** the build copies the files of `kana-sounds` and `word-sounds` into the app and stops on a missing one, on one that nothing names and on a word or a sentence that the maintainer has not accepted ([content.md](content.md#build-checks)).
 - **`apps/web`:** `play` has no result and never fails.
   - **`shared/lib/audio`:** `openAudio()`, which a press calls, belongs to the first load; the player, one sound at a time, loads later.
-  - **`entities/prompt`** knows the files of each voice, a chunk for a voice, and plays both on one player.
+  - **`entities/prompt`** knows the files of each voice, a chunk for the kana, one for the words and one for the sentences, the last two loaded with the first key of their kind. It plays both voices on one player. A word has a sound by its key in the set, never by the name of a file: まま has the name of ママ and is silent.
   - **The provider of a session** plays in the voice chosen when it opens; the placement test has a silent one. The core gives an introduction `late`, true until its answer, so its sound may arrive after the task; the sound of an answer has none and plays only when it is ready.
   - **Tests by ear.** The e2e tests (`e2e/lib/learn.ts`) and the scenarios of the design build (`design/app.ts`) find the right option by the romaji on the screen, and [listening](#listening) shows none. So they replace the audio of the page with one that plays nothing and keeps the names of the files asked for (`fakeSound` of `e2e/lib/sound.ts`), outside the page; without it a task by ear is refused. The sound is on by default, so all four configurations of Playwright turn the switch off (`soundOff` of `e2e/lib/sound.ts`), or listening would take the place of the tasks the tests expect; a test of the sound turns it on.
   - **The voice** plays when it is pressed again: `Segmented` reports each press (`onPress`), the chosen option too.

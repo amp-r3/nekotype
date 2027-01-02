@@ -1,36 +1,91 @@
-import { soundOf } from '@nekotype/engine';
-import type { LearnKanaKey, Voice } from '@nekotype/shared/types';
+import { soundName, soundOf } from '@nekotype/engine';
+import type { SoundKey, Voice } from '@nekotype/shared/types';
 import { createPlayer } from '@/shared/lib/audio';
 import type { Player } from '@/shared/lib/audio';
 
-/** The sounds of the kana in one voice (learning-sound.md, "Loading and playing"). */
+/** The sounds of one voice (learning-sound.md, "Loading and playing"). */
 export type Sounds = {
   /** Asks for them, 4 at once and each file once; never rejects. */
-  readonly load: (keys: readonly LearnKanaKey[]) => Promise<void>;
-  readonly has: (key: LearnKanaKey) => boolean;
-  readonly canPlay: (key: LearnKanaKey) => boolean;
+  readonly load: (keys: readonly SoundKey[]) => Promise<void>;
+  readonly has: (key: SoundKey) => boolean;
+  readonly canPlay: (key: SoundKey) => boolean;
   /**
    * With `late` it also asks for a file that is not in. Without it never: a key that ends an answer
    * calls it in its handler.
    */
-  readonly play: (key: LearnKanaKey, late?: () => boolean) => void;
+  readonly play: (key: SoundKey, late?: () => boolean) => void;
   readonly left: () => number;
   readonly stop: () => void;
 };
 
-/** The addresses of a voice, by dynamic import: by the path of a file, `<folder>/<sound>.mp3`. */
-type VoiceImport = () => Promise<{ readonly files: Readonly<Record<string, string>> }>;
+/** Addresses by dynamic import: by the path of a file, `<folder>/<name>.mp3`. */
+type AddressImport = () => Promise<{ readonly files: Readonly<Record<string, string>> }>;
+type Kind = 'kana' | 'words' | 'sentences';
+type VoiceImports = Readonly<Record<Kind, AddressImport>>;
+/** The address of a file by its name. */
+type Addresses = ReadonlyMap<string, string>;
 
 const AT_ONCE = 4;
 
-function soundsOf(files: Readonly<Record<string, string>>, player: Player): Sounds {
-  const urls = new Map(
-    Object.entries(files).map(([path, url]) => [path.replace(/^.*\/|\.mp3$/g, ''), url]),
-  );
-  const urlOf = (key: LearnKanaKey): string | undefined =>
-    urls.get(soundOf(key.slice(key.indexOf(':') + 1)) ?? '');
+/**
+ * The file of a key. A `WordKey` is a word of the set: まま has the name of ママ and no sound, so
+ * the key comes from the set (`LoadedSet.byText`), never from the name.
+ */
+function fileOf(key: SoundKey): { readonly kind: Kind; readonly name: string } {
+  const at = key.indexOf(':');
+  const text = key.slice(at + 1);
+  switch (key.slice(0, at)) {
+    case 'word':
+      return { kind: 'words', name: soundName(text) ?? '' };
+    case 's':
+      return { kind: 'sentences', name: `s${text}` };
+    default:
+      return { kind: 'kana', name: soundOf(text) ?? '' };
+  }
+}
 
-  const load = async (keys: readonly LearnKanaKey[]): Promise<void> => {
+const readAddresses = async (load: AddressImport): Promise<Addresses> =>
+  new Map(
+    Object.entries((await load()).files).map(([path, url]) => [
+      path.replace(/^.*\/|\.mp3$/g, ''),
+      url,
+    ]),
+  );
+
+/** `turn` is that of every voice: the count of what was played or stopped on the one player. */
+function soundsOf(
+  kana: Addresses,
+  imports: VoiceImports,
+  player: Player,
+  turn: { count: number },
+): Sounds {
+  const known = new Map<Kind, Addresses>([['kana', kana]]);
+  const asked = new Map<Kind, Promise<void>>();
+
+  /** Brings the addresses of a kind, with its first key; after a failure the next call asks again. */
+  const bring = (kind: Kind): Promise<void> => {
+    const request =
+      asked.get(kind) ??
+      readAddresses(imports[kind]).then(
+        (addresses) => {
+          known.set(kind, addresses);
+        },
+        () => {
+          asked.delete(kind);
+        },
+      );
+    asked.set(kind, request);
+    return request;
+  };
+
+  const urlOf = (key: SoundKey): string | undefined => {
+    const { kind, name } = fileOf(key);
+    return known.get(kind)?.get(name);
+  };
+
+  const load = async (keys: readonly SoundKey[]): Promise<void> => {
+    const missing = new Set(keys.map((key) => fileOf(key).kind).filter((kind) => !known.has(kind)));
+    if (missing.size > 0) await Promise.all([...missing].map(bring));
     // The workers share one iterator, so each takes the next file that none has taken.
     const queue = new Set(keys.map(urlOf)).values();
     const work = async (): Promise<void> => {
@@ -42,37 +97,56 @@ function soundsOf(files: Readonly<Record<string, string>>, player: Player): Soun
     await Promise.all(Array.from({ length: AT_ONCE }, work));
   };
 
-  const holds = (test: (url: string) => boolean) => (key: LearnKanaKey) => {
+  const holds = (test: (url: string) => boolean) => (key: SoundKey) => {
     const url = urlOf(key);
     return url !== undefined && test(url);
+  };
+
+  const play: Sounds['play'] = (key, late) => {
+    const { kind } = fileOf(key);
+    const url = urlOf(key);
+    if (url !== undefined) {
+      turn.count += 1;
+      player.play(url, late);
+      if (late !== undefined && !player.has(url)) void load([key]);
+    } else if (!known.has(kind)) {
+      // As the player does with a file that is not in: the sound before stops, and this one is
+      // skipped or waits, until the next `play` or `stop` of either voice.
+      turn.count += 1;
+      const mine = turn.count;
+      player.stop();
+      if (late === undefined) return;
+      void bring(kind).then(() => {
+        if (known.has(kind) && turn.count === mine && late()) play(key, late);
+      });
+    }
   };
 
   return {
     load,
     has: holds(player.has),
     canPlay: holds(player.ready),
-    play: (key, late) => {
-      const url = urlOf(key);
-      if (url === undefined) return;
-      player.play(url, late);
-      if (late !== undefined && !player.has(url)) void load([key]);
-    },
+    play,
     left: player.left,
-    stop: player.stop,
+    stop: () => {
+      turn.count += 1;
+      player.stop();
+    },
   };
 }
 
 /** The sounds of each voice, read once, all on one player: one sound at a time, whatever the voice. */
 export function createSoundLoader(
-  imports: Readonly<Record<Voice, VoiceImport>>,
+  imports: Readonly<Record<Voice, VoiceImports>>,
   player: Player,
 ): (voice: Voice) => Promise<Sounds> {
   const asked = new Map<Voice, Promise<Sounds>>();
+  const turn = { count: 0 };
   return (voice) => {
     const known = asked.get(voice);
     if (known !== undefined) return known;
-    const request = imports[voice]().then(
-      ({ files }) => soundsOf(files, player),
+    const request = readAddresses(imports[voice].kana).then(
+      (kana) => soundsOf(kana, imports[voice], player, turn),
       (error: unknown) => {
         asked.delete(voice);
         throw error;
@@ -83,8 +157,19 @@ export function createSoundLoader(
   };
 }
 
-/** The sounds of a voice; it rejects when their addresses do not load, and the next call asks again. */
+/** The sounds of a voice; it rejects when the addresses of its kana do not load, and the next call asks again. */
 export const loadSounds = /* @__PURE__ */ createSoundLoader(
-  { calm: () => import('./calm'), male: () => import('./male') },
+  {
+    calm: {
+      kana: () => import('./calm'),
+      words: () => import('./calm-words'),
+      sentences: () => import('./calm-sentences'),
+    },
+    male: {
+      kana: () => import('./male'),
+      words: () => import('./male-words'),
+      sentences: () => import('./male-sentences'),
+    },
+  },
   /* @__PURE__ */ createPlayer(),
 );

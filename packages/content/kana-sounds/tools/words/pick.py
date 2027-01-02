@@ -1,17 +1,17 @@
-"""Takes the best piece of every item in both voices: pick.py <work folder>
+"""Takes the best piece of every item that is not accepted yet: pick.py <work folder>
 
 A piece is right when the recogniser writes down the right phonemes, the pitch of a word falls where the accent says,
 and the start is not lost. Of the right ones wins the nearest to the usual pitch of the voice and to its accent, and the
 surest to the recogniser. <work folder>/accents.txt is data/source_files/raw/accents.txt of Kanjium at commit 9ebca45:
-any accent that it lists for the word will do.
+any accent that it lists for a spelling of the word will do, and a word that it does not have is judged by ear alone.
 
-Of an item that was read again only the new seeds count. The pieces go to <work folder>/mp3/<voice>/<item>.mp3, and
-<work folder>/chosen.json says which they are and what speaks against them.
+A piece that the maintainer refused is not taken again. The choices go into word-sounds/, `waiting` in its sounds.tsv.
 """
 
 import json
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -20,10 +20,10 @@ from scipy.optimize import nnls
 
 sys.path[:0] = [str(Path(__file__).resolve().parent.parent)]
 import tables
-from items import READINGS, SENTENCES, spoken
+from items import ITEMS, SENTENCES, VOICES, WORDS, mp3_of, file_of, save, seed_of, sounds, spoken
 from sound_lib import envelope, pitch_track
 
-SEEDS = 5  # of one reading: 1-5, then 6-10 for what was refused
+SEEDS = 5  # of the first reading of the whole set
 FALL = 2.5  # semitones: a smaller step down is not heard as an accent
 SINK = 0.6  # semitones that the pitch of any word sinks from one mora to the next
 NEAR = 1.0  # semitones: an accent that misses by so little more than the nearest one is as good
@@ -36,7 +36,7 @@ def accents(work):
     for line in (work / "accents.txt").read_text(encoding="utf-8").splitlines():
         word, reading, numbers = line.split("\t")
         found.setdefault(reading or word, set()).update(int(n) for n in re.findall(r"\d+", numbers))
-    return found
+    return {word: found.get(word, set()) | found.get(also, set()) for word, also in WORDS.items()}
 
 
 def melody(audio, rate, item, at):
@@ -90,11 +90,24 @@ def judged(wav, item, piece, listed):
     _, level = envelope(audio, rate, window=0.005, hop=0.001)
     f0, pitch = melody(audio, rate, item, piece["at"])
     piece = dict(piece, f0=f0, pitch=pitch, lost=bool(level[:10].max() > level.max() + LOST), accent=True, misses=0.0)
-    if item in SENTENCES:  # its accents are judged by ear alone
+    if not listed.get(item):  # a sentence, or a word without an accent: judged by ear alone
         return piece
     found = misses(item, pitch)
     mine = min((found[k] for k in listed[item] if k in found), default=9.0)
     return dict(piece, accent=mine <= min(found.values()) + NEAR, misses=round(mine, 1))
+
+
+def judge_all(work, voice, listed):
+    """{item: its pieces, judged}"""
+    heard = json.loads((work / f"heard-{voice}.json").read_text(encoding="utf-8"))
+    names = [name.rpartition("-") for name in heard]
+    wavs = [work / f"cuts/{voice}/{name}.wav" for name in heard]
+    items, found = [item for item, _, _ in names], {}
+    with ProcessPoolExecutor() as pool:
+        pieces = pool.map(judged, wavs, items, heard.values(), [{i: listed.get(i)} for i in items], chunksize=16)
+        for (item, _, seed), piece in zip(names, pieces):
+            found.setdefault(item, []).append(dict(piece, seed=int(seed)))
+    return found
 
 
 def cost(piece):
@@ -112,30 +125,50 @@ def doubts(piece):
 
 
 def main(work):
-    listed, chosen = accents(work), {}
-    for voice in ("calm", "male"):
-        pieces = {}
-        for name, piece in json.loads((work / f"heard-{voice}.json").read_text(encoding="utf-8")).items():
-            item, _, seed = name.rpartition("-")
-            mine = judged(work / f"cuts/{voice}/{name}.wav", item, piece, listed)
-            pieces.setdefault(item, []).append(dict(mine, seed=int(seed)))
-        # without the new seeds: a second reading must not change what was accepted in the first
+    listed, rows, requests, doubtful = accents(work), sounds(), {}, 0
+    for voice in VOICES:
+        if not (work / f"heard-{voice}.json").exists():
+            continue
+        cut = json.loads((work / f"pieces-{voice}.json").read_text(encoding="utf-8"))
+        pieces = judge_all(work, voice, listed)
+        # of the first reading alone: the choices must not change with what is read again
         usual = np.median([p["f0"] for mine in pieces.values() for p in mine if p["seed"] <= SEEDS])
-        for item in [i for items in READINGS.values() for i in items if i in pieces]:
-            mine = [p for p in pieces[item] if p["seed"] > SEEDS] or pieces[item]
+        for item in [i for i in ITEMS if i in pieces]:
+            row = rows.get((voice, item), {"state": "", "refused": ""})
+            refused = [int(seed) for seed in row["refused"].split()]
+            mine = [p for p in pieces[item] if p["seed"] not in refused]
+            if row["state"] == "accepted" or not mine:
+                continue
             for p in mine:
                 p["away"] = round(float(12 * np.log2(max(p["f0"], 1) / usual)), 1)
             best = min(mine, key=cost)
-            wav, mp3 = work / f"cuts/{voice}/{item}-{best['seed']}.wav", work / f"mp3/{voice}/{item}.mp3"
+            against = list(doubts(best))
+            if against:
+                doubtful += 1
+                print(f"{voice} {SENTENCES.get(item, item)}: seed {best['seed']}", *against, sep="; ")
+            name = f"{item}-{best['seed']}"
+            if row["state"] == "waiting" and row["reading"] == cut[name]["reading"]:
+                continue
+            wav, mp3, source = work / f"cuts/{voice}/{name}.wav", mp3_of(voice, item), dict(cut[name])
             mp3.parent.mkdir(parents=True, exist_ok=True)
             tables.encode(wav, mp3)
-            right = [sum(not p["wrong"] for p in mine), sum(p["accent"] for p in mine), len(mine)]
-            chosen[f"{voice}/{item}"] = dict(best, right=right, bytes=mp3.stat().st_size, pcm=tables.digest(wav))
-            said = f"right phonemes in {right[0]} of {right[2]}"
-            if item not in SENTENCES:
-                said += f", accent in {right[1]}"
-            print(f"{voice} {item}: seed {best['seed']}", said, *doubts(best), sep="; ")
-    (work / "chosen.json").write_text(json.dumps(chosen, ensure_ascii=False, indent=1), encoding="utf-8")
+            rows[voice, item] = dict(
+                voice=voice,
+                file=file_of(item),
+                item=item,
+                state="waiting",
+                reading=source["reading"],
+                place=source.pop("place"),
+                refused=row["refused"],
+                pcm=tables.digest(wav),
+            )
+            requests[source["reading"]] = source
+    if not rows:
+        raise SystemExit(f"nothing was heard: {work} has no heard-<voice>.json")
+    save(rows, requests)
+    states = [row["state"] for row in rows.values()]
+    counts = ", ".join(f"{states.count(s)} {s}" for s in ("waiting", "accepted", "refused"))
+    print(f"{counts}, {len(ITEMS) * len(VOICES) - len(rows)} without a file; {doubtful} doubtful")
 
 
 if __name__ == "__main__":

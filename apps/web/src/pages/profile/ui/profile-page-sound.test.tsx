@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import type { LearnKanaKey, Voice } from '@nekotype/shared/types';
+import type { SoundKey, Voice } from '@nekotype/shared/types';
 import type * as Prompt from '@/entities/prompt';
 import { learnVoice, setLearnVoice, setSoundOn, soundOn } from '@/entities/settings';
 import { loadDictionaryPart, t } from '@/shared/i18n';
@@ -44,7 +44,7 @@ vi.mock('@/entities/prompt', async (original) => ({
         audio.hold
           ? new Promise<void>((resolve) => audio.held.set(voice, resolve))
           : Promise.resolve(),
-      play: (key: LearnKanaKey, late?: () => boolean) => {
+      play: (key: SoundKey, late?: () => boolean) => {
         if (late?.() === true) audio.played.push(`${voice} ${key}`);
       },
     });

@@ -289,7 +289,8 @@ A section between the sources and the terms, `ui/voices-section.tsx`, with the t
 
 ### D20. The files of the words and the sentences
 
-- **`packages/content/word-sounds/`** holds `mp3/<voice>/`, `sounds.tsv` and `readings.tsv` as `kana-sounds` does, and a README. A word is there under its main spelling, a sentence under its `id`.
+- **`packages/content/word-sounds/`** holds `mp3/<voice>/`, `sounds.tsv` and `readings.tsv` as `kana-sounds` does, and a README. A word is there under its main spelling, a sentence under its `id`. A row of `sounds.tsv` is `waiting`, `accepted` or `refused`, with the seeds refused so far.
+- **The scripts** of the trial read the whole set: words in rows of up to five and 20 morae, none beginning with [p], each sentence alone, five seeds. What was refused is read in other rows. For えい the recogniser may write "ee" or "ei": both are right. The page comes in parts of 50 items from `word-sounds/` alone, so it can be made and marked on a computer without the engine.
 - **The name** of a word is `soundName(text)` of `data/sounds.ts` in the engine: the sounds of its kana joined, っ as `q`, ー as `-` (ちょっと `choqto`, コーヒー `ko-hi-`); null when the table does not have a kana of it. That of a sentence is `s<id>`.
 - **The build** copies them to `content/word-sounds/<voice>/` and `content/sentence-sounds/<voice>/` as in D2. It stops on a missing file, an extra one, two words of one name, and a row of `sounds.tsv` that is not `accepted`.
 - **The keys:** `SentenceKey` = `` `s:${number}` `` and `SoundKey` = `LearnKanaKey | WordKey | SentenceKey` in `packages/shared/src/types.ts`; `Sounds`, `AudioProvider`, `BuiltTask.sound` and `Answered.key` take a `SoundKey`.
@@ -452,7 +453,7 @@ Listen for what O22 asks too: is the おう of ありがとう, おはよう and
 
 ### M6. The words and the sentences by ear
 
-The same page, in parts, for the 372 words and 120 sentences in both voices; what is refused is read again. Every file has to be accepted. Blocks the merge of PR 11.
+The same page, in ten parts of 50 items, for the 372 words and 120 sentences in both voices; what is refused is read again. The readings need the computer with the video card, the engine and the recogniser; the pages open on any. Every file has to be accepted. Blocks the merge of PR 11.
 
 ### M7. The design system
 
