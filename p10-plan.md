@@ -203,7 +203,7 @@ export interface AudioProvider {
 - **The switch.** Turned off, it stops the sound; during a task by ear it also does what `can't listen now` does, and then none comes in this session even after it is turned on. Turned off at another moment, tasks by ear come back with it. Turned on, it calls `openAudio()` and `askForSounds()` inside the press.
 - **With the switch off** no task has `listen again`, and `Space` does nothing in an introduction: a key pressed by chance must not sound in a bus.
 - **Where the switch stands:** in the line of every session but the placement test, which has no sound. It is a speaker without a word, crossed when off; its state in words (`sound is on`) shows under the pointer and with the focus of the keyboard.
-- **`listen again` has no line of its own among the keys,** because on a phone it did not fit above the keyboard. In an introduction it is a speaker beside the romaji, in a task by ear the large button.
+- **`listen again` has no line of its own among the keys,** because on a phone it did not fit above the keyboard. In an introduction it is a speaker beside the romaji, in a task by ear the large button, in the steps of a sentence a speaker without a key (D21).
 - **The frame** (`KanaTask`) gains two props: `barEnd?: ComponentChildren`, what stands in the session line beside `leave`, and `listen?: { hint, label, onClick }`, the speaker of an introduction: `label` is its name, and the key `hint` stands after it but on a touch screen.
 - **The speaker of an introduction** is `shared/ui/listen-again.tsx`, which `KanaParts` draws too, in the stage of a kana with parts. Its `listen` has `hidden`, a signal of the switch, so neither the switch nor an answer renders the screen; the button stays through the pause after the answer and does nothing there.
 - **The signs** are `SoundIcon` and `SoundOffIcon` of `shared/ui/icons.tsx`, drawn as on the approved cards.
@@ -300,11 +300,14 @@ A section between the sources and the terms, `ui/voices-section.tsx`, with the t
 
 - **`TaskContext.soundOf: (text: string) => WordKey | null`** gives a mechanic the sound of a word; `openSession`, `openReading` and `openWords` build it from the loaded set. Without the set the words are silent.
 - **A word** that is typed has its sound as `Answered.key`, in every session; in a word session its question follows at once, as today.
-- **A sentence** has `s:<id>` as the `Answered.key` of its line. In both steps that follow a button `listen again` calls `listen()` (D11); `Space` stays what it is there.
-- **A rule introduction** has the word of its example as `BuiltTask.sound`. `SessionPlanDeps.sounding?: ReadonlySet<string>` holds the texts with a sound, both spellings; `dueRule` draws from the examples in it, and from all when there is none.
+- **A sentence** has `s:<id>` as the `Answered.key` of its line. In both steps that follow `listen again` is a speaker beside the romaji of the last word, which calls `listen()` (D11). It moves nothing and has no key, because `Space` stays what it is there. On a phone three notes hide the romaji at the answer: then it stands after the last kana.
+- **A rule introduction** has the word of its example as `BuiltTask.sound`, and beside its romaji the speaker of an introduction, with `Space` (D11). `SessionPlanDeps.sounding?: ReadonlySet<string>` holds the texts with a sound, both spellings; `dueRule` draws from the examples in it, and from all when there is none.
 - **Loading.** `AudioProvider` gains `prepare(key)`, which asks for a file, and `BuiltTask` gains `after?: SoundKey`, the sound its answer will play. The core prepares it when the task is shown. One that is still not in when the answer ends is skipped.
 - **The line on a long or a silent vowel** ([the rule](docs/spec/learning-sound.md#long-and-silent-vowels)) is found in the text by its kana, so the content build marks nothing: う after a kana whose romaji ends in `o`, い after one in `e`, です and ます in a sentence. In no word of the set and in no sentence are these kana said otherwise. What was told is a key of `STORAGE_KEYS` beside `READ_SENTENCES`, written after the answer and never in the key handler.
-- **The word card** has `listen` once the reading is shown, for a word of the set. The button of D14 moves to `entities/prompt/ui/listen-button.tsx`, for both cards.
+  - Its words are in §4. The う, い or す it speaks of, the first in the text that was not told yet, stands in `eye` in the text and in the line.
+  - Under a word it is the last line, after the meaning and the hint; in a sentence it is the last of the notes.
+  - In a word session it comes with the meaning of a new word, and after a wrong choice. A right choice goes on by itself, so it leaves the line to the next such word.
+- **The word card** has `listen` once the reading is shown, for a word of the set: on the line of the reading, without a key, disabled until the sound is in. The button of D14 moves to `entities/prompt/ui/listen-button.tsx`, for both cards.
 
 ### D22. The wrong spellings of a word
 
@@ -351,32 +354,29 @@ export function wrongSpellings(text: string): readonly WrongSpelling[];
 - **The task** is built in `model/choice.ts` as the listening task is: three spellings in a drawn order, `1`–`3`, the button that plays, `step: 'ear'`, `can't listen now`, and no reading before the answer. `SESSION_FEATURES` gains `pair`.
 - **The event:** `task: 'pair'`, `w` the word, `ok`, `ms` as in D13, `wrong` and `alt` null; `k` is the `key` of the spelling chosen, and after a right choice that of the first wrong one. `AnswerInput` gains `word`, and its `key` may be a rule for this task alone.
 - **The result:** the tick turns `miss` by the choice, not by the verdict. `Judged.wrong` stays empty, so nothing comes back and there is no promise.
-- **After a wrong choice** it is held: the two spellings with their readings and one line of §4 by the spelling chosen (`rule:sokuon`, any other `length`, `voicing`), with its `at`. `listen again` is a button here, as `Space` goes on; nothing plays by itself.
+- **The screen** is that of D13, with the spellings in three rows, one under another, on every screen, so that the place where they differ is seen at once:
+  - the three have one size, by the longest of them, and none breaks or is cut. From 640px it is `text-jp-test-sm` for up to five kana, else `text-jp-cell`; below 640px `text-jp-test-sm` for up to five, `text-jp-cell` for up to seven, else `text-jp-cell-sm`;
+  - below 640px the question stands beside the button that plays, in place of the caption, and `can't listen now` under the question, because the rows leave no room for the key line. That place is kept after the answer, so nothing moves.
+- **After a wrong choice** it is held. The spelling chosen and the right one have their readings at the end of the row, and one line of §4 names the difference by the spelling chosen (`rule:sokuon`, any other `length`, `voicing`), with its `at`.
+  - The button that plays stays in its place, without `space`, as `Space` goes on; nothing plays by itself. Unlike the cards of D13 the rows do not play: a wrong spelling has no sound.
+  - Below 640px the third row goes, and the line on the difference stands in the key line, left of `next`.
 
 ### D25. The round of a word session by ear
 
 - **The plan:** the task `again` gains `of: 'new' | 'missed'`, what its round item already says.
-- **The question:** for a new word whose sound can be heard, `questionTask` builds the view `meaning` with `ear: true`: `BuiltTask.sound` is the word, its text and reading are hidden until the answer, and the button that plays stands in their place. `TaskContext.heard` is the function the plan gets.
+- **The question:** for a new word whose sound can be heard, `questionTask` builds the view `meaning` with `ear: true`: `BuiltTask.sound` is the word, its text and reading are hidden until the answer, and the button that plays stands in their place, below 640px with the question beside it. `TaskContext.heard` is the function the plan gets.
 - **The keys:** `Space` plays it again, and `Esc` stays `I don't know`.
-- **`can't listen now`** is a button on every device, `LearnSession.cantListen()`. `BuiltTask.silent?: () => BuiltTask` is the same question with its text and the same options; the core sets `muted` and shows it under the same number.
+- **`can't listen now`** is a button on every device, without a key, at the end of the key line (`footEnd` of the frame): `LearnSession.cantListen()`. `BuiltTask.silent?: () => BuiltTask` is the same question with its text and the same options; the core sets `muted` and shows it under the same number.
+- **After the answer** the text of the word takes the place of the button, and the rest looks as today.
 - **What is recorded** does not change. A missed word comes with its text.
 
 ## 4. Design brief
 
-For the design session (M2), by the [design workflow](docs/design/workflow.md#a-design-session). Every state is drawn in both languages, at 1120px and at 360px; a state of a session at 360px has the 280px above the keyboard.
-
-Part A is approved: the cards of PRs 5–8 link its cards in the [workbench](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA). A card is also a file there, `frames/<card>/<variant>.<desktop or phone>.<en or ru>.html`, and `css/draft.css` holds what the app does not have yet. Part B is still to be drawn, with what part A decided on `listen again` (D11); once it is approved, a pull request does the same with it.
-
-8. **`Which one did you hear?`** before the answer, right, and wrong with each of its three lines; the longest spelling has 9 characters (ガソーリンスタンド).
-9. **The question by ear:** the word hidden and the large button in its place, the four meanings, and two controls in the key line (`I don't know`, `can't listen now`), both of them buttons on a phone. Its answers are those of today.
-10. **A rule introduction** with `listen again`.
-11. **The word card** with `listen` after the reading, enabled and disabled; before the reading, and for a word without a sound, it has no button.
-12. **A sentence,** its recall and its translation, each with `listen again`; on a phone their last row is full already.
-13. **The line on a long or a silent vowel** ([the rule](docs/spec/learning-sound.md#long-and-silent-vowels)): under the meaning of a word (ありがとう), in a kana session and in a word session after its question; as the third note of a sentence (よく なっていますよ。).
+The design session (M2) is over, and both its parts are approved. The cards of the pull requests that build a screen link its cards in the [workbench](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA). A card is also a file there, `frames/<card>/<variant>.<desktop or phone>.<en or ru>.html`, and `css/draft-b.css` holds what part B adds to the app.
 
 **Two states there are not.** Listening "with no sound", which phases.md lists, looks as any other: the task is given only when its sound is in, and a page cannot find out that a phone is silent, so `can't listen now` is always in sight. And nothing tells the screen that a sound is playing now.
 
-The texts the spec does not have, those of part A as approved:
+The texts the spec does not have; `{kana}` of the line on a vowel is う or い, its `{vowel}` `o` or `e`:
 
 | Where                                                | English                                                                      | Russian                                                                           |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -395,8 +395,10 @@ The texts the spec does not have, those of part A as approved:
 | Its line for a long vowel                            | `{long} has a long {kana}, {short} a short one`                              | `в {long} — долгая {kana}, в {short} — короткая`                                  |
 | Its line for the voicing                             | `{word} has {kana}, {chosen} has {other}`                                    | `в {word} — {kana}, в {chosen} — {other}`                                         |
 | Live region, the question by ear                     | `what does the word you hear mean? keys 1 to {count}, space to listen again` | `что значит слово, которое вы слышите? клавиши от 1 до {count}, пробел — ещё раз` |
-| Line on おう, えい                                   | `{kana} has a long {vowel}, typed {typed}`                                   | `{kana} — с долгим {vowel}, вводится {typed}`                                     |
-| Line on です, ます                                   | `the u of {word} is hardly heard`                                            | `u в {word} почти не слышно`                                                      |
+| Line on おう, えい, under a word                     | `{kana} is not read here: it makes the {vowel} long`                         | `{kana} здесь не читается, а удлиняет {vowel}`                                    |
+| The same as a note of a sentence, beside `{kana}`    | `not read: it makes the {vowel} long`                                        | `не читается, а удлиняет {vowel}`                                                 |
+| Note of a sentence, beside です or ます              | `the u is hardly heard`                                                      | `u почти не слышно`                                                               |
+| Name of the speaker of a sentence                    | `listen again`                                                               | `послушать ещё раз`, because `ещё раз` is an answer there                         |
 
 ## 5. Rules of the phase
 
@@ -418,9 +420,9 @@ Open the app on every device where you are signed in, with the network on, and c
 
 ### M2. The design session
 
-Ask an agent for the session of §4 and approve its rounds. Part A blocks PRs 5–8 and was approved on 2026-12-30. Part B (states 8–13) blocks PR 12, so it can wait for the trial.
+**Done:** part A on 2026-12-30, part B on 2027-01-02. The approved cards are in the cards of PRs 5–8, 12, 14 and 15.
 
-O22 is answered: [one line after the first such word](docs/spec/learning-sound.md#long-and-silent-vowels), the state 13.
+O22 is answered: [one line after the first such word](docs/spec/learning-sound.md#long-and-silent-vowels).
 
 ### M3. The sound on a phone
 
@@ -489,7 +491,6 @@ Compare each with its voiceless partner (`do` and `to`, `da` and `ta`) in the sa
 | 16  | `p10-16-close`          | PRs 9, 14, 15, M8              | strong   | none                        |
 
 - **Side by side:** PRs 1 and 2; 3 beside 4–7; 9 beside 6–8; 13 beside 12; 14 and 15. PR 10 can go at any time.
-- **If the trial fails,** PR 10 takes PRs 11–15, D20–D25 and the states of part B out of this plan, and PR 16 follows PRs 8, 9 and 10.
 
 ### PR 1 — The sounds of the kana in the app
 
@@ -633,14 +634,15 @@ Compare each with its voiceless partner (`do` and `to`, `da` and `ta`) in the sa
 
 - **Branch:** `p10-12-words-heard`. **Depends on:** PRs 7, 11, M2 (part B).
 - **Goal:** D21.
+- **Approved cards:** [a rule introduction](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#rule); [the word card](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#word-card) and [its other states](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#word-card-others); [the line on a vowel](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#vowel) and [its other cases](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#vowel-others); a sentence at [its recall](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#sentence-recall), [its answer](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#sentence-answer) and [in other states](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#sentence-others), with [the line on a vowel](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#sentence-vowel).
 - **Done when:**
   - unit tests for each line of ["Where words are heard"](docs/spec/learning-sound.md#where-words-are-heard): a word in the three sessions, in a word session before its question; both spellings; a word without a sound silent; the sound asked for when the task is shown, and skipped when it is late;
   - unit tests of the plan: an example with a sound before one without; without `sounding` the same tasks as before from the same seed;
   - unit tests of the line on a long or a silent vowel: each of the three once, none without a sound, one at a time, none as a fourth note, again after "Reset progress"; over the whole set, the words that have it;
   - unit tests of the word card: no `listen` before the reading, nor for a word outside the set;
   - e2e with `fakeSound`: a word session, and a reading with a sentence, whose two steps stay above 280px at 360px in both languages (acceptance 14);
-  - budgets and `e2e:latency` before and after; `design:build` with the states 10–13; preview: take the placement test of hiragana, then a session, a word session and a word card.
-- **Spec:** `learning-sound.md` ("Where words are heard", "Long and silent vowels"), learning-tasks.md ("Words"), learning-words.md ("The word session"), learning-sentences.md ("The steps of a sentence", "Screens"), progress.md ("The word card"); `docs/architecture/learn-session.md`, `learn-reading.md` and `pages.md`.
+  - budgets and `e2e:latency` before and after; `design:build` with the states of its cards; preview: take the placement test of hiragana, then a session, a word session and a word card.
+- **Spec:** `learning-sound.md` ("Where words are heard", "Long and silent vowels"), learning-tasks.md ("Words"), learning-words.md ("The word session"), learning-sentences.md ("The steps of a sentence", "Screens"), progress.md ("The word card"); the book (the speaker of a sentence has no key); `docs/architecture/learn-session.md`, `learn-reading.md` and `pages.md`.
 - **Size:** about 850 lines.
 
 ### PR 13 — `Which one did you hear?` in the plan
@@ -658,25 +660,27 @@ Compare each with its voiceless partner (`do` and `to`, `da` and `ta`) in the sa
 
 - **Branch:** `p10-14-pair`. **Depends on:** PRs 8, 12, 13.
 - **Goal:** D24 and the loading of D23: the task is on.
+- **Approved cards:** before the answer [with a short word](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#pair) and [with the longest](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#pair-long); [right](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#pair-right); wrong [with a short word](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#pair-wrong), [with the longest](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#pair-wrong-long) and [with the other two lines](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#pair-wrong-others).
 - **Done when:**
   - unit tests: the event after a right and a wrong choice; the tick; no promise and nothing in the round; the three lines and the readings, in both languages; `can't listen now`; nothing in the page names the word before the answer;
   - a session with the task leaves the kana, the rules and the words of the state as they were (acceptance 12);
   - e2e with `fakeSound`: by the keyboard alone and by taps; the longest spelling above 280px at 360px, in both languages (acceptance 14);
-  - budgets and `e2e:latency` before and after; `design:build` with the state 8;
+  - budgets and `e2e:latency` before and after; `design:build` with the states of its cards;
   - preview: take the placement test of hiragana, then sessions until っ is introduced; the task comes after it.
-- **Spec:** `learning-sound.md` ("Which one did you hear?"), learning-tasks.md ("Choices"); `docs/architecture/learn-session.md` and `learn-screens.md`.
+- **Spec:** `learning-sound.md` ("Which one did you hear?"), learning-tasks.md ("Choices"); the guides of `OptionCard` (three rows) and `KanaTask` (the question and `can't listen now` beside the button on a phone); `docs/architecture/learn-session.md` and `learn-screens.md`.
 - **Size:** about 700 lines.
 
 ### PR 15 — The new words asked by ear
 
 - **Branch:** `p10-15-round-by-ear`. **Depends on:** PRs 8, 12.
 - **Goal:** D25.
+- **Approved cards:** [the question](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#ask) and [its answers](https://claude.ai/artifact/HbMxGLcJt4ZBPyU9hkntwA#ask-others), which are those of today.
 - **Done when:**
   - unit tests (acceptance 13): the event is that of the same question with text, for a right, a wrong and an unknown answer; a missed word comes with its text; without a sound the round is that of today; `can't listen now` shows the text with the same options, and the next ones come with theirs;
   - nothing in the page names the word before the answer;
   - `run p13` prints what it printed;
   - e2e with `fakeSound`: a word session to its end; the question above 280px at 360px, in both languages (acceptance 14);
-  - budgets before and after; `design:build` with the state 9; preview: take the placement test of hiragana, then `learn words`.
+  - budgets before and after; `design:build` with the states of its cards; preview: take the placement test of hiragana, then `learn words`.
 - **Spec:** `learning-sound.md` ("The round of a word session"), learning-words.md ("The word session"); `docs/architecture/learn-session.md` ("The word session") and `learn-screens.md`.
 - **Size:** about 500 lines.
 
