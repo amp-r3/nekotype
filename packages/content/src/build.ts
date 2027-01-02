@@ -19,7 +19,7 @@ import {
 import { hintParticles, parseWordParticles } from './particles';
 import { RUSSIAN_FILES, buildRussian, readRussianTable, russianCounts } from './russian-meanings';
 import { SENTENCES_FILE, buildSentences, readSentenceTable, type SentenceRow } from './sentences';
-import { SOUND_SOURCE, SOUND_TARGET, readSounds, writeSounds } from './sounds';
+import { CONTENT, SOUND_SOURCE, SOUND_TARGET, readSounds, writeSounds } from './sounds';
 import { loadSources, type Sources } from './sources';
 import { bzip2Lines, checkAgainstExport } from './tatoeba';
 import {
@@ -33,17 +33,23 @@ import {
   selectKanaWords,
 } from './words';
 import { SET_FILE, buildWordSet, readSetTables, setCounts } from './word-set';
+import {
+  SENTENCE_SOUND_TARGET,
+  WORD_SOUND_SOURCE,
+  WORD_SOUND_TARGET,
+  readSpoken,
+  readWordSounds,
+} from './word-sounds';
 
 // The full build: pinned sources (verified by `fetch`) -> words and strokes -> chunks, manifest and
 // reports, and the chunks of the hand-written tables: the set of words, the sentences and the
 // Russian meanings of the other words. Run by hand, never in CI (it needs .cache/). `--strokes`
 // builds the stroke chunks alone, `--set` the chunks of the tables alone (without .cache/); both
 // keep the other committed chunks. The full build alone compares the sentences with Tatoeba. Every
-// mode copies the kana sounds into the app, and `--sounds` does nothing else; the manifest and its
-// `contentVersion` leave them out.
+// mode copies the sounds of the kana, the words and the sentences into the app, and `--sounds` does
+// nothing else; the manifest and its `contentVersion` leave them out.
 const CACHE = new URL('../.cache/', import.meta.url);
 const PACKAGE = new URL('../', import.meta.url);
-const CONTENT = new URL('../../../apps/web/src/entities/prompt/content/', import.meta.url);
 
 function checkDeterministic(
   chunks: ReadonlyMap<string, string>,
@@ -197,9 +203,15 @@ async function main(): Promise<void> {
 
   // Read before the other steps: a missing or an extra file stops the build before it writes.
   const sounds = readSounds(SOUND_SOURCE);
+  const spoken = readSpoken();
+  const said = readWordSounds(WORD_SOUND_SOURCE, spoken.words, spoken.sentences);
   const copySounds = (): void => {
     writeSounds(SOUND_TARGET, sounds);
-    console.log(`kana sounds:      ${sounds.size} files`);
+    writeSounds(WORD_SOUND_TARGET, said.words);
+    writeSounds(SENTENCE_SOUND_TARGET, said.sentences);
+    console.log(
+      `sounds:           ${sounds.size} of kana, ${said.words.size} of words, ${said.sentences.size} of sentences`,
+    );
   };
   if (soundsOnly) {
     copySounds();

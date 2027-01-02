@@ -1,4 +1,4 @@
-import type { AudioProvider, LearnKanaKey, Voice } from '@nekotype/shared/types';
+import type { AudioProvider, SoundKey, Voice } from '@nekotype/shared/types';
 import { loadSounds } from '@/entities/prompt';
 import type { Sounds } from '@/entities/prompt';
 
@@ -17,7 +17,7 @@ export const silentAudio: AudioProvider = {
 export function voiceAudio(voice: Voice, load = loadSounds): AudioProvider {
   let sounds: Sounds | null = null;
   let asking = false;
-  let waiting: { readonly key: LearnKanaKey; readonly late: () => boolean } | null = null;
+  let waiting: { readonly key: SoundKey; readonly late: () => boolean } | null = null;
 
   const ask = (): void => {
     if (asking) return;

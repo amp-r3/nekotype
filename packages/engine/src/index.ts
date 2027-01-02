@@ -31,6 +31,7 @@ export {
   kanaRows,
   similarKana,
   similarPairs,
+  soundName,
   soundOf,
   heardAs,
   readingTokens,

@@ -81,7 +81,15 @@ A chunk that the application ships is loaded with dynamic `import()`, so Vite ha
 | `strokes-hiragana`, `strokes-katakana`, `origins` | `StrokeChunk` ([Strokes](#strokes))    |
 | `manifest`                                        | `ContentManifest`                      |
 
-The kana sounds are copied, not generated: `sounds/<voice>/<sound>.mp3` in the same folder, a file for each sound of the kana table in each voice, from `packages/content/kana-sounds/mp3/` ([Learning: sound](learning-sound.md)). Every mode of `generate` copies them, and `generate --sounds` does nothing else and needs no downloaded source. `contentVersion` leaves them out: it names the texts that a report is about.
+The sounds are copied, not generated, each in both voices ([Learning: sound](learning-sound.md)):
+
+| In the same folder                  | A file for each                                               | From                                                        |
+| ----------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------- |
+| `sounds/<voice>/<sound>.mp3`        | sound of the kana table                                       | [kana-sounds](../../packages/content/kana-sounds/README.md) |
+| `word-sounds/<voice>/<name>.mp3`    | word of the set: `choqto` for ちょっと, `ko-hi-` for コーヒー | [word-sounds](../../packages/content/word-sounds/README.md) |
+| `sentence-sounds/<voice>/s<id>.mp3` | sentence                                                      | [word-sounds](../../packages/content/word-sounds/README.md) |
+
+Every mode of `generate` copies them, and `generate --sounds` does nothing else and needs no downloaded source. `contentVersion` leaves them out: it names the texts that a report is about.
 
 Each chunk is the file `<chunk>.json` (for example `words-hiragana.json`). Files are written with sorted keys, 2-space indentation and a final newline, so the build is byte-for-byte reproducible; the folder is excluded from Prettier.
 
@@ -147,6 +155,7 @@ type ContentManifest = {
 - The glyph set (the kana table, every character of the words and the sentences, the space, and `ーっッゃゅょャュョァィゥェォ、。゛゜`) updates `glyphs.txt` and the font subset ([ADR 071](../adr/071-glyph-set-from-generated-content.md)); the font budget is in [Budgets and quality](quality.md).
 - The manifest carries `contentVersion`.
 - **The kana sounds** fail the build, which names the file, when a sound of the kana table has no file in a voice, or the folder of a voice holds a file that no kana names. A test compares the committed copies with their source, byte for byte.
+- **The sounds of the words and the sentences** fail it in the same way, and also on two words of the set with one name, and on a file that does not have exactly one row in `sounds.tsv`, `accepted` by the maintainer. Their copies have the same test.
 - **The set** fails the build on: a cell that cannot be read; a main spelling, other spelling or `id` given twice; a main spelling the app cannot ask as a word of its script; a spelling in no word chunk; an other spelling that is not the main one in the other script; an `id` outside `[a-z0-9-]` or over 32 characters; two rows of one script and class without a common group with a shared wording of a meaning in one language; a word with fewer than 3 spare meanings of its script and class that share no group with it or with each other.
 - **The Russian meanings** fail the build when a word outside the set has no row or two, a row names a word of the set or of no chunk, its `meaning_en` is not the word's present meaning (the translation is to be checked again), a meaning is empty, has an empty part or is over `MEANING_LIMIT` = 60 characters, or its first part is over `SHORT_FLAG` = 40.
 - **The sentences** fail the build, which names the row, on each point of the [build checks of the sentences](learning-sentences.md#build-checks), and also on: a space at an end, doubled or before a mark, none after `、`, or a mark inside a part; a part whose particles stand in different places depending on how it is read; a particle that a っ before it takes into one token; a word that has a particle of its own (こんにちは); a form that the line does not have, of a word not in the row or of another kind; a note that is not one term and its text, divided by `: `; curly quotes, which the interface font does not have.

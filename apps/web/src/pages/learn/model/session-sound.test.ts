@@ -7,6 +7,7 @@ import type {
   AudioProvider,
   Clock,
   LearnKanaKey,
+  SoundKey,
   Scheduler,
   TimeoutHandle,
 } from '@nekotype/shared/types';
@@ -317,7 +318,7 @@ describe('the sound of an introduction', () => {
 });
 
 describe('`listen again` (acceptance 6)', () => {
-  const heard = (env: Awaited<ReturnType<typeof setup>>): readonly LearnKanaKey[] =>
+  const heard = (env: Awaited<ReturnType<typeof setup>>): readonly SoundKey[] =>
     env.sound.play.mock.calls.map(([each]) => each);
 
   it('plays the sound of an introduction again, until its answer', async () => {
@@ -375,8 +376,7 @@ describe('`listen again` (acceptance 6)', () => {
 describe('a task by ear', () => {
   type Env = Awaited<ReturnType<typeof setup>>;
   type Listening = Extract<TaskView, { kind: 'listening' }>;
-  const heard = (env: Env): readonly LearnKanaKey[] =>
-    env.sound.play.mock.calls.map(([each]) => each);
+  const heard = (env: Env): readonly SoundKey[] => env.sound.play.mock.calls.map(([each]) => each);
 
   /** Plays on, right, to the next task by ear; null when the session has no other. */
   function nextByEar(env: Env): Listening | null {

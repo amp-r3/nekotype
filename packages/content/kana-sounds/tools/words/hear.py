@@ -15,7 +15,7 @@ import numpy as np
 import torch
 
 sys.path[:0] = [str(Path(__file__).resolve().parent.parent), str(Path(__file__).resolve().parent)]
-from items import spoken
+from items import sayings
 from judge import Recogniser
 
 PAD, STEP = 4000, 320 / 16000  # samples before the sound, seconds of a frame
@@ -88,17 +88,20 @@ def main(work, voice, folder):
     for path in pieces:
         if path.stem in known and path.stat().st_mtime < done:
             continue
-        right = [p for mora in spoken(path.stem.rsplit("-", 1)[0]) for p in mora]
         found = frames(recogniser, path)
         heard = written(found, names)
         # the vowels between voiceless consonants may have no voice
         for silent, voiced in SAME.items():
             a, b = recogniser.vocab[silent], recogniser.vocab[voiced]
             found[:, b] = np.logaddexp(found[:, a], found[:, b])
-        total, at = fit(found, [recogniser.vocab[p] for p in right])
+        said, fits = [SAME.get(p, p) for p in heard], []
+        for saying in sayings(path.stem.rsplit("-", 1)[0]):
+            right = [p for mora in saying for p in mora]
+            fits.append((distance(said, right), *fit(found, [recogniser.vocab[p] for p in right])))
+        wrong, total, at = min(fits, key=lambda f: (f[0], -f[1]))
         known[path.stem] = dict(
             heard=" ".join(heard),
-            wrong=distance([SAME.get(p, p) for p in heard], right),
+            wrong=wrong,
             sure=round(total, 1),
             at=[round(t * STEP - PAD / 16000, 3) for t in at],
         )

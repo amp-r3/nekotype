@@ -22,9 +22,9 @@ export interface Scheduler {
 /** Plays the sounds of a session, one at a time (learning-sound.md, "What is heard in a session"). */
 export interface AudioProvider {
   /** Never throws. A sound that cannot start now is skipped, or with `late` starts once it can. */
-  play(key: LearnKanaKey, late?: () => boolean): void;
+  play(key: SoundKey, late?: () => boolean): void;
   /** The sound is in and the page may play. */
-  canPlay(key: LearnKanaKey): boolean;
+  canPlay(key: SoundKey): boolean;
   /** The ms until the last sound is no longer heard. */
   left(): number;
   stop(): void;
@@ -65,6 +65,10 @@ export type TaskKind =
 
 /** A word of the set of P13 by its main spelling. */
 export type WordKey = `word:${string}`;
+/** A sentence by its number in Tatoeba. */
+export type SentenceKey = `s:${number}`;
+/** What a voice can say. */
+export type SoundKey = LearnKanaKey | WordKey | SentenceKey;
 /** A spare meaning by its `id`. */
 export type SpareKey = `spare:${string}`;
 export type MeaningKey = WordKey | SpareKey;

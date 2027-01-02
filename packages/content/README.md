@@ -24,7 +24,7 @@ Refreshing the mirror: `fetch --upstream` downloads every file from its upstream
 pnpm --filter @nekotype/content run generate   # the full build on .cache/; prints counts and chunk sizes
 pnpm --filter @nekotype/content run generate --strokes  # the stroke chunks alone (seconds); keeps the others
 pnpm --filter @nekotype/content run generate --set      # the chunks of the tables alone, without .cache/; keeps the others
-pnpm --filter @nekotype/content run generate --sounds   # the copies of the kana sounds alone, without .cache/; every mode makes them
+pnpm --filter @nekotype/content run generate --sounds   # the copies of the sounds alone, without .cache/; every mode makes them
 pnpm --filter @nekotype/web run fonts          # then: rebuild glyphs.txt and the Noto subset (ADR 071)
 ```
 
@@ -82,11 +82,11 @@ Two words with no group in common must not share a meaning, that is, a part of a
 
 The meanings are made from the entries of JMdict and keep [its licence](../../docs/spec/content.md); its Russian glosses, which not every word has, only helped to tell the senses apart. Unless `word-meanings.json` sets it, `meaning_en` is no more than the first gloss of up to three senses, so it can begin with a rare sense, give an archaic one or lack the usual one. The Russian then follows the whole entry, the other words of that spelling and the Tatoeba sentences, and `check` says so. Where `word-meanings.json` sets the first sense by hand, the Russian keeps it.
 
-A word that joins the set leaves this table, and a word that leaves the set needs a row here; the build names the word in both cases. The rows with a note: `awk -F'\t' '$4 != ""' word-meanings-ru.tsv`.
+A word that joins the set needs a sound in both voices ([word-sounds/](word-sounds/README.md)) and leaves this table, and a word that leaves the set needs a row here; the build names the word in both cases. The rows with a note: `awk -F'\t' '$4 != ""' word-meanings-ru.tsv`.
 
-## Kana sounds
+## Sounds
 
-[kana-sounds/](kana-sounds/README.md) holds the sound of every kana in two voices, a page to listen to them, and the scripts that make them. They run on Python and a video card, by hand. The build copies `kana-sounds/mp3/` into `apps/web/src/entities/prompt/content/sounds/` (commit the copies) and stops, naming the file, when a sound of the kana table has no file in a voice or a folder holds a file that no kana names (`src/sounds.ts`). `contentVersion` does not cover the sounds.
+[kana-sounds/](kana-sounds/README.md) holds the sound of every kana in two voices, a page to listen to them, and the scripts that make them; [word-sounds/](word-sounds/README.md) the sounds of the words of the set and of the sentences. The scripts run on Python and a video card, by hand. The build copies the files into the folders `sounds`, `word-sounds` and `sentence-sounds` of `apps/web/src/entities/prompt/content/` (commit the copies) and stops, naming the file, when one is missing in a voice or nothing names it (`src/sounds.ts`, `src/word-sounds.ts`). Of the words and the sentences it also stops on two words of one name and on a file whose row in `sounds.tsv` is not `accepted`. `contentVersion` does not cover the sounds.
 
 ## The JMdict format
 

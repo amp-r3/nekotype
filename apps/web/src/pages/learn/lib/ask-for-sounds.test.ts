@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { signal } from '@preact/signals';
 import { DAY_MS } from '@nekotype/model';
 import type { LearnView } from '@nekotype/model';
-import type { LearnKanaKey, Track, Voice } from '@nekotype/shared/types';
+import type { LearnKanaKey, SoundKey, Track, Voice } from '@nekotype/shared/types';
 import { askForSoundsWhenReady, askWhenTurnedOn, saveData } from './ask-for-sounds';
 import type { SoundsAheadDeps } from './ask-for-sounds';
 import { soundGroups } from './sound-groups';
@@ -45,7 +45,7 @@ describe('askForSoundsWhenReady', () => {
   const settled = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
   function setup({ ready = true, on = true, saves = false } = {}) {
-    const load = vi.fn<(asked: readonly LearnKanaKey[]) => Promise<void>>(() => Promise.resolve());
+    const load = vi.fn<(asked: readonly SoundKey[]) => Promise<void>>(() => Promise.resolve());
     const deps = {
       ready: signal(ready),
       view: signal<LearnView | null>(view),

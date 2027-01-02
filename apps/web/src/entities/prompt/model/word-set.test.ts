@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { soundName } from '@nekotype/engine';
 import chunk from '../content/kana-words.json';
 import { createWordLoader, joinedPerTrack } from './content';
 import type { WordItem } from './content';
@@ -51,6 +52,20 @@ describe('readWordSet', () => {
       { words: [], spares: [{ ...SPARE, script: 'kanji' }] },
     ];
     for (const value of broken) expect(() => readWordSet(value)).toThrow();
+  });
+
+  it('has no key for a word outside the set whose sound has the name of one inside', async () => {
+    const { byText } = await loadWordSet();
+    expect(byText.get('ママ')?.key).toBe('word:ママ');
+    for (const [outside, inside] of [
+      ['まま', 'ママ'],
+      ['ハイ', 'はい'],
+      ['ホット', 'ほっと'],
+    ] as const) {
+      expect(byText.get(inside)?.text).toBe(inside);
+      expect(byText.get(outside), outside).toBeUndefined();
+      expect(soundName(outside)).toBe(soundName(inside));
+    }
   });
 
   it('reads the shipped chunk, whole and once', async () => {

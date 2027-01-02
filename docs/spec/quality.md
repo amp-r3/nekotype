@@ -16,6 +16,8 @@ The baseline budgets are retained and extended with latency and lazy-chunk budge
 | Lazy route chunk (gzip)                                                       | ≤ 25 KB                     | `check-budget.mjs`                                                |
 | Content chunk (gzip; never in the first load)                                 | ≤ 40 KB                     | `check-budget.mjs`                                                |
 | Kana sound file (never in the first load)                                     | ≤ 10 KB                     | `check-budget.mjs`                                                |
+| Word sound file (never in the first load)                                     | ≤ 20 KB                     | `check-budget.mjs`                                                |
+| Sentence sound file (never in the first load)                                 | ≤ 40 KB                     | `check-budget.mjs`                                                |
 | Keystroke work (handler + style + layout) of recall, p95 at 4× CPU throttling | ≤ 8 ms                      | Playwright latency test                                           |
 | Keystroke → next frame of recall, p95 at 4× CPU throttling                    | ≤ 2 frames (33 ms at 60 Hz) | Playwright latency test                                           |
 | Keystroke work of recall, worst keystroke, 4× CPU throttling                  | ≤ 25 ms                     | Playwright latency test                                           |
@@ -34,7 +36,7 @@ Latency depends on the machine: the same build measures roughly twice as slow on
 
 Sign-in and sync do not count toward the initial budget: the sync client and account screens are lazy-loaded. `check-budget.mjs` proves it for the sync engine: it fails when the chunk of `src/features/sync/index.ts` is missing from the manifest, is the initial chunk, or is a static import of a route chunk (ADR 088). It does the same for the kana details dialog (`src/features/kana-details/ui/kana-details-dialog.tsx`, P8, [ADR 111](../adr/111-progress-and-kana-details.md)): its chunk and its dictionary part are idle-prefetched and never in the first load or a static import of a route. So are the word card (`src/features/word-card/ui/word-card-dialog.tsx`, P12) and the two `mnemonics` parts (P11), and the code of the sentences of a reading (`src/pages/learn/ui/session-sentences.tsx`, P15), which no idle prefetch asks for. The initial chunk keeps only the user's keys, the bootstrap that checks the session and starts the engine, `requestSync`, and the sign-in link and notice (ADR 090).
 
-Nor do the kana sounds: one is loaded when the details of its kana open, and those of a session on idle or when it starts, while the switch of the sound is on. `check-budget.mjs` measures each sound file of the build by its size on the disk, and fails on one over its limit or in the initial chunk, and on a build without any.
+Nor do the kana sounds: one is loaded when the details of its kana open, and those of a session on idle or when it starts, while the switch of the sound is on. Those of the words and the sentences are not loaded yet (planned (P10)). `check-budget.mjs` measures each sound file of the build by its size on the disk, and fails on one over its limit or in the initial chunk, and on a build without any.
 
 `check-budget.mjs` also fails when chunks import each other statically in a cycle ([ADR 129](../adr/129-the-stream-mechanic-in-the-session-runtime.md)).
 

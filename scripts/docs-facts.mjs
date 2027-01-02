@@ -22,6 +22,8 @@ const BUDGET_ROWS = new Map([
   ['Lazy route chunk', 'lazyRouteGzipKb'],
   ['Content chunk', 'contentGzipKb'],
   ['Kana sound file', 'kanaSoundKb'],
+  ['Word sound file', 'wordSoundKb'],
+  ['Sentence sound file', 'sentenceSoundKb'],
 ]);
 
 const SOURCE = /^(apps|packages)\/.*\.([cm]?[jt]s|tsx)$/;
