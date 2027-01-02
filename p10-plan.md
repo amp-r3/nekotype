@@ -458,6 +458,15 @@ The same page, in parts, for the 372 words and 120 sentences in both voices; wha
 
 After PR 16 is merged, say yes or no to rebuilding the design system on claude.ai from `main`: the artifact is public.
 
+### M8. The sounds of the kana in doubt
+
+Found on 2027-01-02, while the mnemonics were checked by ear (PR 9). **P10 does not close until each of these is heard again** and either kept or read anew and accepted; it blocks no other pull request.
+
+- **`shi` of calm** is near "си": 91% of the energy of its consonant is above 5 kHz, against 19% in male and 27% in `sha` of calm.
+- **`g`, `d` and `b` of calm, and `do` and `gu` of male** may be taken for `k`, `t` and `p`: the voice starts at the release, not about 100 ms before it as in `da` of male. A model that heard `da`, `de` and `do` blind wrote "та", "тэ", "то" for those of calm and "то" for `do` of male, and heard `da` and `de` of male right. The yōon of these rows were not measured. It matters because listening offers か beside が.
+
+Compare each with its voiceless partner (`do` and `to`, `da` and `ta`) in the same voice. What cannot be told apart is read again on the computer with the video card, as the README of [kana-sounds](packages/content/kana-sounds/README.md) says, and heard again.
+
 ## 7. Pull requests
 
 | PR  | Branch                  | Depends on                     | Executor | Review before the push (§5) |
@@ -477,7 +486,7 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 | 13  | `p10-13-pair-plan`      | PRs 3, 11                      | strong   | `/code-review high`         |
 | 14  | `p10-14-pair`           | PRs 8, 12, 13                  | strong   | `/code-review high`         |
 | 15  | `p10-15-round-by-ear`   | PRs 8, 12                      | weaker   | `/code-review high`         |
-| 16  | `p10-16-close`          | PRs 9, 14, 15                  | strong   | none                        |
+| 16  | `p10-16-close`          | PRs 9, 14, 15, M8              | strong   | none                        |
 
 - **Side by side:** PRs 1 and 2; 3 beside 4–7; 9 beside 6–8; 13 beside 12; 14 and 15. PR 10 can go at any time.
 - **If the trial fails,** PR 10 takes PRs 11–15, D20–D25 and the states of part B out of this plan, and PR 16 follows PRs 8, 9 and 10.
@@ -673,9 +682,10 @@ After PR 16 is merged, say yes or no to rebuilding the design system on claude.a
 
 ### PR 16 — Close P10
 
-- **Branch:** `p10-16-close`. **Depends on:** PRs 9, 14, 15.
+- **Branch:** `p10-16-close`. **Depends on:** PRs 9, 14, 15, M8.
 - **Goal:** the [closing list](docs/guides/phase-plans.md#the-closing-pull-request).
 - **Done when:**
+  - the result of M8 for each sound in doubt is in the description;
   - every acceptance item has its test or check in the description; the item on a screen reader is checked by the texts of the live regions and the names of the controls;
   - `kana-sounds/tools/` and `listen.html` are gone; the README of `kana-sounds` names the last commit that has them and keeps what a new reading has to respect;
   - `learning-sound.md` says nothing "planned", and O15 is among the resolved items;
